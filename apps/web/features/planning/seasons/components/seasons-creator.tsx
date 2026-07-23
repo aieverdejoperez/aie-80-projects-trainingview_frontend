@@ -12,7 +12,18 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
-import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  FileText,
+  Pencil,
+  Plus,
+  Redo,
+  Save,
+  Settings,
+  Share2,
+  Undo,
+} from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Sport } from '../api/contracts/planning-creator.contract';
@@ -61,6 +72,11 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
+  const past = usePlanningCreatorStore((s) => s.past);
+  const future = usePlanningCreatorStore((s) => s.future);
+  const isDirty = usePlanningCreatorStore((s) => s.isDirty);
+  const undo = usePlanningCreatorStore((s) => s.undo);
+  const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
 
   const activeSeason = useActiveSeason(userId);
@@ -162,19 +178,90 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     });
   };
 
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+
+  // Timeout de seguridad: si tras 10s sigue en loading o sin planificaciones, romper el spining
   useEffect(() => {
-    if (!isLoading && plannings.length === 0 && !createPlanMutation.isPending) {
+    if (isLoading || (plannings.length === 0 && createPlanMutation.isPending)) {
+      const timer = setTimeout(() => {
+        setHasTimedOut(true);
+        console.error('[SeasonsCreator] Timeout de carga de planificaciones', {
+          seasonId: activeSeason.id,
+          isLoading,
+          planningsLength: plannings.length,
+          isPending: createPlanMutation.isPending,
+        });
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+    setHasTimedOut(false);
+  }, [isLoading, plannings.length, createPlanMutation.isPending, activeSeason.id]);
+
+  useEffect(() => {
+    if (
+      !isLoading &&
+      plannings.length === 0 &&
+      !createPlanMutation.isPending &&
+      !createPlanMutation.isError
+    ) {
       onNewPlan();
     }
-  }, [isLoading, plannings.length]);
+  }, [isLoading, plannings.length, createPlanMutation.isError]);
 
-  if (isLoading || plannings.length === 0) {
+  // Log de errores de mutación o query
+  useEffect(() => {
+    if (createPlanMutation.isError) {
+      console.error(
+        '[SeasonsCreator] Error creando planificación automáticamente:',
+        createPlanMutation.error,
+      );
+    }
+  }, [createPlanMutation.isError, createPlanMutation.error]);
+
+  if (createPlanMutation.isError || hasTimedOut) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center" role="status">
-        <Spinner size="lg" />
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/20 p-6 text-center">
+        <p className="text-sm font-semibold text-[color:var(--color-danger-strong)]">
+          {hasTimedOut
+            ? 'La carga de la planificación está tardando más de lo esperado.'
+            : 'No se pudo cargar o crear la planificación de esta temporada.'}
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setHasTimedOut(false);
+            onNewPlan();
+          }}
+        >
+          Reintentar Carga
+        </Button>
       </div>
     );
   }
+
+  if (isLoading || plannings.length === 0) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-2" role="status">
+        <Spinner size="lg" />
+        <span className="text-xs text-[color:var(--color-text-muted)]">
+          Cargando estructura de temporada...
+        </span>
+      </div>
+    );
+  }
+
+  // Evento beforeunload para cambios sin guardar
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
@@ -231,6 +318,31 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   />
                 </div>
               </div>
+
+              <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
+                <Button variant="secondary" size="sm" onClick={undo} disabled={past.length === 0}>
+                  <Undo className="h-4 w-4 sm:mr-1.5" />{' '}
+                  <span className="hidden sm:inline">Deshacer</span>
+                </Button>
+                <Button variant="secondary" size="sm" onClick={redo} disabled={future.length === 0}>
+                  <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
+                  <span className="hidden sm:inline">Rehacer</span>
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => persistence.savePlan()}
+                  disabled={!isDirty || persistence.status === 'saving'}
+                  className={cn(
+                    isDirty &&
+                      'bg-[color:var(--color-success)] text-white hover:bg-[color:var(--color-success-hover)]',
+                  )}
+                >
+                  <Save className="h-4 w-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">
+                    {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
+                  </span>
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -243,7 +355,9 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
               ? 'Guardando la estructura de ciclos...'
               : persistence.status === 'error' || persistence.status === 'warning'
                 ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
-                : 'La estructura macro/meso/micro se sincroniza automáticamente con TrainingView.'}
+                : isDirty
+                  ? 'Hay cambios sin guardar. Pulsa Guardar para conservar las modificaciones.'
+                  : 'Todos los cambios están guardados.'}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" size="sm">

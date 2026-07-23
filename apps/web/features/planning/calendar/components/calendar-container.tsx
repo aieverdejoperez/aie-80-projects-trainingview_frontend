@@ -14,7 +14,7 @@ import { NewSessionModal } from '@/components/planning/calendar/new-session-moda
 import { apiClient } from '@/lib/api/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
@@ -261,11 +261,50 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const viewQuery = useCalendarViewQuery({ calendarId, ...range }, viewQueryEnabled);
   const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, viewQueryEnabled);
 
+  // Logging estructurado de errores para diagnóstico
+  useEffect(() => {
+    if (calendarsQuery.isError) {
+      console.error('[CalendarBoard] Error cargando lista de calendarios:', calendarsQuery.error);
+    }
+    if (viewQuery.isError) {
+      console.error(
+        '[CalendarBoard] Error cargando vista de eventos de calendario:',
+        viewQuery.error,
+      );
+    }
+  }, [calendarsQuery.isError, calendarsQuery.error, viewQuery.isError, viewQuery.error]);
+
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+  useEffect(() => {
+    if (calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)) {
+      const timer = setTimeout(() => {
+        setHasTimedOut(true);
+        console.error('[CalendarBoard] Timeout cargando datos de calendario', {
+          calendarId,
+          activeView,
+          calendarsPending: calendarsQuery.isPending,
+          viewPending: viewQuery.isPending,
+        });
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+    setHasTimedOut(false);
+  }, [
+    calendarsQuery.isPending,
+    viewQueryEnabled,
+    viewQuery.isPending,
+    viewQuery.data,
+    calendarId,
+    activeView,
+  ]);
+
   const apiSync: CalendarApiSync =
-    calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
-      ? 'loading'
-      : calendarsQuery.isError || (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
-        ? 'error'
+    hasTimedOut ||
+    calendarsQuery.isError ||
+    (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
+      ? 'error'
+      : calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
+        ? 'loading'
         : 'ready';
 
   const calendars: CalendarOption[] = useMemo(
@@ -492,9 +531,41 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [router, pathname],
   );
 
+  // Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas
+  const pendingMovesRef = useRef(new Map<string, string>());
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flushPendingMoves = useCallback(async () => {
+    if (pendingMovesRef.current.size === 0) return;
+    const moves: Array<[string, string]> = Array.from(pendingMovesRef.current.entries());
+    pendingMovesRef.current.clear();
+
+    for (const [eventId, targetDateISO] of moves) {
+      try {
+        await apiClient
+          .patch(`activities/${eventId}/schedule`, {
+            json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
+          })
+          .json();
+      } catch (err) {
+        console.error('[CalendarBoard] Error sincronizando movimiento:', err);
+      }
+    }
+    queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+    queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+  }, [queryClient]);
+
+  // Sincronizar cambios pendientes al desmontar o cambiar de ruta
+  useEffect(() => {
+    return () => {
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      void flushPendingMoves();
+    };
+  }, [flushPendingMoves]);
+
   const onMoveEvent = useCallback(
-    async (eventId: string, targetDateISO: string) => {
-      // 1. Actualización optimista: mover el evento inmediatamente en caché
+    (eventId: string, targetDateISO: string) => {
+      // 1. Actualización optimista inmediata en la UI (0ms latencia)
       queryClient.setQueriesData(
         { queryKey: ['planning', 'calendar'] },
         (old: CalendarEventHeader[] | undefined) => {
@@ -505,23 +576,15 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
         },
       );
 
-      try {
-        await apiClient
-          .patch(`activities/${eventId}/schedule`, {
-            json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
-          })
-          .json();
+      // 2. Acumular en memoria local y sincronizar con debounce de 2s para ahorrar BD
+      pendingMovesRef.current.set(eventId, targetDateISO);
 
-        // 2. Refresco real en background
-        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
-        queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
-      } catch (err) {
-        console.error('Failed to reschedule activity:', err);
-        // 3. Rollback si falla la petición y mostrar error toast (opcional)
-        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
-      }
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = setTimeout(() => {
+        void flushPendingMoves();
+      }, 2000);
     },
-    [queryClient],
+    [queryClient, flushPendingMoves],
   );
 
   const onChangeTab = useCallback(

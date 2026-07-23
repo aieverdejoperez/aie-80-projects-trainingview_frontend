@@ -3,7 +3,7 @@
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   MesoType,
   MesocycleCreator as Mesocycle,
@@ -54,7 +54,6 @@ const ZOOM_LABELS: Record<ZoomLevel, string> = {
 };
 
 export function SeasonRoadmap() {
-  const [zoom, setZoom] = useState<ZoomLevel>('6m');
   const planning = usePlanningCreatorStore((s) => s.active);
 
   const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
@@ -62,6 +61,27 @@ export function SeasonRoadmap() {
 
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
+
+  const availableZoomLevels = useMemo(() => {
+    const levels: ZoomLevel[] = ['3m'];
+    if (totalWeeks > 16) levels.push('6m');
+    if (totalWeeks > 32) levels.push('1y');
+    if (totalWeeks > 64) levels.push('2y');
+    return levels;
+  }, [totalWeeks]);
+
+  const [zoom, setZoom] = useState<ZoomLevel>(
+    availableZoomLevels.includes('6m')
+      ? '6m'
+      : availableZoomLevels[availableZoomLevels.length - 1]!,
+  );
+
+  // Auto-adjust zoom if the planning duration shrinks
+  useEffect(() => {
+    if (!availableZoomLevels.includes(zoom)) {
+      setZoom(availableZoomLevels[availableZoomLevels.length - 1]!);
+    }
+  }, [availableZoomLevels, zoom]);
   // Ancho mínimo: basado en el nivel de zoom para ensanchar o encoger la gráfica.
   const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
@@ -137,7 +157,7 @@ export function SeasonRoadmap() {
           </span>
         )}
         <div className="ml-auto flex items-center gap-1 rounded-md bg-[color:var(--color-surface-dim)] p-1">
-          {(Object.entries(ZOOM_LABELS) as [ZoomLevel, string][]).map(([key, label]) => (
+          {availableZoomLevels.map((key) => (
             <button
               key={key}
               type="button"
@@ -148,7 +168,7 @@ export function SeasonRoadmap() {
                   : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]'
               }`}
             >
-              {label}
+              {ZOOM_LABELS[key]}
             </button>
           ))}
         </div>

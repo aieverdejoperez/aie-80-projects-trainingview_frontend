@@ -58,6 +58,7 @@ const AUTH_COOKIE = 'tv_session';
 // `boundaries:audit` garantiza que ningún link interno quede hardcodeado.
 const ALIAS_REDIRECTS_301: Record<string, string> = {
   '/help': ROUTES.landing.support(),
+  '/login': ROUTES.auth.login(),
 };
 
 function localeFromPathname(pathname: string): string | null {

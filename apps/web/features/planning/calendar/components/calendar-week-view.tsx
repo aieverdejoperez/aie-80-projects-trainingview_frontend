@@ -45,8 +45,12 @@ export function CalendarWeekView(props: CalendarViewProps) {
 
   useEffect(() => {
     if (scrollContainerRef.current) {
-      // Scroll to 07:00 (7 * 80px = 560px)
-      scrollContainerRef.current.scrollTop = 560;
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      const nowTopPos = (currentHour + currentMinute / 60) * 80;
+      // Centrar el momento actual "Ahora" al entrar en la vista semanal
+      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 180);
     }
   }, []);
 
@@ -72,31 +76,34 @@ export function CalendarWeekView(props: CalendarViewProps) {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full h-[calc(100vh-140px)]">
           {/* Columna Izquierda: Week Time Grid */}
           <div className="flex flex-col w-full h-full bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
-            {/* Header de la grid (días) */}
-            <div className="grid grid-cols-7 border-b border-[color:var(--color-border-soft)]">
-              {currentWeek?.map((cell, i) => (
-                <div
-                  key={cell.dateISO}
-                  className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)]"
-                >
-                  <Text
-                    tone="faint"
-                    className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+            {/* Header de la grid (días) — alineado exactamente con la columna de horas (w-14) */}
+            <div className="flex border-b border-[color:var(--color-border-soft)]">
+              <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]" />
+              <div className="grid flex-1 grid-cols-7">
+                {currentWeek?.map((cell, i) => (
+                  <div
+                    key={cell.dateISO}
+                    className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)]"
                   >
-                    {monthGrid.weekdayLabels[i]}
-                  </Text>
-                  <Text
-                    className={cn(
-                      'text-lg font-bold mt-1',
-                      cell.isToday
-                        ? 'text-[color:var(--color-primary)]'
-                        : 'text-[color:var(--color-text-strong)]',
-                    )}
-                  >
-                    {cell.dayNumber}
-                  </Text>
-                </div>
-              ))}
+                    <Text
+                      tone="faint"
+                      className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                    >
+                      {monthGrid.weekdayLabels[i]}
+                    </Text>
+                    <Text
+                      className={cn(
+                        'text-lg font-bold mt-1',
+                        cell.isToday
+                          ? 'text-[color:var(--color-primary)]'
+                          : 'text-[color:var(--color-text-strong)]',
+                      )}
+                    >
+                      {cell.dayNumber}
+                    </Text>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Cuerpo de la grid (Horas) - con scroll si es necesario */}

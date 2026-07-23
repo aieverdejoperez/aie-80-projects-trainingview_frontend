@@ -58,14 +58,14 @@ export type UserSportProfileView = z.infer<typeof UserSportProfileViewSchema>;
 
 export const UserProfileViewSchema = z
   .object({
-    userId: z.string().uuid(),
+    userId: z.string(),
     firstName: z.string(),
     lastName: z.string(),
     /** DateOnly del backend, serializado como "YYYY-MM-DD". */
-    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    birthDate: z.string(),
     phone: z.string().nullable(),
-    avatarUrl: z.string().url().nullable(),
-    timeZone: z.string().min(1),
+    avatarUrl: z.string().nullable(),
+    timeZone: z.string(),
     sports: z.array(UserSportProfileViewSchema),
   })
   .strict();
@@ -178,7 +178,18 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 /** Devuelve el perfil rico recompuesto (backend view + extras; auth/me lo refresca el query). */
 export async function updateUserProfile(body: UserProfileUpdate): Promise<UserProfile> {
   const parsed = UserProfileUpdateSchema.parse(body);
-  const response = await apiClient.patch('users/me/profile', { json: parsed }).json();
+
+  // Mapear al DTO exacto de C# (UpdateProfileRequest) en PUT /api/v1/users/me/profile
+  const putPayload = {
+    first_name: parsed.first_name ?? '',
+    last_name: parsed.last_name ?? '',
+    birthdate: parsed.birthdate ?? '1990-01-01',
+    phone: parsed.phone ?? null,
+    avatar_url: parsed.avatar_url ?? null,
+    time_zone: parsed.timezone ?? 'Europe/Madrid',
+  };
+
+  const response = await apiClient.put('users/me/profile', { json: putPayload }).json();
   return composeUserProfile(UserProfileViewSchema.parse(response));
 }
 

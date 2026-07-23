@@ -46,6 +46,15 @@ export interface PlanningCreatorState {
   /** Sustituye el árbol local por la representación confirmada por el servidor. */
   hydratePlanning: (planning: Planning) => void;
 
+  // ─── Historial (Undo/Redo) ──────────────────────────────────────────────────
+  past: Planning[];
+  future: Planning[];
+  isDirty: boolean;
+  undo: () => void;
+  redo: () => void;
+  clearHistory: () => void;
+  setClean: () => void; // Llama a esto tras guardar en el servidor
+
   selectedMacroId: string | null;
   selectedMesoId: string | null;
   selectedMicroId: string | null;
@@ -314,11 +323,24 @@ function buildSeedPlanning(season: SeasonRef): Planning {
   return { ...buildInitialPlanning(), id: season.id, name: season.name, sport: season.sport };
 }
 
+// Helper para empujar al historial
+function pushHistory(state: PlanningCreatorState, nextActive: Planning) {
+  return {
+    past: [...state.past, state.active],
+    future: [],
+    active: nextActive,
+    isDirty: true,
+  };
+}
+
 export const usePlanningCreatorStore = create<PlanningCreatorState>()(
   persist(
     (set) => ({
       active: buildInitialPlanning(),
       planningsById: {},
+      past: [],
+      future: [],
+      isDirty: false,
 
       setActivePlanning: (season) =>
         set((s) => {
@@ -340,6 +362,9 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             selectedMacroId: null,
             selectedMesoId: null,
             selectedMicroId: null,
+            past: [],
+            future: [],
+            isDirty: false,
           };
         }),
 
@@ -360,8 +385,41 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             selectedMacroId: selectedMacro?.id ?? null,
             selectedMesoId: selectedMeso?.id ?? null,
             selectedMicroId: selectedMicro?.id ?? null,
+            past: [],
+            future: [],
+            isDirty: false,
           };
         }),
+
+      undo: () =>
+        set((s) => {
+          if (s.past.length === 0) return {};
+          const previous = s.past[s.past.length - 1]!;
+          const newPast = s.past.slice(0, s.past.length - 1);
+          return {
+            past: newPast,
+            future: [s.active, ...s.future],
+            active: previous,
+            isDirty: newPast.length > 0, // Simplified dirty check
+          };
+        }),
+
+      redo: () =>
+        set((s) => {
+          if (s.future.length === 0) return {};
+          const next = s.future[0]!;
+          const newFuture = s.future.slice(1);
+          return {
+            past: [...s.past, s.active],
+            future: newFuture,
+            active: next,
+            isDirty: true,
+          };
+        }),
+
+      clearHistory: () => set({ past: [], future: [] }),
+
+      setClean: () => set({ isDirty: false, past: [], future: [] }),
 
       selectedMacroId: null,
       selectedMesoId: null,
@@ -390,26 +448,29 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       // Renombrar toca solo el ÁRBOL. El nombre de la temporada (lista + slug) lo
       // lleva season-store: los componentes llaman también a `renameSeason`.
-      setName: (name) => set((s) => ({ active: { ...s.active, name } })),
+      setName: (name) => set((s) => pushHistory(s, { ...s.active, name })),
 
       renamePlanning: (planningId, name) =>
         set((s) => ({
-          active: s.active.id === planningId ? { ...s.active, name } : s.active,
+          ...pushHistory(s, s.active.id === planningId ? { ...s.active, name } : s.active),
           planningsById: s.planningsById[planningId]
             ? { ...s.planningsById, [planningId]: { ...s.planningsById[planningId]!, name } }
             : s.planningsById,
         })),
 
-      setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
+      setSport: (sport) => set((s) => pushHistory(s, { ...s.active, sport })),
 
       setRange: (startISO, endISO) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            start_date: startISO,
-            end_date: endISO,
-          }),
-        })),
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              start_date: startISO,
+              end_date: endISO,
+            }),
+          ),
+        ),
 
       addMacrocycle: (macrocycle) =>
         set((s) => {
@@ -427,92 +488,135 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             mesocycles: [],
           };
           const newPlanningEnd = macroEnd > s.active.end_date ? macroEnd : s.active.end_date;
-          return {
-            active: rebuild({
+          return pushHistory(
+            s,
+            rebuild({
               ...s.active,
               end_date: newPlanningEnd,
               macrocycles: [...s.active.macrocycles, newMacro],
             }),
-          };
+          );
         }),
 
       updateMacrocycle: (id, patch) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-          }),
-        })),
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+            }),
+          ),
+        ),
 
       removeMacrocycle: (id) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.filter((m) => m.id !== id),
-          }),
-        })),
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.filter((m) => m.id !== id),
+            }),
+          ),
+        ),
 
       addMesocycle: (macroId, mesocycle) =>
         set((s) => {
           let planningEnd = s.active.end_date;
-          const newMacros = s.active.macrocycles.map((macro) => {
-            if (macro.id !== macroId) return macro;
-            const lastMeso = macro.mesocycles[macro.mesocycles.length - 1];
-            const { start, end } = getNextMesoDates(macro.start_date, lastMeso?.end_date);
-            const mesoStart = isoDate(start);
-            const mesoEnd = isoDate(end);
+          // Ordenar macrociclos para calcular límites sin solapamiento
+          const sortedMacros = [...s.active.macrocycles].sort((a, b) =>
+            a.start_date.localeCompare(b.start_date),
+          );
+          const macroIndex = sortedMacros.findIndex((m) => m.id === macroId);
+          if (macroIndex < 0) return s;
 
-            const newMeso: Mesocycle = mesocycle ?? {
-              id: newId('meso'),
-              name: `Mesociclo ${macro.mesocycles.length + 1}`,
-              type: 'preparation_general',
-              start_date: mesoStart,
-              end_date: mesoEnd,
-              objectives: [],
-              microcycles: [],
-            };
-            const macroEnd = mesoEnd > macro.end_date ? mesoEnd : macro.end_date;
-            if (macroEnd > planningEnd) planningEnd = macroEnd;
-            return { ...macro, end_date: macroEnd, mesocycles: [...macro.mesocycles, newMeso] };
-          });
-          return {
-            active: rebuild({
+          const macro = sortedMacros[macroIndex];
+          if (!macro) return s;
+          const nextMacro = sortedMacros[macroIndex + 1];
+          const lastMeso = macro.mesocycles[macro.mesocycles.length - 1];
+
+          const { start, end } = getNextMesoDates(macro.start_date, lastMeso?.end_date);
+          const mesoStart = isoDate(start);
+          let mesoEnd = isoDate(end);
+
+          // Si existe un macrociclo posterior, no podemos sobrepasar su fecha de inicio
+          if (nextMacro) {
+            const maxMesoEnd = isoDate(addDays(parseISO(nextMacro.start_date), -1));
+            if (mesoStart >= nextMacro.start_date) {
+              console.warn(
+                '[Store] No hay espacio para otro mesociclo antes del siguiente macrociclo.',
+              );
+              return s;
+            }
+            if (mesoEnd > maxMesoEnd) {
+              mesoEnd = maxMesoEnd;
+            }
+          }
+
+          const newMeso: Mesocycle = mesocycle ?? {
+            id: newId('meso'),
+            name: `Mesociclo ${macro.mesocycles.length + 1}`,
+            type: 'preparation_general',
+            start_date: mesoStart,
+            end_date: mesoEnd,
+            objectives: [],
+            microcycles: [],
+          };
+
+          const macroEnd = mesoEnd > macro.end_date ? mesoEnd : macro.end_date;
+          if (macroEnd > planningEnd) planningEnd = macroEnd;
+
+          const newMacros = s.active.macrocycles.map((m) =>
+            m.id === macroId
+              ? { ...m, end_date: macroEnd, mesocycles: [...m.mesocycles, newMeso] }
+              : m,
+          );
+
+          return pushHistory(
+            s,
+            rebuild({
               ...s.active,
               end_date: planningEnd,
               macrocycles: newMacros,
             }),
-          };
+          );
         }),
 
       updateMesocycle: (macroId, mesoId, patch) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) =>
-                  meso.id === mesoId ? { ...meso, ...patch } : meso,
-                ),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) =>
+                    meso.id === mesoId ? { ...meso, ...patch } : meso,
+                  ),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       removeMesocycle: (macroId, mesoId) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.filter((meso) => meso.id !== mesoId),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.filter((meso) => meso.id !== mesoId),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       addMicrocycle: (macroId, mesoId, microcycle) =>
         set((s) => {
@@ -543,277 +647,307 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             if (macroEnd > planningEnd) planningEnd = macroEnd;
             return { ...macro, end_date: macroEnd, mesocycles: newMesos };
           });
-          return {
-            active: rebuild({
+          return pushHistory(
+            s,
+            rebuild({
               ...s.active,
               end_date: planningEnd,
               macrocycles: newMacros,
             }),
-          };
+          );
         }),
 
       updateMicrocycle: (macroId, mesoId, microId, patch) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) =>
-                      micro.id === microId ? { ...micro, ...patch } : micro,
-                    ),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) =>
+                        micro.id === microId ? { ...micro, ...patch } : micro,
+                      ),
+                    };
+                  }),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       removeMicrocycle: (macroId, mesoId, microId) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.filter((micro) => micro.id !== microId),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.filter((micro) => micro.id !== microId),
+                    };
+                  }),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       addDay: (macroId, mesoId, microId) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      if (micro.days.length >= 21) return micro;
-                      const lastDate =
-                        micro.days.length > 0
-                          ? parseISO(micro.days[micro.days.length - 1]!.date)
-                          : parseISO(micro.start_date);
-                      const newDate = addDays(lastDate, 1);
-                      return {
-                        ...micro,
-                        end_date: isoDate(newDate),
-                        days: [
-                          ...micro.days,
-                          {
-                            id: newId('day'),
-                            date: isoDate(newDate),
-                            name: '',
-                            notes: '',
-                            sessions: [],
-                          },
-                        ],
-                      };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        if (micro.days.length >= 21) return micro;
+                        const lastDate =
+                          micro.days.length > 0
+                            ? parseISO(micro.days[micro.days.length - 1]!.date)
+                            : parseISO(micro.start_date);
+                        const newDate = addDays(lastDate, 1);
+                        return {
+                          ...micro,
+                          end_date: isoDate(newDate),
+                          days: [
+                            ...micro.days,
+                            {
+                              id: newId('day'),
+                              date: isoDate(newDate),
+                              name: '',
+                              notes: '',
+                              sessions: [],
+                            },
+                          ],
+                        };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       removeDay: (macroId, mesoId, microId, dayId) =>
-        set((s) => ({
-          active: rebuild({
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      if (micro.days.length <= 2) return micro;
-                      const filtered = micro.days.filter((d) => d.id !== dayId);
-                      const start = parseISO(micro.start_date);
-                      const reseq = filtered.map((day, idx) => ({
-                        ...day,
-                        date: isoDate(addDays(start, idx)),
-                      }));
-                      const newEnd =
-                        reseq.length > 0 ? reseq[reseq.length - 1]!.date : micro.start_date;
-                      return { ...micro, end_date: newEnd, days: reseq };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        if (micro.days.length <= 2) return micro;
+                        const filtered = micro.days.filter((d) => d.id !== dayId);
+                        const start = parseISO(micro.start_date);
+                        const reseq = filtered.map((day, idx) => ({
+                          ...day,
+                          date: isoDate(addDays(start, idx)),
+                        }));
+                        const newEnd =
+                          reseq.length > 0 ? reseq[reseq.length - 1]!.date : micro.start_date;
+                        return { ...micro, end_date: newEnd, days: reseq };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          }),
-        })),
+          ),
+        ),
 
       updateDay: (macroId, mesoId, microId, dayId, patch) =>
-        set((s) => ({
-          active: {
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      return {
-                        ...micro,
-                        days: micro.days.map((day) =>
-                          day.id === dayId ? { ...day, ...patch } : day,
-                        ),
-                      };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        return {
+                          ...micro,
+                          days: micro.days.map((day) =>
+                            day.id === dayId ? { ...day, ...patch } : day,
+                          ),
+                        };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          },
-        })),
+          ),
+        ),
 
       addSession: (macroId, mesoId, microId, dayId, session) =>
-        set((s) => ({
-          active: {
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      return {
-                        ...micro,
-                        days: micro.days.map((day) => {
-                          if (day.id !== dayId) return day;
-                          const newSession: Session = session ?? {
-                            id: newId('sess'),
-                            name: `Sesión ${day.sessions.length + 1}`,
-                            type: 'endurance',
-                            duration_min: 60,
-                            intensity: 'moderate',
-                            description: '',
-                          };
-                          return { ...day, sessions: [...day.sessions, newSession] };
-                        }),
-                      };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        return {
+                          ...micro,
+                          days: micro.days.map((day) => {
+                            if (day.id !== dayId) return day;
+                            const newSession: Session = session ?? {
+                              id: newId('sess'),
+                              name: `Sesión ${day.sessions.length + 1}`,
+                              type: 'endurance',
+                              duration_min: 60,
+                              intensity: 'moderate',
+                              description: '',
+                            };
+                            return { ...day, sessions: [...day.sessions, newSession] };
+                          }),
+                        };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          },
-        })),
+          ),
+        ),
 
       setMicroZoneTime: (microId, zone, minutes) =>
-        set((s) => ({
-          active: {
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => ({
-              ...macro,
-              mesocycles: macro.mesocycles.map((meso) => ({
-                ...meso,
-                microcycles: meso.microcycles.map((micro) =>
-                  micro.id === microId ? applyZoneTimeToMicro(micro, zone, minutes) : micro,
-                ),
-              })),
+        set((s) => {
+          let updated = false;
+          const nextMacrocycles = s.active.macrocycles.map((macro) => ({
+            ...macro,
+            mesocycles: macro.mesocycles.map((meso) => ({
+              ...meso,
+              microcycles: meso.microcycles.map((micro) => {
+                if (micro.id === microId) {
+                  updated = true;
+                  return applyZoneTimeToMicro(micro, zone, minutes);
+                }
+                return micro;
+              }),
             })),
-          },
-        })),
+          }));
+          return updated
+            ? pushHistory(s, rebuild({ ...s.active, macrocycles: nextMacrocycles }))
+            : {};
+        }),
 
       updateSession: (macroId, mesoId, microId, dayId, sessionId, patch) =>
-        set((s) => ({
-          active: {
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      return {
-                        ...micro,
-                        days: micro.days.map((day) => {
-                          if (day.id !== dayId) return day;
-                          return {
-                            ...day,
-                            sessions: day.sessions.map((sess) =>
-                              sess.id === sessionId ? { ...sess, ...patch } : sess,
-                            ),
-                          };
-                        }),
-                      };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        return {
+                          ...micro,
+                          days: micro.days.map((day) => {
+                            if (day.id !== dayId) return day;
+                            return {
+                              ...day,
+                              sessions: day.sessions.map((sess) =>
+                                sess.id === sessionId ? { ...sess, ...patch } : sess,
+                              ),
+                            };
+                          }),
+                        };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          },
-        })),
+          ),
+        ),
 
       removeSession: (macroId, mesoId, microId, dayId, sessionId) =>
-        set((s) => ({
-          active: {
-            ...s.active,
-            macrocycles: s.active.macrocycles.map((macro) => {
-              if (macro.id !== macroId) return macro;
-              return {
-                ...macro,
-                mesocycles: macro.mesocycles.map((meso) => {
-                  if (meso.id !== mesoId) return meso;
-                  return {
-                    ...meso,
-                    microcycles: meso.microcycles.map((micro) => {
-                      if (micro.id !== microId) return micro;
-                      return {
-                        ...micro,
-                        days: micro.days.map((day) => {
-                          if (day.id !== dayId) return day;
-                          return {
-                            ...day,
-                            sessions: day.sessions.filter((sess) => sess.id !== sessionId),
-                          };
-                        }),
-                      };
-                    }),
-                  };
-                }),
-              };
+        set((s) =>
+          pushHistory(
+            s,
+            rebuild({
+              ...s.active,
+              macrocycles: s.active.macrocycles.map((macro) => {
+                if (macro.id !== macroId) return macro;
+                return {
+                  ...macro,
+                  mesocycles: macro.mesocycles.map((meso) => {
+                    if (meso.id !== mesoId) return meso;
+                    return {
+                      ...meso,
+                      microcycles: meso.microcycles.map((micro) => {
+                        if (micro.id !== microId) return micro;
+                        return {
+                          ...micro,
+                          days: micro.days.map((day) => {
+                            if (day.id !== dayId) return day;
+                            return {
+                              ...day,
+                              sessions: day.sessions.filter((sess) => sess.id !== sessionId),
+                            };
+                          }),
+                        };
+                      }),
+                    };
+                  }),
+                };
+              }),
             }),
-          },
-        })),
+          ),
+        ),
 
       reset: () =>
         set(() => ({
