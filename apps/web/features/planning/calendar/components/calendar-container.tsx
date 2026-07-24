@@ -43,6 +43,7 @@ import type {
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
+import { SessionDetailModal } from './session-detail-modal';
 
 const MAX_CHIPS_PER_DAY = 6;
 
@@ -259,6 +260,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const activeTab: CalendarViewTab = activeView === 'programming' ? 'schedule' : activeView;
   const [sportFilter, setSportFilter] = useState<CalendarSport | null>(null);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
   const track = useTrack();
 
   // Día seleccionado: por defecto hoy.
@@ -582,8 +584,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [selectedDate, activeView]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
-  const onOpenSession = useCallback((_sessionId: string) => {
-    // TODO Pedro/Carles: abrir el drawer de detalle de sesión cuando exista su contrato.
+  const onOpenSession = useCallback((sessionId: string) => {
+    setOpenedSessionId(sessionId);
   }, []);
   const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onToggleSportFilter = useCallback(() => {
@@ -775,6 +777,13 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
           open={showNewSessionModal}
           initialDate={newSessionDate}
           onClose={handleCloseNewSession}
+        />
+      )}
+      {openedSessionId && (
+        <SessionDetailModal
+          open={!!openedSessionId}
+          sessionId={openedSessionId}
+          onClose={() => setOpenedSessionId(null)}
         />
       )}
     </>

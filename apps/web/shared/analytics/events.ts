@@ -449,6 +449,18 @@ export const Events = {
     category: 'analytics',
     description: 'User opened a session from the day-detail sidebar.',
   },
+  'planning.calendar.session_detail.change_tab': {
+    category: 'analytics',
+    description: 'User switched tabs inside the session detail modal.',
+  },
+  'planning.calendar.session_detail.complete': {
+    category: 'analytics',
+    description: 'User marked a session as completed from the session detail modal.',
+  },
+  'planning.calendar.session_detail.close': {
+    category: 'analytics',
+    description: 'User closed the session detail modal.',
+  },
   'planning.calendar.expand_day': {
     category: 'analytics',
     description: 'User expanded the overflow sessions of a day cell.',
