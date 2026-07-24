@@ -1,8 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { VisibilityReview } from '../api/contracts/visibility-review.contract';
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  resetMutationOptions: null as null | {
+    onConflict?: () => void;
+    onError?: (error: unknown) => void;
+  },
   reviewQuery: {
     data: {
       review_token: 'review-token',
@@ -16,7 +21,7 @@ const mocks = vi.hoisted(() => ({
           activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
         },
       ],
-    },
+    } as VisibilityReview | null,
     isFetching: false,
     isError: false,
   },
@@ -33,12 +38,40 @@ vi.mock('@/features/planning/seasons', () => ({
 }));
 vi.mock('../api/queries/use-visibility-review', () => ({
   useVisibilityReviewQuery: () => mocks.reviewQuery,
-  useVisibilityResetMutation: () => mocks.resetMutation,
+  useVisibilityResetMutation: (options: {
+    onConflict?: () => void;
+    onError?: (error: unknown) => void;
+  }) => {
+    mocks.resetMutationOptions = options;
+    return mocks.resetMutation;
+  },
 }));
 
 import { VisibilityReviewPage } from './visibility-review-page';
 
 describe('VisibilityReviewPage', () => {
+  beforeEach(() => {
+    mocks.mutate.mockReset();
+    mocks.resetMutation.mutate.mockReset();
+    mocks.resetMutation.isPending = false;
+    mocks.resetMutationOptions = null;
+    mocks.reviewQuery.data = {
+      review_token: 'review-token',
+      target_is_public: true,
+      counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
+      planifications: [
+        {
+          planification_id: 'plan-1',
+          name: 'Plan principal',
+          counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
+          activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
+        },
+      ],
+    };
+    mocks.reviewQuery.isFetching = false;
+    mocks.reviewQuery.isError = false;
+  });
+
   it('cancels without invoking reset and submits the reviewed token', () => {
     render(<VisibilityReviewPage />);
 
@@ -56,6 +89,45 @@ describe('VisibilityReviewPage', () => {
     });
   });
 
+  it('shows loading and disables the flow while the review is fetching', () => {
+    const view = render(<VisibilityReviewPage />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hacer pública' })[0]!);
+
+    mocks.reviewQuery.isFetching = true;
+    view.rerender(<VisibilityReviewPage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando revisión de visibilidad');
+    expect(screen.getAllByRole('button', { name: 'Hacer pública' })[0]).toBeDisabled();
+  });
+
+  it('shows the review error without exposing a confirmation action', () => {
+    const view = render(<VisibilityReviewPage />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hacer pública' })[0]!);
+
+    mocks.reviewQuery.data = null;
+    mocks.reviewQuery.isError = true;
+    view.rerender(<VisibilityReviewPage />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo revisar la visibilidad');
+    expect(
+      screen.queryByRole('button', { name: 'Cambiar y volver a heredar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders the stale-token error after a conflict without retrying reset', () => {
+    render(<VisibilityReviewPage />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hacer pública' })[0]!);
+    expect(mocks.resetMutationOptions?.onConflict).toBeDefined();
+
+    act(() => {
+      mocks.resetMutationOptions?.onConflict?.();
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La revisión quedó obsoleta');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.resetMutation.mutate).not.toHaveBeenCalled();
+  });
+
   it('disables all confirmation actions while reset is pending', () => {
     const view = render(<VisibilityReviewPage />);
 
@@ -64,6 +136,5 @@ describe('VisibilityReviewPage', () => {
     view.rerender(<VisibilityReviewPage />);
     expect(screen.getByRole('button', { name: 'Cambiar conservando' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cambiar y volver a heredar' })).toBeDisabled();
-    mocks.resetMutation.isPending = false;
   });
 });

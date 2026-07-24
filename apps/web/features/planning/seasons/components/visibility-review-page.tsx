@@ -203,6 +203,12 @@ export function VisibilityReviewPage() {
             </button>
           </div>
         </div>
+        {reviewRequest && reviewQuery.isFetching ? (
+          <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+            Cargando revisión de visibilidad…
+          </p>
+        ) : null}
+
         {reviewRequest?.target === 'season' && reviewQuery.data ? (
           <CountSummary review={reviewQuery.data} />
         ) : null}
