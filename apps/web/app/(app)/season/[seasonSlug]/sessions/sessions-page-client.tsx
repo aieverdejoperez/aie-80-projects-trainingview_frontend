@@ -3,7 +3,7 @@
 import {
   SessionEditorContainer,
   SessionsEmptyState,
-  WeeklyPlannerView,
+  WeeklyPlannerContainer,
   useSessionsQuery,
 } from '@/features/planning/sessions';
 import { Spinner } from '@/shared/ui';
@@ -24,7 +24,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     return (
       <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
         <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-          <WeeklyPlannerView sessions={sessions ?? []} seasonSlug={seasonSlug} />
+          <WeeklyPlannerContainer sessions={sessions ?? []} seasonSlug={seasonSlug} />
         </div>
         <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
           <SessionEditorContainer />

@@ -5,9 +5,9 @@
 // Fila 2: SportProfileBar embebido (sport · specific · intensity · material) — un solo card.
 // Tokens-only (no hex literales). A11y: cada selector con aria-label, acciones con title + sr-only.
 
+import { useMyTeamQuery } from '@/features/planning/my-team/api/queries';
 import { useUpdateSessionMutation } from '@/features/planning/sessions/api/queries';
 import { toUpdateSessionRequest } from '@/lib/data/session-editor-mappers';
-import { MOCK_ATHLETES, MOCK_SEASONS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
 import { Cloud, CloudOff, Loader2, Settings as SettingsIcon, Share2 } from 'lucide-react';
@@ -35,6 +35,13 @@ function formatDate(iso: string): string {
 }
 
 // PillComponents eliminados a favor del diseño estricto de Figma.
+
+// Color de avatar determinista a partir del id (el contrato my-team no trae color).
+function athleteAvatarColor(seed: string): string {
+  let hash = 0;
+  for (const ch of seed) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  return `oklch(0.72 0.14 ${hash})`;
+}
 
 interface ActionIconProps {
   label: string;
@@ -92,21 +99,22 @@ export function SessionEditorHeader() {
   });
   const syncing = updateSession.isPending;
 
-  const athlete = useMemo(
-    () => MOCK_ATHLETES.find((a) => a.id === draft.athleteId) ?? MOCK_ATHLETES[0]!,
-    [draft.athleteId],
-  );
-  const season = useMemo(
-    () => MOCK_SEASONS.find((s) => s.id === draft.seasonId) ?? MOCK_SEASONS[0]!,
-    [draft.seasonId],
-  );
+  // Atleta desde GET planning/my-team (contrato real; MSW mientras el módulo no esté
+  // en NEXT_PUBLIC_REAL_APP_MODULES). Fallback al primer atleta del roster.
+  const myTeam = useMyTeamQuery();
+  const athlete = useMemo(() => {
+    const roster = (myTeam.data?.members ?? []).filter((m) => m.role === 'athlete');
+    return roster.find((m) => m.id === draft.athleteId) ?? roster[0] ?? null;
+  }, [myTeam.data, draft.athleteId]);
+  const athleteName = athlete?.name ?? 'Atleta';
+  const avatarColor = athleteAvatarColor(athlete?.id ?? athleteName);
 
   function onSync() {
     setSyncError(null);
     updateSession.mutate({ id: draft.id, body: toUpdateSessionRequest(draft) });
   }
 
-  const initials = athlete.name
+  const initials = athleteName
     .split(' ')
     .slice(0, 2)
     .map((p) => p[0])
@@ -147,13 +155,13 @@ export function SessionEditorHeader() {
             <div
               className="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold text-white"
               style={{
-                background: `linear-gradient(135deg, ${athlete.avatarColor}, color-mix(in oklch, ${athlete.avatarColor} 70%, var(--color-primary)))`,
+                background: `linear-gradient(135deg, ${avatarColor}, color-mix(in oklch, ${avatarColor} 70%, var(--color-primary)))`,
               }}
               aria-hidden
             >
               {initials}
             </div>
-            <span>{athlete.name}</span>
+            <span>{athleteName}</span>
             <span>&middot;</span>
             <span>
               {formatDate(draft.date)} &middot; {draft.time}
