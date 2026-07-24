@@ -2,7 +2,7 @@
 
 import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
 import { ROUTES } from '@/lib/routes/gen';
-import { Button, Heading, Icon, Text } from '@/shared/ui';
+import { Button, Heading, Text } from '@/shared/ui';
 import Link from 'next/link';
 
 interface SessionsEmptyStateProps {
@@ -12,55 +12,55 @@ interface SessionsEmptyStateProps {
 export function SessionsEmptyState({ seasonSlug }: SessionsEmptyStateProps) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center animate-in fade-in zoom-in-95 duration-500">
-      <div className="mb-6 rounded-full bg-primary/10 p-6">
-        <Icon name="calendar" className="h-12 w-12 text-primary" />
-      </div>
+      <div className="flex max-w-2xl flex-col items-center justify-center space-y-6">
+        <Text className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+          EMPIEZA AQUÍ
+        </Text>
 
-      <Heading level={4} className="mb-2 text-foreground">
-        Aún no hay sesiones programadas
-      </Heading>
-
-      <Text tone="muted" className="mb-8 max-w-md">
-        Comienza a planificar tu temporada creando tu primera sesión de entrenamiento o utiliza
-        nuestro asistente SIKU para generar una estructura inteligente.
-      </Text>
-
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <Button
-          eventId="planning.session.empty.assistant"
-          asChild
-          variant="primary"
-          size="lg"
-          className="gap-2 transition-transform hover:scale-105"
+        <Heading
+          level={1}
+          className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground"
         >
-          <Link
-            href={withSeasonSlug(
-              ROUTES.app.season.bySeason.sessions.create.assistant(),
-              seasonSlug,
-            )}
+          Crea tu primera sesión
+          <br />
+          de entrenamiento
+        </Heading>
+
+        <Text tone="muted" className="max-w-lg text-lg">
+          Desde cero, a partir de una plantilla oficial o con SIKU. Estructura tus bloques, zonas y
+          materiales en minutos.
+        </Text>
+
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row">
+          <Button
+            eventId="planning.session.empty.manual"
+            asChild
+            variant="primary"
+            size="lg"
+            className="rounded-full font-semibold"
           >
-            <Icon name="sparkles" className="h-4 w-4" />
-            Crear con Asistente
-          </Link>
-        </Button>
-        <Button
-          eventId="planning.session.empty.manual"
-          asChild
-          variant="secondary"
-          size="lg"
-          className="gap-2 transition-transform hover:scale-105"
-        >
-          {/*
-            Antes apuntaba a un segmento `sessions/new` que NO existe en app/: era un 404.
-            Se redirige al editor de sesiones, que es la superficie de alta manual que sí
-            existe hoy. Si el diseño pide una pantalla propia de creación manual, hay que
-            crearla y declararla en lib/routes/config.ts antes de enlazarla.
-          */}
-          <Link href={withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}>
-            <Icon name="plus" className="h-4 w-4" />
-            Creación Manual
-          </Link>
-        </Button>
+            <Link href={withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}>
+              + Nueva sesión
+            </Link>
+          </Button>
+
+          <Button
+            eventId="planning.session.empty.assistant"
+            asChild
+            variant="secondary"
+            size="lg"
+            className="rounded-full font-semibold"
+          >
+            <Link
+              href={withSeasonSlug(
+                ROUTES.app.season.bySeason.sessions.create.assistant(),
+                seasonSlug,
+              )}
+            >
+              Generar con SIKU
+            </Link>
+          </Button>
+        </div>
       </div>
     </div>
   );

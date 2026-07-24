@@ -10,3 +10,4 @@ export type {
 export { SessionEditorContainer } from './components/session-editor-container';
 export { SessionsEmptyState } from './components/sessions-empty-state';
 export { SessionAssistantContainer } from './components/session-assistant-container';
+export { WeeklyPlannerView } from './components/weekly-planner-view';

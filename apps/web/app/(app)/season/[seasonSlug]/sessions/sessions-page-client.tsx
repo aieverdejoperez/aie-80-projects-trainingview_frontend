@@ -3,6 +3,7 @@
 import {
   SessionEditorContainer,
   SessionsEmptyState,
+  WeeklyPlannerView,
   useSessionsQuery,
 } from '@/features/planning/sessions';
 import { Spinner } from '@/shared/ui';
@@ -20,7 +21,16 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   // Fallback to Editor if error or if we have sessions
   if (isError || (sessions && sessions.length > 0)) {
-    return <SessionEditorContainer />;
+    return (
+      <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
+        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
+          <WeeklyPlannerView sessions={sessions ?? []} seasonSlug={seasonSlug} />
+        </div>
+        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
+          <SessionEditorContainer />
+        </div>
+      </div>
+    );
   }
 
   // Si no hay sesiones, renderizamos el empty state
