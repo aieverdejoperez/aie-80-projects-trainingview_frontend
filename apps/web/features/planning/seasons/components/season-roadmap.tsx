@@ -3,7 +3,7 @@
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   MesoType,
   MesocycleCreator as Mesocycle,
@@ -37,6 +37,22 @@ const MICRO_FOCUS_SHORT: Record<MicroFocus, string> = {
   taper: 'T',
 };
 
+type ZoomLevel = '3m' | '6m' | '1y' | '2y';
+
+const ZOOM_PIXELS_PER_WEEK: Record<ZoomLevel, number> = {
+  '3m': 80,
+  '6m': 44,
+  '1y': 22,
+  '2y': 11,
+};
+
+const ZOOM_LABELS: Record<ZoomLevel, string> = {
+  '3m': '3 meses',
+  '6m': '6 meses',
+  '1y': '1 año',
+  '2y': '2 años',
+};
+
 export function SeasonRoadmap() {
   const planning = usePlanningCreatorStore((s) => s.active);
 
@@ -45,9 +61,29 @@ export function SeasonRoadmap() {
 
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
-  // Ancho mínimo por semana: garantiza legibilidad y activa scroll horizontal
-  // en lugar de comprimir barras. Patrón estándar de Jira/Linear/Asana.
-  const timelineMinWidth = Math.max(560, totalWeeks * 44);
+
+  const availableZoomLevels = useMemo(() => {
+    const levels: ZoomLevel[] = ['3m'];
+    if (totalWeeks > 16) levels.push('6m');
+    if (totalWeeks > 32) levels.push('1y');
+    if (totalWeeks > 64) levels.push('2y');
+    return levels;
+  }, [totalWeeks]);
+
+  const [zoom, setZoom] = useState<ZoomLevel>(
+    availableZoomLevels.includes('6m')
+      ? '6m'
+      : availableZoomLevels[availableZoomLevels.length - 1]!,
+  );
+
+  // Auto-adjust zoom if the planning duration shrinks
+  useEffect(() => {
+    if (!availableZoomLevels.includes(zoom)) {
+      setZoom(availableZoomLevels[availableZoomLevels.length - 1]!);
+    }
+  }, [availableZoomLevels, zoom]);
+  // Ancho mínimo: basado en el nivel de zoom para ensanchar o encoger la gráfica.
+  const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
   const monthBands = useMemo(
     () => buildMonthBands(seasonStart, seasonEnd, seasonDays),
@@ -120,6 +156,22 @@ export function SeasonRoadmap() {
             {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
           </span>
         )}
+        <div className="ml-auto flex items-center gap-1 rounded-md bg-[color:var(--color-surface-dim)] p-1">
+          {availableZoomLevels.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setZoom(key)}
+              className={`rounded-sm px-2 py-1 text-2xs font-semibold transition-colors ${
+                zoom === key
+                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]'
+              }`}
+            >
+              {ZOOM_LABELS[key]}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="overflow-x-auto">

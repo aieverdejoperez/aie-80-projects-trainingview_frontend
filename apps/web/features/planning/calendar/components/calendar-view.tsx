@@ -296,7 +296,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
       {/* Column 2: Metrics (Center) */}
       <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
         <div className="flex flex-col justify-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
             Volumen
           </span>
           <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
@@ -304,7 +304,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
           </span>
         </div>
         <div className="flex flex-col justify-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
             Distancia
           </span>
           <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
@@ -312,7 +312,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
           </span>
         </div>
         <div className="flex flex-col justify-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
             Sesiones
           </span>
           <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
@@ -320,7 +320,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
           </span>
         </div>
         <div className="flex flex-col justify-center">
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
             Carga Media
           </span>
           <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
@@ -331,7 +331,7 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
 
       {/* Column 3: Sport Distribution (Right) */}
       <div className="flex flex-col justify-center gap-1.5">
-        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+        <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
           Distribución por deporte
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
@@ -506,7 +506,7 @@ function DayCell({
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-[10px] text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-md text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
       >
         <Icon name="plus" size={14} className="opacity-60" />
       </button>
@@ -541,7 +541,7 @@ function SessionChip({
 
       return (
         <div
-          className="w-full overflow-hidden rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm cursor-grab active:cursor-grabbing"
+          className="w-full overflow-hidden rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm cursor-grab active:cursor-grabbing"
           draggable={true}
           onDragStart={(e) => {
             e.dataTransfer.setData('text/plain', chip.eventId);
@@ -614,7 +614,7 @@ function SessionChip({
                   {/* Column 1: Zone badge */}
                   <span className="flex-1 flex items-center">
                     <span
-                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-[4px] font-bold text-slate-900 text-3xs leading-none"
+                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-sm font-bold text-slate-900 text-3xs leading-none"
                       style={{ backgroundColor: `var(${zone.colorVar})` }}
                     >
                       {zone.label}
@@ -702,7 +702,7 @@ function SessionChip({
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="w-full text-left px-3 py-2.5 rounded-[10px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
+      className="w-full text-left px-3 py-2.5 rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
     >
       <Icon
         name={iconName}
@@ -980,13 +980,13 @@ function CalendarFilter({ onFilterChange }: { onFilterChange?: (filter: string) 
             eventId="planning.calendar.toggle_sport_filter"
             variant="primary"
             size="sm"
-            className="rounded-[10px] px-3 py-1.5 text-xs font-semibold bg-[color:var(--color-text-strong)] text-[color:var(--color-bg)] hover:bg-[color:var(--color-text-strong)]/90 flex items-center gap-1.5"
+            className="rounded-md px-3 py-1.5 text-xs font-semibold bg-[color:var(--color-text-strong)] text-[color:var(--color-bg)] hover:bg-[color:var(--color-text-strong)]/90 flex items-center gap-1.5"
           >
             {filter}
             <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={14} />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-40 p-1.5 flex flex-col gap-0.5 rounded-[12px]" align="end">
+        <PopoverContent className="w-40 p-1.5 flex flex-col gap-0.5 rounded-lg" align="end">
           {options.map((opt) => (
             <button
               key={opt}
@@ -996,7 +996,7 @@ function CalendarFilter({ onFilterChange }: { onFilterChange?: (filter: string) 
                 setIsOpen(false);
               }}
               className={cn(
-                'text-sm font-semibold px-3 py-2 rounded-[8px] text-left transition-colors',
+                'text-sm font-semibold px-3 py-2 rounded-md text-left transition-colors',
                 filter === opt
                   ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
                   : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',

@@ -246,7 +246,12 @@ export interface UseUpdatePlanMutationOptions {
 export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation<PlanDetailResponse, unknown, { planId: string; body: PlanUpdateRequest }>({
-    mutationFn: ({ planId, body }) => updatePlan(planId, body),
+    mutationFn: ({ planId, body }) => {
+      if (!planId) {
+        throw new Error('No planId provided for updatePlan');
+      }
+      return updatePlan(planId, body);
+    },
     onSuccess: (data, { planId }) => {
       void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
       if (options.seasonId) {
@@ -272,7 +277,12 @@ export interface UseCreatePlanMutationOptions {
 export function useCreatePlanMutation(options: UseCreatePlanMutationOptions) {
   const queryClient = useQueryClient();
   return useMutation<PlanCreateResponse, unknown, PlanCreateRequest>({
-    mutationFn: (body) => createPlan(options.seasonId, body),
+    mutationFn: (body) => {
+      if (!options.seasonId) {
+        throw new Error('No seasonId provided for createPlan');
+      }
+      return createPlan(options.seasonId, body);
+    },
     onSuccess: (data) => {
       void queryClient.invalidateQueries({
         queryKey: planVersionsKey(options.seasonId),
@@ -292,7 +302,12 @@ export interface UseActivatePlanMutationOptions {
 export function useActivatePlanMutation(options: UseActivatePlanMutationOptions) {
   const queryClient = useQueryClient();
   return useMutation<ActivatePlanResponse, unknown, string>({
-    mutationFn: (planId) => activatePlan(planId),
+    mutationFn: (planId) => {
+      if (!options.seasonId || !planId) {
+        throw new Error('No seasonId or planId provided for activatePlan');
+      }
+      return activatePlan(planId);
+    },
     onSuccess: (data) => {
       // Cambia el árbol que muestra el board + la lista de versiones + el
       // active_planning_id de la card del listado.

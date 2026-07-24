@@ -8,26 +8,8 @@ import type {
   Session,
 } from './api/contracts/planning-creator.contract';
 import { PlanningCreatorSchema } from './api/contracts/planning-creator.contract';
-import {
-  useActivePlanQuery,
-  useApplyCycleScheduleMutation,
-  useCreateSessionPlanMutation,
-  useDeleteMacrocycleMutation,
-  useDeleteMesocycleMutation,
-  useDeleteMicrocycleMutation,
-  useDeleteSessionPlanMutation,
-  useUpdateMacrocycleMutation,
-  useUpdateMesocycleMutation,
-  useUpdateMicrocycleMutation,
-  useUpdateSessionPlanMutation,
-} from './api/queries';
-import {
-  type CycleContext,
-  type CycleLevel,
-  type TimelineMutationResult,
-  proposeCycleCreation,
-  proposeCycleUpdate,
-} from './cycle-timeline';
+import { useActivePlanQuery, useUpdatePlanMutation } from './api/queries';
+import { proposeCycleCreation, proposeCycleUpdate } from './cycle-timeline';
 import { useActiveSeason } from './season-store';
 import { usePlanningCreatorStore } from './store';
 
@@ -36,6 +18,7 @@ export type PlanningSyncStatus = 'loading' | 'saving' | 'saved' | 'warning' | 'e
 export interface PlanningPersistence {
   status: PlanningSyncStatus;
   error: string | null;
+  savePlan: () => Promise<void>;
   createMacrocycle: () => void;
   updateMacrocycle: (macroId: string, patch: Partial<MacrocycleCreator>) => void;
   deleteMacrocycle: (macroId: string) => void;
@@ -74,49 +57,41 @@ function errorMessage(error: unknown): string {
 
 export function usePlanningPersistence(): PlanningPersistence {
   const season = useActiveSeason();
-  const active = usePlanningCreatorStore((state) => state.active);
   const hydratePlanning = usePlanningCreatorStore((state) => state.hydratePlanning);
+  const setClean = usePlanningCreatorStore((state) => state.setClean);
+
+  // Local mutators
+  const addLocalMacrocycle = usePlanningCreatorStore((state) => state.addMacrocycle);
   const updateLocalMacrocycle = usePlanningCreatorStore((state) => state.updateMacrocycle);
   const removeLocalMacrocycle = usePlanningCreatorStore((state) => state.removeMacrocycle);
+
+  const addLocalMesocycle = usePlanningCreatorStore((state) => state.addMesocycle);
   const updateLocalMesocycle = usePlanningCreatorStore((state) => state.updateMesocycle);
   const removeLocalMesocycle = usePlanningCreatorStore((state) => state.removeMesocycle);
+
+  const addLocalMicrocycle = usePlanningCreatorStore((state) => state.addMicrocycle);
   const updateLocalMicrocycle = usePlanningCreatorStore((state) => state.updateMicrocycle);
   const removeLocalMicrocycle = usePlanningCreatorStore((state) => state.removeMicrocycle);
+
   const addLocalSession = usePlanningCreatorStore((state) => state.addSession);
   const updateLocalSession = usePlanningCreatorStore((state) => state.updateSession);
   const removeLocalSession = usePlanningCreatorStore((state) => state.removeSession);
+
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastWarning, setLastWarning] = useState<string | null>(null);
 
   const activePlanQuery = useActivePlanQuery(season.id);
-  const planId = activePlanQuery.data?.id ?? active.id;
-  const updateTree = useApplyCycleScheduleMutation({ planId, seasonId: season.id });
-  const updateMacro = useUpdateMacrocycleMutation({ planId, seasonId: season.id });
-  const deleteMacro = useDeleteMacrocycleMutation({ planId, seasonId: season.id });
-  const updateMeso = useUpdateMesocycleMutation({ planId, seasonId: season.id });
-  const deleteMeso = useDeleteMesocycleMutation({ planId, seasonId: season.id });
-  const updateMicro = useUpdateMicrocycleMutation({ planId, seasonId: season.id });
-  const deleteMicro = useDeleteMicrocycleMutation({ planId, seasonId: season.id });
-  const createSessionPlan = useCreateSessionPlanMutation({ planId, seasonId: season.id });
-  const updateSessionPlan = useUpdateSessionPlanMutation({ planId, seasonId: season.id });
-  const deleteSessionPlan = useDeleteSessionPlanMutation({ planId, seasonId: season.id });
+  // Solo se persiste contra ids confirmados por el servidor; nunca contra el id del store persistido
+  const planId = activePlanQuery.data?.id ?? null;
 
-  const mutations = [
-    updateTree,
-    updateMacro,
-    deleteMacro,
-    updateMeso,
-    deleteMeso,
-    updateMicro,
-    deleteMicro,
-    createSessionPlan,
-    updateSessionPlan,
-    deleteSessionPlan,
-  ];
-  const isSaving = mutations.some((mutation) => mutation.isPending);
+  const updatePlan = useUpdatePlanMutation({ seasonId: season.id });
+
+  const isSaving = updatePlan.isPending;
 
   useEffect(() => {
     if (!activePlanQuery.data) return;
+    // No pisar ediciones locales sin guardar con un refetch
+    if (usePlanningCreatorStore.getState().isDirty) return;
     hydratePlanning(PlanningCreatorSchema.parse(activePlanQuery.data));
   }, [activePlanQuery.data, hydratePlanning]);
 
@@ -125,100 +100,81 @@ export function usePlanningPersistence(): PlanningPersistence {
     setLastError(null);
     setLastWarning(null);
   };
-  const applyTimelineMutation = (
-    result: TimelineMutationResult,
-    level: CycleLevel,
-    context: CycleContext = {},
-  ) => {
+
+  const applyLocalCascades = (result: ReturnType<typeof proposeCycleCreation>) => {
     if (!result.ok) {
-      setLastError(null);
       setLastWarning(result.message);
-      return;
+      return false;
     }
-    const previous = usePlanningCreatorStore.getState().active;
-    const previousIds = new Set(
-      level === 'macro'
-        ? previous.macrocycles.map((cycle) => cycle.id)
-        : level === 'meso'
-          ? (previous.macrocycles
-              .find((macro) => macro.id === context.macroId)
-              ?.mesocycles.map((cycle) => cycle.id) ?? [])
-          : (previous.macrocycles
-              .find((macro) => macro.id === context.macroId)
-              ?.mesocycles.find((meso) => meso.id === context.mesoId)
-              ?.microcycles.map((cycle) => cycle.id) ?? []),
-    );
-    const proposedCycles =
-      level === 'macro'
-        ? result.planning.macrocycles
-        : level === 'meso'
-          ? (result.planning.macrocycles.find((macro) => macro.id === context.macroId)
-              ?.mesocycles ?? [])
-          : (result.planning.macrocycles
-              .find((macro) => macro.id === context.macroId)
-              ?.mesocycles.find((meso) => meso.id === context.mesoId)?.microcycles ?? []);
-    const changed = proposedCycles.filter((cycle) => result.affectedIds.includes(cycle.id));
-    begin();
-    hydratePlanning(result.planning);
-    // Los descendientes recortados por la propuesta se guardan ANTES que el
-    // nivel mutado: encoger primero al hijo deja el árbol siempre consistente.
-    const persistCascades = async () => {
-      for (const adjustment of result.cascades) {
-        const body = { start_date: adjustment.start_date, end_date: adjustment.end_date };
-        if (adjustment.level === 'meso') {
-          await updateMeso.mutateAsync({
-            macroId: adjustment.macroId,
-            mesoId: adjustment.cycleId,
-            body,
-          });
-          continue;
-        }
-        await updateMicro.mutateAsync({
-          macroId: adjustment.macroId,
-          mesoId: adjustment.mesoId ?? '',
-          microId: adjustment.cycleId,
-          body,
+    // Update bounds based on cascades locally
+    for (const adjustment of result.cascades) {
+      if (adjustment.level === 'macro') {
+        updateLocalMacrocycle(adjustment.cycleId!, {
+          start_date: adjustment.start_date,
+          end_date: adjustment.end_date,
+        });
+      } else if (adjustment.level === 'meso') {
+        updateLocalMesocycle(adjustment.macroId!, adjustment.cycleId!, {
+          start_date: adjustment.start_date,
+          end_date: adjustment.end_date,
+        });
+      } else if (adjustment.level === 'micro') {
+        updateLocalMicrocycle(adjustment.macroId!, adjustment.mesoId!, adjustment.cycleId!, {
+          start_date: adjustment.start_date,
+          end_date: adjustment.end_date,
         });
       }
-    };
-    const persistLevel = () =>
-      updateTree.mutate(
-        {
-          level,
-          macro_id: context.macroId,
-          meso_id: context.mesoId,
-          cycles: changed.map((cycle) => ({
-            id: cycle.id,
-            create: !previousIds.has(cycle.id),
-            name: cycle.name,
-            start_date: cycle.start_date,
-            end_date: cycle.end_date,
-            type: 'type' in cycle ? cycle.type : undefined,
-            focus: 'focus' in cycle ? cycle.focus : undefined,
-            objectives: 'objectives' in cycle ? cycle.objectives : undefined,
-            notes: 'notes' in cycle ? cycle.notes : undefined,
-            color: 'color' in cycle ? cycle.color : undefined,
-            objective_id: 'objective_id' in cycle ? cycle.objective_id : undefined,
-          })),
-        },
-        {
-          onSuccess: (confirmed) => hydratePlanning(PlanningCreatorSchema.parse(confirmed)),
-          onError: (error) => {
-            hydratePlanning(previous);
-            fail(error);
-          },
-        },
-      );
+    }
+    return true;
+  };
 
-    if (result.cascades.length === 0) {
-      persistLevel();
+  const savePlan = async () => {
+    begin();
+    if (!planId) {
+      setLastError('La planificación aún no está sincronizada.');
       return;
     }
-    void persistCascades().then(persistLevel, (error) => {
-      hydratePlanning(previous);
+    try {
+      const { active: currentState } = usePlanningCreatorStore.getState();
+      const response = await updatePlan.mutateAsync({
+        planId,
+        body: {
+          name: currentState.name,
+          sport: currentState.sport,
+          start_date: currentState.start_date,
+          end_date: currentState.end_date,
+          macrocycles: currentState.macrocycles,
+        },
+      });
+      hydratePlanning(PlanningCreatorSchema.parse(response));
+      setClean();
+    } catch (error) {
       fail(error);
-    });
+      throw error;
+    }
   };
+
+  // Auto-save periódico cada 60 segundos si hay cambios sin guardar
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const { isDirty: dirty } = usePlanningCreatorStore.getState();
+      if (dirty && !updatePlan.isPending) {
+        savePlan().catch(() => {});
+      }
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [updatePlan.isPending, planId]);
+
+  // Guardar al cambiar de ruta/sección si hay cambios pendientes
+  useEffect(() => {
+    return () => {
+      const { active: current, isDirty: dirty } = usePlanningCreatorStore.getState();
+      // El closure captura un planId antiguo: no guardar el árbol de otro plan sobre él
+      if (dirty && current.id === planId) {
+        savePlan().catch(() => {});
+      }
+    };
+  }, [planId]);
 
   return {
     status: activePlanQuery.isPending
@@ -232,120 +188,82 @@ export function usePlanningPersistence(): PlanningPersistence {
             : 'saved',
     error: lastError ?? lastWarning,
 
+    savePlan,
+
     createMacrocycle: () => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
-      applyTimelineMutation(proposeCycleCreation(planning, 'macro'), 'macro');
+      const result = proposeCycleCreation(planning, 'macro');
+      if (applyLocalCascades(result)) {
+        addLocalMacrocycle();
+      }
     },
 
     updateMacrocycle: (macroId, patch) => {
-      const planning = usePlanningCreatorStore.getState().active;
-      if (!planning.macrocycles.some((macro) => macro.id === macroId)) return;
-      if (patch.start_date || patch.end_date) {
-        applyTimelineMutation(proposeCycleUpdate(planning, 'macro', macroId, patch), 'macro');
-        return;
-      }
       begin();
+      const planning = usePlanningCreatorStore.getState().active;
+      if (patch.start_date || patch.end_date) {
+        const result = proposeCycleUpdate(planning, 'macro', macroId, patch);
+        applyLocalCascades(result);
+      }
       updateLocalMacrocycle(macroId, patch);
-      updateMacro.mutate(
-        { macroId, body: patch },
-        {
-          onError: (error) => {
-            hydratePlanning(planning);
-            fail(error);
-          },
-        },
-      );
     },
 
     deleteMacrocycle: (macroId) => {
       begin();
-      deleteMacro.mutate(
-        { macroId },
-        { onSuccess: () => removeLocalMacrocycle(macroId), onError: fail },
-      );
+      removeLocalMacrocycle(macroId);
     },
 
     createMesocycle: (macroId) => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
-      applyTimelineMutation(proposeCycleCreation(planning, 'meso', { macroId }), 'meso', {
-        macroId,
-      });
+      const result = proposeCycleCreation(planning, 'meso', { macroId });
+      if (applyLocalCascades(result)) {
+        addLocalMesocycle(macroId);
+      }
     },
 
     updateMesocycle: (macroId, mesoId, patch) => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
       if (patch.start_date || patch.end_date) {
-        applyTimelineMutation(
-          proposeCycleUpdate(planning, 'meso', mesoId, patch, { macroId }),
-          'meso',
-          { macroId },
-        );
-        return;
+        const result = proposeCycleUpdate(planning, 'meso', mesoId, patch, { macroId });
+        applyLocalCascades(result);
       }
-      begin();
       updateLocalMesocycle(macroId, mesoId, patch);
-      updateMeso.mutate(
-        { macroId, mesoId, body: patch },
-        {
-          onError: (error) => {
-            hydratePlanning(planning);
-            fail(error);
-          },
-        },
-      );
     },
 
     deleteMesocycle: (macroId, mesoId) => {
       begin();
-      deleteMeso.mutate(
-        { macroId, mesoId },
-        { onSuccess: () => removeLocalMesocycle(macroId, mesoId), onError: fail },
-      );
+      removeLocalMesocycle(macroId, mesoId);
     },
 
     createMicrocycle: (macroId, mesoId) => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
-      applyTimelineMutation(proposeCycleCreation(planning, 'micro', { macroId, mesoId }), 'micro', {
-        macroId,
-        mesoId,
-      });
+      const result = proposeCycleCreation(planning, 'micro', { macroId, mesoId });
+      if (applyLocalCascades(result)) {
+        addLocalMicrocycle(macroId, mesoId);
+      }
     },
 
     updateMicrocycle: (macroId, mesoId, microId, patch) => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
       if (patch.start_date || patch.end_date) {
-        applyTimelineMutation(
-          proposeCycleUpdate(planning, 'micro', microId, patch, { macroId, mesoId }),
-          'micro',
-          { macroId, mesoId },
-        );
-        return;
+        const result = proposeCycleUpdate(planning, 'micro', microId, patch, { macroId, mesoId });
+        applyLocalCascades(result);
       }
-      begin();
       updateLocalMicrocycle(macroId, mesoId, microId, patch);
-      updateMicro.mutate(
-        { macroId, mesoId, microId, body: patch },
-        {
-          onError: (error) => {
-            hydratePlanning(planning);
-            fail(error);
-          },
-        },
-      );
     },
 
     deleteMicrocycle: (macroId, mesoId, microId) => {
       begin();
-      deleteMicro.mutate(
-        { macroId, mesoId, microId },
-        {
-          onSuccess: () => removeLocalMicrocycle(macroId, mesoId, microId),
-          onError: fail,
-        },
-      );
+      removeLocalMicrocycle(macroId, mesoId, microId);
     },
 
     createSession: (macroId, mesoId, microId, dayId) => {
+      begin();
       const planning = usePlanningCreatorStore.getState().active;
       const day = planning.macrocycles
         .find((macro) => macro.id === macroId)
@@ -364,65 +282,18 @@ export function usePlanningPersistence(): PlanningPersistence {
         category: 'sport',
         sport: planning.sport,
       };
-      begin();
+
       addLocalSession(macroId, mesoId, microId, dayId, optimisticSession);
-      createSessionPlan.mutate(
-        {
-          macroId,
-          mesoId,
-          microId,
-          body: {
-            name: optimisticSession.name,
-            type: optimisticSession.type,
-            date: day.date,
-            duration_min: optimisticSession.duration_min,
-            intensity: optimisticSession.intensity,
-            description: optimisticSession.description,
-            category: optimisticSession.category,
-            sport: optimisticSession.sport,
-          },
-        },
-        {
-          onSuccess: (confirmed) =>
-            updateLocalSession(macroId, mesoId, microId, dayId, optimisticSession.id, confirmed),
-          onError: (error) => {
-            removeLocalSession(macroId, mesoId, microId, dayId, optimisticSession.id);
-            fail(error);
-          },
-        },
-      );
     },
 
     updateSession: (macroId, mesoId, microId, dayId, sessionId, patch) => {
-      const planning = usePlanningCreatorStore.getState().active;
       begin();
       updateLocalSession(macroId, mesoId, microId, dayId, sessionId, patch);
-      updateSessionPlan.mutate(
-        { macroId, mesoId, microId, sessionPlanId: sessionId, body: patch },
-        {
-          onSuccess: (confirmed) =>
-            updateLocalSession(macroId, mesoId, microId, dayId, sessionId, confirmed),
-          onError: (error) => {
-            hydratePlanning(planning);
-            fail(error);
-          },
-        },
-      );
     },
 
     deleteSession: (macroId, mesoId, microId, dayId, sessionId) => {
-      const planning = usePlanningCreatorStore.getState().active;
       begin();
       removeLocalSession(macroId, mesoId, microId, dayId, sessionId);
-      deleteSessionPlan.mutate(
-        { macroId, mesoId, microId, sessionPlanId: sessionId },
-        {
-          onError: (error) => {
-            hydratePlanning(planning);
-            fail(error);
-          },
-        },
-      );
     },
   };
 }

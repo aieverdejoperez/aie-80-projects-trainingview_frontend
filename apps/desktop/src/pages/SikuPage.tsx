@@ -38,7 +38,15 @@ export function SikuPage() {
   return (
     <div>
       <h1>SIKU — Asistente offline</h1>
-      <div style={{ marginBottom: 16, padding: 16, background: '#f8f9fa', borderRadius: 8, minHeight: 80 }}>
+      <div
+        style={{
+          marginBottom: 16,
+          padding: 16,
+          background: '#f8f9fa',
+          borderRadius: 8,
+          minHeight: 80,
+        }}
+      >
         {response || 'Haz una pregunta sobre tu entrenamiento…'}
       </div>
       <textarea

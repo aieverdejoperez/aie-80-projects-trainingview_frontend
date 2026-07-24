@@ -53,6 +53,8 @@ export function CalendarMonthView(props: CalendarViewProps) {
     month: t.tab_month,
   };
 
+  const [showSidebar, setShowSidebar] = useState(true);
+
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Month"
@@ -74,9 +76,27 @@ export function CalendarMonthView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-6 items-start w-full transition-all duration-300',
+            showSidebar ? 'lg:grid-cols-[1fr_380px]' : 'lg:grid-cols-1',
+          )}
+        >
           {/* Month Grid */}
-          <div className="flex flex-col w-full gap-4">
+          <div className="flex flex-col w-full gap-4 relative">
+            {!showSidebar && (
+              <div className="absolute -top-12 right-0 hidden lg:block">
+                <Button
+                  eventId="planning.calendar.create"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowSidebar(true)}
+                  className="bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-muted)]"
+                >
+                  Ver panel
+                </Button>
+              </div>
+            )}
             <div className="grid grid-cols-7 gap-4 px-1">
               {monthGrid.weekdayLabels.map((label, i) => (
                 <Text
@@ -114,20 +134,33 @@ export function CalendarMonthView(props: CalendarViewProps) {
           </div>
 
           {/* Sidebar */}
-          <div className="flex flex-col gap-4 w-full">
-            <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-            {/* Botón Añadir Sesión (Extra for month view) */}
-            <Button
-              eventId="planning.calendar.create"
-              variant="primary"
-              size="lg"
-              className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
-              onClick={() => onCreate()}
-            >
-              <Icon name="plus" size={16} className="mr-2" />
-              AÑADIR SESIÓN
-            </Button>
-          </div>
+          {showSidebar && (
+            <div className="flex flex-col gap-4 w-full">
+              <div className="hidden lg:flex justify-end -mb-2">
+                <Button
+                  eventId="planning.calendar.create"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSidebar(false)}
+                  className="h-8 px-2 text-xs text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]"
+                >
+                  Ocultar panel
+                </Button>
+              </div>
+              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              {/* Botón Añadir Sesión (Extra for month view) */}
+              <Button
+                eventId="planning.calendar.create"
+                variant="primary"
+                size="lg"
+                className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
+                onClick={() => onCreate()}
+              >
+                <Icon name="plus" size={16} className="mr-2" />
+                AÑADIR SESIÓN
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -211,7 +244,7 @@ function DayCell({
           />
         ))}
         {cell.overflowCount > 0 && (
-          <div className="flex items-center justify-between text-[10px] text-[color:var(--color-text-faint)] mt-1 px-1">
+          <div className="flex items-center justify-between text-2xs text-[color:var(--color-text-faint)] mt-1 px-1">
             <span>+{cell.overflowCount} sesión</span>
             <Icon
               name="chevron-right"
@@ -266,11 +299,11 @@ function SessionChip({
           <SportGlyph name={chip.sport || undefined} customIconSvg={chip.customIconSvg} size={16} />
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-0.5">
-          <span className="text-[10px] font-bold leading-tight text-[color:var(--color-text-strong)] truncate">
+          <span className="text-2xs font-bold leading-tight text-[color:var(--color-text-strong)] truncate">
             {chip.primaryLabel}
           </span>
           {chip.secondaryLabel && (
-            <span className="text-[9px] font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5">
+            <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5">
               {chip.secondaryLabel}
             </span>
           )}
@@ -303,10 +336,10 @@ function SessionChip({
         className="text-[color:var(--color-text-faint)] shrink-0 self-start mt-1"
       />
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-[10px] font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
+        <span className="text-2xs font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
           {chip.title || 'Evento'}
         </span>
-        <span className="text-[9px] font-medium text-[color:var(--color-text-faint)] leading-tight truncate">
+        <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate">
           {chip.secondaryLabel || chip.primaryLabel}
         </span>
       </div>

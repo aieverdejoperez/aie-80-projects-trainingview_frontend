@@ -129,7 +129,12 @@ describe('real-app-modules', () => {
 
   // La visibilidad de planning ahora es real en TV-868/TV-891/TV-892 y permanece
   // anclada por método/parámetro para no capturar rutas hermanas.
-  it('visibilidad de planning se enruta al backend cuando planning está activo', async () => {
+  // TV-868 mergeado y desplegado en beta (verificado 2026-07-23): el backend
+  // implementa GET/PUT /api/v1/season/{seasonId}/visibility y
+  // GET/PUT /api/v1/planification/{planificationId}/visibility
+  // (TrainingPlanningVisibilityEndpoints.cs). Con `planning` activo, ambas
+  // subrutas van al backend real.
+  it('season/:id/visibility y planification/:id/visibility son reales con planning activo (TV-868 mergeado)', async () => {
     const { isRealAppApiPath } = await loadModule(['planning', 'user-contracts']);
 
     expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'GET')).toBe(true);
@@ -137,9 +142,16 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/planification/2db800/visibility`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/activity/2db800/visibility`, 'PUT')).toBe(true);
 
-    // `season/{id}` exacto sí es real (PATCH/DELETE en el backend).
+    expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'PUT')).toBe(true);
+
+    // `season/{id}` exacto sigue siendo real (PATCH/DELETE en el backend).
     expect(isRealAppApiPath(`${API}/season/2db800`, 'PATCH')).toBe(true);
     expect(isRealAppApiPath(`${API}/season/2db800`, 'DELETE')).toBe(true);
+
+    // `GET /api/v1/visibility` a secas (UserContracts) sigue mockeado: hoy
+    // ningún contrato del frontend lo consume.
+    expect(isRealAppApiPath(`${API}/visibility`, 'GET')).toBe(false);
   });
   it('user-contracts mantiene reales sus subrutas de visibility', async () => {
     const { isRealAppApiPath } = await loadModule(['user-contracts']);

@@ -324,7 +324,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
-      router.push(`${base}?id=${encodeURIComponent(created.id)}`);
+      router.push(base);
       setNewModalOpen(false);
     },
   });
@@ -345,7 +345,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
         };
         setActiveSeason(nextActive.id);
         const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
-        router.push(`${base}?id=${encodeURIComponent(nextActive.id)}`);
+        router.push(base);
       }
       setDeleteModalSeasonId(null);
     },

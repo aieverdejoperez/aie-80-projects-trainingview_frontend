@@ -4,6 +4,9 @@ import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { isRealAppModule } from '@/shared/auth/real-app-modules';
+import { safeMigrate } from '@/shared/persist/safe-persist';
+
 import type { Sport } from './api/contracts/_shared';
 import { useSeasonListQuery } from './api/queries';
 import { usePlanningCreatorStore } from './store';
@@ -16,8 +19,15 @@ export interface SeasonRef {
 }
 
 const STORAGE_KEY = 'tv:season:v1';
+// Sube SOLO cuando cambie el shape/semántica de lo persistido (no por deploy).
+// Cada salto añade su paso en `migrations` del safeMigrate de abajo.
+const STORE_VERSION = 2;
 export const DEFAULT_SEASON_ID = 'sample-1';
-const MOCK_SEASONS_SEED = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+// Los seeds sample-* solo tienen sentido con el módulo planning MOCKEADO: con
+// planning real contaminan el estado con ids que el backend no conoce (y las
+// pantallas disparan peticiones a temporadas inexistentes).
+const MOCK_SEASONS_SEED =
+  process.env.NEXT_PUBLIC_MOCK_API === 'true' && !isRealAppModule('planning');
 
 const INITIAL_SEASONS: SeasonRef[] = MOCK_SEASONS_SEED
   ? [
@@ -93,7 +103,28 @@ export const useSeasonStore = create<SeasonStoreState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: STORE_VERSION,
+      // Backup + fail-open ante versión desconocida o downgrade: sin esto,
+      // un bump de version descarta el estado del cliente en silencio.
+      migrate: safeMigrate<Partial<SeasonStoreState>>({
+        name: STORAGE_KEY,
+        version: STORE_VERSION,
+        migrations: {
+          // v1 → v2: purga las temporadas seed de la era mock ('sample-*') que
+          // quedaron persistidas — con planning real disparaban peticiones a ids
+          // inexistentes en el backend — y re-ancla la activa si apuntaba a una
+          // purgada (primer id restante o '').
+          2: (persisted) => {
+            if (!persisted || typeof persisted !== 'object') return persisted;
+            const state = persisted as Partial<SeasonStoreState>;
+            const seasons = (state.seasons ?? []).filter((x) => !x.id.startsWith('sample-'));
+            const activeSeasonId = seasons.some((x) => x.id === state.activeSeasonId)
+              ? (state.activeSeasonId as string)
+              : (seasons[0]?.id ?? '');
+            return { ...state, seasons, activeSeasonId };
+          },
+        },
+      }),
       merge: (persistedState, currentState) => {
         const cached = persistedState as Partial<SeasonStoreState>;
         if (!cached.seasons?.length && !cached.activeSeasonId) return currentState;

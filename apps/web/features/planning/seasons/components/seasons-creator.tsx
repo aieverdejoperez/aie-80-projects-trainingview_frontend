@@ -9,17 +9,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Icon, Spinner, Text } from '@/shared/ui';
-import { Check, ChevronDown, FileText, Pencil, Plus, Settings, Share2 } from 'lucide-react';
+import { Icon, Spinner } from '@/shared/ui';
+import {
+  Check,
+  ChevronDown,
+  FileText,
+  Pencil,
+  Plus,
+  Redo,
+  Save,
+  Settings,
+  Share2,
+  Undo,
+} from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { Sport } from '../api/contracts/planning-creator.contract';
+import { PlanningCreatorSchema, type Sport } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
   useCreatePlanMutation,
+  usePlanDetailQuery,
   usePlanVersionsQuery,
   useUpdatePlanMutation,
 } from '../api/queries';
+import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { usePlanningPersistence } from '../use-planning-persistence';
@@ -58,19 +73,45 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setSport = usePlanningCreatorStore((s) => s.setSport);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
+  const past = usePlanningCreatorStore((s) => s.past);
+  const future = usePlanningCreatorStore((s) => s.future);
+  const isDirty = usePlanningCreatorStore((s) => s.isDirty);
+  const undo = usePlanningCreatorStore((s) => s.undo);
+  const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
 
   const activeSeason = useActiveSeason(userId);
+  const router = useRouter();
+  const params = useParams();
+  const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
+  const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
 
-  // Obtener planificaciones (versiones) de la temporada activa
-  const { data: versionsData, isLoading } = usePlanVersionsQuery(activeSeason.id);
+  const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
+
+  // 1. Consulta directa del plan específico por id en la URL (si viene en la ruta /plan/[planId])
+  const planDetailQuery = usePlanDetailQuery(urlPlanId);
+
+  // 2. Obtener planificaciones (versiones) de la temporada activa
+  const versionsQuery = usePlanVersionsQuery(activeSeason.id);
+  const versionsData = versionsQuery.data;
   const plannings = versionsData?.plannings || [];
 
   const activePlan = plannings.find((p) => p.is_active);
 
-  // Sincronizar el árbol de periodización activo con la versión activa del servidor
+  // Sincronizar el árbol si la consulta directa del plan por URL resuelve
   useEffect(() => {
-    if (activePlan) {
+    if (planDetailQuery.data) {
+      try {
+        hydratePlanning(PlanningCreatorSchema.parse(planDetailQuery.data));
+      } catch (err) {
+        console.error('[SeasonsCreator] Error hidratando plan desde URL:', err);
+      }
+    }
+  }, [planDetailQuery.data, hydratePlanning]);
+
+  // Sincronizar el árbol de la versión activa si no hay planId en la URL
+  useEffect(() => {
+    if (!urlPlanId && activePlan) {
       const storeState = usePlanningCreatorStore.getState();
       if (storeState.active.id !== activePlan.id || storeState.active.name !== activePlan.name) {
         storeState.setActivePlanning({
@@ -80,7 +121,15 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         });
       }
     }
-  }, [activePlan, activeSeason.sport]);
+  }, [urlPlanId, activePlan, activeSeason.sport]);
+
+  // Redirigir a la URL canónica del plan tras éxito
+  const navigateToPlan = (planId: string) => {
+    if (!seasonSlug) return;
+    const base = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), seasonSlug);
+    const destination = base.replace('[planId]', planId);
+    router.push(destination);
+  };
 
   // Elementos del selector: fallback al activo si la query aún no ha resuelto
   // No sale el nombre de la temporada mezclado en el selector de planificaciones
@@ -120,6 +169,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         name: activated.name,
         sport: activeSeason.sport,
       });
+      navigateToPlan(activated.id);
     },
   });
   const onSelectPlan = (planId: string) => {
@@ -136,9 +186,11 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         name: created.name,
         sport: activeSeason.sport,
       });
+      navigateToPlan(created.id);
     },
   });
   const onNewPlan = () => {
+    if (!activeSeason.id) return;
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
@@ -146,10 +198,111 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     });
   };
 
-  if (isLoading) {
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+  const isQueryLoading =
+    (Boolean(urlPlanId) && planDetailQuery.isLoading) ||
+    (Boolean(activeSeason.id) && versionsQuery.isLoading);
+
+  // Timeout de seguridad: si tras 10s sigue en loading o sin planificaciones, romper el spining
+  useEffect(() => {
+    if (!activeSeason.id && !urlPlanId) return;
+    if (isQueryLoading || (plannings.length === 0 && createPlanMutation.isPending)) {
+      const timer = setTimeout(() => {
+        setHasTimedOut(true);
+        console.error('[SeasonsCreator] Timeout de carga de planificaciones', {
+          seasonId: activeSeason.id,
+          urlPlanId,
+          isQueryLoading,
+          planningsLength: plannings.length,
+          isPending: createPlanMutation.isPending,
+        });
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+    setHasTimedOut(false);
+  }, [isQueryLoading, plannings.length, createPlanMutation.isPending, activeSeason.id, urlPlanId]);
+
+  useEffect(() => {
+    if (
+      activeSeason.id &&
+      !isQueryLoading &&
+      !versionsQuery.isError &&
+      plannings.length === 0 &&
+      !createPlanMutation.isPending &&
+      !createPlanMutation.isError
+    ) {
+      onNewPlan();
+    }
+  }, [
+    activeSeason.id,
+    isQueryLoading,
+    versionsQuery.isError,
+    plannings.length,
+    createPlanMutation.isError,
+    createPlanMutation.isPending,
+  ]);
+
+  // Evento beforeunload para cambios sin guardar
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  const hasError =
+    createPlanMutation.isError ||
+    (Boolean(urlPlanId) && planDetailQuery.isError) ||
+    (Boolean(activeSeason.id) && versionsQuery.isError && plannings.length === 0);
+
+  if (hasError || hasTimedOut) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center" role="status">
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/20 p-6 text-center">
+        <p className="text-sm font-semibold text-[color:var(--color-danger-strong)]">
+          {hasTimedOut
+            ? 'La carga de la planificación está tardando más de lo esperado.'
+            : createPlanMutation.error instanceof Error
+              ? createPlanMutation.error.message
+              : planDetailQuery.error instanceof Error
+                ? planDetailQuery.error.message
+                : versionsQuery.error instanceof Error
+                  ? versionsQuery.error.message
+                  : 'No se pudo cargar o crear la planificación de esta temporada.'}
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setHasTimedOut(false);
+            createPlanMutation.reset();
+            if (urlPlanId) {
+              void planDetailQuery.refetch();
+            }
+            if (activeSeason.id) {
+              void versionsQuery.refetch();
+              if (plannings.length === 0) {
+                onNewPlan();
+              }
+            }
+          }}
+        >
+          Reintentar Carga
+        </Button>
+      </div>
+    );
+  }
+
+  if (isQueryLoading || (plannings.length === 0 && !urlPlanId && !planDetailQuery.data)) {
+    return (
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-2" role="status">
         <Spinner size="lg" />
+        <span className="text-xs text-[color:var(--color-text-muted)]">
+          Cargando estructura de temporada...
+        </span>
       </div>
     );
   }
@@ -209,53 +362,59 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   />
                 </div>
               </div>
-            </div>
-          </div>
-        )}
 
-        {plannings.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6 pb-20 pt-[72px] text-center shadow-[var(--shadow-sm)]">
-            <span className="flex size-24 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
-              <Icon name="calendar" size={38} className="text-[color:var(--color-text-muted)]" />
-            </span>
-            <Text as="h2" family="display" size="lg" weight="bold" tone="strong">
-              Aún no hay planificaciones
-            </Text>
-            <Text as="p" size="sm" tone="muted" className="max-w-md">
-              Crea la primera planificación para comenzar a estructurar la temporada: macrociclos,
-              mesociclos y microciclos con su distribución de carga.
-            </Text>
-            <Button variant="primary" size="md" onClick={onNewPlan} className="mt-1">
-              <Plus className="mr-2 h-4 w-4" />
-              Nueva planificación
-            </Button>
-          </div>
-        ) : (
-          <>
-            <ReorderablePanelsStack persistence={persistence} />
-
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-              <span className="text-2xs text-[color:var(--color-text-muted)]">
-                {persistence.status === 'saving'
-                  ? 'Guardando la estructura de ciclos...'
-                  : persistence.status === 'error' || persistence.status === 'warning'
-                    ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
-                    : 'La estructura macro/meso/micro se sincroniza automáticamente con TrainingView.'}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" size="sm">
-                  <Settings className="h-4 w-4" /> Configurar
+              <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
+                <Button variant="secondary" size="sm" onClick={undo} disabled={past.length === 0}>
+                  <Undo className="h-4 w-4 sm:mr-1.5" />{' '}
+                  <span className="hidden sm:inline">Deshacer</span>
                 </Button>
-                <Button variant="secondary" size="sm">
-                  <Share2 className="h-4 w-4" /> Compartir
+                <Button variant="secondary" size="sm" onClick={redo} disabled={future.length === 0}>
+                  <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
+                  <span className="hidden sm:inline">Rehacer</span>
                 </Button>
-                <Button variant="secondary" size="sm">
-                  <FileText className="h-4 w-4" /> Exportar
+                <Button
+                  size="sm"
+                  onClick={() => persistence.savePlan()}
+                  disabled={!isDirty || persistence.status === 'saving'}
+                  className={cn(
+                    isDirty &&
+                      'bg-[color:var(--color-success)] text-white hover:bg-[color:var(--color-success-hover)]',
+                  )}
+                >
+                  <Save className="h-4 w-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">
+                    {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
+                  </span>
                 </Button>
               </div>
             </div>
-          </>
+          </div>
         )}
+
+        <ReorderablePanelsStack persistence={persistence} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
+          <span className="text-2xs text-[color:var(--color-text-muted)]">
+            {persistence.status === 'saving'
+              ? 'Guardando la estructura de ciclos...'
+              : persistence.status === 'error' || persistence.status === 'warning'
+                ? (persistence.error ?? 'No se ha podido guardar la estructura de ciclos.')
+                : isDirty
+                  ? 'Hay cambios sin guardar. Pulsa Guardar para conservar las modificaciones.'
+                  : 'Todos los cambios están guardados.'}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm">
+              <Settings className="h-4 w-4" /> Configurar
+            </Button>
+            <Button variant="secondary" size="sm">
+              <Share2 className="h-4 w-4" /> Compartir
+            </Button>
+            <Button variant="secondary" size="sm">
+              <FileText className="h-4 w-4" /> Exportar
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

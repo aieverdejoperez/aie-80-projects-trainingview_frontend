@@ -27,7 +27,7 @@ function session() {
 }
 
 describe('cycle timeline policy', () => {
-  it('creates on the day after the maximum sibling end up to the inclusive parent limit', () => {
+  it('creates on the day after the maximum sibling end, extending the plan to fit the default duration', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -42,13 +42,18 @@ describe('cycle timeline policy', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
+    // 90 días por defecto: el plan se extiende para dar cabida al nuevo macrociclo.
     expect(result.planning.macrocycles[1]).toMatchObject({
       start_date: '2026-03-02',
-      end_date: '2026-05-01',
+      end_date: '2026-05-30',
     });
+    expect(result.planning.end_date).toBe('2026-05-30');
+    expect(result.cascades).toEqual([
+      { level: 'plan', start_date: '2026-01-01', end_date: '2026-05-30' },
+    ]);
   });
 
-  it('splits the final empty sibling when the parent limit is already reached', () => {
+  it('extends the plan when the parent limit is already reached', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -64,12 +69,13 @@ describe('cycle timeline policy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-01-01', '2026-03-01'],
-      ['2026-03-02', '2026-05-01'],
+      ['2026-01-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
     ]);
+    expect(result.planning.end_date).toBe('2026-07-30');
   });
 
-  it('splits a sibling that has cycle children and clips the children into the new range', () => {
+  it('leaves a sibling with cycle children intact and extends the plan instead', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -95,23 +101,17 @@ describe('cycle timeline policy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-01-01', '2026-03-01'],
-      ['2026-03-02', '2026-05-01'],
+      ['2026-01-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
     ]);
-    // El mesociclo que sobresalía se recorta con su padre, no se pierde.
+    // El mesociclo del hermano no se toca: el hueco sale de extender el plan.
     expect(result.planning.macrocycles[0]!.mesocycles[0]!).toMatchObject({
       id: 'm',
       start_date: '2026-01-01',
-      end_date: '2026-03-01',
+      end_date: '2026-05-01',
     });
     expect(result.cascades).toEqual([
-      {
-        level: 'meso',
-        macroId: 'a',
-        cycleId: 'm',
-        start_date: '2026-01-01',
-        end_date: '2026-03-01',
-      },
+      { level: 'plan', start_date: '2026-01-01', end_date: '2026-07-30' },
     ]);
   });
 
@@ -153,28 +153,24 @@ describe('cycle timeline policy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const mesocycles = result.planning.macrocycles[0]!.mesocycles;
+    // El mesociclo existente no se parte: el macrociclo (y el plan) se extienden.
     expect(mesocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-07-21', '2026-08-31'],
-      ['2026-09-01', '2026-10-12'],
+      ['2026-07-21', '2026-10-12'],
+      ['2026-10-13', '2026-11-09'],
     ]);
     expect(mesocycles[0]!.microcycles[0]!).toMatchObject({
       id: 'micro',
       start_date: '2026-07-21',
-      end_date: '2026-08-31',
+      end_date: '2026-10-12',
     });
+    expect(result.planning.macrocycles[0]!.end_date).toBe('2026-11-09');
     expect(result.cascades).toEqual([
-      {
-        level: 'micro',
-        macroId: 'macro',
-        mesoId: 'meso',
-        cycleId: 'micro',
-        start_date: '2026-07-21',
-        end_date: '2026-08-31',
-      },
+      { level: 'plan', start_date: '2026-01-01', end_date: '2026-11-09' },
+      { level: 'macro', cycleId: 'macro', start_date: '2026-07-21', end_date: '2026-11-09' },
     ]);
   });
 
-  it('never cuts before the last session of the sibling being split', () => {
+  it('keeps every session intact by extending the plan instead of splitting the sibling', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -209,19 +205,19 @@ describe('cycle timeline policy', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    // La mitad caería el 2026-03-01, pero hay una sesión el 2026-04-10.
+    // El hermano con sesiones no se recorta: el nuevo macrociclo nace tras él.
     expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-01-01', '2026-04-10'],
-      ['2026-04-11', '2026-05-01'],
+      ['2026-01-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
     ]);
     const micro = result.planning.macrocycles[0]!.mesocycles[0]!.microcycles[0];
-    expect(micro!.end_date).toBe('2026-04-10');
+    expect(micro!.end_date).toBe('2026-05-01');
     expect(micro!.days.some((day) => day.date === '2026-04-10' && day.sessions.length === 1)).toBe(
       true,
     );
   });
 
-  it('never drops a child that starts inside the half being freed', () => {
+  it('keeps children untouched when the plan extends to make room', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -266,17 +262,17 @@ describe('cycle timeline policy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-01-01', '2026-04-20'],
-      ['2026-04-21', '2026-05-01'],
+      ['2026-01-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
     ]);
     const microcycles = result.planning.macrocycles[0]!.mesocycles[0]!.microcycles;
     expect(microcycles.map((cycle) => [cycle.id, cycle.start_date, cycle.end_date])).toEqual([
       ['x', '2026-01-01', '2026-02-01'],
-      ['y', '2026-04-20', '2026-04-20'],
+      ['y', '2026-04-20', '2026-05-01'],
     ]);
   });
 
-  it('clips microcycle days when a new microcycle needs room', () => {
+  it('extends the mesocycle when a new microcycle needs room', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -312,17 +308,26 @@ describe('cycle timeline policy', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const microcycles = result.planning.macrocycles[0]!.mesocycles[0]!.microcycles;
+    // El microciclo existente no se recorta: el mesociclo padre se extiende.
     expect(microcycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
-      ['2026-01-01', '2026-01-05'],
-      ['2026-01-06', '2026-01-10'],
+      ['2026-01-01', '2026-01-10'],
+      ['2026-01-11', '2026-01-17'],
     ]);
-    expect(microcycles[0]!.days).toHaveLength(5);
-    expect(microcycles[0]!.days[1]!.sessions).toHaveLength(1);
-    // Los microciclos no tienen ciclos descendientes: nada que propagar.
-    expect(result.cascades).toEqual([]);
+    expect(microcycles[0]!.days[0]!.sessions).toHaveLength(1);
+    expect(microcycles[1]!.days).toHaveLength(7);
+    expect(result.planning.macrocycles[0]!.mesocycles[0]!.end_date).toBe('2026-01-17');
+    expect(result.cascades).toEqual([
+      {
+        level: 'meso',
+        macroId: 'a',
+        cycleId: 'm',
+        start_date: '2026-01-01',
+        end_date: '2026-01-17',
+      },
+    ]);
   });
 
-  it('only warns when the very last day of the parent already holds a session', () => {
+  it('extends the plan even when the last parent day already holds a session', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -355,12 +360,20 @@ describe('cycle timeline policy', () => {
 
     const result = proposeCycleCreation(source, 'macro');
 
-    expect(result).toMatchObject({ ok: false });
-    if (result.ok) return;
-    expect(result.message).toContain('no queda ningún día libre');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
+      ['2026-01-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
+    ]);
+    // La sesión del último día sobrevive intacta: nadie recorta al hermano.
+    const micro = result.planning.macrocycles[0]!.mesocycles[0]!.microcycles[0]!;
+    expect(micro.days.some((day) => day.date === '2026-05-01' && day.sessions.length === 1)).toBe(
+      true,
+    );
   });
 
-  it('warns when the sibling occupying the limit lasts a single day', () => {
+  it('extends the plan when the sibling occupying the limit lasts a single day', () => {
     const source = planning();
     source.macrocycles.push({
       id: 'a',
@@ -381,9 +394,93 @@ describe('cycle timeline policy', () => {
 
     const result = proposeCycleCreation(source, 'macro');
 
-    expect(result).toMatchObject({ ok: false });
-    if (result.ok) return;
-    expect(result.message).toContain('no queda ningún día libre');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.planning.macrocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
+      ['2026-01-01', '2026-04-30'],
+      ['2026-05-01', '2026-05-01'],
+      ['2026-05-02', '2026-07-30'],
+    ]);
+    expect(result.planning.end_date).toBe('2026-07-30');
+  });
+
+  it('falls back to splitting the sibling when the parent cannot extend', () => {
+    // El macrociclo A no puede crecer: B empieza justo después y contiene hijos.
+    const source = planning();
+    source.macrocycles.push(
+      {
+        id: 'a',
+        name: 'A',
+        start_date: '2026-01-01',
+        end_date: '2026-03-01',
+        objectives: [],
+        mesocycles: [
+          {
+            id: 'm1',
+            name: 'M1',
+            type: 'preparation_general',
+            start_date: '2026-01-01',
+            end_date: '2026-03-01',
+            objectives: [],
+            microcycles: [
+              {
+                id: 'x',
+                name: 'X',
+                focus: 'volume',
+                notes: '',
+                start_date: '2026-01-01',
+                end_date: '2026-03-01',
+                days: [],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'b',
+        name: 'B',
+        start_date: '2026-03-02',
+        end_date: '2026-05-01',
+        objectives: [],
+        mesocycles: [
+          {
+            id: 'm2',
+            name: 'M2',
+            type: 'preparation_general',
+            start_date: '2026-03-02',
+            end_date: '2026-05-01',
+            objectives: [],
+            microcycles: [],
+          },
+        ],
+      },
+    );
+
+    const result = proposeCycleCreation(source, 'meso', { macroId: 'a' });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // M1 (60 días, vacío de sesiones) se parte por la mitad y su micro se recorta con él.
+    const mesocycles = result.planning.macrocycles[0]!.mesocycles;
+    expect(mesocycles.map((cycle) => [cycle.start_date, cycle.end_date])).toEqual([
+      ['2026-01-01', '2026-01-30'],
+      ['2026-01-31', '2026-03-01'],
+    ]);
+    expect(mesocycles[0]!.microcycles[0]!).toMatchObject({
+      id: 'x',
+      start_date: '2026-01-01',
+      end_date: '2026-01-30',
+    });
+    expect(result.cascades).toEqual([
+      {
+        level: 'micro',
+        macroId: 'a',
+        mesoId: 'm1',
+        cycleId: 'x',
+        start_date: '2026-01-01',
+        end_date: '2026-01-30',
+      },
+    ]);
   });
 
   it('steals overlap from an empty next sibling in the same atomic proposal', () => {

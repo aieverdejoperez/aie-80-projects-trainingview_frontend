@@ -10,8 +10,11 @@ import type {
   PerfilStep,
   PreferenciasStep,
 } from '@/features/onboarding/api/contracts';
+import { safeMigrate } from '@/shared/persist/safe-persist';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+
+const STORAGE_KEY = 'tv_onboarding_v1';
 
 export const ONBOARDING_STEPS: ReadonlyArray<OnboardingStep> = [
   'bienvenida',
@@ -130,9 +133,13 @@ export const useOnboardingStore = create<OnboardingState>()(
         }),
     }),
     {
-      name: 'tv_onboarding_v1',
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       version: 2,
+      // Backup + fail-open. OJO: el store subió a v2 sin `migrate`, así que el
+      // paso 1→2 original se perdió; los clientes v1 restantes pasan de descarte
+      // silencioso a backup + defaults. No se intenta reconstruir esa migración.
+      migrate: safeMigrate<Partial<OnboardingState>>({ name: STORAGE_KEY, version: 2 }),
     },
   ),
 );

@@ -21,10 +21,10 @@ export interface CycleContext {
  * PATCH, antes de confirmar el nivel mutado.
  */
 export interface CascadeAdjustment {
-  level: Exclude<CycleLevel, 'macro'>;
-  macroId: string;
+  level: CycleLevel | 'plan';
+  macroId?: string;
   mesoId?: string;
-  cycleId: string;
+  cycleId?: string;
   start_date: string;
   end_date: string;
 }
@@ -296,56 +296,152 @@ export function proposeCycleCreation(
   if (!scope) return warning(level, 'no se ha encontrado su nivel padre.');
 
   const siblings = [...scope.siblings].sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const defaultDays = level === 'macro' ? 90 : level === 'meso' ? 28 : 7;
+
+  let currentPlanning = planning;
+  let cascades: CascadeAdjustment[] = [];
+  const affectedIds: string[] = [];
+
   if (siblings.length === 0) {
-    const created = newCycle(level, 0, scope.parentStart, scope.parentEnd);
+    const start = scope.parentStart;
+    const end = isoDate(addDays(parseISO(start), defaultDays - 1));
+
+    if (end > scope.parentEnd) {
+      const expansion = expandAncestors(currentPlanning, level, context, end);
+      if (!expansion.ok) return expansion;
+      currentPlanning = expansion.planning;
+      cascades.push(...expansion.cascades);
+      affectedIds.push(...expansion.affectedIds);
+    }
+
+    const created = newCycle(level, 0, start, end);
+    affectedIds.push(created.id);
     return {
       ok: true,
-      planning: replaceSiblings(planning, level, context, [created]),
-      affectedIds: [created.id],
-      cascades: [],
+      planning: replaceSiblings(currentPlanning, level, context, [created]),
+      affectedIds,
+      cascades,
     };
   }
 
   const last = siblings.reduce((latest, candidate) =>
     candidate.end_date > latest.end_date ? candidate : latest,
   );
-  let start = nextDay(last.end_date);
-  const replacements = [...siblings];
-  const affectedIds: string[] = [];
-  let cascades: CascadeAdjustment[] = [];
 
-  if (last.end_date >= scope.parentEnd) {
-    if (last.end_date > scope.parentEnd) {
-      return warning(level, 'el último hermano excede el límite de su padre.');
+  const start = nextDay(last.end_date);
+  const end = isoDate(addDays(parseISO(start), defaultDays - 1));
+  const replacements = [...siblings];
+
+  if (end > scope.parentEnd) {
+    const expansion = expandAncestors(currentPlanning, level, context, end);
+    if (!expansion.ok) {
+      // Fallback: recortamos el hermano para hacer hueco si no podemos expandir
+      const safeEnd = earliestSafeEnd(last);
+      if (safeEnd >= scope.parentEnd) {
+        return warning(
+          level,
+          `«${last.name}» llega al límite y no queda ningún día libre que ceder sin perder su contenido.`,
+        );
+      }
+      const duration = inclusiveDays(last.start_date, last.end_date);
+      const halfEnd = isoDate(addDays(parseISO(last.start_date), Math.floor(duration / 2) - 1));
+      const previousEnd = halfEnd > safeEnd ? halfEnd : safeEnd;
+      const clipped = clipSubtree(last, previousEnd, context);
+      const lastIndex = replacements.findIndex((candidate) => candidate.id === last.id);
+      replacements[lastIndex] = clipped.cycle;
+      cascades = clipped.adjustments;
+      affectedIds.push(last.id);
+
+      const created = newCycle(level, siblings.length, nextDay(previousEnd), scope.parentEnd);
+      affectedIds.push(created.id);
+      replacements.push(created);
+      return {
+        ok: true,
+        planning: replaceSiblings(currentPlanning, level, context, replacements),
+        affectedIds,
+        cascades,
+      };
     }
-    const safeEnd = earliestSafeEnd(last);
-    if (safeEnd >= scope.parentEnd) {
-      return warning(
-        level,
-        `«${last.name}» llega al límite y no queda ningún día libre que ceder sin perder su contenido.`,
-      );
-    }
-    const duration = inclusiveDays(last.start_date, last.end_date);
-    const halfEnd = isoDate(addDays(parseISO(last.start_date), Math.floor(duration / 2) - 1));
-    // Reparto a mitades salvo que el contenido del hermano obligue a cederle menos.
-    const previousEnd = halfEnd > safeEnd ? halfEnd : safeEnd;
-    start = nextDay(previousEnd);
-    const clipped = clipSubtree(last, previousEnd, context);
-    const lastIndex = replacements.findIndex((candidate) => candidate.id === last.id);
-    replacements[lastIndex] = clipped.cycle;
-    cascades = clipped.adjustments;
-    affectedIds.push(last.id);
+    currentPlanning = expansion.planning;
+    cascades.push(...expansion.cascades);
+    affectedIds.push(...expansion.affectedIds);
   }
 
-  const created = newCycle(level, siblings.length, start, scope.parentEnd);
+  const created = newCycle(level, siblings.length, start, end);
   affectedIds.push(created.id);
   replacements.push(created);
   return {
     ok: true,
-    planning: replaceSiblings(planning, level, context, replacements),
+    planning: replaceSiblings(currentPlanning, level, context, replacements),
     affectedIds,
     cascades,
   };
+}
+
+function expandAncestors(
+  planning: PlanningCreator,
+  level: CycleLevel,
+  context: CycleContext,
+  newEnd: string,
+): TimelineMutationResult {
+  let currentPlanning = planning;
+  const cascades: CascadeAdjustment[] = [];
+  const affectedIds: string[] = [];
+
+  if (level === 'micro') {
+    const parentId = context.mesoId!;
+    const updateParent = proposeCycleUpdate(
+      currentPlanning,
+      'meso',
+      parentId,
+      { end_date: newEnd },
+      { macroId: context.macroId },
+    );
+    if (!updateParent.ok) return updateParent;
+    currentPlanning = updateParent.planning;
+    cascades.push(...updateParent.cascades);
+    cascades.push({
+      level: 'meso',
+      macroId: context.macroId!,
+      cycleId: parentId,
+      start_date:
+        currentPlanning.macrocycles
+          .find((m) => m.id === context.macroId)
+          ?.mesocycles.find((m) => m.id === parentId)?.start_date ?? '',
+      end_date: newEnd,
+    });
+    affectedIds.push(...updateParent.affectedIds);
+  } else if (level === 'meso') {
+    const parentId = context.macroId!;
+    const updateParent = proposeCycleUpdate(
+      currentPlanning,
+      'macro',
+      parentId,
+      { end_date: newEnd },
+      {},
+    );
+    if (!updateParent.ok) return updateParent;
+    currentPlanning = updateParent.planning;
+    cascades.push(...updateParent.cascades);
+    cascades.push({
+      level: 'macro',
+      cycleId: parentId,
+      start_date: currentPlanning.macrocycles.find((m) => m.id === parentId)?.start_date ?? '',
+      end_date: newEnd,
+    });
+    affectedIds.push(...updateParent.affectedIds);
+  } else if (level === 'macro') {
+    if (newEnd > currentPlanning.end_date) {
+      currentPlanning = { ...currentPlanning, end_date: newEnd };
+      cascades.push({
+        level: 'plan',
+        start_date: currentPlanning.start_date,
+        end_date: newEnd,
+      });
+    }
+  }
+
+  return { ok: true, planning: currentPlanning, cascades, affectedIds };
 }
 
 export function proposeCycleUpdate(
@@ -355,14 +451,29 @@ export function proposeCycleUpdate(
   patch: Partial<MacrocycleCreator & MesocycleCreator & MicrocycleCreator>,
   context: CycleContext = {},
 ): TimelineMutationResult {
-  const scope = getScope(planning, level, context);
+  let currentPlanning = planning;
+  let scope = getScope(currentPlanning, level, context);
   if (!scope) return warning(level, 'no se ha encontrado su nivel padre.');
+
+  const cascades: CascadeAdjustment[] = [];
+  const affectedIds: string[] = [];
+
   const current = scope.siblings.find((candidate) => candidate.id === cycleId);
   if (!current) return warning(level, 'no se ha encontrado el nodo.');
 
   const start = typeof patch.start_date === 'string' ? patch.start_date : current.start_date;
   const end = typeof patch.end_date === 'string' ? patch.end_date : current.end_date;
-  if (start < scope.parentStart || end > scope.parentEnd || start > end) {
+
+  if (end > scope.parentEnd) {
+    const expansion = expandAncestors(currentPlanning, level, context, end);
+    if (!expansion.ok) return expansion;
+    currentPlanning = expansion.planning;
+    cascades.push(...expansion.cascades);
+    affectedIds.push(...expansion.affectedIds);
+    scope = getScope(currentPlanning, level, context)!;
+  }
+
+  if (start < scope.parentStart || start > end) {
     return warning(level, 'el rango debe ser válido y permanecer dentro de su padre.');
   }
   if (childOutsideRange(current, start, end)) {
@@ -380,7 +491,7 @@ export function proposeCycleUpdate(
     };
   }
 
-  const affectedIds = [current.id];
+  affectedIds.push(current.id);
   const replacements: Cycle[] = [];
   for (const sibling of scope.siblings) {
     if (sibling.id === cycleId) {
@@ -412,9 +523,9 @@ export function proposeCycleUpdate(
 
   return {
     ok: true,
-    planning: replaceSiblings(planning, level, context, replacements),
+    planning: replaceSiblings(currentPlanning, level, context, replacements),
     affectedIds,
-    cascades: [],
+    cascades,
   };
 }
 

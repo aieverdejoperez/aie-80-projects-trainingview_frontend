@@ -9,14 +9,14 @@ import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-wit
 import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
 import { useOwnedSeasons, useSeasonsHydrated } from '../season-store';
-import { SeasonDetailContainer } from './season-detail-container';
 
 export function SeasonsContainer() {
-  const params = useParams<{ seasonSlug: string }>();
+  const params = useParams<{ seasonSlug: string; planId?: string }>();
   const searchParams = useSearchParams();
   const seasons = useOwnedSeasons();
   const hydrated = useSeasonsHydrated();
   const seasonSlug = params.seasonSlug;
+  const planId = params.planId;
   const legacyId = searchParams.get('id');
   const resolvedSeasonId = seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, seasons) : null;
   // `?id=` fue usado por el detalle legacy. Preferimos la resolución canónica
@@ -26,7 +26,7 @@ export function SeasonsContainer() {
   const content = !seasonSlug ? (
     <SeasonsCreatorContainer />
   ) : seasonId ? (
-    <SeasonDetailContainer id={seasonId} />
+    <SeasonsCreatorContainer />
   ) : hydrated ? (
     <SeasonRouteError />
   ) : (

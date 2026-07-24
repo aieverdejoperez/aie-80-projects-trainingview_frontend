@@ -13,9 +13,9 @@
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { apiClient } from '@/lib/api/client';
 import { useTrack } from '@/shared/analytics';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import type { CalendarEventHeader, CalendarSport } from '../api/contracts/calendar-view.contract';
 import {
@@ -45,6 +45,40 @@ import type {
 import { CalendarWeekView } from './calendar-week-view';
 
 const MAX_CHIPS_PER_DAY = 6;
+
+// Actualización optimista del drag&drop sobre las cachés de LISTA del calendario
+// (['planning','calendar', params]). OJO: las claves hermanas
+// ['planning','calendar','day',...] y ['planning','calendar','summary',...] cachean
+// OBJETOS, no arrays; un matcher por prefijo las incluiría y el .map crashearía con el
+// detalle de día cacheado. El predicate las excluye y la guarda de Array.isArray protege
+// ante futuros cambios de forma de la caché. Exportada para test.
+export function applyOptimisticMove(
+  queryClient: QueryClient,
+  eventId: string,
+  targetDateISO: string,
+): void {
+  queryClient.setQueriesData(
+    {
+      predicate: (query) => {
+        const key = query.queryKey;
+        return (
+          key.length === 3 &&
+          key[0] === 'planning' &&
+          key[1] === 'calendar' &&
+          typeof key[2] === 'object' &&
+          key[2] !== null
+        );
+      },
+    },
+    (old: unknown) => {
+      // Guarda defensiva: si la caché no es la lista esperada, no tocarla.
+      if (!Array.isArray(old)) return old;
+      return (old as CalendarEventHeader[]).map((ev) =>
+        ev.eventId === eventId ? { ...ev, startAtUtc: `${targetDateISO}T09:00:00Z` } : ev,
+      );
+    },
+  );
+}
 // Solo las disciplinas con pictograma en el set oficial (shared/ui SportGlyph). El
 // contrato CalendarSport incluye disciplinas SIN glyph todavía (triathlon, climbing):
 // esas se mapean a `null` (chip/sesión sin icono) en vez de pasar un nombre que el
@@ -271,11 +305,55 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const viewQuery = useCalendarViewQuery({ calendarId, ...range }, viewQueryEnabled);
   const dayQuery = useCalendarDayQuery({ calendarId, date: selectedDate }, viewQueryEnabled);
 
+  // Logging estructurado de errores para diagnóstico
+  useEffect(() => {
+    if (calendarsQuery.isError) {
+      console.error('[CalendarBoard] Error cargando lista de calendarios:', calendarsQuery.error);
+    }
+    if (viewQuery.isError) {
+      console.error(
+        '[CalendarBoard] Error cargando vista de eventos de calendario:',
+        viewQuery.error,
+      );
+    }
+  }, [calendarsQuery.isError, calendarsQuery.error, viewQuery.isError, viewQuery.error]);
+
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+  useEffect(() => {
+    if (calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)) {
+      const timer = setTimeout(() => {
+        setHasTimedOut(true);
+        console.error('[CalendarBoard] Timeout cargando datos de calendario', {
+          calendarId,
+          activeView,
+          calendarsPending: calendarsQuery.isPending,
+          viewPending: viewQuery.isPending,
+        });
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+    setHasTimedOut(false);
+  }, [
+    calendarsQuery.isPending,
+    viewQueryEnabled,
+    viewQuery.isPending,
+    viewQuery.data,
+    calendarId,
+    activeView,
+  ]);
+
+  // Fallo al sincronizar movimientos de drag&drop (flush del buffer): se refleja en el
+  // estado de sync visible para que el usuario sepa que hay cambios sin guardar.
+  const [moveSyncFailed, setMoveSyncFailed] = useState(false);
+
   const apiSync: CalendarApiSync =
-    calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
-      ? 'loading'
-      : calendarsQuery.isError || (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
-        ? 'error'
+    hasTimedOut ||
+    moveSyncFailed ||
+    calendarsQuery.isError ||
+    (viewQueryEnabled && viewQuery.isError && !viewQuery.data)
+      ? 'error'
+      : calendarsQuery.isPending || (viewQueryEnabled && viewQuery.isPending && !viewQuery.data)
+        ? 'loading'
         : 'ready';
 
   const calendars: CalendarOption[] = useMemo(
@@ -527,36 +605,79 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [router, pathname],
   );
 
-  const onMoveEvent = useCallback(
-    async (eventId: string, targetDateISO: string) => {
-      // 1. Actualización optimista: mover el evento inmediatamente en caché
-      queryClient.setQueriesData(
-        { queryKey: ['planning', 'calendar'] },
-        (old: CalendarEventHeader[] | undefined) => {
-          if (!old) return old;
-          return old.map((ev: CalendarEventHeader) =>
-            ev.eventId === eventId ? { ...ev, startAtUtc: `${targetDateISO}T09:00:00Z` } : ev,
-          );
-        },
-      );
+  // Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas
+  const pendingMovesRef = useRef(new Map<string, string>());
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-      try {
-        await apiClient
-          .patch(`activities/${eventId}/schedule`, {
-            json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
-          })
-          .json();
+  const flushPendingMoves = useCallback(
+    async (init?: { keepalive?: boolean }) => {
+      if (pendingMovesRef.current.size === 0) return;
+      // Snapshot: el buffer NO se vacía por adelantado; cada movimiento se retira solo
+      // tras confirmarse, así un fallo no pierde el cambio (queda para el próximo flush).
+      const moves: Array<[string, string]> = Array.from(pendingMovesRef.current.entries());
 
-        // 2. Refresco real en background
-        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
-        queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
-      } catch (err) {
-        console.error('Failed to reschedule activity:', err);
-        // 3. Rollback si falla la petición y mostrar error toast (opcional)
-        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      let hadErrors = false;
+      for (const [eventId, targetDateISO] of moves) {
+        try {
+          await apiClient
+            .post(`activities/${eventId}/schedule`, {
+              json: { startAtUtc: `${targetDateISO}T09:00:00Z` },
+              // keepalive: la petición sobrevive al cierre del documento (beforeunload).
+              ...(init?.keepalive ? { keepalive: true } : {}),
+            })
+            .json();
+          // Retirar del buffer solo si no llegó un movimiento más nuevo del mismo evento.
+          if (pendingMovesRef.current.get(eventId) === targetDateISO) {
+            pendingMovesRef.current.delete(eventId);
+          }
+        } catch (err) {
+          // El movimiento sigue encolado (o fue sustituido por uno más nuevo del mismo
+          // evento); se reintentará en el próximo flush.
+          hadErrors = true;
+          console.error('[CalendarBoard] Error sincronizando movimiento:', err);
+        }
       }
+      setMoveSyncFailed(hadErrors);
+      queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
     },
     [queryClient],
+  );
+
+  // Sincronizar cambios pendientes al desmontar o cambiar de ruta
+  useEffect(() => {
+    return () => {
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      void flushPendingMoves();
+    };
+  }, [flushPendingMoves]);
+
+  // Sincronizar también al cerrar/recargar la pestaña: dentro de la ventana de debounce
+  // el cleanup de React no llega a ejecutarse, así que beforeunload dispara el flush con
+  // keepalive para que las peticiones ya emitidas sobrevivan al cierre del documento.
+  useEffect(() => {
+    const onBeforeUnload = () => {
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      void flushPendingMoves({ keepalive: true });
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [flushPendingMoves]);
+
+  const onMoveEvent = useCallback(
+    (eventId: string, targetDateISO: string) => {
+      // 1. Actualización optimista inmediata en la UI (0ms latencia)
+      applyOptimisticMove(queryClient, eventId, targetDateISO);
+
+      // 2. Acumular en memoria local y sincronizar con debounce de 2s para ahorrar BD
+      pendingMovesRef.current.set(eventId, targetDateISO);
+
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = setTimeout(() => {
+        void flushPendingMoves();
+      }, 2000);
+    },
+    [queryClient, flushPendingMoves],
   );
 
   const onChangeTab = useCallback(

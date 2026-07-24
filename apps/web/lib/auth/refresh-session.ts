@@ -27,9 +27,9 @@ function isAdminContext(): boolean {
  * el segmento de locale real; `es` solo como último recurso defensivo.
  */
 function adminLoginPath(): string {
-  if (typeof window === 'undefined') return '/es/login';
+  if (typeof window === 'undefined') return '/es/auth/login';
   const locale = window.location.pathname.match(/^\/([a-z]{2})\//)?.[1] ?? 'es';
-  return `/${locale}/login`;
+  return `/${locale}/auth/login`;
 }
 
 function clearBackofficeSessionCookies(): void {

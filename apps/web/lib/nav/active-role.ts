@@ -9,7 +9,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { safeMigrate } from '@/shared/persist/safe-persist';
+
 import type { NavRole } from './top-nav-config';
+
+const STORAGE_KEY = 'tv_active_role_v1';
 
 interface ActiveRoleState {
   /** null = aún no elegido; el consumidor cae al rol derivado del usuario. */
@@ -24,8 +28,13 @@ export const useActiveRoleStore = create<ActiveRoleState>()(
       setRole: (role) => set({ role }),
     }),
     {
-      name: 'tv_active_role_v1',
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
+      // Versión efectiva actual (default de zustand): se declara explícita para
+      // que safeMigrate proteja con backup + fail-open. NO subirla sin añadir
+      // su paso en `migrations`.
+      version: 0,
+      migrate: safeMigrate<Partial<ActiveRoleState>>({ name: STORAGE_KEY, version: 0 }),
     },
   ),
 );

@@ -13,6 +13,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { Button, Icon } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
+import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 import type { SeasonCreateRequest } from '../api/contracts/season-create.contract';
@@ -98,9 +99,10 @@ export function NewSeasonModal({
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Form states pre-filled with Figma defaults
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  // Form states pre-filled with Figma defaults or dynamic defaults
   const [name, setName] = useState('Temporada 2026');
-  const [startDate, setStartDate] = useState('2026-01-01');
+  const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState('2026-12-31');
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
@@ -114,7 +116,7 @@ export function NewSeasonModal({
       setSelectedAthleteId(DEFAULT_ATHLETE_ID);
       setSearchQuery('');
       setName('Temporada 2026');
-      setStartDate('2026-01-01');
+      setStartDate(format(new Date(), 'yyyy-MM-dd'));
       setEndDate('2026-12-31');
       setObjectiveName('Maratón de Valencia');
       setObjectiveDate('2026-11-29');
@@ -225,7 +227,7 @@ export function NewSeasonModal({
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {/* GRUPOS */}
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
                 {tm.groups_title}
               </span>
               <div className="grid grid-cols-3 gap-3">
@@ -249,14 +251,14 @@ export function NewSeasonModal({
                           <div
                             key={idx}
                             className={cn(
-                              'w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold border border-[color:var(--color-surface)] shrink-0',
+                              'w-6 h-6 rounded-full flex items-center justify-center text-white text-3xs font-bold border border-[color:var(--color-surface)] shrink-0',
                               avatar.bg,
                             )}
                           >
                             {avatar.text}
                           </div>
                         ))}
-                        <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[9px] font-bold border border-[color:var(--color-surface)] shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-3xs font-bold border border-[color:var(--color-surface)] shrink-0">
                           {group.countBadge}
                         </div>
                       </div>
@@ -271,7 +273,7 @@ export function NewSeasonModal({
 
             {/* INDIVIDUAL */}
             <div className="flex flex-col gap-2.5">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
                 {tm.individual_title}
               </span>
               {/* Search Bar */}
@@ -318,7 +320,7 @@ export function NewSeasonModal({
 
             {/* DETALLES */}
             <div className="flex flex-col gap-3.5 border-t border-slate-100 pt-4">
-              <span className="text-[10px] font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-1">
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-1">
                 {tm.details_title}
               </span>
 

@@ -88,15 +88,19 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // GET /onboarding/progress). Listarlo desmockearía un endpoint inexistente.
   'user-profile': ['users/me/profile', 'users/me/sports'],
   // UserContracts — UserContractsEndpoints.cs + VisibilityEndpoints.cs.
-  // ⚠️ El fragmento `visibility` a secas NO se puede usar: al ser un SUFIJO del path,
-  // capturaba también `season/:id/visibility` (frontend-first, TV-868 aún sin mergear
-  // en el backend de beta) → MSW dejaba de mockearlo, la petición iba al backend real
-  // y devolvía 404 ("No se pudo guardar la visibilidad."). Se enumeran las subrutas
-  // REALES ancladas, que son inequívocas.
-  // El `GET /api/v1/visibility` a secas queda mockeado a propósito: hoy NINGÚN contrato
-  // del frontend lo llama, y un fragmento capaz de casarlo volvería a capturar
-  // `season/:id/visibility`. Cuando exista un consumidor real, hay que anclarlo por la
-  // izquierda, no reintroducir el fragmento suelto.
+  // ⚠️ El fragmento `visibility` a secas NO se usa: al ser un SUFIJO del path,
+  // también capturaría `season/:id/visibility` y `planification/:id/visibility`
+  // (visibility de TrainingPlanning, módulo `planning` abajo — endpoint
+  // distinto de UserContracts). Se enumeran las subrutas REALES ancladas, que
+  // son inequívocas.
+  // TV-868 mergeado y desplegado en beta (verificado 2026-07-23): el backend
+  // YA implementa GET/PUT /api/v1/season/{seasonId}/visibility y
+  // GET/PUT /api/v1/planification/{planificationId}/visibility
+  // (TrainingPlanningVisibilityEndpoints.cs) — ver módulo `planning`.
+  // El `GET /api/v1/visibility` a secas de UserContracts sigue mockeado a
+  // propósito: hoy NINGÚN contrato del frontend lo llama. Cuando exista un
+  // consumidor real, hay que anclarlo por la izquierda, no reintroducir el
+  // fragmento suelto.
   'user-contracts': [
     'user-contracts',
     'PUT visibility/planning$',
@@ -129,18 +133,37 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'season/list',
     'season/create',
     // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la
-    // temporada — incluida `season/:id/visibility`, que es frontend-first y el
-    // backend de beta NO expone (swagger de beta-api: solo list/create/{id}/
-    // duplicate/status/plan/*). Eso desmockeaba el guardado de visibilidad y lo
-    // mandaba al backend real → 404. El backend solo tiene PATCH y DELETE sobre
-    // `season/{id}` exacto; las subrutas reales van enumeradas abajo.
+    // temporada por igual. El backend solo tiene PATCH y DELETE sobre
+    // `season/{id}` exacto; las demás subrutas reales (visibility, duplicate,
+    // status, plan/*) se enumeran cada una por separado abajo.
+    // TV-868 mergeado y desplegado en beta (verificado 2026-07-23): el backend
+    // YA implementa GET/PUT /api/v1/season/{seasonId}/visibility
+    // (TrainingPlanningVisibilityEndpoints.cs) — `season/:id/visibility` es
+    // real, ya no frontend-first.
     'season/:id$',
+    'season/:id/visibility',
     'season/:id/duplicate',
     'season/:id/status',
     'season/:seasonId/plan/list',
     'season/:seasonId/plan/create',
     'season/:seasonId/plan/active',
     'plan/:planId/activate',
+    // ⭐ Entrada MUERTA hasta 2026-07-23: decía `plan/:planId/visibility`, pero el
+    // contrato FE (features/planning/seasons/api/contracts/planification-visibility.contract.ts)
+    // llama a `planification/{id}/visibility` y el backend real expone
+    // GET/PUT /api/v1/planification/{planificationId}/visibility — el path real es
+    // `planification/`, no `plan/`. Con el fragmento viejo, MSW seguía mockeando el
+    // endpoint aunque el backend ya lo implementa (violación de no-downgrade-to-mock).
+    'planification/:planificationId/visibility',
+    'plan/:planId/cycle-schedule/bulk',
+    'plan/:planId/macrocycle',
+    'plan/:planId/macrocycle/:macroId',
+    'plan/:planId/macrocycle/:macroId/mesocycle',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId/session-plan',
+    'plan/:planId/macrocycle/:macroId/mesocycle/:mesoId/microcycle/:microId/session-plan/:sessionPlanId',
     'plan/:planId',
     'GET season/:id/visibility',
     'PUT season/:id/visibility',

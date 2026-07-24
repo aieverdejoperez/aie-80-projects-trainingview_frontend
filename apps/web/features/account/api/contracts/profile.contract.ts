@@ -58,14 +58,14 @@ export type UserSportProfileView = z.infer<typeof UserSportProfileViewSchema>;
 
 export const UserProfileViewSchema = z
   .object({
-    userId: z.string().uuid(),
+    userId: z.string(),
     firstName: z.string(),
     lastName: z.string(),
     /** DateOnly del backend, serializado como "YYYY-MM-DD". */
-    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    birthDate: z.string(),
     phone: z.string().nullable(),
-    avatarUrl: z.string().url().nullable(),
-    timeZone: z.string().min(1),
+    avatarUrl: z.string().nullable(),
+    timeZone: z.string(),
     sports: z.array(UserSportProfileViewSchema),
   })
   .strict();
@@ -178,7 +178,27 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 /** Devuelve el perfil rico recompuesto (backend view + extras; auth/me lo refresca el query). */
 export async function updateUserProfile(body: UserProfileUpdate): Promise<UserProfile> {
   const parsed = UserProfileUpdateSchema.parse(body);
-  const response = await apiClient.patch('users/me/profile', { json: parsed }).json();
+
+  // Read-modify-write: PUT reemplaza el recurso completo en el backend, así que la
+  // base del payload es el perfil ACTUAL (mismo GET del contrato). El payload solo
+  // pisa lo que el caller envió explícitamente — nunca defaults inventados (un
+  // birthdate ausente NO puede convertirse en una fecha fabricada en la BD).
+  const currentResponse = await apiClient.get('users/me/profile').json();
+  const current = UserProfileViewSchema.parse(currentResponse);
+
+  // Mapear al DTO exacto de C# (UpdateProfileRequest) en PUT /api/v1/users/me/profile.
+  // phone/avatar_url distinguen "no enviado" (undefined → conservar actual) de
+  // "borrado explícito" (null → escribir null).
+  const putPayload = {
+    first_name: parsed.first_name ?? current.firstName,
+    last_name: parsed.last_name ?? current.lastName,
+    birthdate: parsed.birthdate ?? current.birthDate,
+    phone: parsed.phone !== undefined ? parsed.phone : current.phone,
+    avatar_url: parsed.avatar_url !== undefined ? parsed.avatar_url : current.avatarUrl,
+    time_zone: parsed.timezone ?? current.timeZone,
+  };
+
+  const response = await apiClient.put('users/me/profile', { json: putPayload }).json();
   return composeUserProfile(UserProfileViewSchema.parse(response));
 }
 

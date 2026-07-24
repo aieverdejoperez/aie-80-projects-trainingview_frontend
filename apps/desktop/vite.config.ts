@@ -14,7 +14,7 @@ export default defineConfig({
   envPrefix: ['VITE_', 'TAURI_'],
   build: {
     target: 'chrome120',
-    minify: !process.env['TAURI_DEBUG'] ? 'esbuild' : false,
-    sourcemap: !!process.env['TAURI_DEBUG'],
+    minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
+    sourcemap: !!process.env.TAURI_DEBUG,
   },
 });
