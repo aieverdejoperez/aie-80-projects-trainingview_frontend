@@ -113,6 +113,7 @@ export function VisibilityReviewPage() {
   const seasonVisibility = useSeasonVisibilityQuery(seasonId);
   const planVisibility = usePlanificationVisibilityQuery(planificationId);
   const [reviewRequest, setReviewRequest] = useState<ReviewRequest | null>(null);
+  const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reviewQuery = useVisibilityReviewQuery({
     target: reviewRequest?.target ?? 'season',
@@ -125,11 +126,20 @@ export function VisibilityReviewPage() {
     id: reviewRequest?.id ?? '',
     onSuccess: () => {
       setReviewRequest(null);
+      setConfirmationOpen(false);
       setError(null);
     },
     onConflict: () => {
-      setReviewRequest(null);
-      setError('La revisión quedó obsoleta. Actualiza los conteos antes de confirmar otra vez.');
+      setConfirmationOpen(false);
+      setError('La revisión quedó obsoleta. Actualizando los conteos antes de confirmar otra vez.');
+      void reviewQuery.refetch().then((result) => {
+        if (result.isSuccess) {
+          setError(null);
+          setConfirmationOpen(true);
+          return;
+        }
+        setError('No se pudo actualizar la revisión. Inténtalo de nuevo.');
+      });
     },
     onError: () =>
       setError('No se pudo aplicar el cambio. No se ha aplicado ningún estado parcial.'),
@@ -149,6 +159,7 @@ export function VisibilityReviewPage() {
     const id = target === 'season' ? seasonId : planificationId;
     if (!id) return;
     setError(null);
+    setConfirmationOpen(true);
     setReviewRequest({ target, id, isPublic });
   };
 
@@ -254,7 +265,7 @@ export function VisibilityReviewPage() {
         </p>
       ) : null}
 
-      {reviewRequest && reviewQuery.data ? (
+      {reviewRequest && reviewQuery.data && confirmationOpen ? (
         <section
           role="dialog"
           aria-modal="true"
@@ -291,7 +302,10 @@ export function VisibilityReviewPage() {
               type="button"
               className="rounded-md px-3 py-2 text-sm text-amber-950 underline"
               disabled={isBusy}
-              onClick={() => setReviewRequest(null)}
+              onClick={() => {
+                setConfirmationOpen(false);
+                setReviewRequest(null);
+              }}
             >
               Cancelar
             </button>

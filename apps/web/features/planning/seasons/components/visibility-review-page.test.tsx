@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VisibilityReview } from '../api/contracts/visibility-review.contract';
 
@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
     } as VisibilityReview | null,
     isFetching: false,
     isError: false,
+    refetch: vi.fn().mockResolvedValue({ isSuccess: true }),
   },
   resetMutation: { mutate: vi.fn(), isPending: false },
 }));
@@ -70,6 +71,7 @@ describe('VisibilityReviewPage', () => {
     };
     mocks.reviewQuery.isFetching = false;
     mocks.reviewQuery.isError = false;
+    mocks.reviewQuery.refetch.mockResolvedValue({ isSuccess: true });
   });
 
   it('cancels without invoking reset and submits the reviewed token', () => {
@@ -114,7 +116,7 @@ describe('VisibilityReviewPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders the stale-token error after a conflict without retrying reset', () => {
+  it('refreshes the review and reopens confirmation after a conflict', async () => {
     render(<VisibilityReviewPage />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Hacer pública' })[0]!);
     expect(mocks.resetMutationOptions?.onConflict).toBeDefined();
@@ -123,9 +125,10 @@ describe('VisibilityReviewPage', () => {
       mocks.resetMutationOptions?.onConflict?.();
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('La revisión quedó obsoleta');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mocks.resetMutation.mutate).not.toHaveBeenCalled();
+    expect(mocks.reviewQuery.refetch).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
   });
 
   it('disables all confirmation actions while reset is pending', () => {

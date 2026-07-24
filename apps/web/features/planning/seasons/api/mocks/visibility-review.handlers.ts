@@ -102,6 +102,7 @@ function parseResetRequest(body: ResetRequest | undefined) {
 function resetActivities(planificationId: string) {
   for (let index = 0; index < 3; index += 1) {
     const activityId = `${planificationId}-activity-${index}`;
+    if (activityState(planificationId, index) === 'unresolved') continue;
     activityVisibilityStore.delete(activityId);
     clearedActivityStore.add(activityId);
   }

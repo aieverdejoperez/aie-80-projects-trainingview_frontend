@@ -78,7 +78,7 @@ describe('visibility review MSW handlers', () => {
     expect((await reset.json()).counts).toEqual({
       public_count: 0,
       private_count: 0,
-      unresolved_count: 0,
+      unresolved_count: 2,
     });
   });
 });
