@@ -257,7 +257,7 @@ export function CalendarHeader({
 
 const TAB_ICON: Record<CalendarViewTab, string> = {
   schedule: 'sliders',
-  week: 'square',
+  week: 'columns',
   month: 'calendar-check',
 };
 

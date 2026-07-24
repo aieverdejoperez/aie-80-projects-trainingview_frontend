@@ -83,7 +83,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
             >
               {/* Header Sticky */}
               <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
-                <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)]" />
+                <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)]" />
                 <div className="grid flex-1 grid-cols-7">
                   {currentWeek?.map((cell, i) => (
                     <div
@@ -391,13 +391,13 @@ function WeekTimeGridBody({
   return (
     <div className="relative flex min-h-[calc(24*80px)] w-full">
       {/* Columna de horas */}
-      <div className="w-14 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
+      <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
         {hours.map((hour) => (
           <div
             key={hour}
-            className="h-[80px] w-full border-b border-[color:var(--color-border-soft)] relative"
+            className="h-[80px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
           >
-            <span className="absolute -top-2.5 left-0 w-full text-center text-2xs font-medium text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-medium text-[color:var(--color-text-muted)]">
               {String(hour).padStart(2, '0')}:00
             </span>
           </div>

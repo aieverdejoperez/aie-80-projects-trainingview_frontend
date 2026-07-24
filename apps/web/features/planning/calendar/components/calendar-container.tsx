@@ -444,16 +444,26 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [anchor, todayISO, selectedDate, eventsByDay, sportFilter],
   );
 
-  // Etiqueta de rango de fechas de la cabecera (primer y último día visibles de la grid).
+  // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
-    const firstCell = monthGrid.weeks[0]?.[0];
-    const lastWeek = monthGrid.weeks[monthGrid.weeks.length - 1];
-    const lastCell = lastWeek?.[lastWeek.length - 1];
-    if (!firstCell || !lastCell) return '';
-    const fromD = new Date(`${firstCell.dateISO}T00:00:00Z`);
-    const toD = new Date(`${lastCell.dateISO}T00:00:00Z`);
-    return `${rangeFmt.format(fromD)} – ${rangeFmt.format(toD)} ${toD.getUTCFullYear()}`;
-  }, [monthGrid]);
+    if (activeView === 'week') {
+      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || monthGrid.weeks[0];
+      const firstDay = week?.[0];
+      const lastDay = week?.[week.length - 1];
+      if (firstDay && lastDay) {
+        const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
+        const last = new Date(`${lastDay.dateISO}T00:00:00Z`);
+        return `${rangeFmt.format(first)} – ${rangeFmt.format(last)} ${last.getUTCFullYear()}`;
+      }
+    }
+
+    // Para mes y schedule, mostrar el rango del mes actual (ej: 01 al 31)
+    const firstDay = new Date(anchor);
+    const lastDay = new Date(anchor);
+    lastDay.setUTCMonth(lastDay.getUTCMonth() + 1);
+    lastDay.setUTCDate(0);
+    return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
+  }, [monthGrid, anchor, activeView]);
 
   // Detalle del día (sidebar) derivado del contrato calendar-day.
   const dayDetail: CalendarDayDetailVM | null = useMemo(() => {
@@ -546,18 +556,30 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const d = new Date(`${selectedDate}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - 7);
+      setSelectedDate(isoDate(d));
+      return;
+    }
     const d = new Date(`${selectedDate}T00:00:00Z`);
     d.setUTCMonth(d.getUTCMonth() - 1);
     d.setUTCDate(1);
     setSelectedDate(isoDate(d));
-  }, [selectedDate]);
+  }, [selectedDate, activeView]);
 
   const onNextPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const d = new Date(`${selectedDate}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + 7);
+      setSelectedDate(isoDate(d));
+      return;
+    }
     const d = new Date(`${selectedDate}T00:00:00Z`);
     d.setUTCMonth(d.getUTCMonth() + 1);
     d.setUTCDate(1);
     setSelectedDate(isoDate(d));
-  }, [selectedDate]);
+  }, [selectedDate, activeView]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onOpenSession = useCallback((_sessionId: string) => {

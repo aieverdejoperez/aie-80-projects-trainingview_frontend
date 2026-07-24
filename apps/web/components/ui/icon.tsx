@@ -24,6 +24,7 @@ import {
   Clipboard,
   Clock,
   Cog,
+  Columns3,
   CreditCard,
   Download,
   Dumbbell,
@@ -176,6 +177,7 @@ const ICON_MAP = {
   fork: GitFork,
   clock: Clock,
   timer: Timer,
+  columns: Columns3,
 } as const;
 
 export type IconName = keyof typeof ICON_MAP;
