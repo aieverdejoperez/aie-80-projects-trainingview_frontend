@@ -47,8 +47,13 @@ export interface PlanningCreatorState {
    * ya no vive aquí: si nunca se abrió, se siembra con su identidad.
    */
   setActivePlanning: (season: SeasonRef) => void;
-  /** Sustituye el árbol local por la representación confirmada por el servidor. */
-  hydratePlanning: (planning: Planning) => void;
+  /**
+   * Sustituye el árbol local por la representación confirmada por el servidor.
+   * `preserveHistory` mantiene los stacks de undo/redo: se usa tras GUARDAR
+   * (el guardado no debe borrar el historial del usuario); la hidratación
+   * inicial/refetch externo lo deja a false y resetea.
+   */
+  hydratePlanning: (planning: Planning, opts?: { preserveHistory?: boolean }) => void;
 
   // ─── Historial (Undo/Redo) ──────────────────────────────────────────────────
   past: Planning[];
@@ -468,7 +473,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           };
         }),
 
-      hydratePlanning: (planning) =>
+      hydratePlanning: (planning, opts) =>
         set((state) => {
           const active = rebuild(planning);
           const selectedMacro = active.macrocycles.find(
@@ -485,8 +490,8 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             selectedMacroId: selectedMacro?.id ?? null,
             selectedMesoId: selectedMeso?.id ?? null,
             selectedMicroId: selectedMicro?.id ?? null,
-            past: [],
-            future: [],
+            past: opts?.preserveHistory ? state.past : [],
+            future: opts?.preserveHistory ? state.future : [],
             isDirty: false,
           };
         }),
@@ -500,7 +505,9 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             past: newPast,
             future: [s.active, ...s.future],
             active: previous,
-            isDirty: newPast.length > 0, // Simplified dirty check
+            // Deshacer siempre deja el árbol distinto del último guardado: el
+            // autosave debe persistir también la reversión.
+            isDirty: true,
           };
         }),
 
@@ -519,7 +526,9 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       clearHistory: () => set({ past: [], future: [] }),
 
-      setClean: () => set({ isDirty: false, past: [], future: [] }),
+      // Guardar NO borra el historial: el usuario puede seguir deshaciendo y
+      // rehaciendo a través de los guardados (el autosave persistirá la vuelta).
+      setClean: () => set({ isDirty: false }),
 
       selectedMacroId: null,
       selectedMesoId: null,
