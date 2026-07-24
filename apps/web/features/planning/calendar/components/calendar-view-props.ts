@@ -288,6 +288,8 @@ export interface CalendarViewProps {
   onFilterChange?: (filter: string) => void;
   /** Reschedule an event by dragging and dropping it on a date. */
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  /** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
+  onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
   selectedActivityId?: string | null;
   activityVisibility?: ActivityVisibilityResponse;
   activityVisibilityLoading?: boolean;

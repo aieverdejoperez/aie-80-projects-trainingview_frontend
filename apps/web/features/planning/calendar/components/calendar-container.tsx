@@ -14,6 +14,7 @@ import { NewSessionModal } from '@/components/planning/calendar/new-session-moda
 import { apiClient } from '@/lib/api/client';
 import { useTrack } from '@/shared/analytics';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import { getISOWeek } from 'date-fns';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
@@ -290,10 +291,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
   }, [anchor]);
 
-  const periodLabel = useMemo(() => {
-    return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
-  }, [anchor]);
-
   const calendarsQuery = useCalendarsQuery();
 
   useEffect(() => {
@@ -445,6 +442,18 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, sportFilter),
     [anchor, todayISO, selectedDate, eventsByDay, sportFilter],
   );
+
+  const periodLabel = useMemo(() => {
+    if (activeView === 'week') {
+      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || monthGrid.weeks[0];
+      const firstDay = week?.[0];
+      if (firstDay) {
+        const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
+        return `SEMANA ${getISOWeek(first)}`;
+      }
+    }
+    return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
+  }, [anchor, activeView, monthGrid]);
 
   // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
@@ -704,6 +713,24 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [queryClient, flushPendingMoves],
   );
 
+  // Redimensionar desde la vista semanal (bordes del chip): un solo POST al soltar,
+  // sin buffer (no es de alta frecuencia como el drag). Mismo endpoint que el drag
+  // (activities/{id}/schedule); el prefijo ['planning','calendar'] invalida lista,
+  // día y resumen.
+  const onResizeEvent = useCallback(
+    async (eventId: string, startAtUtc: string, durationMin: number) => {
+      try {
+        await apiClient
+          .post(`activities/${eventId}/schedule`, { json: { startAtUtc, durationMin } })
+          .json();
+        queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      } catch (err) {
+        console.error('[CalendarBoard] Error redimensionando evento:', err);
+      }
+    },
+    [queryClient],
+  );
+
   const onChangeTab = useCallback(
     (tab: CalendarViewTab) => {
       const params = new URLSearchParams(search);
@@ -744,6 +771,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onCreate,
     onCreateCalendar,
     onMoveEvent,
+    onResizeEvent,
     selectedActivityId,
     activityVisibility: activityVisibilityQuery.data,
     activityVisibilityLoading: activityVisibilityQuery.isPending,
