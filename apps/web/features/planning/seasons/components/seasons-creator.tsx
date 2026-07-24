@@ -373,14 +373,11 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
                 <Button
+                  variant="primary"
                   size="sm"
                   onClick={() => persistence.savePlan()}
                   disabled={!isDirty || persistence.status === 'saving'}
-                  className={cn(
-                    isDirty
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 focus:ring-2 focus:ring-emerald-500/30 transition-colors shadow-sm'
-                      : 'bg-muted text-muted-foreground',
-                  )}
+                  className={cn(!isDirty && 'opacity-50 grayscale pointer-events-none')}
                 >
                   <Save className="h-4 w-4 sm:mr-1.5" />
                   <span className="hidden sm:inline">
@@ -399,10 +396,10 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
             className={cn(
               'text-2xs font-medium',
               persistence.status === 'error' || persistence.status === 'warning'
-                ? 'text-red-600 font-semibold'
+                ? 'text-red-600 dark:text-red-500 font-semibold'
                 : isDirty
-                  ? 'text-amber-700 font-semibold'
-                  : 'text-emerald-700 font-semibold',
+                  ? 'text-amber-700 dark:text-amber-500 font-semibold'
+                  : 'text-emerald-700 dark:text-emerald-500 font-semibold',
             )}
           >
             {persistence.status === 'saving'

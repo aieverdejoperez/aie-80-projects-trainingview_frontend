@@ -27,8 +27,7 @@ const STORE_VERSION = 3;
 
 const isoDate = (d: Date) => format(d, 'yyyy-MM-dd');
 
-const newId = (prefix: string) =>
-  `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+const newId = (_prefix?: string) => crypto.randomUUID();
 
 // F2 (doctrina Temporada≠Planificación): este store ya NO es dueño de la lista
 // de temporadas (`availablePlannings` se retiró) — esa identidad vive en
@@ -317,14 +316,17 @@ function shiftMesocycle(meso: Mesocycle, newStart: Date): Mesocycle {
   const mesoStart = isoDate(newStart);
   let mesoEnd: string;
 
+  const durationDays = Math.max(
+    1,
+    differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1,
+  );
+  const originalEnd = isoDate(addDays(newStart, durationDays - 1));
+
   if (shiftedMicros.length > 0) {
-    mesoEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
+    const lastMicroEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
+    mesoEnd = lastMicroEnd > originalEnd ? lastMicroEnd : originalEnd;
   } else {
-    const durationDays = Math.max(
-      1,
-      differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1,
-    );
-    mesoEnd = isoDate(addDays(newStart, durationDays - 1));
+    mesoEnd = originalEnd;
   }
 
   return {
@@ -348,14 +350,17 @@ function shiftMacrocycle(macro: Macrocycle, newStart: Date): Macrocycle {
   const macroStart = isoDate(newStart);
   let macroEnd: string;
 
+  const durationDays = Math.max(
+    1,
+    differenceInDays(parseISO(macro.end_date), parseISO(macro.start_date)) + 1,
+  );
+  const originalEnd = isoDate(addDays(newStart, durationDays - 1));
+
   if (shiftedMesos.length > 0) {
-    macroEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+    const lastMesoEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+    macroEnd = lastMesoEnd > originalEnd ? lastMesoEnd : originalEnd;
   } else {
-    const durationDays = Math.max(
-      1,
-      differenceInDays(parseISO(macro.end_date), parseISO(macro.start_date)) + 1,
-    );
-    macroEnd = isoDate(addDays(newStart, durationDays - 1));
+    macroEnd = originalEnd;
   }
 
   return {

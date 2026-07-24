@@ -84,9 +84,9 @@ export function usePanelOrder<TId extends string>(
 
   const onPanelDragLeave = (e: React.DragEvent, id: TId) => {
     e.stopPropagation();
-    const related = e.relatedTarget as Node | null;
-    if (related && e.currentTarget.contains(related)) return;
-    setDragOverId((prev) => (prev === id ? null : prev));
+    // React's relatedTarget is often null or unreliable during drag events.
+    // Clearing state here causes flickering. We instead rely on dragOver to
+    // update the target, and dragEnd/drop to clear it.
   };
 
   const onPanelDrop = (e: React.DragEvent, id: TId) => {

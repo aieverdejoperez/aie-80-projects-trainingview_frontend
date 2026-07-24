@@ -1,6 +1,14 @@
 'use client';
 
-import { addWeeks, differenceInDays, format, getISOWeek, parseISO, startOfWeek } from 'date-fns';
+import {
+  addWeeks,
+  differenceInDays,
+  format,
+  getISOWeek,
+  isSameWeek,
+  parseISO,
+  startOfWeek,
+} from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -133,12 +141,6 @@ export function SeasonRoadmap() {
   );
   const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
 
-  const currentISOWeek = useMemo(() => {
-    const today = new Date();
-    if (today < seasonStart || today > seasonEnd) return null;
-    return getISOWeek(today);
-  }, [seasonStart, seasonEnd]);
-
   return (
     <div className="tv-fade-up space-y-2">
       <header className="flex items-center gap-2">
@@ -244,17 +246,17 @@ export function SeasonRoadmap() {
           <div className="relative mt-1 h-5 w-full">
             {weekMarkers.map((w, idx) => (
               <div
-                key={`${w.weekNumber}-${idx}`}
+                key={`${w.dayOfMonth}-${idx}`}
                 className="absolute top-0 flex h-full items-center justify-center"
                 style={{ left: `${w.offsetPct}%`, width: `${w.widthPct}%` }}
               >
-                {currentISOWeek === w.weekNumber ? (
+                {w.isCurrentWeek ? (
                   <span className="flex h-4 min-w-[14px] items-center justify-center rounded-full bg-[color:var(--color-text-strong)] px-0.5 text-3xs font-bold text-[color:var(--color-surface)]">
-                    {w.weekNumber}
+                    {w.dayOfMonth}
                   </span>
                 ) : (
                   <span className="text-3xs leading-none text-[color:var(--color-text-faint)]">
-                    {w.weekNumber}
+                    {w.dayOfMonth}
                   </span>
                 )}
               </div>
@@ -518,11 +520,17 @@ function clampPct(p: number): number {
   return Math.min(100, Math.max(0, p));
 }
 
-type WeekMarker = { weekNumber: number; offsetPct: number; widthPct: number };
+type WeekMarker = {
+  dayOfMonth: number;
+  isCurrentWeek: boolean;
+  offsetPct: number;
+  widthPct: number;
+};
 
 function buildWeekMarkers(start: Date, end: Date, totalDays: number): WeekMarker[] {
   const markers: WeekMarker[] = [];
   let currentMonday = startOfWeek(start, { weekStartsOn: 1 });
+  const today = new Date();
 
   while (currentMonday <= end) {
     const nextMonday = addWeeks(currentMonday, 1);
@@ -538,7 +546,8 @@ function buildWeekMarkers(start: Date, end: Date, totalDays: number): WeekMarker
 
       if (widthPct > 0.1) {
         markers.push({
-          weekNumber: getISOWeek(currentMonday),
+          dayOfMonth: currentMonday.getDate(),
+          isCurrentWeek: isSameWeek(currentMonday, today, { weekStartsOn: 1 }),
           offsetPct,
           widthPct,
         });
