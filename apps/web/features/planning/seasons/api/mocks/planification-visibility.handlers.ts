@@ -1,14 +1,19 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import { findSeason, getPlan, getSeasonVisibility } from './_seasons-store';
+import {
+  findSeason,
+  getPlan,
+  getPlanVisibility,
+  getSeasonVisibility,
+  setPlanVisibility,
+} from './_seasons-store';
 
 const API = getApiBaseUrl();
-const overrides = new Map<string, boolean | null>();
 
 function readVisibility(planificationId: string) {
   const plan = getPlan(planificationId);
   if (!plan || !findSeason(plan.season_id)) return undefined;
-  const configuredIsPublic = overrides.get(planificationId) ?? null;
+  const configuredIsPublic = getPlanVisibility(planificationId) ?? null;
   const effectiveIsPublic = configuredIsPublic ?? getSeasonVisibility(plan.season_id) ?? false;
   return { configuredIsPublic, effectiveIsPublic };
 }
@@ -42,7 +47,7 @@ export const planificationVisibilityHandlers = [
     const result = readVisibility(planificationId);
     if (!result)
       return HttpResponse.json({ errorCode: 'planification_not_found' }, { status: 404 });
-    overrides.set(planificationId, body.is_public as boolean | null);
+    setPlanVisibility(planificationId, body.is_public as boolean | null);
     const next = readVisibility(planificationId)!;
     return HttpResponse.json(
       wire(planificationId, next.configuredIsPublic, next.effectiveIsPublic),

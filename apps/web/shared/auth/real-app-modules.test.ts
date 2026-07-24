@@ -127,6 +127,8 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/plan/xyz/cycle-schedule/bulk`, 'POST')).toBe(true);
   });
 
+  // La visibilidad de planning ahora es real en TV-868/TV-891/TV-892 y permanece
+  // anclada por método/parámetro para no capturar rutas hermanas.
   // TV-868 mergeado y desplegado en beta (verificado 2026-07-23): el backend
   // implementa GET/PUT /api/v1/season/{seasonId}/visibility y
   // GET/PUT /api/v1/planification/{planificationId}/visibility
@@ -137,6 +139,8 @@ describe('real-app-modules', () => {
 
     expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/season/2db800/visibility`, 'PUT')).toBe(true);
+    expect(isRealAppApiPath(`${API}/planification/2db800/visibility`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/activity/2db800/visibility`, 'PUT')).toBe(true);
 
     expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/planification/abc123/visibility`, 'PUT')).toBe(true);
@@ -149,7 +153,6 @@ describe('real-app-modules', () => {
     // ningún contrato del frontend lo consume.
     expect(isRealAppApiPath(`${API}/visibility`, 'GET')).toBe(false);
   });
-
   it('user-contracts mantiene reales sus subrutas de visibility', async () => {
     const { isRealAppApiPath } = await loadModule(['user-contracts']);
 

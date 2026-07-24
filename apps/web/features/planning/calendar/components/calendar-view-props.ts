@@ -11,6 +11,7 @@
 // derecha (sesiones, KPIs, zonas, estado de forma, resumen de semana).
 
 import type { SportGlyphName } from '@/shared/ui';
+import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 import type { CalendarBlock, CalendarSport } from '../api/contracts/calendar-view.contract';
 
 /** Estado del fetch de los contratos del calendario (capa API-ready). */
@@ -35,6 +36,9 @@ export interface CalendarOption {
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
   eventId: string;
+  activityId?: string;
+  sourceModule?: string;
+  eventType?: string;
   /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
   sport: CalendarSportGlyph | null;
   /** Custom SVG representation of the sport/event icon from database */
@@ -284,6 +288,13 @@ export interface CalendarViewProps {
   onFilterChange?: (filter: string) => void;
   /** Reschedule an event by dragging and dropping it on a date. */
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  selectedActivityId?: string | null;
+  activityVisibility?: ActivityVisibilityResponse;
+  activityVisibilityLoading?: boolean;
+  activityVisibilityChanging?: boolean;
+  activityVisibilityError?: boolean;
+  onSelectActivity?: (activityId: string) => void;
+  onChangeActivityVisibility?: (value: boolean | null) => void;
 }
 
 // ── Compat: tipos del view-model legacy (agrupación por bloque) ──────────────────
