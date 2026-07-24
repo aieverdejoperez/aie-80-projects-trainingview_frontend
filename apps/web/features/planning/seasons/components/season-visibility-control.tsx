@@ -38,7 +38,7 @@ export function SeasonVisibilityControl({ seasonId }: { seasonId: string }) {
             {visibilityChanging ? d.visibility_saving : d.visibility_toggle}
           </button>
           {visibilitySaved ? (
-            <span role="status" className="text-xs text-[color:var(--color-success)]">
+            <span role="status" className="text-xs font-semibold text-emerald-700">
               {d.visibility_success}
             </span>
           ) : null}

@@ -377,8 +377,9 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   onClick={() => persistence.savePlan()}
                   disabled={!isDirty || persistence.status === 'saving'}
                   className={cn(
-                    isDirty &&
-                      'bg-[color:var(--color-success)] text-white hover:bg-[color:var(--color-success-hover)]',
+                    isDirty
+                      ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 focus:ring-2 focus:ring-emerald-500/30 transition-colors shadow-sm'
+                      : 'bg-muted text-muted-foreground',
                   )}
                 >
                   <Save className="h-4 w-4 sm:mr-1.5" />
@@ -394,7 +395,16 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         <ReorderablePanelsStack persistence={persistence} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
-          <span className="text-2xs text-[color:var(--color-text-muted)]">
+          <span
+            className={cn(
+              'text-2xs font-medium',
+              persistence.status === 'error' || persistence.status === 'warning'
+                ? 'text-red-600 font-semibold'
+                : isDirty
+                  ? 'text-amber-700 font-semibold'
+                  : 'text-emerald-700 font-semibold',
+            )}
+          >
             {persistence.status === 'saving'
               ? 'Guardando la estructura de ciclos...'
               : persistence.status === 'error' || persistence.status === 'warning'

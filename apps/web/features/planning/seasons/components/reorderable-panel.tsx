@@ -11,8 +11,6 @@ export interface PanelOrderApi<TId extends string> {
   draggingId: TId | null;
   dragOverId: TId | null;
   dropPosition: DropPosition | null;
-  /** True while a drag is in progress — panels force-collapse so drop targets are easy to see. */
-  dragCollapseActive: boolean;
   onHandleDragStart: (e: React.DragEvent, id: TId) => void;
   onPanelDragOver: (e: React.DragEvent, id: TId) => void;
   onPanelDragLeave: (e: React.DragEvent, id: TId) => void;
@@ -28,7 +26,6 @@ export function usePanelOrder<TId extends string>(
   const [draggingId, setDraggingId] = useState<TId | null>(null);
   const [dragOverId, setDragOverId] = useState<TId | null>(null);
   const [dropPosition, setDropPosition] = useState<DropPosition | null>(null);
-  const [dragCollapseActive, setDragCollapseActive] = useState(false);
   const draggingIdRef = useRef<TId | null>(null);
   const dropPositionRef = useRef<DropPosition | null>(null);
   const hydratedRef = useRef(false);
@@ -63,9 +60,9 @@ export function usePanelOrder<TId extends string>(
   }, [order, storageKey]);
 
   const onHandleDragStart = (e: React.DragEvent, id: TId) => {
+    e.stopPropagation();
     draggingIdRef.current = id;
     setDraggingId(id);
-    setDragCollapseActive(true);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', id);
   };
@@ -74,29 +71,38 @@ export function usePanelOrder<TId extends string>(
     const from = draggingIdRef.current;
     if (!from || from === id) return;
     e.preventDefault();
+    e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
+
     const rect = e.currentTarget.getBoundingClientRect();
-    const next: DropPosition = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-    dropPositionRef.current = next;
+    const nextPos: DropPosition = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+
+    dropPositionRef.current = nextPos;
     setDragOverId((prev) => (prev === id ? prev : id));
-    setDropPosition((prev) => (prev === next ? prev : next));
+    setDropPosition((prev) => (prev === nextPos ? prev : nextPos));
   };
 
   const onPanelDragLeave = (e: React.DragEvent, id: TId) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    e.stopPropagation();
+    const related = e.relatedTarget as Node | null;
+    if (related && e.currentTarget.contains(related)) return;
     setDragOverId((prev) => (prev === id ? null : prev));
   };
 
   const onPanelDrop = (e: React.DragEvent, id: TId) => {
     e.preventDefault();
+    e.stopPropagation();
     const from = draggingIdRef.current;
     const pos = dropPositionRef.current;
+
     draggingIdRef.current = null;
     dropPositionRef.current = null;
     setDraggingId(null);
     setDragOverId(null);
     setDropPosition(null);
+
     if (!from || from === id || !pos) return;
+
     setOrder((prev) => {
       const next = prev.filter((x) => x !== from);
       const targetIdx = next.indexOf(id);
@@ -113,7 +119,6 @@ export function usePanelOrder<TId extends string>(
     setDraggingId(null);
     setDragOverId(null);
     setDropPosition(null);
-    setDragCollapseActive(false);
   };
 
   return {
@@ -121,7 +126,6 @@ export function usePanelOrder<TId extends string>(
     draggingId,
     dragOverId,
     dropPosition,
-    dragCollapseActive,
     onHandleDragStart,
     onPanelDragOver,
     onPanelDragLeave,
@@ -192,40 +196,34 @@ export function ReorderablePanel<TId extends string>({
         onDragEnd={api.onDragEnd}
         className={cn(
           'group/panel relative transition-[opacity,transform] duration-150',
-          isDragging && 'scale-[0.995] opacity-60',
+          isDragging &&
+            'opacity-40 scale-[0.99] border-2 border-dashed border-[color:var(--color-primary)] rounded-[var(--radius-lg)]',
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
+            'pointer-events-none absolute left-0 right-0 z-20 h-1 rounded-full bg-[color:var(--color-primary)] shadow-[0_0_8px_var(--color-primary)] transition-opacity duration-100',
             indicateBefore ? 'opacity-100' : 'opacity-0',
           )}
-          style={{ top: -6 }}
+          style={{ top: -4 }}
         />
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute left-0 right-0 z-20 h-[3px] rounded-full bg-[color:var(--color-primary)] shadow-[0_0_0_2px_color-mix(in_oklch,var(--color-primary)_25%,transparent)] transition-opacity duration-100',
+            'pointer-events-none absolute left-0 right-0 z-20 h-1 rounded-full bg-[color:var(--color-primary)] shadow-[0_0_8px_var(--color-primary)] transition-opacity duration-100',
             indicateAfter ? 'opacity-100' : 'opacity-0',
           )}
-          style={{ bottom: -6 }}
+          style={{ bottom: -4 }}
         />
-        <PanelShell label={label} forceCollapsed={api.dragCollapseActive}>
-          {children}
-        </PanelShell>
+        <PanelShell label={label}>{children}</PanelShell>
       </div>
     </DragHandleContext.Provider>
   );
 }
 
-function PanelShell({
-  label,
-  forceCollapsed,
-  children,
-}: { label: string; forceCollapsed: boolean; children: React.ReactNode }) {
+function PanelShell({ label, children }: { label: string; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const effectiveCollapsed = forceCollapsed || collapsed;
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -236,19 +234,18 @@ function PanelShell({
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
-          disabled={forceCollapsed}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs font-medium text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)] disabled:pointer-events-none disabled:opacity-50"
-          aria-label={effectiveCollapsed ? `Expandir ${label}` : `Reducir ${label}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs font-medium text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)]"
+          aria-label={collapsed ? `Expandir ${label}` : `Reducir ${label}`}
         >
-          {effectiveCollapsed ? (
+          {collapsed ? (
             <ChevronDown className="h-3.5 w-3.5" aria-hidden />
           ) : (
             <ChevronUp className="h-3.5 w-3.5" aria-hidden />
           )}
-          {effectiveCollapsed ? 'Expandir' : 'Reducir'}
+          {collapsed ? 'Expandir' : 'Reducir'}
         </button>
       </div>
-      {!effectiveCollapsed && children}
+      {!collapsed && children}
     </div>
   );
 }

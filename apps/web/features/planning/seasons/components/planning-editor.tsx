@@ -136,10 +136,12 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
           className={cn(
             'ml-auto text-2xs font-semibold',
             persistence.status === 'error'
-              ? 'text-[color:var(--color-danger)]'
+              ? 'text-red-600'
               : persistence.status === 'warning'
                 ? 'text-amber-700'
-                : 'text-[color:var(--color-text-muted)]',
+                : persistence.status === 'saved'
+                  ? 'text-emerald-700 font-bold'
+                  : 'text-[color:var(--color-text-muted)]',
           )}
           role="status"
         >

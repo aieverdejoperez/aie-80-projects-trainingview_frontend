@@ -1,6 +1,6 @@
 'use client';
 
-import { addDays, format, parseISO } from 'date-fns';
+import { addDays, differenceInDays, format, parseISO } from 'date-fns';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -288,19 +288,109 @@ function reconcileMicro(micro: Microcycle): Microcycle {
   };
 }
 
-function rebuild(planning: Planning): Planning {
-  // No compactar el árbol: los huecos temporales son información de negocio.
-  // Solo reconciliamos los días derivados del rango de cada microciclo.
+function shiftMicrocycle(micro: Microcycle, newStart: Date): Microcycle {
+  const durationDays = Math.max(
+    1,
+    differenceInDays(parseISO(micro.end_date), parseISO(micro.start_date)) + 1,
+  );
+  const newEnd = addDays(newStart, durationDays - 1);
+  const microStart = isoDate(newStart);
+  const microEnd = isoDate(newEnd);
+
+  return reconcileMicro({
+    ...micro,
+    start_date: microStart,
+    end_date: microEnd,
+  });
+}
+
+function shiftMesocycle(meso: Mesocycle, newStart: Date): Mesocycle {
+  let currentCursor = newStart;
+  const shiftedMicros: Microcycle[] = [];
+
+  for (const micro of meso.microcycles) {
+    const shifted = shiftMicrocycle(micro, currentCursor);
+    shiftedMicros.push(shifted);
+    currentCursor = addDays(parseISO(shifted.end_date), 1);
+  }
+
+  const mesoStart = isoDate(newStart);
+  let mesoEnd: string;
+
+  if (shiftedMicros.length > 0) {
+    mesoEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
+  } else {
+    const durationDays = Math.max(
+      1,
+      differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1,
+    );
+    mesoEnd = isoDate(addDays(newStart, durationDays - 1));
+  }
+
+  return {
+    ...meso,
+    start_date: mesoStart,
+    end_date: mesoEnd,
+    microcycles: shiftedMicros,
+  };
+}
+
+function shiftMacrocycle(macro: Macrocycle, newStart: Date): Macrocycle {
+  let currentCursor = newStart;
+  const shiftedMesos: Mesocycle[] = [];
+
+  for (const meso of macro.mesocycles) {
+    const shifted = shiftMesocycle(meso, currentCursor);
+    shiftedMesos.push(shifted);
+    currentCursor = addDays(parseISO(shifted.end_date), 1);
+  }
+
+  const macroStart = isoDate(newStart);
+  let macroEnd: string;
+
+  if (shiftedMesos.length > 0) {
+    macroEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+  } else {
+    const durationDays = Math.max(
+      1,
+      differenceInDays(parseISO(macro.end_date), parseISO(macro.start_date)) + 1,
+    );
+    macroEnd = isoDate(addDays(newStart, durationDays - 1));
+  }
+
+  return {
+    ...macro,
+    start_date: macroStart,
+    end_date: macroEnd,
+    mesocycles: shiftedMesos,
+  };
+}
+
+function cascadePlanningDates(planning: Planning): Planning {
+  if (planning.macrocycles.length === 0) return planning;
+
+  let currentCursor = parseISO(planning.macrocycles[0]!.start_date);
+  const updatedMacros: Macrocycle[] = [];
+
+  for (const macro of planning.macrocycles) {
+    const shifted = shiftMacrocycle(macro, currentCursor);
+    updatedMacros.push(shifted);
+    currentCursor = addDays(parseISO(shifted.end_date), 1);
+  }
+
+  const lastMacroEnd = updatedMacros[updatedMacros.length - 1]?.end_date;
+  const newPlanningEnd =
+    lastMacroEnd && lastMacroEnd > planning.end_date ? lastMacroEnd : planning.end_date;
+
   return {
     ...planning,
-    macrocycles: planning.macrocycles.map((macro) => ({
-      ...macro,
-      mesocycles: macro.mesocycles.map((meso) => ({
-        ...meso,
-        microcycles: meso.microcycles.map(reconcileMicro),
-      })),
-    })),
+    end_date: newPlanningEnd,
+    macrocycles: updatedMacros,
   };
+}
+
+function rebuild(planning: Planning): Planning {
+  return cascadePlanningDates(planning);
 }
 
 // El árbol inicial se indexa con el id de la temporada activa por defecto (F2:
@@ -527,36 +617,14 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       addMesocycle: (macroId, mesocycle) =>
         set((s) => {
-          let planningEnd = s.active.end_date;
-          // Ordenar macrociclos para calcular límites sin solapamiento
-          const sortedMacros = [...s.active.macrocycles].sort((a, b) =>
-            a.start_date.localeCompare(b.start_date),
-          );
-          const macroIndex = sortedMacros.findIndex((m) => m.id === macroId);
+          const macroIndex = s.active.macrocycles.findIndex((m) => m.id === macroId);
           if (macroIndex < 0) return s;
-
-          const macro = sortedMacros[macroIndex];
-          if (!macro) return s;
-          const nextMacro = sortedMacros[macroIndex + 1];
+          const macro = s.active.macrocycles[macroIndex]!;
           const lastMeso = macro.mesocycles[macro.mesocycles.length - 1];
 
           const { start, end } = getNextMesoDates(macro.start_date, lastMeso?.end_date);
           const mesoStart = isoDate(start);
-          let mesoEnd = isoDate(end);
-
-          // Si existe un macrociclo posterior, no podemos sobrepasar su fecha de inicio
-          if (nextMacro) {
-            const maxMesoEnd = isoDate(addDays(parseISO(nextMacro.start_date), -1));
-            if (mesoStart >= nextMacro.start_date) {
-              console.warn(
-                '[Store] No hay espacio para otro mesociclo antes del siguiente macrociclo.',
-              );
-              return s;
-            }
-            if (mesoEnd > maxMesoEnd) {
-              mesoEnd = maxMesoEnd;
-            }
-          }
+          const mesoEnd = isoDate(end);
 
           const newMeso: Mesocycle = mesocycle ?? {
             id: newId('meso'),
@@ -568,12 +636,13 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             microcycles: [],
           };
 
-          const macroEnd = mesoEnd > macro.end_date ? mesoEnd : macro.end_date;
-          if (macroEnd > planningEnd) planningEnd = macroEnd;
-
           const newMacros = s.active.macrocycles.map((m) =>
             m.id === macroId
-              ? { ...m, end_date: macroEnd, mesocycles: [...m.mesocycles, newMeso] }
+              ? {
+                  ...m,
+                  end_date: mesoEnd > m.end_date ? mesoEnd : m.end_date,
+                  mesocycles: [...m.mesocycles, newMeso],
+                }
               : m,
           );
 
@@ -581,7 +650,6 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             s,
             rebuild({
               ...s.active,
-              end_date: planningEnd,
               macrocycles: newMacros,
             }),
           );
@@ -625,10 +693,8 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       addMicrocycle: (macroId, mesoId, microcycle) =>
         set((s) => {
-          let planningEnd = s.active.end_date;
           const newMacros = s.active.macrocycles.map((macro) => {
             if (macro.id !== macroId) return macro;
-            let macroEnd = macro.end_date;
             const newMesos = macro.mesocycles.map((meso) => {
               if (meso.id !== mesoId) return meso;
               const lastMicro = meso.microcycles[meso.microcycles.length - 1];
@@ -646,17 +712,15 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                 days: buildDays(microStart, microEnd),
               };
               const mesoEnd = microEnd > meso.end_date ? microEnd : meso.end_date;
-              if (mesoEnd > macroEnd) macroEnd = mesoEnd;
               return { ...meso, end_date: mesoEnd, microcycles: [...meso.microcycles, newMicro] };
             });
-            if (macroEnd > planningEnd) planningEnd = macroEnd;
-            return { ...macro, end_date: macroEnd, mesocycles: newMesos };
+            return { ...macro, mesocycles: newMesos };
           });
+
           return pushHistory(
             s,
             rebuild({
               ...s.active,
-              end_date: planningEnd,
               macrocycles: newMacros,
             }),
           );

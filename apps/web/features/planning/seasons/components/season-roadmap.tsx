@@ -1,6 +1,6 @@
 'use client';
 
-import { differenceInDays, format, parseISO } from 'date-fns';
+import { addWeeks, differenceInDays, format, getISOWeek, parseISO, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -17,7 +17,6 @@ import {
   microColor as microPaletteColor,
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
-import { PanelDragHandle } from './reorderable-panel';
 
 const MESO_TYPE_LABEL: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -82,7 +81,7 @@ export function SeasonRoadmap() {
       setZoom(availableZoomLevels[availableZoomLevels.length - 1]!);
     }
   }, [availableZoomLevels, zoom]);
-  // Ancho mínimo: basado en el nivel de zoom para ensanchar o encoger la gráfica.
+
   const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
   const monthBands = useMemo(
@@ -91,8 +90,8 @@ export function SeasonRoadmap() {
   );
 
   const weekMarkers = useMemo(
-    () => buildWeekMarkers(seasonDays, totalWeeks),
-    [seasonDays, totalWeeks],
+    () => buildWeekMarkers(seasonStart, seasonEnd, seasonDays),
+    [seasonStart, seasonEnd, seasonDays],
   );
 
   const allMesos = useMemo(
@@ -134,16 +133,15 @@ export function SeasonRoadmap() {
   );
   const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
 
-  const currentWeekInSeason = useMemo(() => {
+  const currentISOWeek = useMemo(() => {
     const today = new Date();
     if (today < seasonStart || today > seasonEnd) return null;
-    return Math.floor(differenceInDays(today, seasonStart) / 7) + 1;
+    return getISOWeek(today);
   }, [seasonStart, seasonEnd]);
 
   return (
     <div className="tv-fade-up space-y-2">
       <header className="flex items-center gap-2">
-        <PanelDragHandle />
         <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
           Línea temporal
         </h3>
@@ -242,15 +240,15 @@ export function SeasonRoadmap() {
             )}
           </div>
 
-          {/* ── SEMANAS ── */}
+          {/* ── SEMANAS CALENDARIO ── */}
           <div className="relative mt-1 h-5 w-full">
-            {weekMarkers.map((w) => (
+            {weekMarkers.map((w, idx) => (
               <div
-                key={w.weekNumber}
+                key={`${w.weekNumber}-${idx}`}
                 className="absolute top-0 flex h-full items-center justify-center"
                 style={{ left: `${w.offsetPct}%`, width: `${w.widthPct}%` }}
               >
-                {currentWeekInSeason === w.weekNumber ? (
+                {currentISOWeek === w.weekNumber ? (
                   <span className="flex h-4 min-w-[14px] items-center justify-center rounded-full bg-[color:var(--color-text-strong)] px-0.5 text-3xs font-bold text-[color:var(--color-surface)]">
                     {w.weekNumber}
                   </span>
@@ -355,11 +353,8 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
     0.6,
     1,
   );
-  const weekStart = Math.floor(differenceInDays(parseISO(macro.start_date), seasonStart) / 7) + 1;
-  const weekEnd = Math.max(
-    weekStart,
-    Math.floor(differenceInDays(parseISO(macro.end_date), seasonStart) / 7) + 1,
-  );
+  const weekStart = getISOWeek(parseISO(macro.start_date));
+  const weekEnd = getISOWeek(parseISO(macro.end_date));
 
   return (
     <button
@@ -525,18 +520,34 @@ function clampPct(p: number): number {
 
 type WeekMarker = { weekNumber: number; offsetPct: number; widthPct: number };
 
-function buildWeekMarkers(seasonDays: number, totalWeeks: number): WeekMarker[] {
+function buildWeekMarkers(start: Date, end: Date, totalDays: number): WeekMarker[] {
   const markers: WeekMarker[] = [];
-  const weekWidthPct = (7 / seasonDays) * 100;
-  for (let w = 1; w <= totalWeeks; w++) {
-    const offsetDays = (w - 1) * 7;
-    if (offsetDays >= seasonDays) break;
-    markers.push({
-      weekNumber: w,
-      offsetPct: clampPct((offsetDays / seasonDays) * 100),
-      widthPct: Math.min(weekWidthPct, 100 - clampPct((offsetDays / seasonDays) * 100)),
-    });
+  let currentMonday = startOfWeek(start, { weekStartsOn: 1 });
+
+  while (currentMonday <= end) {
+    const nextMonday = addWeeks(currentMonday, 1);
+
+    const weekStartInRange = currentMonday < start ? start : currentMonday;
+    const weekEndInRange = nextMonday > end ? end : nextMonday;
+
+    if (weekStartInRange < weekEndInRange) {
+      const daysFromStart = Math.max(0, differenceInDays(weekStartInRange, start));
+      const daysFromEnd = Math.min(totalDays, differenceInDays(weekEndInRange, start));
+      const offsetPct = clampPct((daysFromStart / totalDays) * 100);
+      const widthPct = clampPct(((daysFromEnd - daysFromStart) / totalDays) * 100);
+
+      if (widthPct > 0.1) {
+        markers.push({
+          weekNumber: getISOWeek(currentMonday),
+          offsetPct,
+          widthPct,
+        });
+      }
+    }
+
+    currentMonday = nextMonday;
   }
+
   return markers;
 }
 

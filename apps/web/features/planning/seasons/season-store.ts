@@ -49,6 +49,7 @@ export interface SeasonStoreState {
   setActiveSeason: (seasonId: string) => void;
   upsertSeason: (season: SeasonRef) => void;
   renameSeason: (seasonId: string, name: string) => void;
+  removeSeason: (seasonId: string) => void;
 }
 
 export const useSeasonStore = create<SeasonStoreState>()(
@@ -99,6 +100,11 @@ export const useSeasonStore = create<SeasonStoreState>()(
       renameSeason: (seasonId, name) =>
         set((s) => ({
           seasons: s.seasons.map((x) => (x.id === seasonId ? { ...x, name } : x)),
+        })),
+
+      removeSeason: (seasonId) =>
+        set((s) => ({
+          seasons: s.seasons.filter((x) => x.id !== seasonId),
         })),
     }),
     {

@@ -314,6 +314,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const seasons = useOwnedSeasons(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
+  const removeSeason = useSeasonStore((s) => s.removeSeason);
 
   const createMutation = useCreateSeasonMutation({
     onSuccess: (created) => {
@@ -331,6 +332,9 @@ function SeasonSelector({ userId }: { userId: string | null }) {
 
   const deleteMutation = useDeleteSeasonMutation({
     onSuccess: () => {
+      if (deleteModalSeasonId) {
+        removeSeason(deleteModalSeasonId);
+      }
       const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
       if (remainingSeasons.length === 0) {
         setDeleteModalSeasonId(null);
