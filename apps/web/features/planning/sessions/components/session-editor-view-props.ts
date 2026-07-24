@@ -17,6 +17,9 @@ export type SessionApiSync = 'idle' | 'loading' | 'ready' | 'error';
 export interface SessionEditorViewProps {
   /** Tab activa del panel derecho (training/activity/exercises/tracks/report). */
   activeTab: EditorTab;
+  /** UI flags */
+  isChatOpen: boolean;
+  isLibraryOpen: boolean;
   /** Estado del contrato GET training-sessions/{id} (MSW en dev, backend real con flag). */
   apiSync: SessionApiSync;
 }

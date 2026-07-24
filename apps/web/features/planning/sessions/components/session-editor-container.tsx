@@ -24,6 +24,8 @@ import type { SessionApiSync } from './session-editor-view-props';
 
 export function SessionEditorContainer() {
   const activeTab = useSessionEditorStore((s) => s.activeTab);
+  const isChatOpen = useSessionEditorStore((s) => s.isChatOpen);
+  const isLibraryOpen = useSessionEditorStore((s) => s.isLibraryOpen);
   // draft.id es el candidato a id de sesión; vacío hasta que se cargue/persista una sesión.
   const sessionId = useSessionEditorStore((s) => s.draft.id) ?? '';
 
@@ -38,5 +40,12 @@ export function SessionEditorContainer() {
         ? 'error'
         : 'ready';
 
-  return <SessionEditorView activeTab={activeTab} apiSync={apiSync} />;
+  return (
+    <SessionEditorView
+      activeTab={activeTab}
+      isChatOpen={isChatOpen}
+      isLibraryOpen={isLibraryOpen}
+      apiSync={apiSync}
+    />
+  );
 }

@@ -184,7 +184,15 @@ export interface SessionDraft {
   dirty: boolean;
 }
 
-export type EditorTab = 'training' | 'activity' | 'exercises' | 'tracks' | 'report';
+export type EditorTab =
+  | 'summary'
+  | 'siku'
+  | 'training'
+  | 'social'
+  | 'tracks'
+  | 'chart'
+  | 'performance'
+  | 'material';
 
 export interface EditorTabDef {
   id: EditorTab;

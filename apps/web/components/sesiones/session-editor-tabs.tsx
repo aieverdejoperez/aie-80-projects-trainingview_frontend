@@ -11,42 +11,60 @@ import type { EditorTab, EditorTabDef } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
 import {
   Activity,
-  BarChart3,
+  Bike,
   Copy,
   Download,
-  Dumbbell,
-  Map as MapIcon,
+  LayoutDashboard,
+  LineChart,
   MoreHorizontal,
   RotateCcw,
+  Route,
   Sparkles,
+  Target,
   Trash2,
+  Users,
 } from 'lucide-react';
 
 const TABS: ReadonlyArray<EditorTabDef & { icon: React.ReactNode }> = [
   {
-    id: 'training',
-    label: 'Training',
-    icon: <Sparkles className="h-3.5 w-3.5" aria-hidden />,
+    id: 'summary', // "Resumen"
+    label: 'Resumen',
+    icon: <LayoutDashboard className="h-4 w-4" aria-hidden />,
   },
   {
-    id: 'activity',
-    label: 'Activity',
-    icon: <Activity className="h-3.5 w-3.5" aria-hidden />,
+    id: 'siku', // "Siku"
+    label: 'Siku',
+    icon: <Sparkles className="h-4 w-4" aria-hidden />,
   },
   {
-    id: 'exercises',
-    label: 'Exercises',
-    icon: <Dumbbell className="h-3.5 w-3.5" aria-hidden />,
+    id: 'training', // "Sesiones" (Bloques)
+    label: 'Sesiones',
+    icon: <Target className="h-4 w-4" aria-hidden />,
   },
   {
-    id: 'tracks',
-    label: 'Tracks',
-    icon: <MapIcon className="h-3.5 w-3.5" aria-hidden />,
+    id: 'social', // "Social"
+    label: 'Social',
+    icon: <Users className="h-4 w-4" aria-hidden />,
   },
   {
-    id: 'report',
-    label: 'Report',
-    icon: <BarChart3 className="h-3.5 w-3.5" aria-hidden />,
+    id: 'tracks', // "Trayecto"
+    label: 'Trayecto',
+    icon: <Route className="h-4 w-4" aria-hidden />,
+  },
+  {
+    id: 'chart', // "Gráfica"
+    label: 'Gráfica',
+    icon: <LineChart className="h-4 w-4" aria-hidden />,
+  },
+  {
+    id: 'performance', // "Performance"
+    label: 'Performance',
+    icon: <Activity className="h-4 w-4" aria-hidden />,
+  },
+  {
+    id: 'material', // "Material"
+    label: 'Material',
+    icon: <Bike className="h-4 w-4" aria-hidden />,
   },
 ];
 
@@ -57,12 +75,12 @@ export function SessionEditorTabs() {
   return (
     <div
       data-component-id="CMP-R012.C001-EDITOR-Tabs"
-      className="relative flex items-end border-b border-[color:var(--color-border)]"
+      className="relative flex items-end border-b border-[color:var(--color-border)] mb-4"
     >
       <div
         role="tablist"
         aria-label="Secciones del editor de sesión"
-        className="flex items-end gap-0.5"
+        className="flex items-end gap-2 overflow-x-auto no-scrollbar"
       >
         {TABS.map((tab) => {
           const isActive = tab.id === active;
@@ -97,7 +115,7 @@ export function SessionEditorTabs() {
               <span
                 aria-hidden
                 className={cn(
-                  'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] origin-center rounded-full bg-[color:var(--color-primary)] transition-[transform,opacity] duration-300 ease-out',
+                  'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] origin-center rounded-full bg-[color:var(--color-text-strong)] transition-[transform,opacity] duration-300 ease-out',
                   isActive
                     ? 'scale-x-100 opacity-100'
                     : 'scale-x-0 opacity-0 group-hover:scale-x-60 group-hover:opacity-40',

@@ -20,6 +20,11 @@ interface SessionEditorState {
   activeTab: EditorTab;
   /** Nodo V6 seleccionado por click en el editor (sincronizado con el chat SIKU). */
   selectedNodeId: { blockId: string; nodeId: string } | null;
+  /** UI flags for panels */
+  isChatOpen: boolean;
+  isLibraryOpen: boolean;
+  toggleChat: () => void;
+  toggleLibrary: () => void;
   /** Cambia el tab activo, sin perder el resto del estado. */
   setActiveTab: (t: EditorTab) => void;
   /** Mutaciones del header. */
@@ -66,8 +71,21 @@ function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDra
 
 export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   draft: emptyDraft(),
-  activeTab: 'training',
+  activeTab: 'summary',
   selectedNodeId: null,
+  isChatOpen: true,
+  isLibraryOpen: false,
+
+  toggleChat: () =>
+    set((s) => ({
+      isChatOpen: !s.isChatOpen,
+      isLibraryOpen: !s.isChatOpen ? false : s.isLibraryOpen,
+    })),
+  toggleLibrary: () =>
+    set((s) => ({
+      isLibraryOpen: !s.isLibraryOpen,
+      isChatOpen: !s.isLibraryOpen ? false : s.isChatOpen,
+    })),
 
   setActiveTab: (t) => set({ activeTab: t }),
 
@@ -233,7 +251,8 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       draft: { ...s.draft, dirty: false, status: 'planned' },
     })),
 
-  reset: () => set({ draft: emptyDraft(), activeTab: 'training' }),
+  reset: () =>
+    set({ draft: emptyDraft(), activeTab: 'summary', isChatOpen: true, isLibraryOpen: false }),
 }));
 
 // Selectores derivados (memoizables fuera del store).

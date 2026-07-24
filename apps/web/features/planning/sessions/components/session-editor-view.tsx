@@ -9,79 +9,41 @@
 // es la siguiente capa del split (este view ya está limpio; sus hijos aún no). El archivo
 // del view cumple B8.
 
+import { SessionChartTab } from '@/components/sesiones/session-chart-tab';
 import { SessionEditorHeader } from '@/components/sesiones/session-editor-header';
 import { SessionEditorTabs } from '@/components/sesiones/session-editor-tabs';
+import { SessionMaterialTab } from '@/components/sesiones/session-material-tab';
+import { SessionPerformanceTab } from '@/components/sesiones/session-performance-tab';
+import { SessionSocialTab } from '@/components/sesiones/session-social-tab';
 import { SessionStructurePanel } from '@/components/sesiones/session-structure-panel';
-import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
+import { SessionSummaryTab } from '@/components/sesiones/session-summary-tab';
+import { SessionTracksTab } from '@/components/sesiones/session-tracks-tab';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import type { EditorTab } from '@/lib/data/session-editor-types';
-import { Activity, BarChart3, Dumbbell, Map as MapIcon } from 'lucide-react';
 import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
 function RightPanelBody({ tab }: { tab: EditorTab }) {
   switch (tab) {
+    case 'summary':
+      return <SessionSummaryTab />;
     case 'training':
       return <SessionStructurePanel variant="embedded" />;
-    case 'activity':
+    case 'siku':
       return (
-        <SessionTabPlaceholder
-          variant="embedded"
-          title="Activity Live"
-          description="Aquí verás el registro en tiempo real (HR, pace, distancia, lap split) cuando ejecutes la sesión con un dispositivo conectado."
-          icon={<Activity className="h-6 w-6" aria-hidden />}
-          ctaLabel="Conectar dispositivo"
-          bullets={[
-            'Sincroniza con Garmin / Wahoo / Strava (tras onboarding integraciones).',
-            'Live recording con auto-lap por bloque planificado.',
-            'Análisis post-actividad: % cumplimiento por zona, desviación pace.',
-          ]}
-        />
+        <div className="flex-1 p-4 lg:hidden h-[600px]">
+          <SikuChatPanel />
+        </div>
       );
-    case 'exercises':
-      return (
-        <SessionTabPlaceholder
-          variant="embedded"
-          title="Ejercicios y biblioteca técnica"
-          description="Vincula ejercicios técnicos (drill swimming, cadencia ciclismo, fuerza) a cada bloque para que SIKU los considere en la generación."
-          icon={<Dumbbell className="h-6 w-6" aria-hidden />}
-          ctaLabel="Explorar ejercicios"
-          bullets={[
-            'Catálogo 8 deportes · 12 categorías técnicas.',
-            'Drag & drop al panel principal de bloques.',
-            'Vídeos demostración + variantes por nivel.',
-          ]}
-        />
-      );
+    case 'social':
+      return <SessionSocialTab />;
     case 'tracks':
-      return (
-        <SessionTabPlaceholder
-          variant="embedded"
-          title="Tracks · rutas y circuitos"
-          description="Asigna una ruta GPX al bloque correspondiente. Se sincroniza automáticamente con los rangos de altimetría / segmentos."
-          icon={<MapIcon className="h-6 w-6" aria-hidden />}
-          ctaLabel="Importar GPX"
-          bullets={[
-            'Mis rutas guardadas + Strava segments.',
-            'Renderizado mapa + perfil altimétrico.',
-            'Vinculación automática a bloques de carrera / ciclismo.',
-          ]}
-        />
-      );
-    case 'report':
-      return (
-        <SessionTabPlaceholder
-          variant="embedded"
-          title="Report · análisis y feedback"
-          description="Una vez completada, SIKU compara plan vs ejecución y propone los siguientes pasos para tu temporada."
-          icon={<BarChart3 className="h-6 w-6" aria-hidden />}
-          ctaLabel="Ver ejemplo de reporte"
-          bullets={[
-            'Cumplimiento por zona (TIZ).',
-            'Variación pace / FC vs plan.',
-            'Recomendaciones automáticas para los próximos 7 días.',
-          ]}
-        />
-      );
+      return <SessionTracksTab />;
+    case 'chart':
+      return <SessionChartTab />;
+    case 'performance':
+      return <SessionPerformanceTab />;
+    case 'material':
+      return <SessionMaterialTab />;
   }
 }
 
@@ -105,7 +67,7 @@ function SessionRightPanel({ tab }: { tab: EditorTab }) {
 }
 
 export function SessionEditorView(props: SessionEditorViewProps) {
-  const { activeTab, apiSync } = props;
+  const { activeTab, isChatOpen, isLibraryOpen, apiSync } = props;
 
   return (
     <main
@@ -115,9 +77,23 @@ export function SessionEditorView(props: SessionEditorViewProps) {
       className="flex h-full min-h-[640px] flex-col gap-3"
     >
       <SessionEditorHeader />
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(360px,440px)_1fr]">
-        <SikuChatPanel />
-        <SessionRightPanel tab={activeTab} />
+      <div className="flex min-h-0 flex-1 gap-4">
+        {isChatOpen && (
+          <div className="hidden lg:flex lg:w-[400px] shrink-0 flex-col">
+            <SikuChatPanel />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <SessionRightPanel tab={activeTab} />
+        </div>
+        {/* Futuro panel de biblioteca dedicado (isLibraryOpen). 
+            Actualmente la biblioteca vive en RightPanelBody (tab === 'exercises'). 
+            Dejamos el condicional preparado. */}
+        {isLibraryOpen && (
+          <div className="hidden lg:flex lg:w-[400px] shrink-0 flex-col bg-muted/20 border rounded-[var(--radius-xl)] overflow-hidden">
+            {/* Componente de Biblioteca independiente iría aquí si el diseño lo separa del main panel */}
+          </div>
+        )}
       </div>
       <ApiSyncHint apiSync={apiSync} />
     </main>
