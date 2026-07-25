@@ -1,0 +1,114 @@
+{
+  "22222222-2222-4222-8222-222222222222": [
+    {
+      "zoneId": "aaaa0001-0000-4000-8000-000000000001",
+      "sportId": 1,
+      "metricCode": "hr",
+      "zoneNumber": 1,
+      "zoneName": "Recuperación",
+      "zoneColorHex": "#6AA9E9",
+      "lowerValue": null,
+      "upperValue": 113,
+      "source": "template"
+    },
+    {
+      "zoneId": "aaaa0002-0000-4000-8000-000000000002",
+      "sportId": 1,
+      "metricCode": "hr",
+      "zoneNumber": 2,
+      "zoneName": "Resistencia",
+      "zoneColorHex": "#5CC08A",
+      "lowerValue": 113,
+      "upperValue": 132,
+      "source": "template"
+    },
+    {
+      "zoneId": "aaaa0003-0000-4000-8000-000000000003",
+      "sportId": 1,
+      "metricCode": "hr",
+      "zoneNumber": 3,
+      "zoneName": "Tempo",
+      "zoneColorHex": "#E8C55C",
+      "lowerValue": 132,
+      "upperValue": 150,
+      "source": "template"
+    },
+    {
+      "zoneId": "aaaa0004-0000-4000-8000-000000000004",
+      "sportId": 1,
+      "metricCode": "hr",
+      "zoneNumber": 4,
+      "zoneName": "Umbral",
+      "zoneColorHex": "#E8874C",
+      "lowerValue": 150,
+      "upperValue": 169,
+      "source": "template"
+    },
+    {
+      "zoneId": "aaaa0005-0000-4000-8000-000000000005",
+      "sportId": 1,
+      "metricCode": "hr",
+      "zoneNumber": 5,
+      "zoneName": "VO2 máx",
+      "zoneColorHex": "#D8574C",
+      "lowerValue": 169,
+      "upperValue": null,
+      "source": "template"
+    },
+    {
+      "zoneId": "bbbb0001-0000-4000-8000-000000000011",
+      "sportId": 1,
+      "metricCode": "power",
+      "zoneNumber": 1,
+      "zoneName": "Recuperación activa",
+      "zoneColorHex": "#6AA9E9",
+      "lowerValue": null,
+      "upperValue": 135,
+      "source": "template"
+    },
+    {
+      "zoneId": "bbbb0002-0000-4000-8000-000000000012",
+      "sportId": 1,
+      "metricCode": "power",
+      "zoneNumber": 2,
+      "zoneName": "Resistencia",
+      "zoneColorHex": "#5CC08A",
+      "lowerValue": 136,
+      "upperValue": 183,
+      "source": "template"
+    },
+    {
+      "zoneId": "bbbb0003-0000-4000-8000-000000000013",
+      "sportId": 1,
+      "metricCode": "power",
+      "zoneNumber": 3,
+      "zoneName": "Tempo",
+      "zoneColorHex": "#E8C55C",
+      "lowerValue": 184,
+      "upperValue": 220,
+      "source": "template"
+    },
+    {
+      "zoneId": "bbbb0004-0000-4000-8000-000000000014",
+      "sportId": 1,
+      "metricCode": "power",
+      "zoneNumber": 4,
+      "zoneName": "Umbral funcional",
+      "zoneColorHex": "#E8874C",
+      "lowerValue": 221,
+      "upperValue": 257,
+      "source": "template"
+    },
+    {
+      "zoneId": "bbbb0005-0000-4000-8000-000000000015",
+      "sportId": 1,
+      "metricCode": "power",
+      "zoneNumber": 5,
+      "zoneName": "VO2 máx",
+      "zoneColorHex": "#D8574C",
+      "lowerValue": 258,
+      "upperValue": null,
+      "source": "template"
+    }
+  ]
+}
