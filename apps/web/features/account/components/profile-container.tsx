@@ -16,7 +16,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
-import { UserProfileUpdateSchema } from '../api/contracts/profile.contract';
+import {
+  ProfileSaveError,
+  UserProfileUpdateSchema,
+  getMissingProfileFields,
+} from '../api/contracts/profile.contract';
 import {
   ME_PROFILE_QUERY_KEY,
   getProfileInitials,
@@ -25,6 +29,17 @@ import {
 } from '../api/queries';
 import { ProfileView } from './profile-view';
 import type { ProfileFieldErrors, ProfileFormValues } from './profile-view-props';
+
+const DEFAULT_TIMEZONE = 'Europe/Madrid';
+
+/** Zona horaria del navegador; sirve de propuesta cuando el perfil no trae ninguna. */
+function resolveBrowserTimezone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE;
+  } catch {
+    return DEFAULT_TIMEZONE;
+  }
+}
 
 const EMPTY_VALUES: ProfileFormValues = {
   first_name: '',
@@ -36,7 +51,7 @@ const EMPTY_VALUES: ProfileFormValues = {
   bio: '',
   city: '',
   country: '',
-  timezone: 'Europe/Madrid',
+  timezone: DEFAULT_TIMEZONE,
   avatar_url: null,
 };
 
@@ -63,7 +78,9 @@ export function ProfileContainer() {
       bio: profile.bio ?? '',
       city: profile.city ?? '',
       country: profile.country ?? '',
-      timezone: profile.timezone,
+      // Una cuenta recién registrada puede no tener zona horaria: proponemos la del
+      // navegador en vez de mandar '' (el backend la exige y devolvería 400).
+      timezone: profile.timezone?.trim() || resolveBrowserTimezone(),
       avatar_url: profile.avatar_url,
     };
     setDraft(next);
@@ -80,7 +97,15 @@ export function ProfileContainer() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     },
-    onError: () => {
+    onError: (error) => {
+      // El backend dice EXACTAMENTE qué rechaza (ValidationProblem por propiedad o
+      // errorCode de OperationResult). Enseñarlo en su campo evita el "algo ha ido
+      // mal" que deja al usuario sin saber que le falta el nombre o la zona horaria.
+      if (error instanceof ProfileSaveError) {
+        setErrors((prev) => ({ ...prev, ...error.fieldErrors }));
+        setSaveError(error.message);
+        return;
+      }
       setSaveError('No hemos podido guardar los cambios. Inténtalo de nuevo.');
     },
   });
@@ -102,9 +127,10 @@ export function ProfileContainer() {
 
   const handleSubmit = () => {
     setSaveError(null);
-    // FE-first: enviamos también birthdate/phone (el contrato account los expone y el
-    // backend los soporta en PUT). birthdate solo si tiene formato YYYY-MM-DD; phone
-    // vacío → null. El alineamiento PATCH↔PUT del backend queda para Pedro (gap §8).
+    // Al backend viajan los seis campos de UpdateProfileRequest; handle/bio/city/
+    // country/locale siguen sin persistirse (van disabled con su aviso en el form).
+    // birthdate solo si tiene formato YYYY-MM-DD (omitirlo conserva el valor actual,
+    // incluido el centinela 1900-01-01); phone vacío → null.
     const birthdate = /^\d{4}-\d{2}-\d{2}$/.test(draft.birthdate) ? draft.birthdate : undefined;
     const phone = draft.phone.trim() === '' ? null : draft.phone.trim();
     const payload = {
@@ -126,16 +152,24 @@ export function ProfileContainer() {
         }
       }
       setErrors(next);
+      // Banner además del error de campo: el avatar no tiene hueco donde pintarlo
+      // (AvatarUpload gestiona su propio error) y no puede quedarse en silencio.
+      setSaveError(parsed.error.issues[0]?.message ?? null);
       return;
     }
     setErrors({});
     mutation.mutate(parsed.data);
   };
 
+  // Lo que le falta al perfil GUARDADO (no al borrador): mientras siga incompleto el
+  // backend rechaza el PUT y el nav enseña el email en vez del nombre.
+  const missingFields = useMemo(() => getMissingProfileFields(profile), [profile]);
+
   return (
     <ProfileView
       values={draft}
       errors={errors}
+      missingFields={missingFields}
       avatarInitials={getProfileInitials(profile)}
       accountEmail={profile?.email ?? ''}
       accountUsername={profile?.display_name || profile?.handle || 'Usuario'}
