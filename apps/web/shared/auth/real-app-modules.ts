@@ -109,25 +109,23 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT visibility/library$',
   ],
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
-  // Reales: POST /activities, POST /activities/{id}/schedule, GET /activities/calendar.
-  // Entradas cualificadas por verbo Y ancladas: `GET activities/catalog` es
-  // FRONTEND-FIRST (TV-699) y NO existe en backend. Un fragmento 'activities' a secas
-  // capturaría el catálogo (y cualquier subruta futura), MSW dejaría de mockearlo y
-  // la pantalla de actividades daría 404 en beta.
-  // ⚠️ 2026-07-17: estas rutas están declaradas real pero el backend en `beta` AÚN NO
-  // implementa el módulo TrainingSession (verificado en origin/beta: no existe la
-  // carpeta ni ningún endpoint activities/calendars). Mientras `training-session` esté
-  // en NEXT_PUBLIC_REAL_APP_MODULES de beta, GET /activities/calendar da 404. Quitarlo
-  // de esa variable (Railway) hasta que el backend lo implemente (TV-707).
-  'training-session': [
-    'POST activities$',
-    'POST activities/:activityId/schedule$',
-    'GET activities/calendar$',
-    'GET training-sessions$',
-    'GET training-sessions/:id$',
-    'PATCH training-sessions/:id$',
-    'DELETE training-sessions/:id$',
-  ],
+  //
+  // ✅ 2026-07-25: VERIFICADO CONTRA BETA VIVA. El módulo Training está desplegado y los dos
+  // endpoints de abajo EXISTEN: sin sesión responden 401 (= existe), no 404. Queda anulada la
+  // nota de 2026-07-17 que decía que `activities` no existía en beta — sí existe.
+  //
+  // Solo se declaran los DOS endpoints comprobados, cualificados por verbo Y anclados:
+  //   GET  /api/v1/activities/calendar
+  //   POST /api/v1/activities/{activityId}/schedule
+  //
+  // ⚠️ Lo que NO se declara y por qué (declararlo rompe la pantalla, no la arregla):
+  //   · `POST activities` — da 404 en beta. Sigue mockeado.
+  //   · `GET/PATCH/DELETE training-sessions[/{id}]` — dan 404 en beta. Siguen mockeados.
+  //   · `GET activities/catalog` — FRONTEND-FIRST (TV-699), no existe en backend. Un
+  //     fragmento 'activities' a secas capturaría el catálogo (y cualquier subruta futura),
+  //     MSW dejaría de mockearlo y la pantalla de actividades daría 404 en beta. De ahí el
+  //     ancla `$` en cada entrada.
+  'training-session': ['GET activities/calendar$', 'POST activities/:activityId/schedule$'],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
     'season/list',
