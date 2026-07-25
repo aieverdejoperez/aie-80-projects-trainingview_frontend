@@ -381,9 +381,10 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
         weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
         longDateLabel: longDateFmt.format(dayDate),
       },
-      // El sidebar tipa `sport` como glyph no nulable; sin catálogo de disciplinas no hay
-      // deporte que resolver, así que se cae al glyph genérico de fuerza.
-      (event) => sportOf(event) ?? ('strength' as CalendarSportGlyph),
+      // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
+      // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
+      // por una de fuerza.
+      sportOf,
     );
   }, [selectedDate, eventsByDay]);
 

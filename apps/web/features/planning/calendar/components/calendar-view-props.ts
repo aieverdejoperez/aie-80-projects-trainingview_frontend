@@ -176,7 +176,13 @@ export interface CalendarDayHeaderVM {
 /** Una fila de la lista SESIONES del sidebar. */
 export interface CalendarDaySessionVM {
   sessionId: string;
-  sport: CalendarSportGlyph;
+  /**
+   * Nulable a propósito: el DTO real solo trae `sportDisciplineId` (uuid) y todavía no
+   * existe catálogo de disciplinas que lo traduzca. Sin deporte resuelto la fila no
+   * pinta icono; nunca cae a uno genérico, porque un rodaje con icono de pesas es peor
+   * que no tener icono.
+   */
+  sport: CalendarSportGlyph | null;
   title: string;
   /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
   metaLabel: string;
