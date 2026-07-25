@@ -4,15 +4,17 @@
 // regenere `calendar-view.tsx` sin pisar este contrato. Lo enforce el guard B10 de
 // boundaries:audit cuando el view lleva el marcador `// figma-frame:`.
 //
-// El view es PURO: recibe estos campos (ya derivados de los contratos GET activities/
-// calendar + GET /calendars + GET /calendars/{id}/days/{date} por el container) y emite
-// eventos; nunca toca store ni api/. El diseño es: grid de MES (cabeceras L M X J V S D +
-// celdas de día con chips de sesión) a la izquierda + sidebar de DETALLE del día a la
-// derecha (sesiones, KPIs, zonas, estado de forma, resumen de semana).
+// El view es PURO: recibe estos campos (derivados por el container del ÚNICO contrato de
+// calendario que existe, GET /activities/calendar, más la agregación en cliente de
+// `lib/calendar-derive.ts`) y emite eventos; nunca toca store ni api/. El diseño es: grid
+// de MES (cabeceras L M X J V S D + celdas de día con chips de sesión) a la izquierda +
+// sidebar de DETALLE del día a la derecha.
+//
+// ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
+// entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
 import type { SportGlyphName } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
-import type { CalendarBlock, CalendarSport } from '../api/contracts/calendar-view.contract';
 
 /** Estado del fetch de los contratos del calendario (capa API-ready). */
 export type CalendarApiSync = 'loading' | 'ready' | 'error';
@@ -20,18 +22,23 @@ export type CalendarApiSync = 'loading' | 'ready' | 'error';
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
 export type CalendarViewTab = 'schedule' | 'week' | 'month';
 
-/** Mapea el deporte del contrato al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
+/**
+ * Disciplinas que la UI sabe teñir/iconizar. Es un concepto de PRESENTACIÓN, no del wire: el
+ * DTO real viaja con `sportDisciplineId` (uuid) y todavía no hay catálogo cableado que lo
+ * traduzca a estos nombres.
+ */
+export type CalendarSport =
+  | 'running'
+  | 'cycling'
+  | 'swimming'
+  | 'strength'
+  | 'trail'
+  | 'triathlon'
+  | 'yoga'
+  | 'climbing';
 
-/** Opción del selector de calendario (multi-calendario, sin máximo). */
-export interface CalendarOption {
-  calendarId: string;
-  name: string;
-  isDefault: boolean;
-  /** Token semántico de marca para teñir el calendario (no hex). */
-  color: string;
-  eventCount: number;
-}
+/** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
+export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
@@ -237,10 +244,6 @@ export interface CalendarSeasonSummaryVM {
 }
 
 export interface CalendarViewProps {
-  /** Calendarios del usuario (selector "‹ NOMBRE ›" de la cabecera). */
-  calendars: CalendarOption[];
-  /** Calendario seleccionado (scope de la vista). */
-  selectedCalendarId: string | null;
   /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
   dateRangeLabel: string;
   /** Tab de vista activa (Programación | Semana | Mes). */
@@ -260,10 +263,8 @@ export interface CalendarViewProps {
   apiSync: CalendarApiSync;
   /** True mientras el detalle del día está en vuelo. */
   dayLoading: boolean;
-  /** Nº total de eventos enriquecidos devueltos por el contrato. */
+  /** Nº total de eventos devueltos por el contrato. */
   apiEventCount: number;
-  /** True mientras el alta de un calendario nuevo está en vuelo. */
-  creatingCalendar: boolean;
 
   /** Etiqueta del periodo actual (mes y año). */
   periodLabel: string;
@@ -282,8 +283,6 @@ export interface CalendarViewProps {
   onExpandDay: (dateISO: string) => void;
   /** Abre el modal de alta de sesión (opcionalmente con fecha). */
   onCreate: (dateISO?: string) => void;
-  /** Crea un calendario nuevo (CRUD multi-calendario, TV-708). */
-  onCreateCalendar: () => void;
   /** Evento disparado cuando se cambia el filtro superior. */
   onFilterChange?: (filter: string) => void;
   /** Reschedule an event by dragging and dropping it on a date. */
@@ -299,43 +298,9 @@ export interface CalendarViewProps {
   onChangeActivityVisibility?: (value: boolean | null) => void;
 }
 
-// ── Compat: tipos del view-model legacy (agrupación por bloque) ──────────────────
-// El barrel del feature (index.ts) y posibles consumidores externos importaban estos
-// tipos. Se conservan ADITIVAMENTE para no romper imports; ya no los usa el view del
-// diseño de mes, pero el contrato de datos por bloque (summary) sigue vivo.
-
-/** Un evento ya formateado (derivado del DTO enriquecido) — modelo por bloque. */
-export interface CalendarBlockEvent {
-  eventId: string;
-  title: string;
-  subtitle: string | null;
-  dayLabel: string;
-  timeLabel: string;
-  durationMin: number;
-  load: number;
-  position: number;
-}
-
-/** Eventos agrupados por bloque (deportiva | profesional | alimentacion). */
-export interface CalendarBlockGroup {
-  block: CalendarBlock;
-  label: string;
-  events: CalendarBlockEvent[];
-}
-
-/** Fila del resumen por bloque ya formateada (del endpoint summary). */
-export interface CalendarSummaryBlockVM {
-  block: CalendarBlock;
-  label: string;
-  volume: number;
-  totalTimeMin: number;
-  totalLoad: number;
-}
-
-/** Panel de resumen alimentado por GET /calendars/{id}/summary. */
-export interface CalendarSummaryVM {
-  volume: number;
-  totalTimeMin: number;
-  totalLoad: number;
-  byBlock: CalendarSummaryBlockVM[];
-}
+// ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────
+// `CalendarBlockEvent`, `CalendarBlockGroup`, `CalendarSummaryBlockVM` y
+// `CalendarSummaryVM` modelaban el desglose por bloque del endpoint
+// `GET /calendars/{id}/summary`. Ni el endpoint ni el campo `block` existen en el backend:
+// eran frontend-first y no tenían un solo consumidor real. El resumen agregado se calcula
+// ahora en cliente (`lib/calendar-derive.ts` → `buildSeasonSummary`).

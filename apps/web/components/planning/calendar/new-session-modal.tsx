@@ -591,7 +591,7 @@ export function NewSessionModal({
         activityId: activity.activityId,
         body: {
           startAtUtc,
-          durationMinutes: item.durationMin || 60,
+          durationMin: item.durationMin || 60,
         },
       });
 
@@ -647,7 +647,7 @@ export function NewSessionModal({
         activityId: activity.activityId,
         body: {
           startAtUtc,
-          durationMinutes: typeof duration === 'number' && duration > 0 ? duration : 60,
+          durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
         },
       });
 

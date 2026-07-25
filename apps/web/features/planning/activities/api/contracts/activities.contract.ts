@@ -3,7 +3,7 @@
 // Endpoints backend reales (grupo /api/v1/activities, RequireAuthorization):
 //   backend/src/apps/webApi/Endpoints/TrainingSession/ActivityEndpoints.cs
 //     POST /api/v1/activities            → ConfigureActivity (body ConfigureActivityRequest) → 201 ActivityView
-//     POST /api/v1/activities/{id}/schedule → ScheduleActivity (body ScheduleActivityRequest) → 201 CalendarEventHeader
+//     POST /api/v1/activities/{id}/schedule → ScheduleActivity (body ScheduleActivityRequest) → 201 { eventId, startAtUtc, durationMin }
 //
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
 // Casing: el host .NET serializa camelCase por defecto (los records no llevan
@@ -15,9 +15,9 @@
 //     Todos los campos del árbol son requeridos (records C# posicionales).
 //   ActivityView (Application/Activities/Shared/ActivityView.cs): ActivityId, UserId,
 //     Title, BlockCount → 4 campos, todos requeridos.
-//   ScheduleActivityRequest: StartAtUtc (DateTimeOffset) + DurationMinutes (Range 1..).
-//   Respuesta 201 schedule = CalendarEventHeader (mismo record que calendar-view):
-//     subtitle = `string? = null` → nullable (serializado siempre), NO optional.
+//   ScheduleActivityRequest: StartAtUtc (DateTimeOffset) + DurationMin (Range 1..), opcional.
+//   Respuesta 201 schedule = { eventId, startAtUtc?, durationMin } — el hueco asignado,
+//     no la cabecera completa del evento.
 //
 // ── Findings FE↔BE ──────────────────────────────────────────────────────────
 //   F1 · `getActivitiesCatalog` es FRONTEND-FIRST (TV-699): el backend AÚN no expone
@@ -111,39 +111,51 @@ export async function configureActivityRequest(
 }
 
 // ─── ScheduleActivity — POST /activities/{activityId}/schedule ──────────────────
-// Shape derivada de ScheduleActivityRequest (StartAtUtc + DurationMinutes>=1).
-// Respuesta 201 = CalendarEventHeader (SharedKernel.Calendar), mismo shape que
-// usa calendar-view.contract.ts.
+//
+// Endpoint REAL, desplegado en beta (401 sin sesión = existe). Es el que usa el calendario
+// para MOVER (drag&drop) y REDIMENSIONAR un evento.
+//
+// ⚠️ El campo del body es `durationMin`, NO `durationMinutes`. El frontend mandaba
+// `durationMinutes` y el backend no lo entiende: la duración se perdía silenciosamente en
+// cada resize. Verificado contra el OpenAPI de beta (2026-07-25):
+//   body  { startAtUtc: string, durationMin?: int }
+//   201   { eventId: uuid, startAtUtc: string?, durationMin: int }
+// La respuesta NO es el CalendarEventHeader completo: son solo los 3 campos del hueco
+// recién asignado.
 
 export const ScheduleActivityRequestSchema = z
   .object({
-    startAtUtc: z.string().datetime({ offset: true }),
-    durationMinutes: z.number().int().min(1),
+    startAtUtc: z.string(),
+    /** Opcional: omitirlo deja la duración que ya tuviera el evento. */
+    durationMin: z.number().int().min(1).optional(),
   })
   .strict();
 export type ScheduleActivityRequest = z.infer<typeof ScheduleActivityRequestSchema>;
 
-/** Respuesta 201 = CalendarEventHeader (.NET); `subtitle` nullable, no optional. */
-export const ScheduledActivityHeaderSchema = z
+/** Respuesta 201: el hueco asignado (`startAtUtc` nullable, como en el DTO de calendario). */
+export const ScheduleActivityResponseSchema = z
   .object({
     eventId: z.string().uuid(),
-    sourceModule: z.string().min(1),
-    eventType: z.string().min(1),
-    userId: z.string().uuid(),
-    title: z.string(),
-    startAtUtc: z.string().datetime({ offset: true }),
-    endAtUtc: z.string().datetime({ offset: true }),
-    subtitle: z.string().nullable(),
+    startAtUtc: z.string().nullable(),
+    durationMin: z.number().int(),
   })
   .strict();
-export type ScheduledActivityHeader = z.infer<typeof ScheduledActivityHeaderSchema>;
+export type ScheduleActivityResponse = z.infer<typeof ScheduleActivityResponseSchema>;
 
 export async function scheduleActivityRequest(
   activityId: string,
   body: ScheduleActivityRequest,
-): Promise<ScheduledActivityHeader> {
-  const response = await apiClient.post(`activities/${activityId}/schedule`, { json: body }).json();
-  return ScheduledActivityHeaderSchema.parse(response);
+  options: { keepalive?: boolean } = {},
+): Promise<ScheduleActivityResponse> {
+  const parsed = ScheduleActivityRequestSchema.parse(body);
+  const response = await apiClient
+    .post(`activities/${activityId}/schedule`, {
+      json: parsed,
+      // keepalive: la petición sobrevive al cierre del documento (beforeunload).
+      ...(options.keepalive ? { keepalive: true } : {}),
+    })
+    .json();
+  return ScheduleActivityResponseSchema.parse(response);
 }
 
 // ─── ActivitiesCatalog — GET /activities/catalog (FRONTEND-FIRST) ───────────────
