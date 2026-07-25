@@ -119,10 +119,21 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // carpeta ni ningún endpoint activities/calendars). Mientras `training-session` esté
   // en NEXT_PUBLIC_REAL_APP_MODULES de beta, GET /activities/calendar da 404. Quitarlo
   // de esa variable (Railway) hasta que el backend lo implemente (TV-707).
+  // ⚠️ 2026-07-25 · SESIÓN PRESCRIPTIVA (R11 · TV-716): el backend YA implementa
+  // POST/GET/GET{id}/PATCH de training-sessions, pero SOLO en su rama: NO está
+  // desplegado en beta y su migración de training.sessions no se ha aplicado. El
+  // módulo NO se activa aquí: `training-session` debe seguir FUERA de
+  // NEXT_PUBLIC_REAL_APP_MODULES hasta que (1) el binario esté desplegado y (2) la
+  // migración esté aplicada — en ese orden inverso se repite TV-889, donde una
+  // columna ausente tumbó el módulo entero. Señal de verificación en beta: las
+  // cuatro rutas responden 401 sin sesión (404 = no desplegado).
+  // El alta va anclada por verbo como el resto: `training-sessions` a secas
+  // capturaría también training-sessions/assistant/generate, que es frontend-first.
   'training-session': [
     'POST activities$',
     'POST activities/:activityId/schedule$',
     'GET activities/calendar$',
+    'POST training-sessions$',
     'GET training-sessions$',
     'GET training-sessions/:id$',
     'PATCH training-sessions/:id$',
