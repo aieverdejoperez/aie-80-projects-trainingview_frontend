@@ -1,13 +1,15 @@
-// Tests de contrato — sessions (detalle / listado / patch de una sesión de entreno).
-// FRONTEND-FIRST (TV-699): no hay endpoints backend; el fixture sessions.json ES
-// la spec. Cada entrada del fixture es un TrainingSession completo (lo sirve GET
-// training-sessions/:id). El listado son cabeceras derivadas (TrainingSessionSummary).
+// Tests de contrato — sessions (alta / detalle / listado / patch de la sesión
+// prescriptiva). El backend real (R11 · TV-716) sirve estos mismos shapes; el
+// fixture sessions.json es el espejo del recurso completo que devuelve GET
+// training-sessions/:id. El listado son cabeceras derivadas (TrainingSessionSummary).
 
 import { describe, expect, it } from 'vitest';
 
 import sessionsFx from '../mocks/fixtures/sessions.json';
 import {
+  CreateSessionRequestSchema,
   ListSessionsResponseSchema,
+  SessionStatusSchema,
   TrainingSessionSchema,
   TrainingSessionSummarySchema,
   UpdateSessionRequestSchema,
@@ -56,15 +58,65 @@ describe('contrato sessions · listado (GET training-sessions)', () => {
   });
 });
 
+describe('contrato sessions · estado canónico', () => {
+  it('acepta los cinco estados del glosario', () => {
+    for (const status of ['draft', 'assigned', 'confirmed', 'completed', 'skipped']) {
+      expect(() => SessionStatusSchema.parse(status)).not.toThrow();
+    }
+  });
+
+  it('rechaza `planned`: no existe en el dominio, lo introdujo la maqueta', () => {
+    expect(() => SessionStatusSchema.parse('planned')).toThrow();
+  });
+
+  it('ninguna sesión del fixture declara un estado fuera del glosario', () => {
+    for (const session of sessionsFx) {
+      expect(() => SessionStatusSchema.parse(session.status)).not.toThrow();
+    }
+  });
+});
+
+describe('contrato sessions · alta (POST training-sessions)', () => {
+  const validBody = {
+    date: '2026-07-25',
+    time: '18:30',
+    seasonId: 'season-1',
+    sportId: 'swimming',
+  };
+
+  it('acepta el cuerpo mínimo (date, time, seasonId, sportId)', () => {
+    expect(() => CreateSessionRequestSchema.parse(validBody)).not.toThrow();
+  });
+
+  it('rechaza el alta sin seasonId: la sesión siempre pertenece a una temporada', () => {
+    const { seasonId: _omitted, ...withoutSeason } = validBody;
+    expect(() => CreateSessionRequestSchema.parse(withoutSeason)).toThrow();
+  });
+
+  it('rechaza date fuera de YYYY-MM-DD y time fuera de HH:mm', () => {
+    expect(() => CreateSessionRequestSchema.parse({ ...validBody, date: '25-07-2026' })).toThrow();
+    expect(() => CreateSessionRequestSchema.parse({ ...validBody, time: '18h30' })).toThrow();
+  });
+
+  it('rechaza `status` en el alta: toda sesión nace en draft', () => {
+    expect(() => CreateSessionRequestSchema.parse({ ...validBody, status: 'confirmed' })).toThrow();
+  });
+});
+
 describe('contrato sessions · update (PATCH training-sessions/:id)', () => {
   // ─── Test 3 · request parcial: válido pasa, inválido lanza ─────────────────
   it('UpdateSessionRequestSchema acepta un body parcial válido', () => {
     expect(() =>
       UpdateSessionRequestSchema.parse({
         title: 'Nuevo título',
-        status: 'planned',
+        status: 'confirmed',
       }),
     ).not.toThrow();
+  });
+
+  it('rechaza pedir completed o assigned: no son transiciones del editor', () => {
+    expect(() => UpdateSessionRequestSchema.parse({ status: 'completed' })).toThrow();
+    expect(() => UpdateSessionRequestSchema.parse({ status: 'assigned' })).toThrow();
   });
 
   it('UpdateSessionRequestSchema acepta un body vacío (todos los campos opcionales)', () => {

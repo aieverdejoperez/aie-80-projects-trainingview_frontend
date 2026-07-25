@@ -105,7 +105,7 @@
     "sportId": "running",
     "specificSportId": "track",
     "title": "Series 6x800 · Pista",
-    "status": "planned",
+    "status": "confirmed",
     "dirty": false,
     "blocks": [
       {
@@ -231,7 +231,7 @@
     "intensityProfileId": "swim-pace-pool",
     "materialProfileId": "swim-openwater",
     "title": "Aguas abiertas · Umbral CSS",
-    "status": "planned",
+    "status": "confirmed",
     "dirty": false,
     "blocks": [
       {
