@@ -127,6 +127,13 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'GET training-sessions/:id$',
     'PATCH training-sessions/:id$',
     'DELETE training-sessions/:id$',
+    // ⏳ R12 resultado de actividad (TV-863): el backend está implementado en la
+    // rama de resultado pero AÚN NO desplegado en beta. Cuando lo esté, añadir
+    // aquí las entradas cualificadas por verbo Y ancladas:
+    //   'POST activities/:activityId/result$',
+    //   'DELETE activities/:activityId/result$',
+    // Hasta entonces ambas rutas las resuelve MSW (activities.handlers.ts).
+    // Añadirlas antes de tiempo = 404 real en beta al marcar completada.
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
