@@ -12,10 +12,11 @@ import { NewSessionModal } from '@/components/planning/calendar/new-session-moda
 import { useTrack } from '@/shared/analytics';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
+import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
 import { useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { useCalendarViewQuery } from '../api/queries';
@@ -267,10 +268,26 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
   }, [anchor]);
 
-  // ÚNICA query de red del calendario. Los filtros seasonId / planificationId /
-  // hasSessionPlan existen en el contrato y son server-side; esta pantalla todavía no los
-  // usa (muestra todo el rango) — la agrupación por temporada se hace en cliente.
-  const viewQuery = useCalendarViewQuery(range);
+  // Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
+  // identificador: hay que resolverlo contra la lista del store. La URL es la fuente de
+  // verdad — no el store de temporada activa, que el layout sincroniza en un efecto y va
+  // un render por detrás al cambiar de temporada con el selector.
+  const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
+  const ownedSeasons = useOwnedSeasons();
+  const seasonId = useMemo(
+    () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null),
+    [seasonSlug, ownedSeasons],
+  );
+
+  // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
+  // del contrato). Sin el filtro, dos temporadas distintas pintaban exactamente los mismos
+  // eventos. Se mantiene deshabilitada mientras el slug no resuelva (store sin hidratar o
+  // slug inválido, que el layout canonicaliza): así nunca se pinta el rango entero del
+  // usuario como si fuese de esta temporada.
+  const viewQuery = useCalendarViewQuery(
+    useMemo(() => ({ ...range, seasonId: seasonId ?? undefined }), [range, seasonId]),
+    Boolean(seasonId),
+  );
 
   // Logging estructurado de errores para diagnóstico
   useEffect(() => {
@@ -324,11 +341,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-  // Resumen agregado EN CLIENTE (el nodo Summary no existe en el backend). Sin `seasonId`
-  // agrega todo el rango cargado; `buildSeasonSummary` acepta acotarlo a una temporada.
+  // Resumen agregado EN CLIENTE (el nodo Summary no existe en el backend), acotado a la
+  // misma temporada que la query: si no, los totales contarían eventos que la grid no pinta.
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(
-    () => buildSeasonSummary(deduplicatedEvents),
-    [deduplicatedEvents],
+    () => buildSeasonSummary(deduplicatedEvents, seasonId),
+    [deduplicatedEvents, seasonId],
   );
 
   const monthGrid = useMemo(
