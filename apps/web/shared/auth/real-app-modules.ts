@@ -118,8 +118,6 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // orden inverso = TV-889).
   //
   // Entradas cualificadas por verbo Y ancladas. Lo que NO se declara y por qué:
-  //   · `POST activities` — ConfigureActivity fue ELIMINADO en la refactor CQRS (~22-07).
-  //     Sin endpoint hasta que exista la ruta de alta de actividad (Necesidad R12 plena).
   //   · `DELETE training-sessions/{id}` — sin endpoint y sin consumidor FE (OUT de la
   //     spec R11); se especificará cuando exista consumidor.
   //   · `GET activities/catalog` — FRONTEND-FIRST (TV-699), no existe en backend. Un
@@ -129,6 +127,12 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   //     de las entradas de training-sessions impide capturarlo.
   'training-session': [
     'GET activities/calendar$',
+    // ⭐ VUELVE 2026-07-27 (spec R12-alta-actividad): el alta planificada POST
+    // /activities existe de nuevo en backend (CreatePlannedManualActivity, DTO =
+    // CalendarEventHeader). El viejo ConfigureActivity murió en la refactor CQRS
+    // (~22-07) y esta entrada estuvo retirada mientras no hubo endpoint. Anclada
+    // (`$`) y cualificada: NO captura GET activities/catalog (FE-first).
+    'POST activities$',
     'POST activities/:activityId/schedule$',
     'POST training-sessions$',
     'GET training-sessions$',
@@ -136,6 +140,10 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PATCH training-sessions/:id$',
     'POST activities/:activityId/result$',
     'DELETE activities/:activityId/result$',
+    // Catálogo de disciplinas (SportsCatalog en AppApi, spec R12 §IN): lo consume el
+    // selector de deporte del modal Nueva sesión para mandar sportDisciplineId
+    // reales. Viaja con este módulo porque su único consumidor es este flujo.
+    'GET sports-catalog/disciplines$',
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
