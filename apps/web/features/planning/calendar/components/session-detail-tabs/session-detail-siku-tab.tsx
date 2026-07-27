@@ -53,13 +53,13 @@ export function SessionDetailSikuTab() {
             </div>
 
             <div className="flex items-center gap-2 flex-wrap pt-2">
-              <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+              <Button eventId="planning.calendar.session_detail.siku_preset_more_intense" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
                 Más intensa
               </Button>
-              <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+              <Button eventId="planning.calendar.session_detail.siku_preset_more_cadence" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
                 Más cadencia
               </Button>
-              <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+              <Button eventId="planning.calendar.session_detail.siku_preset_shorten_45" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
                 Acortar a 45 min
               </Button>
             </div>
@@ -73,10 +73,10 @@ export function SessionDetailSikuTab() {
                 className="w-full bg-transparent text-xs font-medium text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none"
               />
               <div className="flex items-center gap-1 shrink-0">
-                <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0">
+                <Button eventId="planning.calendar.session_detail.siku_voice_record" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0">
                   <Mic size={14} />
                 </Button>
-                <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition">
+                <Button eventId="planning.calendar.session_detail.siku_send_msg" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition">
                   <Send size={13} className="ml-0.5" />
                 </Button>
               </div>
@@ -250,7 +250,7 @@ export function SessionDetailSikuTab() {
             <span className="text-base font-black text-[color:var(--color-text-strong)]">60 min</span>
             <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">72 TSS</span>
           </div>
-          <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs hover:opacity-90 transition font-extrabold border-0">
+          <Button eventId="planning.calendar.session_detail.save_library" variant="primary" size="sm" className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs hover:opacity-90 transition font-extrabold border-0">
             Guardar en biblioteca
           </Button>
         </div>
@@ -260,7 +260,7 @@ export function SessionDetailSikuTab() {
         <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2">
           Programar · sáb 8:00 (salida grupal)
         </span>
-        <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="md" className="rounded-full bg-slate-600 px-6">
+        <Button eventId="planning.calendar.session_detail.continue" variant="primary" size="md" className="rounded-full bg-slate-600 px-6">
           Continuar
         </Button>
       </div>

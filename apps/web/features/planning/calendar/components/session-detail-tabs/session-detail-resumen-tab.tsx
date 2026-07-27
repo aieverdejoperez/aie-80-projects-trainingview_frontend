@@ -207,7 +207,7 @@ export function SessionDetailResumenTab({ session, sportName, sportColor }: Sess
                 className="w-full bg-transparent text-xs font-medium text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none"
               />
               <Button
-                eventId="planning.calendar.session_detail.complete"
+                eventId="planning.calendar.session_detail.add_comment"
                 variant="ghost"
                 size="sm"
                 className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-surface-inverse)] p-0 shadow-xs hover:opacity-90 transition shrink-0"
