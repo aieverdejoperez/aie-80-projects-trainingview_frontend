@@ -254,8 +254,11 @@ export function buildDayDetail(
     })),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
-      { value: String(dayEvents.length), label: 'SESIONES' },
-      { value: loadLevel.charAt(0).toUpperCase() + loadLevel.slice(1), label: 'CARGA' },
+      { value: '0', label: 'TSS' },
+      { value: loadLevel === 'baja' ? 'Baja' : loadLevel === 'media' ? 'Media' : 'Alta', label: 'CARGA' },
+      { value: '0 km', label: 'DISTANCIA' },
+      { value: '0', label: 'CALORÍAS' },
+      { value: '0 m', label: 'DESNIVEL' },
     ],
     // Zonas de intensidad: el DTO real no las trae. Vacío = la barra no se pinta.
     zones: [],

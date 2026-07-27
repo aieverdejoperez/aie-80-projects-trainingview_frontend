@@ -443,7 +443,7 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-1.5 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
+        'flex flex-col gap-1.5 min-h-[90px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
         isSelected
           ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
           : 'border-[color:var(--color-card-border)]/50',
@@ -750,32 +750,41 @@ export function DayDetail({
         radius="lg"
         className="gap-0 border-[color:var(--color-card-border)] p-[18px]"
       >
-        {/* Cabecera del día */}
+        {/* Cabecera del día (Figma 18609-33134) */}
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-[42px] shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] text-lg font-bold text-[color:var(--color-on-primary)]">
+          <span className="inline-flex size-[48px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xl font-black text-[color:var(--color-surface-inverse)] shadow-xs">
             {detail.header.dayNumber}
           </span>
-          <div className="flex min-w-0 flex-col">
-            <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <div className="flex min-w-0 flex-col pt-0.5">
+            <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               {detail.header.weekdayLabel}
             </Text>
-            <Text className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+            <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
               {detail.header.longDateLabel}
             </Text>
           </div>
-          <Pill variant="solid" tone={LOAD_TONE[detail.header.loadLevel]} className="ml-auto">
+          <span
+            className={cn(
+              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider',
+              detail.header.loadLevel === 'alta'
+                ? 'bg-rose-50 text-rose-700'
+                : detail.header.loadLevel === 'media'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-emerald-50 text-emerald-700',
+            )}
+          >
             {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
-          </Pill>
+          </span>
         </div>
 
-        {/* SESIONES */}
+        {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)] mb-2">
             {t.day_sessions}
           </Text>
-          <div className="mt-2 flex flex-col">
+          <div className="flex flex-col gap-1">
             {detail.sessions.length === 0 ? (
-              <Text tone="muted" className="py-2 text-xs">
+              <Text tone="muted" className="py-2 text-xs font-medium">
                 {t.day_no_sessions}
               </Text>
             ) : (
@@ -786,47 +795,55 @@ export function DayDetail({
           </div>
         </div>
 
-        {/* KPIs del día */}
+        {/* KPIs del día (6 Métricas en 2x3 - Figma 18609-33134) */}
         <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
           {detail.kpis.map((kpi) => (
             <div key={kpi.label} className="flex flex-col gap-0.5">
               <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
                 {kpi.value}
               </Text>
-              <Text tone="faint" className="text-2xs uppercase tracking-widest">
+              <Text tone="faint" className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                 {kpi.label}
               </Text>
             </div>
           ))}
         </div>
 
-        {/* TIEMPO EN ZONAS */}
+        {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
           <div className="flex items-center justify-between">
-            <Text tone="faint" className="text-2xs uppercase tracking-widest">
+            <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               {t.day_zones}
             </Text>
-            <Text tone="muted" className="text-2xs">
+            <Text className="text-xs font-bold text-[color:var(--color-text-strong)]">
               {detail.zonesTotalLabel}
             </Text>
           </div>
-          <div className="mt-2 flex h-[9px] gap-[3px] overflow-hidden rounded-[var(--radius-pill)]">
-            {detail.zones.map((z) => (
-              <span
-                key={z.label}
-                className="h-full rounded-[var(--radius-sm)]"
-                style={{
-                  width: `${z.percent}%`,
-                  backgroundColor: `var(${z.colorVar})`,
-                }}
-                title={`${z.label} · ${z.minutes} min`}
-              />
-            ))}
+          <div className="mt-2 flex h-2 gap-1 overflow-hidden rounded-lg bg-[color:var(--color-surface-muted)]">
+            {detail.zones.length > 0 ? (
+              detail.zones.map((z) => (
+                <span
+                  key={z.label}
+                  className="h-full rounded-xs"
+                  style={{
+                    width: `${z.percent}%`,
+                    backgroundColor: `var(${z.colorVar})`,
+                  }}
+                  title={`${z.label} · ${z.minutes} min`}
+                />
+              ))
+            ) : (
+              <span className="h-full w-full bg-[color:var(--color-surface-muted)]" />
+            )}
           </div>
-          <div className="mt-1.5 flex justify-between">
-            {detail.zones.map((z) => (
-              <Text key={z.label} tone="faint" className="text-3xs">
-                {z.label}
+          <div className="mt-1.5 flex justify-between px-0.5">
+            {['Z1', 'Z2', 'Z3', 'Z4', 'Z5'].map((zLabel) => (
+              <Text
+                key={zLabel}
+                tone="faint"
+                className="text-3xs font-semibold text-[color:var(--color-text-faint)]"
+              >
+                {zLabel}
               </Text>
             ))}
           </div>
@@ -889,33 +906,36 @@ function SessionRow({
     <button
       type="button"
       onClick={() => onOpen(session.sessionId)}
-      className="flex items-center gap-3 rounded-[var(--radius-md)] py-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+      className="flex items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] w-full"
     >
       {session.sport === null ? (
-        // Sin deporte resuelto se mantiene el hueco para no descuadrar la lista, pero no
-        // se pinta glifo: la interfaz calla en vez de inventarse la disciplina.
         <span
           aria-hidden
-          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)]"
+          className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-2xl bg-[color:var(--color-surface-muted)]"
         />
       ) : (
         <span
           aria-hidden
-          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white"
+          className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-2xl text-white shadow-2xs"
           style={{ backgroundColor: `var(--color-sport-${session.sport})` }}
         >
-          <SportGlyph name={session.sport} size={19} />
+          <SportGlyph name={session.sport} size={22} className="text-white" />
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <Text className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Text className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
           {session.title}
         </Text>
-        <Text tone="faint" className="truncate text-2xs">
+        <Text tone="faint" className="truncate text-xs font-medium text-[color:var(--color-text-muted)]">
           {session.metaLabel}
         </Text>
-      </span>
-      <Text tone="muted" className="shrink-0 text-2xs tabular-nums">
+        <div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+          <span className="h-full w-1/3 bg-sky-500 rounded-full" />
+          <span className="h-full w-1/2 bg-emerald-400 rounded-full" />
+          <span className="h-full w-1/6 bg-amber-400 rounded-full" />
+        </div>
+      </div>
+      <Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
         {session.timeLabel}
       </Text>
     </button>
