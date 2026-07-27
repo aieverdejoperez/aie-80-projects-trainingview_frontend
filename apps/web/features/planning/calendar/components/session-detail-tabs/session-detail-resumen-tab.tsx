@@ -178,7 +178,7 @@ export function SessionDetailResumenTab({ session, sportName, sportColor }: Sess
 
             <div className="flex flex-col items-end self-end max-w-[85%] mt-1">
               <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">Martí Verdejo · hace 1 h</span>
-              <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-text-strong)] p-3 text-xs font-medium text-[color:var(--color-surface-inverse)] leading-normal shadow-xs">
+              <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-text-strong)] leading-normal shadow-xs">
                 Sensaciones muy buenas. Las piernas respondieron en la última vuelta, aunque el tramo de costa con viento costó.
               </div>
             </div>

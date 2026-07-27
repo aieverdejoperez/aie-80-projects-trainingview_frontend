@@ -213,7 +213,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               <SessionDetailResumenTab session={session} sportName={sportName} sportColor={sportColor} />
             )}
             {activeTab === 'siku' && <SessionDetailSikuTab />}
-            {activeTab === 'sesiones' && <SessionDetailSesionesTab />}
+            {activeTab === 'sesiones' && <SessionDetailSesionesTab sportName={sportName} sportColor={sportColor} />}
             {activeTab === 'social' && <SessionDetailSocialTab />}
             {activeTab === 'trayecto' && <SessionDetailTrayectoTab sportColor={sportColor} />}
             {activeTab === 'grafica' && <SessionDetailGraficaTab />}
