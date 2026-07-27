@@ -68,7 +68,7 @@ export function SessionDetailSesionesTab({ sportName = 'cycling', sportColor }: 
         </Button>
       </div>
 
-      {/* Session Cards Grid (Hover-triggered Green Action Buttons!) */}
+      {/* Session Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {sessions.map((sess) => {
           const isSelected = selectedId === sess.id;
@@ -85,7 +85,6 @@ export function SessionDetailSesionesTab({ sportName = 'cycling', sportColor }: 
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between">
-                  {/* Dynamic Sport Glyph Icon */}
                   <div
                     className="flex size-10 items-center justify-center rounded-2xl text-white shadow-2xs shrink-0"
                     style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
@@ -117,17 +116,12 @@ export function SessionDetailSesionesTab({ sportName = 'cycling', sportColor }: 
                   <span className="rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-black text-[color:var(--color-text-strong)]">{sess.intensity}</span>
                 </div>
 
-                {/* HOVER-TRIGGERED GREEN LIME ACTION BUTTONS (Appears on Hover or Selection!) */}
                 <div className="flex items-center justify-end pt-1">
                   <Button
                     eventId="planning.calendar.session_detail.use_session"
                     variant="primary"
                     size="sm"
-                    className={`rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-3xs border-0 shadow-2xs hover:opacity-90 transition flex items-center gap-1 px-3.5 py-1.5 ${
-                      isSelected
-                        ? 'opacity-100'
-                        : 'opacity-0 group-hover:opacity-100 transition-opacity duration-150'
-                    }`}
+                    className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-3xs border-0 shadow-2xs hover:opacity-90 transition flex items-center gap-1 px-3.5 py-1.5"
                   >
                     <Check size={13} /> {isSelected ? 'Seleccionada' : 'Usar esta sesión'}
                   </Button>

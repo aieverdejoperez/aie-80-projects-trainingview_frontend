@@ -55,7 +55,8 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
     );
   };
 
-  const handleStartEdit = (block: IntervalBlock) => {
+  const handleStartEdit = (e: React.MouseEvent, block: IntervalBlock) => {
+    e.stopPropagation();
     setEditingId(block.id);
     setEditForm({ ...block });
   };
@@ -90,7 +91,7 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
           </div>
 
           <div className="rounded-2xl bg-[color:var(--color-surface-muted)]/60 p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed border border-[color:var(--color-border-soft)]">
-            "He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para mejorar el consumo máximo de oxígeno sin fatiga excesiva."
+            "He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para mejorar el consumo máximo de oxígeno sin fatiga excessive."
           </div>
 
           <div className="flex flex-col gap-2 pt-1">
@@ -157,7 +158,7 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
         {/* Interactive Editable & Expandable Blocks List */}
         <div className="flex flex-col gap-3.5">
           <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
-            BLOQUES DE INTERVALOS (HAZ CLIC EN LA ZONA PARA DESPLEGAR DETALLES 1:1 FIGMA)
+            BLOQUES DE INTERVALOS (HAZ CLIC EN CUALQUIER RECUADRO PARA DESPLEGAR DETALLES 1:1 FIGMA)
           </span>
 
           {blocks.map((block) => {
@@ -250,20 +251,16 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
             return (
               <div
                 key={block.id}
-                className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs hover:border-[color:var(--color-accent-strong)] transition"
+                onClick={() => toggleExpandBlock(block.id)}
+                className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs hover:border-[color:var(--color-accent-strong)] transition cursor-pointer select-none"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
-                    <button
-                      type="button"
-                      onClick={() => toggleExpandBlock(block.id)}
-                      title="Hacer clic para ver desglose 1:1 Figma"
-                      className={`rounded-md ${block.zoneColor} px-2.5 py-1 text-3xs font-black text-white hover:opacity-90 transition shadow-2xs flex items-center gap-1 cursor-pointer`}
-                    >
+                    <span className={`rounded-md ${block.zoneColor} px-2.5 py-1 text-3xs font-black text-white shadow-2xs flex items-center gap-1`}>
                       {block.zone}
                       {block.expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                    </button>
+                    </span>
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
                         <span>{block.distance}</span>
@@ -277,7 +274,7 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleStartEdit(block)}
+                    onClick={(e) => handleStartEdit(e, block)}
                     title="Editar bloque"
                     className="p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
                   >
@@ -321,7 +318,6 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
-            {/* Dynamic Sport Glyph Icon (Matches Sport Color and Sport Name, NOT Hardcoded Cycling!) */}
             <div
               className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
               style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
@@ -329,7 +325,6 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
               <SportGlyph name={sportName} size={20} />
             </div>
 
-            {/* KPI Metrics Columns with Dividers */}
             <div className="flex items-center gap-3 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
               <div className="flex flex-col gap-0.5">
                 <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DISTANCIA</span>
@@ -374,19 +369,17 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
               </span>
             </div>
 
-            {/* Hover/Selection Triggered Guardar en biblioteca Button (Lime Accent, Figma 18801:1175) */}
             <Button
               eventId="planning.calendar.session_detail.save_library"
               variant="primary"
               size="sm"
-              className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-4 py-2"
+              className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-4 py-2"
             >
               <Bookmark size={14} className="fill-[color:var(--color-text-strong)]" /> Guardar en biblioteca
             </Button>
           </div>
         </div>
 
-        {/* Bottom Multi-colored Zone Bar */}
         <div className="flex items-center gap-3 pt-1">
           <div className="flex h-2 w-64 overflow-hidden rounded-full bg-slate-100">
             <div className="h-full bg-emerald-400" style={{ width: '25%' }} />
@@ -399,7 +392,6 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
         </div>
       </div>
 
-      {/* Bottom Modal Actions (Continuar Button in Lime Accent) */}
       <div className="flex items-center justify-between pt-2">
         <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2">
           Programar · sáb 8:00 (salida grupal)
