@@ -34,6 +34,14 @@ const sessions: TrainingSession[] = (sessionsFx as unknown as TrainingSession[])
   ...s,
 }));
 
+/**
+ * Lectura puntual para otros mirrors (alta de actividad R12: el snapshot de título
+ * del evento sale de la sesión prescriptiva). Solo mock a mock, nunca desde UI.
+ */
+export function findMockSession(id: string): TrainingSession | undefined {
+  return sessions.find((s) => s.id === id);
+}
+
 function error(status: number, errorCode: string, errorMessage: string) {
   return HttpResponse.json({ errorCode, errorMessage }, { status });
 }

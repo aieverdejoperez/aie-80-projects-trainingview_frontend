@@ -2,6 +2,7 @@
 // resultado R12/TV-863).
 export * from './api/contracts/activities.contract';
 export * from './api/contracts/activity-result.contract';
+export * from './api/contracts/sports-disciplines.contract';
 export * from './api/queries';
 // Capa UI (split view/container): el view es puro (B8); el container cablea el
 // catálogo local + contrato. El page renderiza el container.

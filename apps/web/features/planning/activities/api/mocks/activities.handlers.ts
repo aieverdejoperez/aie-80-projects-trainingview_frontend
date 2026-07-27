@@ -1,7 +1,7 @@
 // MSW handlers — dominio ACTIVIDADES (planning).
 // Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
 // Cubre los endpoints de los contratos activities + activity-result:
-//   POST   /activities                          (mock puro: ConfigureActivity fue eliminado del backend)
+//   POST   /activities                          (CreateActivity, alta planificada R12: espejo del backend en curso)
 //   POST   /activities/{activityId}/schedule    (ScheduleActivity, backend real)
 //   GET    /activities/catalog                  (catálogo, FRONTEND-FIRST: no existe en backend)
 //   POST   /activities/{activityId}/result      (RecordActivityResult, R12/TV-863)
@@ -13,11 +13,14 @@ import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
 import { addMockEvent, findMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
+import { findMockSession } from '../../../sessions/api/mocks/sessions.handlers';
+import { CreateActivityRequestSchema } from '../contracts/activities.contract';
 import {
   type ActivityResultView,
   RecordActivityResultRequestSchema,
 } from '../contracts/activity-result.contract';
 import activitiesCatalogFx from './fixtures/activities-catalog.json';
+import sportsDisciplinesFx from './fixtures/sports-disciplines.json';
 
 const API = getApiBaseUrl();
 
@@ -46,32 +49,63 @@ function resultError(status: number, errorCode: string, errorMessage: string) {
   return HttpResponse.json({ errorCode, errorMessage }, { status });
 }
 
-// In-memory store for configured activities to link with scheduling
-const configuredActivities = new Map<string, { title: string }>();
-
 function isoDay(instant: string): string {
   const parsed = new Date(instant);
   return Number.isNaN(parsed.getTime()) ? instant.slice(0, 10) : parsed.toISOString().slice(0, 10);
 }
 
+/** ¿La disciplina existe en el catálogo (fixture espejo de sports_catalog)? */
+function disciplineExists(sportDisciplineId: string): boolean {
+  return sportsDisciplinesFx.some((d) => d.id === sportDisciplineId);
+}
+
 export const activitiesHandlers = [
-  // POST /activities → 201 ActivityView (mock transport: eco mínimo del body).
+  // POST /activities → 201 con la MISMA CalendarEventHeader que /calendar (R12
+  // alta-actividad). Espejo del backend en curso: valida el body contra el propio
+  // contrato, exige disciplina del catálogo, resuelve el título vía snapshot de la
+  // sesión prescriptiva y responde con eventId uuid REAL — el mock viejo devolvía
+  // `act_…` y el contrato del FE (con razón) lo escupía.
   http.post(`${API}/activities`, async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as {
-      title?: string;
-      blocks?: unknown[];
+    const body = await request.json().catch(() => ({}));
+    const parsed = CreateActivityRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return resultError(400, 'validation_failed', 'Revisa los datos de la actividad.');
+    }
+    const { sportDisciplineId, startAtUtc, durationMinutes, sessionId, seasonId } = parsed.data;
+    if (Number.isNaN(Date.parse(startAtUtc))) {
+      return resultError(400, 'validation_failed', 'startAtUtc no es un instante válido.');
+    }
+    if (!disciplineExists(sportDisciplineId)) {
+      return resultError(400, 'discipline_not_found', 'La disciplina no existe en el catálogo.');
+    }
+    // Snapshot de la sesión prescriptiva: ajena == inexistente (mismo 404 opaco
+    // que el backend). El título del evento sale del snapshot, no del body.
+    const session = sessionId ? findMockSession(sessionId) : undefined;
+    if (sessionId && !session) {
+      return resultError(404, 'session_not_found', 'La sesión no existe.');
+    }
+
+    const event: CalendarEvent = {
+      eventId: crypto.randomUUID(),
+      userId: MOCK_USER_ID,
+      // seasonId del evento es Guid? en el DTO: solo se refleja si es un uuid real.
+      seasonId: seasonId && UUID_PATTERN.test(seasonId) ? seasonId : null,
+      sportDisciplineId,
+      sessionPlanId: null,
+      sessionId: sessionId ?? null,
+      sessionResultId: null,
+      sourceModule: 'TrainingSession',
+      eventType: 'ActivityScheduled',
+      scheduled: true,
+      startAtUtc,
+      endAtUtc: new Date(new Date(startAtUtc).getTime() + durationMinutes * 60_000).toISOString(),
+      date: isoDay(startAtUtc),
+      durationMin: durationMinutes,
+      title: session?.title ?? null,
+      status: 'planned',
     };
-    const activityId = `act_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
-    configuredActivities.set(activityId, { title: body.title ?? 'Actividad sin título' });
-    return HttpResponse.json(
-      {
-        activityId,
-        userId: MOCK_USER_ID,
-        title: body.title ?? 'Actividad sin título',
-        blockCount: Array.isArray(body.blocks) ? body.blocks.length : 0,
-      },
-      { status: 201 },
-    );
+    addMockEvent(event);
+    return HttpResponse.json(event, { status: 201 });
   }),
 
   // POST /activities/{activityId}/schedule → 201 { eventId, startAtUtc, durationMin }.
@@ -110,7 +144,6 @@ export const activitiesHandlers = [
 
     const durationMin = body.durationMin ?? 60;
     const start = body.startAtUtc;
-    const config = configuredActivities.get(activityId) ?? { title: 'Actividad programada' };
     const seq = Date.now().toString().slice(-12).padStart(12, '0');
 
     const newEvent: CalendarEvent = {
@@ -128,7 +161,7 @@ export const activitiesHandlers = [
       endAtUtc: new Date(new Date(start).getTime() + durationMin * 60_000).toISOString(),
       date: isoDay(start),
       durationMin,
-      title: config.title,
+      title: 'Actividad programada',
       status: 'Scheduled',
     };
 

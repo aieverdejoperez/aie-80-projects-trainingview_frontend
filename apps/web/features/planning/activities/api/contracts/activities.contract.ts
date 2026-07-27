@@ -1,20 +1,25 @@
-// API contracts — dominio ACTIVIDADES (configurar / programar / catálogo).
+// API contracts — dominio ACTIVIDADES (alta planificada / programar / catálogo).
 //
-// Endpoints backend reales (grupo /api/v1/activities, RequireAuthorization):
-//   backend/src/apps/webApi/Endpoints/TrainingSession/ActivityEndpoints.cs
-//     POST /api/v1/activities            → ConfigureActivity (body ConfigureActivityRequest) → 201 ActivityView
-//     POST /api/v1/activities/{id}/schedule → ScheduleActivity (body ScheduleActivityRequest) → 201 { eventId, startAtUtc, durationMin }
+// Endpoints (grupo /api/v1/activities, RequireAuthorization):
+//   POST /api/v1/activities               → CreateActivity (alta planificada, R12
+//     alta-actividad) → 201 con la MISMA CalendarEventHeader de /activities/calendar
+//   POST /api/v1/activities/{id}/schedule → ScheduleActivity → 201 { eventId,
+//     startAtUtc, durationMin }
+//
+// ⚠️ El viejo ConfigureActivity (Title+blocks → ActivityView con blockCount) fue
+// ELIMINADO del backend en la refactor CQRS (~22-07) y RETIRADO de aquí: su mock
+// devolvía un activityId no-UUID que el propio contrato rechazaba y el flujo del
+// modal moría en silencio (spec R12-alta-actividad, reproducción beta 27-07).
 //
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
-// Casing: el host .NET serializa camelCase por defecto (los records no llevan
-// [JsonPropertyName]); estos schemas usan camelCase en consecuencia.
+// Casing camelCase: los DTO de /activities lo declaran a mano con [JsonPropertyName].
 //
-// ── Verdad del backend (read-only review) ──────────────────────────────────
-//   ConfigureActivityRequest (ActivityEndpoints.cs): Title (Required, ≤200) +
-//     Blocks[] → Sets[] → Iterations[] → PerformedExercises[] → Measurements[].
-//     Todos los campos del árbol son requeridos (records C# posicionales).
-//   ActivityView (Application/Activities/Shared/ActivityView.cs): ActivityId, UserId,
-//     Title, BlockCount → 4 campos, todos requeridos.
+// ── Verdad del backend ──────────────────────────────────────────────────────
+//   CreateActivity: spec R12-alta-actividad §IN (backend EN PARALELO en tv-be-alta;
+//     a 2026-07-27 la ruta aún no está en Endpoints/TrainingActivities). El 201 se
+//     ancla al DTO YA TIPADO ActivityCalendarHeaderDto (ActivityCalendarEndpoints.cs),
+//     que es 1:1 con CalendarEventSchema — el alta comparte proyección con el
+//     calendario a propósito: un DTO nuevo sería drift gratuito.
 //   ScheduleActivityRequest: StartAtUtc (DateTimeOffset) + DurationMin (Range 1..), opcional.
 //   Respuesta 201 schedule = { eventId, startAtUtc?, durationMin } — el hueco asignado,
 //     no la cabecera completa del evento.
@@ -28,86 +33,73 @@
 //
 // Estado: contratos + mocks listos (spec ejecutable).
 
+import { normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-// ─── ConfigureActivity — POST /activities ──────────────────────────────────────
-// Shape derivada de ConfigureActivityRequest y sus records anidados
-// (ActivityEndpoints.cs): Title + árbol Blocks → Sets → Iterations →
-// PerformedExercises → Measurements.
+import {
+  type CalendarEvent,
+  CalendarEventSchema,
+} from '../../../calendar/api/contracts/calendar-view.contract';
 
-export const ConfigureMeasuredFactorRequestSchema = z
+// ─── CreateActivity — POST /activities (alta planificada, R12 alta-actividad) ───
+// Alta de la actividad planificada desde el modal Nueva sesión: disciplina del
+// catálogo real, inicio y duración; `sessionId` opcional adjunta la sesión
+// prescriptiva propia como snapshot (Activity.SetSession valida la pertenencia) y
+// da título al evento. `seasonId` opcional agrupa por temporada.
+//
+// ⚠️ El campo es `durationMinutes` (spec §IN), NO `durationMin` (ese nombre es el
+// del body de /schedule): mezclar los dos perdería la duración en silencio.
+//
+// Errores {errorCode, errorMessage}: validation_failed 400 · discipline_not_found
+// 400 · session_not_found 404 (ajena == inexistente) · 401.
+
+export const CreateActivityRequestSchema = z
   .object({
-    factorId: z.string().uuid(),
-    value: z.number(),
+    /** Disciplina del catálogo real (GET /sports-catalog/disciplines), NUNCA un GUID local. */
+    sportDisciplineId: z.string().uuid(),
+    /** Instante de inicio ISO 8601 en UTC. */
+    startAtUtc: z.string(),
+    durationMinutes: z.number().int().min(1),
+    /** Sesión prescriptiva propia; adjunta snapshot y aporta el título del evento. */
+    sessionId: z.string().uuid().optional(),
+    seasonId: z.string().optional(),
   })
   .strict();
-export type ConfigureMeasuredFactorRequest = z.infer<typeof ConfigureMeasuredFactorRequestSchema>;
+export type CreateActivityRequest = z.infer<typeof CreateActivityRequestSchema>;
 
-export const ConfigurePerformedExerciseRequestSchema = z
-  .object({
-    exerciseId: z.string().uuid(),
-    measurements: z.array(ConfigureMeasuredFactorRequestSchema),
-  })
-  .strict();
-export type ConfigurePerformedExerciseRequest = z.infer<
-  typeof ConfigurePerformedExerciseRequestSchema
->;
+/** errorCode → copy de UI. La clave es el `errorCode` literal del backend. */
+export const CREATE_ACTIVITY_ERROR_MESSAGES: Record<string, string> = {
+  validation_failed: 'Revisa los datos de la actividad: hay algún campo no válido.',
+  discipline_not_found: 'Ese deporte ya no está en el catálogo. Recarga e inténtalo de nuevo.',
+  session_not_found: 'La sesión asociada ya no existe o no es tuya.',
+  unauthorized: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
+};
 
-export const ConfigureActivityIterationRequestSchema = z
-  .object({
-    sequence: z.number().int(),
-    performedExercises: z.array(ConfigurePerformedExerciseRequestSchema),
-  })
-  .strict();
-export type ConfigureActivityIterationRequest = z.infer<
-  typeof ConfigureActivityIterationRequestSchema
->;
+const CREATE_ACTIVITY_FALLBACK_MESSAGE = 'No se pudo crear la actividad en el calendario.';
 
-export const ConfigureActivitySetRequestSchema = z
-  .object({
-    goal: z.string().max(160),
-    order: z.number().int(),
-    iterations: z.array(ConfigureActivityIterationRequestSchema),
-  })
-  .strict();
-export type ConfigureActivitySetRequest = z.infer<typeof ConfigureActivitySetRequestSchema>;
+/** Mensaje de UI para un fallo del alta (ya normalizado o no). */
+export function createActivityErrorMessage(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code;
+  return (code && CREATE_ACTIVITY_ERROR_MESSAGES[code]) || CREATE_ACTIVITY_FALLBACK_MESSAGE;
+}
 
-export const ConfigureActivityBlockRequestSchema = z
-  .object({
-    label: z.string().max(120),
-    order: z.number().int(),
-    sets: z.array(ConfigureActivitySetRequestSchema),
-  })
-  .strict();
-export type ConfigureActivityBlockRequest = z.infer<typeof ConfigureActivityBlockRequestSchema>;
-
-export const ConfigureActivityRequestSchema = z
-  .object({
-    title: z.string().max(200),
-    blocks: z.array(ConfigureActivityBlockRequestSchema),
-    sport: z.string().optional(),
-    block: z.string().optional(),
-  })
-  .strict();
-export type ConfigureActivityRequest = z.infer<typeof ConfigureActivityRequestSchema>;
-
-/** Respuesta 201 de ConfigureActivity (ActivityView). */
-export const ActivityViewSchema = z
-  .object({
-    activityId: z.string().uuid(),
-    userId: z.string().uuid(),
-    title: z.string(),
-    blockCount: z.number().int(),
-  })
-  .strict();
-export type ActivityView = z.infer<typeof ActivityViewSchema>;
-
-export async function configureActivityRequest(
-  body: ConfigureActivityRequest,
-): Promise<ActivityView> {
-  const response = await apiClient.post('activities', { json: body }).json();
-  return ActivityViewSchema.parse(response);
+/**
+ * POST activities → 201 con la MISMA CalendarEventHeader que GET
+ * /activities/calendar (reutiliza CalendarEventSchema: cero DTO nuevo).
+ */
+export async function createActivityRequest(body: CreateActivityRequest): Promise<CalendarEvent> {
+  try {
+    const response = await apiClient
+      .post('activities', { json: CreateActivityRequestSchema.parse(body) })
+      .json();
+    return CalendarEventSchema.parse(response);
+  } catch (error) {
+    const normalized = await normalizeApiError(error, CREATE_ACTIVITY_FALLBACK_MESSAGE);
+    const message = CREATE_ACTIVITY_ERROR_MESSAGES[normalized.code];
+    if (message) normalized.message = message;
+    throw normalized;
+  }
 }
 
 // ─── ScheduleActivity — POST /activities/{activityId}/schedule ──────────────────

@@ -1,30 +1,53 @@
-// Tests de contrato — activities (configure / schedule / catalog).
+// Tests de contrato — activities (create / schedule / catalog).
 // - catalog: GET activities/catalog → fixture activities-catalog.json (FE-first).
-// - configure: POST activities → ActivityView (sin fixture; construimos válido mínimo).
-// - schedule: POST activities/{id}/schedule → { eventId, startAtUtc, durationMin } (idem).
-// Requests con Zod: ConfigureActivityRequest + ScheduleActivityRequest.
+// - create: POST activities → 201 con la MISMA CalendarEventHeader que /calendar
+//   (R12 alta-actividad; ConfigureActivity/ActivityView RETIRADOS con el endpoint).
+// - schedule: POST activities/{id}/schedule → { eventId, startAtUtc, durationMin }.
+// Requests con Zod: CreateActivityRequest + ScheduleActivityRequest.
 
 import { describe, expect, it } from 'vitest';
 
+import { CalendarEventSchema } from '../../../calendar/api/contracts/calendar-view.contract';
 import activitiesCatalogFx from '../mocks/fixtures/activities-catalog.json';
 import {
   ActivitiesCatalogResponseSchema,
-  ActivityViewSchema,
-  ConfigureActivityRequestSchema,
+  CreateActivityRequestSchema,
   ScheduleActivityRequestSchema,
   ScheduleActivityResponseSchema,
 } from './activities.contract';
 
 const UUID = '9c8b7a6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d';
 const UUID2 = '11111111-1111-1111-1111-111111111111';
+const DISCIPLINE_ID = '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
 
-// ActivityView mínima válida (respuesta 201 de ConfigureActivity).
-function makeActivityView() {
+// Cuerpo mínimo válido del alta (POST /activities).
+function makeCreateRequest() {
   return {
-    activityId: UUID,
+    sportDisciplineId: DISCIPLINE_ID,
+    startAtUtc: '2026-07-27T09:00:00Z',
+    durationMinutes: 60,
+  };
+}
+
+// Respuesta 201 del alta: CalendarEventHeader COMPLETA (la misma que /calendar).
+function makeCreatedEventHeader() {
+  return {
+    eventId: UUID,
     userId: UUID2,
-    title: 'Sesión de fuerza',
-    blockCount: 2,
+    seasonId: null,
+    sportDisciplineId: DISCIPLINE_ID,
+    sessionPlanId: null,
+    sessionId: UUID2,
+    sessionResultId: null,
+    sourceModule: 'TrainingSession',
+    eventType: 'ActivityScheduled',
+    scheduled: true,
+    startAtUtc: '2026-07-27T09:00:00Z',
+    endAtUtc: '2026-07-27T10:00:00Z',
+    date: '2026-07-27',
+    durationMin: 60,
+    title: 'Serie 6×400 a CV',
+    status: 'planned',
   };
 }
 
@@ -50,29 +73,64 @@ describe('contrato activities · catalog (GET activities/catalog)', () => {
   });
 });
 
-describe('contrato activities · configure (POST activities)', () => {
-  // ─── Test 1 · golden (objeto construido, sin fixture) ──────────────────────
-  it('una ActivityView mínima válida parsea', () => {
-    expect(() => ActivityViewSchema.parse(makeActivityView())).not.toThrow();
+describe('contrato activities · create (POST activities, R12 alta-actividad)', () => {
+  // ─── Test 1 · golden (respuesta 201 = CalendarEventHeader) ─────────────────
+  it('el 201 del alta parsea contra CalendarEventSchema (mismo DTO que /calendar)', () => {
+    expect(() => CalendarEventSchema.parse(makeCreatedEventHeader())).not.toThrow();
   });
 
   // ─── Test 2 · strict ───────────────────────────────────────────────────────
-  it('rechaza una clave inesperada en ActivityView (strict muerde)', () => {
-    expect(() => ActivityViewSchema.parse({ ...makeActivityView(), __extra: 1 })).toThrow();
+  it('rechaza una clave inesperada en la cabecera (strict muerde)', () => {
+    expect(() => CalendarEventSchema.parse({ ...makeCreatedEventHeader(), __extra: 1 })).toThrow();
+  });
+
+  it('⭐ rechaza la ActivityView vieja (activityId+blockCount): ese DTO murió con ConfigureActivity', () => {
+    expect(() =>
+      CalendarEventSchema.parse({
+        activityId: UUID,
+        userId: UUID2,
+        title: 'Sesión de fuerza',
+        blockCount: 2,
+      }),
+    ).toThrow();
   });
 
   // ─── Test 3 · request ──────────────────────────────────────────────────────
-  it('ConfigureActivityRequestSchema acepta un body válido (árbol vacío de blocks)', () => {
+  it('acepta el body mínimo (sin sessionId ni seasonId: ambos opcionales)', () => {
+    expect(() => CreateActivityRequestSchema.parse(makeCreateRequest())).not.toThrow();
+  });
+
+  it('acepta sessionId y seasonId opcionales', () => {
     expect(() =>
-      ConfigureActivityRequestSchema.parse({
-        title: 'Mi actividad',
-        blocks: [],
+      CreateActivityRequestSchema.parse({
+        ...makeCreateRequest(),
+        sessionId: UUID,
+        seasonId: UUID2,
       }),
     ).not.toThrow();
   });
 
-  it('ConfigureActivityRequestSchema rechaza un body sin el campo requerido blocks', () => {
-    expect(() => ConfigureActivityRequestSchema.parse({ title: 'Mi actividad' })).toThrow();
+  it('rechaza un sportDisciplineId que no es uuid (nada de literales locales)', () => {
+    expect(() =>
+      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), sportDisciplineId: 'running' }),
+    ).toThrow();
+  });
+
+  it('rechaza durationMinutes < 1', () => {
+    expect(() =>
+      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), durationMinutes: 0 }),
+    ).toThrow();
+  });
+
+  it('⭐ RECHAZA durationMin: ese nombre es del body de /schedule, no del alta', () => {
+    const { durationMinutes: _omit, ...rest } = makeCreateRequest();
+    expect(() => CreateActivityRequestSchema.parse({ ...rest, durationMin: 60 })).toThrow();
+  });
+
+  it('rechaza un sessionId que no es uuid', () => {
+    expect(() =>
+      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), sessionId: 'act_123' }),
+    ).toThrow();
   });
 });
 
