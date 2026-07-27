@@ -22,6 +22,7 @@ import {
   MapPin,
   MessageSquare,
   Mic,
+  MoreHorizontal,
   Pencil,
   Plus,
   Route,
@@ -112,6 +113,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
+        {/* Backdrop sutil semi-transparente y desenfocado para ver el mes detrás */}
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
@@ -174,7 +176,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* 2. Subheader Pill Tabs Bar (8 Pestañas Interactivas 1:1 Figma) */}
+            {/* 2. Subheader Pill Tabs Bar (Sleek Figma Capsules 1:1) */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
                 { id: 'resumen', label: 'Resumen', icon: List },
@@ -196,10 +198,10 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     size="sm"
                     onClick={() => setActiveTab(tab.id as ActivityDetailTab)}
                     className={cn(
-                      'flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all whitespace-nowrap focus:outline-none h-auto',
+                      'flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black transition-all whitespace-nowrap focus:outline-none h-auto border select-none',
                       active
-                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border border-[color:var(--color-accent-strong)]'
-                        : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)]'
+                        : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >
                     <IconCmp size={14} className={active ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]'} />
@@ -477,7 +479,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </>
             )}
 
-            {/* TAB 2: SIKU AI (1:1 Figma Screenshot) */}
+            {/* TAB 2: SIKU AI (1:1 Figma Screenshot 1) */}
             {activeTab === 'siku' && (
               <div className="flex flex-col gap-6">
                 <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-6 items-start">
@@ -495,7 +497,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                           </span>
                         </div>
                       </div>
-                      <span className="text-xs text-[color:var(--color-text-faint)] font-bold">...</span>
+                      <MoreHorizontal size={16} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                     </div>
 
                     <div className="flex flex-col gap-3.5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
@@ -503,13 +505,13 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                         <div className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0">
                           <Sparkles size={14} />
                         </div>
-                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3.5 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
+                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
                           He analizado tu salida de hoy: V3 top (38:05 · PR en Binissalem) y fatiga muscular en la V4. Mañana pedalea suave — ¿o prefieres que prepare ya la de umbral?
                         </div>
                       </div>
 
                       <div className="flex flex-col items-end self-end max-w-[85%]">
-                        <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-surface-inverse)] p-3 text-xs font-semibold text-[color:var(--color-text-inverse)] leading-normal shadow-xs">
+                        <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-surface-inverse)] px-4 py-3 text-xs font-bold text-[color:var(--color-text-inverse)] shadow-xs">
                           Ciclismo · 60 min · foco en umbral Z4
                         </div>
                       </div>
@@ -518,7 +520,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                         <div className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0">
                           <Sparkles size={14} />
                         </div>
-                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3.5 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
+                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
                           Hecho, He montado 3 bloques: calentamiento, 4×8’ en Z4 y vuelta a la calma. 60 min · 72 TSS. La tienes a la derecha ¿ajusto algo?
                         </div>
                       </div>
@@ -738,7 +740,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             )}
 
-            {/* TAB 3: SESIONES (1:1 Figma Screenshot) */}
+            {/* TAB 3: SESIONES (1:1 Figma Screenshots 2, 3 & 4) */}
             {activeTab === 'sesiones' && (
               <div className="flex flex-col gap-6">
                 <div className="flex items-center gap-2">
@@ -980,7 +982,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             {/* TAB 4: SOCIAL (Figma 1:1 Screenshot 2) */}
             {activeTab === 'social' && (
               <div className="flex flex-col gap-6">
-                {/* Top Multi-color Zone Bar */}
                 <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
                   <div className="h-3 w-full rounded-full overflow-hidden flex shadow-2xs">
                     <div style={{ width: '12%', backgroundColor: 'var(--color-zone-1)' }} className="h-full" />
@@ -1003,7 +1004,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
 
-                {/* Circuit Feed Card */}
                 <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
                   <div className="grid grid-cols-1 md:grid-cols-[180px_1fr_auto] gap-6 items-center">
                     <div className="relative h-28 w-full rounded-2xl bg-[color:var(--color-surface-muted)] overflow-hidden border border-[color:var(--color-border-soft)]">
@@ -1054,7 +1054,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
 
-                {/* Photos Section */}
                 <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
                   <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
                     <span>FOTOS DE LA SALIDA · 12</span>
@@ -1073,7 +1072,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
 
-                {/* Bottom 2 Columns: Leaderboard & Route Companions */}
                 <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
                   <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
                     <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
