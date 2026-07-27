@@ -112,19 +112,19 @@ export function CalendarWeekView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-80px)] gap-3">
+        <div className="flex flex-col h-auto gap-3">
           <div
             className={cn(
-              'grid items-start w-full h-full',
+              'grid items-start w-full',
               showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-5' : 'grid-cols-1 gap-0',
             )}
           >
             {/* Columna Izquierda: Week Time Grid */}
-            <div className="flex flex-col w-full h-full bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
+            <div className="flex flex-col w-full max-h-[calc(100vh-80px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
               {/* Contenedor principal con Scroll */}
               <div
                 ref={scrollContainerRef}
-                className="flex-1 overflow-y-auto relative bg-[color:var(--color-surface)]"
+                className="overflow-y-auto relative bg-[color:var(--color-surface)]"
               >
                 {/* Header Sticky */}
                 <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
