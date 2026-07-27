@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, SportGlyph } from '@/shared/ui';
-import { Check, GripVertical, Mic, Pencil, Send, Sparkles, X } from 'lucide-react';
+import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
+import { Bookmark, Check, ChevronDown, ChevronUp, GripVertical, Mic, Pencil, Send, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface IntervalBlock {
@@ -12,9 +12,15 @@ interface IntervalBlock {
   duration: string;
   pace: string;
   details: string;
+  expanded?: boolean;
 }
 
-export function SessionDetailSikuTab() {
+interface SessionDetailSikuTabProps {
+  sportName?: SportGlyphName;
+  sportColor?: string;
+}
+
+export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: SessionDetailSikuTabProps) {
   const [sikuInput, setSikuInput] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -27,6 +33,7 @@ export function SessionDetailSikuTab() {
       duration: '25:00',
       pace: '1:38/100m',
       details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
+      expanded: false,
     },
     {
       id: 'block-2',
@@ -36,10 +43,17 @@ export function SessionDetailSikuTab() {
       duration: '25:00',
       pace: '1:38/100m',
       details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
+      expanded: false,
     },
   ]);
 
   const [editForm, setEditForm] = useState<IntervalBlock | null>(null);
+
+  const toggleExpandBlock = (id: string) => {
+    setBlocks((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, expanded: !b.expanded } : b)),
+    );
+  };
 
   const handleStartEdit = (block: IntervalBlock) => {
     setEditingId(block.id);
@@ -140,10 +154,10 @@ export function SessionDetailSikuTab() {
           </div>
         </div>
 
-        {/* Interactive Editable Blocks Right List */}
+        {/* Interactive Editable & Expandable Blocks List */}
         <div className="flex flex-col gap-3.5">
           <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
-            BLOQUES DE INTERVALOS (EDITABLES HACIENDO CLIC EN EL LÁPIZ)
+            BLOQUES DE INTERVALOS (HAZ CLIC EN LA ZONA PARA DESPLEGAR DETALLES 1:1 FIGMA)
           </span>
 
           {blocks.map((block) => {
@@ -236,77 +250,156 @@ export function SessionDetailSikuTab() {
             return (
               <div
                 key={block.id}
-                className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs hover:border-[color:var(--color-accent-strong)] transition"
+                className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs hover:border-[color:var(--color-accent-strong)] transition"
               >
-                <div className="flex items-center gap-3">
-                  <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
-                  <span className={`rounded-md ${block.zoneColor} px-2 py-0.5 text-3xs font-black text-white`}>
-                    {block.zone}
-                  </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
-                      <span>{block.distance}</span>
-                      <span>·</span>
-                      <span>{block.duration}</span>
-                      <span>·</span>
-                      <span>{block.pace}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                    <button
+                      type="button"
+                      onClick={() => toggleExpandBlock(block.id)}
+                      title="Hacer clic para ver desglose 1:1 Figma"
+                      className={`rounded-md ${block.zoneColor} px-2.5 py-1 text-3xs font-black text-white hover:opacity-90 transition shadow-2xs flex items-center gap-1 cursor-pointer`}
+                    >
+                      {block.zone}
+                      {block.expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </button>
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
+                        <span>{block.distance}</span>
+                        <span>·</span>
+                        <span>{block.duration}</span>
+                        <span>·</span>
+                        <span>{block.pace}</span>
+                      </div>
+                      <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{block.details}</span>
                     </div>
-                    <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{block.details}</span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleStartEdit(block)}
+                    title="Editar bloque"
+                    className="p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
+                  >
+                    <Pencil size={15} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleStartEdit(block)}
-                  title="Editar bloque"
-                  className="p-1 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
-                >
-                  <Pencil size={15} />
-                </button>
+
+                {/* Expanded Detailed Breakdown Box (1:1 Figma Node 18927:37417) */}
+                {block.expanded && (
+                  <div className="mt-2 flex flex-col gap-2.5 rounded-xl bg-[color:var(--color-surface-muted)] p-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                      <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">SERIES</span>
+                      <span>5 × 400 m · ritmo 1:38/100m · recuperación 30 s</span>
+                    </div>
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                      <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">INTERVALOS</span>
+                      <span>400 m trabajo / 30 s descanso · Z3 · ×6</span>
+                    </div>
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                      <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">REPETICIONES</span>
+                      <span>×5 · material Pull/Tabla · descanso 15 s</span>
+                    </div>
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                      <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">EJERCICIO</span>
+                      <span>400 m · Crol · 100 PB · 1:38/100m · Z3</span>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
       </div>
 
-      <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
-        <div className="flex items-center gap-4">
-          <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
-          <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shadow-2xs">
-            <SportGlyph name="cycling" size={20} />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
-              Umbral 4x8 min — generada por SIKU
-            </span>
-            <div className="flex items-center gap-4 text-xs font-semibold text-[color:var(--color-text-muted)]">
-              <span>DISTANCIA <b>30 km</b></span>
-              <span>DURACIÓN <b>60:00</b></span>
-              <span>POTENCIA <b>235-250 W</b></span>
-              <span>FC <b>155-165</b></span>
-              <span>%TSS <b>9</b></span>
-              <span>SERIES <b>4×8 min</b></span>
-              <span>DESC <b>4 min</b></span>
-              <span>RPE <b>7</b></span>
+      {/* Siku Bottom Generated Card (1:1 Replica of Figma Node 18801:1175) */}
+      <div className="group relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs transition hover:border-[color:var(--color-accent-strong)]">
+        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+          Umbral 4x8 min — generada por SIKU
+        </span>
+
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3">
+            <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
+            {/* Dynamic Sport Glyph Icon (Matches Sport Color and Sport Name, NOT Hardcoded Cycling!) */}
+            <div
+              className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
+              style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+            >
+              <SportGlyph name={sportName} size={20} />
             </div>
+
+            {/* KPI Metrics Columns with Dividers */}
+            <div className="flex items-center gap-3 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DISTANCIA</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">30 km</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DURACIÓN</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">60:00</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">POTENCIA</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">235-250 W</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">FC</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">155-165</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">%TSS</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">9</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">SERIES</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">4×8 min</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DESC</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">4 min</span>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">RPE</span>
+                <span className="font-extrabold text-[color:var(--color-text-strong)]">7</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-end">
+              <span className="text-base font-black text-[color:var(--color-text-strong)]">60 min</span>
+              <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-3xs font-extrabold text-[color:var(--color-text-muted)]">
+                72 TSS
+              </span>
+            </div>
+
+            {/* Hover/Selection Triggered Guardar en biblioteca Button (Lime Accent, Figma 18801:1175) */}
+            <Button
+              eventId="planning.calendar.session_detail.save_library"
+              variant="primary"
+              size="sm"
+              className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-4 py-2"
+            >
+              <Bookmark size={14} className="fill-[color:var(--color-text-strong)]" /> Guardar en biblioteca
+            </Button>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col items-end">
-            <span className="text-base font-black text-[color:var(--color-text-strong)]">60 min</span>
-            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">72 TSS</span>
+        {/* Bottom Multi-colored Zone Bar */}
+        <div className="flex items-center gap-3 pt-1">
+          <div className="flex h-2 w-64 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full bg-emerald-400" style={{ width: '25%' }} />
+            <div className="h-full bg-amber-500" style={{ width: '50%' }} />
+            <div className="h-full bg-blue-500" style={{ width: '25%' }} />
           </div>
-          <Button
-            eventId="planning.calendar.session_detail.save_library"
-            variant="primary"
-            size="sm"
-            className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs hover:opacity-90 transition font-extrabold border-0"
-          >
-            Guardar en biblioteca
-          </Button>
+          <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-4xs font-black text-amber-800 uppercase">
+            Z4
+          </span>
         </div>
       </div>
 
+      {/* Bottom Modal Actions (Continuar Button in Lime Accent) */}
       <div className="flex items-center justify-between pt-2">
         <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2">
           Programar · sáb 8:00 (salida grupal)
@@ -315,7 +408,7 @@ export function SessionDetailSikuTab() {
           eventId="planning.calendar.session_detail.continue"
           variant="primary"
           size="md"
-          className="rounded-full bg-slate-600 px-6"
+          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-6 py-2.5 border border-[color:var(--color-accent-strong)] shadow-2xs hover:opacity-90 transition"
         >
           Continuar
         </Button>

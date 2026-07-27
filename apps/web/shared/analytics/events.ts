@@ -490,6 +490,8 @@ export const Events = {
   'planning.calendar.session_detail.share_activity': { category: 'analytics', description: 'Share activity' },
   'planning.calendar.session_detail.invite_route': { category: 'analytics', description: 'Invite to route' },
   'planning.calendar.session_detail.copy_route_link': { category: 'analytics', description: 'Copy route link' },
+  'planning.calendar.session_detail.create_session': { category: 'analytics', description: 'Create session' },
+  'planning.calendar.session_detail.use_session': { category: 'analytics', description: 'Use session' },
   'planning.calendar.session_detail.save_library_original': {
     category: 'analytics',
     description: 'User saved a generated workout to their library.',
