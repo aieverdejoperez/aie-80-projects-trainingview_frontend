@@ -374,13 +374,13 @@ function MonthGrid({
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
-      {/* Cabecera de días de la semana */}
-      <div className="grid grid-cols-7 gap-4 px-1">
+      {/* Cabecera de días (L M X J V S D) */}
+      <div className="grid grid-cols-7 gap-4 mb-2">
         {grid.weekdayLabels.map((label, i) => (
           <Text
             key={`${label}-${i}`}
             tone="faint"
-            className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+            className="text-center text-sm font-black uppercase tracking-widest text-[color:var(--color-text-strong)]"
           >
             {label}
           </Text>
@@ -443,13 +443,13 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-1.5 min-h-[90px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
+        'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
         isSelected
-          ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
-          : 'border-[color:var(--color-card-border)]/50',
+          ? 'border-[color:var(--color-surface-inverse)]'
+          : 'border-[color:var(--color-card-border)]',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed shadow-xs',
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
       )}
       onDragOver={(e) => {
         e.preventDefault();
@@ -472,11 +472,11 @@ function DayCell({
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex size-7 items-center justify-center rounded-full text-sm font-black transition-all focus:outline-none',
+            'flex size-8 items-center justify-center rounded-full text-base font-black transition-all focus:outline-none',
             cell.isToday
               ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
               : isSelected
-                ? 'bg-[color:var(--color-surface-muted)] border border-[color:var(--color-card-border)] text-[color:var(--color-text-strong)] shadow-2xs'
+                ? 'bg-[color:var(--color-surface-inverse)] text-white shadow-2xs'
                 : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
@@ -566,10 +566,10 @@ function SessionChip({
     >
       {styles.useTileBadge ? (
         <div
-          className="flex size-6 shrink-0 items-center justify-center rounded-md shadow-2xs"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md shadow-2xs"
           style={{ backgroundColor: styles.tileBg }}
         >
-          <SportGlyph name={chip.sport!} size={15} className="text-white" />
+          <SportGlyph name={chip.sport!} size={16} className="text-white" />
         </div>
       ) : (
         <SportGlyph
@@ -581,13 +581,13 @@ function SessionChip({
       )}
       <div className="flex flex-col min-w-0 flex-1">
         <span
-          className={cn('capitalize truncate font-semibold leading-tight', styles.titleClassName)}
+          className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
           style={styles.titleStyle}
         >
           {chip.title || getSportName(chip.sport)}
         </span>
         <span
-          className={cn('truncate leading-tight', styles.labelClassName)}
+          className={cn('truncate leading-snug', styles.labelClassName)}
           style={styles.labelStyle}
         >
           {chip.primaryLabel}
@@ -630,20 +630,20 @@ export function DayDetail({
       >
         {/* Cabecera del día (Figma 18609-33134) */}
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-[48px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xl font-black text-[color:var(--color-surface-inverse)] shadow-xs">
+          <span className="inline-flex size-[52px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-2xl font-black text-[color:var(--color-surface-inverse)] shadow-xs">
             {detail.header.dayNumber}
           </span>
           <div className="flex min-w-0 flex-col pt-0.5">
-            <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            <Text tone="faint" className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               {detail.header.weekdayLabel}
             </Text>
-            <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
+            <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
               {detail.header.longDateLabel}
             </Text>
           </div>
           <span
             className={cn(
-              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider',
+              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
               detail.header.loadLevel === 'alta'
                 ? 'bg-rose-50 text-rose-700'
                 : detail.header.loadLevel === 'media'
@@ -657,12 +657,12 @@ export function DayDetail({
 
         {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)] mb-2">
+          <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)] mb-2">
             {t.day_sessions}
           </Text>
           <div className="flex flex-col gap-1">
             {detail.sessions.length === 0 ? (
-              <Text tone="muted" className="py-2 text-xs font-medium">
+              <Text tone="muted" className="py-2 text-sm font-medium">
                 {t.day_no_sessions}
               </Text>
             ) : (
@@ -677,10 +677,10 @@ export function DayDetail({
         <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
           {detail.kpis.map((kpi) => (
             <div key={kpi.label} className="flex flex-col gap-0.5">
-              <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
+              <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
                 {kpi.value}
               </Text>
-              <Text tone="faint" className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+              <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
                 {kpi.label}
               </Text>
             </div>
@@ -690,14 +690,14 @@ export function DayDetail({
         {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
           <div className="flex items-center justify-between">
-            <Text tone="faint" className="text-2xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
               {t.day_zones}
             </Text>
-            <Text className="text-xs font-bold text-[color:var(--color-text-strong)]">
+            <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
               {detail.zonesTotalLabel}
             </Text>
           </div>
-          <div className="mt-2 flex h-2 gap-1 overflow-hidden rounded-lg bg-[color:var(--color-surface-muted)]">
+          <div className="mt-2 flex h-2.5 gap-1 overflow-hidden rounded-lg bg-[color:var(--color-surface-muted)]">
             {detail.zones.length > 0 ? (
               detail.zones.map((z) => (
                 <span
@@ -719,7 +719,7 @@ export function DayDetail({
               <Text
                 key={zLabel}
                 tone="faint"
-                className="text-3xs font-semibold text-[color:var(--color-text-faint)]"
+                className="text-xs font-bold text-[color:var(--color-text-faint)]"
               >
                 {zLabel}
               </Text>
@@ -731,10 +731,10 @@ export function DayDetail({
       {/* ESTADO DE FORMA */}
       <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
         <div className="flex items-center justify-between">
-          <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
             {t.day_form}
           </Text>
-          <Text tone="muted" className="text-2xs">
+          <Text tone="muted" className="text-xs font-semibold">
             {detail.form.statusLabel}
           </Text>
         </div>
@@ -747,7 +747,7 @@ export function DayDetail({
 
       {/* RESUMEN · SEMANA N */}
       <div className="flex flex-col gap-3">
-        <Text tone="faint" align="center" className="text-2xs uppercase tracking-widest">
+        <Text tone="faint" align="center" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
           {detail.weekTitle}
         </Text>
         <div className="grid grid-cols-2 gap-3">

@@ -91,15 +91,15 @@ export function getChipStyle(chip: CalendarDayChip) {
     // REALIZADA (Diseño Biblioteca/Figma: Tarjeta Blanca + Borde SÓLIDO 2px del deporte + Tile SÓLIDO con Icono Blanco + Texto Ónix)
     return {
       className:
-        'w-full text-left px-2.5 py-2 rounded-[8px] min-h-[44px] bg-[color:var(--color-surface)] border-2 flex items-center gap-2.5 transition-all hover:shadow-md focus:outline-none shadow-xs text-[color:var(--color-text-strong)]',
+        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] bg-[color:var(--color-surface)] border-2 flex items-center gap-3 transition-all hover:shadow-md focus:outline-none shadow-xs text-[color:var(--color-text-strong)]',
       style: {
         borderColor: sportColor,
       },
       useTileBadge: true,
       tileBg: sportColor,
       iconClassName: 'text-white',
-      titleClassName: 'text-xs font-bold leading-tight text-[color:var(--color-text-strong)]',
-      labelClassName: 'text-2xs text-[color:var(--color-text-muted)] leading-tight font-medium',
+      titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
+      labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
     };
   }
 
@@ -107,7 +107,7 @@ export function getChipStyle(chip: CalendarDayChip) {
     // PLANIFICADA (Figma 18652-19692: Borde PUNTEADO 1.5px [3 2] + Tinte Suave + Texto/Icono en sportColor)
     return {
       className:
-        'w-full text-left px-2.5 py-2 rounded-[8px] min-h-[44px] border-[1.5px] border-dashed flex items-center gap-2.5 transition-all hover:opacity-90 focus:outline-none shadow-xs',
+        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border-[1.5px] border-dashed flex items-center gap-3 transition-all hover:opacity-90 focus:outline-none shadow-xs',
       style: {
         backgroundColor: `color-mix(in oklch, ${sportColor} 10%, transparent)`,
         borderColor: sportColor,
@@ -116,9 +116,9 @@ export function getChipStyle(chip: CalendarDayChip) {
       tileBg: undefined,
       iconClassName: '',
       iconStyle: { color: sportColor },
-      titleClassName: 'text-xs font-bold leading-tight',
+      titleClassName: 'text-sm font-extrabold leading-snug',
       titleStyle: { color: sportColor },
-      labelClassName: 'text-2xs leading-tight font-medium opacity-90',
+      labelClassName: 'text-xs font-semibold leading-snug opacity-90',
       labelStyle: { color: sportColor },
     };
   }
@@ -126,15 +126,15 @@ export function getChipStyle(chip: CalendarDayChip) {
   // PROGRAMADA (Figma 17152-25412: Fondo SÓLIDO del deporte + Icono Blanco + Texto Blanco)
   return {
     className:
-      'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] text-white flex items-center gap-2.5 transition-all hover:brightness-105 focus:outline-none shadow-xs',
+      'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] text-white flex items-center gap-3 transition-all hover:brightness-105 focus:outline-none shadow-xs',
     style: {
       backgroundColor: sportColor,
     },
     useTileBadge: false,
     tileBg: undefined,
     iconClassName: 'text-white',
-    titleClassName: 'text-xs font-semibold leading-tight text-white',
-    labelClassName: 'text-2xs text-white/90 leading-tight font-medium',
+    titleClassName: 'text-sm font-extrabold leading-snug text-white',
+    labelClassName: 'text-xs font-semibold text-white/90 leading-snug',
   };
 }
 

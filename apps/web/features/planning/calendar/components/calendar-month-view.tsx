@@ -192,13 +192,13 @@ function DayCell({
     <div
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-1.5 min-h-[120px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
+        'flex flex-col gap-1.5 min-h-[120px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
         isSelected
-          ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
-          : 'border-[color:var(--color-card-border)]/50',
+          ? 'border-[color:var(--color-surface-inverse)]'
+          : 'border-[color:var(--color-card-border)]',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)]/50 border-dashed shadow-sm',
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
       )}
       onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {
@@ -224,12 +224,10 @@ function DayCell({
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex size-9 items-center justify-center rounded-full text-lg font-black transition-all focus:outline-none',
+            'flex size-9 items-center justify-center text-lg font-black transition-all focus:outline-none',
             cell.isToday
-              ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
-              : isSelected
-                ? 'bg-[color:var(--color-surface-inverse)] text-white shadow-2xs'
-                : 'text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)]',
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              : 'text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)]',
           )}
         >
           {cell.dayNumber}
