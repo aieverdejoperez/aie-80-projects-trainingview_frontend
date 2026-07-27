@@ -1,39 +1,66 @@
-﻿// API contract — TRAINING SESSIONS (detalle / listado / patch de una sesión de entrenamiento).
+﻿// API contract — TRAINING SESSIONS (alta / detalle / listado / patch de la sesión prescriptiva).
 //
-// ⚠️ FRONTEND-FIRST (TV-699) · GAP BACKEND ⚠️
-// El AppApi NO expone hoy ningún endpoint de detalle/listado de sesiones de
-// entrenamiento. Sólo existen los de activities (configure / schedule / calendar):
-//   backend/src/apps/webApi/Endpoints/TrainingSession/ActivityEndpoints.cs
-// Por tanto este contrato es la SPEC EJECUTABLE que el FE espera y que el backend
-// implementará después. El mock/fixture (sessions.handlers.ts + fixtures/sessions.json)
-// ES la spec; los schemas hacen strict-match a él. Rutas previstas (prefijo /api/v1
-// lo añade apiClient):
-//   GET   training-sessions/{id}   → detalle de una sesión editable
-//   GET   training-sessions        → listado (cabeceras) de sesiones
-//   PATCH training-sessions/{id}   → guardado parcial de la sesión editada
+// BACKEND REAL (R11 · TV-716). El módulo Training implementa las cuatro rutas
+// (backend/src/Apps/AppApi/Endpoints/Sessions/SessionEndpoints.cs). Prefijo /api/v1
+// lo añade apiClient:
+//   POST  training-sessions        → alta; 201 con el recurso ENTERO, siempre en `draft`
+//   GET   training-sessions        → listado (cabeceras), filtros seasonId/status/athleteId
+//   GET   training-sessions/{id}   → detalle editable
+//   PATCH training-sessions/{id}   → guardado parcial + transiciones de estado
+// ⚠️ NO desplegado en beta todavía (exige la migración de training.sessions). Hasta
+// entonces MSW sirve estos mismos shapes — ver mocks/sessions.handlers.ts.
 //
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3):
-// todos los response schemas `.strict()`, casing único camelCase end-to-end. Los
-// `.optional()` que quedan reflejan campos genuinamente ausentes en el fixture
-// (bloques heterogéneos: algunos sin durationMin/distanceM/nodes/preview).
+// todos los response schemas `.strict()`, casing único camelCase end-to-end.
+//
+// ── Reglas de omisión (R11 · "serialización de ausencias") ──────────────────
+//   specificSportId, intensityProfileId, materialProfileId, title, durationMin y
+//   distanceM se OMITEN del JSON cuando no tienen valor: NUNCA llegan como null. Por
+//   eso son `.optional()` y NO `.nullable()` — un null tumbaría el parse strict y con
+//   él la pantalla entera. El DTO .NET lo garantiza con JsonIgnore/WhenWritingNull.
+//
+// ── Estado: enum canónico del glosario ─────────────────────────────────────
+//   draft | assigned | confirmed | completed | skipped (domain-vocabulary.md).
+//   `planned` NO existe en el dominio: lo introdujo la maqueta y se retiró aquí.
+//   El editor solo puede provocar draft→confirmed, confirmed→draft y *→skipped;
+//   `completed` es terminal e inmutable (lo fija el enlace con la actividad ejecutada).
 //
 // ── Findings FE↔BE ──────────────────────────────────────────────────────────
-//   F1 · Gap backend: no hay endpoints training-sessions/*. Cuando el módulo
-//        TrainingSession los exponga, este contrato strict es el shape a cumplir.
 //   F2 · El UpdateSessionRequest (PATCH parcial) deja `.optional()` por diseño
 //        (parcial real); NO lleva `.strict()` para no bloquear campos que el editor
 //        aún no envía — es request, no response.
+//   F3 · El PATCH responde el recurso ENTERO, no un delta: la respuesta se reparsea
+//        contra TrainingSessionSchema y sustituye el draft del editor.
+//   F4 · `chat` viaja siempre vacío desde el backend: el hilo SIKU no persiste todavía
+//        (queda en la Necesidad del asistente). `dirty` es estado de cliente.
 //
 // Shape derivada de lo que consume la UI del editor de sesiones
 // (components/sesiones/* + lib/data/session-editor-types.ts · SessionDraft, SessionBlock,
 // V6ExerciseNode, ChatMessage). Casing: camelCase end-to-end.
 
+import { type NormalizedApiError, normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 // ─── Enums del dominio sesión ──────────────────────────────────────
-export const SessionStatusSchema = z.enum(['draft', 'planned', 'completed', 'skipped']);
+/** Estados canónicos del glosario (prescriptivo). `planned` no existe en el dominio. */
+export const SessionStatusSchema = z.enum([
+  'draft',
+  'assigned',
+  'confirmed',
+  'completed',
+  'skipped',
+]);
 export type SessionStatus = z.infer<typeof SessionStatusSchema>;
+
+/**
+ * Estados que el editor puede PEDIR en un PATCH. `assigned` requiere asignación
+ * coach→atleta (no existe en AppApi) y `completed` lo provoca el enlace con la
+ * actividad ejecutada: pedir cualquiera de los dos responde 409
+ * invalid_status_transition.
+ */
+export const SessionTransitionStatusSchema = z.enum(['draft', 'confirmed', 'skipped']);
+export type SessionTransitionStatus = z.infer<typeof SessionTransitionStatusSchema>;
 
 export const BlockKindSchema = z.enum(['warmup', 'mainset', 'block', 'cooldown', 'rest', 'notes']);
 export type BlockKind = z.infer<typeof BlockKindSchema>;
@@ -203,8 +230,29 @@ export interface ListSessionsParams {
   status?: SessionStatus;
 }
 
+// ─── Request de alta ───────────────────────────────────────────────
+// `status` NO se acepta: toda sesión nace en `draft` (R11 · máquina de estados).
+// `seasonId` es el IDENTIFICADOR de temporada ya resuelto, nunca el slug de la URL.
+export const CreateSessionRequestSchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
+    /** Hora local HH:mm. */
+    time: z.string().regex(/^\d{2}:\d{2}$/, 'HH:mm'),
+    seasonId: z.string().min(1),
+    sportId: z.string().min(1),
+    specificSportId: z.string().optional(),
+    intensityProfileId: z.string().optional(),
+    materialProfileId: z.string().optional(),
+    title: z.string().max(200).optional(),
+    blocks: z.array(SessionBlockSchema).optional(),
+  })
+  .strict();
+export type CreateSessionRequest = z.infer<typeof CreateSessionRequestSchema>;
+
 // ─── Request de actualización parcial ──────────────────────────────
-// Todos los campos opcionales: PATCH parcial. El backend valida qué se permite.
+// Todos los campos opcionales: PATCH parcial. `seasonId` no se admite (mover la
+// sesión de temporada no es editarla) y `status` se limita a las transiciones que
+// el editor puede provocar.
 export const UpdateSessionRequestSchema = z.object({
   date: z
     .string()
@@ -215,18 +263,70 @@ export const UpdateSessionRequestSchema = z.object({
   specificSportId: z.string().optional(),
   intensityProfileId: z.string().optional(),
   materialProfileId: z.string().optional(),
-  title: z.string().optional(),
+  title: z.string().max(200).optional(),
   blocks: z.array(SessionBlockSchema).optional(),
-  status: SessionStatusSchema.optional(),
+  status: SessionTransitionStatusSchema.optional(),
 });
 export type UpdateSessionRequest = z.infer<typeof UpdateSessionRequestSchema>;
 
-// ─── Funciones tipadas (frontend-first) ────────────────────────────
+// ─── Errores de negocio ────────────────────────────────────────────
+// El backend responde SIEMPRE el sobre {errorCode, errorMessage} — nunca
+// ProblemDetails — con su código HTTP propio (404 y 409 incluidos). Un 409 es una
+// regla de dominio, no un fallo de red: la UI tiene que decirlo con su mensaje.
+
+/** errorCode → copy de UI. La clave es el `errorCode` literal del backend. */
+export const SESSION_ERROR_MESSAGES: Record<string, string> = {
+  session_not_found: 'Esta sesión ya no existe o no es tuya.',
+  invalid_status_transition: 'Ese cambio de estado no es posible desde el estado actual.',
+  session_completed_immutable: 'La sesión está completada: ya no se puede modificar.',
+  validation_failed: 'Revisa los datos de la sesión: hay algún campo con formato no válido.',
+  forbidden: 'No puedes consultar las sesiones de otro atleta.',
+  unauthorized: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
+};
+
+const SESSION_FALLBACK_MESSAGE = 'No se pudo completar la operación sobre la sesión.';
+
+/** Mensaje de UI para un error ya normalizado (o cualquier otro fallo). */
+export function sessionErrorMessage(error: unknown): string {
+  const code = (error as Partial<NormalizedApiError> | null)?.code;
+  return (code && SESSION_ERROR_MESSAGES[code]) || SESSION_FALLBACK_MESSAGE;
+}
+
+/** ¿El fallo es este `errorCode` de negocio concreto? */
+export function isSessionError(error: unknown, code: keyof typeof SESSION_ERROR_MESSAGES): boolean {
+  return (error as Partial<NormalizedApiError> | null)?.code === code;
+}
+
+/** Normaliza el fallo a NormalizedApiError con el copy de UI ya resuelto. */
+async function throwSessionError(error: unknown): Promise<never> {
+  const normalized = await normalizeApiError(error, SESSION_FALLBACK_MESSAGE);
+  const message = SESSION_ERROR_MESSAGES[normalized.code];
+  if (message) normalized.message = message;
+  throw normalized;
+}
+
+// ─── Funciones tipadas ─────────────────────────────────────────────
+
+/** POST training-sessions → 201 con el recurso ENTERO (nace en `draft`). */
+export async function createSession(body: CreateSessionRequest): Promise<TrainingSession> {
+  try {
+    const response = await apiClient
+      .post('training-sessions', { json: CreateSessionRequestSchema.parse(body) })
+      .json();
+    return TrainingSessionSchema.parse(response);
+  } catch (error) {
+    return throwSessionError(error);
+  }
+}
 
 /** GET training-sessions/{id} → detalle editable de una sesión. */
 export async function getSession(id: string): Promise<TrainingSession> {
-  const response = await apiClient.get(`training-sessions/${id}`).json();
-  return TrainingSessionSchema.parse(response);
+  try {
+    const response = await apiClient.get(`training-sessions/${id}`).json();
+    return TrainingSessionSchema.parse(response);
+  } catch (error) {
+    return throwSessionError(error);
+  }
 }
 
 /** GET training-sessions → listado (cabeceras) de sesiones. */
@@ -236,19 +336,27 @@ export async function listSessions(params?: ListSessionsParams): Promise<ListSes
   if (params?.seasonId) searchParams.seasonId = params.seasonId;
   if (params?.status) searchParams.status = params.status;
 
-  const response = await apiClient.get('training-sessions', { searchParams }).json();
-  return ListSessionsResponseSchema.parse(response);
+  try {
+    const response = await apiClient.get('training-sessions', { searchParams }).json();
+    return ListSessionsResponseSchema.parse(response);
+  } catch (error) {
+    return throwSessionError(error);
+  }
 }
 
-/** PATCH training-sessions/{id} → guardado parcial de la sesión editada. */
+/** PATCH training-sessions/{id} → guardado parcial; responde el recurso ENTERO. */
 export async function updateSession(
   id: string,
   body: UpdateSessionRequest,
 ): Promise<TrainingSession> {
-  const response = await apiClient
-    .patch(`training-sessions/${id}`, {
-      json: UpdateSessionRequestSchema.parse(body),
-    })
-    .json();
-  return TrainingSessionSchema.parse(response);
+  try {
+    const response = await apiClient
+      .patch(`training-sessions/${id}`, {
+        json: UpdateSessionRequestSchema.parse(body),
+      })
+      .json();
+    return TrainingSessionSchema.parse(response);
+  } catch (error) {
+    return throwSessionError(error);
+  }
 }

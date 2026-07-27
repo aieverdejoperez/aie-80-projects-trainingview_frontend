@@ -49,13 +49,24 @@ describe('real-app-modules', () => {
       expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
     });
 
-    it('⭐ NO desmockea training-sessions/*: dan 404 en beta', async () => {
+    it('training-sessions/* es real (backend TV-716 mergeado en beta, 27-07) salvo DELETE, sin endpoint ni consumidor', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/training-sessions`, 'GET')).toBe(false);
-      expect(isRealAppApiPath(`${API}/training-sessions/abc-123`, 'GET')).toBe(false);
-      expect(isRealAppApiPath(`${API}/training-sessions/abc-123`, 'PATCH')).toBe(false);
-      expect(isRealAppApiPath(`${API}/training-sessions/abc-123`, 'DELETE')).toBe(false);
+      expect(isRealAppApiPath(`${API}/training-sessions`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'PATCH')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'DELETE')).toBe(false);
+      // El ancla impide capturar el asistente frontend-first.
+      expect(isRealAppApiPath(`${API}/training-sessions/assistant/generate`, 'POST')).toBe(false);
+    });
+
+    it('el resultado de actividad (R12, backend TV-863 mergeado) es real y anclado', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'DELETE')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
     });
 
     it('⭐ NO desmockea GET /activities/catalog, que es frontend-first y no existe', async () => {

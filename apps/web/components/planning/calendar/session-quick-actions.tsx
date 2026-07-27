@@ -2,6 +2,17 @@
 
 // R011 Calendar — menú de acciones rápidas en SessionCard (Radix DropdownMenu).
 // Visible al hover sobre la card. Acciones: completar, marcar perdida, duplicar, eliminar.
+//
+// TODO(R12/TV-863) cablear "Marcar completada" a useRecordActivityResultMutation
+// (features/planning/activities). Bloqueado, con motivo: este menú opera sobre
+// useCalendarStore, cuyas sesiones son fixtures locales (lib/data/calendar-mocks)
+// con ids `sess_*` que NO son el activityId (uuid) del backend — CalendarSession ni
+// siquiera tiene ese campo. Disparar hoy la mutación enviaría ids ficticios y el
+// parse del contrato (activityId uuid) fallaría. El cableado limpio exige que el
+// calendario renderice desde useCalendarViewQuery (uuids reales), refactor en curso
+// en PR #69 / worktree tv-fe-calendario que no se duplica aquí. Al aterrizar:
+// sustituir update(id, { status: 'completed' }) por la mutación (con estado
+// optimista + rollback: la latencia se vuelve visible al dejar el store local).
 
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { CalendarSession } from '@/lib/data/calendar-types';
@@ -61,6 +72,12 @@ export function SessionQuickActions({ session }: Props) {
             <CheckCircle2 size={13} strokeWidth={2} className="text-[color:var(--color-success)]" />
             Marcar completada
           </Item>
+          {/* Duda 4 de R12: `missed` es DERIVADO en backend (planificada, en el
+              pasado y sin resultado — así lo calcula ya la adherencia) y NO se
+              persiste: no existe ni existirá endpoint que respalde esta acción.
+              Queda degradada a marca visual de cliente sobre el store local; si el
+              producto quiere distinguir "no la hice y lo declaro" (skipped), esa
+              distinción pertenece a la sesión prescriptiva (R11), no al resultado. */}
           <Item
             onSelect={() => update(session.id, { status: 'missed' })}
             disabled={session.status === 'missed'}

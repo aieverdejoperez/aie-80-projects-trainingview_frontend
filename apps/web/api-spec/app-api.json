@@ -257,102 +257,233 @@
         },
         "type": "object"
       },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityBlockRequest": {
+      "TrainingView.AppApi.Endpoints.TrainingActivities.ActivityCalendarHeaderDto": {
         "additionalProperties": false,
         "properties": {
-          "label": {
-            "maxLength": 120,
-            "minLength": 0,
+          "date": {
+            "nullable": true,
             "type": "string"
           },
-          "order": {
+          "durationMin": {
             "format": "int32",
             "type": "integer"
           },
-          "sets": {
-            "items": {
-              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivitySetRequest"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "label",
-          "sets"
-        ],
-        "type": "object"
-      },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityIterationRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "performedExercises": {
-            "items": {
-              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigurePerformedExerciseRequest"
-            },
-            "type": "array"
-          },
-          "sequence": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "performedExercises"
-        ],
-        "type": "object"
-      },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "blocks": {
-            "items": {
-              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityBlockRequest"
-            },
-            "type": "array"
-          },
-          "title": {
-            "maxLength": 200,
-            "minLength": 0,
-            "type": "string"
-          }
-        },
-        "required": [
-          "blocks",
-          "title"
-        ],
-        "type": "object"
-      },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivitySetRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "goal": {
-            "maxLength": 160,
-            "minLength": 0,
+          "endAtUtc": {
+            "nullable": true,
             "type": "string"
           },
-          "iterations": {
-            "items": {
-              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityIterationRequest"
-            },
-            "type": "array"
-          },
-          "order": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "goal",
-          "iterations"
-        ],
-        "type": "object"
-      },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigureMeasuredFactorRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "factorId": {
+          "eventId": {
             "format": "uuid",
             "type": "string"
+          },
+          "eventType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduled": {
+            "type": "boolean"
+          },
+          "seasonId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionPlanId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionResultId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sourceModule": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sportDisciplineId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startAtUtc": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingActivities.ScheduleActivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMin": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "startAtUtc": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingActivities.ScheduleActivityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMin": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "eventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startAtUtc": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.AchievementDto": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "progressPct": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "tier": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unlocked": {
+            "type": "boolean"
+          },
+          "unlockedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.AdherenceDto": {
+        "additionalProperties": false,
+        "properties": {
+          "adherencePct": {
+            "format": "double",
+            "type": "number"
+          },
+          "completedSessions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "consistencyPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "daysActive": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "daysTotal": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "missedSessions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "plannedSessions": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.BestEffortDto": {
+        "additionalProperties": false,
+        "properties": {
+          "bestPace": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bestTime": {
+            "nullable": true,
+            "type": "string"
+          },
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "distance": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.EvolutionPointDto": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isPr": {
+            "nullable": true,
+            "type": "boolean"
           },
           "value": {
             "format": "double",
@@ -361,37 +492,1271 @@
         },
         "type": "object"
       },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ConfigurePerformedExerciseRequest": {
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.GoalDto": {
         "additionalProperties": false,
         "properties": {
-          "exerciseId": {
-            "format": "uuid",
+          "currentValue": {
+            "nullable": true,
             "type": "string"
           },
-          "measurements": {
+          "deadline": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "progressPct": {
+            "format": "double",
+            "type": "number"
+          },
+          "source": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "targetValue": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.PerformanceKpiDto": {
+        "additionalProperties": false,
+        "properties": {
+          "delta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "hint": {
+            "nullable": true,
+            "type": "string"
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "trend": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string"
+          },
+          "value": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.PerformanceSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "achievements": {
             "items": {
-              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureMeasuredFactorRequest"
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.AchievementDto"
             },
+            "nullable": true,
+            "type": "array"
+          },
+          "adherence": {
+            "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.AdherenceDto"
+          },
+          "bestEfforts": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.BestEffortDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "evolution": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.EvolutionPointDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.GoalDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.PerformanceKpiDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "period": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pmc": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.PmcPointDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "streakBest": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "streakDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "weeklySeries": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.WeeklyBucketDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "zoneDistribution": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.ZoneSliceDto"
+            },
+            "nullable": true,
             "type": "array"
           }
         },
-        "required": [
-          "measurements"
-        ],
         "type": "object"
       },
-      "TrainingView.AppApi.Endpoints.TrainingSession.ScheduleActivityRequest": {
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.PmcPointDto": {
         "additionalProperties": false,
         "properties": {
-          "durationMinutes": {
+          "atl": {
+            "format": "double",
+            "type": "number"
+          },
+          "ctl": {
+            "format": "double",
+            "type": "number"
+          },
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tsb": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.WeeklyBucketDto": {
+        "additionalProperties": false,
+        "properties": {
+          "acwr": {
+            "format": "double",
+            "type": "number"
+          },
+          "distanceKm": {
+            "format": "double",
+            "type": "number"
+          },
+          "durationMin": {
             "format": "int32",
-            "maximum": 2147483647,
-            "minimum": 1,
             "type": "integer"
           },
-          "startAtUtc": {
-            "format": "date-time",
+          "loadScore": {
+            "format": "double",
+            "type": "number"
+          },
+          "sessions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "weekLabel": {
+            "nullable": true,
             "type": "string"
+          },
+          "weekStartIso": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPerformance.ZoneSliceDto": {
+        "additionalProperties": false,
+        "properties": {
+          "colorVar": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pct": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.ActivityVisibilityDto": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "configured_is_public": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "effective_is_public": {
+            "type": "boolean"
+          },
+          "resolved_from": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.CycleScheduleBulkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cycles": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.CycleScheduleItemRequest"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "level": {
+            "nullable": true,
+            "type": "string"
+          },
+          "macro_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "meso_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.CycleScheduleItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "create": {
+            "type": "boolean"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "focus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.DayDto": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleChangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleDto": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mesocycles": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objective_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleChangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "focus_label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleDto": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "focus_label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "microcycles": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleChangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "focus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replace_target_tss": {
+            "type": "boolean"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "target_tss": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleDto": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.DayDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "focus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessions_count": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "target_tss": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "total_minutes": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "zone_minutes": {
+            "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.ZoneMinutesDto"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "copy_from_plan_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "macrocycles": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "periodization_model": {
+            "nullable": true,
+            "type": "string"
+          },
+          "replace_periodization_model": {
+            "type": "boolean"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanVersionListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "plannings": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanVersionSummaryDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanVersionSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "season_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updated_at": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanificationVisibilityDto": {
+        "additionalProperties": false,
+        "properties": {
+          "configured_is_public": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "effective_is_public": {
+            "type": "boolean"
+          },
+          "planification_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto": {
+        "additionalProperties": false,
+        "properties": {
+          "athlete_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "athlete_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "group_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "group_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "macrocycles": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "periodization_model": {
+            "nullable": true,
+            "type": "string"
+          },
+          "season_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SportDistributionEntryDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updated_at": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_km": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "duration_weeks": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "peak_load": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "volume_h": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "athlete_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "athlete_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "group_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "group_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonObjectiveDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SportDistributionEntryDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto": {
+        "additionalProperties": false,
+        "properties": {
+          "active_planning_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "athlete_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "athlete_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "group_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "group_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonObjectiveDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SportDistributionEntryDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningSummaryDto"
+          },
+          "updated_at": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonObjectiveDto": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "priority": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "athlete_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "athlete_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "end_date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "group_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "group_name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonObjectiveDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "start_date": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonVisibilityDto": {
+        "additionalProperties": false,
+        "properties": {
+          "is_public": {
+            "type": "boolean"
+          },
+          "season_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "distance_km": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "duration_min": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "intensity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport_discipline_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "time_of_day": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionZoneDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SessionPlanChangeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "nullable": true,
+            "type": "string"
+          },
+          "date": {
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "distance_km": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "duration_min": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "intensity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sport_discipline_id": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "time_of_day": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionZoneDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SessionZoneDto": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_km": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "minutes": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "zone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SetSeasonStatusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SetSeasonVisibilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "is_public": {
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.SportDistributionEntryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "pct": {
+            "format": "double",
+            "type": "number"
+          },
+          "sport": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.AppApi.Endpoints.TrainingPlanning.ZoneMinutesDto": {
+        "additionalProperties": false,
+        "properties": {
+          "Z1": {
+            "format": "double",
+            "type": "number"
+          },
+          "Z2": {
+            "format": "double",
+            "type": "number"
+          },
+          "Z3": {
+            "format": "double",
+            "type": "number"
+          },
+          "Z4": {
+            "format": "double",
+            "type": "number"
+          },
+          "Z5": {
+            "format": "double",
+            "type": "number"
           }
         },
         "type": "object"
@@ -658,12 +2023,11 @@
           "emailVerified": {
             "type": "boolean"
           },
-          "permissions": {
-            "items": {
-              "type": "string"
-            },
-            "nullable": true,
-            "type": "array"
+          "hasBackofficeAccess": {
+            "type": "boolean"
+          },
+          "isSuperAdmin": {
+            "type": "boolean"
           },
           "userId": {
             "format": "uuid",
@@ -703,6 +2067,9 @@
             "format": "email",
             "minLength": 1,
             "type": "string"
+          },
+          "frontendTarget": {
+            "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget"
           }
         },
         "required": [
@@ -737,6 +2104,9 @@
           "email": {
             "nullable": true,
             "type": "string"
+          },
+          "frontendTarget": {
+            "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget"
           }
         },
         "type": "object"
@@ -879,6 +2249,14 @@
           "temporaryPassword"
         ],
         "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget": {
+        "enum": [
+          0,
+          1
+        ],
+        "format": "int32",
+        "type": "integer"
       },
       "TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand": {
         "additionalProperties": false,
@@ -1092,10 +2470,6 @@
       "TrainingView.IdentityAccess.Domain.RoleAssignment": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -1157,44 +2531,6 @@
         },
         "type": "object"
       },
-      "TrainingView.SharedKernel.Calendar.CalendarEventHeader": {
-        "additionalProperties": false,
-        "properties": {
-          "endAtUtc": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "eventId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "eventType": {
-            "nullable": true,
-            "type": "string"
-          },
-          "sourceModule": {
-            "nullable": true,
-            "type": "string"
-          },
-          "startAtUtc": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "subtitle": {
-            "nullable": true,
-            "type": "string"
-          },
-          "title": {
-            "nullable": true,
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "TrainingView.SportsCatalog.Application.Metrics.Shared.MetricVolumeView": {
         "additionalProperties": false,
         "properties": {
@@ -1204,28 +2540,6 @@
           },
           "volumeUnit": {
             "nullable": true,
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "TrainingView.TrainingSession.Application.Activities.Shared.ActivityView": {
-        "additionalProperties": false,
-        "properties": {
-          "activityId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "blockCount": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "title": {
-            "nullable": true,
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
             "type": "string"
           }
         },
@@ -2012,54 +3326,44 @@
         ]
       }
     },
-    "/api/v1/activities": {
-      "post": {
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ConfigureActivityRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TrainingView.TrainingSession.Application.Activities.Shared.ActivityView"
-                }
-              }
-            },
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "TrainingSession"
-        ]
-      }
-    },
     "/api/v1/activities/calendar": {
       "get": {
         "parameters": [
           {
             "in": "query",
             "name": "fromUtc",
-            "required": true,
             "schema": {
-              "format": "date-time",
               "type": "string"
             }
           },
           {
             "in": "query",
             "name": "toUtc",
-            "required": true,
             "schema": {
-              "format": "date-time",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seasonId",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "planificationId",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasSessionPlan",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -2069,7 +3373,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TrainingView.SharedKernel.Calendar.CalendarEventHeader"
+                    "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingActivities.ActivityCalendarHeaderDto"
                   },
                   "type": "array"
                 }
@@ -2079,7 +3383,7 @@
           }
         },
         "tags": [
-          "TrainingSession"
+          "TrainingActivities"
         ]
       }
     },
@@ -2100,26 +3404,104 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingSession.ScheduleActivityRequest"
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingActivities.ScheduleActivityRequest"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TrainingView.SharedKernel.Calendar.CalendarEventHeader"
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingActivities.ScheduleActivityResponse"
                 }
               }
             },
-            "description": "Created"
+            "description": "OK"
           }
         },
         "tags": [
-          "TrainingSession"
+          "TrainingActivities"
+        ]
+      }
+    },
+    "/api/v1/activity/{activityId}/visibility": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activityId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.ActivityVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activityId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.ActivityVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
         ]
       }
     },
@@ -2467,7 +3849,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.IdentityAccess.AuthEndpoints.TwoFactorChallengeResponse"
                 }
               }
             },
@@ -2834,6 +4216,122 @@
         ]
       }
     },
+    "/api/v1/integrations/garmin/auth-url": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "GarminIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/garmin/callback": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "GarminIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/garmin/disconnect": {
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "GarminIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/garmin/webhook": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "GarminIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/strava/auth-url": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "redirectUri",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "StravaIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/strava/callback": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "StravaIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/strava/disconnect": {
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "StravaIntegrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/strava/webhook": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "StravaIntegrations"
+        ]
+      }
+    },
     "/api/v1/metrics/{ownerUserId}": {
       "get": {
         "parameters": [
@@ -3073,6 +4571,1245 @@
         },
         "tags": [
           "UserProfile"
+        ]
+      }
+    },
+    "/api/v1/performance/summary": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sport",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPerformance.PerformanceSummaryDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPerformance"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/activate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/cycle-schedule/bulk": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.CycleScheduleBulkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MacrocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle/{mesoId}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MesocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle/{mesoId}/microcycle": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle/{mesoId}/microcycle/{microId}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "microId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "microId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.MicrocycleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle/{mesoId}/microcycle/{microId}/session-plan": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "microId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionPlanChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/plan/{planId}/macrocycle/{macroId}/mesocycle/{mesoId}/microcycle/{microId}/session-plan/{sessionPlanId}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "microId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sessionPlanId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "macroId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "mesoId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "microId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sessionPlanId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionPlanChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SessionDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/planification/{planificationId}/visibility": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planificationId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanificationVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planificationId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanificationVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/create": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/list": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{id}/duplicate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{id}/status": {
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SetSeasonStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{seasonId}/plan/active": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{seasonId}/plan/create": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanningDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{seasonId}/plan/list": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.PlanVersionListResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      }
+    },
+    "/api/v1/season/{seasonId}/visibility": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
+        ]
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SetSeasonVisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.AppApi.Endpoints.TrainingPlanning.SeasonVisibilityDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "TrainingPlanning"
         ]
       }
     },

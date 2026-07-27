@@ -110,22 +110,33 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   ],
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
   //
-  // ✅ 2026-07-25: VERIFICADO CONTRA BETA VIVA. El módulo Training está desplegado y los dos
-  // endpoints de abajo EXISTEN: sin sesión responden 401 (= existe), no 404. Queda anulada la
-  // nota de 2026-07-17 que decía que `activities` no existía en beta — sí existe.
+  // ✅ 2026-07-27: los backends de calendario (TV-707), sesión prescriptiva (R11 · TV-716,
+  // PR backend#76) y resultado de actividad (R12 · TV-863, PR backend#77) están MERGEADOS
+  // en beta y sus migraciones se aplican en deploy vía DbMigrator (PR #68/#74). Antes de
+  // añadir `training-session` a NEXT_PUBLIC_REAL_APP_MODULES en Railway, verificar la señal
+  // de despliegue: cada ruta de abajo responde 401 sin sesión (404 = aún no desplegado;
+  // orden inverso = TV-889).
   //
-  // Solo se declaran los DOS endpoints comprobados, cualificados por verbo Y anclados:
-  //   GET  /api/v1/activities/calendar
-  //   POST /api/v1/activities/{activityId}/schedule
-  //
-  // ⚠️ Lo que NO se declara y por qué (declararlo rompe la pantalla, no la arregla):
-  //   · `POST activities` — da 404 en beta. Sigue mockeado.
-  //   · `GET/PATCH/DELETE training-sessions[/{id}]` — dan 404 en beta. Siguen mockeados.
+  // Entradas cualificadas por verbo Y ancladas. Lo que NO se declara y por qué:
+  //   · `POST activities` — ConfigureActivity fue ELIMINADO en la refactor CQRS (~22-07).
+  //     Sin endpoint hasta que exista la ruta de alta de actividad (Necesidad R12 plena).
+  //   · `DELETE training-sessions/{id}` — sin endpoint y sin consumidor FE (OUT de la
+  //     spec R11); se especificará cuando exista consumidor.
   //   · `GET activities/catalog` — FRONTEND-FIRST (TV-699), no existe en backend. Un
-  //     fragmento 'activities' a secas capturaría el catálogo (y cualquier subruta futura),
-  //     MSW dejaría de mockearlo y la pantalla de actividades daría 404 en beta. De ahí el
-  //     ancla `$` en cada entrada.
-  'training-session': ['GET activities/calendar$', 'POST activities/:activityId/schedule$'],
+  //     fragmento 'activities' a secas capturaría el catálogo (y cualquier subruta
+  //     futura); de ahí el ancla `$` en cada entrada.
+  //   · `POST training-sessions/assistant/generate` — frontend-first (SIKU); el ancla `$`
+  //     de las entradas de training-sessions impide capturarlo.
+  'training-session': [
+    'GET activities/calendar$',
+    'POST activities/:activityId/schedule$',
+    'POST training-sessions$',
+    'GET training-sessions$',
+    'GET training-sessions/:id$',
+    'PATCH training-sessions/:id$',
+    'POST activities/:activityId/result$',
+    'DELETE activities/:activityId/result$',
+  ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
     'season/list',

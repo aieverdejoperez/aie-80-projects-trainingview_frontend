@@ -6,8 +6,9 @@
 // Tokens-only (no hex literales). A11y: cada selector con aria-label, acciones con title + sr-only.
 
 import { useMyTeamQuery } from '@/features/planning/my-team/api/queries';
+import { sessionErrorMessage } from '@/features/planning/sessions/api/contracts/sessions.contract';
 import { useUpdateSessionMutation } from '@/features/planning/sessions/api/queries';
-import { toUpdateSessionRequest } from '@/lib/data/session-editor-mappers';
+import { toSessionDraft, toUpdateSessionRequest } from '@/lib/data/session-editor-mappers';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
 import { Cloud, CloudOff, Loader2, Settings as SettingsIcon, Share2 } from 'lucide-react';
@@ -48,17 +49,20 @@ interface ActionIconProps {
   onClick?: () => void;
   highlight?: boolean;
   spinning?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }
 
-function ActionIcon({ label, onClick, highlight, spinning, children }: ActionIconProps) {
+function ActionIcon({ label, onClick, highlight, spinning, disabled, children }: ActionIconProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       title={label}
       aria-label={label}
       className={cn(
+        disabled && 'cursor-not-allowed opacity-50',
         'group/act relative flex h-7 w-7 items-center justify-center rounded-full outline-none',
         'text-[color:var(--color-text-muted)] transition-[transform,background-color,color,box-shadow] duration-150',
         'hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
@@ -79,25 +83,27 @@ export function SessionEditorHeader() {
   const setSeason = useSessionEditorStore((s) => s.setSeason);
   const setDate = useSessionEditorStore((s) => s.setDate);
   const setTime = useSessionEditorStore((s) => s.setTime);
-  const save = useSessionEditorStore((s) => s.save);
+  const hydrate = useSessionEditorStore((s) => s.hydrate);
   const reset = useSessionEditorStore((s) => s.reset);
   const [syncError, setSyncError] = useState<string | null>(null);
 
   // PATCH training-sessions/{id} vía el contrato real (features/planning/sessions/api/
-  // contracts/sessions.contract.ts). El backend aún no expone el endpoint (TV-699,
-  // Descartada) — hoy resuelve contra el mock MSW, igual que el resto de la app
-  // mock-first; cuando Pedro lo implemente, esto empieza a persistir de verdad sin
-  // tocar este componente.
+  // contracts/sessions.contract.ts). La respuesta es el recurso ENTERO, no un delta:
+  // se vuelca en el store para que el editor muestre exactamente lo persistido
+  // (estado incluido). Los fallos de negocio traen su propio errorCode — un 409
+  // (transición inválida, sesión completada) no es un fallo de red y se dice tal cual.
   const updateSession = useUpdateSessionMutation({
-    onSuccess: () => {
+    onSuccess: (session) => {
       setSyncError(null);
-      save();
+      hydrate(toSessionDraft(session));
     },
-    onError: () => {
-      setSyncError('No se pudo guardar la sesión. Reintenta.');
+    onError: (error) => {
+      setSyncError(sessionErrorMessage(error));
     },
   });
   const syncing = updateSession.isPending;
+  /** Sin sesión persistida no hay nada que PATCHear: el alta la hace la página. */
+  const canSync = Boolean(draft.id);
 
   // Atleta desde GET planning/my-team (contrato real; MSW mientras el módulo no esté
   // en NEXT_PUBLIC_REAL_APP_MODULES). Fallback al primer atleta del roster.
@@ -110,6 +116,7 @@ export function SessionEditorHeader() {
   const avatarColor = athleteAvatarColor(athlete?.id ?? athleteName);
 
   function onSync() {
+    if (!canSync) return;
     setSyncError(null);
     updateSession.mutate({ id: draft.id, body: toUpdateSessionRequest(draft) });
   }
@@ -179,10 +186,13 @@ export function SessionEditorHeader() {
       {/* Acciones */}
       <div className="flex items-center gap-2">
         <ActionIcon
-          label={draft.dirty ? 'Guardar cambios' : 'Sincronizado'}
+          label={
+            !canSync ? 'Sin sesión guardada' : draft.dirty ? 'Guardar cambios' : 'Sincronizado'
+          }
           onClick={onSync}
-          highlight={draft.dirty || Boolean(syncError)}
+          highlight={canSync && (draft.dirty || Boolean(syncError))}
           spinning={syncing}
+          disabled={!canSync}
         >
           {syncing ? (
             <Loader2 className="h-4 w-4" aria-hidden />
