@@ -503,13 +503,15 @@ function DayCell({
         ))}
       </div>
 
-      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG exacto) */}
+      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto) */}
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
         className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border border-dashed border-[color:var(--color-card-border)] text-[color:var(--color-text-faint)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
-        <span className="text-sm font-medium leading-none">+</span>
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
+          <path d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z" fill="currentColor"/>
+        </svg>
       </button>
     </div>
   );
@@ -558,25 +560,47 @@ function SessionChip({
               onOpenSession?.(chip.eventId);
             }}
             className={cn(
-              'w-full text-left px-2.5 py-2 flex items-center gap-2.5 focus:outline-none hover:opacity-90 transition-opacity text-white',
-              isDraft && 'border-b border-dashed',
+              'w-full text-left px-2.5 py-2 flex items-center gap-2.5 focus:outline-none hover:opacity-90 transition-opacity',
+              isCompleted
+                ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] border-b border-2'
+                : isDraft
+                  ? 'border-b border-dashed'
+                  : 'text-white',
             )}
             style={{
               backgroundColor: isDraft
                 ? `color-mix(in oklch, ${sportColor} 10%, transparent)`
-                : sportColor,
-              borderColor: isDraft ? sportColor : undefined,
-              color: isDraft ? sportColor : undefined,
+                : isCompleted
+                  ? undefined
+                  : sportColor,
+              borderColor: isCompleted || isDraft ? sportColor : undefined,
+              color: isCompleted
+                ? 'var(--color-text-strong)'
+                : isDraft
+                  ? sportColor
+                  : undefined,
             }}
           >
-            <SportGlyph
-              name={chip.sport!}
-              size={24}
-              className={cn('shrink-0', !isDraft && 'text-white')}
-              style={isDraft ? { color: sportColor } : undefined}
-            />
+            {isCompleted ? (
+              <div
+                className="flex size-6 shrink-0 items-center justify-center rounded-md shadow-2xs"
+                style={{ backgroundColor: sportColor }}
+              >
+                <SportGlyph name={chip.sport!} size={15} className="text-white" />
+              </div>
+            ) : (
+              <SportGlyph
+                name={chip.sport!}
+                size={24}
+                className={cn('shrink-0', !isDraft && 'text-white')}
+                style={isDraft ? { color: sportColor } : undefined}
+              />
+            )}
             <span
-              className={cn('text-xs font-semibold leading-none truncate', !isDraft && 'text-white')}
+              className={cn(
+                'text-xs font-semibold leading-none truncate',
+                isCompleted ? 'text-[color:var(--color-text-strong)]' : !isDraft ? 'text-white' : '',
+              )}
               style={isDraft ? { color: sportColor } : undefined}
             >
               {chip.primaryLabel}

@@ -88,18 +88,18 @@ export function getChipStyle(chip: CalendarDayChip) {
   const sportColor = `var(--color-sport-${chip.sport})`;
 
   if (status === 'completed') {
-    // REALIZADA (Figma 17152-25412: Fondo SÓLIDO del deporte + Texto Blanco + Icono Blanco)
+    // REALIZADA (Diseño Biblioteca/Figma: Tarjeta Blanca + Borde SÓLIDO 2px del deporte + Tile SÓLIDO con Icono Blanco + Texto Ónix)
     return {
       className:
-        'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] text-white flex items-center gap-2.5 transition-all hover:brightness-105 focus:outline-none shadow-xs',
+        'w-full text-left px-2.5 py-2 rounded-[8px] min-h-[44px] bg-[color:var(--color-surface)] border-2 flex items-center gap-2.5 transition-all hover:shadow-md focus:outline-none shadow-xs text-[color:var(--color-text-strong)]',
       style: {
-        backgroundColor: sportColor,
+        borderColor: sportColor,
       },
-      useTileBadge: false,
-      tileBg: undefined,
+      useTileBadge: true,
+      tileBg: sportColor,
       iconClassName: 'text-white',
-      titleClassName: 'text-xs font-semibold leading-tight text-white',
-      labelClassName: 'text-2xs text-white/90 leading-tight font-medium',
+      titleClassName: 'text-xs font-bold leading-tight text-[color:var(--color-text-strong)]',
+      labelClassName: 'text-2xs text-[color:var(--color-text-muted)] leading-tight font-medium',
     };
   }
 
