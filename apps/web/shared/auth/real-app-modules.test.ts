@@ -43,10 +43,22 @@ describe('real-app-modules', () => {
       expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
     });
 
-    it('⭐ NO desmockea POST /activities: da 404 en beta', async () => {
+    it('⭐ POST /activities VUELVE a real: el alta planificada existe de nuevo en backend (R12 alta-actividad)', async () => {
+      // Estuvo retirada mientras ConfigureActivity (muerto en la refactor CQRS) no
+      // tuvo sustituto; con CreatePlannedManualActivity implementado, dejarla mock
+      // violaría no-downgrade-to-mock y el modal crearía actividades huérfanas.
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
+    });
+
+    it('GET sports-catalog/disciplines es real (catálogo para el selector del modal)', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/sports-catalog/disciplines`, 'GET')).toBe(true);
+      // Anclado: una subruta hermana futura seguiría mockeada.
+      expect(isRealAppApiPath(`${API}/sports-catalog/disciplines/abc`, 'GET')).toBe(false);
+      expect(isRealAppApiPath(`${API}/sports-catalog/metrics`, 'GET')).toBe(false);
     });
 
     it('training-sessions/* es real (backend TV-716 mergeado en beta, 27-07) salvo DELETE, sin endpoint ni consumidor', async () => {
@@ -66,7 +78,6 @@ describe('real-app-modules', () => {
 
       expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'POST')).toBe(true);
       expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'DELETE')).toBe(true);
-      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
     });
 
     it('⭐ NO desmockea GET /activities/catalog, que es frontend-first y no existe', async () => {
@@ -160,8 +171,9 @@ describe('real-app-modules', () => {
     expect(REAL_APP_MODULES).toContain('training-session');
     expect(isRealAppApiPath(`${API}/activities/calendar`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
+    // El alta planificada es real con el preset (R12 alta-actividad).
+    expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
     // Y lo que no existe en beta sigue mockeado incluso con el preset entero activo.
-    expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
     expect(isRealAppApiPath(`${API}/activities/catalog`, 'GET')).toBe(false);
     expect(isRealAppApiPath(`${API}/calendars`, 'GET')).toBe(false);
   });

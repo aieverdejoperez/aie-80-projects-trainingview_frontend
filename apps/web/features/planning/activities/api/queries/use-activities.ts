@@ -1,8 +1,9 @@
-// planning/activities — TanStack Query hooks (catálogo, configurar, programar,
-// resultado).
+// planning/activities — TanStack Query hooks (catálogo, alta, programar,
+// resultado, disciplinas).
 //
-// Query: catálogo de actividades planificables. Mutaciones: configurar (POST
-// /activities), programar (POST /activities/{id}/schedule) y resultado de
+// Queries: catálogo de actividades planificables + disciplinas del catálogo real
+// (sports-catalog). Mutaciones: alta planificada (POST /activities, R12
+// alta-actividad), programar (POST /activities/{id}/schedule) y resultado de
 // actividad (POST/DELETE /activities/{activityId}/result, R12/TV-863). Envuelven
 // las funciones tipadas del contrato. Los side effects viven en el container vía
 // onSuccess/onError.
@@ -11,13 +12,13 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
 import {
   type ActivitiesCatalogResponse,
-  type ActivityView,
-  type ConfigureActivityRequest,
+  type CreateActivityRequest,
   type ScheduleActivityRequest,
   type ScheduleActivityResponse,
-  configureActivityRequest,
+  createActivityRequest,
   getActivitiesCatalog,
   scheduleActivityRequest,
 } from '../contracts/activities.contract';
@@ -27,6 +28,10 @@ import {
   recordActivityResultRequest,
   removeActivityResultRequest,
 } from '../contracts/activity-result.contract';
+import {
+  type SportsDisciplinesResponse,
+  getSportsDisciplines,
+} from '../contracts/sports-disciplines.contract';
 
 /**
  * Prefijo de la query del calendario (useCalendarViewQuery usa
@@ -44,15 +49,38 @@ export function useActivitiesCatalogQuery() {
   });
 }
 
-export interface UseConfigureActivityMutationOptions {
-  onSuccess?: (data: ActivityView) => void;
+/**
+ * Disciplinas del catálogo real (GET /sports-catalog/disciplines). Alimenta el
+ * selector de deporte del modal Nueva sesión: el mapeo es SIEMPRE por `code`,
+ * nunca por GUID hardcodeado. Catálogo estático → staleTime largo.
+ */
+export function useSportsDisciplinesQuery() {
+  return useQuery<SportsDisciplinesResponse>({
+    queryKey: ['sports-catalog', 'disciplines'],
+    queryFn: getSportsDisciplines,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export interface UseCreateActivityMutationOptions {
+  onSuccess?: (data: CalendarEvent) => void;
   onError?: (error: unknown) => void;
 }
 
-export function useConfigureActivityMutation(options: UseConfigureActivityMutationOptions = {}) {
-  return useMutation<ActivityView, unknown, ConfigureActivityRequest>({
-    mutationFn: (input) => configureActivityRequest(input),
-    onSuccess: options.onSuccess,
+/**
+ * Alta de la actividad planificada (POST /activities, R12 alta-actividad).
+ * Sustituye al retirado useConfigureActivityMutation (ConfigureActivity murió en
+ * la refactor CQRS). El 201 es la MISMA CalendarEventHeader que /calendar, así
+ * que se invalida la query del calendario para que el evento aparezca sin recarga.
+ */
+export function useCreateActivityMutation(options: UseCreateActivityMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<CalendarEvent, unknown, CreateActivityRequest>({
+    mutationFn: (input) => createActivityRequest(input),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      options.onSuccess?.(data);
+    },
     onError: options.onError,
   });
 }
