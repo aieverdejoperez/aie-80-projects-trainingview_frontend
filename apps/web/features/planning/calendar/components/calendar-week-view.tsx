@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
 
-const HOUR_HEIGHT = 54;
+const HOUR_HEIGHT = 40;
 
 export function CalendarWeekView(props: CalendarViewProps) {
   const {
@@ -54,14 +54,14 @@ export function CalendarWeekView(props: CalendarViewProps) {
       const currentMinute = now.getMinutes();
       const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT;
       // Centrar el momento actual "Ahora" al entrar en la vista semanal
-      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 140);
+      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 100);
     }
   }, []);
 
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Week"
-      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -70,6 +70,15 @@ export function CalendarWeekView(props: CalendarViewProps) {
         onPrevPeriod={onPrevPeriod}
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
+        rightExtra={
+          <button
+            onClick={() => setShowSidebar(!showSidebar)}
+            className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
+          >
+            <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} className="text-[color:var(--color-text-faint)]" />
+            {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
+          </button>
+        }
       />
 
       {apiSync === 'error' ? (
@@ -77,16 +86,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-140px)] gap-4">
-          <div className="flex justify-end px-2">
-            <button
-              onClick={() => setShowSidebar(!showSidebar)}
-              className="text-xs font-semibold text-[color:var(--color-primary)] hover:underline flex items-center gap-1.5"
-            >
-              <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} />
-              {showSidebar ? 'Ocultar Resumen semana' : 'Mostrar Resumen semana'}
-            </button>
-          </div>
+        <div className="flex flex-col h-[calc(100vh-100px)] gap-4">
           <div
             className={cn(
               'grid items-start w-full h-full',
@@ -308,9 +308,9 @@ function WeekDayColumn({
     >
       {/* Líneas horizontales de las horas y media horas (30 min) para cuadrícula fluida */}
       {hours.map((hour) => (
-        <div key={hour} className="h-[54px] w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between">
-          <div className="h-[27px] w-full border-b border-dashed border-[color:var(--color-border-soft)]/40" />
-          <div className="h-[27px] w-full" />
+        <div key={hour} className="h-[40px] w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between">
+          <div className="h-[20px] w-full border-b border-dashed border-[color:var(--color-border-soft)]/40" />
+          <div className="h-[20px] w-full" />
         </div>
       ))}
 
@@ -537,13 +537,13 @@ function WeekTimeGridBody({
   const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT; // HOUR_HEIGHT per hour
 
   return (
-    <div className="relative flex min-h-[calc(24*54px)] w-full">
+    <div className="relative flex min-h-[calc(24*40px)] w-full">
       {/* Columna de horas */}
       <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
         {hours.map((hour) => (
           <div
             key={hour}
-            className="h-[54px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
+            className="h-[40px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
           >
             <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">
               {String(hour).padStart(2, '0')}:00

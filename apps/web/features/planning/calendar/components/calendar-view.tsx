@@ -160,6 +160,7 @@ export function CalendarHeader({
   onNextPeriod,
   onChangeTab,
   onFilterChange,
+  rightExtra,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
@@ -168,6 +169,7 @@ export function CalendarHeader({
   onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
   onFilterChange?: (filter: string) => void;
+  rightExtra?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<CalendarViewTab, string> = {
@@ -216,7 +218,8 @@ export function CalendarHeader({
       </div>
 
       {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
-      <div className="flex w-full justify-center md:w-[120px] md:justify-end">
+      <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+        {rightExtra}
         <CalendarFilter onFilterChange={onFilterChange} />
       </div>
       {/* Center Tabs */}
