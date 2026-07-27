@@ -8,7 +8,6 @@ import {
   Award,
   Bike,
   CheckCircle2,
-  ChevronRight,
   Download,
   Flame,
   Heart,
@@ -21,7 +20,6 @@ import {
   Settings,
   Share2,
   Sparkles,
-  TrendingUp,
   Users,
   Wind,
   X,
@@ -100,8 +98,8 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        {/* Subtle blur overlay allowing calendar behind to remain visible */}
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        {/* Backdrop sutil semi-transparente y desenfocado para ver el mes detrás */}
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
           data-component-id="CMP-SessionDetailModal"
@@ -127,12 +125,12 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </span>
                     <span className="text-[color:var(--color-text-strong)] font-bold">Martí Verdejo Amengual</span>
                     <span>·</span>
-                    <span>{session?.dateFormatted || 'Sáb 26 Oct 2024 · 08:44'}</span>
+                    <span>{session?.dateFormatted || '30 Oct 2019 · 08:44'}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons */}
+              {/* Botones de Acción */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -159,7 +157,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* 2. Subheader Pill Tabs Bar (8 Pestañas Interactivas) */}
+            {/* 2. Barra de 8 Píldoras de Navegación */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
                 { id: 'resumen', label: 'Resumen', icon: List },
@@ -192,7 +190,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               })}
             </div>
 
-            {/* 3. Dynamic Top Metrics Row (5 KPIs) */}
+            {/* 3. Fila Superior de Métricas Dinámicas por Deporte (5 KPIs) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 pt-1">
               {currentMetrics.map((m) => (
                 <div key={m.label} className="flex flex-col gap-0.5">
@@ -209,7 +207,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             {/* Tab 1: Resumen (Figma 18648:25171 1:1) */}
             {activeTab === 'resumen' && (
               <>
-                {/* Map Card */}
+                {/* Visualizador de Mapa */}
                 <div className="relative h-[250px] w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
                   <svg className="h-full w-full" viewBox="0 0 900 250" fill="none" preserveAspectRatio="none">
                     <path d="M0 160 C 200 170, 300 220, 380 250 L 0 250 Z" fill="var(--color-surface-muted)" />
@@ -270,7 +268,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
 
-                {/* Elevation Card */}
+                {/* Perfil de Elevación */}
                 <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
                   <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
                     <span>PERFIL DE ELEVACIÓN</span>
@@ -317,17 +315,24 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
 
-                {/* Bottom 2-Column Section */}
+                {/* Secciones Inferiores a 2 Columnas */}
                 <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
                   <div className="flex flex-col gap-4 w-full">
+                    {/* Descripción de la Actividad */}
                     <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                      <span className="text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
+                        DESCRIPCIÓN DE LA ACTIVIDAD
+                      </span>
                       <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
                         {session?.description ||
-                          'Salida larga por la bahía con 3×15’ en tempo. Cadencia estable y buen control del viento en el tramo de costa. Las piernas acusaron la última vuelta — el viento de cara no ayudó.'}
+                          'Salida larga por la bahía de Palma con 3×15’ en tempo. Cadencia estable en torno a 88–92 rpm y buen control del viento en el tramo de costa (rachas de 12 km/h). Última vuelta con subida de ritmo progresiva hasta cerrar en Z4. Hidratación correcta, una barrita a mitad de ruta. Sensaciones de piernas muy buenas pese al volumen acumulado de la semana.'}
                       </p>
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap pt-1">
                         <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
                           16,1°C
+                        </span>
+                        <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
+                          Viento 12 km/h
                         </span>
                         <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
                           RPE 7
@@ -335,41 +340,68 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                         <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
                           Sensación buena
                         </span>
+                        <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
+                          1.840 kcal
+                        </span>
+                        <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
+                          Bici · Carretera
+                        </span>
                       </div>
                     </div>
 
+                    {/* Nota del Entrenador & Hilo de Comentarios (Figma 1:1) */}
                     <div className="flex flex-col gap-3.5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
                       <span className="text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
-                        COMENTARIOS · 2
+                        NOTA DEL ENTRENADOR
                       </span>
 
+                      {/* Sergi Costa · Entrenador */}
                       <div className="flex items-start gap-2.5">
                         <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-3xs font-black shrink-0">
                           S
                         </div>
                         <div className="flex flex-col gap-1 w-full">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Sergi · Entrenador</span>
+                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Sergi Costa · Entrenador</span>
                             <span className="text-3xs font-medium text-[color:var(--color-text-faint)]">hace 2 h</span>
                           </div>
                           <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] leading-normal">
-                            Gran trabajo en los intervalos. ¿Cómo notaste las piernas en la última vuelta?
+                            Gran trabajo en los intervalos. Mantén la cadencia por encima de 90 en el tramo llano — se nota cuando el viento aprieta.
                           </div>
                         </div>
                       </div>
 
+                      {/* Martí Verdejo */}
                       <div className="flex flex-col items-end self-end max-w-[85%] mt-1">
+                        <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">Martí Verdejo · hace 1 h</span>
                         <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-text-strong)] p-3 text-xs font-medium text-[color:var(--color-surface-inverse)] leading-normal shadow-xs">
-                          ¡Gracias! El viento en la costa costó un poco, pero buenas sensaciones.
+                          Sensaciones muy buenas. Las piernas respondieron en la última vuelta, aunque el tramo de costa con viento costó.
                         </div>
                       </div>
 
+                      {/* Respuesta del Entrenador */}
+                      <div className="flex items-start gap-2.5 mt-1">
+                        <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-3xs font-black shrink-0">
+                          S
+                        </div>
+                        <div className="flex flex-col gap-1 w-full">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Sergi Costa · Entrenador</span>
+                            <span className="text-3xs font-medium text-[color:var(--color-text-faint)]">hace 40 min</span>
+                          </div>
+                          <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] leading-normal">
+                            Perfecto. El viernes repetimos con 20’ extra en Z3 y cambio de desarrollo en la subida.
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Input de respuesta */}
                       <div className="mt-2 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4">
                         <input
                           type="text"
                           value={commentInput}
                           onChange={(e) => setCommentInput(e.target.value)}
-                          placeholder="Escribe una respuesta…"
+                          placeholder="Escribe un comentario…"
                           className="w-full bg-transparent text-xs font-medium text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none"
                         />
                         <button
@@ -382,6 +414,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </div>
                   </div>
 
+                  {/* Tabla de Vueltas e Intervalos */}
                   <div className="flex flex-col rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs overflow-hidden">
                     <div className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_1.8fr] gap-2 pb-3 text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)] border-b border-[color:var(--color-border-soft)]">
                       <span>VUELTA</span>
@@ -513,7 +546,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </button>
                     <div className="flex flex-col">
                       <span className="text-sm font-bold text-[color:var(--color-text-strong)]">{liked ? '13 Kudos acumulados' : '12 Kudos acumulados'}</span>
-                      <span className="text-xs text-[color:var(--color-text-muted)]">Sergi, Marc y 10 atletas más le dieron kudos a tu actividad</span>
+                      <span className="text-xs text-[color:var(--color-text-muted)]">Sergi Costa, Marc y 10 atletas más le dieron kudos a tu actividad</span>
                     </div>
                   </div>
                   <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="md">Dar Kudos</Button>
