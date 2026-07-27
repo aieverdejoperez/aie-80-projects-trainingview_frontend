@@ -1,120 +1,122 @@
-// API contract — GET /api/v1/activities/calendar?calendarId=...&fromUtc=...&toUtc=...
+// API contract — GET /api/v1/activities/calendar
 //
-// Vista de calendario ENRIQUECIDA (Necesidad TV-707, visión CEO Martí): cabeceras de
-// eventos (entrenos / actividades) del usuario, scopeadas por `calendarId`, en un rango
-// UTC. Esta es la FUENTE DE VERDAD para que el backend implemente el DTO enriquecido 1:1.
+// Cabeceras de evento del calendario del usuario en un rango UTC. Es el ÚNICO endpoint de
+// calendario que existe en el backend (módulo TrainingSession, ActivityEndpoints.cs) y está
+// desplegado en beta: sin sesión responde 401 (= existe), no 404.
 //
-// ── Estado backend ──────────────────────────────────────────────────────────
-//   El backend HOY expone una versión LEAN de este endpoint:
-//     backend/src/apps/webApi/Endpoints/TrainingSession/ActivityEndpoints.cs
-//       activities.MapGet("/calendar", ... GetCalendarView ...)  [RequireAuthorization]
-//     → IReadOnlyList<CalendarEventHeader> (8 campos: eventId, sourceModule, eventType,
-//       userId, title, startAtUtc, endAtUtc, subtitle).
-//   Este contrato ENRIQUECE ese DTO con los campos que pide Martí (calendarId, block,
-//   load, durationMin, position). El backend debe ampliar CalendarEventHeader (o exponer
-//   un DTO de vista) para servir estos campos. Hasta entonces lo resuelve MSW (fixture).
+// ── Alineación 1:1 con el DTO real (verificado contra el OpenAPI de beta, 2026-07-25) ──
+//   El DTO se llama CalendarEventHeader en el backend y trae 16 campos:
+//     eventId, userId, seasonId?, sportDisciplineId, sessionPlanId?, sessionId?,
+//     sessionResultId?, sourceModule, eventType, scheduled, startAtUtc?, endAtUtc?, date?,
+//     durationMin, title?, status
+//   Casing camelCase (los DTO de /activities y /performance van en camelCase; los de
+//   /season y /plan van en snake_case — no hay política global, cada DTO lo declara a mano
+//   con [JsonPropertyName]).
+//
+// ── Lo que este contrato YA NO tiene (y por qué) ────────────────────────────
+//   · `calendarId` — el concepto MULTI-CALENDARIO está DESCARTADO. No hay entidad Calendar
+//     en el dominio ni endpoints /calendars: el scope de la vista es el usuario, y la
+//     agrupación por temporada se hace con `seasonId`.
+//   · `block`, `load`, `position`, `sport`, `distanceKm`, `volumeUnits`, `subtitle`,
+//     `customIconSvg` — eran enriquecimientos FRONTEND-FIRST que el backend nunca
+//     implementó. Lo que la UI necesita de ellos se DERIVA en cliente (ver
+//     `../../lib/calendar-derive.ts`); lo que no es derivable queda a cero, no inventado.
+//   · El nodo Day (`GET /calendars/{id}/days/{date}`) NO existe por decisión de dominio: el
+//     día es una agrupación de eventos, no una entidad. Se calcula en cliente.
 //
 // ── Findings FE↔BE ──────────────────────────────────────────────────────────
-//   F1 · `subtitle` se modela `.nullable()` (NO `.optional()`): el record .NET serializa
-//        SIEMPRE la propiedad (null cuando no hay valor), nunca la omite.
-//   F2 · Campos enriquecidos (calendarId/block/load/durationMin/position) son
-//        FRONTEND-FIRST: el backend AÚN no los expone. El mock/fixture ES la spec; el
-//        backend debe añadirlos al DTO de calendario sin cambiar la forma (camelCase).
-//   F3 · `position` ordena el evento dentro del día/lane (render determinista). `block`
-//        agrupa visualmente las 3 áreas de vida del atleta (deportiva/profesional/
-//        alimentación). `load` (carga) y `durationMin` alimentan el panel de resumen.
+//   F1 · Los `uuid?` del DTO son `Guid?` en .NET: se serializan SIEMPRE (null cuando no hay
+//        valor), nunca se omiten → `.nullable()`, NO `.optional()`.
+//   F2 · `startAtUtc`/`endAtUtc` son nullable: un evento del plan puede estar sin programar
+//        (`scheduled: false`) y entonces solo trae `date`. La UI usa `date` como respaldo
+//        para colocarlo en la rejilla (ver `eventDateISO`).
+//   F3 · Los tres campos temporales se declaran como string SIN formato validado a
+//        propósito: no está verificado si el backend serializa `date` como DateOnly
+//        (`YYYY-MM-DD`) o como datetime, ni si los instantes llevan `Z` u offset explícito.
+//        Un `.datetime()` de más aquí tumbaría la pantalla entera por un matiz de
+//        serialización. El nombre y la nulabilidad sí son 1:1; el formato se valida al usar.
+//   F4 · `status` es string libre en el DTO (no enum): el mapeo a los 4 estados visuales del
+//        chip vive en cliente y degrada a 'planned' ante un valor desconocido.
 //
-// ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3).
-//
-// Estado: contrato + mock listos (spec ejecutable).
+// ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3): una
+// clave de más o un nombre distinto revientan el parse, que es exactamente lo que queremos
+// para enterarnos del drift en el primer render y no en producción.
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-/** Bloque/área de vida del atleta al que pertenece el evento (visión Martí). */
-export const CalendarBlockSchema = z.enum(['deportiva', 'profesional', 'alimentacion']);
-export type CalendarBlock = z.infer<typeof CalendarBlockSchema>;
-
-/**
- * Disciplina del evento — alimenta el ICONO + COLOR del chip de sesión en la grid de mes
- * (Figma 16893-16509). Coincide 1:1 con `SportGlyphName` del set oficial de pictogramas
- * (shared/ui SportGlyph) y con los tokens `--color-sport-*`. FRONTEND-FIRST y aditivo:
- * `.optional()` para no romper consumidores ni el DTO lean actual del backend.
- */
-export const CalendarSportSchema = z.enum([
-  'running',
-  'cycling',
-  'swimming',
-  'strength',
-  'trail',
-  'triathlon',
-  'yoga',
-  'climbing',
-]);
-export type CalendarSport = z.infer<typeof CalendarSportSchema>;
-
-export const CalendarEventHeaderSchema = z
+export const CalendarEventSchema = z
   .object({
     eventId: z.string().uuid(),
-    /** Calendario al que pertenece el evento (multi-calendario, sin máximo). */
-    calendarId: z.string().uuid(),
-    /** Módulo origen del evento (p.ej. "TrainingSession"). */
-    sourceModule: z.string().min(1),
-    /** Tipo de evento (p.ej. "ActivityScheduled"). */
-    eventType: z.string().min(1),
     userId: z.string().uuid(),
-    title: z.string(),
-    startAtUtc: z.string().datetime({ offset: true }),
-    endAtUtc: z.string().datetime({ offset: true }),
-    /** `string? = null` en el record .NET → serializado siempre, nullable, no omitido. */
-    subtitle: z.string().nullable(),
-    /** Bloque/área (deportiva | profesional | alimentacion) — agrupación visual. */
-    block: CalendarBlockSchema,
-    /** Carga del evento (TSS-like). Alimenta el resumen (totalLoad). */
-    load: z.number().nonnegative(),
-    /** Duración del evento en minutos. Alimenta el resumen (totalTimeMin). */
-    durationMin: z.number().int().nonnegative(),
-    /** Orden del evento dentro del día/lane (render determinista). */
-    position: z.number().int().nonnegative(),
-    // ── Campos ENRIQUECIDOS del chip de la grid de mes (Figma 16893-16509) ───────
-    // ADITIVOS y `.optional()`: el DTO lean del backend aún no los expone; el chip
-    // degrada con elegancia si faltan (sin icono de deporte / sin distancia / sin uds).
-    /** Disciplina → icono + color del chip (token `--color-sport-{sport}`). */
-    sport: CalendarSportSchema.optional(),
-    /** Custom SVG representation of the sport/event icon from database */
-    customIconSvg: z.string().optional(),
-    /** Distancia del evento en km (chip: "42 km"). Omitible (fuerza, trabajo…). */
-    distanceKm: z.number().nonnegative().optional(),
-    /** Volumen en "unidades de carga" del evento (chip: "210 Uds"). Omitible. */
-    volumeUnits: z.number().int().nonnegative().optional(),
-    /** Estado de la sesión/actividad para aplicar diseño (programada/realizada/planificada). */
-    status: z.enum(['planned', 'completed', 'skipped', 'draft']).optional(),
+    /** Temporada del evento. Clave de la agrupación por temporada (sustituye a calendarId). */
+    seasonId: z.string().uuid().nullable(),
+    /** Disciplina deportiva del evento. Hoy solo el id: no hay catálogo cableado en el FE. */
+    sportDisciplineId: z.string().uuid(),
+    /** Sesión PLANIFICADA de la que nace el evento (si viene del plan). */
+    sessionPlanId: z.string().uuid().nullable(),
+    /** Sesión concreta ya materializada. */
+    sessionId: z.string().uuid().nullable(),
+    /** Resultado de la sesión (si ya se ejecutó y se registró). */
+    sessionResultId: z.string().uuid().nullable(),
+    /** Módulo origen del evento (p.ej. "TrainingSession"). */
+    sourceModule: z.string(),
+    /** Tipo de evento (p.ej. "ActivityScheduled"). */
+    eventType: z.string(),
+    /** True si el evento tiene hueco en el calendario; false = vive en el plan sin programar. */
+    scheduled: z.boolean(),
+    /** Instante de inicio en UTC. Null mientras el evento no está programado (F2, F3). */
+    startAtUtc: z.string().nullable(),
+    /** Instante de fin en UTC. Null mientras el evento no está programado (F2, F3). */
+    endAtUtc: z.string().nullable(),
+    /** Día del evento (F3: formato no validado a propósito). */
+    date: z.string().nullable(),
+    /** Duración del evento en minutos. */
+    durationMin: z.number().int(),
+    /** Título del evento; nullable (serializado siempre, no omitido). */
+    title: z.string().nullable(),
+    /** Estado del evento, string libre en el DTO (F4). */
+    status: z.string(),
   })
   .strict();
-export type CalendarEventHeader = z.infer<typeof CalendarEventHeaderSchema>;
+export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
 
 /** La respuesta es un array directo de cabeceras de evento. */
-export const CalendarViewResponseSchema = z.array(CalendarEventHeaderSchema);
+export const CalendarViewResponseSchema = z.array(CalendarEventSchema);
 export type CalendarViewResponse = z.infer<typeof CalendarViewResponseSchema>;
 
+/**
+ * Filtros del endpoint real. `fromUtc`/`toUtc` acotan el rango; el resto afina el conjunto
+ * server-side y son OPCIONALES (omitirlos = sin filtrar por ese eje).
+ */
 export interface CalendarViewRequest {
-  /** Calendario a visualizar (scope multi-calendario). */
-  calendarId: string;
-  /** Inicio del rango, ISO 8601 en UTC (offset Z). */
+  /** Inicio del rango, ISO 8601 en UTC. */
   fromUtc: string;
-  /** Fin del rango, ISO 8601 en UTC (offset Z). */
+  /** Fin del rango, ISO 8601 en UTC. */
   toUtc: string;
+  /** Solo eventos de esta temporada. */
+  seasonId?: string;
+  /** Solo eventos de esta planificación. */
+  planificationId?: string;
+  /** True = solo eventos con sesión planificada asociada; false = solo los que no la tienen. */
+  hasSessionPlan?: boolean;
+}
+
+/** Construye los searchParams omitiendo los filtros no informados (nunca manda `undefined`). */
+export function toCalendarSearchParams(params: CalendarViewRequest): Record<string, string> {
+  const search: Record<string, string> = {
+    fromUtc: params.fromUtc,
+    toUtc: params.toUtc,
+  };
+  if (params.seasonId) search.seasonId = params.seasonId;
+  if (params.planificationId) search.planificationId = params.planificationId;
+  if (params.hasSessionPlan !== undefined) search.hasSessionPlan = String(params.hasSessionPlan);
+  return search;
 }
 
 export async function getCalendarView(params: CalendarViewRequest): Promise<CalendarViewResponse> {
   const response = await apiClient
-    .get('activities/calendar', {
-      searchParams: {
-        calendarId: params.calendarId,
-        fromUtc: params.fromUtc,
-        toUtc: params.toUtc,
-      },
-    })
+    .get('activities/calendar', { searchParams: toCalendarSearchParams(params) })
     .json();
   return CalendarViewResponseSchema.parse(response);
 }

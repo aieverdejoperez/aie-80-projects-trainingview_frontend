@@ -34,12 +34,39 @@ describe('real-app-modules', () => {
 
   describe('training-session (entradas cualificadas por verbo y ancladas)', () => {
     // Los paths son los `handler.info.path` de MSW: parámetros como `:activityId`.
-    it('activa los tres endpoints que existen en backend', async () => {
+    // Verificado contra beta viva 2026-07-25: el módulo Training está desplegado y estos
+    // dos endpoints responden 401 sin sesión (= existen).
+    it('activa los DOS endpoints verificados en backend', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
-      expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
       expect(isRealAppApiPath(`${API}/activities/calendar`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
+    });
+
+    it('⭐ NO desmockea POST /activities: da 404 en beta', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
+    });
+
+    it('training-sessions/* es real (backend TV-716 mergeado en beta, 27-07) salvo DELETE, sin endpoint ni consumidor', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/training-sessions`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'GET')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'PATCH')).toBe(true);
+      expect(isRealAppApiPath(`${API}/training-sessions/:id`, 'DELETE')).toBe(false);
+      // El ancla impide capturar el asistente frontend-first.
+      expect(isRealAppApiPath(`${API}/training-sessions/assistant/generate`, 'POST')).toBe(false);
+    });
+
+    it('el resultado de actividad (R12, backend TV-863 mergeado) es real y anclado', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'POST')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/:activityId/result`, 'DELETE')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
     });
 
     it('⭐ NO desmockea GET /activities/catalog, que es frontend-first y no existe', async () => {
@@ -48,36 +75,42 @@ describe('real-app-modules', () => {
       expect(isRealAppApiPath(`${API}/activities/catalog`, 'GET')).toBe(false);
     });
 
-    it('⭐ el ancla impide capturar subrutas POST futuras que el backend no tenga', async () => {
+    it('⭐ el ancla impide capturar subrutas futuras que el backend no tenga', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
       expect(isRealAppApiPath(`${API}/activities/import`, 'POST')).toBe(false);
-      expect(isRealAppApiPath(`${API}/activities/calendar`, 'POST')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/calendar/export`, 'GET')).toBe(false);
     });
 
     it('no casa un verbo distinto sobre la misma ruta', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities`, 'GET')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/calendar`, 'POST')).toBe(false);
       expect(isRealAppApiPath(`${API}/activities/calendar`, 'DELETE')).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'GET')).toBe(false);
     });
 
     it('sin método, una entrada cualificada NO casa (degradación segura: sigue mockeado)', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities`)).toBe(false);
+      expect(isRealAppApiPath(`${API}/activities/calendar`)).toBe(false);
     });
 
     it('el método es case-insensitive', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities`, 'post')).toBe(true);
+      expect(isRealAppApiPath(`${API}/activities/calendar`, 'get')).toBe(true);
     });
 
-    it('query string tras el path anclado sigue casando', async () => {
+    it('query string tras el path anclado sigue casando (los 5 filtros del calendario)', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
-      expect(isRealAppApiPath(`${API}/activities/calendar?fromUtc=x&toUtc=y`, 'GET')).toBe(true);
+      expect(
+        isRealAppApiPath(
+          `${API}/activities/calendar?fromUtc=a&toUtc=b&seasonId=c&planificationId=d&hasSessionPlan=true`,
+          'GET',
+        ),
+      ).toBe(true);
     });
   });
 
@@ -107,8 +140,30 @@ describe('real-app-modules', () => {
     const { isRealAppApiPath } = await loadModule(['auth', 'training-session']);
 
     expect(isRealAppApiPath(`${API}/auth/login`, 'POST')).toBe(true);
-    expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/activities/calendar`, 'GET')).toBe(true);
     expect(isRealAppApiPath(`${API}/feed`, 'GET')).toBe(false);
+  });
+
+  // Preset de staging (beta): el mismo que hornea docker-compose vía
+  // DOCKER_APP_REAL_APP_MODULES. `training-session` forma parte de él, así que el calendario
+  // sale REAL en beta y deja de mockearse.
+  it('el preset de staging deja el calendario en real y no desmockea nada de más', async () => {
+    const { isRealAppApiPath, REAL_APP_MODULES } = await loadModule([
+      'auth',
+      'onboarding',
+      'user-profile',
+      'user-contracts',
+      'training-session',
+      'planning',
+    ]);
+
+    expect(REAL_APP_MODULES).toContain('training-session');
+    expect(isRealAppApiPath(`${API}/activities/calendar`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/activities/:activityId/schedule`, 'POST')).toBe(true);
+    // Y lo que no existe en beta sigue mockeado incluso con el preset entero activo.
+    expect(isRealAppApiPath(`${API}/activities`, 'POST')).toBe(false);
+    expect(isRealAppApiPath(`${API}/activities/catalog`, 'GET')).toBe(false);
+    expect(isRealAppApiPath(`${API}/calendars`, 'GET')).toBe(false);
   });
 
   it('planning module routes match real paths when active', async () => {

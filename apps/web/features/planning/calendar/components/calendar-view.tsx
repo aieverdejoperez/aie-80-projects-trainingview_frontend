@@ -893,13 +893,22 @@ function SessionRow({
       onClick={() => onOpen(session.sessionId)}
       className="flex items-center gap-3 rounded-[var(--radius-md)] py-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
     >
-      <span
-        aria-hidden
-        className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white"
-        style={{ backgroundColor: `var(--color-sport-${session.sport})` }}
-      >
-        <SportGlyph name={session.sport} size={19} />
-      </span>
+      {session.sport === null ? (
+        // Sin deporte resuelto se mantiene el hueco para no descuadrar la lista, pero no
+        // se pinta glifo: la interfaz calla en vez de inventarse la disciplina.
+        <span
+          aria-hidden
+          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)]"
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white"
+          style={{ backgroundColor: `var(--color-sport-${session.sport})` }}
+        >
+          <SportGlyph name={session.sport} size={19} />
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
         <Text className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
           {session.title}

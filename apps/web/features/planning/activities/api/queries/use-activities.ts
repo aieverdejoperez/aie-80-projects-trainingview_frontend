@@ -16,7 +16,7 @@ import {
   type ActivityView,
   type ConfigureActivityRequest,
   type ScheduleActivityRequest,
-  type ScheduledActivityHeader,
+  type ScheduleActivityResponse,
   configureActivityRequest,
   getActivitiesCatalog,
   scheduleActivityRequest,
@@ -58,13 +58,13 @@ export function useConfigureActivityMutation(options: UseConfigureActivityMutati
 }
 
 export interface UseScheduleActivityMutationOptions {
-  onSuccess?: (data: ScheduledActivityHeader) => void;
+  onSuccess?: (data: ScheduleActivityResponse) => void;
   onError?: (error: unknown) => void;
 }
 
 export function useScheduleActivityMutation(options: UseScheduleActivityMutationOptions = {}) {
   return useMutation<
-    ScheduledActivityHeader,
+    ScheduleActivityResponse,
     unknown,
     { activityId: string; body: ScheduleActivityRequest }
   >({

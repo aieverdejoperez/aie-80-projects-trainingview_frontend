@@ -1,15 +1,14 @@
 // Test del container — reproduce el render real de /es/season/calendar.
-// Mockea las queries (datos) + next/navigation (useSearchParams/useRouter) para
-// ejercer EXACTAMENTE el árbol que crashea en producción con
+// Mockea la query de eventos (único endpoint de calendario), el store de temporadas (que
+// gobierna el gate de estado vacío) y next/navigation, para ejercer EXACTAMENTE el árbol que
+// crashea en producción con
 // `React.Children.only expected to receive a single React element child.`
 
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, screen } from '@/tests/shared/render';
 
-import calendarDayFx from '../api/mocks/fixtures/calendar-day.json';
 import calendarViewFx from '../api/mocks/fixtures/calendar-view.json';
-import calendarsFx from '../api/mocks/fixtures/calendars.json';
 
 // ── next/navigation ───────────────────────────────────────────────────────────
 const searchParams = new URLSearchParams();
@@ -17,26 +16,22 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/es/season/calendar',
   useSearchParams: () => searchParams,
+  useParams: () => ({}),
+}));
+
+// ── store de temporadas (gate del estado vacío) ───────────────────────────────
+vi.mock('../../seasons/season-store', () => ({
+  useOwnedSeasons: () => [{ id: 'season-1', name: 'Temporada 2026' }],
+  useSeasonsHydrated: () => true,
 }));
 
 // ── queries ─────────────────────────────────────────────────────────────────--
 vi.mock('../api/queries', () => ({
-  useCalendarsQuery: () => ({
-    data: calendarsFx,
-    isPending: false,
-    isError: false,
-  }),
   useCalendarViewQuery: () => ({
     data: calendarViewFx,
     isPending: false,
     isError: false,
   }),
-  useCalendarDayQuery: () => ({
-    data: calendarDayFx,
-    isPending: false,
-    isError: false,
-  }),
-  useCreateCalendarMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 import { CalendarContainer } from './calendar-container';

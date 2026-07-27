@@ -111,16 +111,6 @@ function makeDayDetail(): CalendarDayDetailVM {
 
 function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProps {
   return {
-    calendars: [
-      {
-        calendarId: 'cal-1',
-        name: 'Principal',
-        isDefault: true,
-        color: 'primary',
-        eventCount: 12,
-      },
-    ],
-    selectedCalendarId: 'cal-1',
     dateRangeLabel: '15 jun – 21 jun 2026',
     activeTab: 'month',
     sportFilterLabel: 'Deporte',
@@ -140,7 +130,6 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     apiSync: 'ready',
     dayLoading: false,
     apiEventCount: 12,
-    creatingCalendar: false,
     periodLabel: 'Junio 2026',
     onPrevPeriod: vi.fn(),
     onNextPeriod: vi.fn(),
@@ -150,7 +139,6 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     onOpenSession: vi.fn(),
     onExpandDay: vi.fn(),
     onCreate: vi.fn(),
-    onCreateCalendar: vi.fn(),
   };
 }
 
