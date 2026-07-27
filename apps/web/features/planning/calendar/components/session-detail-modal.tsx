@@ -160,7 +160,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             </div>
 
             {/* Subheader Pill Tabs Bar (Sleek Figma Capsules 1:1) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-2 overflow-x-auto py-1.5 scrollbar-none shrink-0">
               {[
                 { id: 'resumen', label: 'Resumen', icon: List },
                 { id: 'siku', label: 'Siku', icon: Sparkles },
@@ -181,7 +181,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     size="sm"
                     onClick={() => setActiveTab(tab.id as ActivityDetailTab)}
                     className={cn(
-                      'flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black transition-all whitespace-nowrap focus:outline-none h-auto border select-none',
+                      'flex !h-8 items-center gap-2 rounded-full px-4 text-xs font-black transition-all whitespace-nowrap focus:outline-none border select-none shrink-0',
                       active
                         ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)]'
                         : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
