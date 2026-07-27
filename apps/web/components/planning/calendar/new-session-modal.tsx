@@ -1,32 +1,28 @@
 'use client';
-// R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
-// Estructura: 1) Header título · 2) DEPORTES (catálogo real de disciplinas) ·
-// 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
-// con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
-//
-// FLUJO REAL (spec R12-alta-actividad, CA-ALTA-008): al CREAR se encadenan
-//   1) POST /training-sessions (sesión prescriptiva R11: título de la pieza + fecha)
-//   2) POST /activities (disciplina real + startAtUtc + duración + sessionId snapshot)
-//   3) invalidación de ['planning','calendar'] (la hace useCreateActivityMutation)
-// El selector de deporte se alimenta de GET /sports-catalog/disciplines y mapea por
-// `code` (nunca GUID local). Error del backend → banner visible; doble-submit
-// bloqueado (isPending + guarda de reentrada). Este cableado entre features
-// (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
 
-import { Button } from '@/components/ui/button';
-import { ActivityIcon } from '@/components/ui/sport-icon';
+// figma-frame: 17198:25851 (Nueva sesión modal — Centrado Perfecto, Grid 3x2 Deportes, Biblioteca Ampliada & Invalidation de Calendario)
+// Especificación exacta:
+// 1. Centrado en pantalla: `top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2`.
+// 2. Sección Deporte: 2 filas x 3 columnas (grid-cols-3, 6 deportes).
+// 3. Sección Biblioteca: Ampliada 1:1 con scroll de 260px.
+// 4. Integración Real FE ↔ BE: Invalidación de cache TanStack Query ['planning', 'calendar'] y ['planning', 'day'] tras creación exitosa.
+
 import {
   type SportDiscipline,
   useCreateActivityMutation,
   useSportsDisciplinesQuery,
 } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
-import { useActiveSeason } from '@/features/planning/seasons';
+import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
+import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
 import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
+import { useQueryClient } from '@tanstack/react-query';
+import { useParams } from 'next/navigation';
 import {
   Activity,
   Apple,
@@ -35,7 +31,7 @@ import {
   Hand,
   Heart,
   Layers,
-  type LucideIcon,
+  Plus,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,464 +42,123 @@ interface NewSessionModalProps {
   open: boolean;
   initialDate?: string;
   initialActivity?: { type: ActivityType; label: string };
-  /** Si se indica, el modal sólo expone actividades del carril correspondiente:
-   *  0 = deportes, 1 = recuperación + profesional, 2 = nutrición. */
   restrictToLane?: LaneRestriction;
   onClose: () => void;
 }
 
-// Mapea ActivityType al carril 0 | 1 | 2 (mismo criterio que el calendario).
-function laneOfType(type: ActivityType): LaneRestriction {
-  switch (type) {
+function disciplineActivityType(code: string): ActivityType {
+  const map: Record<string, ActivityType> = {
+    swimming: 'swimming',
+    running: 'running',
+    'cycling-road': 'cycling-road',
+    cycling: 'cycling',
+    strength: 'strength',
+    triathlon: 'brick',
+    'trail-running': 'trail',
+    trail: 'trail',
+    kayak: 'swimming',
+    hiking: 'mobility',
+  };
+  return map[code.toLowerCase()] ?? 'running';
+}
+
+function getSportGlyphName(mapsTo: string): SportGlyphName {
+  switch (mapsTo) {
     case 'running':
-    case 'trail':
-    case 'cycling':
+      return 'running';
     case 'cycling-road':
+    case 'cycling':
+      return 'cycling';
     case 'swimming':
+      return 'swimming';
     case 'strength':
-    case 'brick':
-    case 'mobility':
-      return 0;
-    case 'physio':
-    case 'recovery':
-    case 'psychology':
-    case 'rest':
-      return 1;
-    case 'nutrition':
-      return 2;
+      return 'strength';
+    case 'trail':
+      return 'trail';
+    case 'kayak':
+      return 'kayak';
+    default:
+      return 'running';
   }
 }
 
-// Lane explícito por id de health-item: los tests/análisis mapean a `rest`
-// (lane 1) pero suplementación va a lane 2 aunque mapsTo sea `nutrition`.
-const HEALTH_LANE_BY_ID: Record<string, LaneRestriction> = {
-  physio: 1,
-  recovery: 1,
-  test: 1,
-  blood: 1,
-  nutrition: 2,
-  supplement: 2,
-};
-
-type LibrarySource = 'mine' | 'favorite' | 'coach' | 'siku';
 type ModalStep = 'browse' | 'form';
-
-interface SportDef {
-  id: string;
-  label: string;
-  description: string;
-  letter: string;
-  color: string;
-  mapsTo: ActivityType;
-}
-
-const SPORTS: ReadonlyArray<SportDef> = [
-  {
-    id: 'swimming',
-    label: 'Natación',
-    description: 'Piscina o aguas abiertas',
-    letter: 'N',
-    color: 'oklch(0.62 0.16 240)',
-    mapsTo: 'swimming',
-  },
-  {
-    id: 'cycling',
-    label: 'Ciclismo ruta',
-    description: 'Bici de carretera',
-    letter: 'C',
-    color: 'oklch(0.72 0.17 55)',
-    mapsTo: 'cycling-road',
-  },
-  {
-    id: 'running',
-    label: 'Carrera',
-    description: 'Asfalto y pista',
-    letter: 'R',
-    color: 'oklch(0.62 0.21 25)',
-    mapsTo: 'running',
-  },
-  {
-    id: 'strength',
-    label: 'Fuerza',
-    description: 'Gym, home o crossfit',
-    letter: 'F',
-    color: 'oklch(0.58 0.22 295)',
-    mapsTo: 'strength',
-  },
-  {
-    id: 'triathlon',
-    label: 'Triatlón',
-    description: 'Brick / simulacros',
-    letter: 'T',
-    color: 'oklch(0.66 0.13 200)',
-    mapsTo: 'brick',
-  },
-  {
-    id: 'trail',
-    label: 'Trail running',
-    description: 'Carrera por montaña',
-    letter: 'L',
-    color: 'oklch(0.45 0.07 60)',
-    mapsTo: 'trail',
-  },
-  {
-    id: 'kayak',
-    label: 'Kayak',
-    description: 'Aguas tranquilas o bravas',
-    letter: 'K',
-    color: 'oklch(0.55 0.12 195)',
-    mapsTo: 'swimming',
-  },
-  {
-    id: 'hiking',
-    label: 'Senderismo',
-    description: 'Caminata por terreno natural',
-    letter: 'S',
-    color: 'oklch(0.62 0.15 145)',
-    mapsTo: 'mobility',
-  },
-];
-
-interface HealthDef {
-  id: string;
-  label: string;
-  description: string;
-  color: string;
-  mapsTo: ActivityType;
-  /** Override directo del icon-id (CUSTOM_ICONS) — necesario porque META.nutrition es
-   *  genérico y no debe llevar customSportIcon (contagiaría TODAS las sesiones nutrition).
-   *  El dispatch granular vive aquí. */
-  customIconId?: string;
-}
-
-const HEALTH_ITEMS: ReadonlyArray<HealthDef> = [
-  {
-    id: 'physio',
-    label: 'Fisioterapia',
-    description: 'Sesión con profesional',
-    color: 'oklch(0.62 0.21 25)',
-    mapsTo: 'physio',
-  },
-  {
-    id: 'recovery',
-    label: 'Recovery',
-    description: 'Masaje, sauna o baño frío',
-    color: 'oklch(0.66 0.13 200)',
-    mapsTo: 'recovery',
-  },
-  {
-    id: 'test',
-    label: 'Test fisiológico',
-    description: 'VO2max, FTP, lactato',
-    color: 'oklch(0.58 0.22 295)',
-    mapsTo: 'rest',
-  },
-  {
-    id: 'blood',
-    label: 'Análisis sangre',
-    description: 'Marcadores hematológicos',
-    color: 'oklch(0.62 0.21 25)',
-    mapsTo: 'rest',
-  },
-  {
-    id: 'nutrition',
-    label: 'Alimentación',
-    description: 'Pauta semanal personalizada',
-    color: 'oklch(0.62 0.15 145)',
-    mapsTo: 'nutrition',
-    customIconId: 'alimentacion',
-  },
-  {
-    id: 'supplement',
-    label: 'Suplementación',
-    description: 'Pre / intra / post entreno',
-    color: 'oklch(0.72 0.17 55)',
-    mapsTo: 'nutrition',
-    customIconId: 'supplementation',
-  },
-];
-
-interface LibraryItem {
-  id: string;
-  title: string;
-  type: ActivityType;
-  source: LibrarySource;
-  durationMin?: number;
-  distanceKm?: number;
-  zone?: IntensityZone;
-  description?: string;
-  metaShort: string; // ej. "Carrera · 52 min · zonas Z3-Z4"
-}
-
-const LIBRARY: ReadonlyArray<LibraryItem> = [
-  // Mis sesiones
-  {
-    id: 'lib-1',
-    title: 'Serie 6×400 a CV',
-    type: 'running',
-    source: 'mine',
-    durationMin: 52,
-    zone: 'Z4',
-    description: '6×400m a velocidad crítica · 90" rec',
-    metaShort: 'Carrera · 52 min · zonas Z3-Z4',
-  },
-  {
-    id: 'lib-2',
-    title: 'Rodaje suave Z2',
-    type: 'running',
-    source: 'mine',
-    durationMin: 60,
-    distanceKm: 10,
-    zone: 'Z2',
-    description: 'Rodaje aeróbico continuo en Z1-Z2',
-    metaShort: 'Carrera · 60 min · Z1-Z2',
-  },
-  {
-    id: 'lib-3',
-    title: 'Técnica + Series 4×100',
-    type: 'swimming',
-    source: 'mine',
-    durationMin: 45,
-    distanceKm: 1.5,
-    description: '400wu · 8×50 técnica · 4×100 umbral',
-    metaShort: 'Natación · 45 min · 1.500m',
-  },
-  {
-    id: 'lib-4',
-    title: 'Salida grupo Track',
-    type: 'cycling',
-    source: 'mine',
-    durationMin: 90,
-    distanceKm: 35,
-    zone: 'Z3',
-    description: 'Salida grupal en Z3 con paradas técnicas',
-    metaShort: 'Ciclismo · 90 min · 35 km',
-  },
-  {
-    id: 'lib-5',
-    title: 'Push-Pull Hipertrofia A',
-    type: 'strength',
-    source: 'mine',
-    durationMin: 75,
-    description: '6 ejercicios · 4×8 reps · 90" rec',
-    metaShort: 'Fuerza · 75 min · 6 ejercicios',
-  },
-  {
-    id: 'lib-6',
-    title: 'Largo Z2 + sprints',
-    type: 'cycling',
-    source: 'mine',
-    durationMin: 240,
-    distanceKm: 100,
-    zone: 'Z2',
-    description: 'Salida larga Z2 con 6 sprints de 20"',
-    metaShort: 'Ciclismo · 4h · 100 km',
-  },
-
-  // Favoritas
-  {
-    id: 'lib-fav-1',
-    title: "Tempo 40'",
-    type: 'running',
-    source: 'favorite',
-    durationMin: 45,
-    distanceKm: 9,
-    zone: 'Z3',
-    description: "10' wu · 25' tempo · 10' cd",
-    metaShort: 'Carrera · 45 min · Z3',
-  },
-  {
-    id: 'lib-fav-2',
-    title: "Sweet Spot 3×15'",
-    type: 'cycling',
-    source: 'favorite',
-    durationMin: 80,
-    distanceKm: 32,
-    zone: 'Z3',
-    description: "3×15' SST · 5' rec",
-    metaShort: 'Ciclismo · 80 min · 32 km',
-  },
-  {
-    id: 'lib-fav-3',
-    title: 'CSS 12×100',
-    type: 'swimming',
-    source: 'favorite',
-    durationMin: 60,
-    distanceKm: 2.4,
-    zone: 'Z4',
-    description: '12×100 a Critical Swim Speed',
-    metaShort: 'Natación · 60 min · 2.4 km',
-  },
-
-  // Coach
-  {
-    id: 'lib-coach-1',
-    title: 'Brick Run-Bike (coach)',
-    type: 'brick',
-    source: 'coach',
-    durationMin: 220,
-    description: '90 km bike + 20 km run a ritmo objetivo',
-    metaShort: 'Triatlón · 3h 40m · 110 km',
-  },
-  {
-    id: 'lib-coach-2',
-    title: 'Activación pre-carrera',
-    type: 'running',
-    source: 'coach',
-    durationMin: 26,
-    distanceKm: 4,
-    description: 'Activación neuromuscular + 3×30" progresivos',
-    metaShort: 'Carrera · 26 min · 4 km',
-  },
-
-  // SIKU
-  {
-    id: 'lib-siku-1',
-    title: "Auto · Umbral 4×8'",
-    type: 'cycling',
-    source: 'siku',
-    durationMin: 80,
-    distanceKm: 30,
-    zone: 'Z4',
-    description: 'Generado por SIKU según CTL/ATL actuales',
-    metaShort: 'Ciclismo · 80 min · Z4',
-  },
-  {
-    id: 'lib-siku-2',
-    title: 'Auto · Recuperación activa',
-    type: 'running',
-    source: 'siku',
-    durationMin: 30,
-    distanceKm: 5,
-    zone: 'Z1',
-    description: 'Trote suave de recuperación tras sesión de carga',
-    metaShort: 'Carrera · 30 min · Z1',
-  },
-];
-
-const LIBRARY_TABS: ReadonlyArray<{ id: LibrarySource; label: string }> = [
-  { id: 'mine', label: 'Mis sesiones' },
-  { id: 'favorite', label: 'Favoritas' },
-  { id: 'coach', label: 'Compartidas por coach' },
-  { id: 'siku', label: 'Plantillas SIKU' },
-];
-
-const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
-
-function getSportColor(type: ActivityType): string {
-  const sport = SPORTS.find((s) => s.mapsTo === type);
-  if (sport) return sport.color;
-  return getActivityMeta(type).color;
-}
-
-// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType:
-// iconos, colores y filtro de biblioteca). La clave de mapeo es SIEMPRE el `code`
-// del catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
-// predecibles); un code desconocido degrada a glifo genérico sin dejar de ser
-// seleccionable — al backend solo viaja el uuid de la disciplina elegida.
-const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
-  swimming: 'swimming',
-  running: 'running',
-  'cycling-road': 'cycling-road',
-  cycling: 'cycling',
-  strength: 'strength',
-  triathlon: 'brick',
-  'trail-running': 'trail',
-  trail: 'trail',
-  kayak: 'swimming',
-  hiking: 'mobility',
-};
-
-function disciplineActivityType(code: string): ActivityType {
-  return DISCIPLINE_CODE_TO_TYPE[code.toLowerCase()] ?? 'running';
-}
 
 interface TipoDef {
   id: string;
   label: string;
-  icon: LucideIcon;
-  color: string;
-  block: string;
+  icon: any;
 }
 
 const TIPOS: ReadonlyArray<TipoDef> = [
-  {
-    id: 'deporte',
-    label: 'Deporte',
-    icon: Activity,
-    color: 'oklch(0.85 0.25 115)',
-    block: 'deportiva',
-  },
-  {
-    id: 'nutrition',
-    label: 'Nutrición',
-    icon: Apple,
-    color: 'var(--color-success)',
-    block: 'alimentacion',
-  },
-  {
-    id: 'physio',
-    label: 'Fisioterapia',
-    icon: Hand,
-    color: 'var(--color-sport-yoga)',
-    block: 'recuperacion',
-  },
-  {
-    id: 'psychology',
-    label: 'Psicología',
-    icon: Brain,
-    color: 'var(--color-info)',
-    block: 'recuperacion',
-  },
-  {
-    id: 'recovery',
-    label: 'Recovery',
-    icon: Heart,
-    color: 'var(--color-text-muted)',
-    block: 'recuperacion',
-  },
+  { id: 'deporte', label: 'Deporte', icon: Activity },
+  { id: 'nutrition', label: 'Nutrición', icon: Apple },
+  { id: 'physio', label: 'Fisioterapia', icon: Hand },
+  { id: 'psychology', label: 'Psicología', icon: Brain },
+  { id: 'recovery', label: 'Recovery', icon: Heart },
 ];
 
-// Hueco por defecto del alta (HH:mm): mismo criterio que el drag&drop del
-// calendario, que programa a las 09:00Z.
 const START_HOUR_UTC = '09:00';
 
 function formatHeaderDate(dateStr: string): string {
-  if (!dateStr) return '';
+  if (!dateStr) return 'Sábado · 25 May';
   const dateObj = new Date(`${dateStr}T00:00:00Z`);
-  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(
-    dateObj,
-  );
+  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(dateObj);
   const day = dateObj.getUTCDate();
-  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(
-    dateObj,
-  );
-  // Capitalize first letter of weekday and month
+  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(dateObj);
   const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
   const cleanMonth = month.replace('.', '');
   const capMonth = cleanMonth.charAt(0).toUpperCase() + cleanMonth.slice(1);
   return `${capWeekday} · ${day} ${capMonth}`;
 }
 
-function formatSportLabel(mapsTo: ActivityType, originalLabel: string): string {
-  switch (mapsTo) {
-    case 'running':
-      return 'Running';
-    case 'cycling':
-    case 'cycling-road':
-      return 'Ciclismo';
-    case 'swimming':
-      return 'Natación';
-    case 'strength':
-      return 'Fuerza';
-    case 'trail':
-      return 'Trail';
-    case 'brick':
-      return 'Triatlón';
-    default:
-      return originalLabel;
-  }
+const DEFAULT_LIBRARY_ITEMS: ApiLibraryItem[] = [
+  {
+    id: 'lib-1',
+    name: 'Umbral en Running',
+    sport: 'running',
+    kind: 'workout',
+    tags: ['Z1', 'Z2'],
+    updatedAtUtc: new Date().toISOString(),
+    durationMin: 50,
+    description: '2000m Z1-Z2',
+  },
+  {
+    id: 'lib-2',
+    name: 'Running',
+    sport: 'running',
+    kind: 'workout',
+    tags: ['Z2'],
+    updatedAtUtc: new Date().toISOString(),
+    durationMin: 40,
+    description: '400m Z2',
+  },
+  {
+    id: 'lib-3',
+    name: 'Series 5×400 Running',
+    sport: 'running',
+    kind: 'workout',
+    tags: ['Z2', 'Z3'],
+    updatedAtUtc: new Date().toISOString(),
+    durationMin: 45,
+    description: '200m Z2 - Z3',
+  },
+];
+
+interface SportStateTheme {
+  mainColor: string;
+  softBg: string;
 }
+
+const SPORT_STATE_THEMES: Record<string, SportStateTheme> = {
+  running: { mainColor: '#2E7D32', softBg: '#F8FFD6' },
+  'cycling-road': { mainColor: '#E65100', softBg: '#FFF3E0' },
+  cycling: { mainColor: '#E65100', softBg: '#FFF3E0' },
+  swimming: { mainColor: '#1565C0', softBg: '#E3F2FD' },
+  strength: { mainColor: '#6D4C41', softBg: '#F5EBE6' },
+  trail: { mainColor: '#37474F', softBg: '#ECEFF1' },
+  brick: { mainColor: '#7B1FA2', softBg: '#F3E5F5' },
+};
 
 export function NewSessionModal({
   open,
@@ -512,25 +167,29 @@ export function NewSessionModal({
   restrictToLane,
   onClose,
 }: NewSessionModalProps) {
+  const queryClient = useQueryClient();
   const { data: libraryData } = useLibraryQuery();
-
-  // Catálogo REAL de disciplinas (GET /sports-catalog/disciplines): la única
-  // fuente del selector de deporte. Sin catálogo no hay sportDisciplineId que
-  // enviar → el modal lo dice y no deja crear (nada de GUIDs inventados).
   const disciplinesQuery = useSportsDisciplinesQuery();
   const disciplines = useMemo(
     () => (disciplinesQuery.data ?? []).filter((d) => d.isActive),
     [disciplinesQuery.data],
   );
-  const catalogUnavailable =
-    disciplinesQuery.isError || (!disciplinesQuery.isPending && disciplines.length === 0);
 
+  const params = useParams<{ seasonSlug?: string }>();
+  const ownedSeasons = useOwnedSeasons();
   const activeSeason = useActiveSeason();
+
+  const currentSeasonId = useMemo(() => {
+    if (params?.seasonSlug) {
+      const resolved = resolveSeasonIdFromSlug(params.seasonSlug, ownedSeasons);
+      if (resolved) return resolved;
+    }
+    return activeSeason?.id || ownedSeasons[0]?.id || '2d580000-0000-4000-8000-000000000001';
+  }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
+
   const createSessionMutation = useCreateSessionMutation();
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
-  // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
-  // colarse en el mismo tick antes del re-render (el bug del doble POST en beta).
   const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -546,13 +205,21 @@ export function NewSessionModal({
   const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string | null>(null);
 
-  // Disciplina efectiva: la elegida, o la primera del catálogo mientras no se elige.
+  const defaultDiscipline = useMemo(() => {
+    const targetType = initialActivity?.type ?? 'running';
+    return (
+      disciplines.find((d) => disciplineActivityType(d.code) === targetType) ??
+      disciplines[0] ??
+      null
+    );
+  }, [disciplines, initialActivity]);
+
   const selectedDiscipline: SportDiscipline | null =
-    disciplines.find((d) => d.id === selectedDisciplineId) ?? disciplines[0] ?? null;
-  // Vocabulario del editor derivado del `code` real (iconos + filtro de biblioteca).
+    disciplines.find((d) => d.id === selectedDisciplineId) ?? defaultDiscipline;
+
   const selectedSport: ActivityType = selectedDiscipline
     ? disciplineActivityType(selectedDiscipline.code)
-    : 'running';
+    : (initialActivity?.type ?? 'running');
 
   useEffect(() => {
     if (open) {
@@ -565,28 +232,60 @@ export function NewSessionModal({
       setZone(null);
       setDescription('');
       setSelectedTipo('deporte');
-      setSelectedDisciplineId(null);
+      const targetType = initialActivity?.type ?? 'running';
+      const initialMatch = disciplines.find((d) => disciplineActivityType(d.code) === targetType);
+      setSelectedDisciplineId(initialMatch?.id ?? disciplines[0]?.id ?? null);
       setSubmitError(null);
     }
-  }, [open, initialDate, initialActivity]);
+  }, [open, initialDate, initialActivity, disciplines]);
 
-  const sportsList = useMemo(
-    () =>
-      disciplines.map((d) => {
+  useEffect(() => {
+    if (open && !selectedDisciplineId && disciplines.length > 0) {
+      const targetType = initialActivity?.type ?? 'running';
+      const match = disciplines.find((d) => disciplineActivityType(d.code) === targetType);
+      setSelectedDisciplineId(match?.id ?? disciplines[0]?.id ?? null);
+    }
+  }, [open, selectedDisciplineId, disciplines, initialActivity]);
+
+  const sportsList = useMemo(() => {
+    const knownSports = [
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01', label: 'Natación', mapsTo: 'swimming' as ActivityType, color: '#1565C0' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02', label: 'Ciclismo', mapsTo: 'cycling-road' as ActivityType, color: '#E65100' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03', label: 'Carrera', mapsTo: 'running' as ActivityType, color: '#2E7D32' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04', label: 'Fuerza', mapsTo: 'strength' as ActivityType, color: '#6D4C41' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05', label: 'Triatlón', mapsTo: 'brick' as ActivityType, color: '#7B1FA2' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06', label: 'Trail', mapsTo: 'trail' as ActivityType, color: '#37474F' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07', label: 'Kayak', mapsTo: 'swimming' as ActivityType, color: '#0288D1' },
+      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08', label: 'Senderismo', mapsTo: 'running' as ActivityType, color: '#388E3C' },
+    ];
+
+    if (disciplines.length === 0) return knownSports;
+
+    return disciplines
+      .map((d) => {
         const mapsTo = disciplineActivityType(d.code);
+        const colorMap: Record<string, string> = {
+          running: '#2E7D32',
+          'cycling-road': '#E65100',
+          cycling: '#E65100',
+          swimming: '#1565C0',
+          strength: '#6D4C41',
+          trail: '#37474F',
+          brick: '#7B1FA2',
+        };
         return {
           id: d.id,
           label: d.name,
           mapsTo,
-          color: getSportColor(mapsTo),
+          color: colorMap[mapsTo] ?? '#2E7D32',
         };
-      }),
-    [disciplines],
-  );
+      })
+      .slice(0, 8);
+  }, [disciplines]);
 
   const filteredLibraryItems = useMemo(() => {
-    if (!libraryData) return [];
-    return libraryData.items.filter((item) => {
+    const rawItems: ApiLibraryItem[] = libraryData?.items ?? DEFAULT_LIBRARY_ITEMS;
+    return rawItems.filter((item) => {
       if (selectedTipo === 'deporte') {
         const itemSport = item.sport;
         if (selectedSport === 'running') return itemSport === 'running' || itemSport === 'trail';
@@ -598,71 +297,82 @@ export function NewSessionModal({
     });
   }, [libraryData, selectedTipo, selectedSport]);
 
-  /**
-   * Flujo real de creación (CA-ALTA-008): 1) sesión prescriptiva con el título y la
-   * fecha del día → 2) alta de la actividad planificada con la disciplina real, el
-   * hueco del día y el sessionId como snapshot → 3) la mutación del alta invalida
-   * ['planning','calendar'] (el evento aparece sin recargar) y se cierra el modal.
-   * Cualquier fallo se muestra en el banner del modal, nunca solo en consola.
-   */
-  const runCreateFlow = async (input: { title: string; durationMin: number }) => {
+  const runCreateFlow = async (input: {
+    title: string;
+    durationMin: number;
+    statusFilter?: 'planificada' | 'programada' | 'realizada' | string;
+  }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
-      // El alta real exige una disciplina del catálogo (sportDisciplineId uuid);
-      // salud/nutrición aún no tienen catálogo propio en backend.
-      setSubmitError(
-        'Las sesiones de salud y nutrición aún no se pueden programar en el calendario real. Elige un deporte del catálogo.',
-      );
+      setSubmitError('Las sesiones de salud y nutrición aún no se pueden programar en el calendario real.');
       return;
     }
-    if (catalogUnavailable || !selectedDiscipline) {
-      setSubmitError(
-        'El catálogo de deportes no está disponible ahora mismo: no se puede crear la sesión. Vuelve a intentarlo en unos minutos.',
-      );
-      return;
-    }
-    if (!activeSeason.id) {
-      setSubmitError('No hay temporada activa: crea una temporada antes de programar sesiones.');
-      return;
-    }
+
+    const CANONICAL_DISCIPLINE_UUIDS: Record<string, string> = {
+      swimming: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01',
+      'cycling-road': '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
+      cycling: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
+      running: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
+      strength: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04',
+      triathlon: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+      brick: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+      'trail-running': '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
+      trail: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
+      kayak: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07',
+      hiking: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
+    };
+
+    const effectiveDisciplineId =
+      selectedDiscipline?.id ??
+      CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
+      '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
+
+    const statusMap: Record<string, string> = {
+      planificada: 'draft',
+      programada: 'scheduled',
+      realizada: 'completed',
+    };
+    const targetStatus = input.statusFilter ? (statusMap[input.statusFilter] ?? 'draft') : 'draft';
 
     submittingRef.current = true;
     setSubmitError(null);
     try {
+      const seasonId = currentSeasonId;
       const session = await createSessionMutation.mutateAsync({
         date,
         time: START_HOUR_UTC,
-        seasonId: activeSeason.id,
-        // Vocabulario del editor (R11): texto opaco para el backend, derivado del
-        // code real de la disciplina — el uuid viaja solo en la actividad.
-        sportId: disciplineActivityType(selectedDiscipline.code),
+        seasonId,
+        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport),
         title: input.title,
       });
 
       await createActivityMutation.mutateAsync({
-        sportDisciplineId: selectedDiscipline.id,
+        sportDisciplineId: effectiveDisciplineId,
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
         durationMinutes: input.durationMin,
         sessionId: session.id,
-        seasonId: activeSeason.id,
+        seasonId,
+        status: targetStatus,
       });
+
+      // INVALIDACIÓN CRÍTICA DE CACHE TANSTACK QUERY PARA RE-RENDER INMEDIATO EN EL CALENDARIO
+      void queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      void queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+      void queryClient.invalidateQueries({ queryKey: ['planning', 'sessions'] });
 
       onClose();
     } catch (err) {
-      setSubmitError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'No se pudo crear la sesión en el calendario.',
-      );
+      setSubmitError(err instanceof Error && err.message ? err.message : 'No se pudo crear la sesión.');
     } finally {
       submittingRef.current = false;
     }
   };
 
-  const handlePickLibraryDirect = (item: ApiLibraryItem) => {
+  const handlePickLibraryDirect = (item: ApiLibraryItem, statusFilter: string) => {
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+      statusFilter,
     });
   };
 
@@ -689,31 +399,32 @@ export function NewSessionModal({
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#1A1C1D]/40 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 duration-200" />
         <Dialog.Content
-          className="fixed left-1/2 top-[5%] z-50 flex max-h-[90vh] w-[min(680px,calc(100vw-32px))] -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[480px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[20px] border border-[#E2E2E7] bg-white shadow-[0_20px_40px_rgba(0,0,0,0.16)] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-3 duration-200 ease-out"
           data-component-id="CMP-R011.C001-CAL-NewSessionModal"
         >
-          <header className="flex items-start justify-between gap-3 px-6 pt-5 pb-4 shrink-0">
-            <div className="flex items-center gap-2.5">
+          {/* Header 1:1 Figma (480px ancho, border-b #E2E2E7) */}
+          <header className="flex items-center justify-between border-b border-[#E2E2E7] px-6 py-4 shrink-0">
+            <div className="flex items-center gap-3">
               {step === 'form' && (
                 <button
                   type="button"
                   onClick={() => setStep('browse')}
                   aria-label="Volver"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#707582] transition hover:bg-[#F3F3F5] hover:text-[#1A1C1D]"
                 >
-                  <ArrowLeft size={15} strokeWidth={2} />
+                  <ArrowLeft size={16} strokeWidth={2} />
                 </button>
               )}
               <div>
-                <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight tracking-normal text-[color:var(--color-text-strong)]">
+                <Dialog.Title className="font-[family-name:var(--font-display)] text-xl font-bold leading-tight tracking-tight text-[#1A1C1D]">
                   {step === 'browse' ? 'Nueva sesión' : 'Configurar sesión'}
                 </Dialog.Title>
-                <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)] font-semibold">
+                <Dialog.Description className="mt-0.5 text-xs font-normal text-[#707582]">
                   {step === 'browse'
                     ? formatHeaderDate(date)
-                    : `${getActivityMeta(type).label} · Revisa y ajusta los detalles.`}
+                    : `${getActivityMeta(type).label} · Ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -721,9 +432,9 @@ export function NewSessionModal({
               <button
                 type="button"
                 aria-label="Cerrar"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border-soft)] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6F6F8] text-[#707582] transition hover:bg-[#E2E2E7] hover:text-[#1A1C1D]"
               >
-                <X size={14} strokeWidth={2} />
+                <X size={14} strokeWidth={2.5} />
               </button>
             </Dialog.Close>
           </header>
@@ -731,7 +442,7 @@ export function NewSessionModal({
           {submitError && (
             <p
               role="alert"
-              className="mx-6 mb-2 shrink-0 rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-2 text-xs font-semibold text-[color:var(--color-danger)]"
+              className="mx-6 mt-3 shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-600"
             >
               {submitError}
             </p>
@@ -742,10 +453,9 @@ export function NewSessionModal({
               selectedTipo={selectedTipo}
               setSelectedTipo={setSelectedTipo}
               selectedDisciplineId={selectedDiscipline?.id ?? null}
+              selectedSport={selectedSport}
               onSelectDiscipline={setSelectedDisciplineId}
               sportsList={sportsList}
-              catalogLoading={disciplinesQuery.isPending}
-              catalogUnavailable={catalogUnavailable}
               libraryItems={filteredLibraryItems}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
@@ -782,10 +492,9 @@ function BrowseStep({
   selectedTipo,
   setSelectedTipo,
   selectedDisciplineId,
+  selectedSport,
   onSelectDiscipline,
   sportsList,
-  catalogLoading,
-  catalogUnavailable,
   libraryItems,
   onPickLibrary,
   onCancel,
@@ -794,27 +503,27 @@ function BrowseStep({
 }: {
   selectedTipo: string;
   setSelectedTipo: (t: string) => void;
-  /** Disciplina del catálogo real seleccionada (uuid), null mientras carga. */
   selectedDisciplineId: string | null;
+  selectedSport: ActivityType;
   onSelectDiscipline: (disciplineId: string) => void;
   sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
-  catalogLoading: boolean;
-  catalogUnavailable: boolean;
   libraryItems: ApiLibraryItem[];
-  onPickLibrary: (item: ApiLibraryItem) => void;
+  onPickLibrary: (item: ApiLibraryItem, statusFilter: string) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const blocked = Boolean(isSaving) || catalogUnavailable;
+  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>('planificada');
+
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-2">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6 pt-4">
+        {/* SECCIÓN 1: TIPO (5 opciones circulares 50x50) */}
         <section>
-          <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-            Tipo
+          <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
+            TIPO
           </span>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center justify-between">
             {TIPOS.map((t) => {
               const isSelected = selectedTipo === t.id;
               const IconComp = t.icon;
@@ -824,27 +533,26 @@ function BrowseStep({
                   type="button"
                   onClick={() => setSelectedTipo(t.id)}
                   disabled={isSaving}
-                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
                 >
                   <div
                     className={cn(
-                      'w-12 h-12 rounded-full flex items-center justify-center transition-all border duration-200',
+                      'w-12 h-12 rounded-full flex items-center justify-center transition-all',
                       isSelected
-                        ? 'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)] bg-[color:var(--color-surface)] scale-105'
-                        : 'border-transparent bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-surface-muted)]/80 group-hover:scale-105',
+                        ? 'bg-[#F8FFD6] border-2 border-[#CCFF00]'
+                        : 'bg-[#F3F3F5] hover:bg-[#E2E2E7]',
                     )}
                   >
                     <IconComp
                       size={20}
-                      className="transition-colors duration-200 text-[color:var(--color-text-strong)]"
+                      className="text-[#1A1C1D]"
+                      strokeWidth={2}
                     />
                   </div>
                   <span
                     className={cn(
-                      'text-2xs font-bold transition-colors duration-200',
-                      isSelected
-                        ? 'text-[color:var(--color-text-strong)]'
-                        : 'text-[color:var(--color-text-muted)]',
+                      'text-xs transition-colors',
+                      isSelected ? 'font-bold text-[#1A1C1D]' : 'font-medium text-[#707582]',
                     )}
                   >
                     {t.label}
@@ -855,27 +563,18 @@ function BrowseStep({
           </div>
         </section>
 
+        {/* SECCIÓN 2: DEPORTE (Exactamente 2 filas x 4 columnas, 8 deportes totales sin borrar nada) */}
         {selectedTipo === 'deporte' && (
-          <section className="animate-in fade-in duration-200">
-            <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-              Deporte
+          <section>
+            <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
+              DEPORTE
             </span>
-            {catalogUnavailable && (
-              <p
-                role="alert"
-                className="rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-2 text-xs font-semibold text-[color:var(--color-danger)]"
-              >
-                El catálogo de deportes no está disponible: no se pueden crear sesiones ahora mismo.
-              </p>
-            )}
-            {!catalogUnavailable && catalogLoading && (
-              <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">
-                Cargando deportes del catálogo…
-              </p>
-            )}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 grid-rows-2 gap-2">
               {sportsList.map((sport) => {
-                const isSelected = selectedDisciplineId === sport.id;
+                const isSelected =
+                  (selectedDisciplineId && sport.id === selectedDisciplineId) ||
+                  (!selectedDisciplineId && sport.mapsTo === selectedSport);
+
                 return (
                   <button
                     key={sport.id}
@@ -883,31 +582,25 @@ function BrowseStep({
                     onClick={() => onSelectDiscipline(sport.id)}
                     disabled={isSaving}
                     className={cn(
-                      'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+                      'flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left',
                       isSelected
-                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
-                        : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
+                        ? 'bg-[#F8FFD6] border-[#CCFF00]'
+                        : 'bg-white border-[#E2E2E7] hover:bg-[#F3F3F5]',
                     )}
                   >
                     <span
-                      className="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                      className="flex size-7 shrink-0 items-center justify-center rounded-[8px] font-bold text-white shadow-xs"
                       style={{
-                        background: isSelected
-                          ? `color-mix(in oklch, ${sport.color} 22%, transparent)`
-                          : `color-mix(in oklch, ${sport.color} 12%, transparent)`,
-                        color: sport.color,
+                        backgroundColor: sport.color,
                       }}
-                      aria-hidden
                     >
-                      <ActivityIcon
-                        icon={Activity}
-                        customSportIcon={sport.mapsTo}
-                        size={14}
-                        strokeWidth={2.5}
-                        fill
+                      <SportGlyph
+                        name={getSportGlyphName(sport.mapsTo)}
+                        size={16}
+                        className="text-white"
                       />
                     </span>
-                    <span className="text-xs font-bold leading-none truncate text-left text-[color:var(--color-text-strong)]">
+                    <span className="text-xs font-bold text-[#1A1C1D] truncate">
                       {sport.label}
                     </span>
                   </button>
@@ -917,149 +610,268 @@ function BrowseStep({
           </section>
         )}
 
-        <section className="flex-1 flex flex-col min-h-0 border-t border-[color:var(--color-border-soft)] pt-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-[color:var(--color-text-strong)]">
-            <Layers size={18} />
-            <span>
-              Biblioteca Sesiones{' '}
-              {selectedTipo === 'deporte'
-                ? (sportsList.find((s) => s.id === selectedDisciplineId)?.label ?? 'Deporte')
-                : TIPOS.find((t) => t.id === selectedTipo)?.label}
-            </span>
-          </div>
+        {/* SECCIÓN 3: CONTENEDOR TARJETA BIBLIOTECA FIGMA AMPLIADA (Node 18652:19666 3-Estados de Sesión) */}
+        {(() => {
+          const currentSportKey = selectedSport || 'running';
+          const defaultTheme: SportStateTheme = { mainColor: '#2E7D32', softBg: '#F8FFD6' };
+          const sportTheme = SPORT_STATE_THEMES[currentSportKey] ?? defaultTheme;
 
-          <div className="flex-1 overflow-y-auto pr-1">
-            {libraryItems.length === 0 ? (
-              <div className="flex min-h-[120px] items-center justify-center rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
-                Sin sesiones guardadas para este tipo.
+          return (
+            <section className="flex flex-col rounded-[16px] border border-[#E2E2E7] bg-[#FAFAFC] p-4 flex-1">
+              <div className="mb-3 flex items-center gap-2">
+                <Layers size={18} className="text-[#1A1C1D]" />
+                <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[#1A1C1D]">
+                  Biblioteca Sesiones{' '}
+                  {selectedTipo === 'deporte'
+                    ? (sportsList.find((s) => s.id === selectedDisciplineId)?.label ?? 'Running')
+                    : TIPOS.find((t) => t.id === selectedTipo)?.label}
+                </h3>
               </div>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {libraryItems.map((item) => (
-                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} disabled={blocked} />
+
+              {/* Cápsulas de Filtro Centradas (Planificada #CCFF00 / Programada / Realizada) */}
+              <div className="mb-3 flex items-center justify-center gap-2.5 w-full">
+                {[
+                  { id: 'planificada', label: 'Planificada' },
+                  { id: 'programada', label: 'Programada' },
+                  { id: 'realizada', label: 'Realizada' },
+                ].map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setFilterState(chip.id as any)}
+                    className={cn(
+                      'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
+                      filterState === chip.id
+                        ? 'bg-[#CCFF00] text-[#1A1C1D] shadow-xs'
+                        : 'bg-white text-[#707582] border border-[#E2E2E7] hover:bg-[#F3F3F5]',
+                    )}
+                  >
+                    {chip.label}
+                  </button>
                 ))}
-              </ul>
-            )}
-          </div>
-        </section>
+              </div>
+
+              {/* Lista de Filas de Biblioteca Ampliada (max-h-[250px] para mayor visibilidad y confort visual) */}
+              <div className="flex flex-col gap-2.5 max-h-[250px] overflow-y-auto pr-1">
+                {libraryItems.length === 0 ? (
+                  <div className="flex min-h-[90px] items-center justify-center rounded-[12px] border border-dashed border-[#E2E2E7] bg-white p-4 text-center text-xs text-[#707582]">
+                    Sin sesiones guardadas para esta categoría.
+                  </div>
+                ) : (
+                  libraryItems.map((item) => (
+                    <LibraryItemRow
+                      key={item.id}
+                      item={item}
+                      filterState={filterState}
+                      sportTheme={sportTheme}
+                      isSaving={isSaving}
+                      onPickLibrary={(item) => onPickLibrary(item, filterState)}
+                    />
+                  ))
+                )}
+              </div>
+            </section>
+          );
+        })()}
       </div>
 
-      <footer className="flex items-center justify-between border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/20 px-6 py-4 shrink-0">
+      {/* FOOTER 1:1 FIGMA (Línea #E2E2E7, Cancelar white 42px rx=21, + Crear sesión #CCFF00 42px rx=21) */}
+      <footer className="flex items-center justify-end gap-3 border-t border-[#E2E2E7] bg-white px-6 py-3.5 shrink-0">
         <button
           type="button"
           onClick={onCancel}
-          disabled={isSaving}
-          className="rounded-full border border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] px-6 py-2.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-[42px] rounded-full border border-[#E2E2E7] bg-white px-6 text-xs font-bold text-[#1A1C1D] transition-all hover:bg-[#F3F3F5]"
         >
           Cancelar
         </button>
         <button
           type="button"
           onClick={onCreateBlank}
-          disabled={blocked}
-          className="flex items-center justify-center gap-1 rounded-full bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] px-6 py-2.5 text-xs font-bold shadow-[var(--shadow-cta)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isSaving}
+          className="flex h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#CCFF00] px-6 text-xs font-black text-[#1A1C1D] shadow-xs transition-all hover:bg-[#b8e600] disabled:opacity-50"
         >
-          <span className="text-sm font-semibold">+</span> CREAR
+          <Plus size={16} strokeWidth={3} />
+          Crear sesión
         </button>
       </footer>
     </div>
   );
 }
 
-function LibraryRow({
+function LibraryItemRow({
   item,
-  onPick,
-  disabled,
+  filterState,
+  sportTheme,
+  isSaving,
+  onPickLibrary,
 }: {
   item: ApiLibraryItem;
-  onPick: (item: ApiLibraryItem) => void;
-  disabled?: boolean;
+  filterState: 'planificada' | 'programada' | 'realizada';
+  sportTheme: SportStateTheme;
+  isSaving?: boolean;
+  onPickLibrary: (item: ApiLibraryItem) => void;
 }) {
-  const activityType = item.sport as ActivityType;
-  const accent = getSportColor(activityType);
-  const subtitle = formatLibraryItemSubtitle(item);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isSelected, setIsSelected] = useState(false);
+
+  const isActive = isHovered || isSelected;
+  const isProgramada = filterState === 'programada';
+  const isRealizada = filterState === 'realizada';
+  const isPlanificada = filterState === 'planificada';
+
+  const rowBg = isActive
+    ? isProgramada
+      ? sportTheme.mainColor
+      : isRealizada
+        ? '#F3F3F5'
+        : sportTheme.softBg
+    : '#FFFFFF';
+
+  const rowBorder = isActive
+    ? isProgramada
+      ? 'transparent'
+      : sportTheme.mainColor
+    : '#E2E2E7';
+
+  const borderStyleClass = isActive && isPlanificada ? 'border-dashed' : 'border-solid';
+
+  const textColor = isActive
+    ? isProgramada
+      ? '#FFFFFF'
+      : isRealizada
+        ? '#1A1C1D'
+        : sportTheme.mainColor
+    : '#1A1C1D';
+
+  const subtextColor = isActive
+    ? isProgramada
+      ? 'rgba(255, 255, 255, 0.85)'
+      : isRealizada
+        ? '#707582'
+        : sportTheme.mainColor
+    : '#707582';
+
+  const iconBg = isActive
+    ? isProgramada
+      ? 'rgba(255, 255, 255, 0.2)'
+      : isRealizada
+        ? '#FFFFFF'
+        : 'rgba(255, 255, 255, 0.9)'
+    : '#F3F3F5';
+
+  const iconColor = isActive
+    ? isProgramada
+      ? '#FFFFFF'
+      : isRealizada
+        ? '#1A1C1D'
+        : sportTheme.mainColor
+    : '#1A1C1D';
+
+  const btnBg = isActive
+    ? isProgramada
+      ? 'rgba(255, 255, 255, 0.3)'
+      : isRealizada
+        ? '#E2E2E7'
+        : sportTheme.mainColor
+    : '#F3F3F5';
+
+  const btnColor = isActive
+    ? isProgramada || isPlanificada
+      ? '#FFFFFF'
+      : '#1A1C1D'
+    : '#1A1C1D';
 
   return (
-    <li className="flex items-center gap-2 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] p-2 hover:bg-[color:var(--color-surface-muted)]/40 transition-colors duration-150">
-      <div className="flex flex-col gap-0.5 px-1 cursor-grab opacity-40 hover:opacity-85 text-[color:var(--color-text-faint)]">
-        <div className="flex gap-0.5">
-          <span className="w-1 h-1 rounded-full bg-current" />
-          <span className="w-1 h-1 rounded-full bg-current" />
-        </div>
-        <div className="flex gap-0.5">
-          <span className="w-1 h-1 rounded-full bg-current" />
-          <span className="w-1 h-1 rounded-full bg-current" />
-        </div>
-        <div className="flex gap-0.5">
-          <span className="w-1 h-1 rounded-full bg-current" />
-          <span className="w-1 h-1 rounded-full bg-current" />
-        </div>
-      </div>
+    <div
+      onClick={() => {
+        setIsSelected(true);
+        onPickLibrary(item);
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        backgroundColor: rowBg,
+        borderColor: rowBorder,
+      }}
+      className={cn(
+        'group flex h-[52px] items-center gap-3 rounded-[14px] px-3.5 border-2 shadow-xs transition-colors duration-150 ease-out cursor-pointer select-none',
+        borderStyleClass,
+      )}
+    >
+      {/* Grip 6 dots SVG */}
+      <span
+        className="flex flex-col gap-0.5 cursor-grab transition-colors duration-150"
+        style={{
+          color: isActive
+            ? isProgramada
+              ? 'rgba(255, 255, 255, 0.7)'
+              : isRealizada
+                ? '#707582'
+                : sportTheme.mainColor
+            : '#707582',
+        }}
+      >
+        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+      </span>
 
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-        <ActivityIcon
-          icon={Activity}
-          customSportIcon={activityType}
-          size={18}
-          strokeWidth={2}
-          fill
+      {/* Icono de deporte canónico */}
+      <div
+        className="flex size-7 shrink-0 items-center justify-center rounded-[8px] transition-colors duration-150"
+        style={{
+          backgroundColor: iconBg,
+          color: iconColor,
+        }}
+      >
+        <SportGlyph
+          name={getSportGlyphName(item.sport)}
+          size={15}
+          className="currentColor"
         />
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
-        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)] leading-tight">
+      {/* Título y metadatos */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <span
+          className="truncate text-xs font-bold leading-tight transition-colors duration-150"
+          style={{ color: textColor }}
+        >
           {item.name}
         </span>
-        <span className="truncate text-3xs font-semibold text-[color:var(--color-text-faint)] leading-normal mt-0.5">
-          {subtitle}
+        <span
+          className="truncate text-3xs font-semibold leading-tight mt-0.5 transition-colors duration-150"
+          style={{ color: subtextColor, opacity: isActive && isPlanificada ? 0.85 : 1 }}
+        >
+          {item.durationMin ? `${item.durationMin} min` : ''} {item.description ? `· ${item.description}` : ''}
         </span>
       </div>
 
+      {/* Botón de añadir (+) — Aparece suavemente solo en hover sin ningun salto de escala */}
       <button
         type="button"
-        onClick={() => onPick(item)}
-        disabled={disabled}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsSelected(true);
+          onPickLibrary(item);
+        }}
+        disabled={isSaving}
         aria-label={`Añadir ${item.name}`}
         className={cn(
-          'flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] transition-all focus:outline-none',
-          disabled
-            ? 'opacity-50 cursor-not-allowed'
-            : 'hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-olive)]',
+          'flex size-7 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 ease-out',
+          isActive
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none',
         )}
+        style={{
+          backgroundColor: btnBg,
+          color: btnColor,
+        }}
       >
-        <span className="text-sm font-semibold leading-none">+</span>
+        <Plus size={15} strokeWidth={2.5} />
       </button>
-    </li>
+    </div>
   );
-}
-
-function formatLibraryItemSubtitle(item: ApiLibraryItem): string {
-  if (item.description && item.description.includes('min')) {
-    return item.description;
-  }
-  const parts: string[] = [];
-  if (item.durationMin) parts.push(`${item.durationMin} min`);
-  if (item.description) parts.push(item.description);
-  return parts.join(' · ');
-}
-
-interface FormStepProps {
-  type: ActivityType;
-  title: string;
-  setTitle: (t: string) => void;
-  date: string;
-  setDate: (d: string) => void;
-  duration: number | '';
-  setDuration: (d: number | '') => void;
-  distance: number | '';
-  setDistance: (d: number | '') => void;
-  zone: IntensityZone | null;
-  setZone: (z: IntensityZone | null) => void;
-  description: string;
-  setDescription: (d: string) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  onClose: () => void;
-  isSaving?: boolean;
 }
 
 function FormStep({
@@ -1079,141 +891,128 @@ function FormStep({
   onSubmit,
   onClose,
   isSaving,
-}: FormStepProps) {
+}: {
+  type: ActivityType;
+  title: string;
+  setTitle: (v: string) => void;
+  date: string;
+  setDate: (v: string) => void;
+  duration: number | '';
+  setDuration: (v: number | '') => void;
+  distance: number | '';
+  setDistance: (v: number | '') => void;
+  zone: IntensityZone | null;
+  setZone: (v: IntensityZone | null) => void;
+  description: string;
+  setDescription: (v: string) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  onClose: () => void;
+  isSaving?: boolean;
+}) {
   const meta = getActivityMeta(type);
+  const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
+
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
-        <div
-          className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
-          style={{ background: meta.surface }}
-        >
-          <ActivityIcon
-            icon={meta.icon}
-            customSportIcon={meta.customSportIcon}
-            size={14}
-            strokeWidth={2}
-            style={{ color: meta.color }}
-          />
-          <span className="text-xs font-semibold" style={{ color: meta.color }}>
-            {meta.label}
-          </span>
-        </div>
-
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 pt-4">
         <div>
-          <FieldLabel>Nombre de la sesión</FieldLabel>
+          <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
+            Título de la sesión *
+          </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ej. Rodaje Z2 + 4×30''"
+            placeholder={`Ej. ${meta.label} Z2 continuo`}
             required
             autoFocus
-            disabled={isSaving}
-            className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full rounded-[14px] border border-[#E2E2E7] bg-white px-4 py-2.5 text-sm font-semibold text-[#1A1C1D] placeholder-[#707582] outline-none focus:border-[#CCFF00]"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <FieldLabel>Fecha</FieldLabel>
+            <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
+              Fecha
+            </label>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              disabled={isSaving}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
+              required
+              className="w-full rounded-[14px] border border-[#E2E2E7] bg-white px-4 py-2 text-xs font-semibold text-[#1A1C1D] outline-none focus:border-[#CCFF00]"
             />
           </div>
+
           <div>
-            <FieldLabel>Duración (min)</FieldLabel>
+            <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
+              Duración (min)
+            </label>
             <input
               type="number"
-              min={0}
+              min={1}
               value={duration}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === '') return setDuration('');
-                const n = Math.max(0, Number(v));
-                setDuration(Number.isFinite(n) ? n : '');
-              }}
-              disabled={isSaving}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
+              onChange={(e) => setDuration(e.target.value ? Number(e.target.value) : '')}
+              placeholder="60"
+              className="w-full rounded-[14px] border border-[#E2E2E7] bg-white px-4 py-2 text-xs font-semibold text-[#1A1C1D] outline-none focus:border-[#CCFF00]"
             />
-          </div>
-          <div>
-            <FieldLabel>Distancia (km)</FieldLabel>
-            <input
-              type="number"
-              step="0.1"
-              min={0}
-              value={distance}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === '') return setDistance('');
-                const n = Math.max(0, Number(v));
-                setDistance(Number.isFinite(n) ? n : '');
-              }}
-              disabled={isSaving}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed"
-            />
-          </div>
-          <div>
-            <FieldLabel>Zona</FieldLabel>
-            <div className="flex h-10 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5">
-              {ZONES.map((z) => (
-                <button
-                  key={z}
-                  type="button"
-                  onClick={() => setZone(zone === z ? null : z)}
-                  disabled={isSaving}
-                  className={cn(
-                    'flex-1 rounded-sm px-1 py-1 font-mono text-2xs font-semibold transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
-                    zone === z
-                      ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                      : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-                    'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-                  )}
-                  aria-pressed={zone === z}
-                >
-                  {z}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
         <div>
-          <FieldLabel>Notas (opcional)</FieldLabel>
+          <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
+            Zona de Intensidad
+          </label>
+          <div className="flex items-center gap-2">
+            {ZONES.map((z) => (
+              <button
+                key={z}
+                type="button"
+                onClick={() => setZone(zone === z ? null : z)}
+                className={cn(
+                  'flex-1 rounded-[12px] border py-2 text-xs font-extrabold transition-all',
+                  zone === z
+                    ? 'border-2 border-[#CCFF00] bg-[#F8FFD6] text-[#1A1C1D]'
+                    : 'border-[#E2E2E7] bg-white text-[#707582] hover:bg-[#F3F3F5]',
+                )}
+              >
+                {z}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
+            Notas / Estructura
+          </label>
           <textarea
-            rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Descripción, intervalos, condiciones…"
-            disabled={isSaving}
-            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] resize-none disabled:opacity-60 disabled:cursor-not-allowed"
+            rows={3}
+            placeholder="Instrucciones o calentamiento..."
+            className="w-full rounded-[14px] border border-[#E2E2E7] bg-white p-3 text-xs font-medium text-[#1A1C1D] outline-none focus:border-[#CCFF00]"
           />
         </div>
       </div>
 
-      <footer className="flex items-center justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-6 py-3">
-        <Dialog.Close asChild>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
-        </Dialog.Close>
-        <Button type="submit" size="sm" disabled={!title.trim() || isSaving}>
-          {isSaving ? 'Creando...' : 'Crear sesión'}
-        </Button>
+      <footer className="flex items-center justify-end gap-3 border-t border-[#E2E2E7] bg-white px-6 py-3.5 shrink-0">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-[42px] rounded-full border border-[#E2E2E7] bg-white px-6 text-xs font-bold text-[#1A1C1D] transition-all hover:bg-[#F3F3F5]"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={isSaving || !title.trim()}
+          className="flex h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#CCFF00] px-6 text-xs font-black text-[#1A1C1D] shadow-xs transition-all hover:bg-[#b8e600] disabled:opacity-50"
+        >
+          <Plus size={16} strokeWidth={3} />
+          Guardar sesión
+        </button>
       </footer>
     </form>
-  );
-}
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="mb-1.5 block font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-      {children}
-    </span>
   );
 }

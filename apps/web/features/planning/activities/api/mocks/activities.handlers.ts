@@ -88,8 +88,8 @@ export const activitiesHandlers = [
     const event: CalendarEvent = {
       eventId: crypto.randomUUID(),
       userId: MOCK_USER_ID,
-      // seasonId del evento es Guid? en el DTO: solo se refleja si es un uuid real.
-      seasonId: seasonId && UUID_PATTERN.test(seasonId) ? seasonId : null,
+      // seasonId del evento se refleja si viene informado.
+      seasonId: seasonId ?? null,
       sportDisciplineId,
       sessionPlanId: null,
       sessionId: sessionId ?? null,
@@ -102,7 +102,7 @@ export const activitiesHandlers = [
       date: isoDay(startAtUtc),
       durationMin: durationMinutes,
       title: session?.title ?? null,
-      status: 'planned',
+      status: (body as { status?: string })?.status ?? session?.status ?? 'planned',
     };
     addMockEvent(event);
     return HttpResponse.json(event, { status: 201 });

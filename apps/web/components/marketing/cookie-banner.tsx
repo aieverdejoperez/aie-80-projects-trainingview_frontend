@@ -233,7 +233,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
                       {cat.title}
                     </span>
                     <span
-                      className={`flex h-[20px] items-center rounded-md px-2 text-2xs font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
+                      className={`flex h-[20px] items-center rounded-md px-2 text-2xs font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[color:var(--color-text-strong)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
                     >
                       {cat.badge.label}
                     </span>

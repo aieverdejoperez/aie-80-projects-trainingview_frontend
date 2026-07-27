@@ -56,7 +56,7 @@ export function Challenges() {
             <span className="font-[family-name:var(--font-display)] text-base font-semibold text-[color:var(--color-text-strong)]">
               Reto: 100 km en Marzo
             </span>
-            <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-primary)_20%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1px] text-[var(--color-primary-deep)]">
+            <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-primary)_20%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1px] text-[color:var(--color-text-strong)]">
               En curso
             </span>
           </div>

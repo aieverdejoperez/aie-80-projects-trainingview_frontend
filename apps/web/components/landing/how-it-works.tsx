@@ -60,7 +60,7 @@ export function HowItWorks() {
                     className="text-[color:var(--color-text-strong)]"
                   />
                 </span>
-                <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold text-[var(--color-primary-deep)]">
+                <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-strong)]">
                   {step.time}
                 </span>
               </div>

@@ -443,13 +443,13 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-xl p-2 shadow-sm',
+        'flex flex-col gap-1.5 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-2xl p-3 shadow-xs',
         isSelected
-          ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
+          ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
           : 'border-[color:var(--color-card-border)]/50',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm',
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed shadow-xs',
       )}
       onDragOver={(e) => {
         e.preventDefault();
@@ -467,16 +467,17 @@ function DayCell({
       }}
     >
       {/* Cabecera del día (Número) */}
-      <div className="flex items-center mb-1 px-1 pt-1">
+      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'text-lg font-bold transition-all focus:outline-none hover:text-[color:var(--color-primary)]',
+            'flex size-7 items-center justify-center rounded-full text-xs font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'text-[color:var(--color-primary)]'
-              : 'text-[color:var(--color-text-strong)]',
-            isSelected && 'ring-2 ring-[color:var(--color-primary)]/30 rounded-full px-2 -ml-2',
+              ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              : isSelected
+                ? 'bg-[color:var(--color-surface-inverse)] text-[color:var(--color-surface)] shadow-xs'
+                : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
           {cell.dayNumber}
@@ -484,7 +485,7 @@ function DayCell({
       </div>
 
       {/* Lista de chips de sesión */}
-      <div className="flex flex-col gap-1.5 px-1">
+      <div className="flex flex-col gap-1.5 px-0.5">
         {chipsToRender.map((chip) => (
           <SessionChip
             key={chip.eventId}
@@ -502,13 +503,13 @@ function DayCell({
         ))}
       </div>
 
-      {/* Botón "+" para añadir sesión */}
+      {/* Botón "+" para añadir sesión (Figma 17152:25412 - Siempre visible) */}
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-md text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+        className="mt-auto flex h-[30px] w-full items-center justify-center rounded-lg border border-dashed border-[color:var(--color-card-border)] text-[color:var(--color-text-faint)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
-        <Icon name="plus" size={14} className="opacity-60" />
+        <span className="text-sm font-medium leading-none">+</span>
       </button>
     </div>
   );
@@ -541,14 +542,14 @@ function SessionChip({
 
       return (
         <div
-          className="w-full overflow-hidden rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm cursor-grab active:cursor-grabbing"
+          className="w-full overflow-hidden rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-xs cursor-grab active:cursor-grabbing"
           draggable={true}
           onDragStart={(e) => {
             e.dataTransfer.setData('text/plain', chip.eventId);
             e.dataTransfer.effectAllowed = 'move';
           }}
         >
-          {/* Header of the expanded chip (smaller) */}
+          {/* Header of the expanded chip */}
           <button
             type="button"
             onClick={onClick}
@@ -557,16 +558,16 @@ function SessionChip({
               onOpenSession?.(chip.eventId);
             }}
             className={cn(
-              'w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity',
+              'w-full text-left px-2.5 py-1.5 flex items-center gap-2.5 focus:outline-none hover:opacity-90 transition-opacity',
               isCompleted
-                ? 'bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200'
+                ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] border-b border-[color:var(--color-card-border)]'
                 : isDraft
                   ? 'border-b border-dashed'
                   : 'text-white',
             )}
             style={{
               backgroundColor: isDraft
-                ? `color-mix(in oklch, ${sportColor} 8%, transparent)`
+                ? `color-mix(in oklch, ${sportColor} 10%, transparent)`
                 : !isCompleted
                   ? sportColor
                   : undefined,
@@ -576,7 +577,7 @@ function SessionChip({
           >
             <SportGlyph
               name={chip.sport!}
-              size={14}
+              size={24}
               className={cn(
                 'shrink-0',
                 isCompleted ? 'text-slate-800' : !isDraft ? 'text-white' : '',
@@ -585,8 +586,8 @@ function SessionChip({
             />
             <span
               className={cn(
-                'text-2xs font-semibold leading-none truncate',
-                isCompleted ? 'text-slate-900' : '',
+                'text-xs font-semibold leading-none truncate',
+                isCompleted ? 'text-[color:var(--color-text-strong)]' : '',
               )}
               style={isDraft ? { color: sportColor } : undefined}
             >
@@ -614,7 +615,7 @@ function SessionChip({
                   {/* Column 1: Zone badge */}
                   <span className="flex-1 flex items-center">
                     <span
-                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-sm font-bold text-slate-900 text-3xs leading-none"
+                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-xs font-bold text-slate-900 text-3xs leading-none"
                       style={{ backgroundColor: `var(${zone.colorVar})` }}
                     >
                       {zone.label}
@@ -654,12 +655,21 @@ function SessionChip({
         className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
         style={styles.style}
       >
-        <SportGlyph
-          name={chip.sport!}
-          size={16}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
-          style={styles.iconStyle}
-        />
+        {styles.useTileBadge ? (
+          <div
+            className="flex size-6 shrink-0 items-center justify-center rounded-md shadow-2xs"
+            style={{ backgroundColor: styles.tileBg }}
+          >
+            <SportGlyph name={chip.sport!} size={15} className="text-white" />
+          </div>
+        ) : (
+          <SportGlyph
+            name={chip.sport!}
+            size={24}
+            className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
+            style={styles.iconStyle}
+          />
+        )}
         <div className="flex flex-col min-w-0 flex-1">
           <span
             className={cn('capitalize truncate font-semibold leading-tight', styles.titleClassName)}

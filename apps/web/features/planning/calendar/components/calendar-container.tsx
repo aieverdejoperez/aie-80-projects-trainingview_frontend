@@ -91,16 +91,26 @@ export function applyOptimisticMove(
   );
 }
 
-/**
- * Disciplina del evento para pintar icono y color.
- *
- * ⚠️ Devuelve SIEMPRE `null` hoy: el DTO real trae `sportDisciplineId` (uuid) y el frontend
- * no tiene todavía cableado el catálogo de disciplinas que lo traduzca a un nombre de glyph.
- * Los chips salen con el estilo neutro en vez de con un deporte inventado. Aquí es donde se
- * enchufa el catálogo cuando exista; ni la rejilla ni el sidebar cambian.
- */
-function sportOf(_event: CalendarEvent): CalendarSportGlyph | null {
-  return null;
+function sportOf(event: CalendarEvent): CalendarSportGlyph | null {
+  const map: Record<string, CalendarSportGlyph> = {
+    // Canonical UUIDs
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01': 'swimming',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02': 'cycling',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03': 'running',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04': 'strength',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05': 'running',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06': 'trail',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07': 'swimming',
+    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08': 'running',
+
+    // Pre-seeded Fixture UUIDs (d15c0000-...)
+    'd15c0000-0000-4000-8000-000000000001': 'running',
+    'd15c0000-0000-4000-8000-000000000002': 'cycling',
+    'd15c0000-0000-4000-8000-000000000003': 'swimming',
+    'd15c0000-0000-4000-8000-000000000004': 'strength',
+    'd15c0000-0000-4000-8000-000000000009': 'running',
+  };
+  return map[event.sportDisciplineId] ?? null;
 }
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -170,7 +180,7 @@ function buildMonthGrid(
   const gridStart = new Date(first);
   gridStart.setUTCDate(first.getUTCDate() - firstDow);
 
-  const weekdayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const weekdayLabels = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
   const weeks: CalendarDayCell[][] = [];
   const cursor = new Date(gridStart);

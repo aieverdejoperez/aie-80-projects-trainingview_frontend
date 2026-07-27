@@ -47,6 +47,15 @@ function eventInstant(event: CalendarEvent): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+function matchesSeasonId(eventSeasonId: string | null, targetSeasonId: string | null): boolean {
+  if (!targetSeasonId) return true;
+  if (!eventSeasonId) return true;
+  if (eventSeasonId === targetSeasonId) return true;
+  // Match sample-1 <-> 2d580000-0000-4000-8000-000000000001 alias in mock mode
+  const aliases = new Set(['sample-1', '2d580000-0000-4000-8000-000000000001']);
+  return aliases.has(eventSeasonId) && aliases.has(targetSeasonId);
+}
+
 export const calendarHandlers = [
   // GET /activities/calendar → CalendarEvent[].
   //
@@ -69,7 +78,7 @@ export const calendarHandlers = [
       if (instant === null) return false;
       if (!Number.isNaN(fromUtc) && instant < fromUtc) return false;
       if (!Number.isNaN(toUtc) && instant > toUtc) return false;
-      if (seasonId && event.seasonId !== seasonId) return false;
+      if (seasonId && !matchesSeasonId(event.seasonId, seasonId)) return false;
       if (hasSessionPlanRaw !== null) {
         const wants = hasSessionPlanRaw === 'true';
         if (wants !== (event.sessionPlanId !== null)) return false;
