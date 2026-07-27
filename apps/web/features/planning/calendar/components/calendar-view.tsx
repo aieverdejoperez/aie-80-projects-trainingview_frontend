@@ -546,9 +546,7 @@ function SessionChip({
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
-  const isCompleted = chip.status === 'completed';
-  const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  const styles = getChipStyle(chip);
 
   return (
     <button
@@ -563,55 +561,37 @@ function SessionChip({
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex items-center gap-2.5 w-full text-left py-1 px-0.5 rounded-lg transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus:outline-none cursor-grab active:cursor-grabbing group/chip"
+      className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
+      style={styles.style}
     >
-      {chip.sport === null ? (
-        <span
-          aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
-        />
-      ) : isCompleted ? (
-        // REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
-        <span
-          aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
-          style={{ borderColor: sportColor }}
+      {styles.useTileBadge ? (
+        <div
+          className="flex size-6 shrink-0 items-center justify-center rounded-md shadow-2xs"
+          style={{ backgroundColor: styles.tileBg }}
         >
-          <SportGlyph name={chip.sport} size={18} className="text-black" />
-        </span>
-      ) : isDraft ? (
-        // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
-        <span
-          aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-dashed shadow-2xs"
-          style={{
-            backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
-            borderColor: sportColor,
-            color: sportColor,
-          }}
-        >
-          <SportGlyph name={chip.sport} size={18} style={{ color: sportColor }} />
-        </span>
+          <SportGlyph name={chip.sport!} size={15} className="text-white" />
+        </div>
       ) : (
-        // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
-        <span
-          aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
-          style={{ backgroundColor: sportColor }}
-        >
-          <SportGlyph name={chip.sport} size={18} className="text-white" />
-        </span>
+        <SportGlyph
+          name={chip.sport!}
+          size={24}
+          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
+          style={styles.iconStyle}
+        />
       )}
-
-      <div className="flex flex-col min-w-0 flex-1 gap-0">
-        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)] leading-snug">
+      <div className="flex flex-col min-w-0 flex-1">
+        <span
+          className={cn('capitalize truncate font-semibold leading-tight', styles.titleClassName)}
+          style={styles.titleStyle}
+        >
+          {chip.title || getSportName(chip.sport)}
+        </span>
+        <span
+          className={cn('truncate leading-tight', styles.labelClassName)}
+          style={styles.labelStyle}
+        >
           {chip.primaryLabel}
         </span>
-        {chip.secondaryLabel && (
-          <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)] leading-snug">
-            {chip.secondaryLabel}
-          </span>
-        )}
       </div>
     </button>
   );
