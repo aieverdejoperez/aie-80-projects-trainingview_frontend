@@ -1,0 +1,190 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { HTTPError } from 'ky';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ROUTES } from '@/lib/routes/gen';
+import { withSeasonSlug } from '../lib/season-slug';
+
+// ─── Fixtures y estado mutable de los mocks ──────────────────────────────────
+
+const SEASON_SLUG = 'planning-anual-triatlon-ample1';
+
+function makeHttpError(status: number, statusText: string) {
+  return new HTTPError(
+    new Response(null, { status, statusText }),
+    new Request('http://localhost/plan/missing-plan'),
+    {} as never,
+  );
+}
+
+function queryStub(overrides: Record<string, unknown> = {}) {
+  return {
+    data: undefined,
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+    ...overrides,
+  };
+}
+
+function mutationStub() {
+  return {
+    mutate: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  };
+}
+
+const testState = vi.hoisted(() => ({
+  params: { seasonSlug: 'planning-anual-triatlon-ample1', planId: 'missing-plan' } as Record<
+    string,
+    string
+  >,
+  push: vi.fn(),
+  planDetail: {} as Record<string, unknown>,
+  versions: {} as Record<string, unknown>,
+}));
+
+const planningState = vi.hoisted(() => {
+  const state = {
+    active: {
+      id: 'plan-store',
+      name: 'Planificación v1',
+      sport: 'triathlon',
+      start_date: '2026-01-01',
+      end_date: '2026-12-31',
+    },
+    past: [] as unknown[],
+    future: [] as unknown[],
+    isDirty: false,
+    renamePlanning: () => {},
+    setSport: () => {},
+    setRange: () => {},
+    undo: () => {},
+    redo: () => {},
+    hydratePlanning: () => {},
+    setActivePlanning: () => {},
+  };
+  return state;
+});
+
+vi.mock('next/navigation', () => ({
+  useParams: () => testState.params,
+  useRouter: () => ({ push: testState.push, replace: testState.push }),
+}));
+
+vi.mock('../api/queries', () => ({
+  usePlanDetailQuery: () => testState.planDetail,
+  usePlanVersionsQuery: () => testState.versions,
+  useUpdatePlanMutation: () => mutationStub(),
+  useActivatePlanMutation: () => mutationStub(),
+  useCreatePlanMutation: () => mutationStub(),
+}));
+
+vi.mock('../season-store', () => ({
+  useActiveSeason: () => ({
+    id: 'season-1',
+    name: 'Planning anual triatlón 2026',
+    sport: 'triathlon',
+  }),
+}));
+
+vi.mock('../store', () => {
+  const usePlanningCreatorStore = (selector: (s: typeof planningState) => unknown) =>
+    selector(planningState);
+  usePlanningCreatorStore.getState = () => planningState;
+  return { usePlanningCreatorStore };
+});
+
+vi.mock('../use-planning-persistence', () => ({
+  usePlanningPersistence: () => ({
+    status: 'idle',
+    error: null,
+    savePlan: () => {},
+    createMacrocycle: () => {},
+  }),
+}));
+
+// Paneles pesados (gráficas, editor drag&drop): irrelevantes para los estados de error.
+vi.mock('./planning-chart-frame', () => ({ PlanningChartFrame: () => null }));
+vi.mock('./planning-editor', () => ({ PlanningEditor: () => null }));
+vi.mock('./season-roadmap', () => ({ SeasonRoadmap: () => null }));
+vi.mock('./volume-time-sheet', () => ({ VolumeTimeSheet: () => null }));
+vi.mock('./reorderable-panel', () => ({
+  ReorderablePanel: () => null,
+  usePanelOrder: () => ({ order: [], move: () => {} }),
+}));
+
+import { SeasonsCreatorView } from './seasons-creator';
+
+describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
+  beforeEach(() => {
+    testState.params = { seasonSlug: SEASON_SLUG, planId: 'missing-plan' };
+    testState.push = vi.fn();
+    testState.versions = queryStub({
+      data: {
+        plannings: [{ id: 'plan-active', name: 'Planificación principal', is_active: true }],
+      },
+    });
+  });
+
+  it('un 404 del plan muestra el estado "no existe" con acción hacia el plan activo', async () => {
+    testState.planDetail = queryStub({
+      isError: true,
+      error: makeHttpError(404, 'Not Found'),
+    });
+
+    render(<SeasonsCreatorView userId="user-1" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Este plan no existe o fue eliminado.');
+    // Sin Reintentar: reintentar un 404 es un botón que jamás funcionará.
+    expect(screen.queryByRole('button', { name: /Reintentar/ })).not.toBeInTheDocument();
+
+    const action = screen.getByRole('button', { name: 'Ir a la planificación activa' });
+    await userEvent.click(action);
+
+    const expected = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), SEASON_SLUG).replace(
+      '[planId]',
+      'plan-active',
+    );
+    expect(testState.push).toHaveBeenCalledWith(expected);
+  });
+
+  it('un 404 sin plan activo ofrece ir al listado de planes', async () => {
+    testState.planDetail = queryStub({
+      isError: true,
+      error: makeHttpError(404, 'Not Found'),
+    });
+    testState.versions = queryStub({
+      data: { plannings: [{ id: 'plan-1', name: 'Planificación v1', is_active: false }] },
+    });
+
+    render(<SeasonsCreatorView userId="user-1" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Este plan no existe o fue eliminado.');
+
+    const action = screen.getByRole('button', { name: 'Ir al listado de planes' });
+    await userEvent.click(action);
+
+    expect(testState.push).toHaveBeenCalledWith(
+      withSeasonSlug(ROUTES.app.season.bySeason.plan(), SEASON_SLUG),
+    );
+  });
+
+  it('un 500 del plan conserva el error con Reintentar', () => {
+    testState.planDetail = queryStub({
+      isError: true,
+      error: makeHttpError(500, 'Internal Server Error'),
+    });
+
+    render(<SeasonsCreatorView userId="user-1" />);
+
+    expect(screen.queryByText('Este plan no existe o fue eliminado.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+    expect(testState.push).not.toHaveBeenCalled();
+  });
+});

@@ -12,6 +12,7 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
+import { HTTPError } from 'ky';
 import {
   Check,
   ChevronDown,
@@ -253,6 +254,41 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
+
+  // 404 del detalle: el plan de la URL no existe (borrado o id inválido). Reintentar
+  // jamás lo resucitará, así que en vez del error terminal se ofrece una salida
+  // visible hacia el plan activo (o el listado si no hay). Sin redirect silencioso.
+  const planNotFound =
+    Boolean(urlPlanId) &&
+    planDetailQuery.isError &&
+    planDetailQuery.error instanceof HTTPError &&
+    planDetailQuery.error.response.status === 404;
+
+  if (planNotFound) {
+    return (
+      <div
+        role="alert"
+        className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-6 text-center"
+      >
+        <p className="text-sm font-semibold text-[color:var(--color-text)]">
+          Este plan no existe o fue eliminado.
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            if (activePlan) {
+              navigateToPlan(activePlan.id);
+            } else if (seasonSlug) {
+              router.push(withSeasonSlug(ROUTES.app.season.bySeason.plan(), seasonSlug));
+            }
+          }}
+        >
+          {activePlan ? 'Ir a la planificación activa' : 'Ir al listado de planes'}
+        </Button>
+      </div>
+    );
+  }
 
   const hasError =
     createPlanMutation.isError ||
