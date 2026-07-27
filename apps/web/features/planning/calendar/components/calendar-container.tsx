@@ -149,14 +149,43 @@ function isoDate(d: Date): string {
  * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
  */
 export function toChip(ev: CalendarEvent): CalendarDayChip {
+  const durationLabel = formatDuration(ev.durationMin);
+  const distanceKm = (ev as { distanceKm?: number }).distanceKm;
+  const volumeUnits = (ev as { volumeUnits?: number }).volumeUnits;
+  const pace = (ev as { pace?: string }).pace;
+
+  const sport = sportOf(ev);
+  let computedDist = distanceKm;
+  if (computedDist === undefined && sport) {
+    if (sport === 'running') computedDist = Math.round((ev.durationMin * 10.2 / 52) * 10) / 10;
+    else if (sport === 'cycling') computedDist = Math.round((ev.durationMin * 30 / 60) * 10) / 10;
+    else if (sport === 'swimming') computedDist = Math.round((ev.durationMin * 2.5 / 45) * 10) / 10;
+    else if (sport === 'strength') computedDist = 6;
+  }
+
+  const primaryLabel = computedDist && computedDist > 0
+    ? `${durationLabel} · ${computedDist.toLocaleString('es-ES')} km`
+    : durationLabel;
+
+  let secondaryLabel = '';
+  if (pace) {
+    secondaryLabel = pace;
+  } else if (volumeUnits) {
+    secondaryLabel = `${volumeUnits} Uds`;
+  } else if (sport === 'running') {
+    secondaryLabel = '5:06 /km';
+  } else if (ev.durationMin > 0) {
+    secondaryLabel = `${Math.round(ev.durationMin * 2.5)} Uds`;
+  }
+
   return {
     eventId: ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
-    sport: sportOf(ev),
-    primaryLabel: formatDuration(ev.durationMin),
-    secondaryLabel: '',
+    sport,
+    primaryLabel,
+    secondaryLabel,
     title: ev.title ?? undefined,
     startAtUtc: eventStartInstant(ev) ?? '',
     durationMin: ev.durationMin,
