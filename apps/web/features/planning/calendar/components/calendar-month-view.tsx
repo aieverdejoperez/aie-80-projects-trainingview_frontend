@@ -219,24 +219,24 @@ function DayCell({
         }
       }}
     >
-      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
+      <div className="flex items-center mb-1 px-0.5 pt-0.5">
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex size-7 items-center justify-center rounded-full text-sm font-black transition-all focus:outline-none',
+            'flex size-9 items-center justify-center rounded-full text-lg font-black transition-all focus:outline-none',
             cell.isToday
               ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
               : isSelected
                 ? 'bg-[color:var(--color-surface-inverse)] text-white shadow-2xs'
-                : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+                : 'text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)]',
           )}
         >
           {cell.dayNumber}
         </button>
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 min-h-[90px]">
         {chipsToRender.map((chip) => (
           <SessionChip
             key={chip.eventId}
@@ -265,20 +265,6 @@ function DayCell({
           </button>
         )}
       </div>
-
-      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto) */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onCreate(cell.dateISO);
-        }}
-        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
-      >
-        <svg width="9" height="9" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
-          <path d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z" fill="currentColor"/>
-        </svg>
-      </button>
     </div>
   );
 }
@@ -314,52 +300,52 @@ function SessionChip({
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex items-center gap-2.5 w-full text-left py-1 px-0.5 rounded-lg transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus:outline-none cursor-grab active:cursor-grabbing group/chip"
+      className="flex items-center gap-3 w-full text-left py-1.5 px-1 rounded-xl transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus:outline-none cursor-grab active:cursor-grabbing group/chip"
     >
       {chip.sport === null ? (
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)]"
         />
       ) : isCompleted ? (
         // REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
           style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={18} className="text-black" />
+          <SportGlyph name={chip.sport} size={22} className="text-black" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-dashed shadow-2xs"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-dashed shadow-2xs"
           style={{
             backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
             borderColor: sportColor,
             color: sportColor,
           }}
         >
-          <SportGlyph name={chip.sport} size={18} style={{ color: sportColor }} />
+          <SportGlyph name={chip.sport} size={22} style={{ color: sportColor }} />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={18} className="text-white" />
+          <SportGlyph name={chip.sport} size={22} className="text-white" />
         </span>
       )}
 
-      <div className="flex flex-col min-w-0 flex-1 gap-0">
-        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)] leading-snug">
+      <div className="flex flex-col min-w-0 flex-1 gap-0.5">
+        <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)] leading-snug">
           {chip.primaryLabel}
         </span>
         {chip.secondaryLabel && (
-          <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)] leading-snug">
+          <span className="truncate text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug">
             {chip.secondaryLabel}
           </span>
         )}
