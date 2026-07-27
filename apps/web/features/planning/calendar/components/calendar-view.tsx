@@ -503,13 +503,13 @@ function DayCell({
         ))}
       </div>
 
-      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto) */}
+      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */}
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-card-border)] text-[color:var(--color-text-faint)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
+        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
-        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
+        <svg width="9" height="9" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
           <path d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z" fill="currentColor"/>
         </svg>
       </button>
