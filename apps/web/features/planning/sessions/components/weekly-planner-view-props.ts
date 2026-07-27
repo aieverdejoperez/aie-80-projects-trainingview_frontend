@@ -31,10 +31,11 @@ export interface WeeklyPlannerSessionItemVM {
   title: string;
   time: string;
   detail: string;
+  /** Etiqueta del estado canónico (Borrador · Confirmada · Completada · Saltada). */
+  statusLabel: string;
 }
 
 export interface WeeklyPlannerViewProps {
-  seasonSlug: string;
   currentSeasonName: string;
   seasons: WeeklyPlannerSeasonOption[];
   nextSession: WeeklyPlannerNextSessionVM | null;
@@ -42,4 +43,11 @@ export interface WeeklyPlannerViewProps {
   sessions: WeeklyPlannerSessionItemVM[];
   /** Índice del día actual en la fila L–D (0=lunes … 6=domingo). */
   todayIndex: number;
+  /** Sesión abierta en el editor. */
+  selectedSessionId?: string | null;
+  /** Abre una sesión del listado en el editor. */
+  onSelectSession?: (id: string) => void;
+  /** Alta de sesión (POST training-sessions) + navegación al editor. */
+  onCreateSession?: () => void;
+  creating?: boolean;
 }

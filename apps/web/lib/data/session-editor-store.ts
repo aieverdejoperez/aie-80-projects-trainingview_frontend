@@ -55,8 +55,11 @@ interface SessionEditorState {
   /** Chat. */
   sendUserMessage: (text: string) => void;
   receiveSikuMessage: (text: string) => void;
-  /** Persistencia (mock). */
-  save: () => void;
+  /**
+   * Vuelca en el editor el recurso que devuelve el backend (detalle, alta o
+   * respuesta entera del PATCH). Sustituye el draft: el servidor manda.
+   */
+  hydrate: (session: SessionDraft) => void;
   reset: () => void;
 }
 
@@ -245,10 +248,17 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       };
     }),
 
-  save: () =>
+  hydrate: (session) =>
     set((s) => ({
       ...s,
-      draft: { ...s.draft, dirty: false, status: 'planned' },
+      draft: {
+        ...session,
+        // El hilo SIKU no persiste todavía en el backend (R11 · fuera de alcance):
+        // el recurso llega SIEMPRE con `chat` vacío y no debe borrar la conversación
+        // en curso del panel.
+        chat: session.chat.length > 0 ? session.chat : s.draft.chat,
+      },
+      selectedNodeId: null,
     })),
 
   reset: () =>

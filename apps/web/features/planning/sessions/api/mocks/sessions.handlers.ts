@@ -1,83 +1,194 @@
-// MSW handlers — TRAINING SESSIONS (detalle / listado / patch).
+// MSW handlers — TRAINING SESSIONS (alta / listado / detalle / patch).
 //
-// ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️ El AppApi NO expone hoy estos endpoints
-// (sólo activities configure/schedule/calendar). Estos handlers son la spec
-// ejecutable que permite desarrollar el editor de sesiones sin backend.
-// Contrato: features/planning/api/contracts/sessions.contract.ts.
+// Réplica fiel del backend real (R11 · TV-716, módulo Training): mismos códigos
+// HTTP, mismo sobre de error {errorCode, errorMessage}, mismas reglas de omisión
+// (los campos sin valor NO viajan como null) y misma máquina de estados. Mientras
+// el backend no esté desplegado en beta, estos handlers son lo que ve el editor;
+// cuando lo esté, el cambio debe ser invisible para el frontend.
+// Contrato: features/planning/sessions/api/contracts/sessions.contract.ts.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
+import type { SessionStatus, TrainingSession } from '../contracts/sessions.contract';
 import sessionsFx from './fixtures/sessions.json';
 
 const API = getApiBaseUrl();
 
-type SessionFixture = (typeof sessionsFx)[number];
+const STATUSES: readonly SessionStatus[] = [
+  'draft',
+  'assigned',
+  'confirmed',
+  'completed',
+  'skipped',
+];
 
-/** Deriva la cabecera ligera (summary) a partir del detalle de la sesión. */
-function toSummary(s: SessionFixture) {
-  // Los bloques del fixture tienen forma heterogénea (algunos sin durationMin/distanceM);
-  // tratamos cada bloque como bag de campos opcionales para sumar de forma segura.
-  const blocks = s.blocks as ReadonlyArray<{
-    durationMin?: number;
-    distanceM?: number;
-  }>;
-  const durationMin = blocks.reduce(
-    (acc, b) => acc + (typeof b.durationMin === 'number' ? b.durationMin : 0),
-    0,
-  );
-  const distanceM = blocks.reduce(
-    (acc, b) => acc + (typeof b.distanceM === 'number' ? b.distanceM : 0),
-    0,
-  );
-  return {
+/** Transiciones que el PATCH admite; el resto es 409 invalid_status_transition. */
+const PATCHABLE_STATUSES: readonly string[] = ['draft', 'confirmed', 'skipped'];
+
+/**
+ * Estado en memoria. El alta tiene que ser observable por el detalle y el listado
+ * que vienen justo después: con el fixture inmutable, el editor navegaba a un id
+ * que el mock no conocía y respondía 404.
+ */
+const sessions: TrainingSession[] = (sessionsFx as unknown as TrainingSession[]).map((s) => ({
+  ...s,
+}));
+
+function error(status: number, errorCode: string, errorMessage: string) {
+  return HttpResponse.json({ errorCode, errorMessage }, { status });
+}
+
+function newId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `sess-${Date.now()}-${Math.random().toString(16)}`;
+}
+
+/**
+ * Serializa el recurso omitiendo los campos sin valor. NUNCA null: el contrato los
+ * declara `.optional()` y un null tumbaría el parse strict del editor.
+ */
+function toResource(s: TrainingSession): Record<string, unknown> {
+  const out: Record<string, unknown> = {
     id: s.id,
     athleteId: s.athleteId,
     seasonId: s.seasonId,
     date: s.date,
     time: s.time,
     sportId: s.sportId,
-    title: s.title,
+    blocks: s.blocks ?? [],
+    chat: s.chat ?? [],
     status: s.status,
-    durationMin: durationMin || undefined,
-    distanceM: distanceM || undefined,
-    blockCount: s.blocks.length,
+    dirty: false,
   };
+  if (s.specificSportId) out.specificSportId = s.specificSportId;
+  if (s.intensityProfileId) out.intensityProfileId = s.intensityProfileId;
+  if (s.materialProfileId) out.materialProfileId = s.materialProfileId;
+  if (s.title) out.title = s.title;
+  return out;
 }
 
+/** Cabecera del listado: totales y blockCount son derivados, nunca persistidos. */
+function toSummary(s: TrainingSession): Record<string, unknown> {
+  const blocks = s.blocks ?? [];
+  const durationMin = blocks.reduce((acc, b) => acc + (b.durationMin ?? 0), 0);
+  const distanceM = blocks.reduce((acc, b) => acc + (b.distanceM ?? 0), 0);
+  const out: Record<string, unknown> = {
+    id: s.id,
+    athleteId: s.athleteId,
+    seasonId: s.seasonId,
+    date: s.date,
+    time: s.time,
+    sportId: s.sportId,
+    status: s.status,
+    blockCount: blocks.length,
+  };
+  if (s.title) out.title = s.title;
+  if (durationMin) out.durationMin = durationMin;
+  if (distanceM) out.distanceM = distanceM;
+  return out;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
 export const sessionsHandlers = [
-  // GET training-sessions → TrainingSessionSummary[] (filtros opcionales por query).
+  // POST training-sessions → 201 con el recurso ENTERO; nace SIEMPRE en `draft`.
+  http.post(`${API}/training-sessions`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const date = body?.date as string | undefined;
+    const time = body?.time as string | undefined;
+    const seasonId = body?.seasonId as string | undefined;
+    const sportId = body?.sportId as string | undefined;
+
+    if (!date || !DATE_RE.test(date) || !time || !TIME_RE.test(time) || !seasonId || !sportId) {
+      return error(
+        400,
+        'validation_failed',
+        'Faltan datos obligatorios o tienen formato inválido.',
+      );
+    }
+
+    const created: TrainingSession = {
+      id: newId(),
+      athleteId: 'marti',
+      seasonId,
+      date,
+      time,
+      sportId,
+      specificSportId: body?.specificSportId as string | undefined,
+      intensityProfileId: body?.intensityProfileId as string | undefined,
+      materialProfileId: body?.materialProfileId as string | undefined,
+      title: body?.title as string | undefined,
+      blocks: (body?.blocks as TrainingSession['blocks']) ?? [],
+      chat: [],
+      status: 'draft',
+      dirty: false,
+    };
+    sessions.push(created);
+    return HttpResponse.json(toResource(created), { status: 201 });
+  }),
+
+  // GET training-sessions → cabeceras, ordenadas por fecha y hora ascendentes.
   http.get(`${API}/training-sessions`, ({ request }) => {
     const url = new URL(request.url);
     const athleteId = url.searchParams.get('athleteId');
     const seasonId = url.searchParams.get('seasonId');
     const status = url.searchParams.get('status');
 
-    const filtered = sessionsFx.filter(
-      (s) =>
-        (!athleteId || s.athleteId === athleteId) &&
-        (!seasonId || s.seasonId === seasonId) &&
-        (!status || s.status === status),
-    );
+    if (status && !STATUSES.includes(status as SessionStatus)) {
+      return error(400, 'validation_failed', 'El estado indicado no existe.');
+    }
+
+    const filtered = sessions
+      .filter(
+        (s) =>
+          (!athleteId || s.athleteId === athleteId) &&
+          (!seasonId || s.seasonId === seasonId) &&
+          (!status || s.status === status),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+
     return HttpResponse.json(filtered.map(toSummary));
   }),
 
-  // GET training-sessions/:id → TrainingSession (404 si no existe).
+  // GET training-sessions/:id → recurso entero (404 con errorCode session_not_found).
   http.get(`${API}/training-sessions/:id`, ({ params }) => {
-    const session = sessionsFx.find((s) => s.id === params.id);
-    if (!session) {
-      return HttpResponse.json({ message: 'Session not found' }, { status: 404 });
-    }
-    return HttpResponse.json(session);
+    const session = sessions.find((s) => s.id === params.id);
+    if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
+    return HttpResponse.json(toResource(session));
   }),
 
-  // PATCH training-sessions/:id → TrainingSession (merge superficial del body).
+  // PATCH training-sessions/:id → recurso ENTERO actualizado. Máquina de estados:
+  // completed es terminal e inmutable; assigned y completed no son alcanzables aquí.
   http.patch(`${API}/training-sessions/:id`, async ({ params, request }) => {
-    const session = sessionsFx.find((s) => s.id === params.id);
-    if (!session) {
-      return HttpResponse.json({ message: 'Session not found' }, { status: 404 });
+    const index = sessions.findIndex((s) => s.id === params.id);
+    const session = sessions[index];
+    if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
+
+    if (session.status === 'completed') {
+      return error(
+        409,
+        'session_completed_immutable',
+        'La sesión está completada: no admite modificaciones.',
+      );
     }
+
     const patch = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({ ...session, ...patch, dirty: false });
+    const nextStatus = patch.status as string | undefined;
+    if (nextStatus !== undefined && !PATCHABLE_STATUSES.includes(nextStatus)) {
+      return error(409, 'invalid_status_transition', 'Ese cambio de estado no es posible.');
+    }
+    const date = patch.date as string | undefined;
+    const time = patch.time as string | undefined;
+    if ((date && !DATE_RE.test(date)) || (time && !TIME_RE.test(time))) {
+      return error(400, 'validation_failed', 'La fecha o la hora tienen formato inválido.');
+    }
+    // `seasonId` no se admite: mover la sesión de temporada no es editarla.
+    const { seasonId: _ignored, ...applicable } = patch;
+
+    // `blocks` SUSTITUYE el documento completo, no mergea por bloque.
+    const updated: TrainingSession = { ...session, ...applicable, dirty: false } as TrainingSession;
+    sessions[index] = updated;
+    return HttpResponse.json(toResource(updated));
   }),
 
   // Generación asistida (SIKU) — spec ejecutable mientras backend no la implemente.
@@ -86,8 +197,11 @@ export const sessionsHandlers = [
   http.post(`${API}/training-sessions/assistant/generate`, async ({ request }) => {
     const body = (await request.json()) as { prompt?: string };
     if (!body?.prompt?.trim()) {
-      return HttpResponse.json({ message: 'prompt is required' }, { status: 400 });
+      return HttpResponse.json(
+        { errorCode: 'validation_failed', errorMessage: 'El prompt es obligatorio.' },
+        { status: 400 },
+      );
     }
-    return HttpResponse.json({ sessionId: sessionsFx[0]?.id ?? 'session-generated' });
+    return HttpResponse.json({ sessionId: sessions[0]?.id ?? 'session-generated' });
   }),
 ];

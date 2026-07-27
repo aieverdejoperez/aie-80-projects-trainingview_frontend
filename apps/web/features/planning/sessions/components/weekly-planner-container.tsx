@@ -24,7 +24,23 @@ import type {
 interface WeeklyPlannerContainerProps {
   sessions: TrainingSessionSummary[];
   seasonSlug: string;
+  /** Sesión abierta hoy en el editor. */
+  selectedSessionId?: string | null;
+  /** Abre otra sesión del listado en el editor. */
+  onSelectSession?: (id: string) => void;
+  /** Alta de sesión: la ejecuta la página (resuelve la temporada y navega). */
+  onCreateSession?: () => void;
+  creating?: boolean;
 }
+
+/** Estados canónicos del glosario → etiqueta de UI. `planned` no existe. */
+const STATUS_LABELS: Record<TrainingSessionSummary['status'], string> = {
+  draft: 'Borrador',
+  assigned: 'Asignada',
+  confirmed: 'Confirmada',
+  completed: 'Completada',
+  skipped: 'Saltada',
+};
 
 const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
@@ -45,7 +61,14 @@ function sessionDetail(s: TrainingSessionSummary): string {
   return parts.join(' · ');
 }
 
-export function WeeklyPlannerContainer({ sessions, seasonSlug }: WeeklyPlannerContainerProps) {
+export function WeeklyPlannerContainer({
+  sessions,
+  seasonSlug,
+  selectedSessionId,
+  onSelectSession,
+  onCreateSession,
+  creating,
+}: WeeklyPlannerContainerProps) {
   const seasonList = useSeasonListQuery();
 
   const seasons = useMemo(
@@ -103,6 +126,7 @@ export function WeeklyPlannerContainer({ sessions, seasonSlug }: WeeklyPlannerCo
       title: s.title ?? `Sesión ${i + 1}`,
       time: s.time,
       detail: sessionDetail(s),
+      statusLabel: STATUS_LABELS[s.status],
     }));
 
     return {
@@ -115,13 +139,16 @@ export function WeeklyPlannerContainer({ sessions, seasonSlug }: WeeklyPlannerCo
 
   return (
     <WeeklyPlannerView
-      seasonSlug={seasonSlug}
       currentSeasonName={currentSeasonName}
       seasons={seasons}
       nextSession={nextSession}
       load={load}
       sessions={items}
       todayIndex={todayIndex}
+      selectedSessionId={selectedSessionId}
+      onSelectSession={onSelectSession}
+      onCreateSession={onCreateSession}
+      creating={creating}
     />
   );
 }

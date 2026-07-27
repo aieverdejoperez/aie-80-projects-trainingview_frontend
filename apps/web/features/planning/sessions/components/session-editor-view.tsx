@@ -67,7 +67,7 @@ function SessionRightPanel({ tab }: { tab: EditorTab }) {
 }
 
 export function SessionEditorView(props: SessionEditorViewProps) {
-  const { activeTab, isChatOpen, isLibraryOpen, apiSync } = props;
+  const { activeTab, isChatOpen, isLibraryOpen, apiSync, apiErrorMessage } = props;
 
   return (
     <main
@@ -95,24 +95,31 @@ export function SessionEditorView(props: SessionEditorViewProps) {
           </div>
         )}
       </div>
-      <ApiSyncHint apiSync={apiSync} />
+      <ApiSyncHint apiSync={apiSync} apiErrorMessage={apiErrorMessage} />
     </main>
   );
 }
 
-function ApiSyncHint({ apiSync }: { apiSync: SessionApiSync }) {
+function ApiSyncHint({
+  apiSync,
+  apiErrorMessage,
+}: { apiSync: SessionApiSync; apiErrorMessage?: string }) {
   const label =
     apiSync === 'loading'
-      ? 'Sincronizando con el contrato…'
+      ? 'Cargando la sesión…'
       : apiSync === 'error'
-        ? 'Contrato training-sessions no disponible'
+        ? (apiErrorMessage ?? 'No se pudo cargar la sesión.')
         : apiSync === 'ready'
-          ? 'Contrato training-sessions OK'
+          ? 'Sesión cargada'
           : 'Editor local (sin sesión cargada)';
   return (
     <span
-      className="self-center font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
-      title="Estado del endpoint GET training-sessions/{id} (MSW en dev)"
+      className={`self-center font-mono text-3xs uppercase tracking-widest ${
+        apiSync === 'error'
+          ? 'text-[color:var(--color-danger)]'
+          : 'text-[color:var(--color-text-faint)]'
+      }`}
+      title="Estado del endpoint GET training-sessions/{id}"
     >
       {label}
     </span>
