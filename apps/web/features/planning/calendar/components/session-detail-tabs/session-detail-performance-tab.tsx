@@ -30,7 +30,7 @@ export function SessionDetailPerformanceTab() {
         </div>
       </div>
 
-      {/* Hero Dark Container (Figma Sleek Dark Mode Node 18682:59381) */}
+      {/* Hero Dark Container (Figma Sleek Dark Mode Node 18682:59381 1:1) */}
       <div className="flex flex-col gap-6 rounded-3xl bg-slate-950 p-6 sm:p-8 text-white shadow-xl">
         {/* Top Header Metrics Row */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center border-b border-slate-800 pb-6">
@@ -70,7 +70,7 @@ export function SessionDetailPerformanceTab() {
           </span>
         </div>
 
-        {/* Power Curve Chart */}
+        {/* Power Curve Chart (Figma 1:1 with 90-day Grey Area Baseline + Active Session Emerald Area) */}
         <div className="flex flex-col gap-2 pt-2">
           <div className="flex items-center justify-between text-4xs font-extrabold text-slate-400 uppercase tracking-widest">
             <span>CURVA DE POTENCIA · MEDIA MÁXIMA</span>
@@ -80,27 +80,64 @@ export function SessionDetailPerformanceTab() {
             </div>
           </div>
 
-          <div className="relative h-44 w-full bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
-            <svg className="h-full w-full" viewBox="0 0 800 120" fill="none" preserveAspectRatio="none">
-              {/* Dashed 90-day baseline */}
-              <path d="M 40 80 L 150 85 L 280 90 L 410 95 L 540 100 L 670 105 L 760 108" stroke="var(--color-border-strong)" strokeWidth="2" strokeDasharray="4 4" />
-              {/* Active Session Improvement Line */}
-              <path d="M 40 30 L 150 40 L 280 50 L 410 65 L 540 75 L 670 82 L 760 86" stroke="var(--color-accent)" strokeWidth="3" />
+          <div className="relative h-48 w-full bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
+            <svg className="h-full w-full" viewBox="0 0 800 130" fill="none" preserveAspectRatio="none">
+              {/* 1. Filled Grey Polygon Area below 90-day baseline */}
+              <path
+                d="M 40 75 L 150 80 L 280 85 L 410 90 L 540 95 L 670 100 L 760 103 L 760 115 L 40 115 Z"
+                fill="var(--color-border-strong)"
+                opacity="0.15"
+              />
 
-              {/* Data points */}
+              {/* 2. Filled Emerald Polygon Area between active line and 90-day baseline */}
+              <path
+                d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82 L 760 103 L 670 100 L 540 95 L 410 90 L 280 85 L 150 80 L 40 75 Z"
+                fill="var(--color-accent)"
+                opacity="0.2"
+              />
+
+              {/* 3. Dashed 90-day baseline stroke line */}
+              <path
+                d="M 40 75 L 150 80 L 280 85 L 410 90 L 540 95 L 670 100 L 760 103"
+                stroke="var(--color-text-faint)"
+                strokeWidth="2"
+                strokeDasharray="4 4"
+              />
+
+              {/* 4. Active session improvement line (Emerald) */}
+              <path
+                d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82"
+                stroke="var(--color-accent)"
+                strokeWidth="3"
+              />
+
+              {/* Data points & labels */}
               {[
-                { x: 40, y: 30, w: '842 W', base: '810 W', label: '1 s' },
-                { x: 150, y: 40, w: '718 W', base: '690 W', label: '5 s' },
-                { x: 280, y: 50, w: '578 W', base: '555 W', label: '15 s' },
-                { x: 410, y: 65, w: '431 W', base: '415 W', label: '1 min' },
-                { x: 540, y: 75, w: '305 W', base: '296 W', label: '5 min' },
-                { x: 670, y: 82, w: '262 W', base: '254 W', label: '20 min' },
-                { x: 760, y: 86, w: '224 W', base: '218 W', label: '60 min' },
+                { x: 40, y: 25, baseY: 75, w: '842 W', base: '810 W', label: '1 s' },
+                { x: 150, y: 35, baseY: 80, w: '718 W', base: '690 W', label: '5 s' },
+                { x: 280, y: 45, baseY: 85, w: '578 W', base: '555 W', label: '15 s' },
+                { x: 410, y: 60, baseY: 90, w: '431 W', base: '415 W', label: '1 min' },
+                { x: 540, y: 70, baseY: 95, w: '305 W', base: '296 W', label: '5 min' },
+                { x: 670, y: 78, baseY: 100, w: '262 W', base: '254 W', label: '20 min' },
+                { x: 760, y: 82, baseY: 103, w: '224 W', base: '218 W', label: '60 min' },
               ].map((pt, idx) => (
                 <g key={idx}>
+                  {/* Baseline circle point */}
+                  <circle cx={pt.x} cy={pt.baseY} r="3" fill="var(--color-text-faint)" />
+                  <text x={pt.x} y={pt.baseY + 11} textAnchor="middle" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">
+                    {pt.base}
+                  </text>
+
+                  {/* Active line circle point */}
                   <circle cx={pt.x} cy={pt.y} r="4" fill="var(--color-accent)" stroke="var(--color-surface-inverse)" strokeWidth="2" />
-                  <text x={pt.x} y={pt.y - 10} textAnchor="middle" fill="var(--color-accent)" fontSize="10" fontWeight="bold">{pt.w}</text>
-                  <text x={pt.x} y={115} textAnchor="middle" fill="var(--color-text-faint)" fontSize="9" fontWeight="bold">{pt.label}</text>
+                  <text x={pt.x} y={pt.y - 8} textAnchor="middle" fill="var(--color-accent)" fontSize="9.5" fontWeight="black">
+                    {pt.w}
+                  </text>
+
+                  {/* X Axis Timeline Labels */}
+                  <text x={pt.x} y={126} textAnchor="middle" fill="var(--color-text-faint)" fontSize="9" fontWeight="bold">
+                    {pt.label}
+                  </text>
                 </g>
               ))}
             </svg>

@@ -99,21 +99,22 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
         {/* Backdrop sutil semi-transparente y desenfocado para ver el mes detrás */}
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
           data-component-id="CMP-SessionDetailModal"
         >
-          <div className="flex flex-col gap-6 overflow-y-auto p-6 lg:p-8">
-            {/* Header (Figma 18648:25171 1:1) */}
+          {/* FIXED / STICKY HEADER SECTION (Does not scroll with tab content) */}
+          <div className="shrink-0 z-20 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-6 pt-5 pb-4 lg:px-8 flex flex-col gap-3.5">
+            {/* Row 1: Title, Author, Date & Action Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div
-                  className="flex size-12 items-center justify-center rounded-full text-white shadow-2xs shrink-0 transition-colors"
+                  className="flex size-11 items-center justify-center rounded-full text-white shadow-2xs shrink-0 transition-colors"
                   style={{ backgroundColor: sportColor }}
                 >
-                  <SportGlyph name={sportName} size={24} />
+                  <SportGlyph name={sportName} size={22} />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <Dialog.Title className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-tight">
+                  <Dialog.Title className="text-xl sm:text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-tight">
                     {session?.title === 'Fuerza · core' ? 'Palma de Mallorca Cycling' : session?.title || 'Palma de Mallorca Cycling'}
                   </Dialog.Title>
                   <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
@@ -129,22 +130,22 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
 
               <div className="flex items-center gap-2">
                 <Button
-                  eventId="planning.calendar.session_detail.close"
+                  eventId="planning.calendar.session_detail.share_activity"
                   variant="ghost"
                   size="sm"
                   title="Compartir"
-                  className="flex size-10 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                  className="flex size-9 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
                 >
-                  <Share2 size={16} />
+                  <Share2 size={15} />
                 </Button>
                 <Button
                   eventId="planning.calendar.session_detail.close"
                   variant="ghost"
                   size="sm"
                   title="Descargar FIT/GPX"
-                  className="flex size-10 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                  className="flex size-9 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
                 >
-                  <Download size={16} />
+                  <Download size={15} />
                 </Button>
                 <Button
                   eventId="planning.calendar.session_detail.close"
@@ -152,15 +153,15 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   size="sm"
                   onClick={onClose}
                   title="Cerrar"
-                  className="flex size-10 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                  className="flex size-9 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
                 >
-                  <X size={18} />
+                  <X size={17} />
                 </Button>
               </div>
             </div>
 
-            {/* Subheader Pill Tabs Bar (Sleek Figma Capsules 1:1) */}
-            <div className="flex items-center gap-2 overflow-x-auto py-1.5 scrollbar-none shrink-0">
+            {/* Row 2: Subheader Pill Tabs Bar (Sleek Figma Capsules 1:1, Tightened Spacing) */}
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
               {[
                 { id: 'resumen', label: 'Resumen', icon: List },
                 { id: 'siku', label: 'Siku', icon: Sparkles },
@@ -181,34 +182,36 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     size="sm"
                     onClick={() => setActiveTab(tab.id as ActivityDetailTab)}
                     className={cn(
-                      'flex !h-8 items-center gap-2 rounded-full px-4 text-xs font-black transition-all whitespace-nowrap focus:outline-none border select-none shrink-0',
+                      'flex !h-7.5 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-all whitespace-nowrap focus:outline-none border select-none shrink-0',
                       active
-                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)]'
+                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)] font-black'
                         : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >
-                    <IconCmp size={14} className={active ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]'} />
+                    <IconCmp size={13} className={active ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-faint)]'} />
                     {tab.label}
                   </Button>
                 );
               })}
             </div>
 
-            {/* Dynamic Top Metrics Row (5 KPIs) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 pt-1">
+            {/* Row 3: Dynamic Top Metrics Row (5 KPIs, Tight Spacing) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 pt-1">
               {currentMetrics.map((m) => (
-                <div key={m.label} className="flex flex-col gap-0.5">
-                  <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                <div key={m.label} className="flex flex-col gap-0">
+                  <span className="text-4xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
                     {m.label}
                   </span>
-                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
+                  <span className="text-xl font-black text-[color:var(--color-text-strong)] tracking-tight">
                     {m.val}
                   </span>
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* Modular Tab Content Renderers */}
+          {/* SCROLLABLE TAB CONTENT BODY */}
+          <div className="flex-1 overflow-y-auto p-6 lg:p-8">
             {activeTab === 'resumen' && (
               <SessionDetailResumenTab session={session} sportName={sportName} sportColor={sportColor} />
             )}
