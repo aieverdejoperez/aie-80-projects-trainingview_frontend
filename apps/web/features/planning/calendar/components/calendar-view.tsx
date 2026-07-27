@@ -222,10 +222,10 @@ export function CalendarHeader({
         {rightExtra}
         <CalendarFilter onFilterChange={onFilterChange} />
       </div>
-      {/* Center Tabs */}
-      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
+      {/* Center Tabs (Fixed position and size) */}
+      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
         <div
-          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
+          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
           role="tablist"
           aria-label={t.view_tabs_label}
         >
@@ -241,11 +241,12 @@ export function CalendarHeader({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeTab(tab)}
-                className={
+                className={cn(
+                  'h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
                   active
-                    ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
-                    : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
-                }
+                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50',
+                )}
               >
                 <Icon name={TAB_ICON[tab]} size={14} />
                 {tabLabel[tab]}
