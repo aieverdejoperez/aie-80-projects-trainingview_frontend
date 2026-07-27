@@ -137,14 +137,14 @@ export const GetApiV1UsersMeResponse = zod.object({
   "access": zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 }).optional(),

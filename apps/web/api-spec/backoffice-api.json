@@ -27,6 +27,177 @@
         },
         "type": "object"
       },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoCallbackRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "intent": {
+            "nullable": true,
+            "type": "string"
+          },
+          "provider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoStartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "returnTo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeTwoFactorVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge": {
+            "nullable": true,
+            "type": "string"
+          },
+          "code": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "newPassword": {
+            "maxLength": 128,
+            "minLength": 12,
+            "type": "string"
+          },
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "newPassword",
+          "token"
+        ],
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAnonymizeUsersRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRolePermissionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "permissionCodes": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRoleUsersRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkBroadcastEmailRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scope": {
+            "nullable": true,
+            "type": "string"
+          },
+          "subject": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "body",
+          "subject"
+        ],
+        "type": "object"
+      },
       "TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkForceLogoutUsersRequest": {
         "additionalProperties": false,
         "properties": {
@@ -170,6 +341,23 @@
           },
           "profile": {
             "$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailRolesTabView": {
+        "additionalProperties": false,
+        "properties": {
+          "roleAssignments": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
         "type": "object"
@@ -631,12 +819,11 @@
           "emailVerified": {
             "type": "boolean"
           },
-          "permissions": {
-            "items": {
-              "type": "string"
-            },
-            "nullable": true,
-            "type": "array"
+          "hasBackofficeAccess": {
+            "type": "boolean"
+          },
+          "isSuperAdmin": {
+            "type": "boolean"
           },
           "userId": {
             "format": "uuid",
@@ -709,6 +896,238 @@
         ],
         "type": "object"
       },
+      "TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "frontendTarget": {
+            "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cooldown_seconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget": {
+        "enum": [
+          0,
+          1
+        ],
+        "format": "int32",
+        "type": "integer"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "current_password": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "totp_code": {
+            "minLength": 1,
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "totp_code"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrollment_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "qr_code_data_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "secret": {
+            "nullable": true,
+            "type": "string"
+          },
+          "uri": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "pattern": "^\\d{6}$",
+            "type": "string"
+          },
+          "enrollment_id": {
+            "maxLength": 400,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "enrollment_id"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrolled": {
+            "type": "boolean"
+          },
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView": {
+        "additionalProperties": false,
+        "properties": {
+          "enabledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "enrollmentExpiresAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge_token": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": "string"
+          },
+          "recovery_code": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_token",
+          "recovery_code"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "enrolled": {
+            "type": "boolean"
+          },
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Roles.Permissions.RolePermissionsBulkAssignView": {
+        "additionalProperties": false,
+        "properties": {
+          "assignedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "requestedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "roleCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "skippedCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Users.BroadcastEmail.BroadcastEmailView": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveredCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "requestedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "scope": {
+            "nullable": true,
+            "type": "string"
+          },
+          "skippedCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorCommand": {
         "additionalProperties": false,
         "properties": {
@@ -745,10 +1164,6 @@
       "TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorRoleView": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -805,10 +1220,6 @@
       "TrainingView.IdentityAccess.Application.Users.ListUsers.UserCatalogRoleView": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -870,6 +1281,67 @@
         },
         "type": "object"
       },
+      "TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "roleCode": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "roleCode"
+        ],
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleUsersView": {
+        "additionalProperties": false,
+        "properties": {
+          "assignedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "requestedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "roleCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "skippedCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView": {
+        "additionalProperties": false,
+        "properties": {
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deactivatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "roleCode": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorCommand": {
         "additionalProperties": false,
         "properties": {
@@ -898,10 +1370,6 @@
       "TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorRoleView": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -1080,10 +1548,6 @@
       "TrainingView.IdentityAccess.Domain.RoleAssignment": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -1112,6 +1576,9 @@
             "format": "int32",
             "type": "integer"
           },
+          "isBackofficeRole": {
+            "type": "boolean"
+          },
           "isDefault": {
             "type": "boolean"
           },
@@ -1138,6 +1605,9 @@
           "id": {
             "format": "int32",
             "type": "integer"
+          },
+          "isBackofficeRole": {
+            "type": "boolean"
           },
           "isDefault": {
             "type": "boolean"
@@ -1171,6 +1641,37 @@
           },
           "updatedAt": {
             "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deactivatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isActive": {
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "module": {
+            "nullable": true,
+            "type": "string"
+          },
+          "permissionCode": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -2417,6 +2918,182 @@
         ]
       }
     },
+    "/api/v1/backoffice/auth/2fa/disable": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/enroll/start": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/enroll/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/recovery": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/regenerate-recovery": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/2fa/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeTwoFactorVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
     "/api/v1/backoffice/auth/login": {
       "post": {
         "requestBody": {
@@ -2458,6 +3135,132 @@
         ]
       }
     },
+    "/api/v1/backoffice/auth/magic-link": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/magic-link/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "410": {
+            "description": "Gone"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/recovery/confirm": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/recovery/request": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/recovery/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
     "/api/v1/backoffice/auth/refresh": {
       "post": {
         "responses": {
@@ -2470,6 +3273,63 @@
               }
             },
             "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/sso/callback": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/auth/sso/start": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
           }
         },
         "tags": [
@@ -2994,6 +3854,175 @@
               }
             },
             "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/roles/{roleCode}/permissions": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRolePermissionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Roles.Permissions.RolePermissionsBulkAssignView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/roles/{roleCode}/permissions/{permissionCode}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "permissionCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/roles/{roleCode}/users": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRoleUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleUsersView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
           }
         },
         "tags": [
@@ -5196,6 +6225,70 @@
         ]
       }
     },
+    "/api/v1/backoffice/users/bulk/anonymize": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAnonymizeUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/users/bulk/broadcast-email": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkBroadcastEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.BroadcastEmail.BroadcastEmailView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
     "/api/v1/backoffice/users/bulk/force-logout": {
       "post": {
         "requestBody": {
@@ -5426,6 +6519,124 @@
               }
             },
             "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/users/{userId}/roles": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailRolesTabView"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "tags": [
+          "IdentityAccess"
+        ]
+      }
+    },
+    "/api/v1/backoffice/users/{userId}/roles/{roleCode}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
           }
         },
         "tags": [
