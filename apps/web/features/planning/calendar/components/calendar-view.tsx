@@ -558,19 +558,13 @@ function SessionChip({
               onOpenSession?.(chip.eventId);
             }}
             className={cn(
-              'w-full text-left px-2.5 py-1.5 flex items-center gap-2.5 focus:outline-none hover:opacity-90 transition-opacity',
-              isCompleted
-                ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] border-b border-[color:var(--color-card-border)]'
-                : isDraft
-                  ? 'border-b border-dashed'
-                  : 'text-white',
+              'w-full text-left px-2.5 py-2 flex items-center gap-2.5 focus:outline-none hover:opacity-90 transition-opacity text-white',
+              isDraft && 'border-b border-dashed',
             )}
             style={{
               backgroundColor: isDraft
                 ? `color-mix(in oklch, ${sportColor} 10%, transparent)`
-                : !isCompleted
-                  ? sportColor
-                  : undefined,
+                : sportColor,
               borderColor: isDraft ? sportColor : undefined,
               color: isDraft ? sportColor : undefined,
             }}
@@ -578,17 +572,11 @@ function SessionChip({
             <SportGlyph
               name={chip.sport!}
               size={24}
-              className={cn(
-                'shrink-0',
-                isCompleted ? 'text-slate-800' : !isDraft ? 'text-white' : '',
-              )}
+              className={cn('shrink-0', !isDraft && 'text-white')}
               style={isDraft ? { color: sportColor } : undefined}
             />
             <span
-              className={cn(
-                'text-xs font-semibold leading-none truncate',
-                isCompleted ? 'text-[color:var(--color-text-strong)]' : '',
-              )}
+              className={cn('text-xs font-semibold leading-none truncate', !isDraft && 'text-white')}
               style={isDraft ? { color: sportColor } : undefined}
             >
               {chip.primaryLabel}
