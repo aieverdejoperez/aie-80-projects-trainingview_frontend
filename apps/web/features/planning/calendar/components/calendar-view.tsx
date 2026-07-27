@@ -443,7 +443,7 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-1.5 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-2xl p-3 shadow-xs',
+        'flex flex-col gap-1.5 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
         isSelected
           ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
           : 'border-[color:var(--color-card-border)]/50',
@@ -472,11 +472,11 @@ function DayCell({
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex size-7 items-center justify-center rounded-full text-xs font-extrabold transition-all focus:outline-none',
+            'flex size-7 items-center justify-center rounded-full text-sm font-black transition-all focus:outline-none',
             cell.isToday
               ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
               : isSelected
-                ? 'bg-[color:var(--color-surface-inverse)] text-[color:var(--color-surface)] shadow-xs'
+                ? 'bg-[color:var(--color-surface-muted)] border border-[color:var(--color-card-border)] text-[color:var(--color-text-strong)] shadow-2xs'
                 : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
@@ -503,11 +503,11 @@ function DayCell({
         ))}
       </div>
 
-      {/* Botón "+" para añadir sesión (Figma 17152:25412 - Siempre visible) */}
+      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG exacto) */}
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-auto flex h-[30px] w-full items-center justify-center rounded-lg border border-dashed border-[color:var(--color-card-border)] text-[color:var(--color-text-faint)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
+        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border border-dashed border-[color:var(--color-card-border)] text-[color:var(--color-text-faint)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
         <span className="text-sm font-medium leading-none">+</span>
       </button>
