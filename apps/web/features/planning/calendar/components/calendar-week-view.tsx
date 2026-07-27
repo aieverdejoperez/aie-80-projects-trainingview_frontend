@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
 
+const HOUR_HEIGHT = 54;
+
 export function CalendarWeekView(props: CalendarViewProps) {
   const {
     dateRangeLabel,
@@ -50,9 +52,9 @@ export function CalendarWeekView(props: CalendarViewProps) {
       const now = new Date();
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
-      const nowTopPos = (currentHour + currentMinute / 60) * 80;
+      const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT;
       // Centrar el momento actual "Ahora" al entrar en la vista semanal
-      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 180);
+      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 140);
     }
   }, []);
 
@@ -307,7 +309,7 @@ function WeekDayColumn({
       {hours.map((hour) => (
         <div
           key={hour}
-          className="h-[80px] w-full border-b border-[color:var(--color-border-soft)]"
+          className="h-[54px] w-full border-b border-[color:var(--color-border-soft)]"
         />
       ))}
 
@@ -348,11 +350,11 @@ function VerticalSessionChip({
   const [tempDurationOffset, setTempDurationOffset] = useState<number>(0);
 
   const startHour = startD.getUTCHours() + startD.getUTCMinutes() / 60;
-  const baseTop = startHour * 80;
-  const baseHeight = Math.max(36, (defaultDuration / 60) * 80);
+  const baseTop = startHour * HOUR_HEIGHT;
+  const baseHeight = Math.max(34, (defaultDuration / 60) * HOUR_HEIGHT);
 
   const top = baseTop + tempStartOffset;
-  const height = Math.max(36, baseHeight + tempDurationOffset - tempStartOffset);
+  const height = Math.max(34, baseHeight + tempDurationOffset - tempStartOffset);
 
   const handlePointerDown = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
     e.stopPropagation();
@@ -373,7 +375,7 @@ function VerticalSessionChip({
       document.removeEventListener('pointerup', handleUp);
 
       const deltaY = ev.clientY - startY;
-      const deltaMins = Math.round((deltaY / 80) * 60);
+      const deltaMins = Math.round((deltaY / HOUR_HEIGHT) * 60);
 
       setTempStartOffset(0);
       setTempDurationOffset(0);
@@ -401,11 +403,11 @@ function VerticalSessionChip({
   if (chip.sport) {
     if (isCompleted) {
       // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
-      chipStyleClass = 'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-xs';
+      chipStyleClass = 'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs';
       chipInlineStyle = { borderColor: sportColor };
     } else if (isDraft) {
       // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
-      chipStyleClass = 'border-[1.5px] border-dashed shadow-xs';
+      chipStyleClass = 'border-[1.5px] border-dashed shadow-2xs';
       chipInlineStyle = {
         backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
         borderColor: sportColor,
@@ -413,10 +415,12 @@ function VerticalSessionChip({
       };
     } else {
       // PROGRAMADA: Fondo sólido del deporte, texto blanco
-      chipStyleClass = 'border-0 text-white shadow-xs';
+      chipStyleClass = 'border-0 text-white shadow-2xs';
       chipInlineStyle = { backgroundColor: sportColor };
     }
   }
+
+  const isShort = height < 50;
 
   return (
     <button
@@ -431,7 +435,7 @@ function VerticalSessionChip({
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={cn(
-        'absolute left-1 right-1 rounded-xl p-2 flex flex-col items-start gap-1 transition-all focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
+        'absolute left-1 right-1 rounded-lg px-2 py-1.5 flex flex-col items-start justify-start gap-1 transition-all focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
         chipStyleClass,
       )}
       style={{
@@ -447,31 +451,31 @@ function VerticalSessionChip({
         onPointerDown={(e) => handlePointerDown(e, 'top')}
       />
 
-      <div className="flex items-center gap-2 w-full min-w-0">
+      <div className={cn('flex items-center gap-1.5 w-full min-w-0', isShort && 'h-full')}>
         {chip.sport ? (
           isCompleted ? (
             // Tile badge para REALIZADA
             <span
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
+              className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
               style={{ borderColor: sportColor }}
             >
-              <SportGlyph name={chip.sport} size={16} className="text-black" />
+              <SportGlyph name={chip.sport} size={15} className="text-black" />
             </span>
           ) : isDraft ? (
             // Icono teñido para PLANIFICADA
-            <SportGlyph name={chip.sport} size={18} style={{ color: sportColor }} className="shrink-0" />
+            <SportGlyph name={chip.sport} size={16} style={{ color: sportColor }} className="shrink-0" />
           ) : (
             // Icono blanco para PROGRAMADA
-            <SportGlyph name={chip.sport} size={18} className="text-white shrink-0" />
+            <SportGlyph name={chip.sport} size={16} className="text-white shrink-0" />
           )
         ) : (
-          <Icon name="calendar" size={16} className="shrink-0 text-[color:var(--color-text-strong)]" />
+          <Icon name="calendar" size={15} className="shrink-0 text-[color:var(--color-text-strong)]" />
         )}
 
         <div className="flex flex-col min-w-0 flex-1 text-left">
           <span
             className={cn(
-              'text-xs font-extrabold truncate leading-snug w-full',
+              'text-xs font-extrabold truncate leading-tight w-full',
               isCompleted
                 ? 'text-[color:var(--color-text-strong)]'
                 : isDraft
@@ -481,18 +485,18 @@ function VerticalSessionChip({
           >
             {chip.title || chip.primaryLabel}
           </span>
-          {chip.secondaryLabel && (
+          {!isShort && (chip.primaryLabel || chip.secondaryLabel) && (
             <span
               className={cn(
-                'text-2xs font-semibold truncate leading-snug w-full mt-0.5',
+                'text-2xs font-semibold truncate leading-tight w-full mt-0.5',
                 isCompleted
                   ? 'text-[color:var(--color-text-muted)]'
                   : isDraft
                     ? 'opacity-85'
-                    : 'text-white/80',
+                    : 'text-white/90',
               )}
             >
-              {chip.secondaryLabel}
+              {chip.primaryLabel && chip.title ? chip.primaryLabel : chip.secondaryLabel}
             </span>
           )}
         </div>
@@ -529,18 +533,18 @@ function WeekTimeGridBody({
 
   // Show "Ahora" line if we're within 00:00 and 23:00 (always true)
   const showNowLine = true;
-  const nowTopPos = (currentHour + currentMinute / 60) * 80; // 80px per hour
+  const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT; // HOUR_HEIGHT per hour
 
   return (
-    <div className="relative flex min-h-[calc(24*80px)] w-full">
+    <div className="relative flex min-h-[calc(24*54px)] w-full">
       {/* Columna de horas */}
       <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
         {hours.map((hour) => (
           <div
             key={hour}
-            className="h-[80px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
+            className="h-[54px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
           >
-            <span className="text-2xs font-medium text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">
               {String(hour).padStart(2, '0')}:00
             </span>
           </div>
@@ -550,7 +554,7 @@ function WeekTimeGridBody({
             className="absolute left-0 w-full flex items-center justify-center pointer-events-none"
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
-            <span className="bg-[color:var(--color-primary)] text-black text-2xs font-bold px-1 rounded-sm shadow-sm">
+            <span className="bg-[color:var(--color-primary)] text-black text-3xs font-black px-1 py-0.5 rounded-xs shadow-2xs">
               {'Ahora'}
             </span>
           </div>
