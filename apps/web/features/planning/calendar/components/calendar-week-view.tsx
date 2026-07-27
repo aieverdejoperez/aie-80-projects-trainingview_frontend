@@ -60,7 +60,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Week"
-      className="-mx-4 -my-5 flex min-h-screen flex-col gap-4 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      className="-mx-4 -my-5 flex flex-col gap-3 bg-[color:var(--color-bg)] px-4 py-3 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -112,11 +112,11 @@ export function CalendarWeekView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-100px)] gap-4">
+        <div className="flex flex-col h-[calc(100vh-80px)] gap-3">
           <div
             className={cn(
               'grid items-start w-full h-full',
-              showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-6' : 'grid-cols-1 gap-0',
+              showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-5' : 'grid-cols-1 gap-0',
             )}
           >
             {/* Columna Izquierda: Week Time Grid */}
@@ -133,7 +133,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                     {currentWeek?.map((cell, i) => (
                       <div
                         key={cell.dateISO}
-                        className="flex flex-col items-center justify-center py-3 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] cursor-pointer"
+                        className="flex flex-col items-center justify-center py-2 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] cursor-pointer"
                         onClick={() => onSelectDay(cell.dateISO)}
                       >
                         <Text
