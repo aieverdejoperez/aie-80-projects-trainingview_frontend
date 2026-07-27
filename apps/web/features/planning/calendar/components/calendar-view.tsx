@@ -501,6 +501,24 @@ function DayCell({
             onSelectActivity={onSelectActivity}
           />
         ))}
+        {cell.overflowCount > 0 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectDay(cell.dateISO);
+            }}
+            className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-2 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
+            title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
+          >
+            <span className="truncate">+ {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}</span>
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-inverse)] text-white shadow-xs transition-transform group-hover/overflow:translate-x-0.5">
+              <svg width="6" height="10" viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 9L5 5L1 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */}
