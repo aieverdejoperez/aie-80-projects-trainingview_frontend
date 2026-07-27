@@ -196,6 +196,8 @@ export interface CalendarDaySessionVM {
   metaLabel: string;
   /** Hora de inicio "HH:mm". */
   timeLabel: string;
+  /** Estado de la sesión (planned | completed | skipped | draft). */
+  status?: 'planned' | 'completed' | 'skipped' | 'draft';
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */

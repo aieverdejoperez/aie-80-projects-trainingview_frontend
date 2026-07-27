@@ -251,6 +251,7 @@ export function buildDayDetail(
       title: event.title ?? 'Sesión sin título',
       metaLabel: `${event.eventType} · ${event.durationMin} min`,
       timeLabel: timeLabel(event),
+      status: toChipStatus(event),
     })),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
