@@ -454,7 +454,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       eventsByDay,
       {
         weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
-        longDateLabel: longDateFmt.format(dayDate),
+        longDateLabel: `${monthLongFmt.format(dayDate).charAt(0).toUpperCase()}${monthLongFmt.format(dayDate).slice(1)} ${dayDate.getUTCFullYear()}`,
       },
       // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
       // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
