@@ -485,7 +485,12 @@ export const Events = {
     category: 'analytics',
     description: 'User sent a custom message to Siku AI.',
   },
-  'planning.calendar.session_detail.save_library': {
+  'planning.calendar.session_detail.save_library': { category: 'analytics', description: 'Save workout to library' },
+  'planning.calendar.session_detail.like_activity': { category: 'analytics', description: 'Like activity' },
+  'planning.calendar.session_detail.share_activity': { category: 'analytics', description: 'Share activity' },
+  'planning.calendar.session_detail.invite_route': { category: 'analytics', description: 'Invite to route' },
+  'planning.calendar.session_detail.copy_route_link': { category: 'analytics', description: 'Copy route link' },
+  'planning.calendar.session_detail.save_library_original': {
     category: 'analytics',
     description: 'User saved a generated workout to their library.',
   },
