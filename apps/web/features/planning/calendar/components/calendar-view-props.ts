@@ -88,10 +88,10 @@ export function getChipStyle(chip: CalendarDayChip) {
   const sportColor = `var(--color-sport-${chip.sport})`;
 
   if (status === 'completed') {
-    // REALIZADA (Figma 18609-27779: Fondo SÓLIDO del deporte + Texto Blanco + Icono Blanco)
+    // REALIZADA (Figma 17152-25412: Fondo SÓLIDO del deporte + Texto Blanco + Icono Blanco)
     return {
       className:
-        'w-full text-left px-2.5 py-1.5 rounded-xl text-white flex items-center gap-2.5 transition-all hover:brightness-105 focus:outline-none shadow-xs',
+        'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] text-white flex items-center gap-2.5 transition-all hover:brightness-105 focus:outline-none shadow-xs',
       style: {
         backgroundColor: sportColor,
       },
@@ -104,10 +104,10 @@ export function getChipStyle(chip: CalendarDayChip) {
   }
 
   if (status === 'draft') {
-    // PLANIFICADA (Figma 18609-27779: Borde PUNTEADO del deporte + Tinte Suave + Texto/Icono teñido)
+    // PLANIFICADA (Figma 17152-25412: Borde PUNTEADO del deporte + Tinte Suave + Texto/Icono teñido)
     return {
       className:
-        'w-full text-left px-2.5 py-1.5 rounded-xl border border-dashed flex items-center gap-2.5 transition-all hover:bg-[color:color-mix(in_oklch,var(--color-sport-running)_15%,transparent)] focus:outline-none shadow-xs',
+        'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] border border-dashed flex items-center gap-2.5 transition-all hover:bg-[color:color-mix(in_oklch,var(--color-sport-running)_15%,transparent)] focus:outline-none shadow-xs',
       style: {
         backgroundColor: `color-mix(in oklch, ${sportColor} 10%, transparent)`,
         borderColor: sportColor,
@@ -123,16 +123,18 @@ export function getChipStyle(chip: CalendarDayChip) {
     };
   }
 
-  // PROGRAMADA (Figma 18609-27779: Tarjeta Blanca + Tile SÓLIDO con Icono Blanco + Texto Ónix)
+  // PROGRAMADA (Figma 17152-25412: Fondo SÓLIDO del deporte + Icono Blanco + Texto Blanco)
   return {
     className:
-      'w-full text-left px-2.5 py-1.5 rounded-xl bg-[color:var(--color-surface)] border border-[color:var(--color-card-border)] flex items-center gap-2.5 transition-all hover:shadow-md focus:outline-none shadow-xs text-[color:var(--color-text-strong)]',
-    style: {},
-    useTileBadge: true,
-    tileBg: sportColor,
+      'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] text-white flex items-center gap-2.5 transition-all hover:brightness-105 focus:outline-none shadow-xs',
+    style: {
+      backgroundColor: sportColor,
+    },
+    useTileBadge: false,
+    tileBg: undefined,
     iconClassName: 'text-white',
-    titleClassName: 'text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]',
-    labelClassName: 'text-2xs text-[color:var(--color-text-muted)] leading-tight font-medium',
+    titleClassName: 'text-xs font-semibold leading-tight text-white',
+    labelClassName: 'text-2xs text-white/90 leading-tight font-medium',
   };
 }
 
