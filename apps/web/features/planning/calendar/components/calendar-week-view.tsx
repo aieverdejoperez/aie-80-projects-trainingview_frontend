@@ -105,7 +105,8 @@ export function CalendarWeekView(props: CalendarViewProps) {
                     {currentWeek?.map((cell, i) => (
                       <div
                         key={cell.dateISO}
-                        className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
+                        className="flex flex-col items-center justify-center py-3 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] cursor-pointer"
+                        onClick={() => onSelectDay(cell.dateISO)}
                       >
                         <Text
                           tone="faint"
@@ -113,16 +114,18 @@ export function CalendarWeekView(props: CalendarViewProps) {
                         >
                           {monthGrid.weekdayLabels[i]}
                         </Text>
-                        <Text
+                        <span
                           className={cn(
-                            'text-lg font-bold mt-1',
+                            'text-lg font-black mt-0.5 size-8 inline-flex items-center justify-center rounded-full transition-colors',
                             cell.isToday
-                              ? 'text-[color:var(--color-primary)]'
-                              : 'text-[color:var(--color-text-strong)]',
+                              ? 'bg-[color:var(--color-primary)] text-black font-black'
+                              : cell.isSelected
+                                ? 'text-[color:var(--color-text-strong)] font-black'
+                                : 'text-[color:var(--color-text-faint)] font-bold',
                           )}
                         >
                           {cell.dayNumber}
-                        </Text>
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -330,10 +333,11 @@ function VerticalSessionChip({
   onOpenSession?: (sessionId: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
-  const isSport = chip.sport !== null || !!chip.customIconSvg;
+  const isCompleted = chip.status === 'completed';
+  const isDraft = chip.status === 'draft';
+  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
-  // La duración por defecto de las pastillas es 8 horas (480 mins) si no se especifica
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
   if (!chip.startAtUtc) {
     startD.setUTCHours(9, 0, 0, 0);
@@ -345,10 +349,10 @@ function VerticalSessionChip({
 
   const startHour = startD.getUTCHours() + startD.getUTCMinutes() / 60;
   const baseTop = startHour * 80;
-  const baseHeight = Math.max(30, (defaultDuration / 60) * 80);
+  const baseHeight = Math.max(36, (defaultDuration / 60) * 80);
 
   const top = baseTop + tempStartOffset;
-  const height = Math.max(30, baseHeight + tempDurationOffset - tempStartOffset);
+  const height = Math.max(36, baseHeight + tempDurationOffset - tempStartOffset);
 
   const handlePointerDown = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
     e.stopPropagation();
@@ -390,6 +394,30 @@ function VerticalSessionChip({
     document.addEventListener('pointerup', handleUp);
   };
 
+  // Computar estilos para los 3 estados (Realizada, Planificada, Programada)
+  let chipStyleClass = 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
+  let chipInlineStyle: React.CSSProperties = {};
+
+  if (chip.sport) {
+    if (isCompleted) {
+      // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
+      chipStyleClass = 'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-xs';
+      chipInlineStyle = { borderColor: sportColor };
+    } else if (isDraft) {
+      // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
+      chipStyleClass = 'border-[1.5px] border-dashed shadow-xs';
+      chipInlineStyle = {
+        backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+        borderColor: sportColor,
+        color: sportColor,
+      };
+    } else {
+      // PROGRAMADA: Fondo sólido del deporte, texto blanco
+      chipStyleClass = 'border-0 text-white shadow-xs';
+      chipInlineStyle = { backgroundColor: sportColor };
+    }
+  }
+
   return (
     <button
       key={chip.eventId}
@@ -403,67 +431,76 @@ function VerticalSessionChip({
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={cn(
-        'absolute left-1 right-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm flex flex-col items-start gap-1 p-1.5 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
-        !isSport && 'bg-[color:var(--color-surface-muted)]',
+        'absolute left-1 right-1 rounded-xl p-2 flex flex-col items-start gap-1 transition-all focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
+        chipStyleClass,
       )}
       style={{
         top: `${top}px`,
         height: `${height}px`,
         zIndex: tempStartOffset || tempDurationOffset ? 40 : 10,
+        ...chipInlineStyle,
       }}
     >
-      {/* Top resize handle */}
+      {/* Handle top */}
       <div
-        className="absolute top-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-[color:var(--color-border-soft)]"
+        className="absolute top-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-black/10"
         onPointerDown={(e) => handlePointerDown(e, 'top')}
       />
 
-      {isSport ? (
-        <>
-          <div
-            className="flex shrink-0 items-center justify-center p-1 rounded-md"
-            style={{
-              color: chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)',
-            }}
-          >
-            <SportGlyph
-              name={chip.sport || undefined}
-              customIconSvg={chip.customIconSvg}
-              size={16}
-            />
-          </div>
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-2xs font-bold leading-tight text-[color:var(--color-text-strong)] truncate w-full text-left">
-              {chip.primaryLabel}
+      <div className="flex items-center gap-2 w-full min-w-0">
+        {chip.sport ? (
+          isCompleted ? (
+            // Tile badge para REALIZADA
+            <span
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
+              style={{ borderColor: sportColor }}
+            >
+              <SportGlyph name={chip.sport} size={16} className="text-black" />
             </span>
-            {chip.secondaryLabel && (
-              <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5 w-full text-left">
-                {chip.secondaryLabel}
-              </span>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <Icon
-            name="calendar"
-            size={14}
-            className="text-[color:var(--color-text-faint)] shrink-0 self-start"
-          />
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-2xs font-bold text-[color:var(--color-text-strong)] leading-tight truncate w-full text-left">
-              {chip.title || 'Evento'}
-            </span>
-            <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate w-full text-left">
-              {chip.secondaryLabel || chip.primaryLabel}
-            </span>
-          </div>
-        </>
-      )}
+          ) : isDraft ? (
+            // Icono teñido para PLANIFICADA
+            <SportGlyph name={chip.sport} size={18} style={{ color: sportColor }} className="shrink-0" />
+          ) : (
+            // Icono blanco para PROGRAMADA
+            <SportGlyph name={chip.sport} size={18} className="text-white shrink-0" />
+          )
+        ) : (
+          <Icon name="calendar" size={16} className="shrink-0 text-[color:var(--color-text-strong)]" />
+        )}
 
-      {/* Bottom resize handle */}
+        <div className="flex flex-col min-w-0 flex-1 text-left">
+          <span
+            className={cn(
+              'text-xs font-extrabold truncate leading-snug w-full',
+              isCompleted
+                ? 'text-[color:var(--color-text-strong)]'
+                : isDraft
+                  ? ''
+                  : 'text-white',
+            )}
+          >
+            {chip.title || chip.primaryLabel}
+          </span>
+          {chip.secondaryLabel && (
+            <span
+              className={cn(
+                'text-2xs font-semibold truncate leading-snug w-full mt-0.5',
+                isCompleted
+                  ? 'text-[color:var(--color-text-muted)]'
+                  : isDraft
+                    ? 'opacity-85'
+                    : 'text-white/80',
+              )}
+            >
+              {chip.secondaryLabel}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Handle bottom */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-[color:var(--color-border-soft)]"
+        className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-black/10"
         onPointerDown={(e) => handlePointerDown(e, 'bottom')}
       />
     </button>
