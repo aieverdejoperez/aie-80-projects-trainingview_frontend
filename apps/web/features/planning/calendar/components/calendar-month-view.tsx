@@ -192,13 +192,13 @@ function DayCell({
     <div
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[140px] transition-all duration-200 bg-[color:var(--color-surface)] rounded-xl p-2 border shadow-sm',
+        'flex flex-col gap-1.5 min-h-[120px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-[14px] p-3 shadow-xs',
         isSelected
-          ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
-          : 'border-transparent',
+          ? 'border-[color:var(--color-surface-inverse)] border-2 shadow-sm'
+          : 'border-[color:var(--color-card-border)]/50',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm',
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)]/50 border-dashed shadow-sm',
       )}
       onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {
@@ -219,17 +219,21 @@ function DayCell({
         }
       }}
     >
-      <div className="flex items-center mb-1 px-1">
-        <span
+      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
+        <button
+          type="button"
+          onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'text-sm font-bold',
+            'flex size-7 items-center justify-center rounded-full text-sm font-black transition-all focus:outline-none',
             cell.isToday
-              ? 'text-[color:var(--color-primary)]'
-              : 'text-[color:var(--color-text-strong)]',
+              ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              : isSelected
+                ? 'bg-[color:var(--color-surface-inverse)] text-white shadow-2xs'
+                : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
           {cell.dayNumber}
-        </span>
+        </button>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -261,6 +265,20 @@ function DayCell({
           </button>
         )}
       </div>
+
+      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto) */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onCreate(cell.dateISO);
+        }}
+        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
+      >
+        <svg width="9" height="9" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
+          <path d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z" fill="currentColor"/>
+        </svg>
+      </button>
     </div>
   );
 }
