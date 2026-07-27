@@ -380,7 +380,7 @@ function MonthGrid({
           <Text
             key={`${label}-${i}`}
             tone="faint"
-            className="text-center text-sm font-black uppercase tracking-widest text-[color:var(--color-text-strong)]"
+            className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
           >
             {label}
           </Text>
@@ -432,10 +432,6 @@ function DayCell({
   const isSelected = cell.isSelected;
   const [isDragOver, setIsDragOver] = useState(false);
 
-  // We simply render the chips from cell.chips (or we could render dayDetail.sessions if we wanted more details,
-  // but to match Figma, the chips look exactly the same whether selected or not).
-  // In fact, the detailed info goes into the DayDetail sidebar.
-  // So we just render cell.chips.
   const chipsToRender = cell.chips;
 
   return (
@@ -472,12 +468,10 @@ function DayCell({
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'flex size-8 items-center justify-center rounded-full text-base font-black transition-all focus:outline-none',
+            'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
-              : isSelected
-                ? 'bg-[color:var(--color-surface-inverse)] text-white shadow-2xs'
-                : 'text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
           {cell.dayNumber}

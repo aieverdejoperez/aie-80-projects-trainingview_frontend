@@ -227,7 +227,7 @@ function DayCell({
             'flex size-9 items-center justify-center text-lg font-black transition-all focus:outline-none',
             cell.isToday
               ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
-              : 'text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)]',
+              : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
           {cell.dayNumber}
