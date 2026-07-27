@@ -47,7 +47,7 @@ export interface CalendarDayChip {
   sourceModule?: string;
   eventType?: string;
   /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
-  sport: CalendarSportGlyph | null;
+  sport: CalendarSport | null;
   /** Custom SVG representation of the sport/event icon from database */
   customIconSvg?: string;
   /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
@@ -72,16 +72,16 @@ export function getChipStyle(chip: CalendarDayChip) {
   const status = chip.status ?? 'planned';
 
   if (!isSport) {
-    // Eventos no deportivos (alimentación, nutrición, profesional, etc.)
+    // Eventos no deportivos o sin disciplina específica
     return {
       className:
-        'w-full text-left px-2.5 py-1.5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-xs text-[color:var(--color-text-strong)] flex items-center gap-2.5 transition-shadow hover:shadow-md focus:outline-none',
+        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] flex items-center gap-3 transition-colors hover:bg-[color:var(--color-surface-muted)]/80 focus:outline-none',
       style: {},
       useTileBadge: true,
-      tileBg: 'var(--color-surface-inverse)',
-      iconClassName: 'text-[color:var(--color-surface)]',
-      titleClassName: 'text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]',
-      labelClassName: 'text-2xs text-[color:var(--color-text-faint)] leading-tight',
+      tileBg: 'var(--color-surface)',
+      iconClassName: 'text-[color:var(--color-text-strong)]',
+      titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
+      labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
     };
   }
 

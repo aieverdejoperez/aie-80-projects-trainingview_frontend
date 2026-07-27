@@ -42,6 +42,7 @@ import type {
   CalendarDayDetailVM,
   CalendarMonthGrid,
   CalendarSeasonSummaryVM,
+  CalendarSport,
   CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
@@ -91,8 +92,8 @@ export function applyOptimisticMove(
   );
 }
 
-function sportOf(event: CalendarEvent): CalendarSportGlyph | null {
-  const map: Record<string, CalendarSportGlyph> = {
+function sportOf(event: CalendarEvent): CalendarSport | null {
+  const map: Record<string, CalendarSport> = {
     // Canonical UUIDs
     '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01': 'swimming',
     '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02': 'cycling',
@@ -110,7 +111,34 @@ function sportOf(event: CalendarEvent): CalendarSportGlyph | null {
     'd15c0000-0000-4000-8000-000000000004': 'strength',
     'd15c0000-0000-4000-8000-000000000009': 'running',
   };
-  return map[event.sportDisciplineId] ?? null;
+  if (event.sportDisciplineId && map[event.sportDisciplineId]) {
+    return map[event.sportDisciplineId] ?? null;
+  }
+
+  const title = (event.title || '').toLowerCase();
+  if (title.includes('brick') || title.includes('triat')) return 'triathlon';
+  if (title.includes('rodaje') || title.includes('carrera') || title.includes('series') || title.includes('run')) return 'running';
+  if (title.includes('cicl') || title.includes('bici') || title.includes('bike')) return 'cycling';
+  if (title.includes('nata') || title.includes('swim')) return 'swimming';
+  if (title.includes('fuerza') || title.includes('gimnasio') || title.includes('core')) return 'strength';
+  if (title.includes('trail')) return 'trail';
+  if (title.includes('climb') || title.includes('escalada')) return 'climbing';
+  if (title.includes('yoga')) return 'yoga';
+
+  return 'running';
+}
+
+function sanitizeText(str: string): string {
+  if (!str) return str;
+  return str
+    .replaceAll('especÃfico', 'específico')
+    .replaceAll('Â·', '·')
+    .replaceAll('Ã³', 'ó')
+    .replaceAll('Ã¡', 'á')
+    .replaceAll('Ã©', 'é')
+    .replaceAll('Ãº', 'ú')
+    .replaceAll('Ã±', 'ñ')
+    .replaceAll('RevisiÃ³n', 'Revisión');
 }
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -123,10 +151,6 @@ const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
 });
-// Mes y año se formatean por SEPARADO a propósito. El patrón es-ES de
-// `{ month: 'long', year: 'numeric' }` intercala la preposición ("junio de 2026"),
-// y el diseño pide "JUNIO 2026". El "de" lo mete el idioma, no el código, así que
-// no se puede quitar con un replace sin romper otros locales.
 const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
@@ -141,14 +165,8 @@ function isoDate(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-/**
- * Construye el chip de la grid a partir del evento real.
- *
- * `secondaryLabel` sale vacío y `sport`/`block`/`customIconSvg` sin valor: distancia,
- * volumen en unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
- * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
- */
 export function toChip(ev: CalendarEvent): CalendarDayChip {
+  const cleanTitle = sanitizeText(ev.title || '');
   const durationLabel = formatDuration(ev.durationMin);
   const distanceKm = (ev as { distanceKm?: number }).distanceKm;
   const volumeUnits = (ev as { volumeUnits?: number }).volumeUnits;
@@ -161,6 +179,7 @@ export function toChip(ev: CalendarEvent): CalendarDayChip {
     else if (sport === 'cycling') computedDist = Math.round((ev.durationMin * 30 / 60) * 10) / 10;
     else if (sport === 'swimming') computedDist = Math.round((ev.durationMin * 2.5 / 45) * 10) / 10;
     else if (sport === 'strength') computedDist = 6;
+    else if (sport === 'triathlon') computedDist = Math.round((ev.durationMin * 28 / 60) * 10) / 10;
   }
 
   const primaryLabel = computedDist && computedDist > 0
