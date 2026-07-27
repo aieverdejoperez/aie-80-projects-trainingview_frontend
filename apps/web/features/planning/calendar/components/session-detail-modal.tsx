@@ -7,6 +7,7 @@ import {
   Activity,
   Award,
   Bike,
+  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   Layers,
   List,
   MapPin,
+  MessageSquare,
   Mic,
   Pencil,
   Plus,
@@ -29,6 +31,7 @@ import {
   Sparkles,
   Sun,
   ThumbsUp,
+  UserPlus,
   Users,
   Wind,
   X,
@@ -220,7 +223,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               ))}
             </div>
 
-            {/* TAB 1: RESUMEN */}
+            {/* TAB 1: RESUMEN (Figma 1:1) */}
             {activeTab === 'resumen' && (
               <>
                 <div className="relative h-[250px] w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
@@ -474,10 +477,819 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </>
             )}
 
-            {/* TAB 7: PERFORMANCE (Figma 1:1) */}
+            {/* TAB 2: SIKU AI (1:1 Figma Screenshot) */}
+            {activeTab === 'siku' && (
+              <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-6 items-start">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex size-8 items-center justify-center rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]">
+                          <Sparkles size={16} />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-black text-[color:var(--color-text-strong)]">SIKU</span>
+                          <span className="text-3xs font-bold text-emerald-600 flex items-center gap-1">
+                            <span className="size-1.5 rounded-full bg-emerald-500" />
+                            Copiloto de entrenamiento
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-xs text-[color:var(--color-text-faint)] font-bold">...</span>
+                    </div>
+
+                    <div className="flex flex-col gap-3.5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                      <div className="flex items-start gap-2.5">
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0">
+                          <Sparkles size={14} />
+                        </div>
+                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3.5 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
+                          He analizado tu salida de hoy: V3 top (38:05 · PR en Binissalem) y fatiga muscular en la V4. Mañana pedalea suave — ¿o prefieres que prepare ya la de umbral?
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end self-end max-w-[85%]">
+                        <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-surface-inverse)] p-3 text-xs font-semibold text-[color:var(--color-text-inverse)] leading-normal shadow-xs">
+                          Ciclismo · 60 min · foco en umbral Z4
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0">
+                          <Sparkles size={14} />
+                        </div>
+                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3.5 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
+                          Hecho, He montado 3 bloques: calentamiento, 4×8’ en Z4 y vuelta a la calma. 60 min · 72 TSS. La tienes a la derecha ¿ajusto algo?
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap pt-2">
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+                          Más intensa
+                        </Button>
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+                          Más cadencia
+                        </Button>
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto">
+                          Acortar a 45 min
+                        </Button>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4">
+                        <input
+                          type="text"
+                          value={sikuInput}
+                          onChange={(e) => setSikuInput(e.target.value)}
+                          placeholder="Escribe a SIKU..."
+                          className="w-full bg-transparent text-xs font-medium text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none"
+                        />
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0">
+                            <Mic size={14} />
+                          </Button>
+                          <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition">
+                            <Send size={13} className="ml-0.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3.5">
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                        <span className="rounded-md bg-amber-500 px-2 py-0.5 text-3xs font-black text-white">Z3</span>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
+                            <span>2.0 km</span>
+                            <span>·</span>
+                            <span>25:00</span>
+                            <span>·</span>
+                            <span>1:38/100m</span>
+                          </div>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                            FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6
+                          </span>
+                        </div>
+                      </div>
+                      <Pencil size={14} className="text-[color:var(--color-text-faint)] cursor-pointer hover:text-[color:var(--color-text-strong)]" />
+                    </div>
+
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                        <span className="rounded-md bg-emerald-500 px-2 py-0.5 text-3xs font-black text-white">Z2</span>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
+                            <span>2.0 km</span>
+                            <span>·</span>
+                            <span>25:00</span>
+                            <span>·</span>
+                            <span>1:38/100m</span>
+                          </div>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                            FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6
+                          </span>
+                        </div>
+                      </div>
+                      <Pencil size={14} className="text-[color:var(--color-text-faint)] cursor-pointer hover:text-[color:var(--color-text-strong)]" />
+                    </div>
+
+                    <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                          <span className="rounded-md bg-emerald-500 px-2 py-0.5 text-3xs font-black text-white">Z2</span>
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
+                              <span>2.0 km</span>
+                              <span>·</span>
+                              <span>25:00</span>
+                              <span>·</span>
+                              <span>1:38/100m</span>
+                            </div>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                              FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6
+                            </span>
+                          </div>
+                        </div>
+                        <Pencil size={14} className="text-[color:var(--color-text-faint)] cursor-pointer hover:text-[color:var(--color-text-strong)]" />
+                      </div>
+
+                      <div className="mt-1 flex flex-col gap-2 rounded-xl bg-[color:var(--color-surface-muted)]/50 p-4 text-xs font-semibold text-[color:var(--color-text-strong)]">
+                        <div className="flex items-center gap-2">
+                          <span className="w-24 text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">SERIES</span>
+                          <span>5 × 400 m · ritmo 1:38/100m · recuperación 30 s</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="w-24 text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">INTERVALOS</span>
+                          <span>400 m trabajo / 30 s descanso · Z3 ×6</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="w-24 text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                          <span>×5 · material Pull/Tabla · descanso 15 s</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="w-24 text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">EJERCICIO</span>
+                          <span>400 m · Crol · 100 PB · 1:38/100m · Z3</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                          <span className="rounded-md bg-slate-200 px-2 py-0.5 text-3xs font-black text-slate-800">×3</span>
+                          <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Series de 100m</span>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">Z2→Z3→Z4 progresivo</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-bold text-[color:var(--color-text-strong)]">1.2 km · 19:00</span>
+                          <Pencil size={14} className="text-[color:var(--color-text-faint)] cursor-pointer hover:text-[color:var(--color-text-strong)]" />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2 pt-1">
+                        <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-strong)]">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-md bg-emerald-500 px-2 py-0.5 text-3xs font-black text-white">Z2</span>
+                            <span>Aeróbico</span>
+                          </div>
+                          <span>4×100m</span>
+                          <span>400 m</span>
+                          <span>6:40</span>
+                          <span>1'40/100m</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">FC 140-150 · desc 30 s · RPE 5</span>
+                          <span className="font-extrabold text-emerald-600">12%</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-strong)]">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-md bg-amber-500 px-2 py-0.5 text-3xs font-black text-white">Z3</span>
+                            <span>Umbral</span>
+                          </div>
+                          <span>4×100m</span>
+                          <span>400 m</span>
+                          <span>6:20</span>
+                          <span>1'35/100m</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">FC 155-165 · desc 35 s · RPE 7</span>
+                          <span className="font-extrabold text-amber-600">19%</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-strong)]">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-md bg-orange-500 px-2 py-0.5 text-3xs font-black text-white">Z4</span>
+                            <span>VO2max</span>
+                          </div>
+                          <span>4×100m</span>
+                          <span>400 m</span>
+                          <span>6:00</span>
+                          <span>1'30/100m</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">FC 168-176 · desc 40 s · RPE 8</span>
+                          <span className="font-extrabold text-orange-600">19%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                  <div className="flex items-center gap-4">
+                    <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                    <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shadow-2xs">
+                      <SportGlyph name="cycling" size={20} />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                        Umbral 4x8 min — generada por SIKU
+                      </span>
+                      <div className="flex items-center gap-4 text-xs font-semibold text-[color:var(--color-text-muted)]">
+                        <span>DISTANCIA <b>30 km</b></span>
+                        <span>DURACIÓN <b>60:00</b></span>
+                        <span>POTENCIA <b>235-250 W</b></span>
+                        <span>FC <b>155-165</b></span>
+                        <span>%TSS <b>9</b></span>
+                        <span>SERIES <b>4×8 min</b></span>
+                        <span>DESC <b>4 min</b></span>
+                        <span>RPE <b>7</b></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="flex flex-col items-end">
+                      <span className="text-base font-black text-[color:var(--color-text-strong)]">60 min</span>
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">72 TSS</span>
+                    </div>
+                    <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs hover:opacity-90 transition font-extrabold border-0">
+                      Guardar en biblioteca
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2">
+                    Programar · sáb 8:00 (salida grupal)
+                  </span>
+                  <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="md" className="rounded-full bg-slate-600 px-6">
+                    Continuar
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: SESIONES (1:1 Figma Screenshot) */}
+            {activeTab === 'sesiones' && (
+              <div className="flex flex-col gap-6">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-accent)] px-3.5 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] shadow-2xs">
+                    <SportGlyph name="cycling" size={16} />
+                    <span>Ciclismo 22</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+                    <span>AÑADIR RÁPIDO DE TU BIBLIOTECA · CICLISMO</span>
+                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="text-3xs font-extrabold text-[color:var(--color-text-strong)] p-0 hover:underline h-auto">
+                      Ver las 22 de tu biblioteca &gt;
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shrink-0">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Umbral 4x8 min</span>
+                            <span className="rounded bg-slate-100 px-1 py-0.5 text-3xs font-extrabold text-slate-500">SIKU</span>
+                          </div>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">60 min · Z4 · 72 TSS</span>
+                        </div>
+                      </div>
+                      <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-8 items-center justify-center rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)] p-0 hover:bg-[color:var(--color-surface-muted)] transition">
+                        <Plus size={16} />
+                      </Button>
+                    </div>
+
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shrink-0">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold text-[color:var(--color-text-strong)]">3 x 5 min</span>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">40 min · Z2 · 95-105 rpm</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-8 items-center justify-center rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)] p-0 hover:bg-[color:var(--color-surface-muted)] transition">
+                          <Plus size={16} />
+                        </Button>
+                        <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] px-3 py-1.5 text-3xs font-extrabold shadow-xs hover:opacity-90 transition border-0 h-auto">
+                          USAR SESION
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shrink-0">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Umbral 4x8 min</span>
+                            <span className="rounded bg-slate-100 px-1 py-0.5 text-3xs font-extrabold text-slate-500">Manual</span>
+                          </div>
+                          <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">45 min · Z3-Z4 · 52 TSS</span>
+                        </div>
+                      </div>
+                      <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="flex size-8 items-center justify-center rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)] p-0 hover:bg-[color:var(--color-surface-muted)] transition">
+                        <Plus size={16} />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shadow-2xs">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-lg font-black text-[color:var(--color-text-strong)]">Ciclismo · Tempo 3×15 min</h4>
+                            <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)]">
+                              ASIGNADA HOY · SERGI
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="flex flex-col items-end">
+                          <span className="text-base font-black text-[color:var(--color-text-strong)]">60 min</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">58 TSS</span>
+                        </div>
+                        <ChevronDown size={18} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-muted)] pt-1">
+                      <span>DISTANCIA <b>24 km</b></span>
+                      <span>DURACIÓN <b>60:00</b></span>
+                      <span>POTENCIA <b>200–215 W</b></span>
+                      <span>FC <b>135-150</b></span>
+                      <span>%TSS <b>58</b></span>
+                      <span>SERIES <b>3×15 min</b></span>
+                      <span>DESC <b>5 min</b></span>
+                      <span>RPE <b>6</b></span>
+                    </div>
+
+                    <div className="relative h-2 w-full rounded-full overflow-hidden bg-[color:var(--color-surface-muted)]">
+                      <div className="h-full bg-amber-500 rounded-full" style={{ width: '70%' }} />
+                      <span className="absolute right-2 top-0 text-3xs font-black text-amber-600">Z3</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shadow-2xs">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                        <h4 className="text-lg font-black text-[color:var(--color-text-strong)]">Ciclismo · Cadencia alta Z2</h4>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="flex flex-col items-end">
+                          <span className="text-base font-black text-[color:var(--color-text-strong)]">25 min</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">28 TSS</span>
+                        </div>
+                        <ChevronDown size={18} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                        <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] px-4 py-2 text-xs font-extrabold text-[color:var(--color-text-strong)] shadow-xs hover:opacity-90 transition border-0">
+                          USAR SESION
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-muted)] pt-1">
+                      <span>DISTANCIA <b>12 km</b></span>
+                      <span>DURACIÓN <b>25:00</b></span>
+                      <span>CADENCIA <b>95-105 rpm</b></span>
+                      <span>FC <b>125-135</b></span>
+                      <span>%TSS <b>9</b></span>
+                      <span>SERIES <b>3×8 min</b></span>
+                      <span>DESC <b>2 min</b></span>
+                      <span>RPE <b>4</b></span>
+                    </div>
+
+                    <div className="relative h-2 w-full rounded-full overflow-hidden bg-[color:var(--color-surface-muted)]">
+                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: '85%' }} />
+                      <span className="absolute right-2 top-0 text-3xs font-black text-emerald-600">Z2</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab" />
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[color:var(--color-sport-cycling)] text-white shadow-2xs">
+                          <SportGlyph name="cycling" size={20} />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="flex flex-col items-end">
+                          <span className="text-base font-black text-[color:var(--color-text-strong)]">19 min</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">19 TSS</span>
+                        </div>
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" onClick={() => setExpandedCard3(!expandedCard3)} className="p-0">
+                          {expandedCard3 ? (
+                            <ChevronUp size={18} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          ) : (
+                            <ChevronDown size={18} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-muted)] pt-1">
+                      <span>DISTANCIA <b>10 km</b></span>
+                      <span>DURACIÓN <b>19:00</b></span>
+                      <span>POTENCIA <b>185-210 W</b></span>
+                      <span>FC <b>140-165</b></span>
+                      <span>%TSS <b>19</b></span>
+                      <span>SERIES <b>2×5 km</b></span>
+                      <span>DESC <b>—</b></span>
+                      <span>RPE <b>6</b></span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="h-2 flex-1 rounded-full overflow-hidden flex bg-[color:var(--color-surface-muted)] shadow-2xs">
+                        <div className="h-full bg-emerald-500" style={{ width: '40%' }} />
+                        <div className="h-full bg-amber-500" style={{ width: '60%' }} />
+                      </div>
+                      <span className="text-3xs font-extrabold text-slate-500">Progresivo Z2-&gt;Z3</span>
+                    </div>
+
+                    {expandedCard3 && (
+                      <div className="mt-2 flex flex-col gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
+                        <div className="flex items-center justify-between rounded-xl bg-[color:var(--color-surface-muted)]/50 p-3 text-xs font-semibold text-[color:var(--color-text-strong)]">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-emerald-500 px-2 py-0.5 text-3xs font-black text-white">Z2</span>
+                            <span>1 × 5 km</span>
+                          </div>
+                          <span>DISTANCIA <b>5,0 km</b></span>
+                          <span>DURACIÓN <b>10:00</b></span>
+                          <span>POTENCIA <b>175 W</b></span>
+                          <span>FC <b>140-150</b></span>
+                          <span>%TSS <b>12</b></span>
+                          <span>DESC <b>—</b></span>
+                          <span>RPE <b>5</b></span>
+                        </div>
+
+                        <div className="flex items-center justify-between rounded-xl bg-[color:var(--color-surface-muted)]/50 p-3 text-xs font-semibold text-[color:var(--color-text-strong)]">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-amber-500 px-2 py-0.5 text-3xs font-black text-white">Z3</span>
+                            <span>1 × 5 km</span>
+                          </div>
+                          <span>DISTANCIA <b>5,0 km</b></span>
+                          <span>DURACIÓN <b>9:00</b></span>
+                          <span>POTENCIA <b>205 W</b></span>
+                          <span>FC <b>155-165</b></span>
+                          <span>%TSS <b>19</b></span>
+                          <span>DESC <b>—</b></span>
+                          <span>RPE <b>7</b></span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: SOCIAL (Figma 1:1 Screenshot 2) */}
+            {activeTab === 'social' && (
+              <div className="flex flex-col gap-6">
+                {/* Top Multi-color Zone Bar */}
+                <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                  <div className="h-3 w-full rounded-full overflow-hidden flex shadow-2xs">
+                    <div style={{ width: '12%', backgroundColor: 'var(--color-zone-1)' }} className="h-full" />
+                    <div style={{ width: '34%', backgroundColor: 'var(--color-zone-2)' }} className="h-full" />
+                    <div style={{ width: '28%', backgroundColor: 'var(--color-zone-3)' }} className="h-full" />
+                    <div style={{ width: '19%', backgroundColor: 'var(--color-zone-4)' }} className="h-full" />
+                    <div style={{ width: '7%', backgroundColor: 'var(--color-zone-5)' }} className="h-full" />
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-[color:var(--color-text-muted)] pt-1">
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[color:var(--color-zone-1)]" /> Z1 Recuperación <b>12%</b> 19:14</span>
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[color:var(--color-zone-2)]" /> Z2 Fondo <b>34%</b> 54:26</span>
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[color:var(--color-zone-3)]" /> Z3 Tempo <b>28%</b> 44:52</span>
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[color:var(--color-zone-4)]" /> Z4 Umbral <b>19%</b> 30:25</span>
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[color:var(--color-zone-5)]" /> Z5 VO2 máx <b>7%</b> 11:16</span>
+                    </div>
+                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:underline p-0 h-auto">
+                      Ver análisis completo
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Circuit Feed Card */}
+                <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-[180px_1fr_auto] gap-6 items-center">
+                    <div className="relative h-28 w-full rounded-2xl bg-[color:var(--color-surface-muted)] overflow-hidden border border-[color:var(--color-border-soft)]">
+                      <svg className="h-full w-full" viewBox="0 0 180 110" fill="none">
+                        <path d="M 30 70 C 50 30, 130 20, 150 60 C 160 80, 80 90, 30 70 Z" stroke="var(--color-sport-cycling)" strokeWidth="4" fill="none" />
+                      </svg>
+                      <span className="absolute bottom-2 left-2 rounded-md bg-[color:var(--color-surface)] px-2 py-0.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border)]">
+                        3,6 vueltas
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-sm font-extrabold text-[color:var(--color-text-strong)]">Laura Pons completó este circuito</h4>
+                        <span className="text-xs text-[color:var(--color-text-muted)]">61,2 km · 2:28:40 · 486 m+ · ayer 9:15 · <b>1 PR</b></span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
+                        <div className="flex -space-x-1.5">
+                          <span className="flex size-5 items-center justify-center rounded-full bg-slate-800 text-white text-3xs font-black">S</span>
+                          <span className="flex size-5 items-center justify-center rounded-full bg-indigo-600 text-white text-3xs font-black">L</span>
+                          <span className="flex size-5 items-center justify-center rounded-full bg-purple-600 text-white text-3xs font-black">M</span>
+                          <span className="flex size-5 items-center justify-center rounded-full bg-emerald-600 text-white text-3xs font-black">A</span>
+                        </div>
+                        <span>12 me gusta · dale ánimos por su primer PR aquí</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 pt-1 text-xs font-medium text-[color:var(--color-text-strong)]">
+                        <div className="flex items-center justify-between">
+                          <span><b>Sergi</b> ¡Bestial ese PR en el repecho! 💪</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">hace 2 h</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span><b>Martí</b> La semana que viene te llevo yo la rueda 😃</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">hace 1 h</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold px-5 border-0">
+                        <ThumbsUp size={14} className="mr-1.5" /> Me gusta
+                      </Button>
+                      <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)] px-5">
+                        <Share2 size={14} className="mr-1.5" /> Compartir
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Photos Section */}
+                <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                  <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+                    <span>FOTOS DE LA SALIDA · 12</span>
+                    <span>Las fotos se comparten con quien tenga acceso a la actividad</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4">
+                    <div className="h-24 rounded-2xl bg-[color:var(--color-surface-muted)] overflow-hidden border border-[color:var(--color-border-soft)]" />
+                    <div className="h-24 rounded-2xl bg-[color:var(--color-surface-muted)] overflow-hidden border border-[color:var(--color-border-soft)]" />
+                    <div className="relative h-24 rounded-2xl bg-[color:var(--color-surface-muted)] overflow-hidden border border-[color:var(--color-border-soft)] flex items-center justify-center">
+                      <span className="text-xs font-black text-[color:var(--color-text-strong)]">+9</span>
+                    </div>
+                    <div className="h-24 rounded-2xl border-2 border-dashed border-[color:var(--color-border)] flex flex-col items-center justify-center gap-1 text-xs font-bold text-[color:var(--color-text-muted)] cursor-pointer hover:bg-[color:var(--color-surface-muted)] transition">
+                      <Camera size={18} />
+                      <span>Añadir foto</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom 2 Columns: Leaderboard & Route Companions */}
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
+                    <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+                      <span>VUELTA MÁS RÁPIDA · CIRCUITO PALMA-BINISSALEM</span>
+                      <span className="text-[color:var(--color-text-muted)]">17,0 km por vuelta · 138 m+ por vuelta · 4 pasadas hoy</span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      {[
+                        { pos: 1, name: 'Martí Verdejo', sub: 'Vuelta 3 · esta actividad', time: '38:05', badge: 'PR', active: true },
+                        { pos: 2, name: 'Sergi Costa', sub: 'hace 3 días', time: '38:40', badge: '+0:35' },
+                        { pos: 3, name: 'Laura Pons', sub: 'hace 1 semana', time: '39:12', badge: '+1:07' },
+                        { pos: 4, name: 'Marc Ferrer', sub: 'hace 2 semanas', time: '40:01', badge: '+1:56' },
+                      ].map((row) => (
+                        <div key={row.pos} className={cn('flex items-center justify-between rounded-xl p-3 text-xs font-bold', row.active ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-text-strong)]')}>
+                          <div className="flex items-center gap-3">
+                            <span className="w-4 text-center font-extrabold text-[color:var(--color-text-faint)]">{row.pos}</span>
+                            <span className="flex size-7 items-center justify-center rounded-full bg-slate-800 text-white text-3xs font-black">{row.name.charAt(0)}</span>
+                            <div className="flex flex-col">
+                              <span>{row.name}</span>
+                              <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{row.sub}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold">{row.time}</span>
+                            <span className="text-3xs font-bold text-[color:var(--color-text-faint)]">{row.badge}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="text-3xs font-extrabold text-[color:var(--color-text-strong)] p-0 hover:underline h-auto self-center">
+                      Ver clasificación completa · 128 ciclistas &gt;
+                    </Button>
+                  </div>
+
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">COMPAÑEROS DE RUTA</span>
+                      <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">Comparte el circuito o invita a tu grupo a rodarlo contigo la próxima vez.</p>
+                      <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
+                        <div className="flex -space-x-1.5">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-800 text-white text-3xs font-black">S</span>
+                          <span className="flex size-6 items-center justify-center rounded-full bg-indigo-600 text-white text-3xs font-black">L</span>
+                          <span className="flex size-6 items-center justify-center rounded-full bg-purple-600 text-white text-3xs font-black">M</span>
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-200 text-slate-700 text-3xs font-black">+5</span>
+                        </div>
+                        <span>8 compañeros han completado esta ruta</span>
+                      </div>
+                      <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold border-0">
+                        <UserPlus size={14} className="mr-1.5" /> Invitar a la ruta
+                      </Button>
+                      <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)]">
+                        Copiar enlace de la ruta
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">PRÓXIMA SALIDA GRUPAL</span>
+                      <div className="flex items-center justify-between text-xs font-bold text-[color:var(--color-text-strong)] pt-1">
+                        <div className="flex flex-col">
+                          <span>Sábado · 8:00 · Palma centro</span>
+                          <span className="text-3xs text-[color:var(--color-text-faint)]">3 confirmados · mismo circuito</span>
+                        </div>
+                        <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)]">
+                          Unirme
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: TRAYECTO (Figma 1:1 Screenshot 3) */}
+            {activeTab === 'trayecto' && (
+              <div className="flex flex-col gap-6">
+                <div className="relative h-[300px] w-full overflow-hidden rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
+                  <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
+                    <span>67,97 km · 4 vueltas · 552 m+ · circuito Palma-Binissalem</span>
+                  </div>
+                  <div className="absolute top-14 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-1.5 text-xs font-semibold text-[color:var(--color-text-muted)] shadow-xs">
+                    <span>Viento 14 km/h NE · 16,1 °C</span>
+                  </div>
+                  <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
+                    <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] px-4 py-2 text-xs font-extrabold border-0 shadow-sm">
+                      Usar como ruta
+                    </Button>
+                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs">
+                      Rutas similares
+                    </Button>
+                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs">
+                      GPX
+                    </Button>
+                  </div>
+                  <svg className="h-full w-full" viewBox="0 0 900 300" fill="none" preserveAspectRatio="none">
+                    <path d="M 200 200 L 400 120 L 650 100 L 500 220 Z" stroke={sportColor} strokeWidth="6" strokeLinecap="round" />
+                  </svg>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                  <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
+                    <span>PERFIL DE ELEVACIÓN</span>
+                    <span>DESNIVEL 552 m · ALT. MÁX 128 m</span>
+                  </div>
+                  <div className="relative h-28 w-full pt-2">
+                    <svg className="h-full w-full" viewBox="0 0 800 90" fill="none" preserveAspectRatio="none">
+                      <path d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 L 760 75 Z" fill="var(--color-surface-muted)" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
+                    <div className="flex items-center justify-between text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+                      <span>RUTAS ALTERNATIVAS</span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)]">SIKU</span>
+                        <span>Comunidad · 34</span>
+                        <span>Manual</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                      {[
+                        { title: 'Palma - Sóller por la costa', dist: '68 km · 610 m+ · ~2:45', badge: 'similar 92%' },
+                        { title: 'Es Pla, llana y rápida', dist: '61 km · 240 m+ · ~2:10', badge: 'más llana · -312 m' },
+                        { title: 'Vuelta a la Serra de Tramuntana', dist: '82 km · 1.450 m+ · ~3:30', badge: 'reto · +898 m' },
+                      ].map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between rounded-xl bg-[color:var(--color-surface-muted)]/50 p-4 text-xs font-bold text-[color:var(--color-text-strong)]">
+                          <div className="flex flex-col">
+                            <span>{item.title}</span>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{item.dist}</span>
+                          </div>
+                          <span className="rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] px-3 py-1 text-3xs font-extrabold">{item.badge}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
+                    <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">TUS SEGMENTOS · 2 LOGROS</span>
+                    <div className="flex flex-col gap-3 text-xs font-bold text-[color:var(--color-text-strong)]">
+                      <div className="flex items-center justify-between">
+                        <span>🏆 Subida a Binissalem (6,6 km · 2,1%)</span>
+                        <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-3xs font-black">PR 14:22</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>⚡ Sprint Badia de Palma (0,8 km · 402 W)</span>
+                        <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-3xs font-black">PR 1:18</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>🥈 Repecho de Santa Eugènia (1,8 km · 5,2%)</span>
+                        <span className="rounded bg-slate-100 text-slate-700 px-1.5 py-0.5 text-3xs font-black">2º 4:05</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 6: GRÁFICA (Figma 1:1 Screenshot 4) */}
+            {activeTab === 'grafica' && (
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-bold text-[color:var(--color-text-strong)]">STREAMS DE ACTIVIDAD</h4>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-sky-100 text-sky-800 px-3 py-1 text-xs font-bold">● Velocidad</span>
+                      <span className="rounded-full bg-rose-100 text-rose-800 px-3 py-1 text-xs font-bold">● FC</span>
+                      <span className="rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-xs font-bold">● Potencia</span>
+                      <span className="rounded-full bg-slate-100 text-slate-600 px-3 py-1 text-xs font-bold">Cadencia</span>
+                      <span className="rounded-full bg-slate-100 text-slate-600 px-3 py-1 text-xs font-bold">Altitud</span>
+                    </div>
+                  </div>
+
+                  <div className="h-48 w-full flex items-end justify-between gap-1 pt-6 px-2 bg-[color:var(--color-surface-muted)] rounded-xl">
+                    {[40, 55, 60, 80, 75, 90, 85, 65, 70, 95, 88, 92, 78, 60, 50].map((h, idx) => (
+                      <div key={idx} className="flex-1 bg-[color:var(--color-primary)] rounded-t-xs" style={{ height: `${h}%` }} />
+                    ))}
+                  </div>
+
+                  <div className="rounded-2xl bg-[color:var(--color-accent)]/20 p-4 border border-[color:var(--color-accent)] text-xs font-bold text-[color:var(--color-text-strong)] flex items-center gap-2">
+                    <Sparkles size={16} />
+                    <span>SIKU: en la V4 tu potencia cae un 12 % con FC estable — fatiga muscular, no cardiovascular. Prueba +5 rpm de cadencia en las subidas de la próxima salida.</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-4">
+                  <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 flex flex-col gap-1">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">VEL. MÁXIMA</span>
+                    <span className="text-2xl font-black text-[color:var(--color-text-strong)]">39,3 km/h</span>
+                    <span className="text-3xs text-[color:var(--color-text-faint)]">en km 13,4 - bajada</span>
+                  </div>
+                  <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 flex flex-col gap-1">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">FC MÁXIMA</span>
+                    <span className="text-2xl font-black text-[color:var(--color-text-strong)]">166 ppm</span>
+                    <span className="text-3xs text-[color:var(--color-text-faint)]">en km 43,1 - 3ª subida</span>
+                  </div>
+                  <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 flex flex-col gap-1">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">POTENCIA MÁXIMA</span>
+                    <span className="text-2xl font-black text-[color:var(--color-text-strong)]">842 W</span>
+                    <span className="text-3xs text-[color:var(--color-text-faint)]">pico de 1 s - ver curva</span>
+                  </div>
+                  <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 flex flex-col gap-1">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">CADENCIA MEDIA</span>
+                    <span className="text-2xl font-black text-[color:var(--color-text-strong)]">89 rpm</span>
+                    <span className="text-3xs text-[color:var(--color-text-faint)]">estable toda la salida</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 7: PERFORMANCE (Figma 1:1 Screenshot 1) */}
             {activeTab === 'performance' && (
               <div className="flex flex-col gap-6">
-                {/* 30 Days Comparison Banner */}
                 <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs text-xs font-bold text-[color:var(--color-text-strong)]">
                   <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">VS. TUS ÚLTIMOS 30 DÍAS</span>
                   <span className="text-emerald-600">Potencia media ↗ +6 %</span>
@@ -489,9 +1301,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </span>
                 </div>
 
-                {/* Main Dark Performance Card */}
                 <div className="flex flex-col gap-6 rounded-3xl bg-[color:var(--color-surface-inverse)] p-6 text-[color:var(--color-text-inverse)] shadow-lg">
-                  {/* Top 5 Metrics */}
                   <div className="grid grid-cols-5 gap-4 border-b border-slate-800 pb-6 text-center">
                     <div className="flex flex-col">
                       <span className="text-3xs font-extrabold text-slate-400 uppercase">FTP ESTIMADO</span>
@@ -515,7 +1325,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </div>
                   </div>
 
-                  {/* Badges */}
                   <div className="flex items-center justify-center gap-4">
                     <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-1.5 text-xs font-bold text-amber-400 flex items-center gap-1.5">
                       🏆 Nuevo récord de 20 min · 262 W · +8 W vs. tu mejor marca
@@ -525,7 +1334,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </span>
                   </div>
 
-                  {/* Power Curve Graphic */}
                   <div className="flex flex-col gap-2 pt-2">
                     <div className="flex items-center justify-between text-3xs font-extrabold text-slate-400 uppercase">
                       <span>CURVA DE POTENCIA · MEDIA MÁXIMA</span>
@@ -542,7 +1350,6 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                       </svg>
                     </div>
 
-                    {/* Power Table */}
                     <div className="flex flex-col gap-2 pt-4 border-t border-slate-800">
                       {[
                         { dur: '1 s', hist: '810 W', curr: '842 W', diff: '+32 W', pct: 95 },
@@ -571,70 +1378,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             )}
 
-            {/* TAB 4: SOCIAL (Figma 1:1) */}
-            {activeTab === 'social' && (
-              <div className="flex flex-col gap-6">
-                <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
-                  <div className="flex items-center gap-4">
-                    <Button
-                      eventId="planning.calendar.session_detail.complete"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setLiked(!liked)}
-                      className={cn(
-                        'flex size-12 items-center justify-center rounded-full transition-colors p-0',
-                        liked ? 'bg-rose-50 text-rose-600' : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
-                      )}
-                    >
-                      <Heart size={24} className={liked ? 'fill-rose-600' : ''} />
-                    </Button>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-[color:var(--color-text-strong)]">{liked ? '13 Kudos acumulados' : '12 Kudos acumulados'}</span>
-                      <span className="text-xs text-[color:var(--color-text-muted)]">Sergi Costa, Marc y 10 atletas más le dieron kudos a tu actividad</span>
-                    </div>
-                  </div>
-                  <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="md">Dar Kudos</Button>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 5: TRAYECTO (Figma 1:1) */}
-            {activeTab === 'trayecto' && (
-              <div className="flex flex-col gap-6">
-                <div className="relative h-[300px] w-full overflow-hidden rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
-                  <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
-                    <span>67,97 km · 4 vueltas · 552 m+ · circuito Palma-Binissalem</span>
-                  </div>
-                  <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
-                    <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="sm" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] px-4 py-2 text-xs font-extrabold border-0">
-                      Usar como ruta
-                    </Button>
-                    <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)]">
-                      GPX
-                    </Button>
-                  </div>
-                  <svg className="h-full w-full" viewBox="0 0 900 300" fill="none" preserveAspectRatio="none">
-                    <path d="M 200 200 L 400 120 L 650 100 L 500 220 Z" stroke={sportColor} strokeWidth="6" strokeLinecap="round" />
-                  </svg>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 6: GRÁFICA (Figma 1:1) */}
-            {activeTab === 'grafica' && (
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
-                  <h4 className="text-sm font-bold text-[color:var(--color-text-strong)]">Gráfica Combinada de FC, Potencia y Cadencia</h4>
-                  <div className="h-48 w-full flex items-end justify-between gap-1 pt-6 px-2 bg-[color:var(--color-surface-muted)] rounded-xl">
-                    {[40, 55, 60, 80, 75, 90, 85, 65, 70, 95, 88, 92, 78, 60, 50].map((h, idx) => (
-                      <div key={idx} className="flex-1 bg-[color:var(--color-primary)] rounded-t-xs" style={{ height: `${h}%` }} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 8: MATERIAL (Figma 1:1) */}
+            {/* TAB 8: MATERIAL (Figma 1:1 Screenshot 5) */}
             {activeTab === 'material' && (
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
                 <div className="flex flex-col gap-6">
@@ -650,7 +1394,34 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                         <div className="flex items-center gap-3">
                           <CheckCircle2 size={16} className="text-emerald-500" />
                           <div className="flex flex-col">
-                            <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.name}</span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.name}</span>
+                              {item.SIKU && <span className="rounded bg-[color:var(--color-accent)] px-1 py-0.5 text-3xs font-extrabold text-[color:var(--color-text-strong)]">SIKU</span>}
+                            </div>
+                            <span className="text-3xs text-[color:var(--color-text-faint)]">{item.sub}</span>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MECÁNICA Y RECAMBIOS</span>
+                    {[
+                      { name: 'Cámara de recambio 700×28', sub: 'obligatorio en salidas de más de 2 h', qty: '×2', checked: true },
+                      { name: 'Inflador CO2 + bomba mini', sub: 'salida grupal', qty: '×1', checked: true },
+                      { name: 'Multiherramienta con tronchacadenas', sub: 'recomendación', qty: '×1', SIKU: true, checked: true },
+                      { name: 'Desmontables', sub: 'repuesto', qty: '×2', checked: false },
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex items-center justify-between border-b last:border-b-0 border-[color:var(--color-border-soft)] pb-3">
+                        <div className="flex items-center gap-3">
+                          {item.checked ? <CheckCircle2 size={16} className="text-emerald-500" /> : <Circle size={16} className="text-slate-300" />}
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.name}</span>
+                              {item.SIKU && <span className="rounded bg-[color:var(--color-accent)] px-1 py-0.5 text-3xs font-extrabold text-[color:var(--color-text-strong)]">SIKU</span>}
+                            </div>
                             <span className="text-3xs text-[color:var(--color-text-faint)]">{item.sub}</span>
                           </div>
                         </div>
@@ -661,14 +1432,26 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                 </div>
 
                 <div className="flex flex-col gap-4">
+                  <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 flex flex-col gap-2">
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">INDICACIÓN DE LA SESIÓN</span>
+                    <p className="text-xs font-semibold text-[color:var(--color-text-strong)] italic">
+                      "Llevad dos bidones y el cortavientos: a la vuelta hay viento de cara y en Binissalem refresca."
+                    </p>
+                    <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)]">— Sergi · en la sesión Tempo 3x15</span>
+                  </div>
+
                   <div className="rounded-2xl border border-[color:var(--color-accent)] bg-[color:var(--color-accent)]/10 p-5 flex flex-col gap-2">
                     <span className="text-3xs font-extrabold text-[color:var(--color-text-strong)] uppercase">CÁLCULO DE SIKU</span>
                     <p className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-                      ✦ 2:40 a 167 W ≈ 1.790 kcal. Objetivo 60 g de carbohidratos/hora -&gt; 3 geles + 2 barritas lo cubren.
+                      ✦ 2:40 a 167 W ≈ 1.790 kcal. Objetivo 60 g de carbohidratos/hora -&gt; 3 geles + 2 barritas + electrolitos lo cubren.
                     </p>
                   </div>
+
                   <Button eventId="planning.calendar.session_detail.complete" variant="primary" size="md" className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold border-0">
                     ✓ Marcar todo preparado
+                  </Button>
+                  <Button eventId="planning.calendar.session_detail.complete" variant="ghost" size="sm" className="rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-strong)]">
+                    + Añadir material extra
                   </Button>
                 </div>
               </div>
