@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, type SportGlyphName } from '@/shared/ui';
+import { Button } from '@/shared/ui';
 
 interface SessionDetailTrayectoTabProps {
   sportColor: string;
@@ -9,6 +9,7 @@ interface SessionDetailTrayectoTabProps {
 export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTabProps) {
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailTrayectoTab">
+      {/* Interactive Map */}
       <div className="relative h-[300px] w-full overflow-hidden rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
         <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
           <span>67,97 km · 4 vueltas · 552 m+ · circuito Palma-Binissalem</span>
@@ -32,15 +33,50 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
         </svg>
       </div>
 
+      {/* Elevation Profile — 1:1 Identical to Resumen Chart */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
         <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
           <span>PERFIL DE ELEVACIÓN</span>
           <span>DESNIVEL 552 m · ALT. MÁX 128 m</span>
         </div>
+
         <div className="relative h-28 w-full pt-2">
           <svg className="h-full w-full" viewBox="0 0 800 90" fill="none" preserveAspectRatio="none">
-            <path d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 L 760 75 Z" fill="var(--color-surface-muted)" />
+            <line x1="0" y1="10" x2="800" y2="10" stroke="var(--color-border-soft)" strokeWidth="1" />
+            <line x1="0" y1="45" x2="800" y2="45" stroke="var(--color-border-soft)" strokeWidth="1" />
+            <line x1="0" y1="75" x2="800" y2="75" stroke="var(--color-border-soft)" strokeWidth="1" />
+
+            <text x="10" y="14" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">150 m</text>
+            <text x="10" y="49" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">75 m</text>
+            <text x="10" y="79" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">0 m</text>
+
+            <path
+              d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 T 270 45 T 320 18 T 370 50 T 420 58 T 470 20 T 520 50 T 570 70 T 630 18 T 670 45 T 720 70 T 760 75 L 760 75 L 30 75 Z"
+              fill="var(--color-surface-muted)"
+            />
+            <path
+              d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 T 270 45 T 320 18 T 370 50 T 420 58 T 470 20 T 520 50 T 570 70 T 630 18 T 670 45 T 720 70 T 760 75"
+              stroke="var(--color-text-muted)"
+              strokeWidth="1.5"
+            />
+
+            <line x1="477" y1="20" x2="477" y2="75" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="2 2" />
+            <circle cx="477" cy="20" r="3" style={{ fill: sportColor }} stroke="var(--color-surface)" strokeWidth="1.5" />
           </svg>
+
+          <div className="absolute top-1 left-[58%] -translate-x-1/2 bg-[color:var(--color-surface)] px-2 py-0.5 rounded-full border border-[color:var(--color-border)] shadow-2xs text-3xs font-extrabold text-[color:var(--color-text-strong)]">
+            km 40,5 · 95 m
+          </div>
+
+          <div className="flex justify-between px-6 pt-1 text-3xs font-bold text-[color:var(--color-text-faint)]">
+            <span>0</span>
+            <span>10</span>
+            <span>20</span>
+            <span>30</span>
+            <span>40</span>
+            <span>50</span>
+            <span>60 km</span>
+          </div>
         </div>
       </div>
 
