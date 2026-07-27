@@ -8,8 +8,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
 
-const HOUR_HEIGHT = 40;
-
 export function CalendarWeekView(props: CalendarViewProps) {
   const {
     dateRangeLabel,
@@ -31,6 +29,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const [showSidebar, setShowSidebar] = useState(true);
+  const [hourHeight, setHourHeight] = useState<number>(34); // Default 34px = 24h fit on screen (816px)
 
   // Encontrar la semana actual basada en el día seleccionado o mostrar la primera
   const currentWeek = useMemo(() => {
@@ -52,11 +51,11 @@ export function CalendarWeekView(props: CalendarViewProps) {
       const now = new Date();
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
-      const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT;
+      const nowTopPos = (currentHour + currentMinute / 60) * hourHeight;
       // Centrar el momento actual "Ahora" al entrar en la vista semanal
       scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 100);
     }
-  }, []);
+  }, [hourHeight]);
 
   return (
     <div
@@ -71,13 +70,40 @@ export function CalendarWeekView(props: CalendarViewProps) {
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
         rightExtra={
-          <button
-            onClick={() => setShowSidebar(!showSidebar)}
-            className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
-          >
-            <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} className="text-[color:var(--color-text-faint)]" />
-            {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
-          </button>
+          <div className="flex items-center gap-2">
+            {/* Controles de Zoom (+ / - circular) */}
+            <div className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setHourHeight((prev) => Math.max(24, prev - 4))}
+                title="Reducir horas (Ver 24h)"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+              >
+                <Icon name="minus" size={14} />
+              </button>
+              <span className="text-3xs font-black text-[color:var(--color-text-faint)] px-1 min-w-[36px] text-center select-none">
+                {Math.round((hourHeight / 34) * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setHourHeight((prev) => Math.min(64, prev + 4))}
+                title="Ampliar horas"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+              >
+                <Icon name="plus" size={14} />
+              </button>
+            </div>
+
+            {/* Ocultar / Mostrar Resumen */}
+            <button
+              type="button"
+              onClick={() => setShowSidebar(!showSidebar)}
+              className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
+            >
+              <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} className="text-[color:var(--color-text-faint)]" />
+              {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
+            </button>
+          </div>
         }
       />
 
@@ -140,6 +166,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 ) : (
                   <WeekTimeGridBody
                     week={currentWeek}
+                    hourHeight={hourHeight}
                     onSelectDay={onSelectDay}
                     onOpenSession={onOpenSession}
                     onMoveEvent={onMoveEvent}
@@ -265,6 +292,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
 function WeekDayColumn({
   cell,
   hours,
+  hourHeight,
   onSelectDay,
   onOpenSession,
   onMoveEvent,
@@ -272,6 +300,7 @@ function WeekDayColumn({
 }: {
   cell: CalendarDayCell;
   hours: number[];
+  hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
@@ -308,9 +337,9 @@ function WeekDayColumn({
     >
       {/* Líneas horizontales de las horas y media horas (30 min) para cuadrícula fluida */}
       {hours.map((hour) => (
-        <div key={hour} className="h-[40px] w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between">
-          <div className="h-[20px] w-full border-b border-dashed border-[color:var(--color-border-soft)]/40" />
-          <div className="h-[20px] w-full" />
+        <div key={hour} style={{ height: `${hourHeight}px` }} className="w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between">
+          <div style={{ height: `${hourHeight / 2}px` }} className="w-full border-b border-dashed border-[color:var(--color-border-soft)]/40" />
+          <div style={{ height: `${hourHeight / 2}px` }} className="w-full" />
         </div>
       ))}
 
@@ -319,6 +348,7 @@ function WeekDayColumn({
         <VerticalSessionChip
           key={chip.eventId}
           chip={chip}
+          hourHeight={hourHeight}
           onOpenSession={onOpenSession}
           onResizeEvent={onResizeEvent}
         />
@@ -329,10 +359,12 @@ function WeekDayColumn({
 
 function VerticalSessionChip({
   chip,
+  hourHeight,
   onOpenSession,
   onResizeEvent,
 }: {
   chip: CalendarDayChip;
+  hourHeight: number;
   onOpenSession?: (sessionId: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
@@ -351,11 +383,11 @@ function VerticalSessionChip({
   const [tempDurationOffset, setTempDurationOffset] = useState<number>(0);
 
   const startHour = startD.getUTCHours() + startD.getUTCMinutes() / 60;
-  const baseTop = startHour * HOUR_HEIGHT;
-  const baseHeight = Math.max(34, (defaultDuration / 60) * HOUR_HEIGHT);
+  const baseTop = startHour * hourHeight;
+  const baseHeight = Math.max(28, (defaultDuration / 60) * hourHeight);
 
   const top = baseTop + tempStartOffset;
-  const height = Math.max(34, baseHeight + tempDurationOffset - tempStartOffset);
+  const height = Math.max(28, baseHeight + tempDurationOffset - tempStartOffset);
 
   const handlePointerDown = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
     e.stopPropagation();
@@ -376,7 +408,7 @@ function VerticalSessionChip({
       document.removeEventListener('pointerup', handleUp);
 
       const deltaY = ev.clientY - startY;
-      const deltaMins = Math.round((deltaY / HOUR_HEIGHT) * 60);
+      const deltaMins = Math.round((deltaY / hourHeight) * 60);
 
       setTempStartOffset(0);
       setTempDurationOffset(0);
@@ -421,7 +453,7 @@ function VerticalSessionChip({
     }
   }
 
-  const isShort = height < 50;
+  const isShort = height < 44;
 
   return (
     <button
@@ -436,7 +468,7 @@ function VerticalSessionChip({
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={cn(
-        'absolute left-1 right-1 rounded-lg px-2 py-1.5 flex flex-col items-start justify-start gap-1 transition-all duration-150 hover:-translate-y-[1px] focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
+        'absolute left-1 right-1 rounded-lg px-2 py-1 flex flex-col items-start justify-start gap-1 transition-all duration-150 hover:-translate-y-[1px] focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
         chipStyleClass,
       )}
       style={{
@@ -457,20 +489,20 @@ function VerticalSessionChip({
           isCompleted ? (
             // Tile badge para REALIZADA
             <span
-              className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
+              className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
               style={{ borderColor: sportColor }}
             >
-              <SportGlyph name={chip.sport} size={15} className="text-black" />
+              <SportGlyph name={chip.sport} size={14} className="text-black" />
             </span>
           ) : isDraft ? (
             // Icono teñido para PLANIFICADA
-            <SportGlyph name={chip.sport} size={16} style={{ color: sportColor }} className="shrink-0" />
+            <SportGlyph name={chip.sport} size={15} style={{ color: sportColor }} className="shrink-0" />
           ) : (
             // Icono blanco para PROGRAMADA
-            <SportGlyph name={chip.sport} size={16} className="text-white shrink-0" />
+            <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
           )
         ) : (
-          <Icon name="calendar" size={15} className="shrink-0 text-[color:var(--color-text-strong)]" />
+          <Icon name="calendar" size={14} className="shrink-0 text-[color:var(--color-text-strong)]" />
         )}
 
         <div className="flex flex-col min-w-0 flex-1 text-left">
@@ -514,12 +546,14 @@ function VerticalSessionChip({
 
 function WeekTimeGridBody({
   week,
+  hourHeight,
   onSelectDay,
   onOpenSession,
   onMoveEvent,
   onResizeEvent,
 }: {
   week?: CalendarDayCell[];
+  hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
@@ -534,18 +568,19 @@ function WeekTimeGridBody({
 
   // Show "Ahora" line if we're within 00:00 and 23:00 (always true)
   const showNowLine = true;
-  const nowTopPos = (currentHour + currentMinute / 60) * HOUR_HEIGHT; // HOUR_HEIGHT per hour
+  const nowTopPos = (currentHour + currentMinute / 60) * hourHeight;
 
   return (
-    <div className="relative flex min-h-[calc(24*40px)] w-full">
+    <div className="relative flex w-full" style={{ minHeight: `${24 * hourHeight}px` }}>
       {/* Columna de horas */}
       <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
         {hours.map((hour) => (
           <div
             key={hour}
-            className="h-[40px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
+            style={{ height: `${hourHeight}px` }}
+            className="w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
           >
-            <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-bold text-[color:var(--color-text-muted)] select-none">
               {String(hour).padStart(2, '0')}:00
             </span>
           </div>
@@ -555,7 +590,7 @@ function WeekTimeGridBody({
             className="absolute left-0 w-full flex items-center justify-center pointer-events-none z-30"
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
-            <span className="bg-[color:var(--color-primary)] text-black text-3xs font-black px-1.5 py-0.5 rounded-full shadow-xs tracking-tight">
+            <span className="bg-[color:var(--color-primary)] text-black text-3xs font-black px-1.5 py-0.5 rounded-full shadow-xs tracking-tight select-none">
               {'Ahora'}
             </span>
           </div>
@@ -577,6 +612,7 @@ function WeekTimeGridBody({
             key={cell.dateISO}
             cell={cell}
             hours={hours}
+            hourHeight={hourHeight}
             onSelectDay={onSelectDay}
             onOpenSession={onOpenSession}
             onMoveEvent={onMoveEvent}
