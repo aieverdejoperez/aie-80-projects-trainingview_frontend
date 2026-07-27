@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Activity,
@@ -42,9 +43,55 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
 
   if (!open) return null;
 
+  const sportName: SportGlyphName = (session?.sport || 'cycling') as SportGlyphName;
+  const sportColor = `var(--color-sport-${sportName})`;
+
+  // Configuración de métricas dinámicas según la disciplina deportiva (Ciclismo, Carrera, Natación, Fuerza, etc.)
+  const getMetricsForSport = () => {
+    switch (sportName) {
+      case 'running':
+      case 'trail':
+        return [
+          { label: 'DISTANCIA', val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '12,5 km' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '52:40' },
+          { label: 'RITMO MEDIO', val: '4:12 min/km' },
+          { label: 'DESNIVEL', val: session?.metrics.elevationGainM ? `${session.metrics.elevationGainM} m` : '185 m' },
+          { label: 'FC MEDIA', val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '158 ppm' },
+        ];
+      case 'swimming':
+        return [
+          { label: 'DISTANCIA', val: '2.500 m' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '45:00' },
+          { label: 'RITMO MEDIO', val: '1:24 /100m' },
+          { label: 'SWOLF', val: '32' },
+          { label: 'FC MEDIA', val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '142 ppm' },
+        ];
+      case 'strength':
+        return [
+          { label: 'EJERCICIOS', val: '8' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '1h 15m' },
+          { label: 'SERIES TOTALES', val: '24' },
+          { label: 'VOLUMEN TOTAL', val: '4.250 kg' },
+          { label: 'RPE MEDIO', val: '8 / 10' },
+        ];
+      case 'cycling':
+      default:
+        return [
+          { label: 'DISTANCIA', val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '67,97 km' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '2:40:13' },
+          { label: 'VEL. MEDIA', val: session?.metrics.avgSpeedKmh ? `${session.metrics.avgSpeedKmh} km/h` : '25,5 km/h' },
+          { label: 'POTENCIA', val: session?.metrics.avgPowerWatts ? `${session.metrics.avgPowerWatts} W` : '167 W' },
+          { label: 'FC MEDIA', val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '148 ppm' },
+        ];
+    }
+  };
+
+  const currentMetrics = getMetricsForSport();
+
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
+        {/* Backdrop Oscuro y Desenfocado */}
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
@@ -55,21 +102,16 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             {/* 1. Header (Figma 18648:25171 1:1) */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                {/* Yellow/Orange Circle Badge */}
+                {/* Insignia Circular Dinámica de Deporte */}
                 <div
-                  className="flex size-12 items-center justify-center rounded-full text-white shadow-2xs shrink-0"
-                  style={{ backgroundColor: 'var(--color-sport-cycling)' }}
+                  className="flex size-12 items-center justify-center rounded-full text-white shadow-2xs shrink-0 transition-colors"
+                  style={{ backgroundColor: sportColor }}
                 >
-                  <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="5.83333" cy="21" r="3.5" />
-                    <circle cx="22.1667" cy="21" r="3.5" />
-                    <path d="M14 22.1667V17.5L10.5 14L16.3333 9.33333L18.6667 12.8333H22.1667" />
-                    <circle cx="17.5082" cy="5.83333" r="2.33333" />
-                  </svg>
+                  <SportGlyph name={sportName} size={24} />
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <Dialog.Title className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-tight">
-                    {session?.title === 'Fuerza · core' ? 'Palma de Mallorca Cycling' : session?.title || 'Palma de Mallorca Cycling'}
+                    {session?.title || 'Salida de entrenamiento'}
                   </Dialog.Title>
                   <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
                     <span className="flex size-5 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-3xs font-black text-[color:var(--color-surface-inverse)] shrink-0">
@@ -77,12 +119,12 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     </span>
                     <span className="text-[color:var(--color-text-strong)] font-bold">Martí Verdejo Amengual</span>
                     <span>·</span>
-                    <span>Sáb 26 Oct 2024 · 08:44</span>
+                    <span>{session?.dateFormatted || 'Sáb 26 Oct 2024 · 08:44'}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons (Share, Download, Close) */}
+              {/* Botones de Acción (Compartir, Descargar, Cerrar) */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -109,7 +151,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* 2. Subheader Pill Tabs Bar (8 Pestañas) */}
+            {/* 2. Barra de Píldoras de Navegación (8 Pestañas) */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
                 { id: 'resumen', label: 'Resumen', icon: List },
@@ -142,57 +184,21 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               })}
             </div>
 
-            {/* 3. Top Metrics Row (5 KPIs) */}
+            {/* 3. Fila Superior de Métricas Dinámicas por Deporte (5 KPIs) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 pt-1">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  DISTANCIA
-                </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">67,97</span>
-                  <span className="text-xs font-bold text-[color:var(--color-text-muted)]">km</span>
+              {currentMetrics.map((m) => (
+                <div key={m.label} className="flex flex-col gap-0.5">
+                  <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                    {m.label}
+                  </span>
+                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
+                    {m.val}
+                  </span>
                 </div>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  TIEMPO
-                </span>
-                <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">2:40:13</span>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  VEL. MEDIA
-                </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">25,5</span>
-                  <span className="text-xs font-bold text-[color:var(--color-text-muted)]">km/h</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  POTENCIA
-                </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">167</span>
-                  <span className="text-xs font-bold text-[color:var(--color-text-muted)]">W</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  FC MEDIA
-                </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">148</span>
-                  <span className="text-xs font-bold text-[color:var(--color-text-muted)]">ppm</span>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* 4. Map Section Card */}
+            {/* 4. Tarjeta de Mapa de Ruta */}
             <div className="relative h-[250px] w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
               <svg className="h-full w-full" viewBox="0 0 900 250" fill="none" preserveAspectRatio="none">
                 <path d="M0 160 C 200 170, 300 220, 380 250 L 0 250 Z" fill="var(--color-surface-muted)" />
@@ -222,14 +228,14 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
 
                 <path
                   d="M 365 162 L 400 135 L 480 115 L 575 70 L 635 70 L 500 155 L 378 168 Z"
-                  stroke="var(--color-sport-cycling)"
+                  stroke={sportColor}
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
 
                 <circle cx="365" cy="162" r="5" fill="var(--color-text-strong)" />
-                <circle cx="378" cy="168" r="4" fill="var(--color-sport-cycling)" />
+                <circle cx="378" cy="168" r="4" style={{ fill: sportColor }} />
 
                 <g transform="translate(476, 110)">
                   <circle cx="0" cy="0" r="9" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="1.5" />
@@ -253,7 +259,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* 5. Elevation Profile Card */}
+            {/* 5. Tarjeta de Perfil de Elevación */}
             <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
               <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
                 <span>PERFIL DE ELEVACIÓN</span>
@@ -281,7 +287,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   />
 
                   <line x1="477" y1="20" x2="477" y2="75" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="2 2" />
-                  <circle cx="477" cy="20" r="3" fill="var(--color-sport-cycling)" stroke="var(--color-surface)" strokeWidth="1.5" />
+                  <circle cx="477" cy="20" r="3" style={{ fill: sportColor }} stroke="var(--color-surface)" strokeWidth="1.5" />
                 </svg>
 
                 <div className="absolute top-1 left-[58%] -translate-x-1/2 bg-[color:var(--color-surface)] px-2 py-0.5 rounded-full border border-[color:var(--color-border)] shadow-2xs text-3xs font-extrabold text-[color:var(--color-text-strong)]">
@@ -300,13 +306,14 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* 6. Bottom 2-Column Section */}
+            {/* 6. Bloque Inferior a 2 Columnas */}
             <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
-              {/* Left Box: Description & Comments */}
+              {/* Columna Izquierda: Notas del Atleta y Comentarios */}
               <div className="flex flex-col gap-4 w-full">
                 <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
                   <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
-                    Salida larga por la bahía con 3×15’ en tempo. Cadencia estable y buen control del viento en el tramo de costa. Las piernas acusaron la última vuelta — el viento de cara no ayudó.
+                    {session?.description ||
+                      'Salida larga por la bahía con 3×15’ en tempo. Cadencia estable y buen control del viento en el tramo de costa. Las piernas acusaron la última vuelta — el viento de cara no ayudó.'}
                   </p>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-3xs font-extrabold text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
@@ -365,7 +372,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                 </div>
               </div>
 
-              {/* Right Box: Laps Table */}
+              {/* Columna Derecha: Tabla de Vueltas / Intervalos */}
               <div className="flex flex-col rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs overflow-hidden">
                 <div className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_1.8fr] gap-2 pb-3 text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)] border-b border-[color:var(--color-border-soft)]">
                   <span>VUELTA</span>
@@ -403,7 +410,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                       <span className="text-3xs font-medium text-[color:var(--color-text-faint)]">W</span>
                     </div>
 
-                    {/* Multi-color Zone Progress Bar */}
+                    {/* Barra Apilada de Zonas Multi-Color */}
                     <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[color:var(--color-surface-muted)] shadow-2xs">
                       <div style={{ width: `${row.zones[0]}%`, backgroundColor: 'var(--color-zone-1)' }} className="h-full" />
                       <div style={{ width: `${row.zones[1]}%`, backgroundColor: 'var(--color-zone-2)' }} className="h-full" />
