@@ -104,10 +104,10 @@ export function getChipStyle(chip: CalendarDayChip) {
   }
 
   if (status === 'draft') {
-    // PLANIFICADA (Figma 17152-25412: Borde PUNTEADO del deporte + Tinte Suave + Texto/Icono teñido)
+    // PLANIFICADA (Figma 18652-19692: Borde PUNTEADO 1.5px [3 2] + Tinte Suave + Texto/Icono en sportColor)
     return {
       className:
-        'w-full text-left px-2.5 py-2 rounded-lg min-h-[44px] border border-dashed flex items-center gap-2.5 transition-all hover:bg-[color:color-mix(in_oklch,var(--color-sport-running)_15%,transparent)] focus:outline-none shadow-xs',
+        'w-full text-left px-2.5 py-2 rounded-[8px] min-h-[44px] border-[1.5px] border-dashed flex items-center gap-2.5 transition-all hover:opacity-90 focus:outline-none shadow-xs',
       style: {
         backgroundColor: `color-mix(in oklch, ${sportColor} 10%, transparent)`,
         borderColor: sportColor,
@@ -116,9 +116,9 @@ export function getChipStyle(chip: CalendarDayChip) {
       tileBg: undefined,
       iconClassName: '',
       iconStyle: { color: sportColor },
-      titleClassName: 'text-xs font-semibold leading-tight',
+      titleClassName: 'text-xs font-bold leading-tight',
       titleStyle: { color: sportColor },
-      labelClassName: 'text-2xs leading-tight font-medium opacity-85',
+      labelClassName: 'text-2xs leading-tight font-medium opacity-90',
       labelStyle: { color: sportColor },
     };
   }
