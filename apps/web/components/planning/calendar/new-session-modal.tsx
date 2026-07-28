@@ -24,7 +24,16 @@ import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
-import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import {
+  NEUTRAL_SPORT_COLOR,
+  type SportDiscipline,
+  normalizeSportCode,
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Activity,
@@ -237,12 +246,14 @@ function getSportColor(type: ActivityType): string {
   return getActivityMeta(type).color;
 }
 
-// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType:
-// iconos, colores y filtro de biblioteca). La clave de mapeo es SIEMPRE el `code`
-// del catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
-// predecibles); un code desconocido degrada a glifo genérico sin dejar de ser
-// seleccionable — al backend solo viaja el uuid de la disciplina elegida.
+// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType: filtro
+// de biblioteca y campos del formulario). La clave de mapeo es SIEMPRE el `code` del
+// catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
+// predecibles). Las claves se normalizan con la misma regla que el backend usa para
+// derivar el code del nombre (`CatalogCode.Slugify`), porque lo que llega en beta es
+// `natacion`, no `swimming`.
 const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
+  // Slugs en inglés — vocabulario de los fixtures MSW.
   swimming: 'swimming',
   'swimming-open-water': 'swimming',
   running: 'running',
@@ -253,12 +264,41 @@ const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
   triathlon: 'brick',
   'trail-running': 'trail',
   trail: 'trail',
-  kayak: 'swimming',
-  canoe: 'swimming',
+  // Codes reales de beta, derivados del nombre en español.
+  natacion: 'swimming',
+  'natacion-en-piscina': 'swimming',
+  'aguas-abiertas': 'swimming',
+  carrera: 'running',
+  ciclismo: 'cycling',
+  'ciclismo-en-ruta': 'cycling-road',
+  fuerza: 'strength',
+  triatlon: 'brick',
 };
 
-function disciplineActivityType(code: string): ActivityType {
-  return DISCIPLINE_CODE_TO_TYPE[code.toLowerCase()] ?? 'running';
+/**
+ * ActivityType de una disciplina, o `undefined` si el editor no la reconoce.
+ *
+ * ANTES caía a `?? 'running'`: como los codes reales llegan en español, NINGUNA
+ * disciplina casaba y TODAS se trataban como running — no solo en los iconos, también
+ * en el `sportId` que se graba en la sesión. Kayak y canoa, que ni siquiera tienen
+ * ActivityType propio, se guardaban literalmente como carreras a pie.
+ *
+ * `undefined` es una respuesta legítima: la disciplina sigue siendo seleccionable y
+ * creable (al backend viaja su uuid real), simplemente se presenta neutra.
+ */
+function disciplineActivityType(code: string): ActivityType | undefined {
+  return DISCIPLINE_CODE_TO_TYPE[normalizeSportCode(code)];
+}
+
+/**
+ * Pictograma de la tesela de deporte. Sin glyph reconocido pinta el icono genérico —
+ * nunca el de otro deporte. Hereda el color por `currentColor` del contenedor, que es
+ * quien lleva el `colorHex` del catálogo.
+ */
+function SportTileGlyph({ glyph }: { glyph: SportGlyphName | undefined }) {
+  if (!glyph)
+    return <Activity size={14} strokeWidth={2.5} data-sport-glyph="generic" aria-hidden />;
+  return <SportGlyph name={glyph} size={16} data-sport-glyph={glyph} />;
 }
 
 interface TipoDef {
@@ -328,26 +368,6 @@ function formatHeaderDate(dateStr: string): string {
   return `${capWeekday} · ${day} ${capMonth}`;
 }
 
-function formatSportLabel(mapsTo: ActivityType, originalLabel: string): string {
-  switch (mapsTo) {
-    case 'running':
-      return 'Running';
-    case 'cycling':
-    case 'cycling-road':
-      return 'Ciclismo';
-    case 'swimming':
-      return 'Natación';
-    case 'strength':
-      return 'Fuerza';
-    case 'trail':
-      return 'Trail';
-    case 'brick':
-      return 'Triatlón';
-    default:
-      return originalLabel;
-  }
-}
-
 export function NewSessionModal({
   open,
   initialDate,
@@ -361,6 +381,8 @@ export function NewSessionModal({
   // fuente del selector de deporte. Sin catálogo no hay sportDisciplineId que
   // enviar → el modal lo dice y no deja crear (nada de GUIDs inventados).
   const disciplinesQuery = useSportDisciplinesQuery();
+  // Los deportes padre: de ahí sale el COLOR de cada disciplina (`colorHex`).
+  const sportsQuery = useSportsQuery();
   const disciplines = useMemo(
     () => (disciplinesQuery.data ?? []).filter((d) => d.isActive),
     [disciplinesQuery.data],
@@ -378,7 +400,8 @@ export function NewSessionModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [step, setStep] = useState<ModalStep>('browse');
-  const [type, setType] = useState<ActivityType>('running');
+  // `null` = sesion de una disciplina que el editor no reconoce: se presenta neutra.
+  const [type, setType] = useState<ActivityType | null>('running');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(initialDate ?? isoDate(new Date()));
   const [duration, setDuration] = useState<number | ''>(60);
@@ -392,15 +415,16 @@ export function NewSessionModal({
   // Disciplina efectiva: la elegida, o la primera del catálogo mientras no se elige.
   const selectedDiscipline: SportDiscipline | null =
     disciplines.find((d) => d.id === selectedDisciplineId) ?? disciplines[0] ?? null;
-  // Vocabulario del editor derivado del `code` real (iconos + filtro de biblioteca).
-  const selectedSport: ActivityType = selectedDiscipline
-    ? disciplineActivityType(selectedDiscipline.code)
-    : 'running';
+  // Vocabulario del editor derivado del `code` real (filtro de biblioteca). `null` = el
+  // editor no reconoce esta disciplina; se presenta neutra en vez de fingir que es otra.
+  const selectedSport: ActivityType | null = selectedDiscipline
+    ? (disciplineActivityType(selectedDiscipline.code) ?? null)
+    : null;
 
   useEffect(() => {
     if (open) {
       setStep(initialActivity ? 'form' : 'browse');
-      setType(initialActivity?.type ?? 'running');
+      setType(initialActivity?.type ?? null);
       setTitle(initialActivity?.label ?? '');
       setDate(initialDate ?? isoDate(new Date()));
       setDuration(60);
@@ -413,24 +437,38 @@ export function NewSessionModal({
     }
   }, [open, initialDate, initialActivity]);
 
+  // Una disciplina hereda la identidad visual de su DEPORTE padre: el pictograma sale
+  // del `code` del deporte (el de la disciplina es otra cosa: `natacion-en-piscina`) y
+  // el color, de su `colorHex` del catálogo. Sin deporte padre resuelto, o sin color en
+  // el catálogo, la disciplina se pinta neutra.
+  const sportById = useMemo(
+    () => new Map((sportsQuery.data ?? []).map((s) => [s.id, s])),
+    [sportsQuery.data],
+  );
+
   const sportsList = useMemo(
     () =>
       disciplines.map((d) => {
-        const mapsTo = disciplineActivityType(d.code);
+        const parentSport = sportById.get(d.sportId);
         return {
           id: d.id,
           label: d.name,
-          mapsTo,
-          color: getSportColor(mapsTo),
+          mapsTo: disciplineActivityType(d.code) ?? null,
+          glyph: sportGlyphForCode(parentSport?.code),
+          color: sportColor(parentSport),
         };
       }),
-    [disciplines],
+    [disciplines, sportById],
   );
 
   const filteredLibraryItems = useMemo(() => {
     if (!libraryData) return [];
     return libraryData.items.filter((item) => {
       if (selectedTipo === 'deporte') {
+        // Disciplina que el editor no reconoce: no hay nada que filtrar por ella. Se
+        // muestra la biblioteca vacía en vez de colar las sesiones de running como si
+        // fueran de este deporte.
+        if (selectedSport === null) return false;
         const itemSport = item.sport;
         if (selectedSport === 'running') return itemSport === 'running' || itemSport === 'trail';
         if (selectedSport === 'cycling-road' || selectedSport === 'cycling')
@@ -478,7 +516,11 @@ export function NewSessionModal({
         seasonId: activeSeason.id,
         // Vocabulario del editor (R11): texto opaco para el backend, derivado del
         // code real de la disciplina — el uuid viaja solo en la actividad.
-        sportId: disciplineActivityType(selectedDiscipline.code),
+        //
+        // Si el editor no reconoce la disciplina se manda su `code` del catálogo TAL
+        // CUAL. Es igual de opaco y es verdad; antes se grababa `running`, así que una
+        // sesión de kayak quedaba registrada como carrera a pie en el backend.
+        sportId: disciplineActivityType(selectedDiscipline.code) ?? selectedDiscipline.code,
         title: input.title,
       });
 
@@ -556,7 +598,7 @@ export function NewSessionModal({
                 <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)] font-semibold">
                   {step === 'browse'
                     ? formatHeaderDate(date)
-                    : `${getActivityMeta(type).label} · Revisa y ajusta los detalles.`}
+                    : `${type ? getActivityMeta(type).label : 'Sesión'} · Revisa y ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -640,7 +682,13 @@ function BrowseStep({
   /** Disciplina del catálogo real seleccionada (uuid), null mientras carga. */
   selectedDisciplineId: string | null;
   onSelectDiscipline: (disciplineId: string) => void;
-  sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  sportsList: {
+    id: string;
+    label: string;
+    mapsTo: ActivityType | null;
+    glyph: SportGlyphName | undefined;
+    color: string;
+  }[];
   catalogLoading: boolean;
   catalogUnavailable: boolean;
   libraryItems: ApiLibraryItem[];
@@ -742,13 +790,7 @@ function BrowseStep({
                       }}
                       aria-hidden
                     >
-                      <ActivityIcon
-                        icon={Activity}
-                        customSportIcon={sport.mapsTo}
-                        size={14}
-                        strokeWidth={2.5}
-                        fill
-                      />
+                      <SportTileGlyph glyph={sport.glyph} />
                     </span>
                     <span className="text-xs font-bold leading-none truncate text-left text-[color:var(--color-text-strong)]">
                       {sport.label}
@@ -887,7 +929,7 @@ function formatLibraryItemSubtitle(item: ApiLibraryItem): string {
 }
 
 interface FormStepProps {
-  type: ActivityType;
+  type: ActivityType | null;
   title: string;
   setTitle: (t: string) => void;
   date: string;
@@ -923,23 +965,41 @@ function FormStep({
   onClose,
   isSaving,
 }: FormStepProps) {
-  const meta = getActivityMeta(type);
+  // Sin tipo reconocido la cabecerilla va NEUTRA (icono genérico, gris y etiqueta
+  // sin deporte). Antes esto era imposible: toda disciplina desconocida entraba aquí
+  // como running y el formulario se abría rotulado "Running".
+  const meta = type ? getActivityMeta(type) : null;
+  const badgeColor = meta ? meta.color : NEUTRAL_SPORT_COLOR;
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
         <div
           className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
-          style={{ background: meta.surface }}
+          style={{
+            background: meta
+              ? meta.surface
+              : `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 14%, transparent)`,
+          }}
         >
-          <ActivityIcon
-            icon={meta.icon}
-            customSportIcon={meta.customSportIcon}
-            size={14}
-            strokeWidth={2}
-            style={{ color: meta.color }}
-          />
-          <span className="text-xs font-semibold" style={{ color: meta.color }}>
-            {meta.label}
+          {meta ? (
+            <ActivityIcon
+              icon={meta.icon}
+              customSportIcon={meta.customSportIcon}
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+            />
+          ) : (
+            <Activity
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+              data-sport-glyph="generic"
+              aria-hidden
+            />
+          )}
+          <span className="text-xs font-semibold" style={{ color: badgeColor }}>
+            {meta ? meta.label : 'Sesión'}
           </span>
         </div>
 
