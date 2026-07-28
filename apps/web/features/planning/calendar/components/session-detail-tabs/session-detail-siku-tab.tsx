@@ -597,11 +597,11 @@ export function SessionDetailSikuTab({
     }> = [];
 
     const zoneColorMap: Record<string, string> = {
-      Z1: 'bg-[#9FE88D]',
-      Z2: 'bg-[#50E3C2]',
-      Z3: 'bg-[#FFD000]',
-      Z4: 'bg-[#FF8A00]',
-      Z5: 'bg-[#FF3B30]',
+      Z1: 'bg-[color:var(--color-zone-1,#9FE88D)] text-[color:var(--color-text-strong,#1a1c1d)]',
+      Z2: 'bg-[color:var(--color-zone-2,#50E3C2)] text-[color:var(--color-text-strong,#1a1c1d)]',
+      Z3: 'bg-[color:var(--color-zone-3,#FFD000)] text-[color:var(--color-text-strong,#1a1c1d)]',
+      Z4: 'bg-[color:var(--color-zone-4,#FF8A00)] text-white',
+      Z5: 'bg-[color:var(--color-zone-5,#FF3B30)] text-white',
     };
 
     const zoneLabelMap: Record<string, string> = {
@@ -613,7 +613,24 @@ export function SessionDetailSikuTab({
     };
 
     blocks.forEach((b) => {
-      if (b.isMultiZone && b.multiZones && b.multiZones.length > 0) {
+      if (b.zonesList && b.zonesList.length > 0) {
+        b.zonesList.forEach((zl) => {
+          const z = zl.code || 'Z1';
+          list.push({
+            zone: z,
+            zoneColor: zl.color || zoneColorMap[z] || 'bg-[#FFD000]',
+            label: zoneLabelMap[z] || z,
+            reps: b.numSeries || '',
+            dist: b.distance || '',
+            time: b.duration || '',
+            pace: b.pace || '',
+            hr: '',
+            rest: b.recuperacion || '',
+            rpe: '',
+            pct: '',
+          });
+        });
+      } else if (b.isMultiZone && b.multiZones && b.multiZones.length > 0) {
         b.multiZones.forEach((mz) => {
           const z = mz.zone || 'Z1';
           list.push({
@@ -634,7 +651,7 @@ export function SessionDetailSikuTab({
         const z = b.zonaObjetivo || b.badgeText || 'Z1';
         list.push({
           zone: z,
-          zoneColor: zoneColorMap[z] || 'bg-[#9FE88D]',
+          zoneColor: b.badgeColor || zoneColorMap[z] || 'bg-[#9FE88D]',
           label: zoneLabelMap[z] || z,
           reps: b.numSeries || '',
           dist: b.distance || '',
@@ -660,34 +677,40 @@ export function SessionDetailSikuTab({
   const activeZonesList =
     isFullSession || !activeBlock
       ? fullSessionZonesList
-      : activeBlock.isMultiZone && activeBlock.multiZones
-        ? activeBlock.multiZones
-        : [
-            {
-              zone: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
-              zoneColor:
-                activeBlock.zonaObjetivo === 'Z1'
-                  ? 'bg-[#9FE88D]'
-                  : activeBlock.zonaObjetivo === 'Z2'
-                    ? 'bg-[#50E3C2]'
-                    : activeBlock.zonaObjetivo === 'Z3'
-                      ? 'bg-[#FFD000]'
-                      : activeBlock.zonaObjetivo === 'Z4'
-                        ? 'bg-[#FF8A00]'
-                        : activeBlock.zonaObjetivo === 'Z5'
-                          ? 'bg-[#FF3B30]'
-                          : 'bg-[#FFD000]',
-              label: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
-              reps: '',
-              dist: '',
-              time: '',
-              pace: '',
+      : activeBlock.zonesList && activeBlock.zonesList.length > 0
+        ? activeBlock.zonesList.map((zl) => {
+            const z = zl.code || 'Z1';
+            return {
+              zone: z,
+              zoneColor: zl.color || 'bg-[#FFD000]',
+              label: z,
+              reps: activeBlock.numSeries || '',
+              dist: activeBlock.distance || '',
+              time: activeBlock.duration || '',
+              pace: activeBlock.pace || '',
               hr: '',
-              rest: '',
+              rest: activeBlock.recuperacion || '',
               rpe: '',
-              pct: '100%',
-            },
-          ];
+              pct: `${Math.round(100 / activeBlock.zonesList!.length)}%`,
+            };
+          })
+        : activeBlock.isMultiZone && activeBlock.multiZones
+          ? activeBlock.multiZones
+          : [
+              {
+                zone: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
+                zoneColor: activeBlock.badgeColor || 'bg-[#FFD000]',
+                label: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
+                reps: activeBlock.numSeries || '',
+                dist: activeBlock.distance || '',
+                time: activeBlock.duration || '',
+                pace: activeBlock.pace || '',
+                hr: '',
+                rest: activeBlock.recuperacion || '',
+                rpe: '',
+                pct: '100%',
+              },
+            ];
 
   const [sikuMessage, setSikuMessage] = useState(
     '"He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para mejorar el consumo máximo de oxígeno."',
