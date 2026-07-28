@@ -18,12 +18,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
     altitude: false,
   });
 
-  // Range selection states (0 to 100% of the workout timeline)
-  const [rangeStart, setRangeStart] = useState<number>(45); // default V3 start (~45%)
-  const [rangeEnd, setRangeEnd] = useState<number>(70);   // default V3 end (~70%)
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [dragAnchor, setDragAnchor] = useState<number | null>(null);
-  const [selectedLapName, setSelectedLapName] = useState<string>('V3');
+  // Stage 1: Free Hover Cursor Position (0 to 100%)
+  const [hoverPct, setHoverPct] = useState<number | null>(58);
+
+  // Stage 2: Locked Selection Range (Click start -> Drag end)
+  const [selectionStart, setSelectionStart] = useState<number | null>(45); // default V3 start (~45%)
+  const [selectionEnd, setSelectionEnd] = useState<number | null>(70);     // default V3 end (~70%)
+  const [isSelecting, setIsSelecting] = useState<boolean>(false);
+  const [selectedLapName, setSelectedLapName] = useState<string | null>('V3');
 
   const toggleStream = (key: keyof typeof activeStreams) => {
     setActiveStreams((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -40,7 +42,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
     const p2 = parts[2] ?? 0;
     if (parts.length === 3) return p0 * 3600 + p1 * 60 + p2;
     if (parts.length === 2) return p0 * 60 + p1;
-    return 9613; // default fallback ~2h40m
+    return 9613;
   }, [totalDurationStr]);
 
   const baseAvgSpeed = session?.metrics?.avgSpeedKmh || 25.5;
@@ -66,76 +68,111 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
   const handleSelectLap = (lapKey: string) => {
     const lap = lapIntervals[lapKey];
     if (lap) {
-      setRangeStart(lap.start);
-      setRangeEnd(lap.end);
+      setSelectionStart(lap.start);
+      setSelectionEnd(lap.end);
       setSelectedLapName(lap.name);
     }
   };
 
-  // Drag-to-select range handlers
+  // 1. Mouse Move: Move single hair line cursor continuously across graph
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const currentPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    setHoverPct(currentPct);
+
+    // If mouse button is held down after click, update selectionEnd (range drag)
+    if (isSelecting && selectionStart !== null) {
+      setSelectionEnd(currentPct);
+    }
+  };
+
+  // 2. Mouse Down: Lock start point on click
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    setIsDragging(true);
-    setDragAnchor(pct);
-    setRangeStart(pct);
-    setRangeEnd(pct);
+    const clickPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    setSelectionStart(clickPct);
+    setSelectionEnd(clickPct);
+    setIsSelecting(true);
     setSelectedLapName('Rango');
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isDragging || dragAnchor === null) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const currentPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    setRangeStart(Math.min(dragAnchor, currentPct));
-    setRangeEnd(Math.max(dragAnchor, currentPct));
-  };
-
+  // 3. Mouse Up: Complete selection range
   const handleMouseUp = () => {
-    setIsDragging(false);
-    setDragAnchor(null);
+    setIsSelecting(false);
   };
 
-  // Compute dynamic stats for current selected range [rangeStart, rangeEnd]
-  const currentMetrics = useMemo(() => {
-    const minPct = Math.min(rangeStart, rangeEnd);
-    const maxPct = Math.max(rangeStart, rangeEnd);
-    const spanPct = Math.max(1, maxPct - minPct);
+  // Double click resets selection to free hover cursor mode
+  const handleDoubleClick = () => {
+    setSelectionStart(null);
+    setSelectionEnd(null);
+    setSelectedLapName(null);
+  };
 
-    // Calculate segment distance and duration
-    const startKm = Math.round(((minPct / 100) * totalDistanceKm) * 10) / 10;
-    const endKm = Math.round(((maxPct / 100) * totalDistanceKm) * 10) / 10;
-    const spanKm = Math.max(0.1, Math.round((endKm - startKm) * 10) / 10);
+  // Compute metrics based on whether a range is selected OR hover cursor active
+  const activeMetrics = useMemo(() => {
+    const hasSelection = selectionStart !== null && selectionEnd !== null && Math.abs(selectionEnd - selectionStart) > 0.5;
 
-    const rangeSec = Math.round((spanPct / 100) * totalDurationSeconds);
-    const m = Math.floor(rangeSec / 60);
-    const s = Math.floor(rangeSec % 60);
-    const durationFormatted = `${m}:${s < 10 ? '0' : ''}${s}`;
+    if (hasSelection) {
+      const minPct = Math.min(selectionStart!, selectionEnd!);
+      const maxPct = Math.max(selectionStart!, selectionEnd!);
+      const spanPct = Math.max(1, maxPct - minPct);
 
-    // Dynamic curve variation calculations based on range midpoint
-    const midPct = (minPct + maxPct) / 2;
-    const speedFactor = 0.9 + Math.sin(midPct / 10) * 0.18;
-    const powerFactor = 0.88 + Math.cos(midPct / 12) * 0.22;
-    const hrFactor = 0.92 + (midPct / 100) * 0.15;
+      const startKm = Math.round(((minPct / 100) * totalDistanceKm) * 10) / 10;
+      const endKm = Math.round(((maxPct / 100) * totalDistanceKm) * 10) / 10;
 
-    const calcSpeed = Math.round(baseAvgSpeed * speedFactor * 10) / 10;
-    const calcPower = Math.round(baseAvgPower * powerFactor);
-    const calcHr = Math.round(baseAvgHr * hrFactor);
+      const rangeSec = Math.round((spanPct / 100) * totalDurationSeconds);
+      const m = Math.floor(rangeSec / 60);
+      const s = Math.floor(rangeSec % 60);
+      const durationFormatted = `${m}:${s < 10 ? '0' : ''}${s}`;
 
-    return {
-      durationFormatted,
-      spanKm,
-      startKm,
-      endKm,
-      avgSpeed: calcSpeed,
-      avgPower: calcPower,
-      avgHr: calcHr,
-      minPct,
-      maxPct,
-      spanPct,
-      centerPct: minPct + spanPct / 2,
-    };
-  }, [rangeStart, rangeEnd, totalDistanceKm, totalDurationSeconds, baseAvgSpeed, baseAvgPower, baseAvgHr]);
+      const midPct = (minPct + maxPct) / 2;
+      const speedFactor = 0.9 + Math.sin(midPct / 10) * 0.18;
+      const powerFactor = 0.88 + Math.cos(midPct / 12) * 0.22;
+      const hrFactor = 0.92 + (midPct / 100) * 0.15;
+
+      return {
+        isRange: true,
+        label: selectedLapName ? `${selectedLapName} · seleccionada` : 'Rango · seleccionado',
+        durationFormatted,
+        startKm,
+        endKm,
+        avgSpeed: Math.round(baseAvgSpeed * speedFactor * 10) / 10,
+        avgPower: Math.round(baseAvgPower * powerFactor),
+        avgHr: Math.round(baseAvgHr * hrFactor),
+        minPct,
+        maxPct,
+        spanPct,
+        centerPct: minPct + spanPct / 2,
+      };
+    } else {
+      // Single hover line cursor mode
+      const posPct = hoverPct ?? 50;
+      const pointKm = Math.round(((posPct / 100) * totalDistanceKm) * 10) / 10;
+      const pointSec = Math.round((posPct / 100) * totalDurationSeconds);
+      const m = Math.floor(pointSec / 60);
+      const s = Math.floor(pointSec % 60);
+      const durationFormatted = `${m}:${s < 10 ? '0' : ''}${s}`;
+
+      const speedFactor = 0.9 + Math.sin(posPct / 10) * 0.18;
+      const powerFactor = 0.88 + Math.cos(posPct / 12) * 0.22;
+      const hrFactor = 0.92 + (posPct / 100) * 0.15;
+
+      return {
+        isRange: false,
+        label: `km ${pointKm}`,
+        durationFormatted,
+        startKm: pointKm,
+        endKm: pointKm,
+        avgSpeed: Math.round(baseAvgSpeed * speedFactor * 10) / 10,
+        avgPower: Math.round(baseAvgPower * powerFactor),
+        avgHr: Math.round(baseAvgHr * hrFactor),
+        minPct: posPct,
+        maxPct: posPct,
+        spanPct: 0,
+        centerPct: posPct,
+      };
+    }
+  }, [selectionStart, selectionEnd, hoverPct, totalDistanceKm, totalDurationSeconds, baseAvgSpeed, baseAvgPower, baseAvgHr, selectedLapName]);
 
   return (
     <div className="flex flex-col gap-6 select-none" data-component-id="CMP-SessionDetailGraficaTab">
@@ -238,12 +275,13 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
           </div>
         </div>
 
-        {/* Synchronized Telemetry SVG Graphs Stack with REAL DRAG-TO-SELECT RANGE */}
+        {/* Synchronized Telemetry SVG Graphs Stack with 2-Stage Interaction (Hover Cursor + Click & Drag Range) */}
         <div
           className="relative flex flex-col gap-4 pt-1 cursor-crosshair active:cursor-ew-resize"
-          onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
+          onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
+          onDoubleClick={handleDoubleClick}
         >
           {/* Stream 1: Velocidad */}
           {activeStreams.speed && (
@@ -305,46 +343,57 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     V4
                   </text>
 
-                  {/* Active selected range shaded region */}
-                  <rect
-                    x={`${currentMetrics.minPct}%`}
-                    y="0"
-                    width={`${currentMetrics.spanPct}%`}
-                    height="70"
-                    fill="#E8E8EC"
-                    opacity="0.55"
-                  />
-                  <line x1={`${currentMetrics.minPct}%`} y1="0" x2={`${currentMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.maxPct}%`} y1="0" x2={`${currentMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.centerPct}%`} y1="0" x2={`${currentMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx={`${currentMetrics.centerPct}%`} cy="35" r="3.5" fill="#1668B8" stroke="#ffffff" strokeWidth="2" />
+                  {/* Render Shaded Range Selection OR Single Vertical Cursor Line */}
+                  {activeMetrics.isRange ? (
+                    <>
+                      <rect
+                        x={`${activeMetrics.minPct}%`}
+                        y="0"
+                        width={`${activeMetrics.spanPct}%`}
+                        height="70"
+                        fill="#E8E8EC"
+                        opacity="0.55"
+                      />
+                      <line x1={`${activeMetrics.minPct}%`} y1="0" x2={`${activeMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.maxPct}%`} y1="0" x2={`${activeMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="35" r="3.5" fill="#1668B8" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  ) : (
+                    <>
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#1668B8" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="35" r="3.5" fill="#1668B8" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30 L 800 70 L 0 70 Z" fill="#1668B8" opacity="0.12" />
                   <path d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30" stroke="#1668B8" strokeWidth="2.5" />
                 </svg>
 
-                {/* DYNAMIC FLOATING TOOLTIP PILL RECALCULATING NUMBERS 100% IN REAL TIME */}
+                {/* Dynamic Floating Tooltip Pill */}
                 <div
                   className="absolute top-1 flex items-center gap-2.5 rounded-xl border border-[color:var(--color-border)] bg-white px-3.5 py-1.5 shadow-md text-xs font-bold text-[#1A1C1D] z-20 pointer-events-none whitespace-nowrap transition-all"
                   style={{
-                    left: `${Math.max(26, Math.min(74, currentMetrics.centerPct))}%`,
+                    left: `${Math.max(26, Math.min(74, activeMetrics.centerPct))}%`,
                     transform: 'translateX(-50%)',
                   }}
                 >
                   <span className="rounded-md bg-[#d9f926] px-2 py-0.5 text-3xs font-black text-black uppercase">
-                    {selectedLapName} · seleccionada
+                    {activeMetrics.label}
                   </span>
                   <span>
-                    {currentMetrics.durationFormatted} · {currentMetrics.avgSpeed} km/h · {currentMetrics.avgPower} W · {currentMetrics.avgHr} ppm
+                    {activeMetrics.durationFormatted} · {activeMetrics.avgSpeed} km/h · {activeMetrics.avgPower} W · {activeMetrics.avgHr} ppm
                     {selectedLapName === 'V3' ? ' · vuelta más rápida' : ''}
                   </span>
                 </div>
 
                 <div
                   className="absolute bottom-1 text-3xs font-bold text-[#858C94] pointer-events-none"
-                  style={{ left: `${currentMetrics.centerPct}%`, transform: 'translateX(-50%)' }}
+                  style={{ left: `${activeMetrics.centerPct}%`, transform: 'translateX(-50%)' }}
                 >
-                  km {currentMetrics.startKm} - {currentMetrics.endKm}
+                  {activeMetrics.isRange
+                    ? `km ${activeMetrics.startKm} - ${activeMetrics.endKm}`
+                    : `km ${activeMetrics.startKm}`}
                 </div>
               </div>
             </div>
@@ -364,18 +413,27 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </div>
               <div className="relative h-24 w-full bg-[#F4F5F8]/50 rounded-xl border border-[color:var(--color-border-soft)] overflow-hidden">
                 <svg className="h-full w-full" viewBox="0 0 800 70" fill="none" preserveAspectRatio="none">
-                  <rect
-                    x={`${currentMetrics.minPct}%`}
-                    y="0"
-                    width={`${currentMetrics.spanPct}%`}
-                    height="70"
-                    fill="#E8E8EC"
-                    opacity="0.55"
-                  />
-                  <line x1={`${currentMetrics.minPct}%`} y1="0" x2={`${currentMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.maxPct}%`} y1="0" x2={`${currentMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.centerPct}%`} y1="0" x2={`${currentMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx={`${currentMetrics.centerPct}%`} cy="27" r="3.5" fill="#B4232A" stroke="#ffffff" strokeWidth="2" />
+                  {activeMetrics.isRange ? (
+                    <>
+                      <rect
+                        x={`${activeMetrics.minPct}%`}
+                        y="0"
+                        width={`${activeMetrics.spanPct}%`}
+                        height="70"
+                        fill="#E8E8EC"
+                        opacity="0.55"
+                      />
+                      <line x1={`${activeMetrics.minPct}%`} y1="0" x2={`${activeMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.maxPct}%`} y1="0" x2={`${activeMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="27" r="3.5" fill="#B4232A" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  ) : (
+                    <>
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#B4232A" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="27" r="3.5" fill="#B4232A" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45 L 800 70 L 0 70 Z" fill="#B4232A" opacity="0.1" />
                   <path d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45" stroke="#B4232A" strokeWidth="2.5" />
@@ -398,18 +456,27 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </div>
               <div className="relative h-24 w-full bg-[#F4F5F8]/50 rounded-xl border border-[color:var(--color-border-soft)] overflow-hidden">
                 <svg className="h-full w-full" viewBox="0 0 800 70" fill="none" preserveAspectRatio="none">
-                  <rect
-                    x={`${currentMetrics.minPct}%`}
-                    y="0"
-                    width={`${currentMetrics.spanPct}%`}
-                    height="70"
-                    fill="#E8E8EC"
-                    opacity="0.55"
-                  />
-                  <line x1={`${currentMetrics.minPct}%`} y1="0" x2={`${currentMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.maxPct}%`} y1="0" x2={`${currentMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1={`${currentMetrics.centerPct}%`} y1="0" x2={`${currentMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx={`${currentMetrics.centerPct}%`} cy="32" r="3.5" fill="#D2620C" stroke="#ffffff" strokeWidth="2" />
+                  {activeMetrics.isRange ? (
+                    <>
+                      <rect
+                        x={`${activeMetrics.minPct}%`}
+                        y="0"
+                        width={`${activeMetrics.spanPct}%`}
+                        height="70"
+                        fill="#E8E8EC"
+                        opacity="0.55"
+                      />
+                      <line x1={`${activeMetrics.minPct}%`} y1="0" x2={`${activeMetrics.minPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.maxPct}%`} y1="0" x2={`${activeMetrics.maxPct}%`} y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="32" r="3.5" fill="#D2620C" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  ) : (
+                    <>
+                      <line x1={`${activeMetrics.centerPct}%`} y1="0" x2={`${activeMetrics.centerPct}%`} y2="70" stroke="#D2620C" strokeWidth="1.5" />
+                      <circle cx={`${activeMetrics.centerPct}%`} cy="32" r="3.5" fill="#D2620C" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25 L 800 70 L 0 70 Z" fill="#D2620C" opacity="0.1" />
                   <path d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25" stroke="#D2620C" strokeWidth="2.5" />
