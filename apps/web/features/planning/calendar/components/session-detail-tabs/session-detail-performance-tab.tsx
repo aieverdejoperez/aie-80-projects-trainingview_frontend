@@ -85,7 +85,7 @@ export function SessionDetailPerformanceTab() {
         </span>
       </div>
 
-      {/* 3. POWER CURVE CHART (No inner background box - seamless background!) */}
+      {/* 3. POWER CURVE CHART (No inner background box - gradient strictly bounded to dashed line!) */}
       <div className="flex flex-col gap-3 pt-2">
         <div className="relative flex items-center justify-center text-[11px] font-extrabold text-[#9CA1A8] uppercase tracking-widest">
           <span className="text-center">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
@@ -109,14 +109,14 @@ export function SessionDetailPerformanceTab() {
           >
             <defs>
               <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0.03" />
               </linearGradient>
             </defs>
 
-            {/* Filled Emerald Area under active line */}
+            {/* Filled Emerald Area bounded STRICTLY between active green line and dashed baseline line */}
             <path
-              d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102 L 760 140 L 40 140 Z"
+              d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102 L 760 125 L 670 121 L 540 115 L 410 109 L 280 103 L 150 97 L 40 90 Z"
               fill="url(#emeraldGrad)"
             />
 
@@ -189,7 +189,7 @@ export function SessionDetailPerformanceTab() {
         </div>
       </div>
 
-      {/* 4. POWER TABLE CARD */}
+      {/* 4. POWER TABLE CARD (With 1:1 Duration Column) */}
       <div className="flex flex-col gap-2 rounded-xl bg-[#111314] p-5 border border-[#26282a]">
         <div className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold text-[#9CA1A8] uppercase tracking-wider pb-3 border-b border-[#26282a]">
           <span>DURACIÓN</span>
@@ -211,8 +211,8 @@ export function SessionDetailPerformanceTab() {
             key={idx}
             className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[#26282a]/40 last:border-b-0"
           >
-            <span className="text-white font-extrabold">{row.dur}</span>
-            <span className="text-[#9CA1A8]">{row.hist}</span>
+            <span className="text-white font-black">{row.dur}</span>
+            <span className="text-[#9CA1A8] font-bold">{row.hist}</span>
             <span className="text-[#10b981] font-black">{row.sess}</span>
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
@@ -227,7 +227,7 @@ export function SessionDetailPerformanceTab() {
         ))}
       </div>
 
-      {/* 5. TIEMPO EN ZONAS DE POTENCIA */}
+      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Standardized Zone Caps) */}
       <div className="flex flex-col gap-3 pt-2">
         <span className="text-center text-[11px] font-extrabold text-[#9CA1A8] uppercase tracking-widest">
           TIEMPO EN ZONAS DE POTENCIA
