@@ -16,7 +16,7 @@
 //     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
 //
 //   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
-//     POST /sports          {name}                                   · PUT /sports/{id}          {id,name}
+//     POST /sports          {name,colorHex}                          · PUT /sports/{id}          {id,name,colorHex}
 //     POST /disciplines     {sportId,name,exerciseIds?,metricIds?}    · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?,metricIds?}
 //     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
 //     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
@@ -74,9 +74,36 @@ export async function fetchSports(): Promise<Sport[]> {
   return z.array(SportSchema).parse(payload);
 }
 
+// Réplica exacta de la validación de `SportColor` en el backend: `#RRGGBB`, seis
+// dígitos hexadecimales, ni más ni menos. Se aceptan minúsculas porque el backend
+// normaliza a mayúsculas al persistir; no lo hacemos aquí para no inventarnos una
+// normalización distinta de la suya.
+const SPORT_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+/** ¿Es `value` un color de deporte con el formato que acepta el backend? */
+export function isSportColorHex(value: string): boolean {
+  return SPORT_COLOR_HEX_PATTERN.test(value.trim());
+}
+
+// `null` NO es un error: "sin color" es un estado real del dominio (la app pinta
+// el pictograma en gris neutro a propósito) y es además la única forma de quitarle
+// el color a un deporte que ya lo tenía. `.default(null)` a propósito: el cuerpo
+// que sale hacia el backend lleva SIEMPRE la clave `colorHex`, aunque quien llame
+// la omita, así que nunca se cuela un alta sin decidir el color.
+const SportColorHexSchema = z
+  .string()
+  .trim()
+  .regex(
+    SPORT_COLOR_HEX_PATTERN,
+    'El color debe tener el formato #RRGGBB (6 dígitos hexadecimales)',
+  )
+  .nullable()
+  .default(null);
+
 export const CreateSportRequestSchema = z
   .object({
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    colorHex: SportColorHexSchema,
   })
   .strict();
 export type CreateSportRequest = z.infer<typeof CreateSportRequestSchema>;
