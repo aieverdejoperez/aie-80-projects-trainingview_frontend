@@ -67,14 +67,14 @@ export function SessionDetailPerformanceTab() {
         </div>
       </div>
 
-      {/* Record Badges Row (Exact Figma 1:1 #CCFF00 Fill 0.12 / Stroke 0.35) */}
+      {/* Record Badges Row (Exact Figma 1:1 #CCFF00 Fill 0.12 / Stroke 0.35 + Yellow Icons) */}
       <div className="flex items-center justify-center gap-3 flex-wrap text-center">
         <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Trophy size={14} className="text-white shrink-0" />
+          <Trophy size={14} className="text-[#EAB308] shrink-0" />
           Nuevo récord de 20 min · 262 W · +8 W vs. tu mejor marca
         </span>
         <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Flame size={14} className="text-white shrink-0" />
+          <Flame size={14} className="text-[#EAB308] shrink-0" />
           Mejor 5 min del mes · 305 W
         </span>
       </div>
@@ -94,29 +94,29 @@ export function SessionDetailPerformanceTab() {
         </div>
 
         {/* SVG Curve Container */}
-        <div className="relative h-56 w-full bg-[#181a1c] rounded-xl border border-[#2E3033] p-4">
+        <div className="relative h-60 w-full bg-[#181a1c] rounded-xl border border-[#2E3033] p-4">
           <svg
             className="h-full w-full"
-            viewBox="0 0 800 140"
+            viewBox="0 0 800 160"
             fill="none"
             preserveAspectRatio="none"
           >
             <defs>
               <linearGradient id="limeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.2" />
+                <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.22" />
                 <stop offset="100%" stopColor="#CCFF00" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
             {/* Filled Lime Area under active line */}
             <path
-              d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82 L 760 115 L 40 115 Z"
+              d="M 40 30 L 150 42 L 280 54 L 410 70 L 540 82 L 670 92 L 760 96 L 760 135 L 40 135 Z"
               fill="url(#limeGrad)"
             />
 
             {/* Dashed 90-day baseline stroke line */}
             <path
-              d="M 40 75 L 150 80 L 280 85 L 410 90 L 540 95 L 670 100 L 760 103"
+              d="M 40 85 L 150 92 L 280 98 L 410 104 L 540 110 L 670 116 L 760 120"
               stroke="#9CA1A8"
               strokeWidth="2"
               strokeDasharray="4 4"
@@ -124,27 +124,27 @@ export function SessionDetailPerformanceTab() {
 
             {/* Active session improvement line (Lime #CCFF00) */}
             <path
-              d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82"
+              d="M 40 30 L 150 42 L 280 54 L 410 70 L 540 82 L 670 92 L 760 96"
               stroke="#CCFF00"
               strokeWidth="3"
             />
 
             {/* Data points & labels */}
             {[
-              { x: 40, y: 25, baseY: 75, w: '842 W', base: '810 W', label: '1 s' },
-              { x: 150, y: 35, baseY: 80, w: '718 W', base: '690 W', label: '5 s' },
-              { x: 280, y: 45, baseY: 85, w: '578 W', base: '555 W', label: '15 s' },
-              { x: 410, y: 60, baseY: 90, w: '431 W', base: '415 W', label: '1 min' },
-              { x: 540, y: 70, baseY: 95, w: '305 W', base: '296 W', label: '5 min' },
-              { x: 670, y: 78, baseY: 100, w: '262 W', base: '254 W', label: '20 min' },
-              { x: 760, y: 82, baseY: 103, w: '224 W', base: '218 W', label: '60 min' },
+              { x: 40, y: 30, baseY: 85, w: '842 W', base: '810 W', label: '1 s' },
+              { x: 150, y: 42, baseY: 92, w: '718 W', base: '690 W', label: '5 s' },
+              { x: 280, y: 54, baseY: 98, w: '578 W', base: '555 W', label: '15 s' },
+              { x: 410, y: 70, baseY: 104, w: '431 W', base: '415 W', label: '1 min' },
+              { x: 540, y: 82, baseY: 110, w: '305 W', base: '296 W', label: '5 min' },
+              { x: 670, y: 92, baseY: 116, w: '262 W', base: '254 W', label: '20 min' },
+              { x: 760, y: 96, baseY: 120, w: '224 W', base: '218 W', label: '60 min' },
             ].map((pt, idx) => (
               <g key={idx}>
                 {/* Baseline dot & text */}
                 <circle cx={pt.x} cy={pt.baseY} r="3" fill="#9CA1A8" />
                 <text
                   x={pt.x}
-                  y={pt.baseY + 11}
+                  y={pt.baseY + 13}
                   textAnchor="middle"
                   fill="#9CA1A8"
                   fontSize="8.5"
@@ -169,7 +169,7 @@ export function SessionDetailPerformanceTab() {
                 {/* X Axis Timeline Labels */}
                 <text
                   x={pt.x}
-                  y={134}
+                  y={153}
                   textAnchor="middle"
                   fill="#9CA1A8"
                   fontSize="9"
