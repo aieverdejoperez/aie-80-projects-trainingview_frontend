@@ -170,7 +170,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
               <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]">
                 <Sparkles size={14} />
               </div>
-              <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+              <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                 RUTAS ALTERNATIVAS
               </span>
             </div>

@@ -233,7 +233,7 @@ export function SessionDetailMaterialTab() {
 
         {/* Cálculo de Siku */}
         <div className="rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs flex flex-col gap-3">
-          <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+          <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
             CÁLCULO DE SIKU
           </span>
           <div className="flex items-start gap-3">

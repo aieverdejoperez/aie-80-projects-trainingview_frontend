@@ -249,7 +249,7 @@ export function SessionDetailResumenTab({
 
       {/* Elevation Profile */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
-        <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
+        <div className="flex items-center justify-between text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
           <span>PERFIL DE ELEVACIÓN</span>
           <span>
             DESNIVEL {elevationGain} m · ALT. MÁX {maxAlt} m
@@ -346,7 +346,7 @@ export function SessionDetailResumenTab({
       <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
         <div className="flex flex-col gap-4 w-full">
           <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
-            <span className="text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
+            <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
               DESCRIPCIÓN DE LA ACTIVIDAD
             </span>
             <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
