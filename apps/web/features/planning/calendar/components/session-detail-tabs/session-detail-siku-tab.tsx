@@ -775,16 +775,23 @@ export function SessionDetailSikuTab({
                   className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-lg"
                 >
                   <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3">
-                    <span className="text-sm font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
-                      EDICIÓN MANUAL DE BLOQUE
-                    </span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-sm font-black text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                        EDICIÓN MANUAL DE BLOQUE
+                      </span>
+                      <span
+                        className={`rounded-md ${editForm.badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]'} px-3 py-0.5 text-xs font-black shadow-2xs`}
+                      >
+                        {editForm.zonaObjetivo || editForm.badgeText || 'Z1'}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-2">
                       <Button
                         eventId="planning.calendar.session_detail.complete"
                         variant="primary"
                         size="sm"
                         onClick={handleSaveEdit}
-                        className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs border-0 flex items-center gap-1.5 shadow-xs"
+                        className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs border-0 flex items-center gap-1.5 shadow-xs hover:opacity-90 transition"
                       >
                         <Check size={14} /> Guardar
                       </Button>
