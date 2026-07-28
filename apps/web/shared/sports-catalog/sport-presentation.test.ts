@@ -50,12 +50,28 @@ describe('sportGlyphForCode · icono estático del FE, sin fallback mentiroso', 
     expect(sportGlyphForCode('trail')).toBe('trail');
   });
 
-  it('un code REAL de beta, en español, trae su pictograma', () => {
-    // Esto es lo que estaba roto: el catálogo manda `natacion`, no `swimming`.
+  // Los OCHO codes que sirve hoy GET /api/v1/sports-catalog/sports. Este test es el
+  // gate del mapa: si el catálogo gana un deporte y nadie añade su pictograma, aquí se
+  // ve. Antes faltaban `gimnasio` y `trailrunning` —el mapa decía `fuerza` y `trail`,
+  // que no son codes de DEPORTE— y esos dos salían sin icono en beta con su pictograma
+  // ya dibujado y disponible.
+  it('los 8 deportes del catálogo real traen su pictograma', () => {
     expect(sportGlyphForCode('natacion')).toBe('swimming');
     expect(sportGlyphForCode('ciclismo')).toBe('cycling');
-    expect(sportGlyphForCode('fuerza')).toBe('strength');
+    expect(sportGlyphForCode('ciclismo-indoor')).toBe('cycling');
+    expect(sportGlyphForCode('gimnasio')).toBe('strength');
+    expect(sportGlyphForCode('running')).toBe('running');
+    expect(sportGlyphForCode('trailrunning')).toBe('trail');
+    expect(sportGlyphForCode('triatlon')).toBe('triathlon');
+    expect(sportGlyphForCode('piraguismo')).toBe('kayak');
+    // El normalizador replica `CatalogCode.Slugify`, así que el nombre crudo también casa.
     expect(sportGlyphForCode('Natación')).toBe('swimming');
+  });
+
+  it('`fuerza` es una MODALIDAD, no un deporte: no tiene pictograma propio', () => {
+    // Su deporte padre es `gimnasio`, y de ahí sale el icono. Mezclar codes de deporte
+    // y de modalidad en el mismo mapa es lo que hacía que `gimnasio` no casara con nada.
+    expect(sportGlyphForCode('fuerza')).toBeUndefined();
   });
 
   // ─── EL TEST QUE IMPORTA ───────────────────────────────────────────────────
