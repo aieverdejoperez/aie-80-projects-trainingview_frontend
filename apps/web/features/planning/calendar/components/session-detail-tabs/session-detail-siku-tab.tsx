@@ -95,7 +95,7 @@ export function SessionDetailSikuTab({
           color: `${getZoneColorInfo('Z3').bgClass} ${getZoneColorInfo('Z3').textClass}`,
         },
       ],
-      title: '5 × 400 m Z3',
+      title: '',
       subtitle: 'Trabajo aeróbico medio',
       distance: '2.0 km',
       duration: '25:00',
@@ -127,7 +127,7 @@ export function SessionDetailSikuTab({
           color: `${getZoneColorInfo('Z4').bgClass} ${getZoneColorInfo('Z4').textClass}`,
         },
       ],
-      title: 'Series de 100m',
+      title: '',
       subtitle: 'Z2 → Z3 → Z4 progresivo',
       distance: '1.2 km',
       duration: '19:00',
@@ -195,7 +195,7 @@ export function SessionDetailSikuTab({
           color: `${getZoneColorInfo('Z2').bgClass} ${getZoneColorInfo('Z2').textClass}`,
         },
       ],
-      title: 'Bloque continuo Z2',
+      title: '',
       subtitle: 'Recuperación activa',
       distance: '2.0 km',
       duration: '25:00',
@@ -349,7 +349,7 @@ export function SessionDetailSikuTab({
       badgeText: 'Z1',
       badgeColor: 'bg-[#9FE88D] text-[#1A1C1D]',
       zonesList: [{ code: 'Z1', color: 'bg-[#9FE88D] text-[#1A1C1D]' }],
-      title: 'Bloque Z1',
+      title: '',
       subtitle: 'Personalizado',
       distance: '1.0 km',
       duration: '15:00',
@@ -727,7 +727,7 @@ export function SessionDetailSikuTab({
           badgeText: 'Z4',
           badgeColor: 'bg-[#FF8A00] text-white',
           zonesList: [{ code: 'Z4', color: 'bg-[#FF8A00] text-white' }],
-          title: 'Calentamiento Progresivo',
+          title: '',
           subtitle: 'Z2 a Z3 progresivo',
           distance: '1.5 km',
           duration: '10 min',
@@ -745,7 +745,7 @@ export function SessionDetailSikuTab({
           badgeText: 'Z5',
           badgeColor: 'bg-[#FF3B30] text-white',
           zonesList: [{ code: 'Z5', color: 'bg-[#FF3B30] text-white' }],
-          title: 'Series VO2max Alta Intensidad',
+          title: '',
           subtitle: '6×2 min a máxima potencia',
           distance: '2.5 km',
           duration: '20 min',
@@ -774,7 +774,7 @@ export function SessionDetailSikuTab({
           badgeText: 'Z2',
           badgeColor: 'bg-[#50E3C2] text-[#1A1C1D]',
           zonesList: [{ code: 'Z2', color: 'bg-[#50E3C2] text-[#1A1C1D]' }],
-          title: 'Calentamiento Expres',
+          title: '',
           subtitle: 'Z1 a Z2',
           distance: '1.0 km',
           duration: '10 min',
@@ -792,7 +792,7 @@ export function SessionDetailSikuTab({
           badgeText: 'Z3',
           badgeColor: 'bg-[#FFD000] text-[#1A1C1D]',
           zonesList: [{ code: 'Z3', color: 'bg-[#FFD000] text-[#1A1C1D]' }],
-          title: 'Bloque Principal Ajustado 45 min',
+          title: '',
           subtitle: '3×8 min Umbral',
           distance: '3.0 km',
           duration: '25 min',
@@ -1365,9 +1365,9 @@ export function SessionDetailSikuTab({
                     )}
 
                     <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
-                      <span>{block.title}</span>
+                      {block.title ? <span>{block.title}</span> : null}
                       <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
-                        · {block.details}
+                        {block.title ? `· ${block.details}` : block.details}
                       </span>
                     </div>
                   </div>
@@ -1463,16 +1463,7 @@ export function SessionDetailSikuTab({
                               {/* NESTED EXPANDED DETAILS PANEL FOR THIS SPECIFIC ZONE */}
                               {isMzExpanded && (
                                 <div className="mt-2 ml-1 flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
-                                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-1.5">
-                                    <span className="font-black text-[color:var(--color-text-strong)] uppercase tracking-wider text-3xs">
-                                      DESGLOSE DETALLADO · ZONA {mz.zone} ({mz.label.toUpperCase()})
-                                    </span>
-                                    <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase">
-                                      {mz.pct} DEL BLOQUE TOTAL
-                                    </span>
-                                  </div>
-
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
                                     <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
                                       <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
                                         REPETICIONES
@@ -1515,17 +1506,7 @@ export function SessionDetailSikuTab({
                     ) : (
                       /* Standard Single-Zone Expanded Breakdown (Exact 4-Card Metric Grid Box) */
                       <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
-                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-1.5">
-                          <span className="font-black text-[color:var(--color-text-strong)] uppercase tracking-wider text-3xs">
-                            DESGLOSE DETALLADO · ZONA {block.badgeText || 'Z3'} (
-                            {block.subtitle?.toUpperCase() || 'BLOQUE CONTINUO'})
-                          </span>
-                          <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase">
-                            100% DEL BLOQUE TOTAL
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
                           <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
                             <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
                               REPETICIONES
