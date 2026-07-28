@@ -1143,29 +1143,24 @@ export function SessionDetailSikuTab({
 
                     <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                       <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
-                      <select
-                        value={editForm.recuperacion || '30 s'}
+                      <input
+                        type="text"
+                        value={editForm.recuperacion || ''}
                         onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
-                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                      >
-                        <option value="15 s">15 s</option>
-                        <option value="30 s">30 s</option>
-                        <option value="45 s">45 s</option>
-                        <option value="1 min">1 min</option>
-                      </select>
+                        placeholder="30 s"
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                      />
                     </div>
 
                     <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                       <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
-                      <select
-                        value={editForm.repsPorSerie || '5 × 400 m'}
+                      <input
+                        type="text"
+                        value={editForm.repsPorSerie || ''}
                         onChange={(e) => setEditForm({ ...editForm, repsPorSerie: e.target.value })}
-                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                      >
-                        <option value="5 × 400 m">5 × 400 m</option>
-                        <option value="4 × 100 m">4 × 100 m</option>
-                        <option value="10 × 200 m">10 × 200 m</option>
-                      </select>
+                        placeholder="5 × 400 m"
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                      />
                     </div>
                   </div>
 
@@ -1193,52 +1188,46 @@ export function SessionDetailSikuTab({
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº SERIES</span>
-                          <select
-                            value={editForm.numSeries || '5'}
+                          <input
+                            type="text"
+                            value={editForm.numSeries || ''}
                             onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="3">3</option>
-                            <option value="5">5</option>
-                            <option value="8">8</option>
-                          </select>
+                            placeholder="5"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
-                          <select
-                            value={editForm.distance || '400 m'}
+                          <input
+                            type="text"
+                            value={editForm.distance || ''}
                             onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="100 m">100 m</option>
-                            <option value="400 m">400 m</option>
-                            <option value="1200 m">1200 m</option>
-                          </select>
+                            placeholder="400 m"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO OBJETIVO</span>
-                          <select
-                            value={editForm.pace || '1:38 /100m'}
+                          <input
+                            type="text"
+                            value={editForm.pace || ''}
                             onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="1:35 /100m">1:35 /100m</option>
-                            <option value="1:38 /100m">1:38 /100m</option>
-                          </select>
+                            placeholder="1:38 /100m"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
-                          <select
-                            value={editForm.recuperacion || '30 s'}
+                          <input
+                            type="text"
+                            value={editForm.recuperacion || ''}
                             onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="15 s">15 s</option>
-                            <option value="30 s">30 s</option>
-                          </select>
+                            placeholder="30 s"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
                       </div>
                     </div>
@@ -1264,26 +1253,24 @@ export function SessionDetailSikuTab({
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
-                          <select
-                            value={editForm.trabajoDist || '400 m'}
+                          <input
+                            type="text"
+                            value={editForm.trabajoDist || ''}
                             onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="100 m">100 m</option>
-                            <option value="400 m">400 m</option>
-                          </select>
+                            placeholder="400 m"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
-                          <select
-                            value={editForm.trabajoDesc || '30 s'}
+                          <input
+                            type="text"
+                            value={editForm.trabajoDesc || ''}
                             onChange={(e) => setEditForm({ ...editForm, trabajoDesc: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="15 s">15 s</option>
-                            <option value="30 s">30 s</option>
-                          </select>
+                            placeholder="30 s"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
@@ -1296,19 +1283,20 @@ export function SessionDetailSikuTab({
                             <option value="Z1">Z1</option>
                             <option value="Z2">Z2</option>
                             <option value="Z3">Z3</option>
+                            <option value="Z4">Z4</option>
+                            <option value="Z5">Z5</option>
                           </select>
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
-                          <select
-                            value={editForm.numSeries || '6'}
+                          <input
+                            type="text"
+                            value={editForm.numSeries || ''}
                             onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="4">4</option>
-                            <option value="6">6</option>
-                          </select>
+                            placeholder="6"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
                       </div>
                     </div>
@@ -1331,12 +1319,13 @@ export function SessionDetailSikuTab({
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
-                          <select
-                            value="× 5"
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="× 5">× 5</option>
-                          </select>
+                          <input
+                            type="text"
+                            value={editForm.repsPorSerie || ''}
+                            onChange={(e) => setEditForm({ ...editForm, repsPorSerie: e.target.value })}
+                            placeholder="× 5"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
@@ -1346,18 +1335,23 @@ export function SessionDetailSikuTab({
                             onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
+                            <option value="Ninguno">Ninguno</option>
                             <option value="Pull / Tabla">Pull / Tabla</option>
+                            <option value="Palas">Palas</option>
+                            <option value="Aletas">Aletas</option>
+                            <option value="Snorkel">Snorkel</option>
                           </select>
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
-                          <select
-                            value="15 s"
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="15 s">15 s</option>
-                          </select>
+                          <input
+                            type="text"
+                            value={editForm.recuperacion || ''}
+                            onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                            placeholder="15 s"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
                       </div>
                     </div>
@@ -1380,13 +1374,13 @@ export function SessionDetailSikuTab({
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
-                          <select
-                            value={editForm.trabajoDist || '400 m'}
+                          <input
+                            type="text"
+                            value={editForm.trabajoDist || ''}
                             onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="400 m">400 m</option>
-                          </select>
+                            placeholder="400 m"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
@@ -1397,16 +1391,24 @@ export function SessionDetailSikuTab({
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
                             <option value="Crol">Crol</option>
+                            <option value="Espalda">Espalda</option>
+                            <option value="Braza">Braza</option>
+                            <option value="Mariposa">Mariposa</option>
+                            <option value="Estilos">Estilos</option>
                           </select>
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
                           <select
-                            value="100 PB"
+                            value={editForm.material || '100 PB'}
+                            onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
+                            <option value="Ninguno">Ninguno</option>
                             <option value="100 PB">100 PB</option>
+                            <option value="Pull / Tabla">Pull / Tabla</option>
+                            <option value="Palas">Palas</option>
                           </select>
                         </div>
                       </div>
@@ -1414,13 +1416,13 @@ export function SessionDetailSikuTab({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
-                          <select
-                            value={editForm.pace || '1:38 /100m'}
+                          <input
+                            type="text"
+                            value={editForm.pace || ''}
                             onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                          >
-                            <option value="1:38 /100m">1:38 /100m</option>
-                          </select>
+                            placeholder="1:38 /100m"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                          />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
@@ -1430,7 +1432,11 @@ export function SessionDetailSikuTab({
                             onChange={(e) => updateZoneInEditForm(e.target.value)}
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
+                            <option value="Z1">Z1</option>
+                            <option value="Z2">Z2</option>
                             <option value="Z3">Z3</option>
+                            <option value="Z4">Z4</option>
+                            <option value="Z5">Z5</option>
                           </select>
                         </div>
                       </div>
