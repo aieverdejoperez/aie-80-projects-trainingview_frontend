@@ -703,14 +703,14 @@ export function SessionDetailSikuTab({
                       <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
                         1
                       </span>
-                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
-                        Estructura Global del Bloque
+                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        ESTRUCTURA GLOBAL DEL BLOQUE
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           TÍTULO DEL BLOQUE
                         </label>
                         <input
@@ -723,7 +723,7 @@ export function SessionDetailSikuTab({
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           SUBTÍTULO / DESCRIPCIÓN
                         </label>
                         <input
@@ -736,7 +736,7 @@ export function SessionDetailSikuTab({
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           TIPO DE BLOQUE
                         </label>
                         <select
@@ -744,15 +744,15 @@ export function SessionDetailSikuTab({
                           onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
                           className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
                         >
-                          <option value="Principal">Principal</option>
                           <option value="Calentamiento">Calentamiento</option>
+                          <option value="Principal">Principal</option>
                           <option value="Enfriamiento">Enfriamiento</option>
                           <option value="Progresivo">Progresivo</option>
                         </select>
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           ZONA OBJETIVO GLOBAL
                         </label>
                         <select
@@ -779,14 +779,14 @@ export function SessionDetailSikuTab({
                       <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
                         2
                       </span>
-                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
-                        Series e Intervalos
+                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        SERIES E INTERVALOS
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           Nº SERIES
                         </label>
                         <input
@@ -798,7 +798,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           DISTANCIA TOTAL
                         </label>
                         <input
@@ -810,7 +810,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           DURACIÓN TOTAL ESTIMADA
                         </label>
                         <input
@@ -822,7 +822,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           RECUPERACIÓN ENTRE SERIES
                         </label>
                         <input
@@ -844,14 +844,14 @@ export function SessionDetailSikuTab({
                       <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
                         3
                       </span>
-                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
-                        Repeticiones y Parámetros Objetivo
+                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        REPETICIONES Y PARÁMETROS OBJETIVO
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           REPETICIONES POR SERIE
                         </label>
                         <input
@@ -863,7 +863,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           DISTANCIA POR REP.
                         </label>
                         <input
@@ -877,7 +877,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           RITMO OBJETIVO
                         </label>
                         <input
@@ -889,7 +889,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                           PAUSA ENTRE REPETICIONES
                         </label>
                         <input
@@ -913,8 +913,8 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
                             4
                           </span>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
-                            Desglose Fila por Fila de Zonas ({editForm.multiZones.length} Zonas)
+                          <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                            DESGLOSE FILA POR FILA DE ZONAS ({editForm.multiZones.length} ZONAS)
                           </span>
                         </div>
                         <Button
@@ -931,7 +931,7 @@ export function SessionDetailSikuTab({
                       <div className="overflow-x-auto scrollbar-none rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
                         <div className="min-w-[780px] flex flex-col gap-2">
                           {/* Table Header */}
-                          <div className="grid grid-cols-[55px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 px-2 py-1 border-b border-[color:var(--color-border-soft)] text-3xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                          <div className="grid grid-cols-[65px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 px-2 py-1 border-b border-[color:var(--color-border-soft)] text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                             <span>ZONA</span>
                             <span>NOMBRE</span>
                             <span>REPS</span>
@@ -946,90 +946,103 @@ export function SessionDetailSikuTab({
                           </div>
 
                           {/* Table Input Rows */}
-                          {editForm.multiZones.map((mz, idx) => (
-                            <div
-                              key={idx}
-                              className="grid grid-cols-[55px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 p-1.5 rounded-lg bg-[color:var(--color-surface-muted)]/50 border border-[color:var(--color-border-soft)] shadow-2xs"
-                            >
-                              <input
-                                type="text"
-                                value={mz.zone}
-                                onChange={(e) => updateMultiZoneRow(idx, 'zone', e.target.value)}
-                                className="w-full rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] text-center text-xs font-black py-1"
-                              />
-                              <input
-                                type="text"
-                                value={mz.label}
-                                onChange={(e) => updateMultiZoneRow(idx, 'label', e.target.value)}
-                                placeholder="Nombre"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.reps}
-                                onChange={(e) => updateMultiZoneRow(idx, 'reps', e.target.value)}
-                                placeholder="Reps"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.dist}
-                                onChange={(e) => updateMultiZoneRow(idx, 'dist', e.target.value)}
-                                placeholder="Dist"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.time}
-                                onChange={(e) => updateMultiZoneRow(idx, 'time', e.target.value)}
-                                placeholder="Tiempo"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.pace}
-                                onChange={(e) => updateMultiZoneRow(idx, 'pace', e.target.value)}
-                                placeholder="Ritmo"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.hr}
-                                onChange={(e) => updateMultiZoneRow(idx, 'hr', e.target.value)}
-                                placeholder="FC / Pot"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.rest}
-                                onChange={(e) => updateMultiZoneRow(idx, 'rest', e.target.value)}
-                                placeholder="Descanso"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.rpe}
-                                onChange={(e) => updateMultiZoneRow(idx, 'rpe', e.target.value)}
-                                placeholder="RPE"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                              />
-                              <input
-                                type="text"
-                                value={mz.pct}
-                                onChange={(e) => updateMultiZoneRow(idx, 'pct', e.target.value)}
-                                placeholder="%"
-                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-black text-[color:var(--color-text-strong)]"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => removeMultiZoneRow(idx)}
-                                className="p-1.5 text-red-500 hover:text-red-700 transition rounded-lg hover:bg-red-50 flex items-center justify-center"
-                                title="Eliminar zona"
+                          {editForm.multiZones.map((mz, idx) => {
+                            const zInfo = getZoneColorInfo(mz.zone);
+                            return (
+                              <div
+                                key={idx}
+                                className="grid grid-cols-[65px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 p-1.5 rounded-lg bg-[color:var(--color-surface-muted)]/50 border border-[color:var(--color-border-soft)] shadow-2xs"
                               >
-                                <Trash2 size={15} />
-                              </button>
-                            </div>
-                          ))}
+                                <select
+                                  value={mz.zone}
+                                  onChange={(e) => {
+                                    const nextZone = e.target.value;
+                                    const nextInfo = getZoneColorInfo(nextZone);
+                                    updateMultiZoneRow(idx, 'zone', nextZone);
+                                    updateMultiZoneRow(idx, 'zoneColor', nextInfo.bgClass);
+                                  }}
+                                  className={`w-full rounded-lg text-center text-xs font-black py-1 select-none border-0 ${zInfo.bgClass} ${zInfo.textClass}`}
+                                >
+                                  <option value="Z1">Z1</option>
+                                  <option value="Z2">Z2</option>
+                                  <option value="Z3">Z3</option>
+                                  <option value="Z4">Z4</option>
+                                  <option value="Z5">Z5</option>
+                                </select>
+                                <input
+                                  type="text"
+                                  value={mz.label}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'label', e.target.value)}
+                                  placeholder="Nombre"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.reps}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'reps', e.target.value)}
+                                  placeholder="Reps"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.dist}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'dist', e.target.value)}
+                                  placeholder="Dist"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.time}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'time', e.target.value)}
+                                  placeholder="Tiempo"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.pace}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'pace', e.target.value)}
+                                  placeholder="Ritmo"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.hr}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'hr', e.target.value)}
+                                  placeholder="FC / Pot"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.rest}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'rest', e.target.value)}
+                                  placeholder="Pausa"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.rpe}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'rpe', e.target.value)}
+                                  placeholder="RPE"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                                />
+                                <input
+                                  type="text"
+                                  value={mz.pct}
+                                  onChange={(e) => updateMultiZoneRow(idx, 'pct', e.target.value)}
+                                  placeholder="%"
+                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-black text-[color:var(--color-text-strong)]"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => removeMultiZoneRow(idx)}
+                                  className="p-1.5 text-red-500 hover:text-red-700 transition rounded-lg hover:bg-red-50 flex items-center justify-center"
+                                  title="Eliminar zona"
+                                >
+                                  <Trash2 size={15} />
+                                </button>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
