@@ -19,6 +19,7 @@
 //                                        backend desactiva la anterior)
 
 import { apiClient } from '@/lib/api/client';
+import { HTTPError } from 'ky';
 import { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
