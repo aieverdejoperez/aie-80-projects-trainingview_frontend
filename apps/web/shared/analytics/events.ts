@@ -680,6 +680,22 @@ export const Events = {
     category: 'analytics',
     description: 'User opened a library item.',
   },
+  'app.training.explore.load-more': {
+    category: 'analytics',
+    description: 'User loaded another training explorer page.',
+  },
+  'app.training.explore.open': {
+    category: 'analytics',
+    description: 'User opened a training explorer resource.',
+  },
+  'app.training.explore.retry': {
+    category: 'analytics',
+    description: 'User retried loading the training explorer.',
+  },
+  'app.training.explore.back': {
+    category: 'analytics',
+    description: 'User returned to the training explorer.',
+  },
   'planning.coaches.invite': {
     category: 'analytics',
     description: 'User invited a coach.',
