@@ -88,4 +88,36 @@ export const calendarHandlers = [
 
     return HttpResponse.json(cloneFixture(events));
   }),
+
+  // Telemetry range analysis MSW handler: POST /api/v1/sessions/:sessionId/telemetry/range-analysis
+  http.post('/api/v1/sessions/:sessionId/telemetry/range-analysis', async ({ request, params }) => {
+    const { sessionId } = params;
+    const body = (await request.json()) as { startPct: number; endPct: number; startKm?: number; endKm?: number };
+
+    const minPct = Math.min(body.startPct, body.endPct);
+    const maxPct = Math.max(body.startPct, body.endPct);
+    const spanPct = Math.max(1, maxPct - minPct);
+
+    const startKm = body.startKm ?? Math.round((minPct / 100) * 67.97 * 10) / 10;
+    const endKm = body.endKm ?? Math.round((maxPct / 100) * 67.97 * 10) / 10;
+
+    const rangeSec = Math.round((spanPct / 100) * 9613);
+    const m = Math.floor(rangeSec / 60);
+    const s = Math.floor(rangeSec % 60);
+    const durationFormatted = `${m}:${s < 10 ? '0' : ''}${s}`;
+
+    return HttpResponse.json({
+      sessionId: String(sessionId),
+      label: 'Rango · seleccionado',
+      durationFormatted,
+      startKm,
+      endKm,
+      avgSpeedKmh: 26.8,
+      avgPowerWatts: 182,
+      avgHrBpm: 152,
+      maxSpeedKmh: 39.3,
+      maxPowerWatts: 842,
+      maxHrBpm: 166,
+    });
+  }),
 ];

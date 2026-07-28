@@ -1,5 +1,6 @@
 'use client';
 
+import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { SessionDetailDto } from '../../api/contracts/session-detail-contract';
@@ -10,6 +11,7 @@ interface SessionDetailGraficaTabProps {
 }
 
 export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProps) {
+  const telemetryMutation = useSessionTelemetryRange();
   const [activeStreams, setActiveStreams] = useState({
     speed: true,
     hr: true,
@@ -71,6 +73,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
       setSelectionStart(lap.start);
       setSelectionEnd(lap.end);
       setSelectedLapName(lap.name);
+
+      telemetryMutation.mutate({
+        sessionId: session?.sessionId || 'default-session',
+        startPct: lap.start,
+        endPct: lap.end,
+        startKm: Math.round(((lap.start / 100) * totalDistanceKm) * 10) / 10,
+        endKm: Math.round(((lap.end / 100) * totalDistanceKm) * 10) / 10,
+      });
     }
   };
 
@@ -96,9 +106,20 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
     setSelectedLapName('Rango');
   };
 
-  // 3. Mouse Up: Complete selection range
+  // 3. Mouse Up: Complete selection range and call backend API
   const handleMouseUp = () => {
     setIsSelecting(false);
+    if (selectionStart !== null && selectionEnd !== null) {
+      const minPct = Math.min(selectionStart, selectionEnd);
+      const maxPct = Math.max(selectionStart, selectionEnd);
+      telemetryMutation.mutate({
+        sessionId: session?.sessionId || 'default-session',
+        startPct: minPct,
+        endPct: maxPct,
+        startKm: Math.round(((minPct / 100) * totalDistanceKm) * 10) / 10,
+        endKm: Math.round(((maxPct / 100) * totalDistanceKm) * 10) / 10,
+      });
+    }
   };
 
   // Double click resets selection to free hover cursor mode

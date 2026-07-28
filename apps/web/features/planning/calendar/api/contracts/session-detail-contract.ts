@@ -58,18 +58,37 @@ export const MultiZoneItemSchema = z.object({
 
 export const SikuIntervalBlockSchema = z.object({
   id: z.string(),
+  badgeText: z.string().optional(),
+  badgeColor: z.string().optional(),
+  zonesList: z
+    .array(
+      z.object({
+        code: z.string(),
+        color: z.string(),
+      }),
+    )
+    .optional(),
   title: z.string(),
   subtitle: z.string(),
   distance: z.string(),
   duration: z.string(),
   pace: z.string(),
   details: z.string(),
-  badgeText: z.string().optional(),
-  badgeColor: z.string().optional(),
-  zonesList: z.array(z.object({ code: z.string(), color: z.string() })).optional(),
   isMultiZone: z.boolean().optional(),
   expanded: z.boolean().optional(),
   multiZones: z.array(MultiZoneItemSchema).optional(),
+  tipo: z.string().optional(),
+  zonaObjetivo: z.string().optional(),
+  recuperacion: z.string().optional(),
+  numSeries: z.string().optional(),
+  repsPorSerie: z.string().optional(),
+  duracionRep: z.string().optional(),
+  distanciaRep: z.string().optional(),
+  ritmoRep: z.string().optional(),
+  potenciaRep: z.string().optional(),
+  frecuenciaCardiacaRep: z.string().optional(),
+  cadenciaRep: z.string().optional(),
+  rpeRep: z.string().optional(),
 });
 
 export const SessionDetailSchema = z.object({
@@ -87,11 +106,11 @@ export const SessionDetailSchema = z.object({
     'climbing',
   ]),
   scheduledAtUtc: z.string(),
-  dateFormatted: z.string(), // e.g. "Sáb 26 Oct 2024 · 08:44"
+  dateFormatted: z.string(),
   durationMinutes: z.number(),
-  durationFormatted: z.string(), // e.g. "2:40:13"
+  durationFormatted: z.string(),
   intensityLevel: z.number().min(1).max(5),
-  intensityLabel: z.string(), // e.g. "Moderado"
+  intensityLabel: z.string(),
   status: z.enum(['draft', 'scheduled', 'completed']),
   description: z.string().nullable(),
   athlete: z
@@ -113,10 +132,14 @@ export const SessionDetailSchema = z.object({
     maxHrBpm: z.number().optional(),
     maxPowerWatts: z.number().optional(),
     avgCadenceRpm: z.number().optional(),
+    tss: z.number().optional(),
+    if: z.number().optional(),
+    npWatts: z.number().optional(),
+    workKj: z.number().optional(),
   }),
+  laps: z.array(SessionLapSchema).optional(),
   weather: SessionWeatherSchema.optional(),
   elevation: SessionElevationSchema.optional(),
-  laps: z.array(SessionLapSchema).optional(),
   comments: z.array(SessionCommentSchema).optional(),
   blocks: z.array(SikuIntervalBlockSchema).optional(),
   sikuInsight: z.string().optional(),
@@ -144,6 +167,29 @@ export const ApplyLibrarySessionSchema = z.object({
   targetDayId: z.string().optional(),
 });
 
+// Telemetry Range Analysis Backend Contract
+export const TelemetryRangeAnalysisRequestSchema = z.object({
+  sessionId: z.string(),
+  startPct: z.number().min(0).max(100),
+  endPct: z.number().min(0).max(100),
+  startKm: z.number().optional(),
+  endKm: z.number().optional(),
+});
+
+export const TelemetryRangeAnalysisResponseSchema = z.object({
+  sessionId: z.string(),
+  label: z.string(),
+  durationFormatted: z.string(),
+  startKm: z.number(),
+  endKm: z.number(),
+  avgSpeedKmh: z.number(),
+  avgPowerWatts: z.number(),
+  avgHrBpm: z.number(),
+  maxSpeedKmh: z.number().optional(),
+  maxPowerWatts: z.number().optional(),
+  maxHrBpm: z.number().optional(),
+});
+
 export type SessionZoneDto = z.infer<typeof SessionZoneSchema>;
 export type SessionLapDto = z.infer<typeof SessionLapSchema>;
 export type SessionCommentDto = z.infer<typeof SessionCommentSchema>;
@@ -154,3 +200,5 @@ export type MultiZoneItemDto = z.infer<typeof MultiZoneItemSchema>;
 export type SikuIntervalBlockDto = z.infer<typeof SikuIntervalBlockSchema>;
 export type SaveLibrarySessionDto = z.infer<typeof SaveLibrarySessionSchema>;
 export type ApplyLibrarySessionDto = z.infer<typeof ApplyLibrarySessionSchema>;
+export type TelemetryRangeAnalysisRequestDto = z.infer<typeof TelemetryRangeAnalysisRequestSchema>;
+export type TelemetryRangeAnalysisResponseDto = z.infer<typeof TelemetryRangeAnalysisResponseSchema>;
