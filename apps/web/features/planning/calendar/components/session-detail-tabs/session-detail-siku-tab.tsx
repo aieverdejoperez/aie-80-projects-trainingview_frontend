@@ -1047,7 +1047,7 @@ export function SessionDetailSikuTab({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs flex-wrap">
+                    <div className="flex items-center gap-3 text-xs flex-wrap">
                       <div className="flex flex-col">
                         <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
                         <span className="font-black text-[color:var(--color-text-strong)]">{editForm.distance || '2.0 km'}</span>
@@ -1081,14 +1081,32 @@ export function SessionDetailSikuTab({
                         <span className="font-black text-[color:var(--color-text-strong)]">6</span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleSaveEdit}
-                        className="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-50 transition ml-1"
-                        title="Eliminar bloque"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      <div className="flex items-center gap-1.5 ml-2 border-l border-[color:var(--color-border-soft)] pl-3">
+                        <button
+                          type="button"
+                          onClick={handleSaveEdit}
+                          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs flex items-center gap-1 shadow-xs hover:opacity-90 transition cursor-pointer"
+                          title="Guardar cambios"
+                        >
+                          <Check size={14} /> Guardar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="rounded-full border border-[color:var(--color-border)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition cursor-pointer flex items-center gap-1"
+                          title="Cancelar edición"
+                        >
+                          <X size={14} /> Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleRemoveBlock(e, block.id)}
+                          className="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-50 transition cursor-pointer"
+                          title="Eliminar bloque"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
