@@ -1,4 +1,4 @@
-// MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
+﻿// MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
 import {
@@ -66,6 +66,17 @@ import {
   getMockUserProfileTab,
   getMockUserRoleAssignments,
 } from './users-fixtures';
+
+// Espejo de CatalogCode.Slugify del backend: el `code` es identidad estable, no
+// presentacion. Se deriva del nombre solo al crear; renombrar NO lo mueve.
+function slugifyCatalogCode(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
@@ -2048,7 +2059,12 @@ export const adminAuthHandlers = [
               existing.name = name;
               updatedRows += 1;
             } else {
-              MOCK_SPORTS.push({ id: id || nextCatalogId(), name });
+              MOCK_SPORTS.push({
+                id: id || nextCatalogId(),
+                name,
+                code: slugifyCatalogCode(name),
+                colorHex: null,
+              });
               createdRows += 1;
             }
             break;
@@ -2089,6 +2105,7 @@ export const adminAuthHandlers = [
               MOCK_DISCIPLINES.push({
                 id: id || nextCatalogId(),
                 name,
+                code: slugifyCatalogCode(name),
                 sportId: sportId || MOCK_SPORTS[0]?.id || '',
                 exerciseIds,
                 metricIds,
@@ -2593,7 +2610,8 @@ export const adminAuthHandlers = [
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
-    const sport = { id: nextCatalogId(), name: body.name.trim() };
+    const name = body.name.trim();
+    const sport = { id: nextCatalogId(), name, code: slugifyCatalogCode(name), colorHex: null };
     MOCK_SPORTS.push(sport);
     return HttpResponse.json(sport, { status: 201 });
   }),
@@ -2723,6 +2741,7 @@ export const adminAuthHandlers = [
       id: nextCatalogId(),
       sportId: body.sportId,
       name: body.name.trim(),
+      code: slugifyCatalogCode(body.name.trim()),
       exerciseIds: body.exerciseIds ?? [],
       metricIds: body.metricIds ?? [],
     };
@@ -2746,6 +2765,7 @@ export const adminAuthHandlers = [
       ...current,
       sportId: body.sportId,
       name: body.name.trim(),
+      code: slugifyCatalogCode(body.name.trim()),
       exerciseIds: body.exerciseIds ?? current.exerciseIds,
       metricIds: body.metricIds ?? current.metricIds,
     };
@@ -2785,6 +2805,7 @@ export const adminAuthHandlers = [
       id: nextCatalogId(),
       sportId: body.sportId,
       name: body.name.trim(),
+      code: slugifyCatalogCode(body.name.trim()),
       requiredFactorIds: body.requiredFactorIds ?? [],
     };
     MOCK_EXERCISES.push(exercise);
@@ -2806,6 +2827,7 @@ export const adminAuthHandlers = [
       ...current,
       sportId: body.sportId,
       name: body.name.trim(),
+      code: slugifyCatalogCode(body.name.trim()),
       requiredFactorIds: body.requiredFactorIds ?? current.requiredFactorIds,
     };
     MOCK_EXERCISES[idx] = updated;
