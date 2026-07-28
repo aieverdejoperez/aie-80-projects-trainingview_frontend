@@ -15,6 +15,11 @@
 // `[JsonPropertyName]` explícito en los cuatro campos: id (Guid), code (string),
 // name (string), isActive (bool). Ni uno de más ni uno de menos. Orden: name, id.
 //
+// 🎨 `colorHex` es el QUINTO campo, y a fecha de 2026-07-28 el backend AÚN NO LO
+// SIRVE (re-verificado campo a campo contra el worktree tv-be-color: no hay columna,
+// ni propiedad en la entidad, ni miembro en el DTO). Se ancla aquí porque el color de
+// un deporte es dato de catálogo, no decisión del FE — ver el comentario del campo.
+//
 // ⚠️ Semántica REAL del backend (ListSportsForApp.cs): `code` NO es un slug — se
 // rellena con el nombre canónico del deporte, porque no existe columna de código;
 // `name` es la traducción en el locale activo con fallback al canónico; e
@@ -38,6 +43,20 @@ export const SportSchema = z
     /** Nombre en el locale activo del catálogo (fallback al canónico). */
     name: z.string().min(1),
     isActive: z.boolean(),
+    /**
+     * Color de identidad del deporte, servido por el catálogo. El FE NO decide
+     * colores de deporte: tiñe el pictograma con este valor y, si no lo hay, pinta
+     * neutro (ver `sport-presentation.ts`).
+     *
+     * ⚠️ TODAVÍA NO LO SIRVE EL BACKEND. Verificado el 2026-07-28 contra
+     * `tv-be-color`: no existe ni la columna, ni el campo en `Sport`/`SportRow`, ni
+     * en `AppSportDto`. Por eso lleva `.default(null)` y NO es requerido: el schema
+     * es `.strict()`, y exigir un campo que el endpoint real no manda tumbaría el
+     * catálogo entero en beta. En cuanto el backend lo publique, esto ya lo acepta
+     * sin tocar nada; endurecerlo a requerido es un cambio de una línea entonces.
+     * Formato esperado (precedente del repo, zonas de intensidad): `#RRGGBB`.
+     */
+    colorHex: z.string().nullable().default(null),
   })
   .strict();
 export type Sport = z.infer<typeof SportSchema>;
