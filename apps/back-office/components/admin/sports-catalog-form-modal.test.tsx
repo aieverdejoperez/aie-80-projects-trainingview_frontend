@@ -86,7 +86,10 @@ describe('SportsCatalogFormModal · color del deporte', () => {
     );
   });
 
-  it('deja el deporte sin color al pulsar «Sin color»', async () => {
+  // El backend lee `null` como "conserva el color actual" (UpdateSport.cs), así
+  // que quitar el color TIENE que salir como cadena vacía: con null el deporte se
+  // quedaría con el color de antes y la pantalla diría que se ha guardado.
+  it('al pulsar «Sin color» y guardar, la edicion manda cadena vacia', async () => {
     renderModal(SPORT_WITH_COLOR);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sin color' }));
@@ -97,8 +100,19 @@ describe('SportsCatalogFormModal · color del deporte', () => {
     expect(updateSportSpy).toHaveBeenCalledWith({
       id: SPORT_WITH_COLOR.id,
       name: 'Ciclismo Indoor',
-      colorHex: null,
+      colorHex: '',
     });
+  });
+
+  it('crear un deporte sin color manda null, no cadena vacia', async () => {
+    renderModal(null);
+
+    fireEvent.change(screen.getByPlaceholderText('Nombre…'), { target: { value: 'Padel' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
+
+    await waitFor(() => expect(createSportSpy).toHaveBeenCalledTimes(1));
+    // En el alta no hay color que vaciar: el deporte simplemente no tiene.
+    expect(createSportSpy).toHaveBeenCalledWith({ name: 'Padel', colorHex: null });
   });
 
   it('manda el hex escrito a mano al crear', async () => {

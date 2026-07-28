@@ -5,6 +5,7 @@ import {
   DisciplineSchema,
   MetricUnitDefinitionSchema,
   MetricVolumeSchema,
+  SPORT_COLOR_CLEAR,
   SetCatalogEntryActiveRequestSchema,
   SportSchema,
   UpdateSportRequestSchema,
@@ -121,52 +122,79 @@ describe('sports-catalog contract', () => {
       });
     });
 
-    it('acepta null: "sin color" es un estado del dominio, no un error', () => {
+    // Las tres lecturas de SportColorInput.cs. Cada una tiene su test porque
+    // colapsarlas en dos es justo el fallo que llegaría a beta sin ruido.
+    it('acepta null y ausencia: "no hables del color"', () => {
       expect(
         CreateSportRequestSchema.parse({ name: 'Running', colorHex: null }).colorHex,
       ).toBeNull();
       expect(
         UpdateSportRequestSchema.parse({ id: SPORT_ID, name: 'Running', colorHex: null }).colorHex,
       ).toBeNull();
+      // Omitir la clave es legal: un formulario que no conoce el campo no puede
+      // borrar el color del deporte sin querer.
+      expect(CreateSportRequestSchema.parse({ name: 'Running' })).toEqual({ name: 'Running' });
+    });
+
+    it('acepta la cadena vacia: es la orden de quitar el color', () => {
+      expect(
+        UpdateSportRequestSchema.parse({ id: SPORT_ID, name: 'Running', colorHex: '' }).colorHex,
+      ).toBe(SPORT_COLOR_CLEAR);
     });
 
     it('rechaza lo que no es un color #RRGGBB', () => {
-      for (const invalid of ['rojo', '#GGG', '#12345', '#1234567', 'FF6B35', '']) {
+      for (const invalid of ['rojo', '#GGG', '#12345', '#1234567', 'FF6B35']) {
         expect(() =>
           CreateSportRequestSchema.parse({ name: 'Running', colorHex: invalid }),
         ).toThrow(/formato #RRGGBB/);
       }
     });
 
-    it('el cuerpo que sale hacia el backend lleva siempre colorHex', async () => {
-      const created = {
+    it('quitar el color manda cadena vacia en el PUT, nunca null', async () => {
+      const sport = {
         id: SPORT_ID,
         name: 'Running',
         code: 'running',
-        colorHex: '#FF6B35',
+        colorHex: null,
         isActive: true,
       };
-      apiClientMock.post.mockResolvedValueOnce(jsonResponse(created, 201));
+      apiClientMock.put.mockResolvedValueOnce(jsonResponse(sport));
+      await updateSport({ id: SPORT_ID, name: 'Running', colorHex: SPORT_COLOR_CLEAR });
+
+      const body = apiClientMock.put.mock.calls[0]?.[1]?.json;
+      expect(body).toEqual({ id: SPORT_ID, name: 'Running', colorHex: '' });
+      // El backend lee `null` como "conserva el color actual": mandarlo aquí
+      // dejaría el deporte con el color de antes y la pantalla diría que se guardó.
+      expect(body.colorHex).not.toBeNull();
+    });
+
+    it('crear sin color manda null, no cadena vacia', async () => {
+      apiClientMock.post.mockResolvedValueOnce(
+        jsonResponse(
+          { id: SPORT_ID, name: 'Padel', code: 'padel', colorHex: null, isActive: true },
+          201,
+        ),
+      );
+      await createSport({ name: 'Padel', colorHex: null });
+
+      const body = apiClientMock.post.mock.calls[0]?.[1]?.json;
+      // "No tiene color" no es lo mismo que "quítale el color": en el alta no hay
+      // nada que vaciar y la cadena vacía sobra.
+      expect(body).toEqual({ name: 'Padel', colorHex: null });
+      expect(body.colorHex).not.toBe(SPORT_COLOR_CLEAR);
+    });
+
+    it('manda el hex tal cual lo escribio el operador', async () => {
+      apiClientMock.post.mockResolvedValueOnce(
+        jsonResponse(
+          { id: SPORT_ID, name: 'Running', code: 'running', colorHex: '#FF6B35', isActive: true },
+          201,
+        ),
+      );
       await createSport({ name: 'Running', colorHex: '#ff6b35' });
       expect(apiClientMock.post.mock.calls[0]?.[1]?.json).toEqual({
         name: 'Running',
         colorHex: '#ff6b35',
-      });
-
-      // Y al editar: mandar null es la forma de dejar el deporte sin color.
-      apiClientMock.put.mockResolvedValueOnce(jsonResponse({ ...created, colorHex: null }));
-      await updateSport({ id: SPORT_ID, name: 'Running', colorHex: null });
-      expect(apiClientMock.put.mock.calls[0]?.[1]?.json).toEqual({
-        id: SPORT_ID,
-        name: 'Running',
-        colorHex: null,
-      });
-    });
-
-    it('mantiene la clave colorHex aunque quien llame la omita', () => {
-      expect(CreateSportRequestSchema.parse({ name: 'Running' })).toEqual({
-        name: 'Running',
-        colorHex: null,
       });
     });
   });

@@ -12,6 +12,7 @@ import {
   type Factor,
   type FactorCategory,
   type Metric,
+  SPORT_COLOR_CLEAR,
   type Sport,
   createDiscipline,
   createExercise,
@@ -45,9 +46,10 @@ type Entity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'categ
 
 // `<input type="color">` exige SIEMPRE un valor `#rrggbb` válido, también cuando el
 // deporte no tiene color. Este es el punto de partida del picker, NO un color por
-// defecto: mientras el campo siga en "sin color" lo que se envía es `null`. Se compone
-// en tiempo de ejecución a propósito — el guard de fronteras (B7) prohíbe hexadecimales
-// literales fuera del sistema de diseño, y esto no es un color de marca ni un token.
+// defecto: mientras el campo siga en "sin color" no se envía ningún color (null al
+// crear, cadena vacía al editar). Se compone en tiempo de ejecución a propósito — el
+// guard de fronteras (B7) prohíbe hexadecimales literales fuera del sistema de diseño,
+// y esto no es un color de marca ni un token.
 const COLOR_PICKER_START = `#${'9'.repeat(6)}`;
 
 interface Option {
@@ -190,9 +192,19 @@ export function SportsCatalogFormModal({
     // Construye + valida el payload con el schema Zod del contrato.
     try {
       if (entity === 'sport') {
+        // Alta: "sin color" es `null` — el deporte NO tiene color, que no es lo
+        // mismo que pedir que se lo quiten.
         const input = CreateSportRequestSchema.parse({ name, colorHex });
-        if (editing) await updateSport({ ...input, id: editing.id });
-        else await createSport(input);
+        if (editing) {
+          // Edición: `null` significa "no toques el color" y dejaría el que ya
+          // tenía. Quitarlo se pide con cadena vacía, a propósito y explícito.
+          // Ver las tres lecturas de `colorHex` en el contrato.
+          await updateSport({
+            ...input,
+            id: editing.id,
+            colorHex: input.colorHex ?? SPORT_COLOR_CLEAR,
+          });
+        } else await createSport(input);
       } else if (entity === 'discipline') {
         const input = CreateDisciplineRequestSchema.parse({
           sportId,
