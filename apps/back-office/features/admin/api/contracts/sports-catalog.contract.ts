@@ -38,6 +38,14 @@ export const SportSchema = z
   .object({
     id: z.string().uuid(),
     name: z.string(),
+    // El backend añadió estos dos campos el 2026-07-28 y este schema es `.strict()`:
+    // sin declararlos, el listado entero revienta al parsear porque Zod rechaza las
+    // claves que no conoce. `code` es el slug estable con el que mapea la app (nunca el
+    // nombre, que se traduce, ni el GUID, que cambia entre entornos) y `colorHex` es el
+    // color canónico del deporte. Nullable el segundo: un deporte fuera de la lista
+    // canónica puede no tener color asignado, y eso es un estado real.
+    code: z.string(),
+    colorHex: z.string().nullable(),
   })
   .strict();
 export type Sport = z.infer<typeof SportSchema>;
@@ -100,6 +108,10 @@ export const DisciplineSchema = z
     id: z.string().uuid(),
     sportId: z.string().uuid(),
     name: z.string(),
+    // Mismo motivo que en SportSchema: el backend ya manda `code` y sin declararlo el
+    // listado de modalidades revienta al parsear. Las modalidades NO llevan color: lo
+    // heredan de su deporte padre, por decisión de modelo.
+    code: z.string(),
     exerciseIds: z.array(z.string().uuid()),
     metricIds: z.array(z.string().uuid()),
   })
