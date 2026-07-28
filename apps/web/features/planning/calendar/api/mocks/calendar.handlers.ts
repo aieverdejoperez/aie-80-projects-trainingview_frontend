@@ -120,4 +120,17 @@ export const calendarHandlers = [
       maxHrBpm: 166,
     });
   }),
+
+  // Update session blocks MSW handler: PUT /api/v1/sessions/:sessionId/blocks
+  http.put('/api/v1/sessions/:sessionId/blocks', async ({ request, params }) => {
+    const { sessionId } = params;
+    const body = (await request.json()) as { blocks: unknown[] };
+
+    return HttpResponse.json({
+      sessionId: String(sessionId),
+      success: true,
+      blocksCount: body.blocks?.length || 0,
+      updatedAtUtc: new Date().toISOString(),
+    });
+  }),
 ];

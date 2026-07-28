@@ -7,6 +7,7 @@ import {
   SikuIntervalBlockSchema,
 } from '@/features/planning/calendar/api/contracts/session-detail-contract';
 import { useSaveLibrarySession } from '@/features/planning/calendar/api/use-save-library-session';
+import { useUpdateSessionBlocks } from '@/features/planning/calendar/api/use-update-session-blocks';
 import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
 import {
   Bookmark,
@@ -76,6 +77,7 @@ export function SessionDetailSikuTab({
   onSaveToLibrary,
 }: SessionDetailSikuTabProps) {
   const saveLibrarySessionMutation = useSaveLibrarySession();
+  const updateBlocksMutation = useUpdateSessionBlocks();
   const [sikuInput, setSikuInput] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   // selectedBlockId can be null to select FULL SESSION

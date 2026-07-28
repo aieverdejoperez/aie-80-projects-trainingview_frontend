@@ -190,6 +190,18 @@ export const TelemetryRangeAnalysisResponseSchema = z.object({
   maxHrBpm: z.number().optional(),
 });
 
+export const UpdateSessionBlocksRequestSchema = z.object({
+  sessionId: z.string(),
+  blocks: z.array(SikuIntervalBlockSchema),
+});
+
+export const UpdateSessionBlocksResponseSchema = z.object({
+  sessionId: z.string(),
+  success: z.boolean(),
+  blocksCount: z.number(),
+  updatedAtUtc: z.string(),
+});
+
 export type SessionZoneDto = z.infer<typeof SessionZoneSchema>;
 export type SessionLapDto = z.infer<typeof SessionLapSchema>;
 export type SessionCommentDto = z.infer<typeof SessionCommentSchema>;
@@ -202,3 +214,5 @@ export type SaveLibrarySessionDto = z.infer<typeof SaveLibrarySessionSchema>;
 export type ApplyLibrarySessionDto = z.infer<typeof ApplyLibrarySessionSchema>;
 export type TelemetryRangeAnalysisRequestDto = z.infer<typeof TelemetryRangeAnalysisRequestSchema>;
 export type TelemetryRangeAnalysisResponseDto = z.infer<typeof TelemetryRangeAnalysisResponseSchema>;
+export type UpdateSessionBlocksRequestDto = z.infer<typeof UpdateSessionBlocksRequestSchema>;
+export type UpdateSessionBlocksResponseDto = z.infer<typeof UpdateSessionBlocksResponseSchema>;
