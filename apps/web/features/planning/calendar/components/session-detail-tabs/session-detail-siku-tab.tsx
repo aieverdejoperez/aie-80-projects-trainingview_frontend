@@ -820,7 +820,7 @@ export function SessionDetailSikuTab({
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           TÍTULO DEL BLOQUE
                         </label>
                         <input
@@ -833,7 +833,7 @@ export function SessionDetailSikuTab({
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           SUBTÍTULO / DESCRIPCIÓN
                         </label>
                         <input
@@ -846,7 +846,7 @@ export function SessionDetailSikuTab({
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           TIPO DE BLOQUE
                         </label>
                         <select
@@ -862,7 +862,7 @@ export function SessionDetailSikuTab({
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           ZONA OBJETIVO GLOBAL
                         </label>
                         <select
@@ -894,7 +894,7 @@ export function SessionDetailSikuTab({
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           Nº SERIES
                         </label>
                         <input
@@ -906,7 +906,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           DISTANCIA TOTAL
                         </label>
                         <input
@@ -918,7 +918,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           DURACIÓN TOTAL ESTIMADA
                         </label>
                         <input
@@ -930,7 +930,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           RECUPERACIÓN ENTRE SERIES
                         </label>
                         <input
@@ -959,7 +959,7 @@ export function SessionDetailSikuTab({
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           REPETICIONES POR SERIE
                         </label>
                         <input
@@ -971,7 +971,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           DISTANCIA POR REP.
                         </label>
                         <input
@@ -985,7 +985,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           RITMO OBJETIVO
                         </label>
                         <input
@@ -997,7 +997,7 @@ export function SessionDetailSikuTab({
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
                           PAUSA ENTRE REPETICIONES
                         </label>
                         <input
