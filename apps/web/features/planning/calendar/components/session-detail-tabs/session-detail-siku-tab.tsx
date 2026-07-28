@@ -315,6 +315,33 @@ export function SessionDetailSikuTab({
     });
   };
 
+  const persistBlocksToBackend = (updatedBlocks: IntervalBlock[]) => {
+    updateBlocksMutation
+      .mutateAsync({
+        sessionId: 'session-active',
+        blocks: updatedBlocks.map((b) => ({
+          id: b.id,
+          badgeText: b.badgeText,
+          badgeColor: b.badgeColor,
+          zonesList: b.zonesList,
+          title: b.title,
+          subtitle: b.subtitle,
+          distance: b.distance,
+          duration: b.duration,
+          pace: b.pace,
+          details: b.details,
+          isMultiZone: b.isMultiZone,
+          expanded: b.expanded,
+          multiZones: b.multiZones,
+          tipo: b.tipo,
+          zonaObjetivo: b.zonaObjetivo,
+          recuperacion: b.recuperacion,
+          numSeries: b.numSeries,
+        })),
+      })
+      .catch((err) => console.warn('Persist blocks mutation note:', err));
+  };
+
   const handleAddNewBlock = () => {
     const newId = `block-${Date.now()}`;
     const newBlock: IntervalBlock = {
@@ -338,10 +365,12 @@ export function SessionDetailSikuTab({
       estilo: 'Crol',
       material: 'Ninguno',
     };
-    setBlocks((prev) => [...prev, newBlock]);
+    const nextBlocks = [...blocks, newBlock];
+    setBlocks(nextBlocks);
     setEditingId(newId);
     setEditForm(newBlock);
     setSelectedBlockId(newId);
+    persistBlocksToBackend(nextBlocks);
   };
 
   const handleSaveEdit = () => {
@@ -363,18 +392,22 @@ export function SessionDetailSikuTab({
         : [{ code: editForm.zonaObjetivo || 'Z1', color: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]' }],
     };
 
-    setBlocks((prev) => prev.map((b) => (b.id === editForm.id ? savedForm : b)));
+    const nextBlocks = blocks.map((b) => (b.id === editForm.id ? savedForm : b));
+    setBlocks(nextBlocks);
     setEditingId(null);
     setEditForm(null);
+    persistBlocksToBackend(nextBlocks);
   };
 
   const handleRemoveBlock = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setBlocks((prev) => prev.filter((b) => b.id !== id));
+    const nextBlocks = blocks.filter((b) => b.id !== id);
+    setBlocks(nextBlocks);
     if (editingId === id) {
       setEditingId(null);
       setEditForm(null);
     }
+    persistBlocksToBackend(nextBlocks);
   };
 
   const updateMultiZoneRow = (idx: number, field: keyof MultiZoneItem, val: string) => {
