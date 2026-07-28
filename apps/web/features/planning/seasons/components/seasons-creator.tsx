@@ -574,14 +574,14 @@ function PlanningSelector({
                   className={cn(
                     'group/row flex items-center gap-2 rounded-md px-2.5 py-2.5 transition-colors',
                     isActive
-                      ? 'bg-[color:var(--color-primary-soft)]'
+                      ? 'bg-[color:var(--color-surface-muted)] font-bold border border-[color:var(--color-border-soft)]'
                       : 'hover:bg-[color:var(--color-surface-muted)]',
                   )}
                 >
                   <Check
                     className={cn(
                       'h-3.5 w-3.5 shrink-0',
-                      isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
+                      isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
                     )}
                     aria-hidden
                   />
@@ -656,9 +656,9 @@ function PlanningSelector({
             setOpen(false);
             onNewPlan?.();
           }}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none cursor-pointer"
         >
-          <Icon name="plus" size={14} />
+          <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
           Nueva planificación
         </button>
       </PopoverContent>
