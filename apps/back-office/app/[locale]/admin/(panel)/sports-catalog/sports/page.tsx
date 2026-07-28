@@ -1,6 +1,11 @@
 'use client';
 
+import {
+  CatalogActiveAction,
+  CatalogStatusBadge,
+} from '@/components/admin/sports-catalog-active-action';
 import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
+import { setSportActive } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
@@ -45,19 +50,35 @@ export default function SportsTabPage() {
       head={
         <>
           <Th>{t.columns.name}</Th>
+          <Th>{t.columns.status}</Th>
           <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
       {filtered.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
-          <NameCell>{s.name}</NameCell>
+          <NameCell inactive={!s.isActive}>{s.name}</NameCell>
+          <td className="px-3 py-2">
+            <CatalogStatusBadge isActive={s.isActive} t={t} />
+          </td>
           <ActionsCell>
             <div className="flex justify-end gap-2">
               <RowActionButton onClick={() => openEdit('sport', s)} label={t.actions.edit} />
               <RowActionButton
                 onClick={() => openTranslations('sport', s)}
                 label={t.actions.translations}
+              />
+              <CatalogActiveAction
+                name={s.name}
+                isActive={s.isActive}
+                t={t}
+                onToggle={async (next) => {
+                  // Sin optimista: si el PUT falla, `CatalogActiveAction` enseña el
+                  // error y la fila se queda como estaba. El estado bueno lo relee
+                  // el listado.
+                  await setSportActive(s.id, next);
+                  sports.reload();
+                }}
               />
             </div>
           </ActionsCell>
