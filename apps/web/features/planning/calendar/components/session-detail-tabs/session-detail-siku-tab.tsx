@@ -23,7 +23,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export interface MultiZoneItem {
   zone: string;
@@ -291,28 +291,50 @@ export function SessionDetailSikuTab({
     setEditForm(JSON.parse(JSON.stringify(block)));
   };
 
+  const updateZoneInEditForm = (targetZone: string) => {
+    if (!editForm) return;
+
+    let badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
+    if (targetZone === 'Z1') badgeColor = 'bg-[#9FE88D] text-[#1A1C1D]';
+    else if (targetZone === 'Z2') badgeColor = 'bg-[#50E3C2] text-[#1A1C1D]';
+    else if (targetZone === 'Z3') badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
+    else if (targetZone === 'Z4') badgeColor = 'bg-[#FF8A00] text-white';
+    else if (targetZone === 'Z5') badgeColor = 'bg-[#FF3B30] text-white';
+
+    setEditForm({
+      ...editForm,
+      zonaObjetivo: targetZone,
+      badgeText: targetZone,
+      badgeColor,
+      zonesList: [{ code: targetZone, color: badgeColor }],
+      title: editForm.title.startsWith('Nuevo Bloque') || editForm.title.startsWith('Bloque')
+        ? `Bloque ${targetZone}`
+        : editForm.title,
+    });
+  };
+
   const handleAddNewBlock = () => {
     const newId = `block-${Date.now()}`;
     const newBlock: IntervalBlock = {
       id: newId,
-      badgeText: 'Z3',
-      badgeColor: 'bg-amber-500 text-white',
-      zonesList: [{ code: 'Z3', color: 'bg-amber-500 text-white' }],
-      title: 'Nuevo Bloque Z3',
+      badgeText: 'Z1',
+      badgeColor: 'bg-[#9FE88D] text-[#1A1C1D]',
+      zonesList: [{ code: 'Z1', color: 'bg-[#9FE88D] text-[#1A1C1D]' }],
+      title: 'Bloque Z1',
       subtitle: 'Personalizado',
       distance: '1.0 km',
       duration: '15:00',
       pace: '1:30/100m',
-      details: 'Nuevo bloque manual',
+      details: 'Nuevo bloque manual Z1',
       expanded: true,
       tipo: 'Principal',
-      zonaObjetivo: 'Z3',
+      zonaObjetivo: 'Z1',
       recuperacion: '30 s',
       numSeries: '4',
       trabajoDist: '250 m',
       trabajoDesc: '30 s',
       estilo: 'Crol',
-      material: 'Pull',
+      material: 'Ninguno',
     };
     setBlocks((prev) => [...prev, newBlock]);
     setEditingId(newId);
@@ -322,7 +344,24 @@ export function SessionDetailSikuTab({
 
   const handleSaveEdit = () => {
     if (!editForm) return;
-    setBlocks((prev) => prev.map((b) => (b.id === editForm.id ? editForm : b)));
+
+    let badgeColor = editForm.badgeColor;
+    if (editForm.zonaObjetivo === 'Z1') badgeColor = 'bg-[#9FE88D] text-[#1A1C1D]';
+    else if (editForm.zonaObjetivo === 'Z2') badgeColor = 'bg-[#50E3C2] text-[#1A1C1D]';
+    else if (editForm.zonaObjetivo === 'Z3') badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
+    else if (editForm.zonaObjetivo === 'Z4') badgeColor = 'bg-[#FF8A00] text-white';
+    else if (editForm.zonaObjetivo === 'Z5') badgeColor = 'bg-[#FF3B30] text-white';
+
+    const savedForm: IntervalBlock = {
+      ...editForm,
+      badgeText: editForm.zonaObjetivo || editForm.badgeText || 'Z1',
+      badgeColor: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]',
+      zonesList: editForm.isMultiZone && editForm.multiZones
+        ? editForm.multiZones.map((z) => ({ code: z.zone, color: z.zoneColor.includes('text-') ? z.zoneColor : `${z.zoneColor} text-white` }))
+        : [{ code: editForm.zonaObjetivo || 'Z1', color: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]' }],
+    };
+
+    setBlocks((prev) => prev.map((b) => (b.id === editForm.id ? savedForm : b)));
     setEditingId(null);
     setEditForm(null);
   };
@@ -438,14 +477,45 @@ export function SessionDetailSikuTab({
     }
   };
 
+  // Calculate dynamic totals from blocks state
+  const totalBlocksDistanceKm = useMemo(() => {
+    let sum = 0;
+    blocks.forEach((b) => {
+      const match = b.distance?.match(/([\d.]+)/);
+      if (match && match[1]) {
+        sum += parseFloat(match[1]);
+      }
+    });
+    return Math.round(sum * 10) / 10;
+  }, [blocks]);
+
+  const totalBlocksDurationMin = useMemo(() => {
+    let totalMinutes = 0;
+    blocks.forEach((b) => {
+      if (b.duration?.includes(':')) {
+        const parts = b.duration.split(':').map(Number);
+        const p0 = parts[0] ?? 0;
+        const p1 = parts[1] ?? 0;
+        totalMinutes += p0 + p1 / 60;
+      } else {
+        const match = b.duration?.match(/(\d+)/);
+        if (match && match[1]) totalMinutes += parseInt(match[1], 10);
+      }
+    });
+    return Math.round(totalMinutes);
+  }, [blocks]);
+
+  const fullSessionDistStr = `${totalBlocksDistanceKm > 0 ? totalBlocksDistanceKm : '5.2'} km`;
+  const fullSessionDurationStr = `${Math.floor(totalBlocksDurationMin / 60) > 0 ? `${Math.floor(totalBlocksDurationMin / 60)}h ` : ''}${totalBlocksDurationMin % 60 || 25}m`;
+
   // Derived dynamic metrics for bottom SIKU card (Full Session vs Single Exercise Block)
   const displayTitle =
     isFullSession || !activeBlock
-      ? 'Serie aeróbica 5×400m — Sesión completa generada por SIKU'
+      ? 'Serie aeróbica — Sesión completa generada por SIKU'
       : `${activeBlock.title} — ${activeBlock.subtitle} (Ejercicio individual)`;
 
-  const displayDist = isFullSession || !activeBlock ? '5.2 km' : activeBlock.distance;
-  const displayDuration = isFullSession || !activeBlock ? '1h 09m' : activeBlock.duration;
+  const displayDist = isFullSession || !activeBlock ? fullSessionDistStr : activeBlock.distance;
+  const displayDuration = isFullSession || !activeBlock ? fullSessionDurationStr : activeBlock.duration;
   const potVal = activeBlock?.multiZones?.[0]?.pace
     ? `${activeBlock.multiZones[0].pace} / 235-250 W`
     : '235-250 W';
@@ -460,7 +530,7 @@ export function SessionDetailSikuTab({
         : '9';
   const seriesVal =
     isFullSession || !activeBlock
-      ? '3 bloques'
+      ? `${blocks.length} bloques`
       : activeBlock.multiZones?.length
         ? `${activeBlock.multiZones.length} zonas`
         : '4×8 min';
@@ -476,62 +546,78 @@ export function SessionDetailSikuTab({
       : 'Guardar ejercicio en biblioteca';
 
   // Derived active zones list for multi-color bar & ALL capsule badges
+  const fullSessionZonesList = useMemo(() => {
+    const zoneCounts: Record<string, number> = {};
+    let totalCount = 0;
+
+    blocks.forEach((b) => {
+      if (b.isMultiZone && b.multiZones) {
+        b.multiZones.forEach((mz) => {
+          const z = mz.zone;
+          zoneCounts[z] = (zoneCounts[z] || 0) + 1;
+          totalCount++;
+        });
+      } else {
+        const z = b.zonaObjetivo || b.badgeText || 'Z1';
+        zoneCounts[z] = (zoneCounts[z] || 0) + 1;
+        totalCount++;
+      }
+    });
+
+    if (totalCount === 0) return [];
+
+    const zoneColorMap: Record<string, string> = {
+      Z1: 'bg-[#9FE88D]',
+      Z2: 'bg-[#50E3C2]',
+      Z3: 'bg-[#FFD000]',
+      Z4: 'bg-[#FF8A00]',
+      Z5: 'bg-[#FF3B30]',
+    };
+
+    const zoneLabelMap: Record<string, string> = {
+      Z1: 'Recuperación',
+      Z2: 'Aeróbico',
+      Z3: 'Umbral',
+      Z4: 'VO2max',
+      Z5: 'Anaeróbico',
+    };
+
+    return Object.entries(zoneCounts).map(([zone, count]) => ({
+      zone,
+      zoneColor: zoneColorMap[zone] || 'bg-[#FFD000]',
+      label: zoneLabelMap[zone] || zone,
+      reps: '',
+      dist: '',
+      time: '',
+      pace: '',
+      hr: '',
+      rest: '',
+      rpe: '',
+      pct: `${Math.round((count / totalCount) * 100)}%`,
+    }));
+  }, [blocks]);
+
   const activeZonesList =
     isFullSession || !activeBlock
-      ? [
-          {
-            zone: 'Z2',
-            zoneColor: 'bg-emerald-500',
-            label: 'Aeróbico',
-            reps: '',
-            dist: '',
-            time: '',
-            pace: '',
-            hr: '',
-            rest: '',
-            rpe: '',
-            pct: '35%',
-          },
-          {
-            zone: 'Z3',
-            zoneColor: 'bg-amber-500',
-            label: 'Umbral',
-            reps: '',
-            dist: '',
-            time: '',
-            pace: '',
-            hr: '',
-            rest: '',
-            rpe: '',
-            pct: '45%',
-          },
-          {
-            zone: 'Z4',
-            zoneColor: 'bg-orange-500',
-            label: 'VO2max',
-            reps: '',
-            dist: '',
-            time: '',
-            pace: '',
-            hr: '',
-            rest: '',
-            rpe: '',
-            pct: '20%',
-          },
-        ]
+      ? fullSessionZonesList
       : activeBlock.isMultiZone && activeBlock.multiZones
         ? activeBlock.multiZones
-        : activeBlock.zonesList
-          ? activeBlock.zonesList.map((z) => ({
-              zone: z.code,
-              zoneColor: z.color.includes('amber')
-                ? 'bg-amber-500'
-                : z.color.includes('emerald')
-                  ? 'bg-emerald-500'
-                  : z.color.includes('orange')
-                    ? 'bg-orange-500'
-                    : 'bg-blue-500',
-              label: z.code,
+        : [
+            {
+              zone: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
+              zoneColor:
+                activeBlock.zonaObjetivo === 'Z1'
+                  ? 'bg-[#9FE88D]'
+                  : activeBlock.zonaObjetivo === 'Z2'
+                    ? 'bg-[#50E3C2]'
+                    : activeBlock.zonaObjetivo === 'Z3'
+                      ? 'bg-[#FFD000]'
+                      : activeBlock.zonaObjetivo === 'Z4'
+                        ? 'bg-[#FF8A00]'
+                        : activeBlock.zonaObjetivo === 'Z5'
+                          ? 'bg-[#FF3B30]'
+                          : 'bg-[#FFD000]',
+              label: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
               reps: '',
               dist: '',
               time: '',
@@ -540,26 +626,8 @@ export function SessionDetailSikuTab({
               rest: '',
               rpe: '',
               pct: '100%',
-            }))
-          : [
-              {
-                zone: activeBlock.badgeText || 'Z3',
-                zoneColor: activeBlock.badgeColor?.includes('emerald')
-                  ? 'bg-emerald-500'
-                  : activeBlock.badgeColor?.includes('amber')
-                    ? 'bg-amber-500'
-                    : 'bg-orange-500',
-                label: activeBlock.badgeText || 'Z3',
-                reps: '',
-                dist: '',
-                time: '',
-                pace: '',
-                hr: '',
-                rest: '',
-                rpe: '',
-                pct: '100%',
-              },
-            ];
+            },
+          ];
 
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailSikuTab">
@@ -756,10 +824,8 @@ export function SessionDetailSikuTab({
                           ZONA OBJETIVO GLOBAL
                         </label>
                         <select
-                          value={editForm.zonaObjetivo || 'Z3'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, zonaObjetivo: e.target.value })
-                          }
+                          value={editForm.zonaObjetivo || 'Z1'}
+                          onChange={(e) => updateZoneInEditForm(e.target.value)}
                           className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
                         >
                           <option value="Z1">Z1 Recuperación</option>
@@ -1450,12 +1516,12 @@ export function SessionDetailSikuTab({
         <div className="flex flex-col gap-2 pt-0.5">
           <div className="flex items-center gap-3">
             <div className="flex h-2.5 w-64 overflow-hidden rounded-full bg-slate-100 shrink-0">
-              {activeZonesList.map((z, i) => (
+              {activeZonesList.map((z: any, i: number) => (
                 <div
                   key={i}
                   className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition`}
                   style={{
-                    width: z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
+                    width: z.pct && z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
                   }}
                   title={`${z.zone}: Clic para ver información detallada`}
                   onClick={() => setActiveZoneCode((prev) => (prev === z.zone ? null : z.zone))}
@@ -1465,7 +1531,7 @@ export function SessionDetailSikuTab({
 
             {/* CLICKABLE INTERACTIVE ZONE BADGES */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              {activeZonesList.map((z, i) => {
+              {activeZonesList.map((z: any, i: number) => {
                 const isActive = activeZoneCode === z.zone;
                 return (
                   <button
