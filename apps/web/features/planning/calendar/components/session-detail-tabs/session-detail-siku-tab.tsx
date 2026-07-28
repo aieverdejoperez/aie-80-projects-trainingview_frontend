@@ -1182,10 +1182,7 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             2
                           </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Series</span>
-                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">5 series · 400 m</span>
-                          </div>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Series</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
@@ -1256,10 +1253,7 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             3
                           </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Intervalos</span>
-                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Trabajo + descanso</span>
-                          </div>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Intervalos</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
@@ -1329,10 +1323,7 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             4
                           </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Repeticiones</span>
-                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Repetir el intervalo</span>
-                          </div>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Repeticiones</span>
                         </div>
                         <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                       </div>
@@ -1381,10 +1372,7 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             5
                           </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Ejercicio</span>
-                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Unidad base de nado</span>
-                          </div>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Ejercicio</span>
                         </div>
                         <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                       </div>
