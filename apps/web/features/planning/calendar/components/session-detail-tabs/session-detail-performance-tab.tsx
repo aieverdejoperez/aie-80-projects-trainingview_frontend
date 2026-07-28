@@ -217,8 +217,8 @@ export function SessionDetailPerformanceTab() {
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
                 <div
-                  className="h-full bg-[#10b981] rounded-full"
-                  style={{ width: `${row.pct}%` }}
+                  className="h-full rounded-full"
+                  style={{ width: `${row.pct}%`, backgroundColor: '#10b981' }}
                 />
               </div>
               <span className="text-[#10b981] text-xs font-black shrink-0">{row.diff}</span>
@@ -227,7 +227,7 @@ export function SessionDetailPerformanceTab() {
         ))}
       </div>
 
-      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Standardized Zone Caps) */}
+      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Explicit Solid Hex Colors - Fixed JIT Purging) */}
       <div className="flex flex-col gap-3 pt-2">
         <span className="text-center text-[11px] font-extrabold text-[#9CA1A8] uppercase tracking-widest">
           TIEMPO EN ZONAS DE POTENCIA
@@ -235,15 +235,16 @@ export function SessionDetailPerformanceTab() {
 
         <div className="flex flex-col gap-2.5">
           {[
-            { zone: 'Z1', title: '≤ 137 W', bg: 'bg-[#3b82f6]', pct: 18, time: '0:29', color: '#3b82f6' },
-            { zone: 'Z2', title: '138-186 W', bg: 'bg-[#10b981]', pct: 34, time: '0:54', color: '#10b981' },
-            { zone: 'Z3', title: '187-223 W', bg: 'bg-[#f59e0b]', pct: 27, time: '0:43', color: '#f59e0b' },
-            { zone: 'Z4', title: '224-261 W', bg: 'bg-[#f97316]', pct: 15, time: '0:24', color: '#f97316' },
-            { zone: 'Z5', title: '> 261 W', bg: 'bg-[#ef4444]', pct: 6, time: '0:10', color: '#ef4444' },
+            { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29', color: '#3b82f6' },
+            { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54', color: '#10b981' },
+            { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43', color: '#f59e0b' },
+            { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24', color: '#f97316' },
+            { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10', color: '#ef4444' },
           ].map((z) => (
             <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
               <span
-                className={`flex size-6 shrink-0 items-center justify-center rounded ${z.bg} text-white text-3xs font-black shadow-2xs select-none`}
+                className="flex size-6 shrink-0 items-center justify-center rounded text-white text-3xs font-black shadow-2xs select-none"
+                style={{ backgroundColor: z.color }}
               >
                 {z.zone}
               </span>
