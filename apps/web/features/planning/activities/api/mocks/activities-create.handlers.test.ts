@@ -1,15 +1,16 @@
-// Tests de handlers MSW — alta de actividad + catálogo de disciplinas (R12).
+// Tests de handlers MSW — alta de actividad (R12).
 // El espejo debe cumplir SU PROPIO contrato: 201 con CalendarEventHeader completa y
 // eventId uuid REAL (el mock viejo devolvía `act_…` y el Zod del FE lo rechazaba:
-// ese es el bug que rompió el modal en beta), 400/404 con sobre {errorCode,
-// errorMessage}, y disciplinas que parsean contra sports-disciplines.contract.
+// ese es el bug que rompió el modal en beta) y 400/404 con sobre {errorCode,
+// errorMessage}. El catálogo de disciplinas se prueba en su propio módulo
+// (shared/sports-catalog/sports-catalog.handlers.test.ts); aquí solo se usa su
+// fixture para tener un `sportDisciplineId` que el mock reconozca.
 
+import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-disciplines.json';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { CalendarEventSchema } from '../../../calendar/api/contracts/calendar-view.contract';
-import { SportsDisciplinesResponseSchema } from '../contracts/sports-disciplines.contract';
-import sportsDisciplinesFx from './fixtures/sports-disciplines.json';
 
 const server = setupServer();
 
@@ -18,15 +19,10 @@ let calendarEvents: Array<{ eventId: string }>;
 beforeAll(async () => {
   process.env.NEXT_PUBLIC_API_BASE_URL = 'http://localhost/api/v1';
   const activitiesModule = await import('./activities.handlers');
-  const disciplinesModule = await import('./sports-disciplines.handlers');
   const sessionsModule = await import('../../../sessions/api/mocks/sessions.handlers');
   const calendarModule = await import('../../../calendar/api/mocks/calendar.handlers');
   calendarEvents = calendarModule.calendarEvents;
-  server.use(
-    ...activitiesModule.activitiesHandlers,
-    ...disciplinesModule.sportsDisciplinesHandlers,
-    ...sessionsModule.sessionsHandlers,
-  );
+  server.use(...activitiesModule.activitiesHandlers, ...sessionsModule.sessionsHandlers);
   server.listen({ onUnhandledRequest: 'error' });
 });
 
@@ -122,16 +118,5 @@ describe('MSW alta de actividad · POST /activities', () => {
     const json = await response.json();
     expect(json.errorCode).toBe('session_not_found');
     expect(calendarEvents.length).toBe(before);
-  });
-});
-
-describe('MSW catálogo de disciplinas · GET /sports-catalog/disciplines', () => {
-  it('200 con 8 disciplinas que parsean contra el contrato (CA-ALTA-001)', async () => {
-    const response = await fetch('http://localhost/api/v1/sports-catalog/disciplines');
-    expect(response.status).toBe(200);
-    const json = await response.json();
-    const parsed = SportsDisciplinesResponseSchema.parse(json);
-    expect(parsed.length).toBe(8);
-    expect(parsed.every((d) => d.isActive)).toBe(true);
   });
 });
