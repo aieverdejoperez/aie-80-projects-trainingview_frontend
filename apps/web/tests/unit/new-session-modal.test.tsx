@@ -10,7 +10,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NewSessionModal } from './new-session-modal';
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 
 const DISCIPLINES = [
   {
@@ -29,6 +29,24 @@ const DISCIPLINES = [
   },
 ];
 
+/** Deportes padre del catálogo, con su color. Canoa va sin color a proposito. */
+const SPORTS = [
+  {
+    id: 'a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b',
+    code: 'running',
+    name: 'Running',
+    isActive: true,
+    colorHex: '#1E824C',
+  },
+  {
+    id: 'a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b',
+    code: 'swimming',
+    name: 'Natación',
+    isActive: true,
+    colorHex: '#1D62B8',
+  },
+];
+
 const SESSION_ID = 'b8f0c1d2-e3a4-4b5c-8d6e-7f8a9b0c1d2e';
 const EVENT_ID = 'e1e2e3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f';
 
@@ -36,12 +54,17 @@ const createSessionMock = vi.fn();
 const createActivityMock = vi.fn();
 
 let disciplinesState: { data?: typeof DISCIPLINES; isPending: boolean; isError: boolean };
+let sportsState: { data?: typeof SPORTS; isPending: boolean; isError: boolean };
 let sessionPending = false;
 let activityPending = false;
 
 // El catálogo deportivo llega del módulo COMPARTIDO, no de la feature planning.
-vi.mock('@/shared/sports-catalog', () => ({
+// Se mockean SOLO los hooks de red: las funciones de presentación (color e icono)
+// son puras y deben correr de verdad, que es justo lo que estos tests vigilan.
+vi.mock('@/shared/sports-catalog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/sports-catalog')>()),
   useSportDisciplinesQuery: () => disciplinesState,
+  useSportsQuery: () => sportsState,
 }));
 
 vi.mock('@/features/planning/activities', () => ({
@@ -88,6 +111,7 @@ function renderModal(onClose = vi.fn()) {
 
 beforeEach(() => {
   disciplinesState = { data: DISCIPLINES, isPending: false, isError: false };
+  sportsState = { data: SPORTS, isPending: false, isError: false };
   sessionPending = false;
   activityPending = false;
   createSessionMock.mockImplementation(async (body: { title?: string }) => ({
@@ -170,9 +194,84 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
     );
     const crear = screen.getByRole('button', { name: /CREAR/ });
     expect((crear as HTMLButtonElement).disabled).toBe(true);
-    // Y aunque se fuerce el pick de biblioteca, no sale ninguna petición.
-    fireEvent.click(screen.getByRole('button', { name: 'Añadir Serie 6×400 a CV' }));
+    // Sin disciplina del catálogo no hay deporte por el que filtrar, así que tampoco
+    // se ofrece la biblioteca: antes se colaban las sesiones de running porque el
+    // deporte seleccionado caía a 'running' por defecto.
+    expect(screen.queryByRole('button', { name: 'Añadir Serie 6×400 a CV' })).toBeNull();
     expect(createSessionMock).not.toHaveBeenCalled();
     expect(createActivityMock).not.toHaveBeenCalled();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Una disciplina que el editor NO reconoce no se disfraza de running.
+//
+// El defecto: `DISCIPLINE_CODE_TO_TYPE[code] ?? 'running'`. Como el catálogo real
+// manda los codes derivados del nombre en español, NINGUNA disciplina casaba y todas
+// se trataban como running — incluido el `sportId` que se GRABA en la sesión.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('NewSessionModal · disciplina desconocida', () => {
+  const ACUATLON = {
+    id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c09',
+    sportId: 'a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
+    code: 'acuatlon',
+    name: 'Acuatlón',
+    isActive: true,
+  };
+
+  beforeEach(() => {
+    disciplinesState = { data: [ACUATLON], isPending: false, isError: false };
+    sportsState = {
+      data: [
+        {
+          id: ACUATLON.sportId,
+          code: 'acuatlon',
+          name: 'Acuatlón',
+          isActive: true,
+          colorHex: '#06B6D4',
+        },
+      ],
+      isPending: false,
+      isError: false,
+    };
+  });
+
+  it('se pinta con icono genérico: NO se cuela el pictograma de otro deporte', () => {
+    renderModal();
+
+    const tesela = screen.getByRole('button', { name: /Acuatlón/ });
+    expect(tesela.querySelector('[data-sport-glyph="generic"]')).toBeTruthy();
+    expect(tesela.querySelector('[data-sport-glyph="swimming"]')).toBeNull();
+    expect(tesela.querySelector('[data-sport-glyph="running"]')).toBeNull();
+  });
+
+  it('se tiñe con el colorHex del catálogo aunque el FE no tenga pictograma para ella', () => {
+    renderModal();
+
+    const swatch = screen
+      .getByRole('button', { name: /Acuatlón/ })
+      .querySelector('span[style]') as HTMLElement;
+    expect(swatch.style.color).toBe('rgb(6, 182, 212)');
+  });
+
+  it('graba en el backend su code REAL, nunca "running"', async () => {
+    createSessionMock.mockResolvedValue({ id: SESSION_ID });
+    createActivityMock.mockResolvedValue({ id: EVENT_ID });
+    renderModal();
+
+    fireEvent.click(screen.getByRole('button', { name: /Acuatlón/ }));
+    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
+    fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
+      target: { value: 'Acuatlón sprint' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
+
+    await waitFor(() => expect(createSessionMock).toHaveBeenCalled());
+    expect(createSessionMock).toHaveBeenCalledWith(
+      expect.objectContaining({ sportId: 'acuatlon' }),
+    );
+    expect(createSessionMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ sportId: 'running' }),
+    );
   });
 });

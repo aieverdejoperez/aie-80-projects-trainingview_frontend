@@ -33,3 +33,15 @@ export {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from './use-sports-catalog';
+
+// Presentación (icono estático del FE + color servido por el catálogo). Vive aquí y
+// no en cada pantalla para que la regla "deporte desconocido → neutro" sea una sola,
+// y no seis mapas escritos a mano que caen cada uno a un deporte distinto.
+export {
+  NEUTRAL_SPORT_COLOR,
+  isNeutralSportColor,
+  normalizeSportCode,
+  sportColor,
+  sportColorFromHex,
+  sportGlyphForCode,
+} from './sport-presentation';
