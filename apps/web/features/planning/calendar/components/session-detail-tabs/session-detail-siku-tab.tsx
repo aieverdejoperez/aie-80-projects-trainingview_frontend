@@ -580,26 +580,21 @@ export function SessionDetailSikuTab({
       ? 'Guardar sesión en biblioteca'
       : 'Guardar ejercicio en biblioteca';
 
-  // Derived active zones list for multi-color bar & ALL capsule badges
+  // Derived active zones list for multi-color bar & ALL capsule badges (preserves every item individually in sequence)
   const fullSessionZonesList = useMemo(() => {
-    const zoneCounts: Record<string, number> = {};
-    let totalCount = 0;
-
-    blocks.forEach((b) => {
-      if (b.isMultiZone && b.multiZones) {
-        b.multiZones.forEach((mz) => {
-          const z = mz.zone;
-          zoneCounts[z] = (zoneCounts[z] || 0) + 1;
-          totalCount++;
-        });
-      } else {
-        const z = b.zonaObjetivo || b.badgeText || 'Z1';
-        zoneCounts[z] = (zoneCounts[z] || 0) + 1;
-        totalCount++;
-      }
-    });
-
-    if (totalCount === 0) return [];
+    const list: Array<{
+      zone: string;
+      zoneColor: string;
+      label: string;
+      reps: string;
+      dist: string;
+      time: string;
+      pace: string;
+      hr: string;
+      rest: string;
+      rpe: string;
+      pct: string;
+    }> = [];
 
     const zoneColorMap: Record<string, string> = {
       Z1: 'bg-[#9FE88D]',
@@ -617,18 +612,48 @@ export function SessionDetailSikuTab({
       Z5: 'Anaeróbico',
     };
 
-    return Object.entries(zoneCounts).map(([zone, count]) => ({
-      zone,
-      zoneColor: zoneColorMap[zone] || 'bg-[#FFD000]',
-      label: zoneLabelMap[zone] || zone,
-      reps: '',
-      dist: '',
-      time: '',
-      pace: '',
-      hr: '',
-      rest: '',
-      rpe: '',
-      pct: `${Math.round((count / totalCount) * 100)}%`,
+    blocks.forEach((b) => {
+      if (b.isMultiZone && b.multiZones && b.multiZones.length > 0) {
+        b.multiZones.forEach((mz) => {
+          const z = mz.zone || 'Z1';
+          list.push({
+            zone: z,
+            zoneColor: mz.zoneColor || zoneColorMap[z] || 'bg-[#FFD000]',
+            label: mz.label || zoneLabelMap[z] || z,
+            reps: mz.reps || '',
+            dist: mz.dist || '',
+            time: mz.time || '',
+            pace: mz.pace || '',
+            hr: mz.hr || '',
+            rest: mz.rest || '',
+            rpe: mz.rpe || '',
+            pct: mz.pct || '',
+          });
+        });
+      } else {
+        const z = b.zonaObjetivo || b.badgeText || 'Z1';
+        list.push({
+          zone: z,
+          zoneColor: zoneColorMap[z] || 'bg-[#9FE88D]',
+          label: zoneLabelMap[z] || z,
+          reps: b.numSeries || '',
+          dist: b.distance || '',
+          time: b.duration || '',
+          pace: b.pace || '',
+          hr: '',
+          rest: b.recuperacion || '',
+          rpe: '',
+          pct: '',
+        });
+      }
+    });
+
+    const totalCount = list.length;
+    if (totalCount === 0) return [];
+
+    return list.map((item) => ({
+      ...item,
+      pct: item.pct && item.pct.includes('%') ? item.pct : `${Math.round(100 / totalCount)}%`,
     }));
   }, [blocks]);
 
