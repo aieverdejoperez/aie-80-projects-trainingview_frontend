@@ -147,6 +147,13 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
+    // TV-778: las plantillas de planificación tienen backend real. Deben
+    // atravesar MSW incluso cuando el resto de módulos frontend siga en mock.
+    'GET planning/templates$',
+    'POST planning/templates$',
+    'GET planning/templates/:id$',
+    'DELETE planning/templates/:id$',
+    'POST planning/templates/:id/apply$',
     'season/list',
     'season/create',
     // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la

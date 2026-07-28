@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
@@ -80,12 +81,20 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const undo = usePlanningCreatorStore((s) => s.undo);
   const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
+  const createTemplate = useCreatePlanningTemplateMutation();
 
   const activeSeason = useActiveSeason(userId);
   const router = useRouter();
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
+
+  const saveAsTemplate = () => {
+    const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
+    if (name?.trim() && planning.id) {
+      createTemplate.mutate({ planificationId: planning.id, name: name.trim() });
+    }
+  };
 
   const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
 
@@ -418,6 +427,17 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   <Save className="h-4 w-4 sm:mr-1.5" />
                   <span className="hidden sm:inline">
                     {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
+                  </span>
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={saveAsTemplate}
+                  disabled={!planning.id || createTemplate.isPending}
+                >
+                  <FileText className="h-4 w-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">
+                    {createTemplate.isPending ? 'Guardando plantilla...' : 'Guardar como plantilla'}
                   </span>
                 </Button>
               </div>
