@@ -78,16 +78,31 @@ function slugifyCatalogCode(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-// Espejo del value object `SportColor` del backend: `#RRGGBB`, seis dígitos hex,
-// y se persiste en MAYÚSCULAS (por eso el mock también normaliza: si no, la
-// pantalla no vería el mismo valor que devolverá el backend real). Ausente, `null`
-// o cadena vacía = deporte sin color, que es un estado válido y no un fallo.
-function normalizeMockSportColorHex(value: unknown): string | null | 'invalid' {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') return 'invalid';
+/**
+ * Espejo de `SportColorInput.Validate` del backend (SportsCatalog/Application/
+ * Sports/Shared/SportColorInput.cs). Son TRES lecturas, no dos, y el mock las
+ * distingue todas a propósito: si aquí colapsáramos "omitido" y "vaciado" en el
+ * mismo caso, los tests dejarían de medir la realidad y solo confirmarían que el
+ * mock hace lo que el mock hace.
+ *
+ *   ausente o null → `omitted`: el operador no habla del color.
+ *   cadena vacía   → `cleared`: quítale el color.
+ *   `#RRGGBB`      → `valid`: sustitúyelo (se persiste en MAYÚSCULAS).
+ *   cualquier otra → `invalid`: 400 `sport_color_invalid`.
+ */
+export function readMockSportColor(
+  value: unknown,
+):
+  | { state: 'omitted' }
+  | { state: 'cleared' }
+  | { state: 'valid'; colorHex: string }
+  | { state: 'invalid' } {
+  if (value === undefined || value === null) return { state: 'omitted' };
+  if (typeof value !== 'string') return { state: 'invalid' };
   const trimmed = value.trim();
-  if (trimmed === '') return null;
-  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toUpperCase() : 'invalid';
+  if (trimmed === '') return { state: 'cleared' };
+  if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) return { state: 'invalid' };
+  return { state: 'valid', colorHex: trimmed.toUpperCase() };
 }
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
@@ -2625,16 +2640,18 @@ export const adminAuthHandlers = [
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
-    const colorHex = normalizeMockSportColorHex(body.colorHex);
-    if (colorHex === 'invalid') {
-      return HttpResponse.json({ error: 'color_hex_invalid' }, { status: 400 });
+    // En el alta no hay color previo que conservar: omitido y vaciado acaban
+    // igual, en un deporte sin color (CreateSport.cs solo rechaza `Invalid`).
+    const color = readMockSportColor(body.colorHex);
+    if (color.state === 'invalid') {
+      return HttpResponse.json({ error: 'sport_color_invalid' }, { status: 400 });
     }
     const name = body.name.trim();
     const sport = {
       id: nextCatalogId(),
       name,
       code: slugifyCatalogCode(name),
-      colorHex,
+      colorHex: color.state === 'valid' ? color.colorHex : null,
       isActive: true,
     };
     MOCK_SPORTS.push(sport);
@@ -2665,12 +2682,18 @@ export const adminAuthHandlers = [
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
-    // El cuerpo siempre trae `colorHex` (lo garantiza el contrato), así que `null`
-    // significa "quítale el color", no "no lo toques".
-    const colorHex = normalizeMockSportColorHex(body.colorHex);
-    if (colorHex === 'invalid') {
-      return HttpResponse.json({ error: 'color_hex_invalid' }, { status: 400 });
+    // Las tres lecturas, como UpdateSport.cs: omitido conserva el color que ya
+    // tenía, cadena vacía lo quita y un hex válido lo sustituye.
+    const color = readMockSportColor(body.colorHex);
+    if (color.state === 'invalid') {
+      return HttpResponse.json({ error: 'sport_color_invalid' }, { status: 400 });
     }
+    const colorHex =
+      color.state === 'omitted'
+        ? current.colorHex
+        : color.state === 'cleared'
+          ? null
+          : color.colorHex;
     const updated = { ...current, name: body.name.trim(), colorHex };
     MOCK_SPORTS[idx] = updated;
     return HttpResponse.json(updated);
