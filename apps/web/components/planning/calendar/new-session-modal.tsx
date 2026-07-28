@@ -9,23 +9,22 @@
 //   2) POST /activities (disciplina real + startAtUtc + duración + sessionId snapshot)
 //   3) invalidación de ['planning','calendar'] (la hace useCreateActivityMutation)
 // El selector de deporte se alimenta de GET /sports-catalog/disciplines y mapea por
-// `code` (nunca GUID local). Error del backend → banner visible; doble-submit
+// `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
+// `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
+// desde donde estaba. Error del backend → banner visible; doble-submit
 // bloqueado (isPending + guarda de reentrada). Este cableado entre features
 // (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
 
 import { Button } from '@/components/ui/button';
 import { ActivityIcon } from '@/components/ui/sport-icon';
-import {
-  type SportDiscipline,
-  useCreateActivityMutation,
-  useSportsDisciplinesQuery,
-} from '@/features/planning/activities';
+import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason } from '@/features/planning/seasons';
 import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Activity,
@@ -403,15 +402,17 @@ function getSportColor(type: ActivityType): string {
 // seleccionable — al backend solo viaja el uuid de la disciplina elegida.
 const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
   swimming: 'swimming',
+  'swimming-open-water': 'swimming',
   running: 'running',
   'cycling-road': 'cycling-road',
+  'cycling-mtb': 'cycling',
   cycling: 'cycling',
   strength: 'strength',
   triathlon: 'brick',
   'trail-running': 'trail',
   trail: 'trail',
   kayak: 'swimming',
-  hiking: 'mobility',
+  canoe: 'swimming',
 };
 
 function disciplineActivityType(code: string): ActivityType {
@@ -517,7 +518,7 @@ export function NewSessionModal({
   // Catálogo REAL de disciplinas (GET /sports-catalog/disciplines): la única
   // fuente del selector de deporte. Sin catálogo no hay sportDisciplineId que
   // enviar → el modal lo dice y no deja crear (nada de GUIDs inventados).
-  const disciplinesQuery = useSportsDisciplinesQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
   const disciplines = useMemo(
     () => (disciplinesQuery.data ?? []).filter((d) => d.isActive),
     [disciplinesQuery.data],
