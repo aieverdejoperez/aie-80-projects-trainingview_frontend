@@ -72,7 +72,7 @@ export function SessionDetailMaterialTab() {
                         <ItemIcon size={16} />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
+                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:underline transition">
                           {item.name}
                         </span>
                         {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
@@ -82,16 +82,16 @@ export function SessionDetailMaterialTab() {
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[#1A1C1D]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
                         {item.siku ? 'SIKU' : 'sesión'}
                       </span>
                       {item.checked ? (
-                        <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                        <CheckCircle2 size={18} className="text-[#1A1C1D] dark:text-white shrink-0" />
                       ) : (
                         <Circle size={18} className="text-slate-300 shrink-0" />
                       )}
@@ -127,7 +127,7 @@ export function SessionDetailMaterialTab() {
                         <ItemIcon size={16} />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
+                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:underline transition">
                           {item.name}
                         </span>
                         {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
@@ -137,16 +137,16 @@ export function SessionDetailMaterialTab() {
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[#1A1C1D]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
                         {item.siku ? 'SIKU' : 'sesión'}
                       </span>
                       {item.checked ? (
-                        <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                        <CheckCircle2 size={18} className="text-[#1A1C1D] dark:text-white shrink-0" />
                       ) : (
                         <Circle size={18} className="text-slate-300 shrink-0" />
                       )}
@@ -182,7 +182,7 @@ export function SessionDetailMaterialTab() {
                         <ItemIcon size={16} />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
+                        <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:underline transition">
                           {item.name}
                         </span>
                         {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
@@ -192,16 +192,16 @@ export function SessionDetailMaterialTab() {
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[#1A1C1D]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
                         {item.siku ? 'SIKU' : 'sesión'}
                       </span>
                       {item.checked ? (
-                        <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                        <CheckCircle2 size={18} className="text-[#1A1C1D] dark:text-white shrink-0" />
                       ) : (
                         <Circle size={18} className="text-slate-300 shrink-0" />
                       )}
@@ -237,8 +237,8 @@ export function SessionDetailMaterialTab() {
             CÁLCULO DE SIKU
           </span>
           <div className="flex items-start gap-3">
-            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 mt-0.5 shadow-2xs">
-              <Sparkles size={14} />
+            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[#1A1C1D] shrink-0 mt-0.5 shadow-2xs">
+              <Sparkles size={14} className="text-[#1A1C1D]" />
             </div>
             <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
               2:40 a 167 W ≈ 1.790 kcal. Objetivo 60 g de carbohidratos/hora → 3 geles + 2 barritas + electrolitos lo cubren.
@@ -252,9 +252,9 @@ export function SessionDetailMaterialTab() {
           variant="primary"
           size="md"
           onClick={markAllReady}
-          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold text-xs border-0 shadow-xs flex items-center justify-center gap-2 py-3"
+          className="rounded-full bg-[color:var(--color-accent)] text-[#1A1C1D] font-black text-xs border-0 shadow-xs flex items-center justify-center gap-2 py-3"
         >
-          <CheckCircle2 size={16} /> Marcar todo preparado
+          <CheckCircle2 size={16} className="text-[#1A1C1D]" /> Marcar todo preparado
         </Button>
 
         <Button
