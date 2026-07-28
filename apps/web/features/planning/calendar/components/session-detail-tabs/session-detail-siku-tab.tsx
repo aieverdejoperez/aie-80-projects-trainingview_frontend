@@ -59,6 +59,7 @@ export interface IntervalBlock {
   zonaObjetivo?: string;
   recuperacion?: string;
   numSeries?: string;
+  repsPorSerie?: string;
   trabajoDist?: string;
   trabajoDesc?: string;
   estilo?: string;
@@ -1148,8 +1149,15 @@ export function SessionDetailSikuTab({
                         </label>
                         <input
                           type="text"
-                          value={editForm.details}
-                          onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
+                          value={
+                            editForm.repsPorSerie ||
+                            (editForm.trabajoDist
+                              ? `${editForm.numSeries || '4'} × ${editForm.trabajoDist}`
+                              : '4 × 100 m')
+                          }
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, repsPorSerie: e.target.value })
+                          }
                           className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
                           placeholder="ej. 4 × 100 m en Z3"
                         />
@@ -1423,14 +1431,23 @@ export function SessionDetailSikuTab({
               <div
                 key={block.id}
                 onClick={() => toggleExpandBlock(block.id)}
-                className={`group flex flex-col gap-3 rounded-2xl bg-[color:var(--color-surface)] p-5 shadow-xs transition cursor-pointer select-none ${
+                className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none overflow-hidden ${
                   isSelected
                     ? 'border-2 border-[color:var(--color-border-soft,#e2e8f0)] shadow-sm'
                     : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                {/* Top 4px Zone Accent Line (Figma 1:1 Node 18879:30103) */}
+                <div
+                  className={`h-1 w-full shrink-0 ${
+                    block.zonesList && block.zonesList[0]
+                      ? block.zonesList[0].color
+                      : block.badgeColor || getZoneColorInfo(block.badgeText || 'Z3').bgClass
+                  }`}
+                />
+
+                <div className="flex items-center justify-between p-4 px-5 gap-3 flex-wrap sm:flex-nowrap">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <GripVertical
                       size={16}
                       className="text-[color:var(--color-text-faint)] cursor-grab shrink-0"
@@ -1456,8 +1473,12 @@ export function SessionDetailSikuTab({
                       </span>
                     )}
 
+                    {/* Column Separator 1 (Figma 1:1 Node 18879:30103) */}
+                    <div className="hidden sm:block h-6 w-[1px] bg-[color:var(--color-border-soft)] shrink-0 mx-0.5" />
+
                     {(() => {
-                      let summaryDetails = block.details;
+                      let mainRepsStr = block.details;
+                      let targetDetailsStr = '';
 
                       if (
                         block.isMultiZone &&
@@ -1522,53 +1543,58 @@ export function SessionDetailSikuTab({
                           }
                         });
 
-                        const parts: string[] = [];
-
                         if (hasValidReps && totalReps > 0 && repDist) {
                           const formattedDist = repDist.endsWith('m') ? repDist : `${repDist}m`;
-                          parts.push(`${totalReps}×${formattedDist}`);
+                          mainRepsStr = `${totalReps}×${formattedDist}`;
                         } else if (totalMeters > 0) {
-                          parts.push(`${totalMeters} m total`);
+                          mainRepsStr = `${totalMeters} m total`;
                         }
 
+                        const targetParts: string[] = [];
                         if (hrNums.length > 0) {
                           const minHr = Math.min(...hrNums);
                           const maxHr = Math.max(...hrNums);
-                          parts.push(minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`);
+                          targetParts.push(minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`);
                         }
-
                         if (restNums.length > 0) {
                           const minRest = Math.min(...restNums);
                           const maxRest = Math.max(...restNums);
-                          parts.push(
-                            minRest === maxRest ? `desc ${minRest} s` : `desc ${minRest}-${maxRest} s`
+                          targetParts.push(
+                            minRest === maxRest
+                              ? `desc ${minRest} s`
+                              : `desc ${minRest}-${maxRest} s`
                           );
                         }
-
                         if (rpeNums.length > 0) {
                           const minRpe = Math.min(...rpeNums);
                           const maxRpe = Math.max(...rpeNums);
-                          parts.push(minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`);
+                          targetParts.push(minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`);
                         }
-
-                        if (parts.length > 0) {
-                          summaryDetails = parts.join(' · ');
-                        }
+                        targetDetailsStr = targetParts.join(' · ');
                       }
 
                       return (
-                        <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
-                          {block.title ? <span>{block.title}</span> : null}
-                          <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
-                            {block.title ? `· ${summaryDetails}` : summaryDetails}
+                        <div className="flex items-center gap-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] flex-wrap">
+                          {block.title ? <span className="font-extrabold">{block.title}</span> : null}
+                          <span className="font-black text-[color:var(--color-text-strong)]">
+                            {mainRepsStr}
                           </span>
+                          {targetDetailsStr && (
+                            <>
+                              <div className="hidden sm:block h-6 w-[1px] bg-[color:var(--color-border-soft)] shrink-0 mx-0.5" />
+                              <span className="text-[color:var(--color-text-muted)] font-medium">
+                                {targetDetailsStr}
+                              </span>
+                            </>
+                          )}
                         </div>
                       );
                     })()}
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="hidden sm:block h-6 w-[1px] bg-[color:var(--color-border-soft)] shrink-0" />
+                    <span className="text-xs font-black text-[color:var(--color-text-strong)]">
                       {block.distance} · {block.duration}
                     </span>
 
