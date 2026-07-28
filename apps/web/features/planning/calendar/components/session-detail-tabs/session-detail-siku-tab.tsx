@@ -1151,14 +1151,17 @@ export function SessionDetailSikuTab({
                     </div>
                   </div>
 
-                  {/* 5-LEVEL NESTED TREE GUIDED CONTAINER (FIGMA 1:1 SCREENSHOT) */}
+                  {/* 5-LEVEL NESTED TREE GUIDED CONTAINER (FIGMA 1:1 SCREENSHOT NODE 18879:30103) */}
                   <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
 
                     {/* LEVEL 2: Series */}
-                    <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                    <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      {/* L-shaped tree branch connector (Figma 1:1) */}
+                      <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+
                       <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             2
                           </span>
                           <div className="flex flex-col">
@@ -1226,10 +1229,13 @@ export function SessionDetailSikuTab({
 
                       {/* LEVEL 3: Intervalos (Nested inside Series) */}
                       <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                        <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                        <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                          {/* L-shaped tree branch connector (Figma 1:1) */}
+                          <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+
                           <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
                             <div className="flex items-center gap-2.5">
-                              <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                              <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                                 3
                               </span>
                               <div className="flex flex-col">
@@ -1296,10 +1302,13 @@ export function SessionDetailSikuTab({
 
                           {/* LEVEL 4: Repeticiones (Nested inside Intervalos) */}
                           <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                            <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                            <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                              {/* L-shaped tree branch connector (Figma 1:1) */}
+                              <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+
                               <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
                                 <div className="flex items-center gap-2.5">
-                                  <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                                  <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                                     4
                                   </span>
                                   <div className="flex flex-col">
@@ -1345,10 +1354,13 @@ export function SessionDetailSikuTab({
 
                               {/* LEVEL 5: Ejercicio (Nested inside Repeticiones) */}
                               <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                                <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                                <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                                  {/* L-shaped tree branch connector (Figma 1:1) */}
+                                  <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+
                                   <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
                                     <div className="flex items-center gap-2.5">
-                                      <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                                      <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                                         5
                                       </span>
                                       <div className="flex flex-col">
