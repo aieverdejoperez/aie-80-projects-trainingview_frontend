@@ -78,6 +78,18 @@ function slugifyCatalogCode(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+// Espejo del value object `SportColor` del backend: `#RRGGBB`, seis dígitos hex,
+// y se persiste en MAYÚSCULAS (por eso el mock también normaliza: si no, la
+// pantalla no vería el mismo valor que devolverá el backend real). Ausente, `null`
+// o cadena vacía = deporte sin color, que es un estado válido y no un fallo.
+function normalizeMockSportColorHex(value: unknown): string | null | 'invalid' {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return 'invalid';
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toUpperCase() : 'invalid';
+}
+
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
 const BACKOFFICE_ADMIN_ROLE_CODES = new Set([
@@ -2608,16 +2620,21 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/sports-catalog/sports`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      colorHex?: unknown;
     } | null;
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
+    }
+    const colorHex = normalizeMockSportColorHex(body.colorHex);
+    if (colorHex === 'invalid') {
+      return HttpResponse.json({ error: 'color_hex_invalid' }, { status: 400 });
     }
     const name = body.name.trim();
     const sport = {
       id: nextCatalogId(),
       name,
       code: slugifyCatalogCode(name),
-      colorHex: null,
+      colorHex,
       isActive: true,
     };
     MOCK_SPORTS.push(sport);
@@ -2640,6 +2657,7 @@ export const adminAuthHandlers = [
   http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      colorHex?: unknown;
     } | null;
     const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
     const current = MOCK_SPORTS[idx];
@@ -2647,7 +2665,13 @@ export const adminAuthHandlers = [
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
-    const updated = { ...current, name: body.name.trim() };
+    // El cuerpo siempre trae `colorHex` (lo garantiza el contrato), así que `null`
+    // significa "quítale el color", no "no lo toques".
+    const colorHex = normalizeMockSportColorHex(body.colorHex);
+    if (colorHex === 'invalid') {
+      return HttpResponse.json({ error: 'color_hex_invalid' }, { status: 400 });
+    }
+    const updated = { ...current, name: body.name.trim(), colorHex };
     MOCK_SPORTS[idx] = updated;
     return HttpResponse.json(updated);
   }),
