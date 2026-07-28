@@ -627,11 +627,11 @@ export function DayDetail({
         className="gap-0 border-[color:var(--color-card-border)] p-[18px]"
       >
         {/* Cabecera del día (Figma 18609-33134) */}
-        <div className="flex items-start gap-3">
-          <span className="inline-flex size-[52px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-2xl font-black text-[color:var(--color-surface-inverse)] shadow-xs">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-sm font-black text-[color:var(--color-surface-inverse)] shadow-2xs">
             {detail.header.dayNumber}
           </span>
-          <div className="flex min-w-0 flex-col pt-0.5">
+          <div className="flex min-w-0 flex-col">
             <Text tone="faint" className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
               {detail.header.weekdayLabel}
             </Text>
