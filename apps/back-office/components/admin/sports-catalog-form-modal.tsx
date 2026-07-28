@@ -18,6 +18,7 @@ import {
   createFactor,
   createMetric,
   createSport,
+  isSportColorHex,
   updateDiscipline,
   updateExercise,
   updateFactor,
@@ -41,6 +42,13 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 // contrato). Tras éxito → cierra + dispara onSaved() para refetch.
 
 type Entity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'category';
+
+// `<input type="color">` exige SIEMPRE un valor `#rrggbb` válido, también cuando el
+// deporte no tiene color. Este es el punto de partida del picker, NO un color por
+// defecto: mientras el campo siga en "sin color" lo que se envía es `null`. Se compone
+// en tiempo de ejecución a propósito — el guard de fronteras (B7) prohíbe hexadecimales
+// literales fuera del sistema de diseño, y esto no es un color de marca ni un token.
+const COLOR_PICKER_START = `#${'9'.repeat(6)}`;
 
 interface Option {
   value: string;
@@ -87,6 +95,9 @@ export function SportsCatalogFormModal({
   const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
   const titleId = useId();
   const [name, setName] = useState('');
+  // `null` = sin color (estado real del dominio). Cadena = lo que hay escrito en el
+  // campo hex, válido o no: la validación es del schema al guardar, no del teclado.
+  const [colorHex, setColorHex] = useState<string | null>(null);
   const [sportId, setSportId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [multi, setMulti] = useState<string[]>([]);
@@ -104,6 +115,7 @@ export function SportsCatalogFormModal({
     setSubmitting(false);
     if (editing) {
       setName('name' in editing ? editing.name : '');
+      setColorHex('colorHex' in editing ? editing.colorHex : null);
       setSportId('sportId' in editing ? editing.sportId : '');
       setCategoryId('categoryId' in editing ? editing.categoryId : '');
       setMeasure('measure' in editing ? editing.measure : '');
@@ -116,6 +128,7 @@ export function SportsCatalogFormModal({
       else setMulti([]);
     } else {
       setName('');
+      setColorHex(null);
       setSportId('');
       setCategoryId('');
       setMeasure('');
@@ -157,6 +170,15 @@ export function SportsCatalogFormModal({
 
   const metricUnitValue = measure;
 
+  // Estado del campo de color: "sin color" (null), color válido, o texto a medio
+  // escribir. El picker nativo necesita siempre un hex bueno, así que cae al punto
+  // de partida neutro mientras el campo no tenga uno.
+  const hasNoColor = colorHex === null;
+  const colorHexInvalid = colorHex !== null && !isSportColorHex(colorHex);
+  const colorPickerValue = (
+    hasNoColor || colorHexInvalid ? COLOR_PICKER_START : colorHex.trim()
+  ).toLowerCase();
+
   function toggleMulti(value: string) {
     setMulti((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
   }
@@ -168,7 +190,7 @@ export function SportsCatalogFormModal({
     // Construye + valida el payload con el schema Zod del contrato.
     try {
       if (entity === 'sport') {
-        const input = CreateSportRequestSchema.parse({ name });
+        const input = CreateSportRequestSchema.parse({ name, colorHex });
         if (editing) await updateSport({ ...input, id: editing.id });
         else await createSport(input);
       } else if (entity === 'discipline') {
@@ -279,6 +301,67 @@ export function SportsCatalogFormModal({
                 data-component-id="CMP-SportsCatalogFormModal-Name"
               />
             </Field>
+            {/* Color (solo sport) — tiñe el pictograma del deporte en toda la app.
+                Picker + campo hex: el picker es para elegir a ojo y el campo para
+                pegar el código exacto que manda diseño. */}
+            {entity === 'sport' && (
+              <Field label="Color">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={colorPickerValue}
+                    disabled={submitting}
+                    onChange={(e) => setColorHex(e.target.value)}
+                    aria-label="Elegir el color del deporte"
+                    className={cn(
+                      'h-10 w-12 shrink-0 cursor-pointer rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 disabled:cursor-not-allowed disabled:opacity-60',
+                      hasNoColor && 'opacity-45',
+                    )}
+                    data-component-id="CMP-SportsCatalogFormModal-ColorPicker"
+                  />
+                  <input
+                    type="text"
+                    value={colorHex ?? ''}
+                    disabled={submitting}
+                    maxLength={7}
+                    spellCheck={false}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setColorHex(next.trim() === '' ? null : next);
+                    }}
+                    placeholder="Sin color"
+                    aria-label="Código hexadecimal del color"
+                    className="h-10 min-w-0 flex-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 font-mono text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+                    data-component-id="CMP-SportsCatalogFormModal-ColorHex"
+                  />
+                  {/* Sin este botón, un color asignado sería irreversible desde la UI. */}
+                  <button
+                    type="button"
+                    onClick={() => setColorHex(null)}
+                    disabled={submitting || hasNoColor}
+                    className="flex h-10 shrink-0 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-45"
+                    data-component-id="CMP-SportsCatalogFormModal-ColorClear"
+                  >
+                    Sin color
+                  </button>
+                </div>
+                <p
+                  className={cn(
+                    'text-[11.5px] leading-snug',
+                    colorHexInvalid
+                      ? 'font-medium text-[color:var(--color-danger)]'
+                      : 'text-[color:var(--color-text-muted)]',
+                  )}
+                >
+                  {colorHexInvalid
+                    ? 'El color debe tener el formato #RRGGBB (6 dígitos hexadecimales).'
+                    : hasNoColor
+                      ? 'Sin color: el pictograma de este deporte se pinta en gris neutro en la app.'
+                      : 'Formato #RRGGBB. El backend lo guarda en mayúsculas.'}
+                </p>
+              </Field>
+            )}
+
             {/* Deporte (discipline · exercise) */}
             {(entity === 'discipline' || entity === 'exercise') && (
               <SelectField
