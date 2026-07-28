@@ -973,11 +973,143 @@ export function SessionDetailSikuTab({
                     </div>
                   </div>
 
-                  {/* Section 1: Estructura Global y Títulos */}
+                  {/* Section 1: Series e Intervalos */}
                   <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
                     <div className="flex items-center gap-2">
                       <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
                         1
+                      </span>
+                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        SERIES E INTERVALOS
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          Nº SERIES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.numSeries || '3'}
+                          onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 3 series"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          DISTANCIA TOTAL
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.distance}
+                          onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 1.2 km"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          DURACIÓN TOTAL ESTIMADA
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.duration}
+                          onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 19:00"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          RECUPERACIÓN ENTRE SERIES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.recuperacion || '2 min'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, recuperacion: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 2 min"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 2: Repeticiones y Parámetros Objetivo */}
+                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                        2
+                      </span>
+                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                        REPETICIONES Y PARÁMETROS OBJETIVO
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          REPETICIONES POR SERIE
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.details}
+                          onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 4 × 100 m en Z3"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          DISTANCIA POR REP.
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.trabajoDist || '100 m'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, trabajoDist: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 100 m"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          RITMO OBJETIVO
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.pace || '1:35 /100m'}
+                          onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 1:35 /100m"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
+                          PAUSA ENTRE REPETICIONES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.trabajoDesc || '30 s'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, trabajoDesc: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 30 s"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 3: Estructura Global y Títulos */}
+                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                        3
                       </span>
                       <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
                         ESTRUCTURA GLOBAL DEL BLOQUE
@@ -1043,138 +1175,6 @@ export function SessionDetailSikuTab({
                           <option value="Z5">Z5 VO2máx</option>
                           <option value="Z2→Z4">Z2→Z4 Progresivo</option>
                         </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 2: Series e Intervalos */}
-                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                        2
-                      </span>
-                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                        SERIES E INTERVALOS
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          Nº SERIES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.numSeries || '3'}
-                          onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 3 series"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DISTANCIA TOTAL
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.distance}
-                          onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 1.2 km"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DURACIÓN TOTAL ESTIMADA
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.duration}
-                          onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 19:00"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          RECUPERACIÓN ENTRE SERIES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.recuperacion || '2 min'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, recuperacion: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 2 min"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 3: Repeticiones y Parámetros Objetivo */}
-                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                        3
-                      </span>
-                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                        REPETICIONES Y PARÁMETROS OBJETIVO
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          REPETICIONES POR SERIE
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.details}
-                          onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 4 × 100 m en Z3"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DISTANCIA POR REP.
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.trabajoDist || '100 m'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, trabajoDist: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 100 m"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          RITMO OBJETIVO
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.pace || '1:35 /100m'}
-                          onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 1:35 /100m"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          PAUSA ENTRE REPETICIONES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.trabajoDesc || '30 s'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, trabajoDesc: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 30 s"
-                        />
                       </div>
                     </div>
                   </div>
