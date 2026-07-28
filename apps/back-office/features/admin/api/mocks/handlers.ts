@@ -2064,6 +2064,7 @@ export const adminAuthHandlers = [
                 name,
                 code: slugifyCatalogCode(name),
                 colorHex: null,
+                isActive: true,
               });
               createdRows += 1;
             }
@@ -2109,6 +2110,7 @@ export const adminAuthHandlers = [
                 sportId: sportId || MOCK_SPORTS[0]?.id || '',
                 exerciseIds,
                 metricIds,
+                isActive: true,
               });
               createdRows += 1;
             }
@@ -2611,9 +2613,29 @@ export const adminAuthHandlers = [
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
     const name = body.name.trim();
-    const sport = { id: nextCatalogId(), name, code: slugifyCatalogCode(name), colorHex: null };
+    const sport = {
+      id: nextCatalogId(),
+      name,
+      code: slugifyCatalogCode(name),
+      colorHex: null,
+      isActive: true,
+    };
     MOCK_SPORTS.push(sport);
     return HttpResponse.json(sport, { status: 201 });
+  }),
+  // Baja / reactivación de un deporte. No borra: solo conmuta `isActive`, para que
+  // el histórico de actividades que referencia su Guid siga resolviendo el nombre.
+  http.put(`${API}/backoffice/sports-catalog/sports/:id/active`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+    const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
+    const current = MOCK_SPORTS[idx];
+    if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    if (typeof body?.isActive !== 'boolean') {
+      return HttpResponse.json({ error: 'is_active_required' }, { status: 400 });
+    }
+    const updated = { ...current, isActive: body.isActive };
+    MOCK_SPORTS[idx] = updated;
+    return HttpResponse.json(updated);
   }),
   http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
@@ -2744,10 +2766,27 @@ export const adminAuthHandlers = [
       code: slugifyCatalogCode(body.name.trim()),
       exerciseIds: body.exerciseIds ?? [],
       metricIds: body.metricIds ?? [],
+      isActive: true,
     };
     MOCK_DISCIPLINES.push(discipline);
     return HttpResponse.json(discipline, { status: 201 });
   }),
+  // Baja / reactivación de una disciplina. Ver nota del handler equivalente de sports.
+  http.put(
+    `${API}/backoffice/sports-catalog/disciplines/:id/active`,
+    async ({ params, request }) => {
+      const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+      const idx = MOCK_DISCIPLINES.findIndex((d) => d.id === params.id);
+      const current = MOCK_DISCIPLINES[idx];
+      if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+      if (typeof body?.isActive !== 'boolean') {
+        return HttpResponse.json({ error: 'is_active_required' }, { status: 400 });
+      }
+      const updated = { ...current, isActive: body.isActive };
+      MOCK_DISCIPLINES[idx] = updated;
+      return HttpResponse.json(updated);
+    },
+  ),
   http.put(`${API}/backoffice/sports-catalog/disciplines/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       sportId?: string;
