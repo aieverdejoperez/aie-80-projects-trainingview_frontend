@@ -17,6 +17,7 @@ const API_BASE = vi.hoisted(() => {
 
 import { SportProfileBar } from '@/components/sesiones/sport-profile-bar';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import { sportsCatalogHandlers } from '@/shared/sports-catalog/sports-catalog.handlers';
 import { renderWithProviders, screen, waitFor, within } from '@/tests/shared/render';
 import userEvent from '@testing-library/user-event';
@@ -172,14 +173,14 @@ describe('SportProfileBar · color del catálogo, nunca un deporte disfrazado', 
 
   it('un deporte con colorHex null se pinta NEUTRO, no con un color inventado', async () => {
     const avatar = await renderConDeporte({ code: 'natacion', name: 'Natación', colorHex: null });
-    expect(avatar.style.color).toBe('var(--color-text-muted)');
+    expect(avatar.style.color).toBe(NEUTRAL_SPORT_COLOR);
   });
 
   it('un deporte DESCONOCIDO se pinta neutro y con icono genérico: ni natación ni running', async () => {
     const avatar = await renderConDeporte({ code: 'acuatlon', name: 'Acuatlón', colorHex: null });
 
     // Color neutro, no el de ningún deporte concreto.
-    expect(avatar.style.color).toBe('var(--color-text-muted)');
+    expect(avatar.style.color).toBe(NEUTRAL_SPORT_COLOR);
     // Y sobre todo: NO se cuela el pictograma de otro deporte.
     expect(avatar.querySelector('[data-sport-glyph="swimming"]')).toBeNull();
     expect(avatar.querySelector('[data-sport-glyph="running"]')).toBeNull();
@@ -202,6 +203,6 @@ describe('SportProfileBar · color del catálogo, nunca un deporte disfrazado', 
       name: 'Natación',
       colorHex: 'rojo brillante',
     });
-    expect(avatar.style.color).toBe('var(--color-text-muted)');
+    expect(avatar.style.color).toBe(NEUTRAL_SPORT_COLOR);
   });
 });
