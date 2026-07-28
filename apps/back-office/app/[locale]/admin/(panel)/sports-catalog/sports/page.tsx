@@ -6,7 +6,7 @@ import {
 } from '@/components/admin/sports-catalog-active-action';
 import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
 import { setSportActive } from '@/features/admin/api/contracts/sports-catalog.contract';
-import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
+import { type SportsCatalogDict, sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
@@ -50,6 +50,7 @@ export default function SportsTabPage() {
       head={
         <>
           <Th>{t.columns.name}</Th>
+          <Th>{t.columns.color}</Th>
           <Th>{t.columns.status}</Th>
           <Th align="right">{t.columns.actions}</Th>
         </>
@@ -58,6 +59,9 @@ export default function SportsTabPage() {
       {filtered.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <NameCell inactive={!s.isActive}>{s.name}</NameCell>
+          <td className="px-3 py-2">
+            <SportColorCell colorHex={s.colorHex} t={t} />
+          </td>
           <td className="px-3 py-2">
             <CatalogStatusBadge isActive={s.isActive} t={t} />
           </td>
@@ -85,5 +89,39 @@ export default function SportsTabPage() {
         </tr>
       ))}
     </CatalogTable>
+  );
+}
+
+// Muestra del color del deporte. "Sin color" NO se pinta de gris: se dibuja un hueco
+// punteado y se dice con palabras, porque el gris es un color legítimo y confundir
+// ambos estados es justo lo que impide ver de un vistazo a qué deportes les falta.
+function SportColorCell({ colorHex, t }: { colorHex: string | null; t: SportsCatalogDict }) {
+  if (colorHex === null) {
+    return (
+      <span
+        title={t.sportColor.noneTitle}
+        className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]"
+      >
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 rounded-sm border border-[color:var(--color-border)] border-dashed"
+        />
+        {t.sportColor.none}
+      </span>
+    );
+  }
+
+  return (
+    <span
+      title={t.sportColor.swatchTitle(colorHex)}
+      className="inline-flex items-center gap-2 font-mono text-[11px] uppercase text-[color:var(--color-text-muted)]"
+    >
+      <span
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 rounded-sm border border-[color:var(--color-border)]"
+        style={{ background: colorHex }}
+      />
+      {colorHex}
+    </span>
   );
 }

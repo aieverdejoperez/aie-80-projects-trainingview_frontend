@@ -78,6 +78,33 @@ function slugifyCatalogCode(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/**
+ * Espejo de `SportColorInput.Validate` del backend (SportsCatalog/Application/
+ * Sports/Shared/SportColorInput.cs). Son TRES lecturas, no dos, y el mock las
+ * distingue todas a propósito: si aquí colapsáramos "omitido" y "vaciado" en el
+ * mismo caso, los tests dejarían de medir la realidad y solo confirmarían que el
+ * mock hace lo que el mock hace.
+ *
+ *   ausente o null → `omitted`: el operador no habla del color.
+ *   cadena vacía   → `cleared`: quítale el color.
+ *   `#RRGGBB`      → `valid`: sustitúyelo (se persiste en MAYÚSCULAS).
+ *   cualquier otra → `invalid`: 400 `sport_color_invalid`.
+ */
+export function readMockSportColor(
+  value: unknown,
+):
+  | { state: 'omitted' }
+  | { state: 'cleared' }
+  | { state: 'valid'; colorHex: string }
+  | { state: 'invalid' } {
+  if (value === undefined || value === null) return { state: 'omitted' };
+  if (typeof value !== 'string') return { state: 'invalid' };
+  const trimmed = value.trim();
+  if (trimmed === '') return { state: 'cleared' };
+  if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) return { state: 'invalid' };
+  return { state: 'valid', colorHex: trimmed.toUpperCase() };
+}
+
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
 
 const BACKOFFICE_ADMIN_ROLE_CODES = new Set([
@@ -2608,16 +2635,23 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/sports-catalog/sports`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      colorHex?: unknown;
     } | null;
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
+    }
+    // En el alta no hay color previo que conservar: omitido y vaciado acaban
+    // igual, en un deporte sin color (CreateSport.cs solo rechaza `Invalid`).
+    const color = readMockSportColor(body.colorHex);
+    if (color.state === 'invalid') {
+      return HttpResponse.json({ error: 'sport_color_invalid' }, { status: 400 });
     }
     const name = body.name.trim();
     const sport = {
       id: nextCatalogId(),
       name,
       code: slugifyCatalogCode(name),
-      colorHex: null,
+      colorHex: color.state === 'valid' ? color.colorHex : null,
       isActive: true,
     };
     MOCK_SPORTS.push(sport);
@@ -2640,6 +2674,7 @@ export const adminAuthHandlers = [
   http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      colorHex?: unknown;
     } | null;
     const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
     const current = MOCK_SPORTS[idx];
@@ -2647,7 +2682,19 @@ export const adminAuthHandlers = [
     if (!body?.name?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
-    const updated = { ...current, name: body.name.trim() };
+    // Las tres lecturas, como UpdateSport.cs: omitido conserva el color que ya
+    // tenía, cadena vacía lo quita y un hex válido lo sustituye.
+    const color = readMockSportColor(body.colorHex);
+    if (color.state === 'invalid') {
+      return HttpResponse.json({ error: 'sport_color_invalid' }, { status: 400 });
+    }
+    const colorHex =
+      color.state === 'omitted'
+        ? current.colorHex
+        : color.state === 'cleared'
+          ? null
+          : color.colorHex;
+    const updated = { ...current, name: body.name.trim(), colorHex };
     MOCK_SPORTS[idx] = updated;
     return HttpResponse.json(updated);
   }),

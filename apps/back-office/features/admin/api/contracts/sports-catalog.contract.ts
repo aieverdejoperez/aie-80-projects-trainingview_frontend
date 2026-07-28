@@ -16,7 +16,9 @@
 //     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
 //
 //   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
-//     POST /sports          {name}                                   · PUT /sports/{id}          {id,name}
+//     POST /sports          {name,colorHex?}                         · PUT /sports/{id}          {id,name,colorHex?}
+//     `colorHex` tiene tres lecturas (omitido/null · '' · '#RRGGBB'): ver el
+//     bloque sobre SportColorInput más abajo antes de tocarlo.
 //     POST /disciplines     {sportId,name,exerciseIds?,metricIds?}    · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?,metricIds?}
 //     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
 //     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
@@ -74,9 +76,53 @@ export async function fetchSports(): Promise<Sport[]> {
   return z.array(SportSchema).parse(payload);
 }
 
+// Réplica exacta de la validación de `SportColor` en el backend: `#RRGGBB`, seis
+// dígitos hexadecimales, ni más ni menos. Se aceptan minúsculas porque el backend
+// normaliza a mayúsculas al persistir; no lo hacemos aquí para no inventarnos una
+// normalización distinta de la suya.
+const SPORT_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+/** ¿Es `value` un color de deporte con el formato que acepta el backend? */
+export function isSportColorHex(value: string): boolean {
+  return SPORT_COLOR_HEX_PATTERN.test(value.trim());
+}
+
+/**
+ * Valor que hay que mandar para QUITARLE el color a un deporte. No es un detalle
+ * de estilo: es el único de los tres valores que el backend lee como "vacíalo".
+ */
+export const SPORT_COLOR_CLEAR = '';
+
+// ── `colorHex` tiene TRES lecturas en el backend, no dos ────────────────────
+// Fuente: SportsCatalog/Application/Sports/Shared/SportColorInput.cs (enum
+// SportColorState) + UpdateSport.cs · `colorState == Omitted ? existing.ColorHex : colorHex`.
+//
+//   ausente o null  → Omitted: el operador NO habla del color. En la edición se
+//                     conserva el que ya tenía el deporte (un formulario antiguo
+//                     que solo manda `name` no puede borrar dato canónico sin
+//                     querer); en el alta, el deporte nace sin color.
+//   cadena vacía    → Cleared: quítale el color. `SPORT_COLOR_CLEAR`.
+//   '#RRGGBB'       → Valid: sustitúyelo (el backend lo persiste en MAYÚSCULAS).
+//   cualquier otra  → Invalid: 400 `sport_color_invalid`.
+//
+// NO simplifiques esto a dos estados: mandar `null` para quitar el color deja al
+// deporte con el color que ya tenía y la pantalla diría que se ha guardado.
+// Por eso el schema es `.optional()` y NO tiene `.default(null)`: rellenar la clave
+// sola equivaldría a "no toques el color", que no es una decisión que deba tomar
+// un default silencioso.
+const SportColorHexSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === SPORT_COLOR_CLEAR || SPORT_COLOR_HEX_PATTERN.test(value), {
+    message: 'El color debe tener el formato #RRGGBB (6 dígitos hexadecimales)',
+  })
+  .nullable()
+  .optional();
+
 export const CreateSportRequestSchema = z
   .object({
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    colorHex: SportColorHexSchema,
   })
   .strict();
 export type CreateSportRequest = z.infer<typeof CreateSportRequestSchema>;
