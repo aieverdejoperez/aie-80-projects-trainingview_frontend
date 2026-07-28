@@ -14,7 +14,7 @@ const GRAVEL_COLOR = '#7C3AED';
 
 const running: Sport = {
   id: 'a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b',
-  code: 'carrera',
+  code: 'running',
   name: 'Carrera',
   isActive: true,
   colorHex: RUNNING_COLOR,
@@ -104,7 +104,7 @@ describe('resolución del color de una actividad del calendario', () => {
   });
 
   it('el pictograma sale del `code` del DEPORTE PADRE, no de la modalidad', () => {
-    // La modalidad se llama "trail"; el deporte padre es "carrera" → glyph de running.
+    // La modalidad se llama "trail"; el deporte padre es "running" → glyph de running.
     // Si el glyph saliera de la modalidad, aquí habría 'trail'.
     expect(resolve('5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03').sport).toBe('running');
     expect(resolve('5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04').sport).toBe('cycling');
