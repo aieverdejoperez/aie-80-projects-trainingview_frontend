@@ -15,10 +15,15 @@
 // `[JsonPropertyName]` explícito en los cuatro campos: id (Guid), code (string),
 // name (string), isActive (bool). Ni uno de más ni uno de menos. Orden: name, id.
 //
-// 🎨 `colorHex` es el QUINTO campo, y a fecha de 2026-07-28 el backend AÚN NO LO
-// SIRVE (re-verificado campo a campo contra el worktree tv-be-color: no hay columna,
-// ni propiedad en la entidad, ni miembro en el DTO). Se ancla aquí porque el color de
-// un deporte es dato de catálogo, no decisión del FE — ver el comentario del campo.
+// 🎨 `colorHex` es el QUINTO campo y el backend YA LO SIRVE. Verificado campo a campo
+// el 2026-07-28 contra tv-be-color: `AppSportDto` lo declara como
+// `[JsonPropertyName("colorHex")] string? ColorHex` — nullable —, lo rellena
+// `ListSportsForApp` desde `sport.ColorHex`, y `SportColor` lo valida y lo persiste
+// como `#RRGGBB` NORMALIZADO A MAYÚSCULAS (la caja se normaliza al guardar
+// precisamente para que el FE no tenga que comparar sin distinguir mayúsculas).
+//
+// Las DISCIPLINAS no llevan color: `AppDisciplineDto` sigue con
+// id/sportId/code/name/isActive. Una disciplina hereda el color de su deporte padre.
 //
 // ⚠️ Semántica REAL del backend (ListSportsForApp.cs): `code` NO es un slug — se
 // rellena con el nombre canónico del deporte, porque no existe columna de código;
@@ -48,13 +53,16 @@ export const SportSchema = z
      * colores de deporte: tiñe el pictograma con este valor y, si no lo hay, pinta
      * neutro (ver `sport-presentation.ts`).
      *
-     * ⚠️ TODAVÍA NO LO SIRVE EL BACKEND. Verificado el 2026-07-28 contra
-     * `tv-be-color`: no existe ni la columna, ni el campo en `Sport`/`SportRow`, ni
-     * en `AppSportDto`. Por eso lleva `.default(null)` y NO es requerido: el schema
-     * es `.strict()`, y exigir un campo que el endpoint real no manda tumbaría el
-     * catálogo entero en beta. En cuanto el backend lo publique, esto ya lo acepta
-     * sin tocar nada; endurecerlo a requerido es un cambio de una línea entonces.
-     * Formato esperado (precedente del repo, zonas de intensidad): `#RRGGBB`.
+     * El backend lo sirve como `string?` y su formato es `#RRGGBB` en mayúsculas.
+     * `null` es un valor legítimo y frecuente: un deporte puede no tener color
+     * asignado (el alta lo admite omitido), y entonces se pinta neutro.
+     *
+     * Lleva `.default(null)` en vez de ser requerido A PROPÓSITO: el schema es
+     * `.strict()` y beta puede ir por detrás del backend en cualquier despliegue
+     * dado. Si el campo no viniera, exigirlo tumbaría el parseo del catálogo entero
+     * —y con él las pantallas de deporte— por un dato que es solo de presentación.
+     * El tipo de salida es `string | null` igualmente, así que nadie aguas abajo
+     * tiene que tratar el caso "ausente" por separado.
      */
     colorHex: z.string().nullable().default(null),
   })

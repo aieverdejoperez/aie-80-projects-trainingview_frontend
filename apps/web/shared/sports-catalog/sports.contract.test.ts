@@ -43,11 +43,12 @@ describe('contrato sports-catalog · sports (GET sports-catalog/sports)', () => 
   });
 
   // ─── colorHex · el color es dato de catálogo ───────────────────────────────
-  // El backend todavía NO manda el campo (verificado contra tv-be-color el
-  // 2026-07-28). El contrato tiene que tragar las tres formas sin romperse: ausente,
-  // nulo y con hex. Si `colorHex` fuese requerido, el catálogo real de beta —que hoy
-  // responde sin él— dejaría de parsear y se caería la pantalla entera.
-  it('acepta un deporte SIN colorHex y lo normaliza a null (el backend aún no lo manda)', () => {
+  // El backend lo sirve como `string?` en `#RRGGBB` mayúsculas (verificado campo a
+  // campo contra tv-be-color el 2026-07-28). El contrato tiene que tragar las tres
+  // formas sin romperse: ausente, nulo y con hex — beta puede ir por detrás del
+  // backend, y si `colorHex` fuese requerido un despliegue desacompasado dejaría de
+  // parsear el catálogo entero por un dato que es solo de presentación.
+  it('acepta un deporte SIN colorHex y lo normaliza a null (beta puede ir por detrás)', () => {
     const { colorHex: _omitido, ...sinColor } = SportSchema.parse(sportsFx[0]);
     expect(SportSchema.parse(sinColor).colorHex).toBeNull();
   });
