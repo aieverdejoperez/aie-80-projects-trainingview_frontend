@@ -267,8 +267,11 @@ describe('NewSessionModal · disciplina desconocida', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
 
     await waitFor(() => expect(createSessionMock).toHaveBeenCalled());
-    const payload = createSessionMock.mock.calls[0][0];
-    expect(payload.sportId).toBe('acuatlon');
-    expect(payload.sportId).not.toBe('running');
+    expect(createSessionMock).toHaveBeenCalledWith(
+      expect.objectContaining({ sportId: 'acuatlon' }),
+    );
+    expect(createSessionMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ sportId: 'running' }),
+    );
   });
 });
