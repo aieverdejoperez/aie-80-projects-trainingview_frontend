@@ -423,7 +423,8 @@ export function NewSessionModal({
   restrictToLane,
   onClose,
 }: NewSessionModalProps) {
-  const { data: libraryData } = useLibraryQuery();
+  const libraryQuery = useLibraryQuery();
+  const libraryData = libraryQuery.data;
 
   // Catálogo REAL (GET /sports-catalog/{disciplines,sports}): la única fuente del
   // selector. Sin catálogo no hay sportDisciplineId que enviar → el modal lo dice y no
@@ -764,6 +765,8 @@ export function NewSessionModal({
               catalogLoading={catalogPending}
               catalogUnavailable={catalogUnavailable}
               libraryItems={filteredLibraryItems}
+              libraryLoading={libraryQuery.isPending}
+              libraryError={libraryQuery.isError}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
               onCreateBlank={handleCreateBlank}
@@ -807,6 +810,8 @@ function BrowseStep({
   catalogLoading,
   catalogUnavailable,
   libraryItems,
+  libraryLoading,
+  libraryError,
   onPickLibrary,
   onCancel,
   onCreateBlank,
@@ -826,6 +831,8 @@ function BrowseStep({
   catalogLoading: boolean;
   catalogUnavailable: boolean;
   libraryItems: ApiLibraryItem[];
+  libraryLoading: boolean;
+  libraryError: boolean;
   onPickLibrary: (item: ApiLibraryItem) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
@@ -968,17 +975,19 @@ function BrowseStep({
           </div>
 
           <div className="flex-1 overflow-y-auto pr-1">
-            {libraryItems.length === 0 ? (
-              <div className="flex min-h-32 items-center justify-center rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
-                Sin sesiones guardadas para este tipo.
-              </div>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {libraryItems.map((item) => (
-                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} disabled={blocked} />
-                ))}
-              </ul>
-            )}
+            <LibrarySection
+              items={libraryItems}
+              loading={libraryLoading}
+              error={libraryError}
+              scopeLabel={
+                selectedTipo === 'deporte'
+                  ? (selectedModality?.name ?? null)
+                  : (TIPOS.find((t) => t.id === selectedTipo)?.label ?? null)
+              }
+              awaitingModality={missingModality}
+              onPick={onPickLibrary}
+              disabled={blocked}
+            />
           </div>
         </section>
       </div>
@@ -1090,6 +1099,108 @@ function ModalityPicker({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Biblioteca de sesiones del modal, con sus CUATRO estados dibujados.
+ *
+ * Antes sólo existían "hay sesiones" y "no hay": cargando y fallo se veían igual que un
+ * catálogo vacío, así que un hueco sin explicación podía ser tanto una petición en
+ * vuelo como un 500. Es la misma regla del CLAUDE.md ("un 500 no tumba la pantalla; los
+ * errores son estados, no excepciones") un escalón más abajo: el vacío y el fallo se
+ * dibujan, no se dejan en blanco. Mostrar "no hay sesiones" mientras la petición está en
+ * vuelo es el error concreto que el orden de estos `if` impide.
+ *
+ * No hay un `EmptyState` reutilizable en el sistema de diseño (`shared/ui/patterns`
+ * sigue documentado como pendiente), así que se replica el patrón de `library-view`:
+ * caja de borde discontinuo con texto atenuado, todo con tokens del tema.
+ */
+function LibrarySection({
+  items,
+  loading,
+  error,
+  scopeLabel,
+  awaitingModality,
+  onPick,
+  disabled,
+}: {
+  items: ApiLibraryItem[];
+  loading: boolean;
+  error: boolean;
+  /** Qué se está mirando (modalidad o tipo), para que el vacío diga de QUÉ está vacío. */
+  scopeLabel: string | null;
+  awaitingModality: boolean;
+  onPick: (item: ApiLibraryItem) => void;
+  disabled?: boolean;
+}) {
+  if (awaitingModality) {
+    return <LibraryHint>Elige un deporte y su modalidad para ver sus sesiones.</LibraryHint>;
+  }
+
+  if (loading) {
+    return (
+      <div role="status" className="flex flex-col gap-1.5">
+        <span className="sr-only">Cargando sesiones de la biblioteca…</span>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="h-14 animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
+            aria-hidden
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <LibraryHint tone="danger">
+        No se han podido cargar las sesiones de la biblioteca. Vuelve a abrir el modal en unos
+        minutos.
+      </LibraryHint>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <LibraryHint>
+        {scopeLabel
+          ? `${scopeLabel} todavía no tiene sesiones en la biblioteca.`
+          : 'Todavía no hay sesiones en la biblioteca para esta selección.'}
+      </LibraryHint>
+    );
+  }
+
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {items.map((item) => (
+        <LibraryRow key={item.id} item={item} onPick={onPick} disabled={disabled} />
+      ))}
+    </ul>
+  );
+}
+
+/** Caja de estado de la biblioteca. `danger` distingue el fallo del vacío de un vistazo. */
+function LibraryHint({
+  children,
+  tone = 'muted',
+}: {
+  children: React.ReactNode;
+  tone?: 'muted' | 'danger';
+}) {
+  return (
+    <p
+      role="status"
+      className={cn(
+        'flex min-h-32 items-center justify-center rounded-xl border border-dashed p-4 text-center text-xs',
+        tone === 'danger'
+          ? 'border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 font-semibold text-[color:var(--color-danger)]'
+          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 text-[color:var(--color-text-muted)]',
+      )}
+    >
+      {children}
+    </p>
   );
 }
 

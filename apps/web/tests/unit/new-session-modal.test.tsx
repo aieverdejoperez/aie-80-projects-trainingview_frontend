@@ -7,7 +7,8 @@
 // Cubren además el SELECTOR EN CASCADA (deporte → modalidad): que cambiar de deporte
 // limpia la modalidad, que un deporte sin modalidades no se ofrece, que una sesión ya
 // existente de un deporte oculto sigue viéndose al editar, y que el buscador de
-// modalidades sólo aparece por encima del umbral.
+// modalidades sólo aparece por encima del umbral. Y los estados de la biblioteca:
+// cargando ≠ vacío ≠ error.
 //
 // Se mockean los barrels de features (no los contratos): este test cubre la capa
 // de composición, los contratos y handlers tienen los suyos propios.
@@ -83,6 +84,11 @@ const createActivityMock = vi.fn();
 
 let disciplinesState: { data?: typeof DISCIPLINES; isPending: boolean; isError: boolean };
 let sportsState: { data?: typeof SPORTS; isPending: boolean; isError: boolean };
+let libraryState: {
+  data?: { items: (typeof LIBRARY_ITEM)[] };
+  isPending: boolean;
+  isError: boolean;
+};
 let sessionPending = false;
 let activityPending = false;
 
@@ -114,7 +120,7 @@ vi.mock('@/features/planning/seasons', () => ({
 }));
 
 vi.mock('@/features/planning/library', () => ({
-  useLibraryQuery: () => ({ data: { items: [LIBRARY_ITEM] } }),
+  useLibraryQuery: () => libraryState,
 }));
 
 function renderModal(onClose = vi.fn(), props: { initialSportDisciplineId?: string } = {}) {
@@ -131,6 +137,7 @@ function pickSportAndModality(sportName: string, modalityName: string) {
 beforeEach(() => {
   disciplinesState = { data: DISCIPLINES, isPending: false, isError: false };
   sportsState = { data: SPORTS, isPending: false, isError: false };
+  libraryState = { data: { items: [LIBRARY_ITEM] }, isPending: false, isError: false };
   sessionPending = false;
   activityPending = false;
   createSessionMock.mockImplementation(async (body: { title?: string }) => ({
@@ -435,6 +442,44 @@ describe('NewSessionModal · buscador de modalidades', () => {
     // Running tiene 1 modalidad: ni buscador ni filtro heredado que la esconda.
     expect(screen.queryByLabelText('Buscar modalidad')).toBeNull();
     expect(screen.getByRole('button', { name: 'Carrera' })).toBeDefined();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Biblioteca de sesiones: cargando ≠ vacío ≠ error. Un hueco en blanco parece un
+// fallo del producto cuando en realidad es un catálogo vacío.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('NewSessionModal · estados de la biblioteca', () => {
+  it('sin modalidad elegida dice qué falta, no que esté vacía', () => {
+    renderModal();
+    expect(screen.getByText(/Elige un deporte y su modalidad/)).toBeDefined();
+  });
+
+  it('vacío: dice que esa modalidad todavía no tiene sesiones', () => {
+    libraryState = { data: { items: [] }, isPending: false, isError: false };
+    renderModal();
+    pickSportAndModality('Running', 'Carrera');
+
+    expect(screen.getByText(/Carrera todavía no tiene sesiones en la biblioteca/)).toBeDefined();
+  });
+
+  it('cargando: NO se enseña el mensaje de vacío', () => {
+    libraryState = { data: undefined, isPending: true, isError: false };
+    renderModal();
+    pickSportAndModality('Running', 'Carrera');
+
+    expect(screen.getByText('Cargando sesiones de la biblioteca…')).toBeDefined();
+    expect(screen.queryByText(/todavía no tiene sesiones/)).toBeNull();
+    expect(screen.queryByText(/No se han podido cargar/)).toBeNull();
+  });
+
+  it('error: mensaje propio, distinto del vacío', () => {
+    libraryState = { data: undefined, isPending: false, isError: true };
+    renderModal();
+    pickSportAndModality('Running', 'Carrera');
+
+    expect(screen.getByText(/No se han podido cargar las sesiones de la biblioteca/)).toBeDefined();
+    expect(screen.queryByText(/todavía no tiene sesiones/)).toBeNull();
   });
 });
 
