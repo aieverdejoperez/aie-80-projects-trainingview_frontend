@@ -339,13 +339,11 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
           Distribución por deporte
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          {seasonSummary.sports.map(({ sport, percent }) => (
-            <span key={sport} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: `var(--color-sport-${sport})` }}
-              />
-              <span className="capitalize">{getSportName(sport)}</span>
+          {seasonSummary.sports.map(({ sport, label, color, percent }) => (
+            <span key={label} className="flex items-center gap-1.5">
+              {/* El punto lleva el colorHex del catálogo; el FE ya no tiene paleta propia. */}
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+              <span className="capitalize">{label || getSportName(sport)}</span>
               <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
             </span>
           ))}
@@ -589,11 +587,18 @@ function SessionChip({
           className="flex size-7 shrink-0 items-center justify-center rounded-md shadow-2xs"
           style={{ backgroundColor: styles.tileBg }}
         >
-          <SportGlyph name={chip.sport!} size={16} className="text-white" />
+          {/* El trazo hereda el color que decida `getChipStyle`: sobre una cajita gris
+              (sin color aún, o sesión realizada) un glyph blanco era invisible. */}
+          <SportGlyph
+            name={chip.sport ?? undefined}
+            size={16}
+            className={styles.iconClassName}
+            style={styles.iconStyle}
+          />
         </div>
       ) : (
         <SportGlyph
-          name={chip.sport!}
+          name={chip.sport ?? undefined}
           size={24}
           className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
           style={styles.iconStyle}
@@ -821,7 +826,9 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor = session.sport ? `var(--color-sport-${session.sport})` : undefined;
+  // Color del catálogo (colorHex del deporte padre) o neutro; `null` mientras el
+  // catálogo está en vuelo → la fila se pinta sin color en vez de parpadear.
+  const sportColor = session.sportColor ?? null;
 
   return (
     <button
@@ -829,7 +836,7 @@ function SessionRow({
       onClick={() => onOpen(session.sessionId)}
       className="flex items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] w-full"
     >
-      {session.sport === null ? (
+      {sportColor === null ? (
         <span
           aria-hidden
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
@@ -841,7 +848,7 @@ function SessionRow({
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
           style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={session.sport} size={18} className="text-black" />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-black" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
@@ -854,7 +861,7 @@ function SessionRow({
             color: sportColor,
           }}
         >
-          <SportGlyph name={session.sport} size={18} style={{ color: sportColor }} />
+          <SportGlyph name={session.sport ?? undefined} size={18} style={{ color: sportColor }} />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
@@ -863,7 +870,7 @@ function SessionRow({
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={session.sport} size={18} className="text-white" />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
