@@ -17,6 +17,7 @@ import {
   GripVertical,
   Layers,
   Mic,
+  Minus,
   Pencil,
   Plus,
   Send,
@@ -1031,396 +1032,402 @@ export function SessionDetailSikuTab({
               return (
                 <div
                   key={block.id}
-                  className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-lg"
+                  className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-lg animate-in fade-in-0 duration-200"
                 >
-                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-black text-[color:var(--color-text-strong)] uppercase tracking-wide">
-                        EDICIÓN MANUAL DE BLOQUE
-                      </span>
+                  {/* LEVEL 1: Top Bar Parameters (Badge, Distancia, Duración, Ritmo, FC, %TSS, Series, Desc, RPE) */}
+                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3 flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
                       <span
-                        className={`rounded-md ${editForm.badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]'} px-3 py-0.5 text-xs font-black shadow-2xs`}
+                        className={`rounded-xl ${
+                          editForm.badgeColor || getZoneColorInfo(editForm.zonaObjetivo || 'Z2').bgClass
+                        } px-3 py-1 text-xs font-black shadow-2xs`}
                       >
-                        {editForm.zonaObjetivo || editForm.badgeText || 'Z1'}
+                        {editForm.zonaObjetivo || editForm.badgeText || 'Z2'}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        eventId="planning.calendar.session_detail.complete"
-                        variant="primary"
-                        size="sm"
+
+                    <div className="flex items-center gap-4 text-xs flex-wrap">
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.distance || '2.0 km'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DURACIÓN</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.duration || '25:00'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.pace || '1:38/100m'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">FC</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">150–160</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">%TSS</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">50</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">SERIES</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">5×400</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESC</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.recuperacion || '30 s'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RPE</span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">6</span>
+                      </div>
+
+                      <button
+                        type="button"
                         onClick={handleSaveEdit}
-                        className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs border-0 flex items-center gap-1.5 shadow-xs hover:opacity-90 transition"
+                        className="text-red-500 hover:text-red-700 p-1.5 rounded-full hover:bg-red-50 transition ml-1"
+                        title="Eliminar bloque"
                       >
-                        <Check size={14} /> Guardar
-                      </Button>
-                      <Button
-                        eventId="planning.calendar.session_detail.close"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setEditingId(null)}
-                        className="rounded-full border border-[color:var(--color-border)] p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* LEVEL 1: Sub-Header Level Controls Grid (TIPO, ZONA OBJETIVO, RECUPERACIÓN, REPETICIONES) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TIPO</span>
+                      <select
+                        value={editForm.tipo || 'Principal'}
+                        onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                       >
-                        <X size={15} />
-                      </Button>
+                        <option value="Calentamiento">Calentamiento</option>
+                        <option value="Principal">Principal</option>
+                        <option value="Enfriamiento">Enfriamiento</option>
+                        <option value="Progresivo">Progresivo</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA OBJETIVO</span>
+                      <select
+                        value={editForm.zonaObjetivo || 'Z3'}
+                        onChange={(e) => updateZoneInEditForm(e.target.value)}
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                      >
+                        <option value="Z1">Z1</option>
+                        <option value="Z2">Z2</option>
+                        <option value="Z3">Z3</option>
+                        <option value="Z4">Z4</option>
+                        <option value="Z5">Z5</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
+                      <select
+                        value={editForm.recuperacion || '30 s'}
+                        onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                      >
+                        <option value="15 s">15 s</option>
+                        <option value="30 s">30 s</option>
+                        <option value="45 s">45 s</option>
+                        <option value="1 min">1 min</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                      <select
+                        value={editForm.repsPorSerie || '5 × 400 m'}
+                        onChange={(e) => setEditForm({ ...editForm, repsPorSerie: e.target.value })}
+                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                      >
+                        <option value="5 × 400 m">5 × 400 m</option>
+                        <option value="4 × 100 m">4 × 100 m</option>
+                        <option value="10 × 200 m">10 × 200 m</option>
+                      </select>
                     </div>
                   </div>
 
-                  {/* Section 1: Series e Intervalos */}
-                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                        1
-                      </span>
-                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                        SERIES E INTERVALOS
-                      </span>
-                    </div>
+                  {/* 5-LEVEL NESTED TREE GUIDED CONTAINER (FIGMA 1:1 SCREENSHOT) */}
+                  <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
 
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          Nº SERIES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.numSeries || '3'}
-                          onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 3 series"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DISTANCIA TOTAL
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.distance}
-                          onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 1.2 km"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DURACIÓN TOTAL ESTIMADA
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.duration}
-                          onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 19:00"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          RECUPERACIÓN ENTRE SERIES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.recuperacion || '2 min'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, recuperacion: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 2 min"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 2: Repeticiones y Parámetros Objetivo */}
-                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                        2
-                      </span>
-                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                        REPETICIONES Y PARÁMETROS OBJETIVO
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          REPETICIONES POR SERIE
-                        </label>
-                        <input
-                          type="text"
-                          value={
-                            editForm.repsPorSerie ||
-                            (editForm.trabajoDist
-                              ? `${editForm.numSeries || '4'} × ${editForm.trabajoDist}`
-                              : '4 × 100 m')
-                          }
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, repsPorSerie: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 4 × 100 m en Z3"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          DISTANCIA POR REP.
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.trabajoDist || '100 m'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, trabajoDist: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 100 m"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          RITMO OBJETIVO
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.pace || '1:35 /100m'}
-                          onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 1:35 /100m"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          PAUSA ENTRE REPETICIONES
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.trabajoDesc || '30 s'}
-                          onChange={(e) =>
-                            setEditForm({ ...editForm, trabajoDesc: e.target.value })
-                          }
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. 30 s"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 3: Estructura Global y Títulos */}
-                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                        3
-                      </span>
-                      <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                        ESTRUCTURA GLOBAL DEL BLOQUE
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          TÍTULO DEL BLOQUE
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.title}
-                          onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. Series de 100m"
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          SUBTÍTULO / DESCRIPCIÓN
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.subtitle || ''}
-                          onChange={(e) => setEditForm({ ...editForm, subtitle: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                          placeholder="ej. Pirámide 3 Zonas"
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          TIPO DE BLOQUE
-                        </label>
-                        <select
-                          value={editForm.tipo || 'Principal'}
-                          onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                        >
-                          <option value="Calentamiento">Calentamiento</option>
-                          <option value="Principal">Principal</option>
-                          <option value="Enfriamiento">Enfriamiento</option>
-                          <option value="Progresivo">Progresivo</option>
-                        </select>
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-                        <label className="h-8 flex items-end pb-1 text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider leading-tight">
-                          ZONA OBJETIVO GLOBAL
-                        </label>
-                        <select
-                          value={editForm.zonaObjetivo || 'Z1'}
-                          onChange={(e) => updateZoneInEditForm(e.target.value)}
-                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
-                        >
-                          <option value="Z1">Z1 Recuperación</option>
-                          <option value="Z2">Z2 Fondo</option>
-                          <option value="Z3">Z3 Tempo</option>
-                          <option value="Z4">Z4 Umbral</option>
-                          <option value="Z5">Z5 VO2máx</option>
-                          <option value="Z2→Z4">Z2→Z4 Progresivo</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 4: Multi-Zone Row-by-Row Sub-Editor */}
-                  {editForm.isMultiZone && editForm.multiZones && (
-                    <div className="flex flex-col gap-3.5 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-4 border border-[color:var(--color-border-soft)]">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
-                            4
+                    {/* LEVEL 2: Series */}
+                    <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                            2
                           </span>
-                          <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                            DESGLOSE FILA POR FILA DE ZONAS ({editForm.multiZones.length} ZONAS)
-                          </span>
+                          <div className="flex flex-col">
+                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Series</span>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">5 series · 400 m</span>
+                          </div>
                         </div>
-                        <Button
-                          eventId="planning.calendar.session_detail.create_session"
-                          variant="ghost"
-                          size="sm"
-                          onClick={addMultiZoneRow}
-                          className="rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] px-3 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)] flex items-center gap-1 shadow-xs"
-                        >
-                          <Plus size={13} /> Añadir Zona
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                        </div>
                       </div>
 
-                      <div className="overflow-x-auto scrollbar-none rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
-                        <div className="min-w-[780px] flex flex-col gap-2">
-                          {/* Table Header */}
-                          <div className="grid grid-cols-[65px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 px-2 py-1 border-b border-[color:var(--color-border-soft)] text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                            <span>ZONA</span>
-                            <span>NOMBRE</span>
-                            <span>REPS</span>
-                            <span>DIST</span>
-                            <span>TIEMPO</span>
-                            <span>RITMO</span>
-                            <span>FC / POT</span>
-                            <span>PAUSA</span>
-                            <span>RPE</span>
-                            <span>%TSS</span>
-                            <span />
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº SERIES</span>
+                          <select
+                            value={editForm.numSeries || '5'}
+                            onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                            <option value="8">8</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                          <select
+                            value={editForm.distance || '400 m'}
+                            onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="100 m">100 m</option>
+                            <option value="400 m">400 m</option>
+                            <option value="1200 m">1200 m</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO OBJETIVO</span>
+                          <select
+                            value={editForm.pace || '1:38 /100m'}
+                            onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="1:35 /100m">1:35 /100m</option>
+                            <option value="1:38 /100m">1:38 /100m</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
+                          <select
+                            value={editForm.recuperacion || '30 s'}
+                            onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="15 s">15 s</option>
+                            <option value="30 s">30 s</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* LEVEL 3: Intervalos (Nested inside Series) */}
+                      <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
+                        <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                          <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                                3
+                              </span>
+                              <div className="flex flex-col">
+                                <span className="text-xs font-black text-[color:var(--color-text-strong)]">Intervalos</span>
+                                <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Trabajo + descanso</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                              <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                            </div>
                           </div>
 
-                          {/* Table Input Rows */}
-                          {editForm.multiZones.map((mz, idx) => {
-                            const zInfo = getZoneColorInfo(mz.zone);
-                            return (
-                              <div
-                                key={idx}
-                                className="grid grid-cols-[65px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 p-1.5 rounded-lg bg-[color:var(--color-surface-muted)]/50 border border-[color:var(--color-border-soft)] shadow-2xs"
+                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
+                              <select
+                                value={editForm.trabajoDist || '400 m'}
+                                onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                               >
-                                <select
-                                  value={mz.zone}
-                                  onChange={(e) => {
-                                    const nextZone = e.target.value;
-                                    const nextInfo = getZoneColorInfo(nextZone);
-                                    updateMultiZoneRow(idx, 'zone', nextZone);
-                                    updateMultiZoneRow(idx, 'zoneColor', nextInfo.bgClass);
-                                  }}
-                                  className={`w-full rounded-lg text-center text-xs font-black py-1 select-none border-0 ${zInfo.bgClass} ${zInfo.textClass}`}
-                                >
-                                  <option value="Z1">Z1</option>
-                                  <option value="Z2">Z2</option>
-                                  <option value="Z3">Z3</option>
-                                  <option value="Z4">Z4</option>
-                                  <option value="Z5">Z5</option>
-                                </select>
-                                <input
-                                  type="text"
-                                  value={mz.label}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'label', e.target.value)}
-                                  placeholder="Nombre"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.reps}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'reps', e.target.value)}
-                                  placeholder="Reps"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.dist}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'dist', e.target.value)}
-                                  placeholder="Dist"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.time}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'time', e.target.value)}
-                                  placeholder="Tiempo"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.pace}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'pace', e.target.value)}
-                                  placeholder="Ritmo"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.hr}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'hr', e.target.value)}
-                                  placeholder="FC / Pot"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.rest}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'rest', e.target.value)}
-                                  placeholder="Pausa"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.rpe}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'rpe', e.target.value)}
-                                  placeholder="RPE"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                                />
-                                <input
-                                  type="text"
-                                  value={mz.pct}
-                                  onChange={(e) => updateMultiZoneRow(idx, 'pct', e.target.value)}
-                                  placeholder="%"
-                                  className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-black text-[color:var(--color-text-strong)]"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => removeMultiZoneRow(idx)}
-                                  className="p-1.5 text-red-500 hover:text-red-700 transition rounded-lg hover:bg-red-50 flex items-center justify-center"
-                                  title="Eliminar zona"
-                                >
-                                  <Trash2 size={15} />
-                                </button>
+                                <option value="100 m">100 m</option>
+                                <option value="400 m">400 m</option>
+                              </select>
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                              <select
+                                value={editForm.trabajoDesc || '30 s'}
+                                onChange={(e) => setEditForm({ ...editForm, trabajoDesc: e.target.value })}
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                              >
+                                <option value="15 s">15 s</option>
+                                <option value="30 s">30 s</option>
+                              </select>
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                              <select
+                                value={editForm.zonaObjetivo || 'Z3'}
+                                onChange={(e) => setEditForm({ ...editForm, zonaObjetivo: e.target.value })}
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                              >
+                                <option value="Z1">Z1</option>
+                                <option value="Z2">Z2</option>
+                                <option value="Z3">Z3</option>
+                              </select>
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
+                              <select
+                                value={editForm.numSeries || '6'}
+                                onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                              >
+                                <option value="4">4</option>
+                                <option value="6">6</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          {/* LEVEL 4: Repeticiones (Nested inside Intervalos) */}
+                          <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
+                            <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                                    4
+                                  </span>
+                                  <div className="flex flex-col">
+                                    <span className="text-xs font-black text-[color:var(--color-text-strong)]">Repeticiones</span>
+                                    <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Repetir el intervalo</span>
+                                  </div>
+                                </div>
+                                <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                               </div>
-                            );
-                          })}
+
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                                  <select
+                                    value="× 5"
+                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                  >
+                                    <option value="× 5">× 5</option>
+                                  </select>
+                                </div>
+
+                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                                  <select
+                                    value={editForm.material || 'Pull / Tabla'}
+                                    onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
+                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                  >
+                                    <option value="Pull / Tabla">Pull / Tabla</option>
+                                  </select>
+                                </div>
+
+                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                                  <select
+                                    value="15 s"
+                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                  >
+                                    <option value="15 s">15 s</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              {/* LEVEL 5: Ejercicio (Nested inside Repeticiones) */}
+                              <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
+                                <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                                    <div className="flex items-center gap-2.5">
+                                      <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black">
+                                        5
+                                      </span>
+                                      <div className="flex flex-col">
+                                        <span className="text-xs font-black text-[color:var(--color-text-strong)]">Ejercicio</span>
+                                        <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Unidad base de nado</span>
+                                      </div>
+                                    </div>
+                                    <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                                  </div>
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                                      <select
+                                        value={editForm.trabajoDist || '400 m'}
+                                        onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                      >
+                                        <option value="400 m">400 m</option>
+                                      </select>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ESTILO</span>
+                                      <select
+                                        value={editForm.estilo || 'Crol'}
+                                        onChange={(e) => setEditForm({ ...editForm, estilo: e.target.value })}
+                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                      >
+                                        <option value="Crol">Crol</option>
+                                      </select>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                                      <select
+                                        value="100 PB"
+                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                      >
+                                        <option value="100 PB">100 PB</option>
+                                      </select>
+                                    </div>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
+                                      <select
+                                        value={editForm.pace || '1:38 /100m'}
+                                        onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
+                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                      >
+                                        <option value="1:38 /100m">1:38 /100m</option>
+                                      </select>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                                      <select
+                                        value={editForm.zonaObjetivo || 'Z3'}
+                                        onChange={(e) => updateZoneInEditForm(e.target.value)}
+                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                                      >
+                                        <option value="Z3">Z3</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                            </div>
+                          </div>
+
                         </div>
                       </div>
+
                     </div>
-                  )}
+
+                  </div>
                 </div>
               );
             }
