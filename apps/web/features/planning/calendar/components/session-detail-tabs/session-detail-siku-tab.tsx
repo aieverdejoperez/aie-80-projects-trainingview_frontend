@@ -214,7 +214,7 @@ export function SessionDetailSikuTab({
   ]);
 
   const [editForm, setEditForm] = useState<IntervalBlock | null>(null);
-  const [activeZoneCode, setActiveZoneCode] = useState<string | null>(null);
+  const [selectedZoneIndex, setSelectedZoneIndex] = useState<number | null>(null);
   const [expandedMultiZoneKey, setExpandedMultiZoneKey] = useState<string | null>(null);
 
   const toggleExpandMultiZone = (key: string) => {
@@ -1724,32 +1724,43 @@ export function SessionDetailSikuTab({
         <div className="flex flex-col gap-2 pt-0.5">
           <div className="flex items-center gap-3">
             <div className="flex h-2.5 w-64 overflow-hidden rounded-full bg-slate-100 shrink-0">
-              {activeZonesList.map((z: any, i: number) => (
-                <div
-                  key={i}
-                  className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition`}
-                  style={{
-                    width: z.pct && z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
-                  }}
-                  title={`${z.zone}: Clic para ver información detallada`}
-                  onClick={() => setActiveZoneCode((prev) => (prev === z.zone ? null : z.zone))}
-                />
-              ))}
+              {activeZonesList.map((z: any, i: number) => {
+                const isSelected = selectedZoneIndex === i;
+                return (
+                  <div
+                    key={`${z.zone}-${i}`}
+                    className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition ${
+                      isSelected ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] z-10' : ''
+                    }`}
+                    style={{
+                      width: z.pct && z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
+                    }}
+                    title={`${z.zone}: Clic para ver información detallada`}
+                    onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
+                  />
+                );
+              })}
             </div>
 
             {/* CLICKABLE INTERACTIVE ZONE BADGES */}
             <div className="flex items-center gap-1.5 flex-wrap">
               {activeZonesList.map((z: any, i: number) => {
-                const isActive = activeZoneCode === z.zone;
+                const isSelected = selectedZoneIndex === i;
+                const textColorClass = z.zoneColor.includes('text-')
+                  ? ''
+                  : z.zone === 'Z1' || z.zone === 'Z2' || z.zone === 'Z3'
+                    ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                    : 'text-white';
+
                 return (
                   <button
-                    key={i}
+                    key={`${z.zone}-${i}`}
                     type="button"
-                    onClick={() => setActiveZoneCode((prev) => (prev === z.zone ? null : z.zone))}
+                    onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
                     title={`Haz clic para inspeccionar detalles de la zona ${z.zone}`}
-                    className={`rounded-md ${z.zoneColor} text-white px-2.5 py-0.5 text-xs font-black uppercase shadow-2xs cursor-pointer transition hover:scale-105 ${
-                      isActive
-                        ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] scale-105'
+                    className={`rounded-md ${z.zoneColor} ${textColorClass} px-2.5 py-0.5 text-xs font-black uppercase shadow-2xs cursor-pointer transition hover:scale-105 ${
+                      isSelected
+                        ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] scale-105 z-10'
                         : 'opacity-90 hover:opacity-100'
                     }`}
                   >
@@ -1760,27 +1771,36 @@ export function SessionDetailSikuTab({
             </div>
           </div>
 
-          {/* INTERACTIVE ZONE DETAILS POPOVER BANNER */}
-          {activeZoneCode && (
+          {/* INTERACTIVE ZONE DETAILS POPOVER BANNER FOR INDIVIDUAL CLICKED ITEM */}
+          {selectedZoneIndex !== null && activeZonesList[selectedZoneIndex] && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-2.5 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="rounded-md bg-[color:var(--color-text-strong)] px-2 py-0.5 text-xs font-black text-[color:var(--color-surface-inverse)] uppercase">
-                  {activeZoneCode}
+                  {activeZonesList[selectedZoneIndex].zone}
                 </span>
-                <span className="font-extrabold">{getZoneMeta(activeZoneCode).name}</span>
+                <span className="font-extrabold">
+                  {activeZonesList[selectedZoneIndex].label ||
+                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).name}
+                </span>
                 <span>·</span>
                 <span className="text-[color:var(--color-text-muted)] font-bold">
-                  {getZoneMeta(activeZoneCode).pct} de la sesión (
-                  {getZoneMeta(activeZoneCode).duration})
+                  {activeZonesList[selectedZoneIndex].pct ||
+                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).pct}{' '}
+                  de la sesión (
+                  {activeZonesList[selectedZoneIndex].time ||
+                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).duration}
+                  )
                 </span>
                 <span>·</span>
                 <span className="text-[color:var(--color-text-strong)] font-black">
-                  {getZoneMeta(activeZoneCode).range}
+                  {activeZonesList[selectedZoneIndex].pace ||
+                    activeZonesList[selectedZoneIndex].hr ||
+                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).range}
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setActiveZoneCode(null)}
+                onClick={() => setSelectedZoneIndex(null)}
                 className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-1 rounded-full hover:bg-slate-200 shrink-0"
               >
                 <X size={14} />
