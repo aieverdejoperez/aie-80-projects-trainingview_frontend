@@ -455,12 +455,15 @@ export function SessionDetailGraficaTab({ session, sportColor }: SessionDetailGr
           </div>
         </div>
 
-        {/* Siku AI Insight Banner (Figma 1:1 Light Lime Box Node 18685:5014 - Strict Zero Green-on-Green Contrast) */}
-        <div className="flex items-center gap-3 rounded-2xl bg-[color:var(--color-accent)] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[color:var(--color-accent-strong)] shadow-2xs">
-          <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] shrink-0 shadow-xs">
-            <Sparkles size={14} />
+        {/* Siku AI Insight Banner (Figma 1:1 Spec Node 18685:5014) */}
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/60 p-4 shadow-2xs">
+          <div className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-accent)] px-2.5 py-1 text-3xs font-black text-[color:var(--color-text-strong)] uppercase tracking-wider shrink-0 shadow-2xs">
+            <Sparkles size={12} className="text-[color:var(--color-text-strong)]" />
+            <span>SIKU</span>
           </div>
-          <span className="text-[color:var(--color-text-strong)] font-bold">{sukuText}</span>
+          <span className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
+            {sukuText.startsWith('SIKU: ') ? sukuText.replace('SIKU: ', '') : sukuText}
+          </span>
         </div>
       </div>
 
