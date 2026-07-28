@@ -218,6 +218,7 @@ export function SessionDetailSikuTab({
 
   const [editForm, setEditForm] = useState<IntervalBlock | null>(null);
   const [selectedZoneIndex, setSelectedZoneIndex] = useState<number | null>(null);
+  const [editingSubZoneIdx, setEditingSubZoneIdx] = useState<number>(0);
   const [expandedMultiZoneKey, setExpandedMultiZoneKey] = useState<string | null>(null);
 
   const toggleExpandMultiZone = (key: string) => {
@@ -1167,6 +1168,253 @@ export function SessionDetailSikuTab({
                     </div>
                   </div>
 
+                  {/* MULTI-ZONE SUB-ZONE SELECTOR BAR IN EDIT MODE */}
+                  {((editForm.isMultiZone && editForm.multiZones && editForm.multiZones.length > 0) || (editForm.zonesList && editForm.zonesList.length > 1)) && (
+                    <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-3.5 shadow-2xs mt-2">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                          TRAMOS / ZONAS INDIVIDUALES DEL BLOQUE ({editForm.multiZones?.length || editForm.zonesList?.length || 1})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newZoneItem: MultiZoneItem = {
+                              zone: 'Z3',
+                              zoneColor: getZoneColorInfo('Z3').bgClass,
+                              label: 'Nuevo tramo Z3',
+                              reps: '4×100m',
+                              dist: '400 m',
+                              time: '6:20',
+                              pace: "1'35/100m",
+                              hr: 'FC 150-165',
+                              rest: 'desc 30 s',
+                              rpe: 'RPE 6',
+                              pct: '25%',
+                            };
+                            const currentMulti: MultiZoneItem[] = editForm.multiZones && editForm.multiZones.length > 0
+                              ? [...editForm.multiZones, newZoneItem]
+                              : editForm.zonesList!.map((z) => ({
+                                  zone: z.code,
+                                  zoneColor: z.color,
+                                  label: `Tramo ${z.code}`,
+                                  reps: editForm.repsPorSerie || '4×100m',
+                                  dist: editForm.distance || '400 m',
+                                  time: editForm.duration || '6:20',
+                                  pace: editForm.pace || "1'35/100m",
+                                  hr: 'FC 140-175',
+                                  rest: editForm.recuperacion || 'desc 30 s',
+                                  rpe: 'RPE 6',
+                                  pct: '25%',
+                                })).concat(newZoneItem);
+
+                            const newZonesList = Array.from(new Set(currentMulti.map((m) => m.zone))).map((zCode) => ({
+                              code: zCode,
+                              color: getZoneColorInfo(zCode).bgClass,
+                            }));
+                            setEditForm({
+                              ...editForm,
+                              isMultiZone: true,
+                              multiZones: currentMulti,
+                              zonesList: newZonesList,
+                            });
+                            setEditingSubZoneIdx(currentMulti.length - 1);
+                          }}
+                          className="flex items-center gap-1 text-xs font-black text-slate-800 hover:text-slate-900 hover:underline cursor-pointer"
+                        >
+                          + Añadir Tramo de Zona
+                        </button>
+                      </div>
+
+                      {/* Sub-zone Tab Capsules */}
+                      <div className="flex items-center gap-2 flex-wrap pt-1">
+                        {(
+                          editForm.multiZones && editForm.multiZones.length > 0
+                            ? editForm.multiZones
+                            : editForm.zonesList!.map((z) => ({
+                                zone: z.code,
+                                zoneColor: z.color,
+                                label: `Tramo ${z.code}`,
+                                reps: editForm.repsPorSerie || '4×100m',
+                                dist: editForm.distance || '400 m',
+                                time: editForm.duration || '6:20',
+                                pace: editForm.pace || "1'35/100m",
+                                hr: 'FC 140-175',
+                                rest: editForm.recuperacion || 'desc 30 s',
+                                rpe: 'RPE 6',
+                                pct: '25%',
+                              }))
+                        ).map((mz, idx) => {
+                          const zInfo = getZoneColorInfo(mz.zone);
+                          const isActive = editingSubZoneIdx === idx;
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => setEditingSubZoneIdx(idx)}
+                              className={`flex items-center gap-2 rounded-xl px-3 py-1.5 border text-xs cursor-pointer transition ${
+                                isActive
+                                  ? 'border-slate-400 bg-[color:var(--color-surface)] shadow-xs font-bold ring-1 ring-slate-400'
+                                  : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)]'
+                              }`}
+                            >
+                              <span
+                                className={`rounded-md ${zInfo.bgClass} text-slate-900 px-2 py-0.5 text-2xs font-black uppercase`}
+                              >
+                                {mz.zone}
+                              </span>
+                              <span className="font-bold text-[color:var(--color-text-strong)]">{mz.reps || `Tramo ${idx + 1}`}</span>
+                              {editForm.multiZones && editForm.multiZones.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const updatedMulti = editForm.multiZones!.filter((_, i) => i !== idx);
+                                    const newZonesList = Array.from(new Set(updatedMulti.map((m) => m.zone))).map((zCode) => ({
+                                      code: zCode,
+                                      color: getZoneColorInfo(zCode).bgClass,
+                                    }));
+                                    setEditForm({
+                                      ...editForm,
+                                      multiZones: updatedMulti,
+                                      zonesList: newZonesList,
+                                    });
+                                    setEditingSubZoneIdx(Math.max(0, idx - 1));
+                                  }}
+                                  className="text-slate-400 hover:text-red-500 ml-1 p-0.5"
+                                  title="Eliminar tramo de zona"
+                                >
+                                  <X size={12} />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Active Sub-Zone Controls Grid */}
+                      {(() => {
+                        const activeMultiList: MultiZoneItem[] = editForm.multiZones && editForm.multiZones.length > 0
+                          ? editForm.multiZones
+                          : editForm.zonesList!.map((z) => ({
+                              zone: z.code,
+                              zoneColor: z.color,
+                              label: `Tramo ${z.code}`,
+                              reps: editForm.repsPorSerie || '4×100m',
+                              dist: editForm.distance || '400 m',
+                              time: editForm.duration || '6:20',
+                              pace: editForm.pace || "1'35/100m",
+                              hr: 'FC 140-175',
+                              rest: editForm.recuperacion || 'desc 30 s',
+                              rpe: 'RPE 6',
+                              pct: '25%',
+                            }));
+
+                        const activeSub = activeMultiList[editingSubZoneIdx] || activeMultiList[0];
+                        if (!activeSub) return null;
+
+                        return (
+                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5 border-t border-[color:var(--color-border-soft)]/60 mt-1">
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">CAMBIAR ZONA DE ESTE TRAMO</span>
+                              <select
+                                value={activeSub.zone}
+                                onChange={(e) => {
+                                  const newZone = e.target.value;
+                                  const zInfo = getZoneColorInfo(newZone);
+                                  const updatedMulti = activeMultiList.map((item, i) => {
+                                    if (i !== editingSubZoneIdx) return item;
+                                    return {
+                                      ...item,
+                                      zone: newZone,
+                                      zoneColor: zInfo.bgClass,
+                                      label: item.label || `Tramo ${newZone}`,
+                                    };
+                                  });
+                                  const newZonesList = Array.from(new Set(updatedMulti.map((m) => m.zone))).map((zCode) => ({
+                                    code: zCode,
+                                    color: getZoneColorInfo(zCode).bgClass,
+                                  }));
+                                  setEditForm({
+                                    ...editForm,
+                                    isMultiZone: true,
+                                    multiZones: updatedMulti,
+                                    zonesList: newZonesList,
+                                  });
+                                }}
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                              >
+                                <option value="Z1">Z1</option>
+                                <option value="Z2">Z2</option>
+                                <option value="Z3">Z3</option>
+                                <option value="Z4">Z4</option>
+                                <option value="Z5">Z5</option>
+                              </select>
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES DE ESTE TRAMO</span>
+                              <input
+                                type="text"
+                                value={activeSub.reps || ''}
+                                onChange={(e) => {
+                                  const updatedMulti = activeMultiList.map((item, i) => {
+                                    if (i !== editingSubZoneIdx) return item;
+                                    return {
+                                      ...item,
+                                      reps: e.target.value,
+                                    };
+                                  });
+                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                }}
+                                placeholder="4×100m"
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                              />
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO DE ESTE TRAMO</span>
+                              <input
+                                type="text"
+                                value={activeSub.pace || ''}
+                                onChange={(e) => {
+                                  const updatedMulti = activeMultiList.map((item, i) => {
+                                    if (i !== editingSubZoneIdx) return item;
+                                    return {
+                                      ...item,
+                                      pace: e.target.value,
+                                    };
+                                  });
+                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                }}
+                                placeholder="1:35/100m"
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                              />
+                            </div>
+
+                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO DE ESTE TRAMO</span>
+                              <input
+                                type="text"
+                                value={activeSub.rest || ''}
+                                onChange={(e) => {
+                                  const updatedMulti = activeMultiList.map((item, i) => {
+                                    if (i !== editingSubZoneIdx) return item;
+                                    return {
+                                      ...item,
+                                      rest: e.target.value,
+                                    };
+                                  });
+                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                }}
+                                placeholder="desc 30 s"
+                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+
                   {/* 5-LEVEL TREE CONTAINER WITH L-SHAPED CONNECTORS (FIGMA 1:1) */}
                   <div className="flex flex-col gap-4 mt-1">
 
@@ -1677,7 +1925,14 @@ export function SessionDetailSikuTab({
                         return (
                           <div
                             key={idx}
-                            className={`flex items-center justify-between gap-3 ${
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingId(block.id);
+                              setEditForm(JSON.parse(JSON.stringify(block)));
+                              setEditingSubZoneIdx(idx);
+                            }}
+                            title={`Hacer clic para editar el tramo ${mz.zone} (${mz.reps})`}
+                            className={`group/row flex items-center justify-between gap-3 cursor-pointer hover:bg-[color:var(--color-surface)] p-1.5 rounded-xl transition ${
                               idx === 0 ? '' : 'pt-2'
                             }`}
                           >
@@ -1744,9 +1999,12 @@ export function SessionDetailSikuTab({
                               )}
                             </div>
 
-                            <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
-                              {mz.pct}
-                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Pencil size={12} className="opacity-0 group-hover/row:opacity-100 text-slate-400 hover:text-slate-700 transition" />
+                              <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
+                                {mz.pct}
+                              </span>
+                            </div>
                           </div>
                         );
                       })}
