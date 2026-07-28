@@ -85,13 +85,13 @@ export function SessionDetailPerformanceTab() {
         </span>
       </div>
 
-      {/* 3. POWER CURVE CHART (No inner background box - gradient strictly bounded to dashed line!) */}
+      {/* 3. POWER CURVE CHART (Emerald Green #10b981 Stroke & Gradient Bounded to Baseline) */}
       <div className="flex flex-col gap-3 pt-2">
         <div className="relative flex items-center justify-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
           <span className="text-center">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
           <div className="absolute right-0 top-0 hidden sm:flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#CCFF00' }}>
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#CCFF00' }} /> esta sesión · mejora
+            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#10b981' }}>
+              <span className="size-2 rounded-full" style={{ backgroundColor: '#10b981' }} /> esta sesión · mejora
             </span>
             <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#9CA1A8' }}>
               <span className="size-2 rounded-full" style={{ backgroundColor: '#9CA1A8' }} /> --- histórico 90 días
@@ -108,16 +108,16 @@ export function SessionDetailPerformanceTab() {
             preserveAspectRatio="none"
           >
             <defs>
-              <linearGradient id="limeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#CCFF00" stopOpacity="0.02" />
+              <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
-            {/* Filled Lime Area bounded STRICTLY between active lime line and dashed baseline line */}
+            {/* Filled Emerald Area bounded STRICTLY between active emerald line and dashed baseline line */}
             <path
               d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102 L 760 125 L 670 121 L 540 115 L 410 109 L 280 103 L 150 97 L 40 90 Z"
-              fill="url(#limeGrad)"
+              fill="url(#emeraldGrad)"
             />
 
             {/* Dashed 90-day baseline stroke line */}
@@ -128,10 +128,10 @@ export function SessionDetailPerformanceTab() {
               strokeDasharray="4 4"
             />
 
-            {/* Active session improvement line (Lime #CCFF00) */}
+            {/* Active session improvement line (Emerald #10b981) */}
             <path
               d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102"
-              stroke="#CCFF00"
+              stroke="#10b981"
               strokeWidth="3"
             />
 
@@ -160,12 +160,12 @@ export function SessionDetailPerformanceTab() {
                 </text>
 
                 {/* Active line dot & text */}
-                <circle cx={pt.x} cy={pt.y} r="4" fill="#CCFF00" stroke="#141617" strokeWidth="2" />
+                <circle cx={pt.x} cy={pt.y} r="4" fill="#10b981" stroke="#141617" strokeWidth="2" />
                 <text
                   x={pt.x}
                   y={pt.y - 8}
                   textAnchor="middle"
-                  fill="#CCFF00"
+                  fill="#10b981"
                   fontSize="10"
                   fontWeight="black"
                 >
@@ -194,8 +194,8 @@ export function SessionDetailPerformanceTab() {
         <div className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[#26282a]" style={{ color: '#9CA1A8' }}>
           <span>DURACIÓN</span>
           <span>HISTÓRICO 90 DÍAS</span>
-          <span style={{ color: '#CCFF00' }}>ESTA SESIÓN</span>
-          <span style={{ color: '#CCFF00' }}>MEJORA</span>
+          <span style={{ color: '#10b981' }}>ESTA SESIÓN</span>
+          <span style={{ color: '#10b981' }}>MEJORA</span>
         </div>
 
         {[
@@ -213,21 +213,21 @@ export function SessionDetailPerformanceTab() {
           >
             <span className="text-white font-black">{row.dur}</span>
             <span className="font-bold" style={{ color: '#9CA1A8' }}>{row.hist}</span>
-            <span className="font-black" style={{ color: '#CCFF00' }}>{row.sess}</span>
+            <span className="font-black" style={{ color: '#10b981' }}>{row.sess}</span>
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${row.pct}%`, backgroundColor: '#CCFF00' }}
+                  style={{ width: `${row.pct}%`, backgroundColor: '#10b981' }}
                 />
               </div>
-              <span className="text-xs font-black shrink-0" style={{ color: '#CCFF00' }}>{row.diff}</span>
+              <span className="text-xs font-black shrink-0" style={{ color: '#10b981' }}>{row.diff}</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Explicit Solid Hex Colors - Fixed JIT Purging) */}
+      {/* 5. TIEMPO EN ZONAS DE POTENCIA (TrainingView Canonical Coach Ramp: Z1 Verde -> Z2 Amarillo -> Z3 Naranja -> Z4 Rojo -> Z5 Morado) */}
       <div className="flex flex-col gap-3 pt-2">
         <span className="text-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
           TIEMPO EN ZONAS DE POTENCIA
@@ -235,11 +235,11 @@ export function SessionDetailPerformanceTab() {
 
         <div className="flex flex-col gap-2.5">
           {[
-            { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29', color: '#3b82f6' },
-            { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54', color: '#CCFF00' },
-            { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43', color: '#FBBF24' },
-            { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24', color: '#f97316' },
-            { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10', color: '#ef4444' },
+            { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29', color: '#22c55e' },
+            { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54', color: '#eab308' },
+            { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43', color: '#f97316' },
+            { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24', color: '#ef4444' },
+            { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10', color: '#a855f7' },
           ].map((z) => (
             <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
               <span
