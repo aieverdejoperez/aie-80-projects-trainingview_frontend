@@ -51,7 +51,7 @@ export function SessionDetailMaterialTab() {
         <div className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-center gap-2">
             <Droplet size={16} className="text-[color:var(--color-text-faint)]" />
-            <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+            <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
               NUTRICIÓN E HIDRATACIÓN
             </span>
           </div>
@@ -75,14 +75,14 @@ export function SessionDetailMaterialTab() {
                         <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
                           {item.name}
                         </span>
-                        {item.sub && <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
+                        {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-3xs font-extrabold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           item.siku
                             ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
@@ -106,7 +106,7 @@ export function SessionDetailMaterialTab() {
         <div className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-center gap-2">
             <Settings size={16} className="text-[color:var(--color-text-faint)]" />
-            <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+            <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
               MECÁNICA Y RECAMBIOS
             </span>
           </div>
@@ -130,14 +130,14 @@ export function SessionDetailMaterialTab() {
                         <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
                           {item.name}
                         </span>
-                        {item.sub && <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
+                        {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-3xs font-extrabold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           item.siku
                             ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
@@ -161,7 +161,7 @@ export function SessionDetailMaterialTab() {
         <div className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-center gap-2">
             <Flag size={16} className="text-[color:var(--color-text-faint)]" />
-            <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+            <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
               POR LAS CONDICIONES DE HOY
             </span>
           </div>
@@ -185,14 +185,14 @@ export function SessionDetailMaterialTab() {
                         <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
                           {item.name}
                         </span>
-                        {item.sub && <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
+                        {item.sub && <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">{item.sub}</span>}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-[color:var(--color-text-strong)]">{item.qty}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-3xs font-extrabold ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           item.siku
                             ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
@@ -217,16 +217,16 @@ export function SessionDetailMaterialTab() {
       <div className="flex flex-col gap-4">
         {/* Indicación de la sesión */}
         <div className="rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs flex flex-col gap-3">
-          <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+          <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
             INDICACIÓN DE LA SESIÓN
           </span>
           <div className="flex items-center gap-2">
-            <div className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-3xs font-black shrink-0">
+            <div className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-xs font-bold shrink-0">
               S
             </div>
             <span className="text-xs font-bold text-[color:var(--color-text-strong)]">Sergi · en la sesión Tempo 3x15</span>
           </div>
-          <div className="rounded-2xl bg-[color:var(--color-surface-muted)] p-4 text-xs font-medium text-[color:var(--color-text-strong)] leading-relaxed">
+          <div className="rounded-2xl bg-[color:var(--color-surface-muted)] p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
             "Llevad dos bidones y el cortavientos: a la vuelta hay viento de cara y en Binissalem refresca."
           </div>
         </div>
@@ -237,7 +237,7 @@ export function SessionDetailMaterialTab() {
             CÁLCULO DE SIKU
           </span>
           <div className="flex items-start gap-3">
-            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 mt-0.5">
+            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 mt-0.5 shadow-2xs">
               <Sparkles size={14} />
             </div>
             <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">

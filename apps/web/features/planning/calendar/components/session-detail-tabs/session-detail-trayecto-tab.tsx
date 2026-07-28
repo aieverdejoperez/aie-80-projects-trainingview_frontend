@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui';
 import {
   ChevronRight,
   Edit3,
+  MapPin,
   Medal,
   Plus,
   RefreshCw,
@@ -15,141 +16,124 @@ import {
 import { useState } from 'react';
 
 interface SessionDetailTrayectoTabProps {
-  sportColor: string;
+  sportColor?: string;
 }
 
 export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTabProps) {
   const [activeFilter, setActiveFilter] = useState<'siku' | 'comunidad' | 'manual'>('siku');
 
   return (
-    <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailTrayectoTab">
-      {/* Interactive Map */}
-      <div className="relative h-[300px] w-full overflow-hidden rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-xs">
-        <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
-          <span>67,97 km · 4 vueltas · 552 m+ · circuito Palma-Binissalem</span>
-        </div>
-        <div className="absolute top-14 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-1.5 text-xs font-semibold text-[color:var(--color-text-muted)] shadow-xs">
-          <span>Viento 14 km/h NE · 16,1 °C</span>
-        </div>
-        <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
-          <Button
-            eventId="planning.calendar.session_detail.complete"
-            variant="primary"
-            size="sm"
-            className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] px-4 py-2 text-xs font-extrabold border-0 shadow-sm"
-          >
-            Usar como ruta
-          </Button>
-          <Button
-            eventId="planning.calendar.session_detail.complete"
-            variant="ghost"
-            size="sm"
-            className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
-          >
-            Rutas similares
-          </Button>
-          <Button
-            eventId="planning.calendar.session_detail.complete"
-            variant="ghost"
-            size="sm"
-            className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
-          >
-            GPX
-          </Button>
-        </div>
-        <svg className="h-full w-full" viewBox="0 0 900 300" fill="none" preserveAspectRatio="none">
-          <path
-            d="M 200 200 L 400 120 L 650 100 L 500 220 Z"
-            stroke={sportColor}
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+    <div
+      className="flex flex-col gap-6"
+      data-component-id="CMP-SessionDetailTrayectoTab"
+    >
+      {/* Route Map Header Card */}
+      <div className="relative flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs overflow-hidden">
+        {/* Top Info Bar */}
+        <div className="flex items-center justify-between gap-4 flex-wrap z-10">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] shadow-2xs">
+              <MapPin size={18} />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+                Circuito Palma – Santa Maria – Alaró – Palma
+              </span>
+              <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
+                67,97 km · 552 m+ · Carretera principal + secundarias
+              </span>
+            </div>
+          </div>
 
-      {/* Elevation Profile Chart */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
-        <div className="flex items-center justify-between text-3xs font-extrabold tracking-wider text-[color:var(--color-text-faint)] uppercase">
-          <span>PERFIL DE ELEVACIÓN</span>
-          <span>DESNIVEL 552 m · ALT. MÁX 128 m</span>
+          <div className="flex items-center gap-2">
+            <Button
+              eventId="planning.calendar.session_detail.complete"
+              variant="ghost"
+              size="sm"
+              className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
+            >
+              Exportar GPX
+            </Button>
+            <Button
+              eventId="planning.calendar.session_detail.complete"
+              variant="ghost"
+              size="sm"
+              className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
+            >
+              Enviar a Garmin
+            </Button>
+          </div>
         </div>
 
-        <div className="relative h-28 w-full pt-2">
+        {/* Map Visualization SVG Box */}
+        <div className="relative h-64 w-full rounded-2xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] overflow-hidden">
           <svg
             className="h-full w-full"
-            viewBox="0 0 800 90"
+            viewBox="0 0 900 240"
             fill="none"
             preserveAspectRatio="none"
           >
-            <line
-              x1="0"
-              y1="10"
-              x2="800"
-              y2="10"
-              stroke="var(--color-border-soft)"
-              strokeWidth="1"
-            />
-            <line
-              x1="0"
-              y1="45"
-              x2="800"
-              y2="45"
-              stroke="var(--color-border-soft)"
-              strokeWidth="1"
-            />
-            <line
-              x1="0"
-              y1="75"
-              x2="800"
-              y2="75"
-              stroke="var(--color-border-soft)"
-              strokeWidth="1"
-            />
+            {/* Background Grid Lines */}
+            <line x1="0" y1="60" x2="900" y2="60" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="0" y1="120" x2="900" y2="120" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="0" y1="180" x2="900" y2="180" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
 
-            <text x="10" y="14" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">
-              150 m
-            </text>
-            <text x="10" y="49" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">
-              75 m
-            </text>
-            <text x="10" y="79" fill="var(--color-text-faint)" fontSize="8" fontWeight="bold">
-              0 m
-            </text>
-
+            {/* Circuit Vector Polyline */}
             <path
-              d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 T 270 45 T 320 18 T 370 50 T 420 58 T 470 20 T 520 50 T 570 70 T 630 18 T 670 45 T 720 70 T 760 75 L 760 75 L 30 75 Z"
-              fill="var(--color-surface-muted)"
-            />
-            <path
-              d="M 30 75 Q 60 70 80 50 T 130 35 T 180 20 T 220 55 T 270 45 T 320 18 T 370 50 T 420 58 T 470 20 T 520 50 T 570 70 T 630 18 T 670 45 T 720 70 T 760 75"
-              stroke="var(--color-text-muted)"
-              strokeWidth="1.5"
+              d="M 60 180 C 180 140, 240 200, 340 100 C 440 40, 520 80, 600 130 C 680 170, 780 110, 840 70"
+              stroke="var(--color-primary)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
 
-            <line
-              x1="477"
-              y1="20"
-              x2="477"
-              y2="75"
-              stroke="var(--color-border)"
-              strokeWidth="1"
-              strokeDasharray="2 2"
-            />
-            <circle
-              cx="477"
-              cy="20"
-              r="3"
-              style={{ fill: sportColor }}
-              stroke="var(--color-surface)"
-              strokeWidth="1.5"
-            />
+            {/* Segment Pin 1 (Binissalem) */}
+            <g transform="translate(340, 100)">
+              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
+            </g>
+
+            {/* Segment Pin 2 (Badia de Palma) */}
+            <g transform="translate(600, 130)">
+              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
+            </g>
+
+            {/* Start Pin */}
+            <circle cx="60" cy="180" r="6" fill="var(--color-text-strong)" />
+            {/* Finish Pin */}
+            <circle cx="840" cy="70" r="6" style={{ fill: 'var(--color-sport-cycling)' }} />
           </svg>
 
-          <div className="absolute top-1 left-[58%] -translate-x-1/2 bg-[color:var(--color-surface)] px-2 py-0.5 rounded-full border border-[color:var(--color-border)] shadow-2xs text-3xs font-extrabold text-[color:var(--color-text-strong)]">
-            km 40,5 · 95 m
+          {/* Floating Elevation Marker */}
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
+            <span>Palma (12m) ➔ Alaró (285m) ➔ Palma</span>
+          </div>
+        </div>
+
+        {/* Elevation Profile Mini Bar */}
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+            <span>PERFIL DE ALTITUD EN RUTA</span>
+            <span>MÁX 285 m · MIN 12 m</span>
           </div>
 
-          <div className="flex justify-between px-6 pt-1 text-3xs font-bold text-[color:var(--color-text-faint)]">
+          <div className="h-10 w-full rounded-xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] p-1">
+            <svg className="h-full w-full" viewBox="0 0 800 30" fill="none" preserveAspectRatio="none">
+              <path
+                d="M 0 25 L 120 20 L 250 12 L 380 5 L 500 15 L 650 22 L 800 10 L 800 30 L 0 30 Z"
+                fill="var(--color-accent)"
+                opacity="0.3"
+              />
+              <path
+                d="M 0 25 L 120 20 L 250 12 L 380 5 L 500 15 L 650 22 L 800 10"
+                stroke="var(--color-text-strong)"
+                strokeWidth="2"
+              />
+            </svg>
+          </div>
+
+          <div className="flex justify-between px-2 pt-1 text-xs font-bold text-[color:var(--color-text-faint)]">
             <span>0</span>
             <span>10</span>
             <span>20</span>
@@ -165,9 +149,9 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
         {/* Rutas Alternativas Panel */}
         <div className="flex flex-col gap-5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]">
+              <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs">
                 <Sparkles size={14} />
               </div>
               <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
@@ -176,13 +160,13 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
             </div>
 
             {/* Pill Capsule Selector: Siku | Comunidad · 34 | Manual */}
-            <div className="inline-flex items-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1 text-3xs font-bold">
+            <div className="inline-flex items-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setActiveFilter('siku')}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'siku'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -191,9 +175,9 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
               <button
                 type="button"
                 onClick={() => setActiveFilter('comunidad')}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'comunidad'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -202,9 +186,9 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
               <button
                 type="button"
                 onClick={() => setActiveFilter('manual')}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1 transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'manual'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -256,7 +240,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                     <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
                       {route.title}
                     </span>
-                    <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                    <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
                       {route.desc}
                     </span>
                   </div>
@@ -264,7 +248,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded-full border px-2.5 py-1 text-3xs font-extrabold ${route.badgeStyle}`}
+                    className={`rounded-full border px-3 py-0.5 text-xs font-bold ${route.badgeStyle}`}
                   >
                     {route.badge}
                   </span>
@@ -278,20 +262,20 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
           </div>
 
           {/* Bottom Community Footer Row */}
-          <div className="flex items-center justify-between border-t border-[color:var(--color-border-soft)] pt-4">
+          <div className="flex items-center justify-between border-t border-[color:var(--color-border-soft)] pt-4 flex-wrap gap-3">
             <div className="flex items-center gap-2">
               <div className="flex -space-x-2 overflow-hidden">
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-purple-600 text-3xs font-black text-white ring-2 ring-[color:var(--color-surface)]">
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white ring-2 ring-[color:var(--color-surface)]">
                   L
                 </span>
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-600 text-3xs font-black text-white ring-2 ring-[color:var(--color-surface)]">
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white ring-2 ring-[color:var(--color-surface)]">
                   M
                 </span>
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-blue-600 text-3xs font-black text-white ring-2 ring-[color:var(--color-surface)]">
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-2 ring-[color:var(--color-surface)]">
                   S
                 </span>
               </div>
-              <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
                 Laura, Marc y 32 más han publicado rutas por esta zona
               </span>
             </div>
@@ -301,7 +285,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 eventId="planning.calendar.session_detail.complete"
                 variant="ghost"
                 size="sm"
-                className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface)] h-auto"
+                className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface)] h-auto"
               >
                 <RefreshCw size={12} /> Generar otra
               </Button>
@@ -309,7 +293,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 eventId="planning.calendar.session_detail.complete"
                 variant="ghost"
                 size="sm"
-                className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-3xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 <Plus size={12} /> Crear ruta
               </Button>
@@ -319,7 +303,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
         {/* Right Panel: Tus Segmentos · 2 Logros */}
         <div className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
-          <span className="text-3xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
+          <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
             TUS SEGMENTOS · 2 LOGROS
           </span>
 
@@ -334,13 +318,13 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                   <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
                     Subida a Binissalem
                   </span>
-                  <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                  <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
                     6,6 km · 2,1 %
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[color:var(--color-accent)] px-1.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase shadow-2xs">
+                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase shadow-2xs">
                   PR
                 </span>
                 <span className="text-xs font-black text-[color:var(--color-text-strong)]">
@@ -359,13 +343,13 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                   <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
                     Sprint Badia de Palma
                   </span>
-                  <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                  <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
                     0,8 km · 402 W
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[color:var(--color-accent)] px-1.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase shadow-2xs">
+                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase shadow-2xs">
                   PR
                 </span>
                 <span className="text-xs font-black text-[color:var(--color-text-strong)]">
@@ -384,13 +368,13 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                   <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
                     Repecho de Santa Eugènia
                   </span>
-                  <span className="text-3xs font-semibold text-[color:var(--color-text-faint)]">
+                  <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
                     1,8 km · 5,2 %
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-3xs font-extrabold text-[color:var(--color-text-muted)] uppercase border border-[color:var(--color-border-soft)]">
+                <span className="rounded bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-text-muted)] uppercase border border-[color:var(--color-border-soft)]">
                   2º
                 </span>
                 <span className="text-xs font-black text-[color:var(--color-text-strong)]">
