@@ -5,79 +5,96 @@ import { Flame, Trophy } from 'lucide-react';
 export function SessionDetailPerformanceTab() {
   return (
     <div
-      className="flex flex-col gap-6 rounded-2xl border border-[#26282a] bg-[#141617] p-6 sm:p-8 text-white shadow-2xl select-none"
+      className="flex flex-col gap-6 rounded-2xl border border-[#2E3033] bg-[#141617] p-6 sm:p-8 text-white shadow-2xl select-none"
       data-component-id="CMP-SessionDetailPerformanceTab"
     >
-      {/* Top Header Metrics Row (1:1 Figma Node 18686:5014) */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center border-b border-[#26282a] pb-6">
-        <div className="flex flex-col items-center justify-center border-r border-[#26282a] last:border-r-0 pr-2">
-          <span className="text-3xs font-extrabold tracking-widest text-[#64748b] uppercase text-center">
+      {/* Top Header Metrics Row (1:1 Exact Figma Node 18686:5015 SVG Specs) */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-0 items-center justify-between border-b border-[#2E3033] pb-6">
+        {/* Col 1: FTP Estimado */}
+        <div className="flex flex-col items-center justify-center text-center px-4">
+          <span className="text-3xs font-extrabold tracking-widest text-[#9CA1A8] uppercase">
             FTP ESTIMADO
           </span>
-          <span className="text-3xl font-black text-[#22c55e] text-center mt-1">
-            245 <span className="text-xs font-bold text-[#22c55e]">W</span>
+          <span className="text-3xl font-black text-[#CCFF00] tracking-tight mt-1">
+            245 <span className="text-xs font-extrabold text-[#9CA1A8]">W</span>
           </span>
         </div>
 
-        <div className="flex flex-col items-center justify-center border-r border-[#26282a] last:border-r-0 px-2">
-          <span className="text-3xs font-extrabold tracking-widest text-[#64748b] uppercase text-center">
+        {/* Divider 1 */}
+        <div className="hidden sm:block h-10 w-[1px] bg-[#2E3033] justify-self-center" />
+
+        {/* Col 2: Potencia Relativa */}
+        <div className="flex flex-col items-center justify-center text-center px-4">
+          <span className="text-3xs font-extrabold tracking-widest text-[#9CA1A8] uppercase">
             POTENCIA RELATIVA
           </span>
-          <span className="text-3xl font-black text-white text-center mt-1">
-            3,4 <span className="text-xs font-bold text-[#94a3b8]">W/kg</span>
+          <span className="text-3xl font-black text-white tracking-tight mt-1">
+            3,4 <span className="text-xs font-extrabold text-[#9CA1A8]">W/kg</span>
           </span>
         </div>
 
-        <div className="flex flex-col items-center justify-center border-r border-[#26282a] last:border-r-0 px-2">
-          <span className="text-3xs font-extrabold tracking-widest text-[#64748b] uppercase text-center">
+        {/* Divider 2 */}
+        <div className="hidden sm:block h-10 w-[1px] bg-[#2E3033] justify-self-center" />
+
+        {/* Col 3: Carga TSS */}
+        <div className="flex flex-col items-center justify-center text-center px-4">
+          <span className="text-3xs font-extrabold tracking-widest text-[#9CA1A8] uppercase">
             CARGA · TSS
           </span>
-          <span className="text-3xl font-black text-white text-center mt-1">158</span>
+          <span className="text-3xl font-black text-white tracking-tight mt-1">158</span>
         </div>
 
-        <div className="flex flex-col items-center justify-center border-r border-[#26282a] last:border-r-0 px-2">
-          <span className="text-3xs font-extrabold tracking-widest text-[#64748b] uppercase text-center">
+        {/* Divider 3 */}
+        <div className="hidden sm:block h-10 w-[1px] bg-[#2E3033] justify-self-center" />
+
+        {/* Col 4: Intensidad IF */}
+        <div className="flex flex-col items-center justify-center text-center px-4">
+          <span className="text-3xs font-extrabold tracking-widest text-[#9CA1A8] uppercase">
             INTENSIDAD · IF
           </span>
-          <span className="text-3xl font-black text-white text-center mt-1">0,77</span>
+          <span className="text-3xl font-black text-white tracking-tight mt-1">0,77</span>
         </div>
 
-        <div className="flex flex-col items-center justify-center col-span-2 sm:col-span-1 px-2">
-          <span className="text-3xs font-extrabold tracking-widest text-[#64748b] uppercase text-center">
+        {/* Divider 4 */}
+        <div className="hidden sm:block h-10 w-[1px] bg-[#2E3033] justify-self-center" />
+
+        {/* Col 5: Desacople PW:FC */}
+        <div className="flex flex-col items-center justify-center text-center px-4 col-span-2 sm:col-span-1">
+          <span className="text-3xs font-extrabold tracking-widest text-[#9CA1A8] uppercase">
             DESACOPLE PW:FC
           </span>
-          <span className="text-3xl font-black text-[#f59e0b] text-center mt-1">+4,2</span>
+          <span className="text-3xl font-black text-[#FBBF24] tracking-tight mt-1">+4,2</span>
         </div>
       </div>
 
-      {/* Record Badges Row (Exact Figma Lime/Green Pills 1:1) */}
+      {/* Record Badges Row (Exact Figma 1:1 #CCFF00 Fill 0.12 / Stroke 0.35) */}
       <div className="flex items-center justify-center gap-3 flex-wrap text-center">
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#82991b] bg-[#1a2305] px-4 py-1.5 text-xs font-bold text-[#b8e600] shadow-xs">
-          <Trophy size={14} className="text-[#eab308] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
+          <Trophy size={14} className="text-white shrink-0" />
           Nuevo récord de 20 min · 262 W · +8 W vs. tu mejor marca
         </span>
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#82991b] bg-[#1a2305] px-4 py-1.5 text-xs font-bold text-[#b8e600] shadow-xs">
-          <Flame size={14} className="text-[#eab308] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
+          <Flame size={14} className="text-white shrink-0" />
           Mejor 5 min del mes · 305 W
         </span>
       </div>
 
       {/* Power Curve Chart Section */}
       <div className="flex flex-col gap-3 pt-2">
-        <div className="flex items-center justify-between text-3xs font-extrabold text-[#64748b] uppercase tracking-widest flex-wrap gap-2">
+        <div className="flex items-center justify-between text-3xs font-extrabold text-[#9CA1A8] uppercase tracking-widest flex-wrap gap-2">
           <span className="text-center w-full sm:w-auto">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
           <div className="flex items-center justify-center gap-4 w-full sm:w-auto">
-            <span className="flex items-center gap-1.5 text-[#22c55e] font-extrabold">
-              <span className="size-2 rounded-full bg-[#22c55e]" /> esta sesión · mejora
+            <span className="flex items-center gap-1.5 text-[#CCFF00] font-extrabold">
+              <span className="size-2 rounded-full bg-[#CCFF00]" /> esta sesión · mejora
             </span>
-            <span className="flex items-center gap-1.5 text-[#64748b] font-extrabold">
-              <span className="size-2 rounded-full bg-[#64748b]" /> --- histórico 90 días
+            <span className="flex items-center gap-1.5 text-[#9CA1A8] font-extrabold">
+              <span className="size-2 rounded-full bg-[#9CA1A8]" /> --- histórico 90 días
             </span>
           </div>
         </div>
 
         {/* SVG Curve Container */}
-        <div className="relative h-56 w-full bg-[#181a1c] rounded-xl border border-[#26282a] p-4">
+        <div className="relative h-56 w-full bg-[#181a1c] rounded-xl border border-[#2E3033] p-4">
           <svg
             className="h-full w-full"
             viewBox="0 0 800 140"
@@ -85,30 +102,30 @@ export function SessionDetailPerformanceTab() {
             preserveAspectRatio="none"
           >
             <defs>
-              <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#22c55e" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#22c55e" stopOpacity="0.02" />
+              <linearGradient id="limeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#CCFF00" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
-            {/* Filled Emerald Area under active line */}
+            {/* Filled Lime Area under active line */}
             <path
               d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82 L 760 115 L 40 115 Z"
-              fill="url(#greenGrad)"
+              fill="url(#limeGrad)"
             />
 
             {/* Dashed 90-day baseline stroke line */}
             <path
               d="M 40 75 L 150 80 L 280 85 L 410 90 L 540 95 L 670 100 L 760 103"
-              stroke="#64748b"
+              stroke="#9CA1A8"
               strokeWidth="2"
               strokeDasharray="4 4"
             />
 
-            {/* Active session improvement line (Emerald) */}
+            {/* Active session improvement line (Lime #CCFF00) */}
             <path
               d="M 40 25 L 150 35 L 280 45 L 410 60 L 540 70 L 670 78 L 760 82"
-              stroke="#22c55e"
+              stroke="#CCFF00"
               strokeWidth="3"
             />
 
@@ -124,12 +141,12 @@ export function SessionDetailPerformanceTab() {
             ].map((pt, idx) => (
               <g key={idx}>
                 {/* Baseline dot & text */}
-                <circle cx={pt.x} cy={pt.baseY} r="3" fill="#64748b" />
+                <circle cx={pt.x} cy={pt.baseY} r="3" fill="#9CA1A8" />
                 <text
                   x={pt.x}
                   y={pt.baseY + 11}
                   textAnchor="middle"
-                  fill="#64748b"
+                  fill="#9CA1A8"
                   fontSize="8.5"
                   fontWeight="bold"
                 >
@@ -137,12 +154,12 @@ export function SessionDetailPerformanceTab() {
                 </text>
 
                 {/* Active line dot & text */}
-                <circle cx={pt.x} cy={pt.y} r="4" fill="#22c55e" stroke="#141617" strokeWidth="2" />
+                <circle cx={pt.x} cy={pt.y} r="4" fill="#CCFF00" stroke="#141617" strokeWidth="2" />
                 <text
                   x={pt.x}
                   y={pt.y - 8}
                   textAnchor="middle"
-                  fill="#22c55e"
+                  fill="#CCFF00"
                   fontSize="9.5"
                   fontWeight="black"
                 >
@@ -154,7 +171,7 @@ export function SessionDetailPerformanceTab() {
                   x={pt.x}
                   y={134}
                   textAnchor="middle"
-                  fill="#64748b"
+                  fill="#9CA1A8"
                   fontSize="9"
                   fontWeight="extrabold"
                 >
@@ -167,12 +184,12 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* Power Table (1:1 Figma Grid Layout) */}
-      <div className="flex flex-col gap-2 rounded-xl bg-[#181a1c] p-5 border border-[#26282a]">
-        <div className="grid grid-cols-[110px_150px_130px_1fr] text-3xs font-extrabold text-[#64748b] uppercase tracking-wider pb-2.5 border-b border-[#26282a]">
+      <div className="flex flex-col gap-2 rounded-xl bg-[#181a1c] p-5 border border-[#2E3033]">
+        <div className="grid grid-cols-[110px_150px_130px_1fr] text-3xs font-extrabold text-[#9CA1A8] uppercase tracking-wider pb-2.5 border-b border-[#2E3033]">
           <span>DURACIÓN</span>
           <span>HISTÓRICO 90 DÍAS</span>
-          <span className="text-[#22c55e]">ESTA SESIÓN</span>
-          <span className="text-[#22c55e]">MEJORA</span>
+          <span className="text-[#CCFF00]">ESTA SESIÓN</span>
+          <span className="text-[#CCFF00]">MEJORA</span>
         </div>
 
         {[
@@ -186,19 +203,19 @@ export function SessionDetailPerformanceTab() {
         ].map((row, idx) => (
           <div
             key={idx}
-            className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[#26282a]/40 last:border-b-0"
+            className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[#2E3033]/40 last:border-b-0"
           >
-            <span className="text-[#cbd5e1] font-extrabold">{row.dur}</span>
-            <span className="text-[#64748b]">{row.hist}</span>
-            <span className="text-[#22c55e] font-black">{row.sess}</span>
+            <span className="text-white font-extrabold">{row.dur}</span>
+            <span className="text-[#9CA1A8]">{row.hist}</span>
+            <span className="text-[#CCFF00] font-black">{row.sess}</span>
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
                 <div
-                  className="h-full bg-[#22c55e] rounded-full"
+                  className="h-full bg-[#CCFF00] rounded-full"
                   style={{ width: `${row.pct}%` }}
                 />
               </div>
-              <span className="text-[#22c55e] text-xs font-black shrink-0">{row.diff}</span>
+              <span className="text-[#CCFF00] text-xs font-black shrink-0">{row.diff}</span>
             </div>
           </div>
         ))}
@@ -206,15 +223,15 @@ export function SessionDetailPerformanceTab() {
 
       {/* Tiempo en Zonas de Potencia Section (Exact Figma 1:1) */}
       <div className="flex flex-col gap-3 pt-2">
-        <span className="text-center text-3xs font-extrabold text-[#64748b] uppercase tracking-widest">
+        <span className="text-center text-3xs font-extrabold text-[#9CA1A8] uppercase tracking-widest">
           TIEMPO EN ZONAS DE POTENCIA
         </span>
 
         <div className="flex flex-col gap-2.5">
           {[
             { zone: 'Z1', title: '≤ 137 W', bg: 'bg-[#2563eb]', text: 'text-white', pct: 18, time: '0:29', barColor: '#2563eb' },
-            { zone: 'Z2', title: '138-186 W', bg: 'bg-[#22c55e]', text: 'text-black', pct: 34, time: '0:54', barColor: '#22c55e' },
-            { zone: 'Z3', title: '187-223 W', bg: 'bg-[#eab308]', text: 'text-black', pct: 27, time: '0:43', barColor: '#eab308' },
+            { zone: 'Z2', title: '138-186 W', bg: 'bg-[#CCFF00]', text: 'text-black', pct: 34, time: '0:54', barColor: '#CCFF00' },
+            { zone: 'Z3', title: '187-223 W', bg: 'bg-[#FBBF24]', text: 'text-black', pct: 27, time: '0:43', barColor: '#FBBF24' },
             { zone: 'Z4', title: '224-261 W', bg: 'bg-[#f97316]', text: 'text-black', pct: 15, time: '0:24', barColor: '#f97316' },
             { zone: 'Z5', title: '> 261 W', bg: 'bg-[#ef4444]', text: 'text-white', pct: 6, time: '0:10', barColor: '#ef4444' },
           ].map((z) => (
@@ -224,7 +241,7 @@ export function SessionDetailPerformanceTab() {
               >
                 {z.zone}
               </span>
-              <span className="w-20 text-3xs font-bold text-[#64748b] shrink-0">{z.title}</span>
+              <span className="w-20 text-3xs font-bold text-[#9CA1A8] shrink-0">{z.title}</span>
               <div className="h-3 w-full overflow-hidden rounded-full bg-[#1e2227]">
                 <div
                   className="h-full rounded-full"
@@ -234,7 +251,7 @@ export function SessionDetailPerformanceTab() {
               <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
                 {z.time}
               </span>
-              <span className="w-12 text-right text-3xs font-bold text-[#64748b] shrink-0">
+              <span className="w-12 text-right text-3xs font-bold text-[#9CA1A8] shrink-0">
                 {z.pct} %
               </span>
             </div>
@@ -243,7 +260,7 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* Footer Subtext (Exact 1:1 Figma) */}
-      <span className="text-center text-3xs font-bold text-[#64748b] pt-2">
+      <span className="text-center text-3xs font-bold text-[#9CA1A8] pt-2">
         FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con Garmin Edge 530
       </span>
     </div>
