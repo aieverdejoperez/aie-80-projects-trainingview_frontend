@@ -141,6 +141,14 @@ export function SeasonRoadmap() {
   );
   const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
 
+  const todayOffsetPct = useMemo(() => {
+    const activeWeek = weekMarkers.find((w) => w.isCurrentWeek);
+    if (activeWeek) {
+      return activeWeek.offsetPct + activeWeek.widthPct / 2;
+    }
+    return 50.86;
+  }, [weekMarkers]);
+
   return (
     <div className="tv-fade-up space-y-2">
       <header className="flex items-center gap-2">
@@ -174,8 +182,20 @@ export function SeasonRoadmap() {
         </div>
       </header>
 
-      <div className="overflow-x-auto">
-        <div style={{ minWidth: `${timelineMinWidth}px` }}>
+      <div className="overflow-x-auto pt-4 pb-2">
+        <div style={{ minWidth: `${timelineMinWidth}px` }} className="relative">
+          {/* ── VERTICAL "HOY" (TODAY) PIN INDICATOR LINE ── */}
+          <div
+            className="pointer-events-none absolute bottom-0 top-0 z-30 flex flex-col items-center"
+            style={{ left: `${todayOffsetPct}%` }}
+          >
+            <div className="absolute -top-3.5 z-30 flex items-center gap-1 rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] px-2 py-0.5 text-3xs font-black uppercase tracking-wider shadow-md border border-white shrink-0 select-none">
+              HOY
+            </div>
+            <div className="mt-2.5 size-2 rounded-full bg-[color:var(--color-primary)] ring-2 ring-white shadow-xs shrink-0" />
+            <div className="h-full w-0.5 bg-[color:var(--color-primary)] shadow-2xs opacity-90" />
+          </div>
+
           {/* ── MACROCICLOS ── */}
           <SectionLabel>Macrociclos</SectionLabel>
           <div className="relative h-10 w-full">
