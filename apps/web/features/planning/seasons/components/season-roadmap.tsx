@@ -365,7 +365,11 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
     <button
       type="button"
       onClick={() => selectMacro(macro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer flex-col items-start justify-center overflow-hidden rounded-md px-2.5 text-left shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer flex-col items-start justify-center overflow-hidden rounded-md px-2.5 text-left shadow-xs transition-all duration-150 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 shadow-md z-20 scale-[1.01]'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
@@ -422,7 +426,11 @@ function MesoBar({
     <button
       type="button"
       onClick={() => selectMeso(macroId, meso.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-xs transition-all duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 shadow-md z-20 scale-105'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
@@ -481,14 +489,18 @@ function MicroBar({
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-sm text-3xs font-bold shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-sm text-3xs font-bold shadow-xs transition-all duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 z-20 scale-110 font-black'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
         backgroundColor: isSelected ? normalFg : normalBg,
         color: isSelected ? 'white' : normalFg,
         animationDelay: `${delay}ms`,
-        ...(isSelected ? { boxShadow: `0 0 0 1.5px ${normalFg}` } : {}),
+        ...(isSelected ? { boxShadow: `0 0 0 2px var(--color-text-strong)` } : {}),
       }}
       title={`${micro.name} · ${micro.focus}`}
       aria-pressed={isSelected}
