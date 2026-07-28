@@ -1,5 +1,6 @@
 'use client';
 
+import { getZoneColorInfo } from '@/shared/ui';
 import { Flame, Trophy } from 'lucide-react';
 
 export function SessionDetailPerformanceTab() {
@@ -227,7 +228,7 @@ export function SessionDetailPerformanceTab() {
         ))}
       </div>
 
-      {/* 5. TIEMPO EN ZONAS DE POTENCIA (TrainingView Canonical Coach Ramp: Z1 Verde -> Z2 Amarillo -> Z3 Naranja -> Z4 Rojo -> Z5 Morado) */}
+      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Official Canonical App Tokens getZoneColorInfo(zone)) */}
       <div className="flex flex-col gap-3 pt-2">
         <span className="text-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
           TIEMPO EN ZONAS DE POTENCIA
@@ -235,34 +236,39 @@ export function SessionDetailPerformanceTab() {
 
         <div className="flex flex-col gap-2.5">
           {[
-            { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29', color: '#22c55e' },
-            { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54', color: '#eab308' },
-            { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43', color: '#f97316' },
-            { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24', color: '#ef4444' },
-            { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10', color: '#a855f7' },
-          ].map((z) => (
-            <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
-              <span
-                className="flex size-6 shrink-0 items-center justify-center rounded text-white text-3xs font-black shadow-2xs select-none"
-                style={{ backgroundColor: z.color }}
-              >
-                {z.zone}
-              </span>
-              <span className="w-20 text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>{z.title}</span>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-[#1e2227]">
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${z.pct}%`, backgroundColor: z.color }}
-                />
+            { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29' },
+            { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54' },
+            { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43' },
+            { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24' },
+            { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10' },
+          ].map((z) => {
+            const zInfo = getZoneColorInfo(z.zone);
+            return (
+              <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
+                <span
+                  className="flex size-6 shrink-0 items-center justify-center rounded text-white text-3xs font-black shadow-2xs select-none"
+                  style={{ backgroundColor: zInfo.token }}
+                >
+                  {z.zone}
+                </span>
+                <span className="w-20 text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
+                  {z.title}
+                </span>
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#1e2227]">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${z.pct}%`, backgroundColor: zInfo.token }}
+                  />
+                </div>
+                <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
+                  {z.time}
+                </span>
+                <span className="w-12 text-right text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
+                  {z.pct} %
+                </span>
               </div>
-              <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
-                {z.time}
-              </span>
-              <span className="w-12 text-right text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
-                {z.pct} %
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
