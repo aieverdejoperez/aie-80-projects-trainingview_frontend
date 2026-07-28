@@ -1455,7 +1455,8 @@ export function SessionDetailSikuTab({
             return (
               <div
                 key={block.id}
-                onClick={() => toggleExpandBlock(block.id)}
+                onClick={(e) => handleStartEdit(e, block)}
+                title="Hacer clic para desplegar y editar este bloque"
                 className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
                     ? 'border-2 border-[color:var(--color-border-soft,#e2e8f0)] shadow-sm'
@@ -1472,20 +1473,10 @@ export function SessionDetailSikuTab({
                     {/* Solid Zone Badges */}
                     {block.zonesList && block.zonesList.length > 0 ? (
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {block.zonesList.map((z, idx) => (
+                        {block.zonesList.map((z) => (
                           <span
                             key={z.code}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedZoneIndex((prev) => (prev === idx ? null : idx));
-                              if (!block.expanded) {
-                                toggleExpandBlock(block.id);
-                              }
-                            }}
-                            title={`Ver detalles de ${z.code}`}
-                            className={`rounded-md ${z.color} px-2.5 py-0.5 text-xs font-black shadow-2xs cursor-pointer hover:scale-105 transition ${
-                              selectedZoneIndex === idx ? 'ring-2 ring-slate-900 ring-offset-1' : ''
-                            }`}
+                            className={`rounded-md ${z.color} px-2.5 py-0.5 text-xs font-black shadow-2xs`}
                           >
                             {z.code}
                           </span>
@@ -1624,27 +1615,25 @@ export function SessionDetailSikuTab({
                       {block.distance} · {block.duration}
                     </span>
 
-                    {/* ONLY RENDER EDIT PENCIL & TRASH BUTTONS ON THE SELECTED BLOCK */}
-                    {isSelected && (
-                      <div className="flex items-center gap-1 shrink-0 animate-in fade-in-0 duration-200">
-                        <button
-                          type="button"
-                          onClick={(e) => handleStartEdit(e, block)}
-                          title="Editar bloque interactivo"
-                          className="p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => handleRemoveBlock(e, block.id)}
-                          title="Eliminar bloque"
-                          className="p-1.5 text-red-500 hover:text-red-700 transition rounded-full hover:bg-red-50"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    )}
+                    {/* ALWAYS RENDER EDIT PENCIL & TRASH BUTTONS */}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => handleStartEdit(e, block)}
+                        title="Editar bloque interactivo"
+                        className="p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleRemoveBlock(e, block.id)}
+                        title="Eliminar bloque"
+                        className="p-1.5 text-red-500 hover:text-red-700 transition rounded-full hover:bg-red-50"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1659,162 +1648,155 @@ export function SessionDetailSikuTab({
                 )}
 
                 {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18895-25882) */}
-                {block.expanded && (
-                  <div className="mt-2 flex flex-col gap-2 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-3.5 px-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
-                    {((block.isMultiZone && block.multiZones && block.multiZones.length > 0) || (block.zonesList && block.zonesList.length > 1)) ? (
-                      <div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
-                        {(
-                          block.multiZones && block.multiZones.length > 0
-                            ? block.multiZones
-                            : block.zonesList!.map((z, i) => ({
-                                zone: z.code,
-                                zoneColor: z.color,
-                                label: `Tramo ${z.code}`,
-                                reps: block.repsPorSerie || `${block.numSeries || '1'}×`,
-                                dist: block.distance,
-                                time: block.duration,
-                                pace: block.pace,
-                                hr: 'FC 140-176',
-                                rest: block.recuperacion || 'desc 30 s',
-                                rpe: `RPE ${5 + i}`,
-                                pct: `${Math.round(100 / block.zonesList!.length)}%`,
-                              }))
-                        ).map((mz, idx) => {
-                          const zInfo = getZoneColorInfo(mz.zone);
-                          const isOnyxText =
-                            mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
-                          const isHighlighted = selectedZoneIndex === null || selectedZoneIndex === idx;
+                <div className="mx-4 mb-3.5 flex flex-col gap-2 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-3.5 px-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
+                  {((block.isMultiZone && block.multiZones && block.multiZones.length > 0) || (block.zonesList && block.zonesList.length > 1)) ? (
+                    <div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
+                      {(
+                        block.multiZones && block.multiZones.length > 0
+                          ? block.multiZones
+                          : block.zonesList!.map((z, i) => ({
+                              zone: z.code,
+                              zoneColor: z.color,
+                              label: `Tramo ${z.code}`,
+                              reps: block.repsPorSerie || `${block.numSeries || '1'}×`,
+                              dist: block.distance,
+                              time: block.duration,
+                              pace: block.pace,
+                              hr: 'FC 140-176',
+                              rest: block.recuperacion || 'desc 30 s',
+                              rpe: `RPE ${5 + i}`,
+                              pct: `${Math.round(100 / block.zonesList!.length)}%`,
+                            }))
+                      ).map((mz, idx) => {
+                        const zInfo = getZoneColorInfo(mz.zone);
+                        const isOnyxText =
+                          mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
 
-                          return (
-                            <div
-                              key={idx}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedZoneIndex((prev) => (prev === idx ? null : idx));
-                              }}
-                              className={`flex items-center justify-between gap-3 transition cursor-pointer p-1 rounded-lg ${
-                                idx === 0 ? '' : 'pt-2'
-                              } ${isHighlighted ? 'opacity-100 font-bold' : 'opacity-40 hover:opacity-80'}`}
-                            >
-                              <div className="flex items-center gap-2 flex-wrap text-xs">
-                                <span
-                                  className={`rounded-md ${mz.zoneColor || zInfo.bgClass} ${
-                                    isOnyxText
-                                      ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
-                                      : 'text-white'
-                                  } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
-                                >
-                                  {mz.zone}
-                                </span>
-                                <span className="font-black text-[color:var(--color-text-strong)]">
-                                  {mz.reps}
-                                </span>
-                                {mz.dist && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.dist}
-                                    </span>
-                                  </>
-                                )}
-                                {mz.time && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.time}
-                                    </span>
-                                  </>
-                                )}
-                                {mz.pace && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.pace}
-                                    </span>
-                                  </>
-                                )}
-                                {mz.hr && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.hr}
-                                    </span>
-                                  </>
-                                )}
-                                {mz.rest && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.rest}
-                                    </span>
-                                  </>
-                                )}
-                                {mz.rpe && (
-                                  <>
-                                    <span className="text-[color:var(--color-text-faint)]">·</span>
-                                    <span className="text-[color:var(--color-text-muted)]">
-                                      {mz.rpe}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-
-                              <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
-                                {mz.pct}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      /* Single Zone Horizontal Row (Figma 1:1 Node 18895-25882) */
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className={`rounded-md ${
-                              block.badgeColor || getZoneColorInfo(block.badgeText || 'Z3').bgClass
-                            } ${
-                              block.badgeText === 'Z1' ||
-                              block.badgeText === 'Z2' ||
-                              block.badgeText === 'Z3'
-                                ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
-                                : 'text-white'
-                            } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
+                        return (
+                          <div
+                            key={idx}
+                            className={`flex items-center justify-between gap-3 ${
+                              idx === 0 ? '' : 'pt-2'
+                            }`}
                           >
-                            {block.badgeText || 'Z3'}
-                          </span>
-                          <span className="font-black text-[color:var(--color-text-strong)]">
-                            {block.numSeries || '5'}×{block.trabajoDist || '400m'}
-                          </span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">
-                            {block.distance || '2000 m'}
-                          </span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">
-                            {block.duration}
-                          </span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">
-                            {block.pace || "1'38/100m"}
-                          </span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">FC 150-160</span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">
-                            desc {block.recuperacion || '30 s'}
-                          </span>
-                          <span className="text-[color:var(--color-text-faint)]">·</span>
-                          <span className="text-[color:var(--color-text-muted)]">RPE 6</span>
-                        </div>
+                            <div className="flex items-center gap-2 flex-wrap text-xs">
+                              <span
+                                className={`rounded-md ${mz.zoneColor || zInfo.bgClass} ${
+                                  isOnyxText
+                                    ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                                    : 'text-white'
+                                } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
+                              >
+                                {mz.zone}
+                              </span>
+                              <span className="font-black text-[color:var(--color-text-strong)]">
+                                {mz.reps}
+                              </span>
+                              {mz.dist && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.dist}
+                                  </span>
+                                </>
+                              )}
+                              {mz.time && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.time}
+                                  </span>
+                                </>
+                              )}
+                              {mz.pace && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.pace}
+                                  </span>
+                                </>
+                              )}
+                              {mz.hr && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.hr}
+                                  </span>
+                                </>
+                              )}
+                              {mz.rest && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.rest}
+                                  </span>
+                                </>
+                              )}
+                              {mz.rpe && (
+                                <>
+                                  <span className="text-[color:var(--color-text-faint)]">·</span>
+                                  <span className="text-[color:var(--color-text-muted)]">
+                                    {mz.rpe}
+                                  </span>
+                                </>
+                              )}
+                            </div>
 
-                        <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
-                          100%
+                            <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
+                              {mz.pct}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    /* Single Zone Horizontal Row (Figma 1:1 Node 18895-25882) */
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`rounded-md ${
+                            block.badgeColor || getZoneColorInfo(block.badgeText || 'Z3').bgClass
+                          } ${
+                            block.badgeText === 'Z1' ||
+                            block.badgeText === 'Z2' ||
+                            block.badgeText === 'Z3'
+                              ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                              : 'text-white'
+                          } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
+                        >
+                          {block.badgeText || 'Z3'}
                         </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          {block.numSeries || '5'}×{block.trabajoDist || '400m'}
+                        </span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">
+                          {block.distance || '2000 m'}
+                        </span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">
+                          {block.duration}
+                        </span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">
+                          {block.pace || "1'38/100m"}
+                        </span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">FC 150-160</span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">
+                          desc {block.recuperacion || '30 s'}
+                        </span>
+                        <span className="text-[color:var(--color-text-faint)]">·</span>
+                        <span className="text-[color:var(--color-text-muted)]">RPE 6</span>
                       </div>
-                    )}
-                  </div>
-                )}
+
+                      <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
+                        100%
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
