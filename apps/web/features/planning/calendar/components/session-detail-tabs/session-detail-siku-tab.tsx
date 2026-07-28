@@ -1169,20 +1169,20 @@ export function SessionDetailSikuTab({
                     </div>
                   </div>
 
-                  {/* 5-LEVEL NESTED TREE GUIDED CONTAINER (FIGMA 1:1 SCREENSHOT NODE 18879:30103) */}
-                  <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
+                  {/* 5-LEVEL TREE CONTAINER WITH L-SHAPED CONNECTORS (FIGMA 1:1) */}
+                  <div className="flex flex-col gap-4 mt-1">
 
                     {/* LEVEL 2: Series */}
-                    <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
-                      {/* L-shaped tree branch connector (Figma 1:1) */}
-                      <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+                    <div className="relative ml-5 sm:ml-6 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      {/* L-shaped branch connector */}
+                      <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
                       <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             2
                           </span>
-                          <div className="flex flex-col">
+                          <div className="flex items-center gap-2">
                             <span className="text-xs font-black text-[color:var(--color-text-strong)]">Series</span>
                             <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">5 series · 400 m</span>
                           </div>
@@ -1193,7 +1193,7 @@ export function SessionDetailSikuTab({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº SERIES</span>
                           <select
@@ -1244,217 +1244,208 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
                       </div>
+                    </div>
 
-                      {/* LEVEL 3: Intervalos (Nested inside Series) */}
-                      <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                        <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
-                          {/* L-shaped tree branch connector (Figma 1:1) */}
-                          <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
+                    {/* LEVEL 3: Intervalos */}
+                    <div className="relative ml-10 sm:ml-12 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      {/* L-shaped branch connector */}
+                      <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
-                          <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
-                            <div className="flex items-center gap-2.5">
-                              <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
-                                3
-                              </span>
-                              <div className="flex flex-col">
-                                <span className="text-xs font-black text-[color:var(--color-text-strong)]">Intervalos</span>
-                                <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Trabajo + descanso</span>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                              <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                            </div>
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
+                            3
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Intervalos</span>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Trabajo + descanso</span>
                           </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
-                              <select
-                                value={editForm.trabajoDist || '400 m'}
-                                onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
-                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                              >
-                                <option value="100 m">100 m</option>
-                                <option value="400 m">400 m</option>
-                              </select>
-                            </div>
-
-                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
-                              <select
-                                value={editForm.trabajoDesc || '30 s'}
-                                onChange={(e) => setEditForm({ ...editForm, trabajoDesc: e.target.value })}
-                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                              >
-                                <option value="15 s">15 s</option>
-                                <option value="30 s">30 s</option>
-                              </select>
-                            </div>
-
-                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
-                              <select
-                                value={editForm.zonaObjetivo || 'Z3'}
-                                onChange={(e) => setEditForm({ ...editForm, zonaObjetivo: e.target.value })}
-                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                              >
-                                <option value="Z1">Z1</option>
-                                <option value="Z2">Z2</option>
-                                <option value="Z3">Z3</option>
-                              </select>
-                            </div>
-
-                            <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
-                              <select
-                                value={editForm.numSeries || '6'}
-                                onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
-                                className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                              >
-                                <option value="4">4</option>
-                                <option value="6">6</option>
-                              </select>
-                            </div>
-                          </div>
-
-                          {/* LEVEL 4: Repeticiones (Nested inside Intervalos) */}
-                          <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                            <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
-                              {/* L-shaped tree branch connector (Figma 1:1) */}
-                              <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
-
-                              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
-                                <div className="flex items-center gap-2.5">
-                                  <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
-                                    4
-                                  </span>
-                                  <div className="flex flex-col">
-                                    <span className="text-xs font-black text-[color:var(--color-text-strong)]">Repeticiones</span>
-                                    <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Repetir el intervalo</span>
-                                  </div>
-                                </div>
-                                <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
-                                  <select
-                                    value="× 5"
-                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                  >
-                                    <option value="× 5">× 5</option>
-                                  </select>
-                                </div>
-
-                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
-                                  <select
-                                    value={editForm.material || 'Pull / Tabla'}
-                                    onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
-                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                  >
-                                    <option value="Pull / Tabla">Pull / Tabla</option>
-                                  </select>
-                                </div>
-
-                                <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                  <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
-                                  <select
-                                    value="15 s"
-                                    className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                  >
-                                    <option value="15 s">15 s</option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              {/* LEVEL 5: Ejercicio (Nested inside Repeticiones) */}
-                              <div className="relative ml-2 border-l border-[color:var(--color-border-soft,#cbd5e1)] pl-4 flex flex-col gap-4 mt-2">
-                                <div className="relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
-                                  {/* L-shaped tree branch connector (Figma 1:1) */}
-                                  <div className="absolute -left-4 top-[-16px] w-4 h-[38px] border-l border-b border-[color:var(--color-border-soft,#cbd5e1)] rounded-bl-xl pointer-events-none" />
-
-                                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
-                                    <div className="flex items-center gap-2.5">
-                                      <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
-                                        5
-                                      </span>
-                                      <div className="flex flex-col">
-                                        <span className="text-xs font-black text-[color:var(--color-text-strong)]">Ejercicio</span>
-                                        <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Unidad base de nado</span>
-                                      </div>
-                                    </div>
-                                    <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                                  </div>
-
-                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
-                                      <select
-                                        value={editForm.trabajoDist || '400 m'}
-                                        onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
-                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                      >
-                                        <option value="400 m">400 m</option>
-                                      </select>
-                                    </div>
-
-                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ESTILO</span>
-                                      <select
-                                        value={editForm.estilo || 'Crol'}
-                                        onChange={(e) => setEditForm({ ...editForm, estilo: e.target.value })}
-                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                      >
-                                        <option value="Crol">Crol</option>
-                                      </select>
-                                    </div>
-
-                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
-                                      <select
-                                        value="100 PB"
-                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                      >
-                                        <option value="100 PB">100 PB</option>
-                                      </select>
-                                    </div>
-                                  </div>
-
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
-                                      <select
-                                        value={editForm.pace || '1:38 /100m'}
-                                        onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                      >
-                                        <option value="1:38 /100m">1:38 /100m</option>
-                                      </select>
-                                    </div>
-
-                                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
-                                      <select
-                                        value={editForm.zonaObjetivo || 'Z3'}
-                                        onChange={(e) => updateZoneInEditForm(e.target.value)}
-                                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
-                                      >
-                                        <option value="Z3">Z3</option>
-                                      </select>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                            </div>
-                          </div>
-
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                         </div>
                       </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
+                          <select
+                            value={editForm.trabajoDist || '400 m'}
+                            onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="100 m">100 m</option>
+                            <option value="400 m">400 m</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                          <select
+                            value={editForm.trabajoDesc || '30 s'}
+                            onChange={(e) => setEditForm({ ...editForm, trabajoDesc: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="15 s">15 s</option>
+                            <option value="30 s">30 s</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                          <select
+                            value={editForm.zonaObjetivo || 'Z3'}
+                            onChange={(e) => setEditForm({ ...editForm, zonaObjetivo: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="Z1">Z1</option>
+                            <option value="Z2">Z2</option>
+                            <option value="Z3">Z3</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
+                          <select
+                            value={editForm.numSeries || '6'}
+                            onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="4">4</option>
+                            <option value="6">6</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* LEVEL 4: Repeticiones */}
+                    <div className="relative ml-14 sm:ml-18 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      {/* L-shaped branch connector */}
+                      <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
+
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
+                            4
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Repeticiones</span>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Repetir el intervalo</span>
+                          </div>
+                        </div>
+                        <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                          <select
+                            value="× 5"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="× 5">× 5</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                          <select
+                            value={editForm.material || 'Pull / Tabla'}
+                            onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="Pull / Tabla">Pull / Tabla</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                          <select
+                            value="15 s"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="15 s">15 s</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* LEVEL 5: Ejercicio */}
+                    <div className="relative ml-18 sm:ml-24 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                      {/* L-shaped branch connector */}
+                      <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
+
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
+                            5
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-[color:var(--color-text-strong)]">Ejercicio</span>
+                            <span className="text-3xs font-semibold text-[color:var(--color-text-muted)]">Unidad base de nado</span>
+                          </div>
+                        </div>
+                        <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                          <select
+                            value={editForm.trabajoDist || '400 m'}
+                            onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="400 m">400 m</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ESTILO</span>
+                          <select
+                            value={editForm.estilo || 'Crol'}
+                            onChange={(e) => setEditForm({ ...editForm, estilo: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="Crol">Crol</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                          <select
+                            value="100 PB"
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="100 PB">100 PB</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
+                          <select
+                            value={editForm.pace || '1:38 /100m'}
+                            onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="1:38 /100m">1:38 /100m</option>
+                          </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                          <select
+                            value={editForm.zonaObjetivo || 'Z3'}
+                            onChange={(e) => updateZoneInEditForm(e.target.value)}
+                            className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="Z3">Z3</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
 
                   </div>
