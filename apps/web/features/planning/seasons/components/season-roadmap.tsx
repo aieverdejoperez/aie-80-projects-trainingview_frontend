@@ -147,16 +147,16 @@ export function SeasonRoadmap() {
             {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-1 rounded-md bg-[color:var(--color-surface-dim)] p-1">
+        <div className="ml-auto flex items-center gap-1 rounded-xl bg-[color:var(--color-surface-dim)] p-1 border border-[color:var(--color-border-soft)]">
           {availableZoomLevels.map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setZoom(key)}
-              className={`rounded-md px-2.5 py-1 text-2xs font-extrabold transition-all cursor-pointer ${
+              className={`rounded-lg px-3 py-1 text-2xs font-extrabold transition-all duration-200 ease-out cursor-pointer active:scale-95 ${
                 zoom === key
-                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-xs border border-[color:var(--color-border-soft)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
+                  ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border)] shadow-2xs font-black'
+                  : 'text-[color:var(--color-text-muted)] border border-transparent hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/40'
               }`}
             >
               {ZOOM_LABELS[key]}
