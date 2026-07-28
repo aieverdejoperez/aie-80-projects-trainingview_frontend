@@ -121,3 +121,87 @@ describe('SportProfileBar · catálogo real', () => {
     expect(sportTrigger()).toBeDisabled();
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// El color y el icono del deporte NO se inventan en el frontend.
+//
+// El defecto que esto blinda: los mapas estaban escritos en inglés (`swimming`,
+// `cycling`) y el catálogo real manda los codes derivados del nombre en español
+// (`natacion`, `ciclismo`). No casaba ninguno y el fallback `?? Waves` pintaba TODOS
+// los deportes con la ola de natación.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('SportProfileBar · color del catálogo, nunca un deporte disfrazado', () => {
+  const SPORT_UUID = 'b7c8d9e0-0001-4e5f-8a6b-7c8d9e0f1a2b';
+
+  /** Sirve un único deporte y lo deja seleccionado en el editor. */
+  async function renderConDeporte(sport: {
+    code: string;
+    name: string;
+    colorHex?: string | null;
+  }) {
+    server.use(
+      http.get(`${API_BASE}/sports-catalog/sports`, () =>
+        HttpResponse.json([{ id: SPORT_UUID, isActive: true, ...sport }]),
+      ),
+    );
+    useSessionEditorStore.getState().setSport(sport.code);
+    renderWithProviders(<SportProfileBar />);
+    await waitFor(() => expect(sportTrigger()).toHaveTextContent(sport.name));
+    const avatar = document.querySelector('[aria-hidden="true"].rounded-full') as HTMLElement;
+    expect(avatar).toBeTruthy();
+    return avatar;
+  }
+
+  it('un deporte con colorHex se tiñe con EL COLOR DEL CATÁLOGO', async () => {
+    const avatar = await renderConDeporte({
+      code: 'natacion',
+      name: 'Natación',
+      colorHex: '#1D62B8',
+    });
+    expect(avatar.style.color).toBe('rgb(29, 98, 184)');
+  });
+
+  it('el code REAL en español encuentra su pictograma (antes no casaba ninguno)', async () => {
+    const avatar = await renderConDeporte({
+      code: 'natacion',
+      name: 'Natación',
+      colorHex: '#1D62B8',
+    });
+    expect(avatar.querySelector('[data-sport-glyph="swimming"]')).toBeTruthy();
+  });
+
+  it('un deporte con colorHex null se pinta NEUTRO, no con un color inventado', async () => {
+    const avatar = await renderConDeporte({ code: 'natacion', name: 'Natación', colorHex: null });
+    expect(avatar.style.color).toBe('var(--color-text-muted)');
+  });
+
+  it('un deporte DESCONOCIDO se pinta neutro y con icono genérico: ni natación ni running', async () => {
+    const avatar = await renderConDeporte({ code: 'acuatlon', name: 'Acuatlón', colorHex: null });
+
+    // Color neutro, no el de ningún deporte concreto.
+    expect(avatar.style.color).toBe('var(--color-text-muted)');
+    // Y sobre todo: NO se cuela el pictograma de otro deporte.
+    expect(avatar.querySelector('[data-sport-glyph="swimming"]')).toBeNull();
+    expect(avatar.querySelector('[data-sport-glyph="running"]')).toBeNull();
+    // Icono genérico de verdad, no un hueco vacío.
+    expect(avatar.querySelector('[data-sport-glyph="generic"]')).toBeTruthy();
+  });
+
+  it('un deporte desconocido CON color del catálogo se tiñe igual: el color no depende del mapa del FE', async () => {
+    const avatar = await renderConDeporte({
+      code: 'acuatlon',
+      name: 'Acuatlón',
+      colorHex: '#06B6D4',
+    });
+    expect(avatar.style.color).toBe('rgb(6, 182, 212)');
+  });
+
+  it('un colorHex que no es un hex no llega al style: cae a neutro', async () => {
+    const avatar = await renderConDeporte({
+      code: 'natacion',
+      name: 'Natación',
+      colorHex: 'rojo brillante',
+    });
+    expect(avatar.style.color).toBe('var(--color-text-muted)');
+  });
+});
