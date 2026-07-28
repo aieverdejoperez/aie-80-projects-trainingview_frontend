@@ -132,7 +132,7 @@ export function SessionDetailSikuTab({
       distance: '1200 m',
       duration: '19:00',
       pace: '1:35/100m',
-      details: 'Pirámide 3 Zonas: Aeróbico Z2 + Umbral Z3 + VO2máx Z4',
+      details: '12×100m · FC 140-176 · desc 30-40 s · RPE 5-8',
       isMultiZone: true,
       expanded: false,
       tipo: 'Principal',
@@ -315,6 +315,98 @@ export function SessionDetailSikuTab({
     });
   };
 
+  const computeBlockDetails = (b: IntervalBlock): string => {
+    if (b.isMultiZone && b.multiZones && b.multiZones.length > 0) {
+      let totalReps = 0;
+      let repDist = '';
+      let hasValidReps = true;
+      let totalMeters = 0;
+
+      const hrNums: number[] = [];
+      const restNums: number[] = [];
+      const rpeNums: number[] = [];
+
+      b.multiZones.forEach((mz) => {
+        if (mz.reps) {
+          const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
+          if (match && match[1] && match[2]) {
+            const count = parseInt(match[1], 10);
+            const dist = match[2].trim();
+            totalReps += count;
+            if (!repDist) repDist = dist;
+            else if (repDist.replace(/m$/i, '') !== dist.replace(/m$/i, '')) {
+              hasValidReps = false;
+            }
+          } else {
+            hasValidReps = false;
+          }
+        } else {
+          hasValidReps = false;
+        }
+
+        if (mz.dist) {
+          const distMatch = mz.dist.match(/(\d+)\s*m/i);
+          if (distMatch && distMatch[1]) {
+            totalMeters += parseInt(distMatch[1], 10);
+          }
+        }
+
+        if (mz.hr) {
+          const hrMatches = mz.hr.match(/\d+/g);
+          if (hrMatches) {
+            hrMatches.forEach((num) => hrNums.push(parseInt(num, 10)));
+          }
+        }
+
+        if (mz.rest) {
+          const restMatches = mz.rest.match(/\d+/g);
+          if (restMatches) {
+            restMatches.forEach((num) => restNums.push(parseInt(num, 10)));
+          }
+        }
+
+        if (mz.rpe) {
+          const rpeMatches = mz.rpe.match(/\d+/g);
+          if (rpeMatches) {
+            rpeMatches.forEach((num) => rpeNums.push(parseInt(num, 10)));
+          }
+        }
+      });
+
+      const parts: string[] = [];
+
+      if (hasValidReps && totalReps > 0 && repDist) {
+        const formattedDist = repDist.endsWith('m') ? repDist : `${repDist}m`;
+        parts.push(`${totalReps}×${formattedDist}`);
+      } else if (totalMeters > 0) {
+        parts.push(`${totalMeters} m total`);
+      }
+
+      if (hrNums.length > 0) {
+        const minHr = Math.min(...hrNums);
+        const maxHr = Math.max(...hrNums);
+        parts.push(minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`);
+      }
+
+      if (restNums.length > 0) {
+        const minRest = Math.min(...restNums);
+        const maxRest = Math.max(...restNums);
+        parts.push(minRest === maxRest ? `desc ${minRest} s` : `desc ${minRest}-${maxRest} s`);
+      }
+
+      if (rpeNums.length > 0) {
+        const minRpe = Math.min(...rpeNums);
+        const maxRpe = Math.max(...rpeNums);
+        parts.push(minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`);
+      }
+
+      if (parts.length > 0) {
+        return parts.join(' · ');
+      }
+    }
+    return b.details;
+  };
+
   const persistBlocksToBackend = (updatedBlocks: IntervalBlock[]) => {
     updateBlocksMutation
       .mutateAsync({
@@ -329,7 +421,7 @@ export function SessionDetailSikuTab({
           distance: b.distance,
           duration: b.duration,
           pace: b.pace,
-          details: b.details,
+          details: computeBlockDetails(b),
           isMultiZone: b.isMultiZone,
           expanded: b.expanded,
           multiZones: b.multiZones,
