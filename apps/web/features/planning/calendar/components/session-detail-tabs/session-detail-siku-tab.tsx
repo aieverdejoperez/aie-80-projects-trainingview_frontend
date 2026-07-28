@@ -1365,12 +1365,53 @@ export function SessionDetailSikuTab({
                     )}
 
                     {(() => {
-                      const summaryDetails =
-                        block.isMultiZone && block.multiZones && block.multiZones.length > 0
-                          ? block.multiZones
-                              .map((mz) => `${mz.reps || '4×100m'} ${mz.zone}`)
-                              .join(' · ')
-                          : block.details;
+                      let summaryDetails = block.details;
+
+                      if (
+                        block.isMultiZone &&
+                        block.multiZones &&
+                        block.multiZones.length > 0
+                      ) {
+                        let totalReps = 0;
+                        let repDist = '';
+                        let hasValidReps = true;
+                        let totalMeters = 0;
+
+                        block.multiZones.forEach((mz) => {
+                          if (mz.reps) {
+                            const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
+                            if (match && match[1] && match[2]) {
+                              const count = parseInt(match[1], 10);
+                              const dist = match[2].trim();
+                              totalReps += count;
+                              if (!repDist) repDist = dist;
+                              else if (
+                                repDist.replace(/m$/i, '') !== dist.replace(/m$/i, '')
+                              ) {
+                                hasValidReps = false;
+                              }
+                            } else {
+                              hasValidReps = false;
+                            }
+                          } else {
+                            hasValidReps = false;
+                          }
+
+                          if (mz.dist) {
+                            const distMatch = mz.dist.match(/(\d+)\s*m/i);
+                            if (distMatch && distMatch[1]) {
+                              totalMeters += parseInt(distMatch[1], 10);
+                            }
+                          }
+                        });
+
+                        if (hasValidReps && totalReps > 0 && repDist) {
+                          const formattedDist = repDist.endsWith('m') ? repDist : `${repDist}m`;
+                          summaryDetails = `${totalReps}×${formattedDist}`;
+                        } else if (totalMeters > 0) {
+                          summaryDetails = `${totalMeters} m total`;
+                        }
+                      }
 
                       return (
                         <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
