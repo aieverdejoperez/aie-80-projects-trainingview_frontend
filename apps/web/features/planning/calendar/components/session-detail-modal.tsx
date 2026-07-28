@@ -2,6 +2,7 @@
 
 import { ActivityIcon } from '@/components/ui/sport-icon';
 import { cn } from '@/lib/utils/cn';
+import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import { Button } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Calendar, CheckCircle2, Dumbbell, X } from 'lucide-react';
@@ -44,11 +45,15 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[color:var(--color-border)] px-6 py-4">
             <div className="flex items-center gap-3">
+              {/* Sin sesión real no hay deporte que consultar en el catálogo, así que
+                  tampoco hay color: NEUTRO. Antes esto tiraba de
+                  `--color-sport-strength(-soft)` — un color de deporte escrito a mano
+                  (y `-soft` ni siquiera existía en theme.css). */}
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-lg"
                 style={{
-                  background: 'var(--color-sport-strength-soft)',
-                  color: 'var(--color-sport-strength)',
+                  background: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+                  color: NEUTRAL_SPORT_COLOR,
                 }}
               >
                 <ActivityIcon
@@ -63,7 +68,10 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   {session.title}
                 </Dialog.Title>
                 <div className="flex items-center gap-2 text-sm text-[color:var(--color-text-muted)]">
-                  <span className="font-semibold uppercase tracking-wider text-[color:var(--color-sport-strength)] text-2xs">
+                  <span
+                    className="font-semibold uppercase tracking-wider text-2xs"
+                    style={{ color: NEUTRAL_SPORT_COLOR }}
+                  >
                     {session.category}
                   </span>
                   <span>·</span>
@@ -181,10 +189,9 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                               key={i}
                               className={cn(
                                 'h-1.5 w-4 rounded-full',
-                                i <= 3
-                                  ? 'bg-[color:var(--color-sport-strength)]'
-                                  : 'bg-[color:var(--color-border)]',
+                                i > 3 && 'bg-[color:var(--color-border)]',
                               )}
+                              style={i <= 3 ? { backgroundColor: NEUTRAL_SPORT_COLOR } : undefined}
                             />
                           ))}
                         </div>
