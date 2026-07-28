@@ -383,7 +383,9 @@ function VerticalSessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  // Color del catálogo (colorHex del deporte padre) o neutro; `null` mientras el
+  // catálogo está en vuelo → el chip se pinta sin color en vez de parpadear.
+  const sportColor = chip.sportColor ?? null;
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
@@ -447,7 +449,7 @@ function VerticalSessionChip({
     'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
   let chipInlineStyle: React.CSSProperties = {};
 
-  if (chip.sport) {
+  if (sportColor !== null) {
     if (isCompleted) {
       // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
       chipStyleClass =
@@ -500,26 +502,26 @@ function VerticalSessionChip({
       />
 
       <div className={cn('flex items-center gap-1.5 w-full min-w-0', isShort && 'h-full')}>
-        {chip.sport ? (
+        {sportColor !== null ? (
           isCompleted ? (
             // Tile badge para REALIZADA
             <span
               className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
               style={{ borderColor: sportColor }}
             >
-              <SportGlyph name={chip.sport} size={14} className="text-black" />
+              <SportGlyph name={chip.sport ?? undefined} size={14} className="text-black" />
             </span>
           ) : isDraft ? (
             // Icono teñido para PLANIFICADA
             <SportGlyph
-              name={chip.sport}
+              name={chip.sport ?? undefined}
               size={15}
               style={{ color: sportColor }}
               className="shrink-0"
             />
           ) : (
             // Icono blanco para PROGRAMADA
-            <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
+            <SportGlyph name={chip.sport ?? undefined} size={15} className="text-white shrink-0" />
           )
         ) : (
           <Icon

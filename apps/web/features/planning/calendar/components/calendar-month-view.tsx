@@ -292,7 +292,9 @@ function SessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  // Color del catálogo (colorHex del deporte padre) o neutro; `null` mientras el
+  // catálogo está en vuelo → la cajita se pinta sin color en vez de parpadear.
+  const sportColor = chip.sportColor ?? null;
 
   return (
     <button
@@ -312,7 +314,7 @@ function SessionChip({
       }}
       className="flex items-center gap-3 w-full text-left py-1.5 px-1 rounded-xl transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus:outline-none cursor-grab active:cursor-grabbing group/chip"
     >
-      {chip.sport === null ? (
+      {sportColor === null ? (
         <span
           aria-hidden
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)]"
@@ -324,7 +326,7 @@ function SessionChip({
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
           style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={22} className="text-black" />
+          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-black" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
@@ -337,7 +339,7 @@ function SessionChip({
             color: sportColor,
           }}
         >
-          <SportGlyph name={chip.sport} size={22} style={{ color: sportColor }} />
+          <SportGlyph name={chip.sport ?? undefined} size={22} style={{ color: sportColor }} />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
@@ -346,7 +348,7 @@ function SessionChip({
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={22} className="text-white" />
+          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-white" />
         </span>
       )}
 
