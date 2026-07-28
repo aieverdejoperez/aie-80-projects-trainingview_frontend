@@ -38,14 +38,21 @@ describe('sports-catalog contract', () => {
 
   describe('baja reversible', () => {
     it('lee isActive de la fila cuando el backend lo manda', () => {
-      expect(SportSchema.parse({ id: SPORT_ID, name: 'Running', isActive: false }).isActive).toBe(
-        false,
-      );
+      expect(
+        SportSchema.parse({
+          id: SPORT_ID,
+          name: 'Running',
+          code: 'running',
+          colorHex: null,
+          isActive: false,
+        }).isActive,
+      ).toBe(false);
       expect(
         DisciplineSchema.parse({
           id: DISCIPLINE_ID,
           sportId: SPORT_ID,
           name: 'Trail Running',
+          code: 'trail-running',
           exerciseIds: [],
           metricIds: [],
           isActive: false,
@@ -56,12 +63,16 @@ describe('sports-catalog contract', () => {
     // El endpoint se está implementando en paralelo: hasta que el listado devuelva
     // el campo, la pantalla NO puede caerse. Esto es lo que compra el `.default(true)`.
     it('asume alta y no revienta si el backend todavia no manda isActive', () => {
-      expect(SportSchema.parse({ id: SPORT_ID, name: 'Running' }).isActive).toBe(true);
+      expect(
+        SportSchema.parse({ id: SPORT_ID, name: 'Running', code: 'running', colorHex: null })
+          .isActive,
+      ).toBe(true);
       expect(
         DisciplineSchema.parse({
           id: DISCIPLINE_ID,
           sportId: SPORT_ID,
           name: 'Trail Running',
+          code: 'trail-running',
           exerciseIds: [],
           metricIds: [],
         }).isActive,
