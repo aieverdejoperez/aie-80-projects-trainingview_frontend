@@ -1,10 +1,45 @@
 'use client';
 
-import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
-import { Bookmark, Check, ChevronDown, ChevronUp, GripVertical, Mic, Pencil, Send, Sparkles, X } from 'lucide-react';
+import {
+  type SaveLibrarySessionDto,
+  SaveLibrarySessionSchema,
+  type SikuIntervalBlockDto,
+  SikuIntervalBlockSchema,
+} from '@/features/planning/calendar/api/contracts/session-detail-contract';
+import { useSaveLibrarySession } from '@/features/planning/calendar/api/use-save-library-session';
+import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  Layers,
+  Mic,
+  Pencil,
+  Plus,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 
-interface IntervalBlock {
+export interface MultiZoneItem {
+  zone: string;
+  zoneColor: string;
+  label: string;
+  reps: string;
+  dist: string;
+  time: string;
+  pace: string;
+  hr: string;
+  rest: string;
+  rpe: string;
+  pct: string;
+}
+
+export interface IntervalBlock {
   id: string;
   badgeText?: string;
   badgeColor?: string;
@@ -17,35 +52,47 @@ interface IntervalBlock {
   details: string;
   isMultiZone?: boolean;
   expanded?: boolean;
-  multiZones?: Array<{
-    zone: string;
-    zoneColor: string;
-    label: string;
-    reps: string;
-    dist: string;
-    time: string;
-    pace: string;
-    hr: string;
-    rest: string;
-    rpe: string;
-    pct: string;
-  }>;
+  multiZones?: MultiZoneItem[];
+  // Manual block 5-level nested form values
+  tipo?: string;
+  zonaObjetivo?: string;
+  recuperacion?: string;
+  numSeries?: string;
+  trabajoDist?: string;
+  trabajoDesc?: string;
+  estilo?: string;
+  material?: string;
 }
 
 interface SessionDetailSikuTabProps {
   sportName?: SportGlyphName;
   sportColor?: string;
+  onSaveToLibrary?: (block: SikuIntervalBlockDto) => void;
 }
 
-export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: SessionDetailSikuTabProps) {
+export function SessionDetailSikuTab({
+  sportName = 'cycling',
+  sportColor,
+  onSaveToLibrary,
+}: SessionDetailSikuTabProps) {
+  const saveLibrarySessionMutation = useSaveLibrarySession();
   const [sikuInput, setSikuInput] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  // selectedBlockId can be null to select FULL SESSION
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
   const [blocks, setBlocks] = useState<IntervalBlock[]>([
     {
       id: 'block-1',
       badgeText: 'Z3',
-      badgeColor: 'bg-amber-500 text-white',
+      badgeColor: `${getZoneColorInfo('Z3').bgClass} ${getZoneColorInfo('Z3').textClass}`,
+      zonesList: [
+        {
+          code: 'Z3',
+          color: `${getZoneColorInfo('Z3').bgClass} ${getZoneColorInfo('Z3').textClass}`,
+        },
+      ],
       title: '5 × 400 m Z3',
       subtitle: 'Trabajo aeróbico medio',
       distance: '2.0 km',
@@ -53,13 +100,30 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
       pace: '1:38/100m',
       details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
       expanded: false,
+      tipo: 'Principal',
+      zonaObjetivo: 'Z3',
+      recuperacion: '30 s',
+      numSeries: '5',
+      trabajoDist: '400 m',
+      trabajoDesc: '30 s',
+      estilo: 'Crol',
+      material: 'Pull / Tabla',
     },
     {
       id: 'block-2',
       zonesList: [
-        { code: 'Z2', color: 'bg-emerald-500 text-white' },
-        { code: 'Z3', color: 'bg-amber-500 text-white' },
-        { code: 'Z4', color: 'bg-orange-500 text-white' },
+        {
+          code: 'Z2',
+          color: `${getZoneColorInfo('Z2').bgClass} ${getZoneColorInfo('Z2').textClass}`,
+        },
+        {
+          code: 'Z3',
+          color: `${getZoneColorInfo('Z3').bgClass} ${getZoneColorInfo('Z3').textClass}`,
+        },
+        {
+          code: 'Z4',
+          color: `${getZoneColorInfo('Z4').bgClass} ${getZoneColorInfo('Z4').textClass}`,
+        },
       ],
       title: 'Series de 100m',
       subtitle: 'Z2 → Z3 → Z4 progresivo',
@@ -68,11 +132,19 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
       pace: '1:35/100m',
       details: 'Pirámide 3 Zonas: Aeróbico Z2 + Umbral Z3 + VO2máx Z4',
       isMultiZone: true,
-      expanded: true,
+      expanded: false,
+      tipo: 'Principal',
+      zonaObjetivo: 'Z2→Z4',
+      recuperacion: '35 s',
+      numSeries: '3',
+      trabajoDist: '100 m',
+      trabajoDesc: '35 s',
+      estilo: 'Crol',
+      material: 'Palas',
       multiZones: [
         {
           zone: 'Z2',
-          zoneColor: 'bg-emerald-500',
+          zoneColor: getZoneColorInfo('Z2').bgClass,
           label: 'Aeróbico',
           reps: '4×100m',
           dist: '400 m',
@@ -81,11 +153,11 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
           hr: 'FC 140-150',
           rest: 'desc 30 s',
           rpe: 'RPE 5',
-          pct: '12%',
+          pct: '30%',
         },
         {
           zone: 'Z3',
-          zoneColor: 'bg-amber-500',
+          zoneColor: getZoneColorInfo('Z3').bgClass,
           label: 'Umbral',
           reps: '4×100m',
           dist: '400 m',
@@ -94,11 +166,11 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
           hr: 'FC 155-165',
           rest: 'desc 35 s',
           rpe: 'RPE 7',
-          pct: '19%',
+          pct: '45%',
         },
         {
           zone: 'Z4',
-          zoneColor: 'bg-orange-500',
+          zoneColor: getZoneColorInfo('Z4').bgClass,
           label: 'VO2max',
           reps: '4×100m',
           dist: '400 m',
@@ -107,14 +179,20 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
           hr: 'FC 168-176',
           rest: 'desc 40 s',
           rpe: 'RPE 8',
-          pct: '19%',
+          pct: '25%',
         },
       ],
     },
     {
       id: 'block-3',
       badgeText: 'Z2',
-      badgeColor: 'bg-emerald-500 text-white',
+      badgeColor: `${getZoneColorInfo('Z2').bgClass} ${getZoneColorInfo('Z2').textClass}`,
+      zonesList: [
+        {
+          code: 'Z2',
+          color: `${getZoneColorInfo('Z2').bgClass} ${getZoneColorInfo('Z2').textClass}`,
+        },
+      ],
       title: 'Bloque continuo Z2',
       subtitle: 'Recuperación activa',
       distance: '2.0 km',
@@ -122,21 +200,124 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
       pace: '1:38/100m',
       details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
       expanded: false,
+      tipo: 'Enfriamiento',
+      zonaObjetivo: 'Z2',
+      recuperacion: '20 s',
+      numSeries: '1',
+      trabajoDist: '2000 m',
+      trabajoDesc: '—',
+      estilo: 'Crol',
+      material: 'Ninguno',
     },
   ]);
 
   const [editForm, setEditForm] = useState<IntervalBlock | null>(null);
+  const [activeZoneCode, setActiveZoneCode] = useState<string | null>(null);
+  const [expandedMultiZoneKey, setExpandedMultiZoneKey] = useState<string | null>(null);
+
+  const toggleExpandMultiZone = (key: string) => {
+    setExpandedMultiZoneKey((prev) => (prev === key ? null : key));
+  };
+
+  const getZoneMeta = (code: string) => {
+    switch (code) {
+      case 'Z1':
+        return {
+          name: 'Recuperación activa',
+          pct: '12%',
+          duration: '19m 14s',
+          range: '< 135 W · FC < 125 ppm',
+        };
+      case 'Z2':
+        return {
+          name: 'Fondo aeróbico',
+          pct: '35%',
+          duration: '24m 10s',
+          range: '165-190 W · FC 135-150 ppm',
+        };
+      case 'Z3':
+        return {
+          name: 'Tempo / Umbral',
+          pct: '45%',
+          duration: '31m 00s',
+          range: '215-240 W · FC 150-165 ppm',
+        };
+      case 'Z4':
+        return {
+          name: 'VO2máx / Umbral alto',
+          pct: '20%',
+          duration: '13m 45s',
+          range: '250-280 W · FC 165-178 ppm',
+        };
+      case 'Z5':
+        return {
+          name: 'Capacidad anaeróbica',
+          pct: '8%',
+          duration: '5m 30s',
+          range: '> 300 W · FC > 178 ppm',
+        };
+      default:
+        return {
+          name: 'Zona aeróbica',
+          pct: '30%',
+          duration: '20m 00s',
+          range: '180-220 W · FC 140-160 ppm',
+        };
+    }
+  };
+
+  const handleFullSessionView = () => {
+    setSelectedBlockId(null);
+    setBlocks((prev) => prev.map((b) => ({ ...b, expanded: false })));
+  };
 
   const toggleExpandBlock = (id: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, expanded: !b.expanded } : b)),
-    );
+    setSelectedBlockId((prev) => {
+      const isCurrentlySelected = prev === id;
+      const nextId = isCurrentlySelected ? null : id;
+      setBlocks((blocksPrev) =>
+        blocksPrev.map((b) => ({
+          ...b,
+          expanded: b.id === id ? !isCurrentlySelected : false,
+        })),
+      );
+      return nextId;
+    });
   };
 
   const handleStartEdit = (e: React.MouseEvent, block: IntervalBlock) => {
     e.stopPropagation();
     setEditingId(block.id);
-    setEditForm({ ...block });
+    setEditForm(JSON.parse(JSON.stringify(block)));
+  };
+
+  const handleAddNewBlock = () => {
+    const newId = `block-${Date.now()}`;
+    const newBlock: IntervalBlock = {
+      id: newId,
+      badgeText: 'Z3',
+      badgeColor: 'bg-amber-500 text-white',
+      zonesList: [{ code: 'Z3', color: 'bg-amber-500 text-white' }],
+      title: 'Nuevo Bloque Z3',
+      subtitle: 'Personalizado',
+      distance: '1.0 km',
+      duration: '15:00',
+      pace: '1:30/100m',
+      details: 'Nuevo bloque manual',
+      expanded: true,
+      tipo: 'Principal',
+      zonaObjetivo: 'Z3',
+      recuperacion: '30 s',
+      numSeries: '4',
+      trabajoDist: '250 m',
+      trabajoDesc: '30 s',
+      estilo: 'Crol',
+      material: 'Pull',
+    };
+    setBlocks((prev) => [...prev, newBlock]);
+    setEditingId(newId);
+    setEditForm(newBlock);
+    setSelectedBlockId(newId);
   };
 
   const handleSaveEdit = () => {
@@ -146,42 +327,285 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
     setEditForm(null);
   };
 
+  const handleRemoveBlock = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setBlocks((prev) => prev.filter((b) => b.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditForm(null);
+    }
+  };
+
+  const updateMultiZoneRow = (idx: number, field: keyof MultiZoneItem, val: string) => {
+    if (!editForm || !editForm.multiZones || !editForm.multiZones[idx]) return;
+    const updated = [...editForm.multiZones];
+    const item = updated[idx];
+    if (item) {
+      updated[idx] = { ...item, [field]: val };
+      setEditForm({ ...editForm, multiZones: updated });
+    }
+  };
+
+  const addMultiZoneRow = () => {
+    if (!editForm) return;
+    const newZone: MultiZoneItem = {
+      zone: 'Z5',
+      zoneColor: 'bg-red-500',
+      label: 'Anaeróbico',
+      reps: '4×100m',
+      dist: '400 m',
+      time: '5:30',
+      pace: "1'25/100m",
+      hr: 'FC 175-185',
+      rest: 'desc 45 s',
+      rpe: 'RPE 9',
+      pct: '15%',
+    };
+    const updated = [...(editForm.multiZones || []), newZone];
+    setEditForm({
+      ...editForm,
+      multiZones: updated,
+      zonesList: updated.map((z) => ({ code: z.zone, color: `${z.zoneColor} text-white` })),
+    });
+  };
+
+  const removeMultiZoneRow = (idx: number) => {
+    if (!editForm || !editForm.multiZones) return;
+    const updated = editForm.multiZones.filter((_, i) => i !== idx);
+    setEditForm({
+      ...editForm,
+      multiZones: updated,
+      zonesList: updated.map((z) => ({ code: z.zone, color: `${z.zoneColor} text-white` })),
+    });
+  };
+
+  // Determine if single exercise block is selected OR full session is selected
+  const activeBlock = selectedBlockId ? blocks.find((b) => b.id === selectedBlockId) : null;
+  const isFullSession = activeBlock === null;
+
+  // Save to Library with Zod validation ready for Backend API C# Endpoint
+  const handleSaveToLibrary = () => {
+    try {
+      const isExerciseMode = Boolean(activeBlock);
+
+      const payload: SaveLibrarySessionDto =
+        isExerciseMode && activeBlock
+          ? {
+              id: activeBlock.id,
+              title: activeBlock.title,
+              sport: sportName,
+              duration: activeBlock.duration,
+              tss: activeBlock.details.includes('TSS') ? activeBlock.details : '25 TSS',
+              distance: activeBlock.distance,
+              type: 'exercise',
+              isSiku: true,
+              badgeText: activeBlock.badgeText || 'Z3',
+              blocks: [SikuIntervalBlockSchema.parse(activeBlock)],
+              createdAtUtc: new Date().toISOString(),
+            }
+          : {
+              id: `session-siku-${Date.now()}`,
+              title: 'Serie aeróbica 5×400m',
+              sport: sportName,
+              duration: '1h 09m',
+              tss: '65 TSS',
+              distance: '5.2 km',
+              type: 'session',
+              isSiku: true,
+              badgeText: 'Z2→Z4',
+              blocks: blocks.map((b) => SikuIntervalBlockSchema.parse(b)),
+              createdAtUtc: new Date().toISOString(),
+            };
+
+      const validatedPayload = SaveLibrarySessionSchema.parse(payload);
+
+      if (onSaveToLibrary && payload.blocks?.[0]) {
+        onSaveToLibrary(payload.blocks[0]);
+      }
+
+      saveLibrarySessionMutation
+        .mutateAsync(validatedPayload)
+        .catch((err) => console.warn('Save session mutation note:', err));
+
+      setSaveSuccessMsg(
+        isExerciseMode
+          ? `¡Ejercicio "${activeBlock?.title}" guardado en la biblioteca de Ejercicios con éxito!`
+          : '¡Sesión completa guardada en la biblioteca de Sesiones con éxito!',
+      );
+      setTimeout(() => setSaveSuccessMsg(null), 3000);
+    } catch (err) {
+      console.error('Error al validar payload contra contrato Zod SaveLibrarySessionSchema:', err);
+    }
+  };
+
+  // Derived dynamic metrics for bottom SIKU card (Full Session vs Single Exercise Block)
+  const displayTitle =
+    isFullSession || !activeBlock
+      ? 'Serie aeróbica 5×400m — Sesión completa generada por SIKU'
+      : `${activeBlock.title} — ${activeBlock.subtitle} (Ejercicio individual)`;
+
+  const displayDist = isFullSession || !activeBlock ? '5.2 km' : activeBlock.distance;
+  const displayDuration = isFullSession || !activeBlock ? '1h 09m' : activeBlock.duration;
+  const potVal = activeBlock?.multiZones?.[0]?.pace
+    ? `${activeBlock.multiZones[0].pace} / 235-250 W`
+    : '235-250 W';
+  const fcVal = activeBlock?.multiZones?.[0]?.hr
+    ? activeBlock.multiZones[0].hr.replace('FC ', '')
+    : '145-165';
+  const tssVal =
+    isFullSession || !activeBlock
+      ? '65'
+      : activeBlock.multiZones?.[0]?.pct
+        ? activeBlock.multiZones[0].pct.replace('%', '')
+        : '9';
+  const seriesVal =
+    isFullSession || !activeBlock
+      ? '3 bloques'
+      : activeBlock.multiZones?.length
+        ? `${activeBlock.multiZones.length} zonas`
+        : '4×8 min';
+  const descVal = activeBlock?.multiZones?.[0]?.rest
+    ? activeBlock.multiZones[0].rest.replace('desc ', '')
+    : '30 s';
+  const rpeVal = activeBlock?.multiZones?.[0]?.rpe
+    ? activeBlock.multiZones[0].rpe.replace('RPE ', '')
+    : '7';
+  const saveButtonLabel =
+    isFullSession || !activeBlock
+      ? 'Guardar sesión en biblioteca'
+      : 'Guardar ejercicio en biblioteca';
+
+  // Derived active zones list for multi-color bar & ALL capsule badges
+  const activeZonesList =
+    isFullSession || !activeBlock
+      ? [
+          {
+            zone: 'Z2',
+            zoneColor: 'bg-emerald-500',
+            label: 'Aeróbico',
+            reps: '',
+            dist: '',
+            time: '',
+            pace: '',
+            hr: '',
+            rest: '',
+            rpe: '',
+            pct: '35%',
+          },
+          {
+            zone: 'Z3',
+            zoneColor: 'bg-amber-500',
+            label: 'Umbral',
+            reps: '',
+            dist: '',
+            time: '',
+            pace: '',
+            hr: '',
+            rest: '',
+            rpe: '',
+            pct: '45%',
+          },
+          {
+            zone: 'Z4',
+            zoneColor: 'bg-orange-500',
+            label: 'VO2max',
+            reps: '',
+            dist: '',
+            time: '',
+            pace: '',
+            hr: '',
+            rest: '',
+            rpe: '',
+            pct: '20%',
+          },
+        ]
+      : activeBlock.isMultiZone && activeBlock.multiZones
+        ? activeBlock.multiZones
+        : activeBlock.zonesList
+          ? activeBlock.zonesList.map((z) => ({
+              zone: z.code,
+              zoneColor: z.color.includes('amber')
+                ? 'bg-amber-500'
+                : z.color.includes('emerald')
+                  ? 'bg-emerald-500'
+                  : z.color.includes('orange')
+                    ? 'bg-orange-500'
+                    : 'bg-blue-500',
+              label: z.code,
+              reps: '',
+              dist: '',
+              time: '',
+              pace: '',
+              hr: '',
+              rest: '',
+              rpe: '',
+              pct: '100%',
+            }))
+          : [
+              {
+                zone: activeBlock.badgeText || 'Z3',
+                zoneColor: activeBlock.badgeColor?.includes('emerald')
+                  ? 'bg-emerald-500'
+                  : activeBlock.badgeColor?.includes('amber')
+                    ? 'bg-amber-500'
+                    : 'bg-orange-500',
+                label: activeBlock.badgeText || 'Z3',
+                reps: '',
+                dist: '',
+                time: '',
+                pace: '',
+                hr: '',
+                rest: '',
+                rpe: '',
+                pct: '100%',
+              },
+            ];
+
   return (
-    <div className="flex flex-col gap-4" data-component-id="CMP-SessionDetailSikuTab">
-      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 items-start">
+    <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailSikuTab">
+      {saveSuccessMsg && (
+        <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs font-black text-emerald-600 flex items-center gap-2">
+          <Check size={16} /> {saveSuccessMsg}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-stretch">
         {/* Siku Assistant Left Panel */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xs">
+        <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs h-full min-h-[380px]">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs">
-              <Sparkles size={18} />
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs">
+              <Sparkles size={22} />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-black text-[color:var(--color-text-strong)]">SIKU</span>
-                <span className="rounded-full bg-[color:var(--color-accent)] px-2 py-0.5 text-4xs font-extrabold text-[color:var(--color-text-strong)] uppercase">
+                <span className="text-lg font-black text-[color:var(--color-text-strong)]">
+                  SIKU
+                </span>
+                <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase">
                   IA de Entrenamiento
                 </span>
               </div>
-              <span className="text-4xs font-semibold text-[color:var(--color-text-faint)]">
+              <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
                 Asistente interactivo · Ajusta series, cargas y zonas
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[color:var(--color-surface-muted)]/60 p-3 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed border border-[color:var(--color-border-soft)]">
-            "He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para mejorar el consumo máximo de oxígeno."
+          <div className="rounded-2xl bg-[color:var(--color-surface-muted)]/60 p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed border border-[color:var(--color-border-soft)]">
+            "He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para
+            mejorar el consumo máximo de oxígeno."
           </div>
 
-          <div className="flex flex-col gap-1.5 pt-1">
-            <span className="text-4xs font-extrabold text-[color:var(--color-text-faint)] uppercase tracking-wider">
+          <div className="flex flex-col gap-2 pt-1">
+            <span className="text-xs font-extrabold text-[color:var(--color-text-faint)] uppercase tracking-wider">
               AJUSTES RÁPIDOS SUGERIDOS
             </span>
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               <Button
                 eventId="planning.calendar.session_detail.siku_preset_more_intense"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-4xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 Más intensa
               </Button>
@@ -189,7 +613,7 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
                 eventId="planning.calendar.session_detail.siku_preset_more_cadence"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-4xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 Más cadencia
               </Button>
@@ -197,13 +621,13 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
                 eventId="planning.calendar.session_detail.siku_preset_shorten_45"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-4xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 Acortar a 45 min
               </Button>
             </div>
 
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1 pl-3">
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4">
               <input
                 type="text"
                 value={sikuInput}
@@ -216,17 +640,17 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
                   eventId="planning.calendar.session_detail.siku_voice_record"
                   variant="ghost"
                   size="sm"
-                  className="flex size-6 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0"
+                  className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0"
                 >
-                  <Mic size={13} />
+                  <Mic size={15} />
                 </Button>
                 <Button
                   eventId="planning.calendar.session_detail.siku_send_msg"
                   variant="ghost"
                   size="sm"
-                  className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition"
+                  className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition"
                 >
-                  <Send size={12} className="ml-0.5" />
+                  <Send size={13} className="ml-0.5" />
                 </Button>
               </div>
             </div>
@@ -234,11 +658,10 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
         </div>
 
         {/* Interactive Editable & Expandable Blocks List */}
-        <div className="flex flex-col gap-2.5">
-          <span className="text-4xs font-extrabold tracking-widest text-[color:var(--color-text-faint)] uppercase">
-            BLOQUES DE INTERVALOS
-          </span>
-
+        <div
+          className="flex flex-col gap-4"
+          onClick={(e) => e.target === e.currentTarget && handleFullSessionView()}
+        >
           {blocks.map((block) => {
             const isEditing = editingId === block.id;
 
@@ -246,11 +669,11 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
               return (
                 <div
                   key={block.id}
-                  className="flex flex-col gap-3 rounded-xl border-2 border-[color:var(--color-accent)] bg-[color:var(--color-surface)] p-3.5 shadow-md"
+                  className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-lg"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[color:var(--color-text-strong)]">
-                      EDICIÓN INTERACTIVA DE BLOQUE
+                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3">
+                    <span className="text-sm font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                      EDICIÓN MANUAL DE BLOQUE
                     </span>
                     <div className="flex items-center gap-2">
                       <Button
@@ -258,162 +681,597 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
                         variant="primary"
                         size="sm"
                         onClick={handleSaveEdit}
-                        className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold px-3 py-1 text-3xs border-0 flex items-center gap-1"
+                        className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs border-0 flex items-center gap-1.5 shadow-xs"
                       >
-                        <Check size={12} /> Guardar
+                        <Check size={14} /> Guardar
                       </Button>
                       <Button
                         eventId="planning.calendar.session_detail.close"
                         variant="ghost"
                         size="sm"
                         onClick={() => setEditingId(null)}
-                        className="rounded-full border border-[color:var(--color-border)] p-1 text-[color:var(--color-text-faint)]"
+                        className="rounded-full border border-[color:var(--color-border)] p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
                       >
-                        <X size={13} />
+                        <X size={15} />
                       </Button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-4xs font-bold text-[color:var(--color-text-faint)]">TÍTULO</label>
-                      <input
-                        type="text"
-                        value={editForm.title}
-                        onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                        className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                      />
+                  {/* Section 1: Estructura Global y Títulos */}
+                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                        1
+                      </span>
+                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
+                        Estructura Global del Bloque
+                      </span>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-4xs font-bold text-[color:var(--color-text-faint)]">DISTANCIA</label>
-                      <input
-                        type="text"
-                        value={editForm.distance}
-                        onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
-                        className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-4xs font-bold text-[color:var(--color-text-faint)]">DURACIÓN</label>
-                      <input
-                        type="text"
-                        value={editForm.duration}
-                        onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
-                        className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-4xs font-bold text-[color:var(--color-text-faint)]">RITMO/WATT</label>
-                      <input
-                        type="text"
-                        value={editForm.pace}
-                        onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
-                        className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
-                      />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          TÍTULO DEL BLOQUE
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.title}
+                          onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. Series de 100m"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          SUBTÍTULO / DESCRIPCIÓN
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.subtitle || ''}
+                          onChange={(e) => setEditForm({ ...editForm, subtitle: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. Pirámide 3 Zonas"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          TIPO DE BLOQUE
+                        </label>
+                        <select
+                          value={editForm.tipo || 'Principal'}
+                          onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                        >
+                          <option value="Principal">Principal</option>
+                          <option value="Calentamiento">Calentamiento</option>
+                          <option value="Enfriamiento">Enfriamiento</option>
+                          <option value="Progresivo">Progresivo</option>
+                        </select>
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          ZONA OBJETIVO GLOBAL
+                        </label>
+                        <select
+                          value={editForm.zonaObjetivo || 'Z3'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, zonaObjetivo: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                        >
+                          <option value="Z1">Z1 Recuperación</option>
+                          <option value="Z2">Z2 Fondo</option>
+                          <option value="Z3">Z3 Tempo</option>
+                          <option value="Z4">Z4 Umbral</option>
+                          <option value="Z5">Z5 VO2máx</option>
+                          <option value="Z2→Z4">Z2→Z4 Progresivo</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Section 2: Series e Intervalos */}
+                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                        2
+                      </span>
+                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
+                        Series e Intervalos
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          Nº SERIES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.numSeries || '3'}
+                          onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 3 series"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DISTANCIA TOTAL
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.distance}
+                          onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 1.2 km"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DURACIÓN TOTAL ESTIMADA
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.duration}
+                          onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 19:00"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          RECUPERACIÓN ENTRE SERIES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.recuperacion || '2 min'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, recuperacion: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 2 min"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 3: Repeticiones y Parámetros Objetivo */}
+                  <div className="flex flex-col gap-3.5 bg-[color:var(--color-surface-muted)]/60 p-4 rounded-2xl border border-[color:var(--color-border-soft)]">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                        3
+                      </span>
+                      <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
+                        Repeticiones y Parámetros Objetivo
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          REPETICIONES POR SERIE
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.details}
+                          onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 4 × 100 m en Z3"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DISTANCIA POR REP.
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.trabajoDist || '100 m'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, trabajoDist: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 100 m"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          RITMO OBJETIVO
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.pace || '1:35 /100m'}
+                          onChange={(e) => setEditForm({ ...editForm, pace: e.target.value })}
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 1:35 /100m"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          PAUSA ENTRE REPETICIONES
+                        </label>
+                        <input
+                          type="text"
+                          value={editForm.trabajoDesc || '30 s'}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, trabajoDesc: e.target.value })
+                          }
+                          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)]"
+                          placeholder="ej. 30 s"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 4: Multi-Zone Row-by-Row Sub-Editor */}
+                  {editForm.isMultiZone && editForm.multiZones && (
+                    <div className="flex flex-col gap-3.5 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-4 border border-[color:var(--color-border-soft)]">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-xs font-black border border-[color:var(--color-border)] shadow-2xs">
+                            4
+                          </span>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wider">
+                            Desglose Fila por Fila de Zonas ({editForm.multiZones.length} Zonas)
+                          </span>
+                        </div>
+                        <Button
+                          eventId="planning.calendar.session_detail.create_session"
+                          variant="ghost"
+                          size="sm"
+                          onClick={addMultiZoneRow}
+                          className="rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] px-3 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)] flex items-center gap-1 shadow-xs"
+                        >
+                          <Plus size={13} /> Añadir Zona
+                        </Button>
+                      </div>
+
+                      <div className="overflow-x-auto scrollbar-none rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
+                        <div className="min-w-[780px] flex flex-col gap-2">
+                          {/* Table Header */}
+                          <div className="grid grid-cols-[55px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 px-2 py-1 border-b border-[color:var(--color-border-soft)] text-3xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">
+                            <span>ZONA</span>
+                            <span>NOMBRE</span>
+                            <span>REPS</span>
+                            <span>DIST</span>
+                            <span>TIEMPO</span>
+                            <span>RITMO</span>
+                            <span>FC / POT</span>
+                            <span>PAUSA</span>
+                            <span>RPE</span>
+                            <span>%TSS</span>
+                            <span />
+                          </div>
+
+                          {/* Table Input Rows */}
+                          {editForm.multiZones.map((mz, idx) => (
+                            <div
+                              key={idx}
+                              className="grid grid-cols-[55px_100px_80px_80px_75px_95px_110px_90px_65px_55px_36px] items-center gap-2 p-1.5 rounded-lg bg-[color:var(--color-surface-muted)]/50 border border-[color:var(--color-border-soft)] shadow-2xs"
+                            >
+                              <input
+                                type="text"
+                                value={mz.zone}
+                                onChange={(e) => updateMultiZoneRow(idx, 'zone', e.target.value)}
+                                className="w-full rounded-lg bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] text-center text-xs font-black py-1"
+                              />
+                              <input
+                                type="text"
+                                value={mz.label}
+                                onChange={(e) => updateMultiZoneRow(idx, 'label', e.target.value)}
+                                placeholder="Nombre"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-extrabold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.reps}
+                                onChange={(e) => updateMultiZoneRow(idx, 'reps', e.target.value)}
+                                placeholder="Reps"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.dist}
+                                onChange={(e) => updateMultiZoneRow(idx, 'dist', e.target.value)}
+                                placeholder="Dist"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.time}
+                                onChange={(e) => updateMultiZoneRow(idx, 'time', e.target.value)}
+                                placeholder="Tiempo"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.pace}
+                                onChange={(e) => updateMultiZoneRow(idx, 'pace', e.target.value)}
+                                placeholder="Ritmo"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.hr}
+                                onChange={(e) => updateMultiZoneRow(idx, 'hr', e.target.value)}
+                                placeholder="FC / Pot"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.rest}
+                                onChange={(e) => updateMultiZoneRow(idx, 'rest', e.target.value)}
+                                placeholder="Descanso"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.rpe}
+                                onChange={(e) => updateMultiZoneRow(idx, 'rpe', e.target.value)}
+                                placeholder="RPE"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-bold text-[color:var(--color-text-strong)]"
+                              />
+                              <input
+                                type="text"
+                                value={mz.pct}
+                                onChange={(e) => updateMultiZoneRow(idx, 'pct', e.target.value)}
+                                placeholder="%"
+                                className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-xs font-black text-[color:var(--color-text-strong)]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeMultiZoneRow(idx)}
+                                className="p-1.5 text-red-500 hover:text-red-700 transition rounded-lg hover:bg-red-50 flex items-center justify-center"
+                                title="Eliminar zona"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             }
+
+            const isSelected = selectedBlockId === block.id;
 
             return (
               <div
                 key={block.id}
                 onClick={() => toggleExpandBlock(block.id)}
-                className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3.5 shadow-xs hover:border-[color:var(--color-accent-strong)] transition cursor-pointer select-none"
+                className={`group flex flex-col gap-3 rounded-2xl border bg-[color:var(--color-surface)] p-5 shadow-xs transition cursor-pointer select-none ${
+                  isSelected
+                    ? 'border-2 border-[color:var(--color-border-strong)] shadow-sm'
+                    : 'border border-[color:var(--color-border)] hover:border-[color:var(--color-border-strong)]'
+                }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <GripVertical size={15} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
-                    
+                  <div className="flex items-center gap-3">
+                    <GripVertical
+                      size={16}
+                      className="text-[color:var(--color-text-faint)] cursor-grab shrink-0"
+                    />
+
                     {/* Solid 3 Zone Badges OR Single Zone Badge */}
                     {block.zonesList ? (
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {block.zonesList.map((z) => (
                           <span
                             key={z.code}
-                            className={`rounded-md ${z.color} px-2 py-0.5 text-4xs font-black shadow-2xs`}
+                            className={`rounded-md ${z.color} px-2.5 py-0.5 text-xs font-black shadow-2xs`}
                           >
                             {z.code}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <span className={`rounded-md ${block.badgeColor} px-2.5 py-0.5 text-4xs font-black shadow-2xs shrink-0`}>
+                      <span
+                        className={`rounded-md ${block.badgeColor} px-3 py-0.5 text-xs font-black shadow-2xs shrink-0`}
+                      >
                         {block.badgeText}
                       </span>
                     )}
 
-                    <div className="flex items-center gap-2 text-xs font-bold text-[color:var(--color-text-strong)]">
-                      <span className="font-extrabold">{block.title}</span>
-                      <span className="text-[color:var(--color-text-faint)] font-normal">· {block.subtitle}</span>
+                    <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
+                      <span>{block.title}</span>
+                      <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
+                        · {block.details}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
                       {block.distance} · {block.duration}
                     </span>
-                    <button
-                      type="button"
-                      onClick={(e) => handleStartEdit(e, block)}
-                      title="Editar bloque"
-                      className="p-1 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
-                    >
-                      <Pencil size={14} />
-                    </button>
+
+                    {/* ONLY RENDER EDIT PENCIL & TRASH BUTTONS ON THE SELECTED BLOCK */}
+                    {isSelected && (
+                      <div className="flex items-center gap-1 shrink-0 animate-in fade-in-0 duration-200">
+                        <button
+                          type="button"
+                          onClick={(e) => handleStartEdit(e, block)}
+                          title="Editar bloque interactivo"
+                          className="p-1.5 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] transition rounded-full hover:bg-[color:var(--color-surface-muted)]"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleRemoveBlock(e, block.id)}
+                          title="Eliminar bloque"
+                          className="p-1.5 text-red-500 hover:text-red-700 transition rounded-full hover:bg-red-50"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Expanded Detailed Breakdown Box */}
+                {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18927:37446) */}
                 {block.expanded && (
-                  <div className="mt-1.5 flex flex-col gap-2 rounded-lg bg-[color:var(--color-surface-muted)] p-3 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
+                  <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
                     {block.isMultiZone && block.multiZones ? (
-                      /* 3-ZONE MULTI-ZONE EXPANDED BREAKDOWN (Figma 1:1 Node 18927:37446) */
+                      /* 3-ZONE MULTI-ZONE EXPANDED BREAKDOWN (Clickable Expandable Sub-Rows) */
                       <div className="flex flex-col gap-1.5">
-                        {block.multiZones.map((mz) => (
-                          <div key={mz.zone} className="grid grid-cols-[38px_75px_1fr_50px] items-center gap-2 py-0.5 border-b border-[color:var(--color-border-soft)] last:border-0">
-                            <span className={`rounded-md ${mz.zoneColor} px-1.5 py-0.5 text-4xs font-black text-white text-center`}>
-                              {mz.zone}
-                            </span>
-                            <span className="text-xs font-extrabold text-[color:var(--color-text-strong)]">{mz.label}</span>
-                            <div className="flex items-center gap-1.5 text-4xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
-                              <span className="font-extrabold text-[color:var(--color-text-strong)]">{mz.reps}</span>
-                              <span>·</span>
-                              <span>{mz.dist}</span>
-                              <span>·</span>
-                              <span>{mz.time}</span>
-                              <span>·</span>
-                              <span>{mz.pace}</span>
-                              <span>·</span>
-                              <span>{mz.hr}</span>
-                              <span>·</span>
-                              <span>{mz.rest}</span>
-                              <span>·</span>
-                              <span>{mz.rpe}</span>
+                        {block.multiZones.map((mz) => {
+                          const mzKey = `${block.id}-${mz.zone}`;
+                          const isMzExpanded = expandedMultiZoneKey === mzKey;
+                          return (
+                            <div
+                              key={mz.zone}
+                              className="flex flex-col border-b border-[color:var(--color-border-soft)]/80 last:border-0 py-1"
+                            >
+                              <div
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleExpandMultiZone(mzKey);
+                                }}
+                                className="grid grid-cols-[45px_90px_1fr_50px_20px] items-center gap-2.5 p-2 rounded-xl hover:bg-[color:var(--color-surface)]/80 transition cursor-pointer select-none"
+                                title={`Haz clic para ${isMzExpanded ? 'plegar' : 'desplegar'} el desglose completo de la zona ${mz.zone}`}
+                              >
+                                <span
+                                  className={`rounded-md ${mz.zoneColor} px-2.5 py-0.5 text-xs font-black text-white text-center shadow-2xs`}
+                                >
+                                  {mz.zone}
+                                </span>
+                                <span className="text-xs font-extrabold text-[color:var(--color-text-strong)]">
+                                  {mz.label}
+                                </span>
+                                <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
+                                  <span className="font-extrabold text-[color:var(--color-text-strong)]">
+                                    {mz.reps}
+                                  </span>
+                                  <span>·</span>
+                                  <span>{mz.dist}</span>
+                                  <span>·</span>
+                                  <span>{mz.time}</span>
+                                  <span>·</span>
+                                  <span>{mz.pace}</span>
+                                  <span>·</span>
+                                  <span>{mz.hr}</span>
+                                  <span>·</span>
+                                  <span>{mz.rest}</span>
+                                  <span>·</span>
+                                  <span>{mz.rpe}</span>
+                                </div>
+                                <span className="text-right text-xs font-black text-[color:var(--color-text-strong)]">
+                                  {mz.pct}
+                                </span>
+                                <div className="flex justify-end text-[color:var(--color-text-faint)]">
+                                  {isMzExpanded ? (
+                                    <ChevronUp size={15} />
+                                  ) : (
+                                    <ChevronDown size={15} />
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* NESTED EXPANDED DETAILS PANEL FOR THIS SPECIFIC ZONE */}
+                              {isMzExpanded && (
+                                <div className="mt-2 ml-1 flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
+                                  <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-1.5">
+                                    <span className="font-black text-[color:var(--color-text-strong)] uppercase tracking-wider text-3xs">
+                                      DESGLOSE DETALLADO · ZONA {mz.zone} ({mz.label.toUpperCase()})
+                                    </span>
+                                    <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase">
+                                      {mz.pct} DEL BLOQUE TOTAL
+                                    </span>
+                                  </div>
+
+                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                        REPETICIONES
+                                      </span>
+                                      <span className="font-black text-[color:var(--color-text-strong)]">
+                                        {mz.reps} ({mz.dist})
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                        RITMO / TIEMPO
+                                      </span>
+                                      <span className="font-black text-[color:var(--color-text-strong)]">
+                                        {mz.time} · {mz.pace}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                        INTENSIDAD / FC
+                                      </span>
+                                      <span className="font-black text-[color:var(--color-text-strong)]">
+                                        {mz.hr}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                        PAUSA & RPE
+                                      </span>
+                                      <span className="font-black text-[color:var(--color-text-strong)]">
+                                        {mz.rest} · {mz.rpe}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
-                            <span className="text-right text-xs font-black text-[color:var(--color-text-strong)]">{mz.pct}</span>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : (
-                      /* Standard Single-Zone Expanded Breakdown (Figma 1:1 Node 18927:37417) */
-                      <div className="flex flex-col gap-2">
-                        <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-                          <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">SERIES</span>
-                          <span>5 × 400 m · ritmo 1:38/100m · recuperación 30 s</span>
+                      /* Standard Single-Zone Expanded Breakdown (Exact 4-Card Metric Grid Box) */
+                      <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
+                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-1.5">
+                          <span className="font-black text-[color:var(--color-text-strong)] uppercase tracking-wider text-3xs">
+                            DESGLOSE DETALLADO · ZONA {block.badgeText || 'Z3'} (
+                            {block.subtitle?.toUpperCase() || 'BLOQUE CONTINUO'})
+                          </span>
+                          <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-3xs font-black text-[color:var(--color-text-strong)] uppercase">
+                            100% DEL BLOQUE TOTAL
+                          </span>
                         </div>
-                        <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-                          <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">INTERVALOS</span>
-                          <span>400 m trabajo / 30 s descanso · Z3 · ×6</span>
-                        </div>
-                        <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-                          <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">REPETICIONES</span>
-                          <span>×5 · material Pull/Tabla · descanso 15 s</span>
-                        </div>
-                        <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-                          <span className="text-4xs font-black text-[color:var(--color-text-faint)] uppercase tracking-wider">EJERCICIO</span>
-                          <span>400 m · Crol · 100 PB · 1:38/100m · Z3</span>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                              REPETICIONES
+                            </span>
+                            <span className="font-black text-[color:var(--color-text-strong)]">
+                              {block.numSeries || '5'}×{block.trabajoDist || '400m'} (
+                              {block.distance})
+                            </span>
+                          </div>
+                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                              RITMO / TIEMPO
+                            </span>
+                            <span className="font-black text-[color:var(--color-text-strong)]">
+                              {block.duration} · {block.pace || "1'38/100m"}
+                            </span>
+                          </div>
+                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                              INTENSIDAD / FC
+                            </span>
+                            <span className="font-black text-[color:var(--color-text-strong)]">
+                              FC 150-160 (50% TSS)
+                            </span>
+                          </div>
+                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
+                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                              PAUSA & RPE
+                            </span>
+                            <span className="font-black text-[color:var(--color-text-strong)]">
+                              desc {block.recuperacion || '30 s'} · RPE 6
+                            </span>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -422,18 +1280,81 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
               </div>
             );
           })}
+
+          {/* Bottom Manual Add Block fallback button (Figma Node 18879:29971) */}
+          <Button
+            eventId="planning.calendar.session_detail.create_session"
+            variant="ghost"
+            size="sm"
+            onClick={handleAddNewBlock}
+            className="w-full rounded-2xl border-2 border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 hover:bg-[color:var(--color-surface-muted)] p-3 text-xs font-extrabold text-[color:var(--color-text-strong)] flex items-center justify-center gap-2 transition uppercase"
+          >
+            <Plus size={16} /> Añadir bloque manual
+          </Button>
         </div>
       </div>
 
-      {/* Siku Bottom Generated Card (1:1 Replica of Figma Node 18801:1175) */}
-      <div className="group relative flex flex-col gap-2.5 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs transition hover:border-[color:var(--color-accent-strong)]">
-        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
-          Umbral 4x8 min — generada por SIKU
-        </span>
+      {/* Siku Bottom Generated Active Exercise OR Full Session Card (Compact Sleek Layout) */}
+      <div className="group relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs transition hover:border-[color:var(--color-border-strong)]">
+        {/* Row 1: Header Mode Badge, Title & Main Action Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-border-soft)] pb-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {isFullSession ? (
+              <span className="rounded-full bg-[color:var(--color-accent)] px-3 py-0.5 text-xs font-black text-[color:var(--color-text-strong)] uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
+                <Sparkles size={13} /> SESIÓN COMPLETA SIKU
+              </span>
+            ) : (
+              <span className="rounded-full bg-sky-500 px-3 py-0.5 text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
+                <Layers size={13} /> EJERCICIO INDIVIDUAL
+              </span>
+            )}
+            <span className="text-sm font-black text-[color:var(--color-text-strong)] tracking-tight">
+              {displayTitle}
+            </span>
+          </div>
 
+          <div className="flex items-center gap-2.5">
+            {!isFullSession && (
+              <button
+                type="button"
+                onClick={handleFullSessionView}
+                className="text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] underline transition cursor-pointer mr-1"
+              >
+                Ver sesión completa
+              </button>
+            )}
+
+            <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-0.5 text-xs font-extrabold text-[color:var(--color-text-muted)]">
+              {tssVal} TSS
+            </span>
+
+            <Button
+              eventId="planning.calendar.session_detail.save_library"
+              variant="primary"
+              size="sm"
+              onClick={handleSaveToLibrary}
+              className={`rounded-full font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-4 py-1.5 text-xs uppercase transition !h-7.5 ${
+                isFullSession
+                  ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                  : 'bg-sky-500 text-white'
+              }`}
+            >
+              <Bookmark
+                size={14}
+                className={isFullSession ? 'fill-[color:var(--color-text-strong)]' : 'fill-white'}
+              />{' '}
+              {saveButtonLabel}
+            </Button>
+          </div>
+        </div>
+
+        {/* Row 2: Metrics Strip (Compact Horizontal Metrics) */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
-            <GripVertical size={15} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
+            <GripVertical
+              size={15}
+              className="text-[color:var(--color-text-faint)] cursor-grab shrink-0"
+            />
             <div
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
               style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
@@ -441,82 +1362,156 @@ export function SessionDetailSikuTab({ sportName = 'cycling', sportColor }: Sess
               <SportGlyph name={sportName} size={18} />
             </div>
 
-            <div className="flex items-center gap-2.5 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DISTANCIA</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">30 km</span>
+            <div className="flex items-center gap-3 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  DIST:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {displayDist}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DURACIÓN</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">60:00</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  DUR:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {displayDuration}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">POTENCIA</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">235-250 W</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  POT:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {potVal}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">FC</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">155-165</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  FC:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {fcVal}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">%TSS</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">9</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  %TSS:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {tssVal}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">SERIES</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">4×8 min</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  SERIES:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {seriesVal}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">DESC</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">4 min</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  DESC:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {descVal}
+                </span>
               </div>
-              <div className="flex flex-col gap-0.5 pl-2.5">
-                <span className="text-4xs font-extrabold uppercase text-[color:var(--color-text-faint)]">RPE</span>
-                <span className="font-extrabold text-[color:var(--color-text-strong)]">7</span>
+              <div className="flex items-center gap-1.5 pl-3">
+                <span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                  RPE:
+                </span>
+                <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+                  {rpeVal}
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="flex flex-col items-end">
-              <span className="text-sm font-black text-[color:var(--color-text-strong)]">60 min</span>
-              <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2 py-0.5 text-4xs font-extrabold text-[color:var(--color-text-muted)]">
-                72 TSS
-              </span>
-            </div>
-
-            <Button
-              eventId="planning.calendar.session_detail.save_library"
-              variant="primary"
-              size="sm"
-              className="bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-3 py-1.5 text-xs"
-            >
-              <Bookmark size={13} className="fill-[color:var(--color-text-strong)]" /> Guardar en biblioteca
-            </Button>
-          </div>
+          <ChevronDown size={16} className="text-[color:var(--color-text-faint)] cursor-pointer" />
         </div>
 
-        <div className="flex items-center gap-2.5 pt-0.5">
-          <div className="flex h-1.5 w-56 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full bg-emerald-400" style={{ width: '25%' }} />
-            <div className="h-full bg-amber-500" style={{ width: '50%' }} />
-            <div className="h-full bg-blue-500" style={{ width: '25%' }} />
+        {/* Row 3: Multi-Zone Progress Bar & Clickable Interactive Zone Pills */}
+        <div className="flex flex-col gap-2 pt-0.5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-2.5 w-64 overflow-hidden rounded-full bg-slate-100 shrink-0">
+              {activeZonesList.map((z, i) => (
+                <div
+                  key={i}
+                  className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition`}
+                  style={{
+                    width: z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
+                  }}
+                  title={`${z.zone}: Clic para ver información detallada`}
+                  onClick={() => setActiveZoneCode((prev) => (prev === z.zone ? null : z.zone))}
+                />
+              ))}
+            </div>
+
+            {/* CLICKABLE INTERACTIVE ZONE BADGES */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {activeZonesList.map((z, i) => {
+                const isActive = activeZoneCode === z.zone;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActiveZoneCode((prev) => (prev === z.zone ? null : z.zone))}
+                    title={`Haz clic para inspeccionar detalles de la zona ${z.zone}`}
+                    className={`rounded-md ${z.zoneColor} text-white px-2.5 py-0.5 text-xs font-black uppercase shadow-2xs cursor-pointer transition hover:scale-105 ${
+                      isActive
+                        ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] scale-105'
+                        : 'opacity-90 hover:opacity-100'
+                    }`}
+                  >
+                    {z.zone}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <span className="rounded-md bg-amber-100 px-1.5 py-0.2 text-4xs font-black text-amber-800 uppercase">
-            Z4
-          </span>
+
+          {/* INTERACTIVE ZONE DETAILS POPOVER BANNER */}
+          {activeZoneCode && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-2.5 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="rounded-md bg-[color:var(--color-text-strong)] px-2 py-0.5 text-xs font-black text-[color:var(--color-surface-inverse)] uppercase">
+                  {activeZoneCode}
+                </span>
+                <span className="font-extrabold">{getZoneMeta(activeZoneCode).name}</span>
+                <span>·</span>
+                <span className="text-[color:var(--color-text-muted)] font-bold">
+                  {getZoneMeta(activeZoneCode).pct} de la sesión (
+                  {getZoneMeta(activeZoneCode).duration})
+                </span>
+                <span>·</span>
+                <span className="text-[color:var(--color-text-strong)] font-black">
+                  {getZoneMeta(activeZoneCode).range}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveZoneCode(null)}
+                className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-1 rounded-full hover:bg-slate-200 shrink-0"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-1">
-        <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-1.5">
+      <div className="flex items-center justify-between pt-2">
+        <span className="text-xs font-bold text-[color:var(--color-text-strong)] rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2">
           Programar · sáb 8:00 (salida grupal)
         </span>
         <Button
           eventId="planning.calendar.session_detail.continue"
           variant="primary"
           size="md"
-          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-5 py-2 border border-[color:var(--color-accent-strong)] shadow-2xs hover:opacity-90 transition text-xs"
+          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-6 py-2.5 border border-[color:var(--color-accent-strong)] shadow-2xs hover:opacity-90 transition text-xs"
         >
           Continuar
         </Button>
