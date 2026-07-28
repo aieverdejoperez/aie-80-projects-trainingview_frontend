@@ -2,37 +2,50 @@
 
 // session-editor-container.tsx — wiring estable de la pantalla SESSIONS (editor SIKU).
 //
-// Concentra TODA la lógica: store zustand (tab activa del panel derecho) y el contrato
-// GET training-sessions/{id} vía useSessionQuery (capa API-ready). Renderiza
-// <SessionEditorView/> (visual puro).
+// Concentra TODA la lógica: store zustand (tab activa, draft) y el contrato
+// GET training-sessions/{id} vía useSessionQuery. Renderiza <SessionEditorView/>
+// (visual puro).
 //
-// Nota de migración (finding): el editor rico (header, bloques V6, chat SIKU, totales)
-// se alimenta del store local (lib/data/session-editor-store → session-editor-mocks) que
-// arranca con emptyDraft() SIN id de sesión proveniente de la ruta. El contrato
-// (getSession/listSessions/updateSession) ya existe, pero el legacy nunca cableó un id
-// de sesión (la ruta /planning/sessions abre el editor en blanco). Por eso NO se hace un
-// swap store→contrato lossy: useSessionQuery se cablea como capa API-ready y solo dispara
-// fetch cuando el store expone un draft.id real (sesión persistida). Mientras tanto el
-// render sigue su fuente actual (store). El swap completo requiere: (1) ruta con sessionId
-// (p.ej. /planning/sessions/editor/{id}), (2) hidratar el store desde getSession. Queda
-// como finding, no se falsea aquí.
+// El editor ya NO abre en blanco: recibe el id de la sesión (de la ruta
+// `sessions/editor?id=…` o de la selección del planificador), dispara el detalle y
+// vuelca el recurso en el store con `hydrate`. Sin id el store se queda con su
+// draft local y el guardado no se ofrece: no hay nada que persistir todavía.
 
+import { toSessionDraft } from '@/lib/data/session-editor-mappers';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { useEffect, useRef } from 'react';
+import { sessionErrorMessage } from '../api/contracts/sessions.contract';
 import { useSessionQuery } from '../api/queries';
 import { SessionEditorView } from './session-editor-view';
 import type { SessionApiSync } from './session-editor-view-props';
 
-export function SessionEditorContainer() {
+interface SessionEditorContainerProps {
+  /** Id de la sesión a editar. Sin él el editor no tiene recurso que cargar. */
+  sessionId?: string;
+}
+
+export function SessionEditorContainer({ sessionId }: SessionEditorContainerProps) {
   const activeTab = useSessionEditorStore((s) => s.activeTab);
   const isChatOpen = useSessionEditorStore((s) => s.isChatOpen);
   const isLibraryOpen = useSessionEditorStore((s) => s.isLibraryOpen);
-  // draft.id es el candidato a id de sesión; vacío hasta que se cargue/persista una sesión.
-  const sessionId = useSessionEditorStore((s) => s.draft.id) ?? '';
+  const hydrate = useSessionEditorStore((s) => s.hydrate);
 
-  // Capa API-ready: useSessionQuery está deshabilitado (enabled: Boolean(id)) mientras no
-  // haya un id real, por lo que arranca en 'idle' sin pegar a la red.
-  const sessionApi = useSessionQuery(sessionId);
-  const apiSync: SessionApiSync = !sessionId
+  const id = sessionId ?? '';
+  const sessionApi = useSessionQuery(id);
+  const session = sessionApi.data;
+
+  // Hidratación: SOLO al abrir una sesión distinta. Volcar el detalle en cada
+  // refetch (react-query refresca al recuperar el foco) borraría los cambios en
+  // curso del editor sin avisar. Las escrituras posteriores las vuelca el propio
+  // guardado, que responde el recurso entero.
+  const hydratedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!session || hydratedIdRef.current === session.id) return;
+    hydratedIdRef.current = session.id;
+    hydrate(toSessionDraft(session));
+  }, [session, hydrate]);
+
+  const apiSync: SessionApiSync = !id
     ? 'idle'
     : sessionApi.isPending
       ? 'loading'
@@ -46,6 +59,7 @@ export function SessionEditorContainer() {
       isChatOpen={isChatOpen}
       isLibraryOpen={isLibraryOpen}
       apiSync={apiSync}
+      apiErrorMessage={sessionApi.isError ? sessionErrorMessage(sessionApi.error) : undefined}
     />
   );
 }

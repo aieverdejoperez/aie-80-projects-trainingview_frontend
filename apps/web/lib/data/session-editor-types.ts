@@ -2,7 +2,11 @@
 // Modelo de sesión deportiva editable + chat IA.
 // Doctrina API-ready: cuando exista backend, los mocks se sustituyen sin tocar UI.
 
-import type { ActivityType, IntensityZone, SessionStatus } from './calendar-types';
+// El estado de la sesión PRESCRIPTIVA es el enum canónico del glosario
+// (draft | assigned | confirmed | completed | skipped), no el de calendar-types
+// (planned/missed/live), que describe la EJECUCIÓN de una actividad y es otro dominio.
+import type { SessionStatus } from '@/features/planning/sessions/api/contracts/sessions.contract';
+import type { ActivityType, IntensityZone } from './calendar-types';
 
 // ─────────────────────────────────────────────────────────────
 // CATÁLOGOS DE PERFIL
@@ -179,7 +183,7 @@ export interface SessionDraft {
   title?: string;
   blocks: SessionBlock[];
   chat: ChatMessage[];
-  status: SessionStatus | 'draft';
+  status: SessionStatus;
   /** Marca de cambios sin guardar (cloud icon highlight). */
   dirty: boolean;
 }

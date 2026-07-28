@@ -4,9 +4,9 @@ import { ROUTES } from '@/lib/routes/gen';
 import { Spinner } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { useActivePlanQuery } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason, useOwnedSeasons, useSeasonsHydrated } from '../season-store';
-import { usePlanningCreatorStore } from '../store';
 import { SeasonEmptyState } from './season-empty-state';
 
 export function PlanRedirect() {
@@ -16,7 +16,11 @@ export function PlanRedirect() {
   const hydrated = useSeasonsHydrated();
   const seasons = useOwnedSeasons();
   const seasonSlug = buildSeasonSlug(activeSeason);
-  const activePlanningId = usePlanningCreatorStore((s) => s.active?.id);
+  // SOLO ids confirmados por el servidor: el árbol persistido del creator puede
+  // arrastrar un id seed/rancio y navegar a un plan inexistente (404/400 hasta
+  // que un F5 re-hidrataba el store — bug "no entra en la temporada recién creada").
+  const activePlanQuery = useActivePlanQuery(activeSeason.id);
+  const activePlanningId = activeSeason.active_planning_id ?? activePlanQuery.data?.id ?? null;
   const redirectedDestination = useRef<string | null>(null);
 
   useEffect(() => {

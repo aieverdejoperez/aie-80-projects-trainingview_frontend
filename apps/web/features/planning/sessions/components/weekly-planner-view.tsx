@@ -1,22 +1,22 @@
 // figma-frame: https://www.figma.com/design/YYxnM1ZL3VM9VXW3c0NPYj/TrainingView?node-id=18927-37670&m=dev
 
-import { ROUTES } from '@/lib/routes/gen';
 import { Button, Heading, Icon, Text } from '@/shared/ui';
-import Link from 'next/link';
 import { SeasonSelector } from '../../seasons/components/season-selector';
-import { withSeasonSlug } from '../../seasons/lib/season-slug';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
 
 const WEEKDAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 export function WeeklyPlannerView({
-  seasonSlug,
   currentSeasonName,
   seasons,
   nextSession,
   load,
   sessions,
   todayIndex,
+  selectedSessionId,
+  onSelectSession,
+  onCreateSession,
+  creating,
 }: WeeklyPlannerViewProps) {
   return (
     <div className="flex h-full w-full flex-col overflow-y-auto pr-2 gap-6 bg-surface/50 rounded-xl">
@@ -33,11 +33,15 @@ export function WeeklyPlannerView({
             <Icon name="download" className="h-4 w-4 mr-2" />
             Descargar PDF
           </Button>
-          <Button eventId="planning.session.create" variant="primary" size="sm" asChild>
-            <Link href={withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}>
-              <Icon name="plus" className="h-4 w-4 mr-2" />
-              Nueva sesión
-            </Link>
+          <Button
+            eventId="planning.session.create"
+            variant="primary"
+            size="sm"
+            onClick={onCreateSession}
+            disabled={!onCreateSession || creating}
+          >
+            <Icon name="plus" className="h-4 w-4 mr-2" />
+            {creating ? 'Creando…' : 'Nueva sesión'}
           </Button>
         </div>
       </div>
@@ -98,16 +102,26 @@ export function WeeklyPlannerView({
       {/* Lista de sesiones */}
       <div className="flex flex-col gap-3 flex-1 overflow-y-auto pb-4">
         {sessions.map((session) => (
-          <div
+          <button
+            type="button"
             key={session.id}
-            className="flex flex-col p-3 border border-border rounded-lg bg-surface hover:border-primary cursor-pointer transition-colors"
+            onClick={() => onSelectSession?.(session.id)}
+            aria-current={session.id === selectedSessionId ? 'true' : undefined}
+            className={`flex flex-col p-3 border rounded-lg bg-surface text-left hover:border-primary transition-colors ${
+              session.id === selectedSessionId ? 'border-primary' : 'border-border'
+            }`}
           >
             <div className="flex justify-between items-center mb-2">
               <Text className="font-semibold text-sm">{session.title}</Text>
               <Text className="text-xs text-muted-foreground">{session.time}</Text>
             </div>
-            <Text className="text-xs text-muted-foreground line-clamp-2">{session.detail}</Text>
-          </div>
+            <div className="flex justify-between items-center gap-2">
+              <Text className="text-xs text-muted-foreground line-clamp-2">{session.detail}</Text>
+              <Text className="text-xs font-medium text-muted-foreground shrink-0">
+                {session.statusLabel}
+              </Text>
+            </div>
+          </button>
         ))}
         {sessions.length === 0 && (
           <div className="flex items-center justify-center h-24 border border-dashed border-border rounded-lg text-muted-foreground text-sm">

@@ -31,7 +31,6 @@ export const PostApiV1BackofficeAdministratorsBody = zod.object({
 export const PostApiV1BackofficeAdministratorsResponse = zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
@@ -68,7 +67,6 @@ export const PutApiV1BackofficeAdministratorsUserIdBody = zod.object({
 export const PutApiV1BackofficeAdministratorsUserIdResponse = zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
@@ -103,6 +101,80 @@ export const GetApiV1BackofficeAuditsResponseItem = zod.object({
 })
 export const GetApiV1BackofficeAuditsResponse = zod.array(GetApiV1BackofficeAuditsResponseItem)
 
+export const postApiV1BackofficeAuth2faDisableBodyCurrentPasswordMin = 0;
+export const postApiV1BackofficeAuth2faDisableBodyCurrentPasswordMax = 200;
+
+
+
+export const postApiV1BackofficeAuth2faDisableBodyTotpCodeRegExp = new RegExp('^\\d{6}$');
+
+
+export const PostApiV1BackofficeAuth2faDisableBody = zod.object({
+  "current_password": zod.string().min(postApiV1BackofficeAuth2faDisableBodyCurrentPasswordMin).max(postApiV1BackofficeAuth2faDisableBodyCurrentPasswordMax),
+  "totp_code": zod.string().min(1).regex(postApiV1BackofficeAuth2faDisableBodyTotpCodeRegExp)
+})
+
+export const PostApiV1BackofficeAuth2faDisableResponse = zod.unknown()
+
+export const PostApiV1BackofficeAuth2faEnrollStartResponse = zod.object({
+  "enrollment_id": zod.string().nullish(),
+  "qr_code_data_url": zod.string().nullish(),
+  "secret": zod.string().nullish(),
+  "uri": zod.string().nullish()
+})
+
+
+
+export const postApiV1BackofficeAuth2faEnrollVerifyBodyCodeRegExp = new RegExp('^\\d{6}$');
+export const postApiV1BackofficeAuth2faEnrollVerifyBodyEnrollmentIdMin = 0;
+export const postApiV1BackofficeAuth2faEnrollVerifyBodyEnrollmentIdMax = 400;
+
+
+
+export const PostApiV1BackofficeAuth2faEnrollVerifyBody = zod.object({
+  "code": zod.string().min(1).regex(postApiV1BackofficeAuth2faEnrollVerifyBodyCodeRegExp),
+  "enrollment_id": zod.string().min(postApiV1BackofficeAuth2faEnrollVerifyBodyEnrollmentIdMin).max(postApiV1BackofficeAuth2faEnrollVerifyBodyEnrollmentIdMax)
+})
+
+export const PostApiV1BackofficeAuth2faEnrollVerifyResponse = zod.object({
+  "enrolled": zod.boolean().optional(),
+  "recovery_codes": zod.array(zod.string()).nullish()
+})
+
+export const postApiV1BackofficeAuth2faRecoveryBodyChallengeTokenMin = 0;
+export const postApiV1BackofficeAuth2faRecoveryBodyChallengeTokenMax = 512;
+
+export const postApiV1BackofficeAuth2faRecoveryBodyRecoveryCodeMin = 0;
+export const postApiV1BackofficeAuth2faRecoveryBodyRecoveryCodeMax = 128;
+
+
+
+export const PostApiV1BackofficeAuth2faRecoveryBody = zod.object({
+  "challenge_token": zod.string().min(postApiV1BackofficeAuth2faRecoveryBodyChallengeTokenMin).max(postApiV1BackofficeAuth2faRecoveryBodyChallengeTokenMax),
+  "recovery_code": zod.string().min(postApiV1BackofficeAuth2faRecoveryBodyRecoveryCodeMin).max(postApiV1BackofficeAuth2faRecoveryBodyRecoveryCodeMax)
+})
+
+export const PostApiV1BackofficeAuth2faRecoveryResponse = zod.unknown()
+
+export const PostApiV1BackofficeAuth2faRegenerateRecoveryResponse = zod.object({
+  "enrolled": zod.boolean().optional(),
+  "recovery_codes": zod.array(zod.string()).nullish()
+})
+
+export const GetApiV1BackofficeAuth2faStatusResponse = zod.object({
+  "enabledAt": zod.string().datetime({"offset":true}).nullish(),
+  "enrollmentExpiresAt": zod.string().datetime({"offset":true}).nullish(),
+  "isEnabled": zod.boolean().optional(),
+  "status": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeAuth2faVerifyBody = zod.object({
+  "challenge": zod.string().nullish(),
+  "code": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeAuth2faVerifyResponse = zod.unknown()
+
 
 
 
@@ -123,6 +195,54 @@ export const PostApiV1BackofficeAuthLoginResponse = zod.object({
 
 export const PostApiV1BackofficeAuthLogoutResponse = zod.unknown()
 
+export const PostApiV1BackofficeAuthMagicLinkBody = zod.object({
+  "email": zod.string().nullish(),
+  "frontendTarget": zod.union([zod.literal(0),zod.literal(1)]).optional()
+})
+
+export const PostApiV1BackofficeAuthMagicLinkResponse = zod.object({
+  "cooldown_seconds": zod.number().optional(),
+  "expires_at": zod.string().datetime({"offset":true}).optional(),
+  "sent": zod.boolean().optional()
+})
+
+export const PostApiV1BackofficeAuthMagicLinkVerifyBody = zod.object({
+  "token": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeAuthMagicLinkVerifyResponse = zod.unknown()
+
+export const postApiV1BackofficeAuthRecoveryConfirmBodyNewPasswordMin = 12;
+export const postApiV1BackofficeAuthRecoveryConfirmBodyNewPasswordMax = 128;
+
+
+
+
+export const PostApiV1BackofficeAuthRecoveryConfirmBody = zod.object({
+  "newPassword": zod.string().min(postApiV1BackofficeAuthRecoveryConfirmBodyNewPasswordMin).max(postApiV1BackofficeAuthRecoveryConfirmBodyNewPasswordMax),
+  "token": zod.string().min(1)
+})
+
+export const PostApiV1BackofficeAuthRecoveryConfirmResponse = zod.unknown()
+
+
+
+
+export const PostApiV1BackofficeAuthRecoveryRequestBody = zod.object({
+  "email": zod.string().email().min(1)
+})
+
+export const PostApiV1BackofficeAuthRecoveryRequestResponse = zod.unknown()
+
+
+
+
+export const PostApiV1BackofficeAuthRecoveryVerifyBody = zod.object({
+  "token": zod.string().min(1)
+})
+
+export const PostApiV1BackofficeAuthRecoveryVerifyResponse = zod.unknown()
+
 export const PostApiV1BackofficeAuthRefreshResponse = zod.object({
   "accessToken": zod.string().nullish(),
   "accessTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
@@ -130,6 +250,28 @@ export const PostApiV1BackofficeAuthRefreshResponse = zod.object({
   "sessionId": zod.string().uuid().optional(),
   "userId": zod.string().uuid().optional()
 })
+
+export const PostApiV1BackofficeAuthSsoCallbackBody = zod.object({
+  "code": zod.string().nullish(),
+  "intent": zod.string().nullish(),
+  "provider": zod.string().nullish(),
+  "state": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeAuthSsoCallbackResponse = zod.object({
+  "accessToken": zod.string().nullish(),
+  "accessTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "refreshTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "sessionId": zod.string().uuid().optional(),
+  "userId": zod.string().uuid().optional()
+})
+
+export const PostApiV1BackofficeAuthSsoStartBody = zod.object({
+  "provider": zod.string().nullish(),
+  "returnTo": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeAuthSsoStartResponse = zod.unknown()
 
 export const GetApiV1BackofficeCatalogSyncResponse = zod.object({
   "driftedPermissionCodes": zod.array(zod.string()).nullish(),
@@ -227,6 +369,7 @@ export const GetApiV1BackofficeCatalogRolesResponseItem = zod.object({
   "code": zod.string().nullish(),
   "displayName": zod.string().nullish(),
   "id": zod.number().optional(),
+  "isBackofficeRole": zod.boolean().optional(),
   "isDefault": zod.boolean().optional(),
   "isEntityScoped": zod.boolean().optional(),
   "requiresVerification": zod.boolean().optional(),
@@ -255,6 +398,7 @@ export const PutApiV1BackofficeCatalogRolesIdDescriptionResponse = zod.object({
   "code": zod.string().nullish(),
   "displayName": zod.string().nullish(),
   "id": zod.number().optional(),
+  "isBackofficeRole": zod.boolean().optional(),
   "isDefault": zod.boolean().optional(),
   "isEntityScoped": zod.boolean().optional(),
   "requiresVerification": zod.boolean().optional(),
@@ -288,14 +432,14 @@ export const PostApiV1BackofficeCatalogRolesIdTranslationsLocaleResponse = zod.o
 export const GetApiV1BackofficeMeResponse = zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 })
@@ -312,11 +456,70 @@ export const GetApiV1BackofficeRolesResponseItem = zod.object({
   "code": zod.string().nullish(),
   "displayName": zod.string().nullish(),
   "id": zod.number().optional(),
+  "isBackofficeRole": zod.boolean().optional(),
   "isDefault": zod.boolean().optional(),
   "isEntityScoped": zod.boolean().optional(),
   "requiresVerification": zod.boolean().optional()
 })
 export const GetApiV1BackofficeRolesResponse = zod.array(GetApiV1BackofficeRolesResponseItem)
+
+export const GetApiV1BackofficeRolesRoleCodePermissionsParams = zod.object({
+  "roleCode": zod.string()
+})
+
+export const GetApiV1BackofficeRolesRoleCodePermissionsResponseItem = zod.object({
+  "assignedAt": zod.string().datetime({"offset":true}).optional(),
+  "deactivatedAt": zod.string().datetime({"offset":true}).nullish(),
+  "description": zod.string().nullish(),
+  "isActive": zod.boolean().optional(),
+  "module": zod.string().nullish(),
+  "permissionCode": zod.string().nullish()
+})
+export const GetApiV1BackofficeRolesRoleCodePermissionsResponse = zod.array(GetApiV1BackofficeRolesRoleCodePermissionsResponseItem)
+
+export const PostApiV1BackofficeRolesRoleCodePermissionsParams = zod.object({
+  "roleCode": zod.string()
+})
+
+export const PostApiV1BackofficeRolesRoleCodePermissionsBody = zod.object({
+  "permissionCodes": zod.array(zod.string()).nullish()
+})
+
+export const PostApiV1BackofficeRolesRoleCodePermissionsResponse = zod.object({
+  "assignedCount": zod.number().optional(),
+  "requestedCount": zod.number().optional(),
+  "roleCode": zod.string().nullish(),
+  "skippedCount": zod.number().optional()
+})
+
+export const DeleteApiV1BackofficeRolesRoleCodePermissionsPermissionCodeParams = zod.object({
+  "roleCode": zod.string(),
+  "permissionCode": zod.string()
+})
+
+export const DeleteApiV1BackofficeRolesRoleCodePermissionsPermissionCodeResponse = zod.object({
+  "assignedAt": zod.string().datetime({"offset":true}).optional(),
+  "deactivatedAt": zod.string().datetime({"offset":true}).nullish(),
+  "description": zod.string().nullish(),
+  "isActive": zod.boolean().optional(),
+  "module": zod.string().nullish(),
+  "permissionCode": zod.string().nullish()
+})
+
+export const PostApiV1BackofficeRolesRoleCodeUsersParams = zod.object({
+  "roleCode": zod.string()
+})
+
+export const PostApiV1BackofficeRolesRoleCodeUsersBody = zod.object({
+  "user_ids": zod.array(zod.string().uuid()).nullish()
+})
+
+export const PostApiV1BackofficeRolesRoleCodeUsersResponse = zod.object({
+  "assignedCount": zod.number().optional(),
+  "requestedCount": zod.number().optional(),
+  "roleCode": zod.string().nullish(),
+  "skippedCount": zod.number().optional()
+})
 
 export const getApiV1BackofficeUsersQuerySkipDefault = 0;
 export const getApiV1BackofficeUsersQueryTakeDefault = 50;
@@ -331,7 +534,6 @@ export const GetApiV1BackofficeUsersQueryParams = zod.object({
 export const GetApiV1BackofficeUsersResponseItem = zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
@@ -346,6 +548,34 @@ export const GetApiV1BackofficeUsersResponseItem = zod.object({
   "username": zod.string().nullish()
 })
 export const GetApiV1BackofficeUsersResponse = zod.array(GetApiV1BackofficeUsersResponseItem)
+
+export const PostApiV1BackofficeUsersBulkAnonymizeBody = zod.object({
+  "reason": zod.string().nullish(),
+  "user_ids": zod.array(zod.string().uuid()).nullish()
+})
+
+export const PostApiV1BackofficeUsersBulkAnonymizeResponse = zod.object({
+  "ok": zod.boolean().optional()
+})
+
+
+
+
+
+export const PostApiV1BackofficeUsersBulkBroadcastEmailBody = zod.object({
+  "body": zod.string().min(1),
+  "scope": zod.string().nullish(),
+  "subject": zod.string().min(1),
+  "user_ids": zod.array(zod.string().uuid()).nullish()
+})
+
+export const PostApiV1BackofficeUsersBulkBroadcastEmailResponse = zod.object({
+  "deliveredCount": zod.number().optional(),
+  "ok": zod.boolean().optional(),
+  "requestedCount": zod.number().optional(),
+  "scope": zod.string().nullish(),
+  "skippedCount": zod.number().optional()
+})
 
 export const PostApiV1BackofficeUsersBulkForceLogoutBody = zod.object({
   "user_ids": zod.array(zod.string().uuid()).nullish()
@@ -427,14 +657,14 @@ export const GetApiV1BackofficeUsersUserIdProfileResponse = zod.object({
   "access": zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 }).optional(),
@@ -458,6 +688,55 @@ export const GetApiV1BackofficeUsersUserIdProfileResponse = zod.object({
   "timeZone": zod.string().nullish(),
   "userId": zod.string().uuid().optional()
 }).optional()
+})
+
+export const GetApiV1BackofficeUsersUserIdRolesParams = zod.object({
+  "userId": zod.string().uuid()
+})
+
+export const GetApiV1BackofficeUsersUserIdRolesResponse = zod.object({
+  "roleAssignments": zod.array(zod.object({
+  "assignedAt": zod.string().datetime({"offset":true}).optional(),
+  "deactivatedAt": zod.string().datetime({"offset":true}).nullish(),
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
+})).nullish(),
+  "userId": zod.string().uuid().optional()
+})
+
+export const PostApiV1BackofficeUsersUserIdRolesParams = zod.object({
+  "userId": zod.string().uuid()
+})
+
+export const postApiV1BackofficeUsersUserIdRolesBodyRoleCodeMin = 0;
+export const postApiV1BackofficeUsersUserIdRolesBodyRoleCodeMax = 80;
+
+
+
+export const PostApiV1BackofficeUsersUserIdRolesBody = zod.object({
+  "roleCode": zod.string().min(postApiV1BackofficeUsersUserIdRolesBodyRoleCodeMin).max(postApiV1BackofficeUsersUserIdRolesBodyRoleCodeMax)
+})
+
+export const PostApiV1BackofficeUsersUserIdRolesResponse = zod.object({
+  "assignedAt": zod.string().datetime({"offset":true}).optional(),
+  "deactivatedAt": zod.string().datetime({"offset":true}).nullish(),
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
+})
+
+export const DeleteApiV1BackofficeUsersUserIdRolesRoleCodeParams = zod.object({
+  "userId": zod.string().uuid(),
+  "roleCode": zod.string()
+})
+
+export const DeleteApiV1BackofficeUsersUserIdRolesRoleCodeResponse = zod.object({
+  "assignedAt": zod.string().datetime({"offset":true}).optional(),
+  "deactivatedAt": zod.string().datetime({"offset":true}).nullish(),
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
 })
 
 export const GetApiV1BackofficeUsersUserIdSubscriptionsParams = zod.object({

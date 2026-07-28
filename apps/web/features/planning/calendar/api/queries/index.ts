@@ -1,12 +1,9 @@
 // planning/calendar — TanStack Query hooks (barrel).
+//
+// Solo queda la query del ÚNICO endpoint real de calendario. Los hooks de multi-calendario
+// (`useCalendarsQuery` + CRUD) y los de los nodos Day/Summary se retiraron con sus
+// contratos: llamaban a rutas que el backend no tiene ni tendrá.
 export { useCalendarViewQuery } from './use-calendar-view';
-export { useCalendarsQuery } from './use-calendars';
-export { useCalendarSummaryQuery } from './use-calendar-summary';
-export { useCalendarDayQuery } from './use-calendar-day';
-// CRUD multi-calendario (TV-708): crear cableado a la UI; update/delete listos como spec.
-export { useCreateCalendarMutation } from './use-create-calendar-mutation';
-export { useUpdateCalendarMutation } from './use-update-calendar-mutation';
-export { useDeleteCalendarMutation } from './use-delete-calendar-mutation';
 export {
   useActivityVisibilityQuery,
   useSetActivityVisibilityMutation,

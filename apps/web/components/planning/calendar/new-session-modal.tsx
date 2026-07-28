@@ -1,24 +1,31 @@
 'use client';
 // R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
-// Estructura: 1) Header título · 2) DEPORTES (8 tarjetas con avatar circular + letra) ·
+// Estructura: 1) Header título · 2) DEPORTES (catálogo real de disciplinas) ·
 // 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
-// con tabs (Mis sesiones · Favoritas · Compartidas por coach · Plantillas SIKU) ·
-// 5) Footer CTA "Ver biblioteca completa". Tras click en deporte/salud/biblioteca → step form.
+// con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
+//
+// FLUJO REAL (spec R12-alta-actividad, CA-ALTA-008): al CREAR se encadenan
+//   1) POST /training-sessions (sesión prescriptiva R11: título de la pieza + fecha)
+//   2) POST /activities (disciplina real + startAtUtc + duración + sessionId snapshot)
+//   3) invalidación de ['planning','calendar'] (la hace useCreateActivityMutation)
+// El selector de deporte se alimenta de GET /sports-catalog/disciplines y mapea por
+// `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
+// `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
+// desde donde estaba. Error del backend → banner visible; doble-submit
+// bloqueado (isPending + guarda de reentrada). Este cableado entre features
+// (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
 
 import { Button } from '@/components/ui/button';
 import { ActivityIcon } from '@/components/ui/sport-icon';
-import {
-  useActivitiesCatalogQuery,
-  useConfigureActivityMutation,
-  useScheduleActivityMutation,
-} from '@/features/planning/activities';
+import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
-import { useCalendarStore } from '@/lib/data/calendar-store';
-import type { ActivityType, CalendarSession, IntensityZone } from '@/lib/data/calendar-types';
+import { useActiveSeason } from '@/features/planning/seasons';
+import { useCreateSessionMutation } from '@/features/planning/sessions';
+import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
   Apple,
@@ -30,7 +37,7 @@ import {
   type LucideIcon,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type LaneRestriction = 0 | 1 | 2;
 
@@ -388,6 +395,30 @@ function getSportColor(type: ActivityType): string {
   return getActivityMeta(type).color;
 }
 
+// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType:
+// iconos, colores y filtro de biblioteca). La clave de mapeo es SIEMPRE el `code`
+// del catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
+// predecibles); un code desconocido degrada a glifo genérico sin dejar de ser
+// seleccionable — al backend solo viaja el uuid de la disciplina elegida.
+const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
+  swimming: 'swimming',
+  'swimming-open-water': 'swimming',
+  running: 'running',
+  'cycling-road': 'cycling-road',
+  'cycling-mtb': 'cycling',
+  cycling: 'cycling',
+  strength: 'strength',
+  triathlon: 'brick',
+  'trail-running': 'trail',
+  trail: 'trail',
+  kayak: 'swimming',
+  canoe: 'swimming',
+};
+
+function disciplineActivityType(code: string): ActivityType {
+  return DISCIPLINE_CODE_TO_TYPE[code.toLowerCase()] ?? 'running';
+}
+
 interface TipoDef {
   id: string;
   label: string;
@@ -434,6 +465,10 @@ const TIPOS: ReadonlyArray<TipoDef> = [
   },
 ];
 
+// Hueco por defecto del alta (HH:mm): mismo criterio que el drag&drop del
+// calendario, que programa a las 09:00Z.
+const START_HOUR_UTC = '09:00';
+
 function formatHeaderDate(dateStr: string): string {
   if (!dateStr) return '';
   const dateObj = new Date(`${dateStr}T00:00:00Z`);
@@ -478,16 +513,27 @@ export function NewSessionModal({
   restrictToLane,
   onClose,
 }: NewSessionModalProps) {
-  const addSession = useCalendarStore((s) => s.addSession);
-  const athleteId = useCalendarStore((s) => s.athleteId);
-
-  const queryClient = useQueryClient();
-  const { data: catalogData } = useActivitiesCatalogQuery();
   const { data: libraryData } = useLibraryQuery();
 
-  const configureMutation = useConfigureActivityMutation();
-  const scheduleMutation = useScheduleActivityMutation();
-  const isSaving = configureMutation.isPending || scheduleMutation.isPending;
+  // Catálogo REAL de disciplinas (GET /sports-catalog/disciplines): la única
+  // fuente del selector de deporte. Sin catálogo no hay sportDisciplineId que
+  // enviar → el modal lo dice y no deja crear (nada de GUIDs inventados).
+  const disciplinesQuery = useSportDisciplinesQuery();
+  const disciplines = useMemo(
+    () => (disciplinesQuery.data ?? []).filter((d) => d.isActive),
+    [disciplinesQuery.data],
+  );
+  const catalogUnavailable =
+    disciplinesQuery.isError || (!disciplinesQuery.isPending && disciplines.length === 0);
+
+  const activeSeason = useActiveSeason();
+  const createSessionMutation = useCreateSessionMutation();
+  const createActivityMutation = useCreateActivityMutation();
+  const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
+  // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
+  // colarse en el mismo tick antes del re-render (el bug del doble POST en beta).
+  const submittingRef = useRef(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [step, setStep] = useState<ModalStep>('browse');
   const [type, setType] = useState<ActivityType>('running');
@@ -499,7 +545,15 @@ export function NewSessionModal({
   const [description, setDescription] = useState('');
 
   const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
-  const [selectedSport, setSelectedSport] = useState<ActivityType>('running');
+  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string | null>(null);
+
+  // Disciplina efectiva: la elegida, o la primera del catálogo mientras no se elige.
+  const selectedDiscipline: SportDiscipline | null =
+    disciplines.find((d) => d.id === selectedDisciplineId) ?? disciplines[0] ?? null;
+  // Vocabulario del editor derivado del `code` real (iconos + filtro de biblioteca).
+  const selectedSport: ActivityType = selectedDiscipline
+    ? disciplineActivityType(selectedDiscipline.code)
+    : 'running';
 
   useEffect(() => {
     if (open) {
@@ -512,52 +566,24 @@ export function NewSessionModal({
       setZone(null);
       setDescription('');
       setSelectedTipo('deporte');
-      setSelectedSport('running');
+      setSelectedDisciplineId(null);
+      setSubmitError(null);
     }
   }, [open, initialDate, initialActivity]);
 
-  const sportsList = useMemo(() => {
-    const list: { id: string; label: string; mapsTo: ActivityType; color: string }[] = [];
-    const order = ['running', 'cycling-road', 'swimming', 'strength', 'trail', 'brick'];
-    const added = new Set<string>();
-
-    if (catalogData) {
-      for (const mapsTo of order) {
-        const act = catalogData.activities.find((a) => a.mapsTo === mapsTo);
-        if (act) {
-          list.push({
-            id: act.id,
-            label: formatSportLabel(mapsTo as ActivityType, act.label),
-            mapsTo: mapsTo as ActivityType,
-            color: getSportColor(mapsTo as ActivityType),
-          });
-          added.add(mapsTo);
-        }
-      }
-      for (const act of catalogData.activities) {
-        if (
-          (act.category === 'sports' || act.category === 'health-fitness') &&
-          !added.has(act.mapsTo)
-        ) {
-          list.push({
-            id: act.id,
-            label: formatSportLabel(act.mapsTo as ActivityType, act.label),
-            mapsTo: act.mapsTo as ActivityType,
-            color: getSportColor(act.mapsTo as ActivityType),
-          });
-          added.add(act.mapsTo);
-        }
-      }
-    } else {
-      return SPORTS.map((s) => ({
-        id: s.id,
-        label: formatSportLabel(s.mapsTo, s.label),
-        mapsTo: s.mapsTo,
-        color: s.color,
-      }));
-    }
-    return list;
-  }, [catalogData]);
+  const sportsList = useMemo(
+    () =>
+      disciplines.map((d) => {
+        const mapsTo = disciplineActivityType(d.code);
+        return {
+          id: d.id,
+          label: d.name,
+          mapsTo,
+          color: getSportColor(mapsTo),
+        };
+      }),
+    [disciplines],
+  );
 
   const filteredLibraryItems = useMemo(() => {
     if (!libraryData) return [];
@@ -573,48 +599,72 @@ export function NewSessionModal({
     });
   }, [libraryData, selectedTipo, selectedSport]);
 
-  const handlePickLibraryDirect = async (item: ApiLibraryItem) => {
-    const activityType = item.sport as ActivityType;
+  /**
+   * Flujo real de creación (CA-ALTA-008): 1) sesión prescriptiva con el título y la
+   * fecha del día → 2) alta de la actividad planificada con la disciplina real, el
+   * hueco del día y el sessionId como snapshot → 3) la mutación del alta invalida
+   * ['planning','calendar'] (el evento aparece sin recargar) y se cierra el modal.
+   * Cualquier fallo se muestra en el banner del modal, nunca solo en consola.
+   */
+  const runCreateFlow = async (input: { title: string; durationMin: number }) => {
+    if (submittingRef.current || isSaving) return;
+    if (selectedTipo !== 'deporte') {
+      // El alta real exige una disciplina del catálogo (sportDisciplineId uuid);
+      // salud/nutrición aún no tienen catálogo propio en backend.
+      setSubmitError(
+        'Las sesiones de salud y nutrición aún no se pueden programar en el calendario real. Elige un deporte del catálogo.',
+      );
+      return;
+    }
+    if (catalogUnavailable || !selectedDiscipline) {
+      setSubmitError(
+        'El catálogo de deportes no está disponible ahora mismo: no se puede crear la sesión. Vuelve a intentarlo en unos minutos.',
+      );
+      return;
+    }
+    if (!activeSeason.id) {
+      setSubmitError('No hay temporada activa: crea una temporada antes de programar sesiones.');
+      return;
+    }
+
+    submittingRef.current = true;
+    setSubmitError(null);
     try {
-      const activity = await configureMutation.mutateAsync({
-        title: item.name,
-        blocks: [],
-        sport: activityType,
-        block:
-          selectedTipo === 'deporte'
-            ? 'deportiva'
-            : TIPOS.find((t) => t.id === selectedTipo)?.block || 'deportiva',
-      });
-
-      const startAtUtc = `${date}T09:00:00Z`;
-      await scheduleMutation.mutateAsync({
-        activityId: activity.activityId,
-        body: {
-          startAtUtc,
-          durationMinutes: item.durationMin || 60,
-        },
-      });
-
-      const sess: CalendarSession = {
-        id: activity.activityId,
+      const session = await createSessionMutation.mutateAsync({
         date,
-        type: activityType,
-        title: item.name.trim(),
-        description: item.description?.trim() || undefined,
-        metrics: {
-          durationMin: item.durationMin || undefined,
-        },
-        status: 'planned',
-        source: 'manual',
-        athleteId,
-      };
-      addSession(sess);
+        time: START_HOUR_UTC,
+        seasonId: activeSeason.id,
+        // Vocabulario del editor (R11): texto opaco para el backend, derivado del
+        // code real de la disciplina — el uuid viaja solo en la actividad.
+        sportId: disciplineActivityType(selectedDiscipline.code),
+        title: input.title,
+      });
 
-      queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      await createActivityMutation.mutateAsync({
+        sportDisciplineId: selectedDiscipline.id,
+        startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
+        durationMinutes: input.durationMin,
+        sessionId: session.id,
+        seasonId: activeSeason.id,
+      });
+
       onClose();
     } catch (err) {
-      console.error('Error scheduling library item:', err);
+      setSubmitError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'No se pudo crear la sesión en el calendario.',
+      );
+    } finally {
+      submittingRef.current = false;
     }
+  };
+
+  const handlePickLibraryDirect = (item: ApiLibraryItem) => {
+    void runCreateFlow({
+      title: item.name.trim(),
+      durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+    });
   };
 
   const handleCreateBlank = () => {
@@ -628,51 +678,13 @@ export function NewSessionModal({
     setStep('form');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    try {
-      const activity = await configureMutation.mutateAsync({
-        title: title.trim(),
-        blocks: [],
-        sport: type,
-        block:
-          selectedTipo === 'deporte'
-            ? 'deportiva'
-            : TIPOS.find((t) => t.id === selectedTipo)?.block || 'deportiva',
-      });
-
-      const startAtUtc = `${date}T09:00:00Z`;
-      await scheduleMutation.mutateAsync({
-        activityId: activity.activityId,
-        body: {
-          startAtUtc,
-          durationMinutes: typeof duration === 'number' && duration > 0 ? duration : 60,
-        },
-      });
-
-      const sess: CalendarSession = {
-        id: activity.activityId,
-        date,
-        type,
-        title: title.trim(),
-        description: description.trim() || undefined,
-        metrics: {
-          durationMin: typeof duration === 'number' && duration > 0 ? duration : undefined,
-          distanceKm: typeof distance === 'number' && distance > 0 ? distance : undefined,
-          intensityZone: zone ?? undefined,
-        },
-        status: 'planned',
-        source: 'manual',
-        athleteId,
-      };
-      addSession(sess);
-
-      queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
-      onClose();
-    } catch (err) {
-      console.error('Error creating session:', err);
-    }
+    void runCreateFlow({
+      title: title.trim(),
+      durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
+    });
   };
 
   return (
@@ -717,13 +729,24 @@ export function NewSessionModal({
             </Dialog.Close>
           </header>
 
+          {submitError && (
+            <p
+              role="alert"
+              className="mx-6 mb-2 shrink-0 rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-2 text-xs font-semibold text-[color:var(--color-danger)]"
+            >
+              {submitError}
+            </p>
+          )}
+
           {step === 'browse' ? (
             <BrowseStep
               selectedTipo={selectedTipo}
               setSelectedTipo={setSelectedTipo}
-              selectedSport={selectedSport}
-              setSelectedSport={setSelectedSport}
+              selectedDisciplineId={selectedDiscipline?.id ?? null}
+              onSelectDiscipline={setSelectedDisciplineId}
               sportsList={sportsList}
+              catalogLoading={disciplinesQuery.isPending}
+              catalogUnavailable={catalogUnavailable}
               libraryItems={filteredLibraryItems}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
@@ -759,9 +782,11 @@ export function NewSessionModal({
 function BrowseStep({
   selectedTipo,
   setSelectedTipo,
-  selectedSport,
-  setSelectedSport,
+  selectedDisciplineId,
+  onSelectDiscipline,
   sportsList,
+  catalogLoading,
+  catalogUnavailable,
   libraryItems,
   onPickLibrary,
   onCancel,
@@ -770,15 +795,19 @@ function BrowseStep({
 }: {
   selectedTipo: string;
   setSelectedTipo: (t: string) => void;
-  selectedSport: ActivityType;
-  setSelectedSport: (s: ActivityType) => void;
+  /** Disciplina del catálogo real seleccionada (uuid), null mientras carga. */
+  selectedDisciplineId: string | null;
+  onSelectDiscipline: (disciplineId: string) => void;
   sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  catalogLoading: boolean;
+  catalogUnavailable: boolean;
   libraryItems: ApiLibraryItem[];
   onPickLibrary: (item: ApiLibraryItem) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
+  const blocked = Boolean(isSaving) || catalogUnavailable;
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-2">
@@ -832,14 +861,27 @@ function BrowseStep({
             <span className="mb-3 block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
               Deporte
             </span>
+            {catalogUnavailable && (
+              <p
+                role="alert"
+                className="rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-2 text-xs font-semibold text-[color:var(--color-danger)]"
+              >
+                El catálogo de deportes no está disponible: no se pueden crear sesiones ahora mismo.
+              </p>
+            )}
+            {!catalogUnavailable && catalogLoading && (
+              <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">
+                Cargando deportes del catálogo…
+              </p>
+            )}
             <div className="grid grid-cols-3 gap-2">
               {sportsList.map((sport) => {
-                const isSelected = selectedSport === sport.mapsTo;
+                const isSelected = selectedDisciplineId === sport.id;
                 return (
                   <button
-                    key={sport.mapsTo}
+                    key={sport.id}
                     type="button"
-                    onClick={() => setSelectedSport(sport.mapsTo)}
+                    onClick={() => onSelectDiscipline(sport.id)}
                     disabled={isSaving}
                     className={cn(
                       'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
@@ -882,7 +924,7 @@ function BrowseStep({
             <span>
               Biblioteca Sesiones{' '}
               {selectedTipo === 'deporte'
-                ? formatSportLabel(selectedSport, 'Deporte')
+                ? (sportsList.find((s) => s.id === selectedDisciplineId)?.label ?? 'Deporte')
                 : TIPOS.find((t) => t.id === selectedTipo)?.label}
             </span>
           </div>
@@ -895,12 +937,7 @@ function BrowseStep({
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {libraryItems.map((item) => (
-                  <LibraryRow
-                    key={item.id}
-                    item={item}
-                    onPick={onPickLibrary}
-                    disabled={isSaving}
-                  />
+                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} disabled={blocked} />
                 ))}
               </ul>
             )}
@@ -920,7 +957,7 @@ function BrowseStep({
         <button
           type="button"
           onClick={onCreateBlank}
-          disabled={isSaving}
+          disabled={blocked}
           className="flex items-center justify-center gap-1 rounded-full bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] px-6 py-2.5 text-xs font-bold shadow-[var(--shadow-cta)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="text-sm font-semibold">+</span> CREAR
@@ -983,6 +1020,7 @@ function LibraryRow({
         type="button"
         onClick={() => onPick(item)}
         disabled={disabled}
+        aria-label={`Añadir ${item.name}`}
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] transition-all focus:outline-none',
           disabled

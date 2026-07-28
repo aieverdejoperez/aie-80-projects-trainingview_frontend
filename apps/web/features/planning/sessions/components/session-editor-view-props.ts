@@ -22,4 +22,6 @@ export interface SessionEditorViewProps {
   isLibraryOpen: boolean;
   /** Estado del contrato GET training-sessions/{id} (MSW en dev, backend real con flag). */
   apiSync: SessionApiSync;
+  /** Copy del fallo cuando `apiSync === 'error'` (404 session_not_found, etc.). */
+  apiErrorMessage?: string;
 }

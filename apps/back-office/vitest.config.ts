@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { AliasOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
@@ -26,7 +27,7 @@ export default defineConfig({
           return null;
         },
       },
-    ],
+    ] as AliasOptions,
   },
   test: {
     environment: 'node',

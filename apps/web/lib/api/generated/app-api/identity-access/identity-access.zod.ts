@@ -69,14 +69,14 @@ export const PostApiV1Auth2faRecoveryResponse = zod.object({
   "user": zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 }).optional(),
@@ -117,14 +117,14 @@ export const PostApiV1Auth2faVerifyResponse = zod.object({
   "user": zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 }).optional(),
@@ -153,7 +153,8 @@ export const PostApiV1AuthChangePasswordResponse = zod.object({
 
 
 export const PostApiV1AuthForgotPasswordBody = zod.object({
-  "email": zod.string().email().min(1)
+  "email": zod.string().email().min(1),
+  "frontendTarget": zod.union([zod.literal(0),zod.literal(1)]).optional()
 })
 
 export const PostApiV1AuthForgotPasswordResponse = zod.unknown()
@@ -178,7 +179,8 @@ export const PostApiV1AuthLogoutResponse = zod.object({
 })
 
 export const PostApiV1AuthMagicLinkBody = zod.object({
-  "email": zod.string().nullish()
+  "email": zod.string().nullish(),
+  "frontendTarget": zod.union([zod.literal(0),zod.literal(1)]).optional()
 })
 
 export const PostApiV1AuthMagicLinkResponse = zod.object({
@@ -192,24 +194,21 @@ export const PostApiV1AuthMagicVerifyBody = zod.object({
 })
 
 export const PostApiV1AuthMagicVerifyResponse = zod.object({
-  "accessToken": zod.string().nullish(),
-  "accessTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
-  "refreshTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
-  "sessionId": zod.string().uuid().optional(),
-  "userId": zod.string().uuid().optional()
+  "challengeToken": zod.string().nullish(),
+  "requires2fa": zod.boolean().optional()
 })
 
 export const GetApiV1AuthMeResponse = zod.object({
   "accountStatus": zod.string().nullish(),
   "assignments": zod.array(zod.object({
-  "id": zod.string().uuid().optional(),
   "isActive": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
   "roleCode": zod.string().nullish()
 })).nullish(),
   "email": zod.string().nullish(),
   "emailVerified": zod.boolean().optional(),
-  "permissions": zod.array(zod.string()).nullish(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
   "userId": zod.string().uuid().optional(),
   "username": zod.string().nullish()
 })

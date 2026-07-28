@@ -146,7 +146,10 @@ export function usePlanningPersistence(): PlanningPersistence {
           macrocycles: currentState.macrocycles,
         },
       });
-      hydratePlanning(PlanningCreatorSchema.parse(response));
+      // preserveHistory: el guardado sincroniza ids/casacadas del servidor pero
+      // NO borra los stacks de undo/redo (bug: tras el autosave ya no se podía
+      // volver atrás).
+      hydratePlanning(PlanningCreatorSchema.parse(response), { preserveHistory: true });
       setClean();
     } catch (error) {
       fail(error);

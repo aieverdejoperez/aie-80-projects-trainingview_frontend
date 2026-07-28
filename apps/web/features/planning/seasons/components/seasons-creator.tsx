@@ -12,6 +12,7 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
+import { HTTPError } from 'ky';
 import {
   Check,
   ChevronDown,
@@ -192,9 +193,12 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const onNewPlan = () => {
     if (!activeSeason.id) return;
     const nextIdx = plannings.length + 1;
+    // Evitar enviar un id obsoleto si el estado global de planning se quedó en otra temporada
+    const validPlanId = plannings.find((p) => p.id === planning.id)?.id ?? plannings[0]?.id;
+
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
+      copy_from_plan_id: validPlanId, // No copiar si no hay un plan válido
     });
   };
 
@@ -253,6 +257,41 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
+
+  // 404 del detalle: el plan de la URL no existe (borrado o id inválido). Reintentar
+  // jamás lo resucitará, así que en vez del error terminal se ofrece una salida
+  // visible hacia el plan activo (o el listado si no hay). Sin redirect silencioso.
+  const planNotFound =
+    Boolean(urlPlanId) &&
+    planDetailQuery.isError &&
+    planDetailQuery.error instanceof HTTPError &&
+    planDetailQuery.error.response.status === 404;
+
+  if (planNotFound) {
+    return (
+      <div
+        role="alert"
+        className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-6 text-center"
+      >
+        <p className="text-sm font-semibold text-[color:var(--color-text)]">
+          Este plan no existe o fue eliminado.
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            if (activePlan) {
+              navigateToPlan(activePlan.id);
+            } else if (seasonSlug) {
+              router.push(withSeasonSlug(ROUTES.app.season.bySeason.plan(), seasonSlug));
+            }
+          }}
+        >
+          {activePlan ? 'Ir a la planificación activa' : 'Ir al listado de planes'}
+        </Button>
+      </div>
+    );
+  }
 
   const hasError =
     createPlanMutation.isError ||
@@ -373,14 +412,11 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
                 <Button
+                  variant="primary"
                   size="sm"
                   onClick={() => persistence.savePlan()}
                   disabled={!isDirty || persistence.status === 'saving'}
-                  className={cn(
-                    isDirty
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 focus:ring-2 focus:ring-emerald-500/30 transition-colors shadow-sm'
-                      : 'bg-muted text-muted-foreground',
-                  )}
+                  className={cn(!isDirty && 'opacity-50 grayscale pointer-events-none')}
                 >
                   <Save className="h-4 w-4 sm:mr-1.5" />
                   <span className="hidden sm:inline">
@@ -399,10 +435,10 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
             className={cn(
               'text-2xs font-medium',
               persistence.status === 'error' || persistence.status === 'warning'
-                ? 'text-red-600 font-semibold'
+                ? 'text-red-600 dark:text-red-500 font-semibold'
                 : isDirty
-                  ? 'text-amber-700 font-semibold'
-                  : 'text-emerald-700 font-semibold',
+                  ? 'text-amber-700 dark:text-amber-500 font-semibold'
+                  : 'text-emerald-700 dark:text-emerald-500 font-semibold',
             )}
           >
             {persistence.status === 'saving'

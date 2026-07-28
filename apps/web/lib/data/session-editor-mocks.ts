@@ -8,7 +8,6 @@ import type {
   MaterialProfile,
   SessionBlock,
   SessionDraft,
-  SportProfileOption,
 } from './session-editor-types';
 
 // ─── Atletas / temporadas (subset coherente con calendar-mocks) ─────
@@ -53,47 +52,12 @@ export const MOCK_SEASONS: ReadonlyArray<SeasonOption> = [
 ];
 
 // ─── Catálogos del SportProfileBar ──────────────────────────────────
-export const SPORT_OPTIONS: ReadonlyArray<SportProfileOption> = [
-  { id: 'swimming', label: 'Natación' },
-  { id: 'cycling', label: 'Ciclismo' },
-  { id: 'running', label: 'Carrera' },
-  { id: 'strength', label: 'Fuerza' },
-  { id: 'brick', label: 'Triatlón' },
-  { id: 'mobility', label: 'Movilidad' },
-];
-
-export const SPECIFIC_SPORT_OPTIONS: Record<string, ReadonlyArray<SportProfileOption>> = {
-  swimming: [
-    { id: 'pool-25', label: 'Piscina 25m' },
-    { id: 'pool-50', label: 'Piscina 50m' },
-    { id: 'open-water', label: 'Aguas abiertas' },
-  ],
-  cycling: [
-    { id: 'road', label: 'Carretera' },
-    { id: 'mtb', label: 'MTB' },
-    { id: 'trainer', label: 'Rodillo' },
-    { id: 'gravel', label: 'Gravel' },
-  ],
-  running: [
-    { id: 'road', label: 'Asfalto' },
-    { id: 'trail', label: 'Trail' },
-    { id: 'track', label: 'Pista' },
-    { id: 'treadmill', label: 'Cinta' },
-  ],
-  strength: [
-    { id: 'gym', label: 'Gimnasio' },
-    { id: 'home', label: 'Casa' },
-    { id: 'crossfit', label: 'CrossFit' },
-  ],
-  brick: [
-    { id: 'bike-run', label: 'Bici → Carrera' },
-    { id: 'swim-bike', label: 'Natación → Bici' },
-  ],
-  mobility: [
-    { id: 'yoga', label: 'Yoga' },
-    { id: 'stretching', label: 'Estiramientos' },
-  ],
-};
+// Deportes y modalidades NO viven aquí: son dato de referencia y se leen del
+// catálogo (`@/shared/sports-catalog`), nunca se replican en código —
+// ADR handbook 2026-07-006. Las listas que había aquí (`SPORT_OPTIONS`,
+// `SPECIFIC_SPORT_OPTIONS`) inventaban deportes que el producto no reconoce
+// ("Movilidad", "Triatlón" como modalidad brick) y colgaban trail de running
+// cuando en el catálogo es deporte de primer nivel.
 
 export const INTENSITY_PROFILES: ReadonlyArray<IntensityZoneProfile> = [
   {
@@ -403,18 +367,22 @@ export const INITIAL_CHAT: ReadonlyArray<ChatMessage> = [
 
 export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionDraft {
   return {
-    // 'draft-1' no existe en features/planning/sessions/api/mocks/fixtures/sessions.json
-    // → PATCH training-sessions/draft-1 devolvía 404 en el mock. Usa un id real del
-    // fixture (sess-swim-001) para que el guardado (session-editor-header.tsx onSync →
-    // useUpdateSessionMutation) funcione en modo mock hasta que el editor cargue el
-    // draft por id de ruta real en lugar de este estado inicial fijo.
-    id: 'sess-swim-001',
+    // SIN id: el editor no tiene sesión hasta que POST training-sessions devuelve el
+    // recurso (201) y el store se hidrata con él. Cablear aquí un id de fixture
+    // hacía que el PATCH del header resolviera contra el mock y nunca contra una
+    // sesión real. Con id vacío, useSessionQuery queda deshabilitado y el guardado
+    // no se ofrece hasta que hay sesión.
+    id: '',
     athleteId,
     seasonId,
     date: '2026-05-02',
     time: '18:30',
+    // `swimming` es el `code` de natación en el catálogo real, así que la barra lo
+    // resuelve. La modalidad arranca VACÍA a propósito: 'pool-25' era vocabulario
+    // inventado que ya no existe en el catálogo y se habría enviado al backend como
+    // texto opaco fantasma. La elige el usuario sobre las modalidades reales.
     sportId: 'swimming',
-    specificSportId: 'pool-25',
+    specificSportId: undefined,
     intensityProfileId: 'swim-pace-pool',
     materialProfileId: 'swim-default',
     title: 'Sesión SIKU · Natación · Bloques Z3',

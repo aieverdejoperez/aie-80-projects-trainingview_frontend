@@ -27,8 +27,7 @@ const STORE_VERSION = 3;
 
 const isoDate = (d: Date) => format(d, 'yyyy-MM-dd');
 
-const newId = (prefix: string) =>
-  `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+const newId = (_prefix?: string) => crypto.randomUUID();
 
 // F2 (doctrina Temporada≠Planificación): este store ya NO es dueño de la lista
 // de temporadas (`availablePlannings` se retiró) — esa identidad vive en
@@ -48,8 +47,13 @@ export interface PlanningCreatorState {
    * ya no vive aquí: si nunca se abrió, se siembra con su identidad.
    */
   setActivePlanning: (season: SeasonRef) => void;
-  /** Sustituye el árbol local por la representación confirmada por el servidor. */
-  hydratePlanning: (planning: Planning) => void;
+  /**
+   * Sustituye el árbol local por la representación confirmada por el servidor.
+   * `preserveHistory` mantiene los stacks de undo/redo: se usa tras GUARDAR
+   * (el guardado no debe borrar el historial del usuario); la hidratación
+   * inicial/refetch externo lo deja a false y resetea.
+   */
+  hydratePlanning: (planning: Planning, opts?: { preserveHistory?: boolean }) => void;
 
   // ─── Historial (Undo/Redo) ──────────────────────────────────────────────────
   past: Planning[];
@@ -317,14 +321,17 @@ function shiftMesocycle(meso: Mesocycle, newStart: Date): Mesocycle {
   const mesoStart = isoDate(newStart);
   let mesoEnd: string;
 
+  const durationDays = Math.max(
+    1,
+    differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1,
+  );
+  const originalEnd = isoDate(addDays(newStart, durationDays - 1));
+
   if (shiftedMicros.length > 0) {
-    mesoEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
+    const lastMicroEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
+    mesoEnd = lastMicroEnd > originalEnd ? lastMicroEnd : originalEnd;
   } else {
-    const durationDays = Math.max(
-      1,
-      differenceInDays(parseISO(meso.end_date), parseISO(meso.start_date)) + 1,
-    );
-    mesoEnd = isoDate(addDays(newStart, durationDays - 1));
+    mesoEnd = originalEnd;
   }
 
   return {
@@ -348,14 +355,17 @@ function shiftMacrocycle(macro: Macrocycle, newStart: Date): Macrocycle {
   const macroStart = isoDate(newStart);
   let macroEnd: string;
 
+  const durationDays = Math.max(
+    1,
+    differenceInDays(parseISO(macro.end_date), parseISO(macro.start_date)) + 1,
+  );
+  const originalEnd = isoDate(addDays(newStart, durationDays - 1));
+
   if (shiftedMesos.length > 0) {
-    macroEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+    const lastMesoEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+    macroEnd = lastMesoEnd > originalEnd ? lastMesoEnd : originalEnd;
   } else {
-    const durationDays = Math.max(
-      1,
-      differenceInDays(parseISO(macro.end_date), parseISO(macro.start_date)) + 1,
-    );
-    macroEnd = isoDate(addDays(newStart, durationDays - 1));
+    macroEnd = originalEnd;
   }
 
   return {
@@ -463,7 +473,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
           };
         }),
 
-      hydratePlanning: (planning) =>
+      hydratePlanning: (planning, opts) =>
         set((state) => {
           const active = rebuild(planning);
           const selectedMacro = active.macrocycles.find(
@@ -480,8 +490,8 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             selectedMacroId: selectedMacro?.id ?? null,
             selectedMesoId: selectedMeso?.id ?? null,
             selectedMicroId: selectedMicro?.id ?? null,
-            past: [],
-            future: [],
+            past: opts?.preserveHistory ? state.past : [],
+            future: opts?.preserveHistory ? state.future : [],
             isDirty: false,
           };
         }),
@@ -495,7 +505,9 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             past: newPast,
             future: [s.active, ...s.future],
             active: previous,
-            isDirty: newPast.length > 0, // Simplified dirty check
+            // Deshacer siempre deja el árbol distinto del último guardado: el
+            // autosave debe persistir también la reversión.
+            isDirty: true,
           };
         }),
 
@@ -514,7 +526,9 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
 
       clearHistory: () => set({ past: [], future: [] }),
 
-      setClean: () => set({ isDirty: false, past: [], future: [] }),
+      // Guardar NO borra el historial: el usuario puede seguir deshaciendo y
+      // rehaciendo a través de los guardados (el autosave persistirá la vuelta).
+      setClean: () => set({ isDirty: false }),
 
       selectedMacroId: null,
       selectedMesoId: null,

@@ -6,23 +6,24 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
-import type { CalendarEventHeader } from '../api/contracts/calendar-view.contract';
+import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { applyOptimisticMove } from './calendar-container';
 
 const listKey = [
   'planning',
   'calendar',
-  { calendarId: 'c1', fromUtc: '2026-07-01T00:00:00Z', toUtc: '2026-07-31T23:59:59Z' },
+  { fromUtc: '2026-07-01T00:00:00Z', toUtc: '2026-07-31T23:59:59Z' },
 ] as const;
-const dayKey = ['planning', 'calendar', 'day', { calendarId: 'c1', date: '2026-07-01' }] as const;
-const summaryKey = ['planning', 'calendar', 'summary', { calendarId: 'c1' }] as const;
+const dayKey = ['planning', 'calendar', 'day', { date: '2026-07-01' }] as const;
+const summaryKey = ['planning', 'calendar', 'summary', { seasonId: 's1' }] as const;
 
-function makeEvent(overrides: Partial<CalendarEventHeader> = {}): CalendarEventHeader {
+function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
   return {
     eventId: 'ev1',
     startAtUtc: '2026-07-01T09:00:00Z',
+    date: '2026-07-01',
     ...overrides,
-  } as CalendarEventHeader;
+  } as CalendarEvent;
 }
 
 describe('applyOptimisticMove', () => {
@@ -32,8 +33,12 @@ describe('applyOptimisticMove', () => {
 
     applyOptimisticMove(queryClient, 'ev1', '2026-07-05');
 
-    const list = queryClient.getQueryData<CalendarEventHeader[]>(listKey);
-    expect(list?.find((ev) => ev.eventId === 'ev1')?.startAtUtc).toBe('2026-07-05T09:00:00Z');
+    const list = queryClient.getQueryData<CalendarEvent[]>(listKey);
+    const moved = list?.find((ev) => ev.eventId === 'ev1');
+    expect(moved?.startAtUtc).toBe('2026-07-05T09:00:00Z');
+    // ⭐ `date` viaja en el DTO real y es lo que usa la agrupación por día: si no se mueve
+    // también, el evento salta de sitio en la UI y vuelve al día viejo al re-renderizar.
+    expect(moved?.date).toBe('2026-07-05');
     // Los demás eventos no se tocan.
     expect(list?.find((ev) => ev.eventId === 'ev2')?.startAtUtc).toBe('2026-07-01T09:00:00Z');
   });
@@ -53,7 +58,7 @@ describe('applyOptimisticMove', () => {
     expect(queryClient.getQueryData(dayKey)).toEqual(dayDetail);
     expect(queryClient.getQueryData(summaryKey)).toEqual(summary);
     // Y la lista sí se actualiza.
-    const list = queryClient.getQueryData<CalendarEventHeader[]>(listKey);
+    const list = queryClient.getQueryData<CalendarEvent[]>(listKey);
     expect(list?.[0]?.startAtUtc).toBe('2026-07-05T09:00:00Z');
   });
 });

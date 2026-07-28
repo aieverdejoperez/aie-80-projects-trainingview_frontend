@@ -109,24 +109,54 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT visibility/library$',
   ],
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
-  // Reales: POST /activities, POST /activities/{id}/schedule, GET /activities/calendar.
-  // Entradas cualificadas por verbo Y ancladas: `GET activities/catalog` es
-  // FRONTEND-FIRST (TV-699) y NO existe en backend. Un fragmento 'activities' a secas
-  // capturaría el catálogo (y cualquier subruta futura), MSW dejaría de mockearlo y
-  // la pantalla de actividades daría 404 en beta.
-  // ⚠️ 2026-07-17: estas rutas están declaradas real pero el backend en `beta` AÚN NO
-  // implementa el módulo TrainingSession (verificado en origin/beta: no existe la
-  // carpeta ni ningún endpoint activities/calendars). Mientras `training-session` esté
-  // en NEXT_PUBLIC_REAL_APP_MODULES de beta, GET /activities/calendar da 404. Quitarlo
-  // de esa variable (Railway) hasta que el backend lo implemente (TV-707).
+  //
+  // ✅ 2026-07-27: los backends de calendario (TV-707), sesión prescriptiva (R11 · TV-716,
+  // PR backend#76) y resultado de actividad (R12 · TV-863, PR backend#77) están MERGEADOS
+  // en beta y sus migraciones se aplican en deploy vía DbMigrator (PR #68/#74). Antes de
+  // añadir `training-session` a NEXT_PUBLIC_REAL_APP_MODULES en Railway, verificar la señal
+  // de despliegue: cada ruta de abajo responde 401 sin sesión (404 = aún no desplegado;
+  // orden inverso = TV-889).
+  //
+  // Entradas cualificadas por verbo Y ancladas. Lo que NO se declara y por qué:
+  //   · `DELETE training-sessions/{id}` — sin endpoint y sin consumidor FE (OUT de la
+  //     spec R11); se especificará cuando exista consumidor.
+  //   · `GET activities/catalog` — FRONTEND-FIRST (TV-699), no existe en backend. Un
+  //     fragmento 'activities' a secas capturaría el catálogo (y cualquier subruta
+  //     futura); de ahí el ancla `$` en cada entrada.
+  //   · `POST training-sessions/assistant/generate` — frontend-first (SIKU); el ancla `$`
+  //     de las entradas de training-sessions impide capturarlo.
   'training-session': [
+    'GET activities/calendar$',
+    // ⭐ VUELVE 2026-07-27 (spec R12-alta-actividad): el alta planificada POST
+    // /activities existe de nuevo en backend (CreatePlannedManualActivity, DTO =
+    // CalendarEventHeader). El viejo ConfigureActivity murió en la refactor CQRS
+    // (~22-07) y esta entrada estuvo retirada mientras no hubo endpoint. Anclada
+    // (`$`) y cualificada: NO captura GET activities/catalog (FE-first).
     'POST activities$',
     'POST activities/:activityId/schedule$',
-    'GET activities/calendar$',
+    'POST training-sessions$',
     'GET training-sessions$',
     'GET training-sessions/:id$',
     'PATCH training-sessions/:id$',
-    'DELETE training-sessions/:id$',
+    'POST activities/:activityId/result$',
+    'DELETE activities/:activityId/result$',
+    // Catálogo deportivo (SportsCatalog en AppApi): los dos niveles del catálogo,
+    // deportes y sus modalidades. Verificados 1:1 el 2026-07-28 contra el backend
+    // (SportsCatalogSportsEndpoints.cs / SportsCatalogDisciplinesEndpoints.cs, grupo
+    // /api/v1/sports-catalog con RequireAuthorization).
+    //
+    // ⚠️ Viaja con `training-session` por herencia: cuando solo existía el selector
+    // del modal Nueva sesión, ése era su único consumidor. Ya NO lo es —el catálogo
+    // es dato transversal (shared/sports-catalog)— así que en cuanto lo consuma una
+    // pantalla fuera de este flujo (onboarding, performance) hay que sacarlo a su
+    // propio módulo `sports-catalog`. Mientras tanto NO se separa: darle clave propia
+    // exigiría añadirla a NEXT_PUBLIC_REAL_APP_MODULES en Railway y, hasta ese
+    // redeploy, el catálogo volvería a mockearse sin que nadie se entere.
+    //
+    // Ambas ancladas (`$`): una subruta hermana futura se queda mockeada, y
+    // `sports-catalog/metrics` (que sigue siendo otra cosa) no se captura.
+    'GET sports-catalog/sports$',
+    'GET sports-catalog/disciplines$',
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [

@@ -1,23 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import type { CalendarEventHeader } from '../api/contracts/calendar-view.contract';
+import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { toChip } from './calendar-container';
 
 const event = {
   eventId: '8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b',
-  calendarId: 'c0000000-0000-4000-8000-000000000001',
+  userId: '11111111-1111-1111-1111-111111111111',
+  seasonId: '2d580000-0000-4000-8000-000000000001',
+  sportDisciplineId: 'd15c0000-0000-4000-8000-000000000001',
+  sessionPlanId: null,
+  sessionId: null,
+  sessionResultId: null,
   sourceModule: 'TrainingSession',
   eventType: 'ActivityScheduled',
-  userId: '11111111-1111-1111-1111-111111111111',
-  title: 'Actividad Training',
+  scheduled: true,
   startAtUtc: '2026-07-06T07:00:00+00:00',
   endAtUtc: '2026-07-06T08:00:00+00:00',
-  subtitle: null,
-  block: 'deportiva',
-  load: 10,
+  date: '2026-07-06',
   durationMin: 60,
-  position: 0,
-  sport: 'running',
-} satisfies CalendarEventHeader;
+  title: 'Actividad Training',
+  status: 'Scheduled',
+} satisfies CalendarEvent;
 
 describe('calendar activity identity', () => {
   it('conserves eventId, sourceModule and eventType in the chip', () => {
@@ -27,5 +29,11 @@ describe('calendar activity identity', () => {
       sourceModule: 'TrainingSession',
       eventType: 'ActivityScheduled',
     });
+  });
+
+  it('un evento sin programar sigue siendo pintable (se ancla a las 00:00Z de su día)', () => {
+    const chip = toChip({ ...event, scheduled: false, startAtUtc: null });
+    expect(chip.startAtUtc).toBe('2026-07-06T00:00:00Z');
+    expect(chip.status).toBe('draft');
   });
 });
