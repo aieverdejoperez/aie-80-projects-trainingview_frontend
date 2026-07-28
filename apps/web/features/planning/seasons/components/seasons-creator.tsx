@@ -195,7 +195,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
+      copy_from_plan_id: plannings.length > 0 && planning?.id ? planning.id : undefined, // No copiar si no hay
     });
   };
 
