@@ -83,8 +83,9 @@
   --color-sport-climbing: oklch(70% 0.14 182); /* teal-500 (~#14b8a6) */
 
   /* Typography */
-  --font-display: var(--font-display-src), "Montserrat", system-ui, sans-serif;
-  --font-body: var(--font-body-src), "Hanken Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, sans-serif;
+  --font-display: var(--font-display-src), "Montserrat", "Hanken Grotesk", system-ui, sans-serif;
+  --font-body: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --display-weight: 700;
