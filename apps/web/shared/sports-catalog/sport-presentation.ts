@@ -20,10 +20,21 @@ import type { SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import type { Sport } from './sports.contract';
 
 /**
- * Color de un deporte del que no sabemos el color: el gris de texto de la marca.
- * Es un token, nunca un hex (lo exige `tokens:audit`).
+ * Color de un deporte del que no sabemos el color.
+ *
+ * Es `--color-text-strong`, el mismo con el que la app pinta el texto principal, y NO un
+ * gris. Con `--color-text-muted` el pictograma quedaba prácticamente invisible: las
+ * casillas y tarjetas donde vive son grises, así que un icono gris sobre fondo gris no se
+ * distingue. Un deporte sin color asignado tiene que verse igual de bien que los demás;
+ * lo que no tiene es identidad cromática propia, no visibilidad.
+ *
+ * Tiene que ser este token y no un negro literal: `textStrong` se resuelve a un tono casi
+ * negro en los temas claros y a blanco en los oscuros (ver `lib/theme/themes.ts`), así que
+ * el pictograma sigue contrastando en los 19 temas. Un negro fijo desaparecería en oscuro.
+ *
+ * Token, nunca un hex: lo exige `tokens:audit`.
  */
-export const NEUTRAL_SPORT_COLOR = 'var(--color-text-muted)';
+export const NEUTRAL_SPORT_COLOR = 'var(--color-text-strong)';
 
 /**
  * `code` del catálogo → pictograma del set Figma. Mapa de PRESENTACIÓN: que un
@@ -34,9 +45,26 @@ export const NEUTRAL_SPORT_COLOR = 'var(--color-text-muted)';
  * backend se deriva del nombre del deporte y llega con acentos y mayúsculas.
  */
 const GLYPH_BY_SPORT_CODE: Record<string, SportGlyphName> = {
-  // Slugs en inglés — el vocabulario de los fixtures MSW.
-  swimming: 'swimming',
+  // ── Los 8 codes CANÓNICOS, tal cual los sirve el catálogo ──────────────────
+  // Decisión de producto 2026-07-28: el `code` canónico se deriva del nombre en
+  // ESPAÑOL (`CatalogCode.Slugify`), no de la lista en inglés que el handbook
+  // arrastraba del PRD. Estos ocho son los que devuelve hoy
+  // GET /api/v1/sports-catalog/sports en beta. Cubrirlos todos no es opcional: lo
+  // comprueba `sport-presentation.test.ts`.
+  ciclismo: 'cycling',
+  // Ciclismo indoor ES ciclismo hecho sobre rodillo, no una aproximación a otro
+  // deporte: el pictograma de bici lo describe con precisión.
+  'ciclismo-indoor': 'cycling',
+  gimnasio: 'strength',
+  natacion: 'swimming',
+  piraguismo: 'kayak',
   running: 'running',
+  trailrunning: 'trail',
+  triatlon: 'triathlon',
+
+  // ── Slugs en inglés — vocabulario de los fixtures MSW, no del catálogo real ──
+  // Se conservan para que el modo mock siga pintando iconos. No son canónicos.
+  swimming: 'swimming',
   trail: 'trail',
   cycling: 'cycling',
   strength: 'strength',
@@ -45,21 +73,10 @@ const GLYPH_BY_SPORT_CODE: Record<string, SportGlyphName> = {
   // El set de Figma rotula este pictograma "piragüismo" (ver cabecera de
   // sport-glyph.tsx): cubre kayak y canoa, que en el catálogo son deportes separados.
   canoe: 'kayak',
-
-  // Codes REALES de beta. El backend deriva el `code` del nombre en español del
-  // deporte (`CatalogCode.Slugify`), así que lo que llega es `natacion`, no
-  // `swimming`. Esta mitad del mapa es la que faltaba: sin ella no casaba ni un
-  // deporte del catálogo real y todos caían al fallback.
-  natacion: 'swimming',
-  carrera: 'running',
-  ciclismo: 'cycling',
-  fuerza: 'strength',
-  triatlon: 'triathlon',
   canoa: 'kayak',
-  piraguismo: 'kayak',
-  // Deportes del catálogo real SIN pictograma propio en el set de Figma (acuatlón,
-  // duatlón, senderismo…) NO se listan a propósito: se pintan neutros. Añadir aquí
-  // un glyph aproximado sería volver a disfrazar un deporte de otro.
+
+  // Un deporte que no esté aquí se pinta NEUTRO. No se le asigna un glyph
+  // aproximado: disfrazar un deporte de otro es peor que dejarlo sin identidad.
 };
 
 /**
