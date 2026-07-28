@@ -1377,6 +1377,10 @@ export function SessionDetailSikuTab({
                         let hasValidReps = true;
                         let totalMeters = 0;
 
+                        const hrNums: number[] = [];
+                        const restNums: number[] = [];
+                        const rpeNums: number[] = [];
+
                         block.multiZones.forEach((mz) => {
                           if (mz.reps) {
                             const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
@@ -1403,13 +1407,60 @@ export function SessionDetailSikuTab({
                               totalMeters += parseInt(distMatch[1], 10);
                             }
                           }
+
+                          if (mz.hr) {
+                            const hrMatches = mz.hr.match(/\d+/g);
+                            if (hrMatches) {
+                              hrMatches.forEach((num) => hrNums.push(parseInt(num, 10)));
+                            }
+                          }
+
+                          if (mz.rest) {
+                            const restMatches = mz.rest.match(/\d+/g);
+                            if (restMatches) {
+                              restMatches.forEach((num) => restNums.push(parseInt(num, 10)));
+                            }
+                          }
+
+                          if (mz.rpe) {
+                            const rpeMatches = mz.rpe.match(/\d+/g);
+                            if (rpeMatches) {
+                              rpeMatches.forEach((num) => rpeNums.push(parseInt(num, 10)));
+                            }
+                          }
                         });
+
+                        const parts: string[] = [];
 
                         if (hasValidReps && totalReps > 0 && repDist) {
                           const formattedDist = repDist.endsWith('m') ? repDist : `${repDist}m`;
-                          summaryDetails = `${totalReps}×${formattedDist}`;
+                          parts.push(`${totalReps}×${formattedDist}`);
                         } else if (totalMeters > 0) {
-                          summaryDetails = `${totalMeters} m total`;
+                          parts.push(`${totalMeters} m total`);
+                        }
+
+                        if (hrNums.length > 0) {
+                          const minHr = Math.min(...hrNums);
+                          const maxHr = Math.max(...hrNums);
+                          parts.push(minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`);
+                        }
+
+                        if (restNums.length > 0) {
+                          const minRest = Math.min(...restNums);
+                          const maxRest = Math.max(...restNums);
+                          parts.push(
+                            minRest === maxRest ? `desc ${minRest} s` : `desc ${minRest}-${maxRest} s`
+                          );
+                        }
+
+                        if (rpeNums.length > 0) {
+                          const minRpe = Math.min(...rpeNums);
+                          const maxRpe = Math.max(...rpeNums);
+                          parts.push(minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`);
+                        }
+
+                        if (parts.length > 0) {
+                          summaryDetails = parts.join(' · ');
                         }
                       }
 
