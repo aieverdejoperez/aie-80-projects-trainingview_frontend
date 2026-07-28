@@ -1455,11 +1455,13 @@ export function SessionDetailSikuTab({
             return (
               <div
                 key={block.id}
-                onClick={(e) => handleStartEdit(e, block)}
-                title="Hacer clic para desplegar y editar este bloque"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedBlockId(block.id);
+                }}
                 className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
-                    ? 'border-2 border-[color:var(--color-border-soft,#e2e8f0)] shadow-sm'
+                    ? 'border-2 border-[color:var(--color-primary,#2094f3)] shadow-sm'
                     : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
                 }`}
               >
