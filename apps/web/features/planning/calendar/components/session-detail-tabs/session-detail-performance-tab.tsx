@@ -1,5 +1,6 @@
 'use client';
 
+import { getZoneColorInfo } from '@/shared/ui';
 import { Flame, Trophy, Users } from 'lucide-react';
 
 export function SessionDetailPerformanceTab() {
@@ -7,7 +8,7 @@ export function SessionDetailPerformanceTab() {
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailPerformanceTab">
       {/* Top 30 Days Comparison Capsule Bar (Figma 1:1 Node 18686:5014) */}
       <div className="flex items-center justify-between rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs flex-wrap gap-3">
-        <span className="text-3xs font-black text-[color:var(--color-text-faint)] uppercase tracking-widest shrink-0">
+        <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider shrink-0">
           VS. TUS ÚLTIMOS 30 DÍAS
         </span>
 
@@ -35,7 +36,7 @@ export function SessionDetailPerformanceTab() {
         {/* Top Header Metrics Row (Centered 1:1 Figma) */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center border-b border-slate-800/80 pb-6">
           <div className="flex flex-col items-center justify-center">
-            <span className="text-4xs font-black tracking-widest text-slate-400 uppercase text-center">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
               FTP ESTIMADO
             </span>
             <span className="text-2xl font-black text-emerald-400 text-center">
@@ -44,7 +45,7 @@ export function SessionDetailPerformanceTab() {
           </div>
 
           <div className="flex flex-col items-center justify-center">
-            <span className="text-4xs font-black tracking-widest text-slate-400 uppercase text-center">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
               POTENCIA RELATIVA
             </span>
             <span className="text-2xl font-black text-white text-center">
@@ -53,21 +54,21 @@ export function SessionDetailPerformanceTab() {
           </div>
 
           <div className="flex flex-col items-center justify-center">
-            <span className="text-4xs font-black tracking-widest text-slate-400 uppercase text-center">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
               CARGA · TSS
             </span>
             <span className="text-2xl font-black text-white text-center">158</span>
           </div>
 
           <div className="flex flex-col items-center justify-center">
-            <span className="text-4xs font-black tracking-widest text-slate-400 uppercase text-center">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
               INTENSIDAD · IF
             </span>
             <span className="text-2xl font-black text-white text-center">0,77</span>
           </div>
 
           <div className="flex flex-col items-center justify-center col-span-2 sm:col-span-1">
-            <span className="text-4xs font-black tracking-widest text-slate-400 uppercase text-center">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
               DESACOPLE PW:FC
             </span>
             <span className="text-2xl font-black text-amber-400 text-center">+4,2</span>
@@ -87,7 +88,7 @@ export function SessionDetailPerformanceTab() {
 
         {/* Power Curve Chart (Centered 1:1 Figma with 90-day Baseline + Active Session Emerald Area) */}
         <div className="flex flex-col gap-3 pt-2">
-          <div className="flex items-center justify-between text-4xs font-black text-slate-400 uppercase tracking-widest flex-wrap gap-2">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider flex-wrap gap-2">
             <span className="text-center w-full sm:w-auto">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
             <div className="flex items-center justify-center gap-4 w-full sm:w-auto">
               <span className="flex items-center gap-1.5 text-emerald-400 font-extrabold">
@@ -198,7 +199,7 @@ export function SessionDetailPerformanceTab() {
 
         {/* Power Table & Bars (Centered Headers & Clean Grid) */}
         <div className="flex flex-col gap-2 rounded-2xl bg-slate-900/40 p-4 border border-slate-800">
-          <div className="grid grid-cols-4 text-4xs font-black text-slate-400 uppercase tracking-widest pb-2.5 border-b border-slate-800 text-center">
+          <div className="grid grid-cols-4 text-xs font-bold text-slate-400 uppercase tracking-wider pb-2.5 border-b border-slate-800 text-center">
             <span>DURACIÓN</span>
             <span>HISTÓRICO 90 DÍAS</span>
             <span>ESTA SESIÓN</span>
@@ -228,52 +229,56 @@ export function SessionDetailPerformanceTab() {
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
-                <span className="text-emerald-400 text-3xs font-black shrink-0">{row.diff}</span>
+                <span className="text-emerald-400 text-xs font-black shrink-0">{row.diff}</span>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Tiempo en Zonas de Potencia (Centered Section Title) */}
+        {/* Tiempo en Zonas de Potencia (Canonical Zone Colors Z1-Z5) */}
         <div className="flex flex-col gap-3 pt-2">
-          <span className="text-center text-4xs font-black text-slate-400 uppercase tracking-widest">
+          <span className="text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
             TIEMPO EN ZONAS DE POTENCIA
           </span>
 
           <div className="flex flex-col gap-2.5">
             {[
-              { zone: 'Z1', title: '≤ 137 W', color: 'bg-blue-500', pct: 18, time: '0:29' },
-              { zone: 'Z2', title: '138-186 W', color: 'bg-emerald-400', pct: 34, time: '0:54' },
-              { zone: 'Z3', title: '187-223 W', color: 'bg-amber-400', pct: 27, time: '0:43' },
-              { zone: 'Z4', title: '224-261 W', color: 'bg-orange-500', pct: 15, time: '0:24' },
-              { zone: 'Z5', title: '> 261 W', color: 'bg-red-500', pct: 6, time: '0:10' },
-            ].map((z) => (
-              <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
-                <span
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-md ${z.color} text-3xs font-black text-black shadow-2xs`}
-                >
-                  {z.zone}
-                </span>
-                <span className="w-20 text-3xs font-bold text-slate-400 shrink-0">{z.title}</span>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
-                  <div
-                    className={`h-full ${z.color} rounded-full`}
-                    style={{ width: `${z.pct}%` }}
-                  />
+              { zone: 'Z1', title: '≤ 137 W', pct: 18, time: '0:29' },
+              { zone: 'Z2', title: '138-186 W', pct: 34, time: '0:54' },
+              { zone: 'Z3', title: '187-223 W', pct: 27, time: '0:43' },
+              { zone: 'Z4', title: '224-261 W', pct: 15, time: '0:24' },
+              { zone: 'Z5', title: '> 261 W', pct: 6, time: '0:10' },
+            ].map((z) => {
+              const zInfo = getZoneColorInfo(z.zone);
+              return (
+                <div key={z.zone} className="flex items-center gap-3 text-xs font-bold">
+                  <span
+                    className={`flex size-6 shrink-0 items-center justify-center rounded-md ${zInfo.bgClass} text-xs font-black text-black shadow-2xs`}
+                    style={{ backgroundColor: zInfo.token }}
+                  >
+                    {z.zone}
+                  </span>
+                  <span className="w-20 text-xs font-bold text-slate-400 shrink-0">{z.title}</span>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${z.pct}%`, backgroundColor: zInfo.token }}
+                    />
+                  </div>
+                  <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
+                    {z.time}
+                  </span>
+                  <span className="w-12 text-right text-xs font-bold text-slate-400 shrink-0">
+                    {z.pct} %
+                  </span>
                 </div>
-                <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
-                  {z.time}
-                </span>
-                <span className="w-12 text-right text-3xs font-bold text-slate-400 shrink-0">
-                  {z.pct} %
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Footer Subtext (Centered 1:1 Figma) */}
-        <span className="text-center text-4xs font-bold text-slate-500 pt-2">
+        <span className="text-center text-xs font-bold text-slate-500 pt-2">
           FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
           Garmin Edge 530
         </span>
