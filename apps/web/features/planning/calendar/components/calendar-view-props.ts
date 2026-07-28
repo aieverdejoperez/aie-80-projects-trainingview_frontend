@@ -80,6 +80,8 @@ export function getChipStyle(chip: CalendarDayChip) {
       iconClassName: 'text-[color:var(--color-text-faint)]',
       titleClassName: 'text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]',
       labelClassName: 'text-2xs text-[color:var(--color-text-faint)] leading-tight',
+      useTileBadge: true,
+      tileBg: 'var(--color-surface-muted)',
     };
   }
 
@@ -96,6 +98,8 @@ export function getChipStyle(chip: CalendarDayChip) {
       iconClassName: 'text-slate-800',
       titleClassName: 'text-xs font-semibold leading-tight text-slate-900',
       labelClassName: 'text-2xs text-slate-800 leading-tight opacity-90',
+      useTileBadge: true,
+      tileBg: 'var(--color-surface-muted)',
     };
   }
 
@@ -114,6 +118,8 @@ export function getChipStyle(chip: CalendarDayChip) {
       titleStyle: { color: sportColor },
       labelClassName: 'text-2xs leading-tight opacity-90',
       labelStyle: { color: sportColor },
+      useTileBadge: true,
+      tileBg: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
     };
   }
 
@@ -127,6 +133,8 @@ export function getChipStyle(chip: CalendarDayChip) {
     iconClassName: 'text-white',
     titleClassName: 'text-xs font-semibold leading-tight text-white',
     labelClassName: 'text-2xs text-white leading-tight opacity-90',
+    useTileBadge: false,
+    tileBg: sportColor,
   };
 }
 
@@ -188,6 +196,8 @@ export interface CalendarDaySessionVM {
   metaLabel: string;
   /** Hora de inicio "HH:mm". */
   timeLabel: string;
+  /** Estado de la sesión */
+  status?: 'planned' | 'completed' | 'skipped' | 'draft';
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */

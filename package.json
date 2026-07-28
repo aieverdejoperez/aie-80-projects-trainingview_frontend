@@ -35,6 +35,7 @@
     "tokens:audit": "npm --prefix apps/web run tokens:audit",
     "boundaries:audit": "npm --prefix apps/web run boundaries:audit",
     "sitemap:audit": "npm --prefix apps/web run sitemap:audit",
+    "catalog:audit": "npm --prefix apps/web run catalog:audit",
     "routes:gen:check": "npm --prefix apps/web run routes:gen:check",
     "view-authoring:audit": "npm --prefix apps/web run view-authoring:audit",
     "route-slice:audit": "npm --prefix apps/web run route-slice:audit",

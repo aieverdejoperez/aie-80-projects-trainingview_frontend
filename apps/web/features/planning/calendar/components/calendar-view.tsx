@@ -15,7 +15,7 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, Heading, Icon, Pill, SportGlyph, Text } from '@/shared/ui';
+import { Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
 import { getChipStyle } from './calendar-view-props';
 import type {
   CalendarDayCell,
@@ -160,6 +160,7 @@ export function CalendarHeader({
   onNextPeriod,
   onChangeTab,
   onFilterChange,
+  rightExtra,
 }: {
   dateRangeLabel: string;
   activeTab: CalendarViewTab;
@@ -168,6 +169,7 @@ export function CalendarHeader({
   onNextPeriod: () => void;
   onChangeTab: (tab: CalendarViewTab) => void;
   onFilterChange?: (filter: string) => void;
+  rightExtra?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<CalendarViewTab, string> = {
@@ -216,13 +218,14 @@ export function CalendarHeader({
       </div>
 
       {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
-      <div className="flex w-full justify-center md:w-[120px] md:justify-end">
+      <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+        {rightExtra}
         <CalendarFilter onFilterChange={onFilterChange} />
       </div>
-      {/* Center Tabs */}
-      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto">
+      {/* Center Tabs (Fixed position and size) */}
+      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
         <div
-          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1"
+          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
           role="tablist"
           aria-label={t.view_tabs_label}
         >
@@ -238,11 +241,12 @@ export function CalendarHeader({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeTab(tab)}
-                className={
+                className={cn(
+                  'h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
                   active
-                    ? 'gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] font-semibold text-xs py-1.5 px-3'
-                    : 'gap-1.5 rounded-md text-[color:var(--color-text-faint)] text-xs py-1.5 px-3 hover:text-[color:var(--color-text-strong)]'
-                }
+                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50',
+                )}
               >
                 <Icon name={TAB_ICON[tab]} size={14} />
                 {tabLabel[tab]}
@@ -374,8 +378,8 @@ function MonthGrid({
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
-      {/* Cabecera de días de la semana */}
-      <div className="grid grid-cols-7 gap-4 px-1">
+      {/* Cabecera de días (L M X J V S D) */}
+      <div className="grid grid-cols-7 gap-4 mb-2">
         {grid.weekdayLabels.map((label, i) => (
           <Text
             key={`${label}-${i}`}
@@ -432,10 +436,6 @@ function DayCell({
   const isSelected = cell.isSelected;
   const [isDragOver, setIsDragOver] = useState(false);
 
-  // We simply render the chips from cell.chips (or we could render dayDetail.sessions if we wanted more details,
-  // but to match Figma, the chips look exactly the same whether selected or not).
-  // In fact, the detailed info goes into the DayDetail sidebar.
-  // So we just render cell.chips.
   const chipsToRender = cell.chips;
 
   return (
@@ -443,13 +443,13 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className={cn(
-        'flex flex-col gap-2 min-h-[160px] transition-all duration-200 group bg-[color:var(--color-surface)] border rounded-xl p-2 shadow-sm',
+        'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
         isSelected
-          ? 'border-[color:var(--color-primary)] shadow-md ring-1 ring-[color:var(--color-primary)]'
-          : 'border-[color:var(--color-card-border)]/50',
+          ? 'border-[color:var(--color-surface-inverse)]'
+          : 'border-[color:var(--color-card-border)]',
         isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)]/50 border-dashed shadow-sm',
+          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
       )}
       onDragOver={(e) => {
         e.preventDefault();
@@ -467,16 +467,15 @@ function DayCell({
       }}
     >
       {/* Cabecera del día (Número) */}
-      <div className="flex items-center mb-1 px-1 pt-1">
+      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
           className={cn(
-            'text-lg font-bold transition-all focus:outline-none hover:text-[color:var(--color-primary)]',
+            'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'text-[color:var(--color-primary)]'
-              : 'text-[color:var(--color-text-strong)]',
-            isSelected && 'ring-2 ring-[color:var(--color-primary)]/30 rounded-full px-2 -ml-2',
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
           {cell.dayNumber}
@@ -484,7 +483,7 @@ function DayCell({
       </div>
 
       {/* Lista de chips de sesión */}
-      <div className="flex flex-col gap-1.5 px-1">
+      <div className="flex flex-col gap-1.5 px-0.5">
         {chipsToRender.map((chip) => (
           <SessionChip
             key={chip.eventId}
@@ -500,15 +499,56 @@ function DayCell({
             onSelectActivity={onSelectActivity}
           />
         ))}
+        {cell.overflowCount > 0 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectDay(cell.dateISO);
+            }}
+            className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
+            title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
+          >
+            <span className="truncate">
+              + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
+            </span>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
+            >
+              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
+              <path
+                d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
+                fill="white"
+              />
+            </svg>
+          </button>
+        )}
       </div>
 
-      {/* Botón "+" para añadir sesión */}
+      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */}
       <button
         type="button"
         onClick={() => onCreate(cell.dateISO)}
-        className="mt-1 flex h-10 items-center justify-center w-full border border-dashed border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]/60 rounded-md text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus:outline-none transition-all duration-200 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
-        <Icon name="plus" size={14} className="opacity-60" />
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 8 8"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="shrink-0"
+        >
+          <path
+            d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
+            fill="currentColor"
+          />
+        </svg>
       </button>
     </div>
   );
@@ -516,178 +556,17 @@ function DayCell({
 
 function SessionChip({
   chip,
-  isSelected,
-  dayDetail,
   onClick,
   onOpenSession,
-  onSelectActivity,
 }: {
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
   onClick: () => void;
-  onOpenSession: (sessionId: string) => void;
+  onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
-  const t = useDict(PLANNING_DICTIONARIES).calendar;
-  const isSport = chip.sport !== null;
   const styles = getChipStyle(chip);
-
-  if (isSport) {
-    if (isSelected && dayDetail && dayDetail.zones.some((z) => z.minutes > 0)) {
-      const isCompleted = chip.status === 'completed';
-      const isDraft = chip.status === 'draft';
-      const sportColor = `var(--color-sport-${chip.sport})`;
-
-      return (
-        <div
-          className="w-full overflow-hidden rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm cursor-grab active:cursor-grabbing"
-          draggable={true}
-          onDragStart={(e) => {
-            e.dataTransfer.setData('text/plain', chip.eventId);
-            e.dataTransfer.effectAllowed = 'move';
-          }}
-        >
-          {/* Header of the expanded chip (smaller) */}
-          <button
-            type="button"
-            onClick={onClick}
-            onDoubleClick={(e) => {
-              e.stopPropagation();
-              onOpenSession?.(chip.eventId);
-            }}
-            className={cn(
-              'w-full text-left px-3 py-1.5 flex items-center gap-2 focus:outline-none hover:opacity-90 transition-opacity',
-              isCompleted
-                ? 'bg-[color:var(--color-surface-muted)] text-slate-900 border-b border-slate-200'
-                : isDraft
-                  ? 'border-b border-dashed'
-                  : 'text-white',
-            )}
-            style={{
-              backgroundColor: isDraft
-                ? `color-mix(in oklch, ${sportColor} 8%, transparent)`
-                : !isCompleted
-                  ? sportColor
-                  : undefined,
-              borderColor: isDraft ? sportColor : undefined,
-              color: isDraft ? sportColor : undefined,
-            }}
-          >
-            <SportGlyph
-              name={chip.sport!}
-              size={14}
-              className={cn(
-                'shrink-0',
-                isCompleted ? 'text-slate-800' : !isDraft ? 'text-white' : '',
-              )}
-              style={isDraft ? { color: sportColor } : undefined}
-            />
-            <span
-              className={cn(
-                'text-2xs font-semibold leading-none truncate',
-                isCompleted ? 'text-slate-900' : '',
-              )}
-              style={isDraft ? { color: sportColor } : undefined}
-            >
-              {chip.primaryLabel}
-            </span>
-          </button>
-
-          {/* Zones Table (white body) */}
-          <div className="flex flex-col gap-1 p-2 text-3xs text-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]">
-            {/* Header Row */}
-            <div className="flex items-center justify-between font-bold text-[color:var(--color-text-faint)] px-1 uppercase tracking-wider mb-1">
-              <span>{t.table_zone}</span>
-              <span>{t.table_time}</span>
-              <span>{t.table_distance}</span>
-            </div>
-
-            {/* Data Rows */}
-            {dayDetail.zones.map((zone) => {
-              if (zone.minutes === 0) return null;
-              return (
-                <div
-                  key={zone.label}
-                  className="flex items-center justify-between py-0.5 px-1 font-semibold"
-                >
-                  {/* Column 1: Zone badge */}
-                  <span className="flex-1 flex items-center">
-                    <span
-                      className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-sm font-bold text-slate-900 text-3xs leading-none"
-                      style={{ backgroundColor: `var(${zone.colorVar})` }}
-                    >
-                      {zone.label}
-                    </span>
-                  </span>
-
-                  {/* Column 2: Time */}
-                  <span className="flex-1 text-left pl-2 font-medium">{zone.minutes}'</span>
-
-                  {/* Column 3: Distance */}
-                  <span className="flex-1 text-right font-medium text-[color:var(--color-text-muted)]">
-                    {zone.distanceKm !== undefined && zone.distanceKm > 0
-                      ? `${zone.distanceKm.toLocaleString('es-ES')} km`
-                      : '—'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        onDoubleClick={(e) => {
-          e.stopPropagation();
-          onOpenSession?.(chip.eventId);
-        }}
-        draggable={true}
-        onDragStart={(e) => {
-          e.dataTransfer.setData('text/plain', chip.eventId);
-          e.dataTransfer.effectAllowed = 'move';
-        }}
-        className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
-        style={styles.style}
-      >
-        <SportGlyph
-          name={chip.sport!}
-          size={16}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
-          style={styles.iconStyle}
-        />
-        <div className="flex flex-col min-w-0 flex-1">
-          <span
-            className={cn('capitalize truncate font-semibold leading-tight', styles.titleClassName)}
-            style={styles.titleStyle}
-          >
-            {chip.title || getSportName(chip.sport)}
-          </span>
-          <span
-            className={cn('truncate leading-tight', styles.labelClassName)}
-            style={styles.labelStyle}
-          >
-            {chip.primaryLabel}
-          </span>
-        </div>
-      </button>
-    );
-  }
-
-  const isAlim = chip.block === 'alimentacion';
-  const isPsic =
-    chip.title?.toLowerCase().includes('psic') || chip.title?.toLowerCase().includes('fisi');
-  const isRec =
-    chip.title?.toLowerCase().includes('recov') || chip.title?.toLowerCase().includes('desca');
-
-  let iconName = 'calendar';
-  if (isAlim) iconName = 'apple';
-  else if (isPsic) iconName = 'brain';
-  else if (isRec) iconName = 'heart';
 
   return (
     <button
@@ -702,19 +581,36 @@ function SessionChip({
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="w-full text-left px-3 py-2.5 rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing"
+      className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
+      style={styles.style}
     >
-      <Icon
-        name={iconName}
-        size={16}
-        className="text-[color:var(--color-text-faint)] shrink-0 self-start mt-0.5"
-      />
+      {styles.useTileBadge ? (
+        <div
+          className="flex size-7 shrink-0 items-center justify-center rounded-md shadow-2xs"
+          style={{ backgroundColor: styles.tileBg }}
+        >
+          <SportGlyph name={chip.sport!} size={16} className="text-white" />
+        </div>
+      ) : (
+        <SportGlyph
+          name={chip.sport!}
+          size={24}
+          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
+          style={styles.iconStyle}
+        />
+      )}
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-xs font-semibold leading-tight truncate">
-          {chip.title || 'Evento'}
+        <span
+          className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
+          style={styles.titleStyle}
+        >
+          {chip.title || getSportName(chip.sport)}
         </span>
-        <span className="text-2xs text-[color:var(--color-text-faint)] leading-tight truncate">
-          {chip.secondaryLabel || chip.primaryLabel}
+        <span
+          className={cn('truncate leading-snug', styles.labelClassName)}
+          style={styles.labelStyle}
+        >
+          {chip.primaryLabel}
         </span>
       </div>
     </button>
@@ -752,32 +648,47 @@ export function DayDetail({
         radius="lg"
         className="gap-0 border-[color:var(--color-card-border)] p-[18px]"
       >
-        {/* Cabecera del día */}
+        {/* Cabecera del día (Figma 18609-33134) */}
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-[42px] shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] text-lg font-bold text-[color:var(--color-on-primary)]">
+          <span className="inline-flex size-[52px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-2xl font-black text-[color:var(--color-surface-inverse)] shadow-xs">
             {detail.header.dayNumber}
           </span>
-          <div className="flex min-w-0 flex-col">
-            <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <div className="flex min-w-0 flex-col pt-0.5">
+            <Text
+              tone="faint"
+              className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]"
+            >
               {detail.header.weekdayLabel}
             </Text>
-            <Text className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+            <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
               {detail.header.longDateLabel}
             </Text>
           </div>
-          <Pill variant="solid" tone={LOAD_TONE[detail.header.loadLevel]} className="ml-auto">
+          <span
+            className={cn(
+              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
+              detail.header.loadLevel === 'alta'
+                ? 'bg-rose-50 text-rose-700'
+                : detail.header.loadLevel === 'media'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-emerald-50 text-emerald-700',
+            )}
+          >
             {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
-          </Pill>
+          </span>
         </div>
 
-        {/* SESIONES */}
+        {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <Text
+            tone="faint"
+            className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)] mb-2"
+          >
             {t.day_sessions}
           </Text>
-          <div className="mt-2 flex flex-col">
+          <div className="flex flex-col gap-1">
             {detail.sessions.length === 0 ? (
-              <Text tone="muted" className="py-2 text-xs">
+              <Text tone="muted" className="py-2 text-sm font-medium">
                 {t.day_no_sessions}
               </Text>
             ) : (
@@ -788,47 +699,61 @@ export function DayDetail({
           </div>
         </div>
 
-        {/* KPIs del día */}
+        {/* KPIs del día (6 Métricas en 2x3 - Figma 18609-33134) */}
         <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
           {detail.kpis.map((kpi) => (
             <div key={kpi.label} className="flex flex-col gap-0.5">
-              <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
+              <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
                 {kpi.value}
               </Text>
-              <Text tone="faint" className="text-2xs uppercase tracking-widest">
+              <Text
+                tone="faint"
+                className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+              >
                 {kpi.label}
               </Text>
             </div>
           ))}
         </div>
 
-        {/* TIEMPO EN ZONAS */}
+        {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
           <div className="flex items-center justify-between">
-            <Text tone="faint" className="text-2xs uppercase tracking-widest">
+            <Text
+              tone="faint"
+              className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+            >
               {t.day_zones}
             </Text>
-            <Text tone="muted" className="text-2xs">
+            <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
               {detail.zonesTotalLabel}
             </Text>
           </div>
-          <div className="mt-2 flex h-[9px] gap-[3px] overflow-hidden rounded-[var(--radius-pill)]">
-            {detail.zones.map((z) => (
-              <span
-                key={z.label}
-                className="h-full rounded-[var(--radius-sm)]"
-                style={{
-                  width: `${z.percent}%`,
-                  backgroundColor: `var(${z.colorVar})`,
-                }}
-                title={`${z.label} · ${z.minutes} min`}
-              />
-            ))}
+          <div className="mt-2 flex h-2.5 gap-1 overflow-hidden rounded-lg bg-[color:var(--color-surface-muted)]">
+            {detail.zones.length > 0 ? (
+              detail.zones.map((z) => (
+                <span
+                  key={z.label}
+                  className="h-full rounded-xs"
+                  style={{
+                    width: `${z.percent}%`,
+                    backgroundColor: `var(${z.colorVar})`,
+                  }}
+                  title={`${z.label} · ${z.minutes} min`}
+                />
+              ))
+            ) : (
+              <span className="h-full w-full bg-[color:var(--color-surface-muted)]" />
+            )}
           </div>
-          <div className="mt-1.5 flex justify-between">
-            {detail.zones.map((z) => (
-              <Text key={z.label} tone="faint" className="text-3xs">
-                {z.label}
+          <div className="mt-1.5 flex justify-between px-0.5">
+            {['Z1', 'Z2', 'Z3', 'Z4', 'Z5'].map((zLabel) => (
+              <Text
+                key={zLabel}
+                tone="faint"
+                className="text-xs font-bold text-[color:var(--color-text-faint)]"
+              >
+                {zLabel}
               </Text>
             ))}
           </div>
@@ -838,10 +763,13 @@ export function DayDetail({
       {/* ESTADO DE FORMA */}
       <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
         <div className="flex items-center justify-between">
-          <Text tone="faint" className="text-2xs uppercase tracking-widest">
+          <Text
+            tone="faint"
+            className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+          >
             {t.day_form}
           </Text>
-          <Text tone="muted" className="text-2xs">
+          <Text tone="muted" className="text-xs font-semibold">
             {detail.form.statusLabel}
           </Text>
         </div>
@@ -854,7 +782,11 @@ export function DayDetail({
 
       {/* RESUMEN · SEMANA N */}
       <div className="flex flex-col gap-3">
-        <Text tone="faint" align="center" className="text-2xs uppercase tracking-widest">
+        <Text
+          tone="faint"
+          align="center"
+          className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+        >
           {detail.weekTitle}
         </Text>
         <div className="grid grid-cols-2 gap-3">
@@ -887,37 +819,70 @@ function SessionRow({
   session: CalendarDaySessionVM;
   onOpen: (sessionId: string) => void;
 }) {
+  const isCompleted = session.status === 'completed';
+  const isDraft = session.status === 'draft';
+  const sportColor = session.sport ? `var(--color-sport-${session.sport})` : undefined;
+
   return (
     <button
       type="button"
       onClick={() => onOpen(session.sessionId)}
-      className="flex items-center gap-3 rounded-[var(--radius-md)] py-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
+      className="flex items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] w-full"
     >
       {session.sport === null ? (
-        // Sin deporte resuelto se mantiene el hueco para no descuadrar la lista, pero no
-        // se pinta glifo: la interfaz calla en vez de inventarse la disciplina.
         <span
           aria-hidden
-          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface-muted)]"
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
         />
-      ) : (
+      ) : isCompleted ? (
+        // REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
         <span
           aria-hidden
-          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white"
-          style={{ backgroundColor: `var(--color-sport-${session.sport})` }}
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
+          style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={session.sport} size={19} />
+          <SportGlyph name={session.sport} size={18} className="text-black" />
+        </span>
+      ) : isDraft ? (
+        // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
+        <span
+          aria-hidden
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-dashed shadow-2xs"
+          style={{
+            backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+            borderColor: sportColor,
+            color: sportColor,
+          }}
+        >
+          <SportGlyph name={session.sport} size={18} style={{ color: sportColor }} />
+        </span>
+      ) : (
+        // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
+        <span
+          aria-hidden
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
+          style={{ backgroundColor: sportColor }}
+        >
+          <SportGlyph name={session.sport} size={18} className="text-white" />
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <Text className="truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Text className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
           {session.title}
         </Text>
-        <Text tone="faint" className="truncate text-2xs">
+        <Text
+          tone="faint"
+          className="truncate text-xs font-medium text-[color:var(--color-text-muted)]"
+        >
           {session.metaLabel}
         </Text>
-      </span>
-      <Text tone="muted" className="shrink-0 text-2xs tabular-nums">
+        <div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+          <span className="h-full w-1/3 bg-sky-500 rounded-full" />
+          <span className="h-full w-1/2 bg-emerald-400 rounded-full" />
+          <span className="h-full w-1/6 bg-amber-400 rounded-full" />
+        </div>
+      </div>
+      <Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
         {session.timeLabel}
       </Text>
     </button>

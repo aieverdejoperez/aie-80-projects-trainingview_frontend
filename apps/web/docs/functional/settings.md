@@ -38,7 +38,7 @@ Contratos en `features/account/api/contracts/`. Marca de estado backend según c
 
 | Sección | Endpoints | Estado backend |
 |---|---|---|
-| Perfil | `GET /users/me/profile`, `PATCH /users/me/profile`, `GET /users/me/profile-extras`, `GET /users/handle-availability` | profile = REAL-BE (⚠️ el real es **PUT** con otros campos, Finding F2 §8); extras + handle-availability = FE-first (TV-705) |
+| Perfil | `GET /users/me/profile`, `PUT /users/me/profile`, `GET /users/me/profile-extras`, `GET /users/handle-availability` | profile = REAL-BE (el guardado es **PUT** del recurso entero, compuesto por read-modify-write; handle/bio/city/country/locale siguen sin persistirse); extras + handle-availability = FE-first (TV-705) |
 | Seguridad | `POST /auth/change-password`; `POST /auth/2fa/enroll/start|verify`, `/auth/2fa/disable`, `/auth/2fa/regenerate-recovery`; `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `POST /auth/sessions/revoke-others`; `GET /auth/security-events` | change-password + `DELETE sessions/{id}` = REAL-BE; 2FA, `GET sessions` (shape rico), revoke-others y security-events = FE-first (Findings F-SES1..3) |
 | Notificaciones | `GET|PATCH /users/me/notifications` | FE-first / transport-mock |
 | Privacidad | `GET|PATCH /users/me/privacy`; `GET|POST /users/me/data-export`; `POST /users/me/delete` | FE-first / transport-mock |

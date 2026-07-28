@@ -1,6 +1,6 @@
 'use client';
 // R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
-// Estructura: 1) Header título · 2) DEPORTES (catálogo real de disciplinas) ·
+// Estructura: 1) Header título · 2) DEPORTE → MODALIDAD (catálogo real, en cascada) ·
 // 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
 // con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
 //
@@ -8,24 +8,41 @@
 //   1) POST /training-sessions (sesión prescriptiva R11: título de la pieza + fecha)
 //   2) POST /activities (disciplina real + startAtUtc + duración + sessionId snapshot)
 //   3) invalidación de ['planning','calendar'] (la hace useCreateActivityMutation)
-// El selector de deporte se alimenta de GET /sports-catalog/disciplines y mapea por
-// `code` (nunca GUID local). Error del backend → banner visible; doble-submit
+// El selector se alimenta de GET /sports-catalog/{sports,disciplines} y mapea por
+// `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
+// `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
+// desde donde estaba. Error del backend → banner visible; doble-submit
 // bloqueado (isPending + guarda de reentrada). Este cableado entre features
 // (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
+//
+// SELECTOR EN CASCADA (2026-07-28). Antes el campo rotulado "Deporte" listaba las 41
+// MODALIDADES del catálogo, planas y sin agrupar: "Acuatlón, Asfalto, Body Pump, Campo
+// a través, Ciclocross, Gravel, HIIT, MTB, Spinning, TRX…" bajo una etiqueta que
+// promete deportes. Ahora se elige primero el DEPORTE y después su MODALIDAD (filtrada
+// por `sportId`). Lo que se persiste sigue siendo el `sportDisciplineId` de la
+// modalidad: sólo cambia cómo se llega hasta él. De paso la identidad visual queda más
+// limpia — el pictograma y el color salen del deporte padre, que ahora es una elección
+// explícita del usuario y no una deducción a partir de la modalidad.
 
 import { Button } from '@/components/ui/button';
 import { ActivityIcon } from '@/components/ui/sport-icon';
-import {
-  type SportDiscipline,
-  useCreateActivityMutation,
-  useSportsDisciplinesQuery,
-} from '@/features/planning/activities';
+import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason } from '@/features/planning/seasons';
 import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import {
+  NEUTRAL_SPORT_COLOR,
+  type SportDiscipline,
+  normalizeSportCode,
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Activity,
@@ -46,6 +63,13 @@ interface NewSessionModalProps {
   open: boolean;
   initialDate?: string;
   initialActivity?: { type: ActivityType; label: string };
+  /**
+   * Modalidad de una sesión que YA existe (apertura en modo edición): preselecciona su
+   * deporte padre y ella misma. Se resuelve contra el catálogo COMPLETO —incluidas las
+   * modalidades dadas de baja—, porque perder la selección al editar una sesión vieja
+   * sería peor defecto que el que arregla la cascada. Ver `preselection`.
+   */
+  initialSportDisciplineId?: string;
   /** Si se indica, el modal sólo expone actividades del carril correspondiente:
    *  0 = deportes, 1 = recuperación + profesional, 2 = nutrición. */
   restrictToLane?: LaneRestriction;
@@ -223,164 +247,6 @@ const HEALTH_ITEMS: ReadonlyArray<HealthDef> = [
   },
 ];
 
-interface LibraryItem {
-  id: string;
-  title: string;
-  type: ActivityType;
-  source: LibrarySource;
-  durationMin?: number;
-  distanceKm?: number;
-  zone?: IntensityZone;
-  description?: string;
-  metaShort: string; // ej. "Carrera · 52 min · zonas Z3-Z4"
-}
-
-const LIBRARY: ReadonlyArray<LibraryItem> = [
-  // Mis sesiones
-  {
-    id: 'lib-1',
-    title: 'Serie 6×400 a CV',
-    type: 'running',
-    source: 'mine',
-    durationMin: 52,
-    zone: 'Z4',
-    description: '6×400m a velocidad crítica · 90" rec',
-    metaShort: 'Carrera · 52 min · zonas Z3-Z4',
-  },
-  {
-    id: 'lib-2',
-    title: 'Rodaje suave Z2',
-    type: 'running',
-    source: 'mine',
-    durationMin: 60,
-    distanceKm: 10,
-    zone: 'Z2',
-    description: 'Rodaje aeróbico continuo en Z1-Z2',
-    metaShort: 'Carrera · 60 min · Z1-Z2',
-  },
-  {
-    id: 'lib-3',
-    title: 'Técnica + Series 4×100',
-    type: 'swimming',
-    source: 'mine',
-    durationMin: 45,
-    distanceKm: 1.5,
-    description: '400wu · 8×50 técnica · 4×100 umbral',
-    metaShort: 'Natación · 45 min · 1.500m',
-  },
-  {
-    id: 'lib-4',
-    title: 'Salida grupo Track',
-    type: 'cycling',
-    source: 'mine',
-    durationMin: 90,
-    distanceKm: 35,
-    zone: 'Z3',
-    description: 'Salida grupal en Z3 con paradas técnicas',
-    metaShort: 'Ciclismo · 90 min · 35 km',
-  },
-  {
-    id: 'lib-5',
-    title: 'Push-Pull Hipertrofia A',
-    type: 'strength',
-    source: 'mine',
-    durationMin: 75,
-    description: '6 ejercicios · 4×8 reps · 90" rec',
-    metaShort: 'Fuerza · 75 min · 6 ejercicios',
-  },
-  {
-    id: 'lib-6',
-    title: 'Largo Z2 + sprints',
-    type: 'cycling',
-    source: 'mine',
-    durationMin: 240,
-    distanceKm: 100,
-    zone: 'Z2',
-    description: 'Salida larga Z2 con 6 sprints de 20"',
-    metaShort: 'Ciclismo · 4h · 100 km',
-  },
-
-  // Favoritas
-  {
-    id: 'lib-fav-1',
-    title: "Tempo 40'",
-    type: 'running',
-    source: 'favorite',
-    durationMin: 45,
-    distanceKm: 9,
-    zone: 'Z3',
-    description: "10' wu · 25' tempo · 10' cd",
-    metaShort: 'Carrera · 45 min · Z3',
-  },
-  {
-    id: 'lib-fav-2',
-    title: "Sweet Spot 3×15'",
-    type: 'cycling',
-    source: 'favorite',
-    durationMin: 80,
-    distanceKm: 32,
-    zone: 'Z3',
-    description: "3×15' SST · 5' rec",
-    metaShort: 'Ciclismo · 80 min · 32 km',
-  },
-  {
-    id: 'lib-fav-3',
-    title: 'CSS 12×100',
-    type: 'swimming',
-    source: 'favorite',
-    durationMin: 60,
-    distanceKm: 2.4,
-    zone: 'Z4',
-    description: '12×100 a Critical Swim Speed',
-    metaShort: 'Natación · 60 min · 2.4 km',
-  },
-
-  // Coach
-  {
-    id: 'lib-coach-1',
-    title: 'Brick Run-Bike (coach)',
-    type: 'brick',
-    source: 'coach',
-    durationMin: 220,
-    description: '90 km bike + 20 km run a ritmo objetivo',
-    metaShort: 'Triatlón · 3h 40m · 110 km',
-  },
-  {
-    id: 'lib-coach-2',
-    title: 'Activación pre-carrera',
-    type: 'running',
-    source: 'coach',
-    durationMin: 26,
-    distanceKm: 4,
-    description: 'Activación neuromuscular + 3×30" progresivos',
-    metaShort: 'Carrera · 26 min · 4 km',
-  },
-
-  // SIKU
-  {
-    id: 'lib-siku-1',
-    title: "Auto · Umbral 4×8'",
-    type: 'cycling',
-    source: 'siku',
-    durationMin: 80,
-    distanceKm: 30,
-    zone: 'Z4',
-    description: 'Generado por SIKU según CTL/ATL actuales',
-    metaShort: 'Ciclismo · 80 min · Z4',
-  },
-  {
-    id: 'lib-siku-2',
-    title: 'Auto · Recuperación activa',
-    type: 'running',
-    source: 'siku',
-    durationMin: 30,
-    distanceKm: 5,
-    zone: 'Z1',
-    description: 'Trote suave de recuperación tras sesión de carga',
-    metaShort: 'Carrera · 30 min · Z1',
-  },
-];
-
 const LIBRARY_TABS: ReadonlyArray<{ id: LibrarySource; label: string }> = [
   { id: 'mine', label: 'Mis sesiones' },
   { id: 'favorite', label: 'Favoritas' },
@@ -396,27 +262,91 @@ function getSportColor(type: ActivityType): string {
   return getActivityMeta(type).color;
 }
 
-// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType:
-// iconos, colores y filtro de biblioteca). La clave de mapeo es SIEMPRE el `code`
-// del catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
-// predecibles); un code desconocido degrada a glifo genérico sin dejar de ser
-// seleccionable — al backend solo viaja el uuid de la disciplina elegida.
+// Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType: filtro
+// de biblioteca y campos del formulario). La clave de mapeo es SIEMPRE el `code` del
+// catálogo (spec R12: el catálogo de beta se cargó por CSV, los GUID no son
+// predecibles). Las claves se normalizan con la misma regla que el backend usa para
+// derivar el code del nombre (`CatalogCode.Slugify`), porque lo que llega en beta es
+// `natacion`, no `swimming`.
 const DISCIPLINE_CODE_TO_TYPE: Record<string, ActivityType> = {
+  // Slugs en inglés — vocabulario de los fixtures MSW.
   swimming: 'swimming',
+  'swimming-open-water': 'swimming',
   running: 'running',
   'cycling-road': 'cycling-road',
+  'cycling-mtb': 'cycling',
   cycling: 'cycling',
   strength: 'strength',
   triathlon: 'brick',
   'trail-running': 'trail',
   trail: 'trail',
-  kayak: 'swimming',
-  hiking: 'mobility',
+  // Codes reales de beta, derivados del nombre en español.
+  natacion: 'swimming',
+  'natacion-en-piscina': 'swimming',
+  'aguas-abiertas': 'swimming',
+  carrera: 'running',
+  ciclismo: 'cycling',
+  'ciclismo-en-ruta': 'cycling-road',
+  fuerza: 'strength',
+  triatlon: 'brick',
 };
 
-function disciplineActivityType(code: string): ActivityType {
-  return DISCIPLINE_CODE_TO_TYPE[code.toLowerCase()] ?? 'running';
+/**
+ * ActivityType de una disciplina, o `undefined` si el editor no la reconoce.
+ *
+ * ANTES caía a `?? 'running'`: como los codes reales llegan en español, NINGUNA
+ * disciplina casaba y TODAS se trataban como running — no solo en los iconos, también
+ * en el `sportId` que se graba en la sesión. Kayak y canoa, que ni siquiera tienen
+ * ActivityType propio, se guardaban literalmente como carreras a pie.
+ *
+ * `undefined` es una respuesta legítima: la disciplina sigue siendo seleccionable y
+ * creable (al backend viaja su uuid real), simplemente se presenta neutra.
+ */
+function disciplineActivityType(code: string): ActivityType | undefined {
+  return DISCIPLINE_CODE_TO_TYPE[normalizeSportCode(code)];
 }
+
+/**
+ * Pictograma de la tesela de deporte. Sin glyph reconocido pinta el icono genérico —
+ * nunca el de otro deporte. Hereda el color por `currentColor` del contenedor, que es
+ * quien lleva el `colorHex` del catálogo.
+ */
+function SportTileGlyph({ glyph }: { glyph: SportGlyphName | undefined }) {
+  if (!glyph)
+    return <Activity size={14} strokeWidth={2.5} data-sport-glyph="generic" aria-hidden />;
+  return <SportGlyph name={glyph} size={16} data-sport-glyph={glyph} />;
+}
+
+/**
+ * A partir de cuántas modalidades el selector trae buscador.
+ *
+ * 10 y no otro número: en el catálogo de beta el deporte más poblado tiene 15
+ * modalidades y el siguiente 7, así que el umbral cae en el hueco real de la
+ * distribución — sólo el que de verdad obliga a rebuscar estrena buscador, y ninguna
+ * lista corta paga el ruido de un campo de texto de más. En una lista de ~10 teselas a
+ * dos o tres columnas se lee todo de un vistazo: escribir sería más lento que mirar.
+ * No hay paginación a propósito: la cascada ya baja el máximo de 41 a 15, y paginar un
+ * desplegable de 15 obliga a recordar en qué página estaba lo que buscabas.
+ * Como el catálogo se edita desde el back-office y puede crecer, el buscador aparece
+ * solo cuando hace falta en vez de no existir.
+ */
+const MODALITY_SEARCH_THRESHOLD = 10;
+
+/** Deporte ofrecido por el selector, ya resuelto a presentación (glyph + color). */
+interface SportOption {
+  id: string;
+  label: string;
+  glyph: SportGlyphName | undefined;
+  color: string;
+}
+
+/** Selección del par deporte → modalidad. `disciplineId` null = deporte sin modalidad aún. */
+interface SportSelection {
+  sportId: string | null;
+  disciplineId: string | null;
+}
+
+const EMPTY_SELECTION: SportSelection = { sportId: null, disciplineId: null };
 
 interface TipoDef {
   id: string;
@@ -485,45 +415,98 @@ function formatHeaderDate(dateStr: string): string {
   return `${capWeekday} · ${day} ${capMonth}`;
 }
 
-function formatSportLabel(mapsTo: ActivityType, originalLabel: string): string {
-  switch (mapsTo) {
-    case 'running':
-      return 'Running';
-    case 'cycling':
-    case 'cycling-road':
-      return 'Ciclismo';
-    case 'swimming':
-      return 'Natación';
-    case 'strength':
-      return 'Fuerza';
-    case 'trail':
-      return 'Trail';
-    case 'brick':
-      return 'Triatlón';
-    default:
-      return originalLabel;
-  }
-}
-
 export function NewSessionModal({
   open,
   initialDate,
   initialActivity,
+  initialSportDisciplineId,
   restrictToLane,
   onClose,
 }: NewSessionModalProps) {
-  const { data: libraryData } = useLibraryQuery();
+  const libraryQuery = useLibraryQuery();
+  const libraryData = libraryQuery.data;
 
-  // Catálogo REAL de disciplinas (GET /sports-catalog/disciplines): la única
-  // fuente del selector de deporte. Sin catálogo no hay sportDisciplineId que
-  // enviar → el modal lo dice y no deja crear (nada de GUIDs inventados).
-  const disciplinesQuery = useSportsDisciplinesQuery();
+  // Catálogo REAL (GET /sports-catalog/{disciplines,sports}): la única fuente del
+  // selector. Sin catálogo no hay sportDisciplineId que enviar → el modal lo dice y no
+  // deja crear (nada de GUIDs inventados). Los DEPORTES ya no son sólo la fuente del
+  // color: son el primer escalón de la cascada, así que sin ellos no hay selector.
+  const disciplinesQuery = useSportDisciplinesQuery();
+  const sportsQuery = useSportsQuery();
+
+  const allDisciplines = useMemo(() => disciplinesQuery.data ?? [], [disciplinesQuery.data]);
+
+  /**
+   * Par deporte→modalidad preseleccionado al abrir. En creación va VACÍO a propósito
+   * (ver `sportSelection`); sólo hay preselección si el modal se abre sobre una sesión
+   * que ya existe. Se busca en el catálogo COMPLETO, sin filtrar por `isActive`: si la
+   * modalidad de esa sesión se dio de baja después, seguirá viéndose y seleccionada.
+   */
+  const preselection: SportSelection = useMemo(() => {
+    if (!initialSportDisciplineId) return EMPTY_SELECTION;
+    const discipline = allDisciplines.find((d) => d.id === initialSportDisciplineId);
+    return discipline
+      ? { sportId: discipline.sportId, disciplineId: discipline.id }
+      : EMPTY_SELECTION;
+  }, [allDisciplines, initialSportDisciplineId]);
+
+  // Modalidades ofrecibles: las activas del catálogo, más la de la sesión que se está
+  // editando aunque esté de baja (no se puede perder una selección ya grabada).
   const disciplines = useMemo(
-    () => (disciplinesQuery.data ?? []).filter((d) => d.isActive),
-    [disciplinesQuery.data],
+    () => allDisciplines.filter((d) => d.isActive || d.id === preselection.disciplineId),
+    [allDisciplines, preselection.disciplineId],
   );
+
+  const disciplinesBySport = useMemo(() => {
+    const bySport = new Map<string, SportDiscipline[]>();
+    for (const discipline of disciplines) {
+      const list = bySport.get(discipline.sportId);
+      if (list) list.push(discipline);
+      else bySport.set(discipline.sportId, [discipline]);
+    }
+    return bySport;
+  }, [disciplines]);
+
+  /**
+   * Deportes que el selector ofrece.
+   *
+   * Un deporte SIN NINGUNA modalidad activa no se ofrece. En el catálogo de beta le
+   * pasa hoy a Piragüismo y a Trailrunning: como la actividad se graba contra la
+   * modalidad, elegirlos dejaría al usuario atrapado ante una lista vacía y sin forma
+   * de continuar. Ofrecer un deporte que no puede completar el flujo es prometer algo
+   * que no se puede cumplir, así que se queda fuera.
+   *
+   * ⚠️ Esto es la contención, no el arreglo. La solución de fondo es de BACKEND:
+   * sembrar modalidades para esos deportes en el catálogo de SportsCatalog. Mientras no
+   * las tengan, el deporte no existe a efectos de alta y el frontend no puede inventarlas.
+   *
+   * Excepción: el deporte preseleccionado (edición) se ofrece siempre, aunque su única
+   * modalidad esté de baja — su lista nunca sale vacía porque `disciplines` la incluye.
+   *
+   * Un deporte con modalidades pero ausente de `sports` queda fuera: sin su nombre sólo
+   * podríamos rotularlo con el GUID, y eso no es una opción presentable.
+   */
+  const sportOptions: SportOption[] = useMemo(
+    () =>
+      (sportsQuery.data ?? [])
+        .filter((sport) => sport.isActive || sport.id === preselection.sportId)
+        .filter((sport) => (disciplinesBySport.get(sport.id)?.length ?? 0) > 0)
+        .map((sport) => ({
+          id: sport.id,
+          label: sport.name,
+          // Identidad visual del DEPORTE padre: pictograma por `code` y color por
+          // `colorHex`. Ninguno de los dos cae a otro deporte — sin glyph o sin color
+          // válido, la tesela se pinta neutra (ver `shared/sports-catalog`).
+          glyph: sportGlyphForCode(sport.code),
+          color: sportColor(sport),
+        })),
+    [sportsQuery.data, disciplinesBySport, preselection.sportId],
+  );
+
+  const catalogPending = disciplinesQuery.isPending || sportsQuery.isPending;
   const catalogUnavailable =
-    disciplinesQuery.isError || (!disciplinesQuery.isPending && disciplines.length === 0);
+    disciplinesQuery.isError ||
+    sportsQuery.isError ||
+    (!catalogPending && sportOptions.length === 0);
 
   const activeSeason = useActiveSeason();
   const createSessionMutation = useCreateSessionMutation();
@@ -535,7 +518,8 @@ export function NewSessionModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [step, setStep] = useState<ModalStep>('browse');
-  const [type, setType] = useState<ActivityType>('running');
+  // `null` = sesion de una disciplina que el editor no reconoce: se presenta neutra.
+  const [type, setType] = useState<ActivityType | null>('running');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(initialDate ?? isoDate(new Date()));
   const [duration, setDuration] = useState<number | ''>(60);
@@ -544,20 +528,51 @@ export function NewSessionModal({
   const [description, setDescription] = useState('');
 
   const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
-  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string | null>(null);
+  /**
+   * Selección del usuario, o `null` si aún no ha tocado el selector (manda entonces la
+   * preselección). En creación se arranca VACÍO: antes la disciplina efectiva caía a
+   * `disciplines[0]`, así que abrir el modal y crear sin mirar grababa la sesión con la
+   * primera modalidad del catálogo —hoy "Acuatlón"— sin que el usuario eligiera nada.
+   * Un clic de más es barato; una sesión grabada con el deporte equivocado, no.
+   */
+  const [sportSelection, setSportSelection] = useState<SportSelection | null>(null);
 
-  // Disciplina efectiva: la elegida, o la primera del catálogo mientras no se elige.
+  const selection = sportSelection ?? preselection;
+  const selectedSportId = selection.sportId;
+
+  const modalityOptions = useMemo(
+    () => (selectedSportId ? (disciplinesBySport.get(selectedSportId) ?? []) : []),
+    [disciplinesBySport, selectedSportId],
+  );
+
+  // La modalidad efectiva se busca SOLO entre las del deporte visible: por construcción
+  // nunca puede quedar seleccionada una que no le pertenece (el dato incoherente que se
+  // acabaría grabando). Cambiar de deporte la limpia, además, en el handler.
   const selectedDiscipline: SportDiscipline | null =
-    disciplines.find((d) => d.id === selectedDisciplineId) ?? disciplines[0] ?? null;
-  // Vocabulario del editor derivado del `code` real (iconos + filtro de biblioteca).
-  const selectedSport: ActivityType = selectedDiscipline
-    ? disciplineActivityType(selectedDiscipline.code)
-    : 'running';
+    modalityOptions.find((d) => d.id === selection.disciplineId) ?? null;
+  const selectedDisciplineId = selectedDiscipline?.id ?? null;
+  // Vocabulario del editor derivado del `code` real (filtro de biblioteca). `null` = el
+  // editor no reconoce esta disciplina; se presenta neutra en vez de fingir que es otra.
+  const selectedSport: ActivityType | null = selectedDiscipline
+    ? (disciplineActivityType(selectedDiscipline.code) ?? null)
+    : null;
+
+  const handleSelectSport = (sportId: string) => {
+    // Re-clicar el deporte ya elegido no puede tirar la modalidad seleccionada.
+    if (sportId === selectedSportId) return;
+    // Cambiar de deporte LIMPIA la modalidad: si no, quedaría seleccionada una que no
+    // pertenece al deporte visible.
+    setSportSelection({ sportId, disciplineId: null });
+  };
+
+  const handleSelectDiscipline = (disciplineId: string) => {
+    setSportSelection({ sportId: selectedSportId, disciplineId });
+  };
 
   useEffect(() => {
     if (open) {
       setStep(initialActivity ? 'form' : 'browse');
-      setType(initialActivity?.type ?? 'running');
+      setType(initialActivity?.type ?? null);
       setTitle(initialActivity?.label ?? '');
       setDate(initialDate ?? isoDate(new Date()));
       setDuration(60);
@@ -565,29 +580,19 @@ export function NewSessionModal({
       setZone(null);
       setDescription('');
       setSelectedTipo('deporte');
-      setSelectedDisciplineId(null);
+      setSportSelection(null);
       setSubmitError(null);
     }
   }, [open, initialDate, initialActivity]);
-
-  const sportsList = useMemo(
-    () =>
-      disciplines.map((d) => {
-        const mapsTo = disciplineActivityType(d.code);
-        return {
-          id: d.id,
-          label: d.name,
-          mapsTo,
-          color: getSportColor(mapsTo),
-        };
-      }),
-    [disciplines],
-  );
 
   const filteredLibraryItems = useMemo(() => {
     if (!libraryData) return [];
     return libraryData.items.filter((item) => {
       if (selectedTipo === 'deporte') {
+        // Disciplina que el editor no reconoce: no hay nada que filtrar por ella. Se
+        // muestra la biblioteca vacía en vez de colar las sesiones de running como si
+        // fueran de este deporte.
+        if (selectedSport === null) return false;
         const itemSport = item.sport;
         if (selectedSport === 'running') return itemSport === 'running' || itemSport === 'trail';
         if (selectedSport === 'cycling-road' || selectedSport === 'cycling')
@@ -615,10 +620,16 @@ export function NewSessionModal({
       );
       return;
     }
-    if (catalogUnavailable || !selectedDiscipline) {
+    if (catalogUnavailable) {
       setSubmitError(
         'El catálogo de deportes no está disponible ahora mismo: no se puede crear la sesión. Vuelve a intentarlo en unos minutos.',
       );
+      return;
+    }
+    if (!selectedDiscipline) {
+      // Sin preselección por defecto, llegar aquí sin modalidad es un estado normal:
+      // se dice qué falta en vez de crear la sesión con un deporte que nadie eligió.
+      setSubmitError('Elige el deporte y la modalidad antes de crear la sesión.');
       return;
     }
     if (!activeSeason.id) {
@@ -635,7 +646,11 @@ export function NewSessionModal({
         seasonId: activeSeason.id,
         // Vocabulario del editor (R11): texto opaco para el backend, derivado del
         // code real de la disciplina — el uuid viaja solo en la actividad.
-        sportId: disciplineActivityType(selectedDiscipline.code),
+        //
+        // Si el editor no reconoce la disciplina se manda su `code` del catálogo TAL
+        // CUAL. Es igual de opaco y es verdad; antes se grababa `running`, así que una
+        // sesión de kayak quedaba registrada como carrera a pie en el backend.
+        sportId: disciplineActivityType(selectedDiscipline.code) ?? selectedDiscipline.code,
         title: input.title,
       });
 
@@ -713,7 +728,7 @@ export function NewSessionModal({
                 <Dialog.Description className="mt-0.5 text-xs text-[color:var(--color-text-muted)] font-semibold">
                   {step === 'browse'
                     ? formatHeaderDate(date)
-                    : `${getActivityMeta(type).label} · Revisa y ajusta los detalles.`}
+                    : `${type ? getActivityMeta(type).label : 'Sesión'} · Revisa y ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -741,12 +756,17 @@ export function NewSessionModal({
             <BrowseStep
               selectedTipo={selectedTipo}
               setSelectedTipo={setSelectedTipo}
-              selectedDisciplineId={selectedDiscipline?.id ?? null}
-              onSelectDiscipline={setSelectedDisciplineId}
-              sportsList={sportsList}
-              catalogLoading={disciplinesQuery.isPending}
+              selectedSportId={selectedSportId}
+              onSelectSport={handleSelectSport}
+              selectedDisciplineId={selectedDisciplineId}
+              onSelectDiscipline={handleSelectDiscipline}
+              sportOptions={sportOptions}
+              modalityOptions={modalityOptions}
+              catalogLoading={catalogPending}
               catalogUnavailable={catalogUnavailable}
               libraryItems={filteredLibraryItems}
+              libraryLoading={libraryQuery.isPending}
+              libraryError={libraryQuery.isError}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
               onCreateBlank={handleCreateBlank}
@@ -781,12 +801,17 @@ export function NewSessionModal({
 function BrowseStep({
   selectedTipo,
   setSelectedTipo,
+  selectedSportId,
+  onSelectSport,
   selectedDisciplineId,
   onSelectDiscipline,
-  sportsList,
+  sportOptions,
+  modalityOptions,
   catalogLoading,
   catalogUnavailable,
   libraryItems,
+  libraryLoading,
+  libraryError,
   onPickLibrary,
   onCancel,
   onCreateBlank,
@@ -794,19 +819,31 @@ function BrowseStep({
 }: {
   selectedTipo: string;
   setSelectedTipo: (t: string) => void;
-  /** Disciplina del catálogo real seleccionada (uuid), null mientras carga. */
+  /** Deporte padre elegido (uuid del catálogo), null mientras no se elige ninguno. */
+  selectedSportId: string | null;
+  onSelectSport: (sportId: string) => void;
+  /** Modalidad del catálogo real seleccionada (uuid), null mientras no se elige. */
   selectedDisciplineId: string | null;
   onSelectDiscipline: (disciplineId: string) => void;
-  sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  sportOptions: SportOption[];
+  /** Modalidades del deporte elegido. Vacío mientras no hay deporte. */
+  modalityOptions: SportDiscipline[];
   catalogLoading: boolean;
   catalogUnavailable: boolean;
   libraryItems: ApiLibraryItem[];
+  libraryLoading: boolean;
+  libraryError: boolean;
   onPickLibrary: (item: ApiLibraryItem) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const blocked = Boolean(isSaving) || catalogUnavailable;
+  const selectedSport = sportOptions.find((s) => s.id === selectedSportId) ?? null;
+  const selectedModality = modalityOptions.find((m) => m.id === selectedDisciplineId) ?? null;
+  // Sin modalidad no hay `sportDisciplineId` que enviar: CREAR se queda apagado en vez
+  // de abrir el formulario para fallar al final.
+  const missingModality = selectedTipo === 'deporte' && !selectedModality;
+  const blocked = Boolean(isSaving) || catalogUnavailable || missingModality;
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-2">
@@ -873,15 +910,16 @@ function BrowseStep({
                 Cargando deportes del catálogo…
               </p>
             )}
-            <div className="grid grid-cols-3 gap-2">
-              {sportsList.map((sport) => {
-                const isSelected = selectedDisciplineId === sport.id;
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {sportOptions.map((sport) => {
+                const isSelected = selectedSportId === sport.id;
                 return (
                   <button
                     key={sport.id}
                     type="button"
-                    onClick={() => onSelectDiscipline(sport.id)}
+                    onClick={() => onSelectSport(sport.id)}
                     disabled={isSaving}
+                    aria-pressed={isSelected}
                     className={cn(
                       'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
                       isSelected
@@ -899,13 +937,7 @@ function BrowseStep({
                       }}
                       aria-hidden
                     >
-                      <ActivityIcon
-                        icon={Activity}
-                        customSportIcon={sport.mapsTo}
-                        size={14}
-                        strokeWidth={2.5}
-                        fill
-                      />
+                      <SportTileGlyph glyph={sport.glyph} />
                     </span>
                     <span className="text-xs font-bold leading-none truncate text-left text-[color:var(--color-text-strong)]">
                       {sport.label}
@@ -914,6 +946,20 @@ function BrowseStep({
                 );
               })}
             </div>
+
+            {selectedSport && (
+              // `key` por deporte: al cambiar de deporte el picker se remonta y el
+              // buscador vuelve a empezar en blanco (un filtro heredado del deporte
+              // anterior escondería modalidades del nuevo sin que se note).
+              <ModalityPicker
+                key={selectedSport.id}
+                sport={selectedSport}
+                modalities={modalityOptions}
+                selectedDisciplineId={selectedDisciplineId}
+                onSelectDiscipline={onSelectDiscipline}
+                disabled={isSaving}
+              />
+            )}
           </section>
         )}
 
@@ -923,23 +969,25 @@ function BrowseStep({
             <span>
               Biblioteca Sesiones{' '}
               {selectedTipo === 'deporte'
-                ? (sportsList.find((s) => s.id === selectedDisciplineId)?.label ?? 'Deporte')
+                ? (selectedModality?.name ?? selectedSport?.label ?? 'Deporte')
                 : TIPOS.find((t) => t.id === selectedTipo)?.label}
             </span>
           </div>
 
           <div className="flex-1 overflow-y-auto pr-1">
-            {libraryItems.length === 0 ? (
-              <div className="flex min-h-[120px] items-center justify-center rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-4 text-center text-xs text-[color:var(--color-text-muted)]">
-                Sin sesiones guardadas para este tipo.
-              </div>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {libraryItems.map((item) => (
-                  <LibraryRow key={item.id} item={item} onPick={onPickLibrary} disabled={blocked} />
-                ))}
-              </ul>
-            )}
+            <LibrarySection
+              items={libraryItems}
+              loading={libraryLoading}
+              error={libraryError}
+              scopeLabel={
+                selectedTipo === 'deporte'
+                  ? (selectedModality?.name ?? null)
+                  : (TIPOS.find((t) => t.id === selectedTipo)?.label ?? null)
+              }
+              awaitingModality={missingModality}
+              onPick={onPickLibrary}
+              disabled={blocked}
+            />
           </div>
         </section>
       </div>
@@ -963,6 +1011,196 @@ function BrowseStep({
         </button>
       </footer>
     </div>
+  );
+}
+
+/**
+ * Segundo escalón de la cascada: las MODALIDADES del deporte elegido.
+ *
+ * Todas comparten la identidad visual del deporte padre (un punto de su color), que es
+ * de donde salen el pictograma y el `colorHex` — la modalidad no tiene identidad propia
+ * en el catálogo y no se le inventa ninguna.
+ */
+function ModalityPicker({
+  sport,
+  modalities,
+  selectedDisciplineId,
+  onSelectDiscipline,
+  disabled,
+}: {
+  sport: SportOption;
+  modalities: SportDiscipline[];
+  selectedDisciplineId: string | null;
+  onSelectDiscipline: (disciplineId: string) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState('');
+  const showSearch = modalities.length > MODALITY_SEARCH_THRESHOLD;
+  // Mismo normalizador que usa el catálogo para sus `code`: buscar "traves" encuentra
+  // "Campo a través" sin que el usuario tenga que acertar con los acentos.
+  const normalizedQuery = normalizeSportCode(query);
+  const visible =
+    showSearch && normalizedQuery
+      ? modalities.filter((m) => normalizeSportCode(m.name).includes(normalizedQuery))
+      : modalities;
+
+  return (
+    <div className="mt-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="block font-mono text-[9px] font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+          Modalidad de {sport.label}
+        </span>
+        {showSearch && (
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            disabled={disabled}
+            placeholder="Buscar modalidad…"
+            aria-label="Buscar modalidad"
+            className="h-8 w-full min-w-0 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-xs text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed sm:w-2/5"
+          />
+        )}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 px-3 py-4 text-center text-xs text-[color:var(--color-text-muted)]">
+          Ninguna modalidad de {sport.label} coincide con «{query.trim()}».
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {visible.map((modality) => {
+            const isSelected = selectedDisciplineId === modality.id;
+            return (
+              <button
+                key={modality.id}
+                type="button"
+                onClick={() => onSelectDiscipline(modality.id)}
+                disabled={disabled}
+                aria-pressed={isSelected}
+                className={cn(
+                  'flex h-10 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 text-left transition outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+                  isSelected
+                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
+                    : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:bg-[color:var(--color-surface-muted)]',
+                )}
+              >
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ background: sport.color }}
+                  aria-hidden
+                />
+                <span className="truncate text-xs font-semibold leading-none text-[color:var(--color-text-strong)]">
+                  {modality.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Biblioteca de sesiones del modal, con sus CUATRO estados dibujados.
+ *
+ * Antes sólo existían "hay sesiones" y "no hay": cargando y fallo se veían igual que un
+ * catálogo vacío, así que un hueco sin explicación podía ser tanto una petición en
+ * vuelo como un 500. Es la misma regla del CLAUDE.md ("un 500 no tumba la pantalla; los
+ * errores son estados, no excepciones") un escalón más abajo: el vacío y el fallo se
+ * dibujan, no se dejan en blanco. Mostrar "no hay sesiones" mientras la petición está en
+ * vuelo es el error concreto que el orden de estos `if` impide.
+ *
+ * No hay un `EmptyState` reutilizable en el sistema de diseño (`shared/ui/patterns`
+ * sigue documentado como pendiente), así que se replica el patrón de `library-view`:
+ * caja de borde discontinuo con texto atenuado, todo con tokens del tema.
+ */
+function LibrarySection({
+  items,
+  loading,
+  error,
+  scopeLabel,
+  awaitingModality,
+  onPick,
+  disabled,
+}: {
+  items: ApiLibraryItem[];
+  loading: boolean;
+  error: boolean;
+  /** Qué se está mirando (modalidad o tipo), para que el vacío diga de QUÉ está vacío. */
+  scopeLabel: string | null;
+  awaitingModality: boolean;
+  onPick: (item: ApiLibraryItem) => void;
+  disabled?: boolean;
+}) {
+  if (awaitingModality) {
+    return <LibraryHint>Elige un deporte y su modalidad para ver sus sesiones.</LibraryHint>;
+  }
+
+  if (loading) {
+    return (
+      <div role="status" className="flex flex-col gap-1.5">
+        <span className="sr-only">Cargando sesiones de la biblioteca…</span>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="h-14 animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
+            aria-hidden
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <LibraryHint tone="danger">
+        No se han podido cargar las sesiones de la biblioteca. Vuelve a abrir el modal en unos
+        minutos.
+      </LibraryHint>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <LibraryHint>
+        {scopeLabel
+          ? `${scopeLabel} todavía no tiene sesiones en la biblioteca.`
+          : 'Todavía no hay sesiones en la biblioteca para esta selección.'}
+      </LibraryHint>
+    );
+  }
+
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {items.map((item) => (
+        <LibraryRow key={item.id} item={item} onPick={onPick} disabled={disabled} />
+      ))}
+    </ul>
+  );
+}
+
+/** Caja de estado de la biblioteca. `danger` distingue el fallo del vacío de un vistazo. */
+function LibraryHint({
+  children,
+  tone = 'muted',
+}: {
+  children: React.ReactNode;
+  tone?: 'muted' | 'danger';
+}) {
+  return (
+    <p
+      role="status"
+      className={cn(
+        'flex min-h-32 items-center justify-center rounded-xl border border-dashed p-4 text-center text-xs',
+        tone === 'danger'
+          ? 'border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 font-semibold text-[color:var(--color-danger)]'
+          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 text-[color:var(--color-text-muted)]',
+      )}
+    >
+      {children}
+    </p>
   );
 }
 
@@ -1044,7 +1282,7 @@ function formatLibraryItemSubtitle(item: ApiLibraryItem): string {
 }
 
 interface FormStepProps {
-  type: ActivityType;
+  type: ActivityType | null;
   title: string;
   setTitle: (t: string) => void;
   date: string;
@@ -1080,23 +1318,41 @@ function FormStep({
   onClose,
   isSaving,
 }: FormStepProps) {
-  const meta = getActivityMeta(type);
+  // Sin tipo reconocido la cabecerilla va NEUTRA (icono genérico, gris y etiqueta
+  // sin deporte). Antes esto era imposible: toda disciplina desconocida entraba aquí
+  // como running y el formulario se abría rotulado "Running".
+  const meta = type ? getActivityMeta(type) : null;
+  const badgeColor = meta ? meta.color : NEUTRAL_SPORT_COLOR;
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
         <div
           className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
-          style={{ background: meta.surface }}
+          style={{
+            background: meta
+              ? meta.surface
+              : `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 14%, transparent)`,
+          }}
         >
-          <ActivityIcon
-            icon={meta.icon}
-            customSportIcon={meta.customSportIcon}
-            size={14}
-            strokeWidth={2}
-            style={{ color: meta.color }}
-          />
-          <span className="text-xs font-semibold" style={{ color: meta.color }}>
-            {meta.label}
+          {meta ? (
+            <ActivityIcon
+              icon={meta.icon}
+              customSportIcon={meta.customSportIcon}
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+            />
+          ) : (
+            <Activity
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+              data-sport-glyph="generic"
+              aria-hidden
+            />
+          )}
+          <span className="text-xs font-semibold" style={{ color: badgeColor }}>
+            {meta ? meta.label : 'Sesión'}
           </span>
         </div>
 

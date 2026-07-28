@@ -7,9 +7,25 @@
 // solo exponía metrics/volume en AppApi). Shape anclada a la spec
 // R12-alta-actividad §IN: id, sportId, code, name (locale por defecto), isActive.
 //
-// ⚠️ Backend EN PARALELO (tv-be-alta): a 2026-07-27 el endpoint aún no está en
-// src/Apps/AppApi/Endpoints/SportsCatalog (solo SportsCatalogMetricsEndpoints).
-// Mientras llega, MSW sirve el fixture espejo (sports-disciplines.json).
+// 📍 VIVE EN `shared/` A PROPÓSITO. El catálogo deportivo es dato de REFERENCIA
+// transversal: lo necesitan planning (alta de actividad), onboarding (elección de
+// deportes), performance (zonas por deporte) y seasons. La regla B1 prohíbe que
+// una feature importe de otra, así que mientras el contrato vivía en
+// `features/planning/activities/` el resto de features no podía consumirlo — y de
+// ahí las listas de deportes escritas a mano que no casan entre sí. Cualquier
+// consumidor nuevo importa de `@/shared/sports-catalog`, nunca de la feature.
+//
+// ✅ Backend VERIFICADO 1:1 el 2026-07-28 contra el worktree tv-be-sports:
+// src/Apps/AppApi/Endpoints/SportsCatalog/SportsCatalogDisciplinesEndpoints.cs
+// (grupo /api/v1/sports-catalog, `RequireAuthorization`) devuelve un array plano
+// de `AppDisciplineDto` con exactamente id/sportId/code/name/isActive en camelCase
+// — sin campos de más ni de menos, sin sobre de paginación.
+//
+// ⚠️ Semántica REAL del backend (ListDisciplinesForApp.cs): `code` NO es un slug,
+// se rellena con el nombre canónico de la disciplina (no existe columna de código),
+// y `isActive` va hardcodeado a `true` (todavía no hay soft-delete). El fixture MSW
+// usa slugs porque es el vocabulario con el que mapea el FE; al cablear contra real
+// hay que confirmar qué llega en `code` antes de fiarse del mapeo.
 //
 // ⚠️ El catálogo de beta se cargó por CSV: los GUID no son predecibles y los
 // nombres pueden diferir de los locales. El FE mapea SIEMPRE por `code` del

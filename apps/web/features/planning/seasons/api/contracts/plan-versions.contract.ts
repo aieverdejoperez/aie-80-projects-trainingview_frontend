@@ -19,6 +19,7 @@
 //                                        backend desactiva la anterior)
 
 import { apiClient } from '@/lib/api/client';
+import { HTTPError } from 'ky';
 import { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
@@ -77,8 +78,18 @@ export async function createPlan(
   body: PlanCreateRequest,
 ): Promise<PlanCreateResponse> {
   const parsed = PlanCreateRequestSchema.parse(body);
-  const response = await apiClient.post(`season/${seasonId}/plan/create`, { json: parsed }).json();
-  return PlanCreateResponseSchema.parse(response);
+  try {
+    const response = await apiClient
+      .post(`season/${seasonId}/plan/create`, { json: parsed })
+      .json();
+    return PlanCreateResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError) {
+      const errBody = await error.response.text();
+      console.error('Create plan failed:', errBody);
+    }
+    throw error;
+  }
 }
 
 // ─── GET season/:seasonId/plan/active ─────────────────────────────────
