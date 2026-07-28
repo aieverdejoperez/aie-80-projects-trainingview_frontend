@@ -128,23 +128,18 @@ export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
  * puede tumbar la rejilla.
  */
 export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
-  switch (event.status.trim().toLowerCase()) {
-    case 'completed':
-    case 'completada':
-    case 'done':
-      return 'completed';
-    case 'skipped':
-    case 'omitida':
-    case 'cancelled':
-    case 'canceled':
-      return 'skipped';
-    case 'draft':
-    case 'borrador':
-      return 'draft';
-    default:
-      // Sin programar = todavía es plan, no compromiso de agenda: se pinta punteado.
-      return event.scheduled ? 'planned' : 'draft';
+  const statusStr = (event.status ?? '').trim().toLowerCase();
+
+  if (['completed', 'completada', 'realizada', 'done', 'ejecutada'].includes(statusStr)) {
+    return 'completed';
   }
+  if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
+    return 'skipped';
+  }
+  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
+    return 'draft';
+  }
+  return event.scheduled ? 'planned' : 'draft';
 }
 
 // ── Formato ───────────────────────────────────────────────────────────────────
@@ -256,11 +251,18 @@ export function buildDayDetail(
       title: event.title ?? 'Sesión sin título',
       metaLabel: `${event.eventType} · ${event.durationMin} min`,
       timeLabel: timeLabel(event),
+      status: toChipStatus(event),
     })),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
-      { value: String(dayEvents.length), label: 'SESIONES' },
-      { value: loadLevel.charAt(0).toUpperCase() + loadLevel.slice(1), label: 'CARGA' },
+      { value: '0', label: 'TSS' },
+      {
+        value: loadLevel === 'baja' ? 'Baja' : loadLevel === 'media' ? 'Media' : 'Alta',
+        label: 'CARGA',
+      },
+      { value: '0 km', label: 'DISTANCIA' },
+      { value: '0', label: 'CALORÍAS' },
+      { value: '0 m', label: 'DESNIVEL' },
     ],
     // Zonas de intensidad: el DTO real no las trae. Vacío = la barra no se pinta.
     zones: [],

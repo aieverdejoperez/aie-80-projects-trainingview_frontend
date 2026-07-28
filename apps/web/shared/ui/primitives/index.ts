@@ -69,3 +69,6 @@ export type {
 
 export { SportGlyph, SPORT_GLYPH_NAMES } from './sport-glyph';
 export type { SportGlyphProps, SportGlyphName } from './sport-glyph';
+
+export { ZoneBadge, getZoneColorInfo } from './zone-badge';
+export type { ZoneCode, ZoneColorInfo } from './zone-badge';

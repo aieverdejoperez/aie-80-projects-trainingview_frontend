@@ -1,4 +1,4 @@
-// Mock fixtures · Sports Catalog admin (Catálogo de deportes).
+﻿// Mock fixtures · Sports Catalog admin (Catálogo de deportes).
 // Replican el shape real de BackofficeApi SportsCatalog (camelCase, GUIDs).
 // Datos coherentes entre sí: las disciplinas/ejercicios/factores referencian
 // los GUIDs de los deportes y categorías declarados aquí.
@@ -68,12 +68,19 @@ export const MOCK_FACTOR_CATEGORIES: FactorCategory[] = [
   { id: CAT_ENVIRONMENT, name: 'Entorno' },
 ];
 
+// `colorHex: null` a proposito. El color canonico del deporte es dato del backend
+// (sports_catalog.sports.color_hex); replicarlo aqui duplicaria la fuente de verdad,
+// que es justo lo que el ADR 2026-07-006 prohibe. Ademas el mock asi ejercita el
+// camino de "deporte sin color", que la interfaz tiene que saber pintar en neutro.
+//
+// `isActive: false` en Triathlon a propósito: deja una entrada DE BAJA en el mock
+// para poder ver el estado y la reactivación sin tener que dar de baja nada antes.
 export const MOCK_SPORTS: Sport[] = [
-  { id: SPORT_RUNNING, name: 'Running' },
-  { id: SPORT_CYCLING, name: 'Cycling' },
-  { id: SPORT_SWIMMING, name: 'Swimming' },
-  { id: SPORT_TRIATHLON, name: 'Triathlon' },
-  { id: SPORT_STRENGTH, name: 'Strength' },
+  { id: SPORT_RUNNING, name: 'Running', code: 'running', colorHex: null, isActive: true },
+  { id: SPORT_CYCLING, name: 'Cycling', code: 'cycling', colorHex: null, isActive: true },
+  { id: SPORT_SWIMMING, name: 'Swimming', code: 'swimming', colorHex: null, isActive: true },
+  { id: SPORT_TRIATHLON, name: 'Triathlon', code: 'triathlon', colorHex: null, isActive: false },
+  { id: SPORT_STRENGTH, name: 'Strength', code: 'strength', colorHex: null, isActive: true },
 ];
 
 export const MOCK_DISCIPLINES: Discipline[] = [
@@ -81,36 +88,46 @@ export const MOCK_DISCIPLINES: Discipline[] = [
     id: DISC_ROAD_RUNNING,
     sportId: SPORT_RUNNING,
     name: 'Road Running',
+    code: 'road-running',
     exerciseIds: [EX_EASY_RUN, EX_INTERVALS],
     metricIds: [METRIC_HR_RUNNING, METRIC_PACE_RUNNING],
+    isActive: true,
   },
   {
     id: DISC_TRAIL_RUNNING,
     sportId: SPORT_RUNNING,
     name: 'Trail Running',
+    code: 'trail-running',
     exerciseIds: [EX_EASY_RUN],
     metricIds: [METRIC_HR_RUNNING],
+    isActive: false,
   },
   {
     id: DISC_ROAD_CYCLING,
     sportId: SPORT_CYCLING,
     name: 'Road Cycling',
+    code: 'road-cycling',
     exerciseIds: [EX_LONG_RIDE, EX_FTP_TEST],
     metricIds: [METRIC_POWER_CYCLING, METRIC_HR_CYCLING],
+    isActive: true,
   },
   {
     id: DISC_POOL_SWIMMING,
     sportId: SPORT_SWIMMING,
     name: 'Pool Swimming',
+    code: 'pool-swimming',
     exerciseIds: [EX_FREESTYLE],
     metricIds: [METRIC_PACE_SWIMMING],
+    isActive: true,
   },
   {
     id: DISC_POWERLIFTING,
     sportId: SPORT_STRENGTH,
     name: 'Powerlifting',
+    code: 'powerlifting',
     exerciseIds: [EX_SQUAT, EX_DEADLIFT],
     metricIds: [METRIC_TECHNIQUE_STRENGTH],
+    isActive: true,
   },
 ];
 

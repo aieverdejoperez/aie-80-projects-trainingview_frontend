@@ -1,6 +1,6 @@
 'use client';
 
-// useUpdateProfileMutation — wrap del contract `updateUserProfile` (PATCH
+// useUpdateProfileMutation — wrap del contract `updateUserProfile` (PUT
 // /users/me/profile) en TanStack `useMutation`. Feature account (R047 / R24.C01).
 //
 // Hook PURO: solo la network call + el state de mutación. Los side effects de UI
@@ -8,10 +8,9 @@
 // el container que llame a este hook, vía `onSuccess` / `onError`.
 //
 // NB: usa el contract PROPIO del feature account (profile.contract.ts), no el de
-// user-profile (importarlo sería cross-feature, regla B1). El PATCH del feature
-// account acepta first_name/last_name/handle/bio/city/country/timezone/locale/
-// avatar_url; birthdate/phone los expone el PUT del feature user-profile (gap §8,
-// pendiente de reconciliación FE↔BE — ver profile.contract.ts F2).
+// user-profile (importarlo sería cross-feature, regla B1). El fallo llega como
+// `ProfileSaveError` con `fieldErrors`: el container los pinta en su campo en vez
+// de un "algo ha ido mal" (ver profile.contract.ts).
 
 import { useMutation } from '@tanstack/react-query';
 
