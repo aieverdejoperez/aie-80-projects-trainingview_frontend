@@ -1469,13 +1469,23 @@ export function SessionDetailSikuTab({
                       className="text-[color:var(--color-text-faint)] cursor-grab shrink-0"
                     />
 
-                    {/* Solid 3 Zone Badges OR Single Zone Badge */}
-                    {block.zonesList ? (
+                    {/* Solid Zone Badges */}
+                    {block.zonesList && block.zonesList.length > 0 ? (
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {block.zonesList.map((z) => (
+                        {block.zonesList.map((z, idx) => (
                           <span
                             key={z.code}
-                            className={`rounded-md ${z.color} px-2.5 py-0.5 text-xs font-black shadow-2xs`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedZoneIndex((prev) => (prev === idx ? null : idx));
+                              if (!block.expanded) {
+                                toggleExpandBlock(block.id);
+                              }
+                            }}
+                            title={`Ver detalles de ${z.code}`}
+                            className={`rounded-md ${z.color} px-2.5 py-0.5 text-xs font-black shadow-2xs cursor-pointer hover:scale-105 transition ${
+                              selectedZoneIndex === idx ? 'ring-2 ring-slate-900 ring-offset-1' : ''
+                            }`}
                           >
                             {z.code}
                           </span>
@@ -1651,18 +1661,40 @@ export function SessionDetailSikuTab({
                 {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18895-25882) */}
                 {block.expanded && (
                   <div className="mt-2 flex flex-col gap-2 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-3.5 px-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
-                    {block.isMultiZone && block.multiZones && block.multiZones.length > 0 ? (
+                    {((block.isMultiZone && block.multiZones && block.multiZones.length > 0) || (block.zonesList && block.zonesList.length > 1)) ? (
                       <div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
-                        {block.multiZones.map((mz, idx) => {
+                        {(
+                          block.multiZones && block.multiZones.length > 0
+                            ? block.multiZones
+                            : block.zonesList!.map((z, i) => ({
+                                zone: z.code,
+                                zoneColor: z.color,
+                                label: `Tramo ${z.code}`,
+                                reps: block.repsPorSerie || `${block.numSeries || '1'}×`,
+                                dist: block.distance,
+                                time: block.duration,
+                                pace: block.pace,
+                                hr: 'FC 140-176',
+                                rest: block.recuperacion || 'desc 30 s',
+                                rpe: `RPE ${5 + i}`,
+                                pct: `${Math.round(100 / block.zonesList!.length)}%`,
+                              }))
+                        ).map((mz, idx) => {
                           const zInfo = getZoneColorInfo(mz.zone);
                           const isOnyxText =
                             mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
+                          const isHighlighted = selectedZoneIndex === null || selectedZoneIndex === idx;
+
                           return (
                             <div
                               key={idx}
-                              className={`flex items-center justify-between gap-3 ${
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedZoneIndex((prev) => (prev === idx ? null : idx));
+                              }}
+                              className={`flex items-center justify-between gap-3 transition cursor-pointer p-1 rounded-lg ${
                                 idx === 0 ? '' : 'pt-2'
-                              }`}
+                              } ${isHighlighted ? 'opacity-100 font-bold' : 'opacity-40 hover:opacity-80'}`}
                             >
                               <div className="flex items-center gap-2 flex-wrap text-xs">
                                 <span
