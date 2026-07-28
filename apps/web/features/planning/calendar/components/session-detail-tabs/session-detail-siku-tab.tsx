@@ -1431,21 +1431,12 @@ export function SessionDetailSikuTab({
               <div
                 key={block.id}
                 onClick={() => toggleExpandBlock(block.id)}
-                className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none overflow-hidden ${
+                className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
                     ? 'border-2 border-[color:var(--color-border-soft,#e2e8f0)] shadow-sm'
                     : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
                 }`}
               >
-                {/* Top 4px Zone Accent Line (Figma 1:1 Node 18879:30103) */}
-                <div
-                  className={`h-1 w-full shrink-0 ${
-                    block.zonesList && block.zonesList[0]
-                      ? block.zonesList[0].color
-                      : block.badgeColor || getZoneColorInfo(block.badgeText || 'Z3').bgClass
-                  }`}
-                />
-
                 <div className="flex items-center justify-between p-4 px-5 gap-3 flex-wrap sm:flex-nowrap">
                   <div className="flex items-center gap-3 flex-wrap">
                     <GripVertical
