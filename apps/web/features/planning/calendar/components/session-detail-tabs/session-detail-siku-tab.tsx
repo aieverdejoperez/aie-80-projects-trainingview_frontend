@@ -65,6 +65,7 @@ export interface IntervalBlock {
   trabajoDesc?: string;
   estilo?: string;
   material?: string;
+  nota?: string;
 }
 
 interface SessionDetailSikuTabProps {
@@ -212,6 +213,79 @@ export function SessionDetailSikuTab({
       trabajoDesc: '—',
       estilo: 'Crol',
       material: 'Ninguno',
+    },
+    {
+      id: 'block-test-400',
+      title: 'Test por 400 troceado',
+      badgeText: 'Z4',
+      badgeColor: `${getZoneColorInfo('Z4').bgClass} ${getZoneColorInfo('Z4').textClass}`,
+      zonesList: [
+        {
+          code: 'Z4',
+          color: `${getZoneColorInfo('Z4').bgClass} ${getZoneColorInfo('Z4').textClass}`,
+        },
+        {
+          code: 'Z1',
+          color: `${getZoneColorInfo('Z1').bgClass} ${getZoneColorInfo('Z1').textClass}`,
+        },
+      ],
+      subtitle: '3× | 4×100m Z4 (d.10") + 5×(8×25m Z4 + 50m Z1) + 200m Z1',
+      distance: '4800 m',
+      duration: '1h 15m',
+      pace: '1:35/100m',
+      details: '3× | 4×100m Z4 (d.10") · 5×(8×25m Z4 + 50m Z1) · 200m Z1',
+      expanded: true,
+      isMultiZone: true,
+      tipo: 'Principal',
+      zonaObjetivo: 'Z4',
+      recuperacion: '3 min',
+      numSeries: '3',
+      trabajoDist: '400 m',
+      trabajoDesc: '10 s',
+      estilo: 'Crol',
+      material: 'Aletas + Snorkel',
+      nota: 'Se cronometran los cuatro 100 de cada serie y se suman. Ese total es el 400 troceado y se compara serie a serie: si el de la segunda serie empeora >3s, la fatiga es excesiva.',
+      multiZones: [
+        {
+          zone: 'Z4',
+          zoneColor: getZoneColorInfo('Z4').bgClass,
+          label: 'Intervalo principal',
+          reps: '4×100m',
+          dist: '400 m',
+          time: '6:20',
+          pace: "1'35/100m",
+          hr: 'FC 168-175',
+          rest: 'desc 10 s',
+          rpe: 'RPE 8',
+          pct: '50%',
+        },
+        {
+          zone: 'Z4',
+          zoneColor: getZoneColorInfo('Z4').bgClass,
+          label: 'Series troceadas',
+          reps: '8×25m',
+          dist: '200 m',
+          time: '3:10',
+          pace: "1'35/100m",
+          hr: 'FC 170-178',
+          rest: 'desc 15 s',
+          rpe: 'RPE 8',
+          pct: '30%',
+        },
+        {
+          zone: 'Z1',
+          zoneColor: getZoneColorInfo('Z1').bgClass,
+          label: 'Recuperación suave',
+          reps: '50m',
+          dist: '50 m',
+          time: '1:00',
+          pace: "2'00/100m",
+          hr: 'FC < 130',
+          rest: 'desc 10 s',
+          rpe: 'RPE 3',
+          pct: '20%',
+        },
+      ],
     },
   ]);
 
@@ -1152,14 +1226,16 @@ export function SessionDetailSikuTab({
                       />
                     </div>
 
-                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
-                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                    <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs sm:col-span-4">
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        NOTA / INDICACIÓN TÉCNICA DEL ENTRENADOR (OPCIONAL)
+                      </span>
                       <input
                         type="text"
-                        value={editForm.repsPorSerie || ''}
-                        onChange={(e) => setEditForm({ ...editForm, repsPorSerie: e.target.value })}
-                        placeholder="5 × 400 m"
-                        className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
+                        value={editForm.nota || ''}
+                        onChange={(e) => setEditForm({ ...editForm, nota: e.target.value })}
+                        placeholder="Ej: Se cronometran los cuatro 100 de cada serie y se suman. Ese total es el 400 troceado..."
+                        className="bg-transparent text-xs font-semibold text-[color:var(--color-text-strong)] focus:outline-none w-full"
                       />
                     </div>
                   </div>
@@ -1634,6 +1710,16 @@ export function SessionDetailSikuTab({
                     )}
                   </div>
                 </div>
+
+                {/* Coach Note Callout Badge (Coaching Notation SIKU 1:1) */}
+                {block.nota && (
+                  <div className="mx-4 mb-3.5 flex items-start gap-2 rounded-xl bg-slate-100/90 border border-slate-200 p-2.5 px-3 text-xs text-slate-700">
+                    <span className="font-extrabold text-slate-900 shrink-0 uppercase tracking-wide text-3xs rounded-md bg-slate-200 px-1.5 py-0.5">
+                      Nota
+                    </span>
+                    <span className="font-semibold text-slate-700 leading-snug">{block.nota}</span>
+                  </div>
+                )}
 
                 {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18895-25882) */}
                 {block.expanded && (
