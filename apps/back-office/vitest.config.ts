@@ -29,6 +29,11 @@ export default defineConfig({
       },
     ] as AliasOptions,
   },
+  // Runtime JSX automático: sin esto el transform usa el clásico y cualquier .tsx
+  // con JSX peta con "React is not defined". No vale con importar React en el
+  // archivo — biome lo borra por no usado (JSX no lo referencia sintácticamente),
+  // así que la única solución estable es fijar el runtime aquí.
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
   },

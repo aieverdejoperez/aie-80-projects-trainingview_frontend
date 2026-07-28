@@ -24,6 +24,14 @@
 //   El POST devuelve la entidad creada (con su id); el PUT devuelve la entidad
 //   actualizada. Ambos reusan los *View → reusamos los schemas read aquí.
 //
+//   Baja reversible (BE-PENDIENTE · se implementa en paralelo en el backend):
+//     PUT /sports/{id}/active        {isActive}
+//     PUT /disciplines/{id}/active   {isActive}
+//   NO existe borrado y no debe existir: las actividades del usuario referencian la
+//   modalidad por Guid SIN clave ajena entre esquemas, así que un DELETE corrompería
+//   el histórico en silencio. Una entrada dada de baja desaparece de los selectores
+//   de la app, pero el histórico sigue resolviendo su nombre.
+//
 //   El host serializa camelCase (Program.cs JsonNamingPolicy.CamelCase) → los
 //   campos Zod van en camelCase.
 
@@ -46,6 +54,10 @@ export const SportSchema = z
     // canónica puede no tener color asignado, y eso es un estado real.
     code: z.string(),
     colorHex: z.string().nullable(),
+    // Estado de baja reversible. `.default(true)` a propósito: el backend lo está
+    // añadiendo en paralelo y el schema es `.strict()`, así que sin default un
+    // listado todavía sin el campo reventaría la pantalla entera al parsear.
+    isActive: z.boolean().default(true),
   })
   .strict();
 export type Sport = z.infer<typeof SportSchema>;
@@ -114,6 +126,8 @@ export const DisciplineSchema = z
     code: z.string(),
     exerciseIds: z.array(z.string().uuid()),
     metricIds: z.array(z.string().uuid()),
+    // Ver nota en SportSchema.isActive.
+    isActive: z.boolean().default(true),
   })
   .strict();
 export type Discipline = z.infer<typeof DisciplineSchema>;
@@ -171,6 +185,54 @@ export async function updateDiscipline(input: UpdateDisciplineRequest): Promise<
     'No tienes permisos para actualizar disciplinas.',
   );
   return DisciplineSchema.parse(payload);
+}
+
+// ── Baja y reactivación de entradas de catálogo ─────────────────────────────
+// Un único cuerpo `{ isActive }` para las dos entidades: `false` da de baja,
+// `true` reactiva. La operación es idempotente y reversible.
+export const SetCatalogEntryActiveRequestSchema = z
+  .object({
+    isActive: z.boolean(),
+  })
+  .strict();
+export type SetCatalogEntryActiveRequest = z.infer<typeof SetCatalogEntryActiveRequestSchema>;
+
+/**
+ * No devolvemos la entidad actualizada a propósito: el endpoint todavía se está
+ * implementando en el backend y atarnos a la forma de su respuesta haría fallar la
+ * pantalla por un detalle de serialización. El estado de verdad se relee del listado
+ * (`reload()`), igual que hace `deleteMetric`.
+ */
+async function setCatalogEntryActive(
+  path: string,
+  isActive: boolean,
+  fallbackMessage: string,
+  forbiddenMessage: string,
+): Promise<void> {
+  const body = SetCatalogEntryActiveRequestSchema.parse({ isActive });
+  const response = await apiClient.put(path, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  await readBackofficeJson<unknown>(response, fallbackMessage, forbiddenMessage);
+}
+
+export function setSportActive(id: string, isActive: boolean): Promise<void> {
+  return setCatalogEntryActive(
+    `${GROUP}/sports/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar el deporte.' : 'No se pudo dar de baja el deporte.',
+    'No tienes permisos para cambiar el estado de los deportes.',
+  );
+}
+
+export function setDisciplineActive(id: string, isActive: boolean): Promise<void> {
+  return setCatalogEntryActive(
+    `${GROUP}/disciplines/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar la disciplina.' : 'No se pudo dar de baja la disciplina.',
+    'No tienes permisos para cambiar el estado de las disciplinas.',
+  );
 }
 
 // ── Exercises ───────────────────────────────────────────────────────────────
