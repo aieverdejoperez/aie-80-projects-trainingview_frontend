@@ -1173,11 +1173,11 @@ export function SessionDetailSikuTab({
                   <div className="flex flex-col gap-4 mt-1">
 
                     {/* LEVEL 2: Series */}
-                    <div className="relative ml-5 sm:ml-6 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                    <div className="relative ml-5 sm:ml-6 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-4 shadow-xs">
                       {/* L-shaped branch connector */}
                       <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
-                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2.5">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             2
@@ -1193,8 +1193,8 @@ export function SessionDetailSikuTab({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº SERIES</span>
                           <select
                             value={editForm.numSeries || '5'}
@@ -1207,7 +1207,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
                           <select
                             value={editForm.distance || '400 m'}
@@ -1220,7 +1220,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO OBJETIVO</span>
                           <select
                             value={editForm.pace || '1:38 /100m'}
@@ -1232,7 +1232,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
                           <select
                             value={editForm.recuperacion || '30 s'}
@@ -1247,11 +1247,11 @@ export function SessionDetailSikuTab({
                     </div>
 
                     {/* LEVEL 3: Intervalos */}
-                    <div className="relative ml-10 sm:ml-12 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                    <div className="relative ml-10 sm:ml-12 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-4 shadow-xs">
                       {/* L-shaped branch connector */}
                       <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
-                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2.5">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             3
@@ -1267,8 +1267,8 @@ export function SessionDetailSikuTab({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
                           <select
                             value={editForm.trabajoDist || '400 m'}
@@ -1280,7 +1280,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
                           <select
                             value={editForm.trabajoDesc || '30 s'}
@@ -1292,7 +1292,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
                           <select
                             value={editForm.zonaObjetivo || 'Z3'}
@@ -1305,7 +1305,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
                           <select
                             value={editForm.numSeries || '6'}
@@ -1320,11 +1320,11 @@ export function SessionDetailSikuTab({
                     </div>
 
                     {/* LEVEL 4: Repeticiones */}
-                    <div className="relative ml-14 sm:ml-18 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                    <div className="relative ml-14 sm:ml-18 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-4 shadow-xs">
                       {/* L-shaped branch connector */}
                       <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
-                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2.5">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             4
@@ -1337,8 +1337,8 @@ export function SessionDetailSikuTab({
                         <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
                           <select
                             value="× 5"
@@ -1348,7 +1348,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
                           <select
                             value={editForm.material || 'Pull / Tabla'}
@@ -1359,7 +1359,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
                           <select
                             value="15 s"
@@ -1372,11 +1372,11 @@ export function SessionDetailSikuTab({
                     </div>
 
                     {/* LEVEL 5: Ejercicio */}
-                    <div className="relative ml-18 sm:ml-24 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
+                    <div className="relative ml-18 sm:ml-24 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-4 shadow-xs">
                       {/* L-shaped branch connector */}
                       <div className="absolute -left-5 -top-5 w-5 h-9 border-l-2 border-b-2 border-slate-300 rounded-bl-xl pointer-events-none" />
 
-                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2">
+                      <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)]/60 pb-2.5">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             5
@@ -1389,8 +1389,8 @@ export function SessionDetailSikuTab({
                         <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
                           <select
                             value={editForm.trabajoDist || '400 m'}
@@ -1401,7 +1401,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ESTILO</span>
                           <select
                             value={editForm.estilo || 'Crol'}
@@ -1412,7 +1412,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
                           <select
                             value="100 PB"
@@ -1423,8 +1423,8 @@ export function SessionDetailSikuTab({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
                           <select
                             value={editForm.pace || '1:38 /100m'}
@@ -1435,7 +1435,7 @@ export function SessionDetailSikuTab({
                           </select>
                         </div>
 
-                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
+                        <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
                           <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
                           <select
                             value={editForm.zonaObjetivo || 'Z3'}
