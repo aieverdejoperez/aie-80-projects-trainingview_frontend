@@ -69,26 +69,9 @@ export function SeasonRoadmap() {
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
 
-  const availableZoomLevels = useMemo(() => {
-    const levels: ZoomLevel[] = ['3m'];
-    if (totalWeeks > 16) levels.push('6m');
-    if (totalWeeks > 32) levels.push('1y');
-    if (totalWeeks > 64) levels.push('2y');
-    return levels;
-  }, [totalWeeks]);
+  const availableZoomLevels: ZoomLevel[] = useMemo(() => ['3m', '6m', '1y'], []);
 
-  const [zoom, setZoom] = useState<ZoomLevel>(
-    availableZoomLevels.includes('6m')
-      ? '6m'
-      : availableZoomLevels[availableZoomLevels.length - 1]!,
-  );
-
-  // Auto-adjust zoom if the planning duration shrinks
-  useEffect(() => {
-    if (!availableZoomLevels.includes(zoom)) {
-      setZoom(availableZoomLevels[availableZoomLevels.length - 1]!);
-    }
-  }, [availableZoomLevels, zoom]);
+  const [zoom, setZoom] = useState<ZoomLevel>('1y');
 
   const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
@@ -170,10 +153,10 @@ export function SeasonRoadmap() {
               key={key}
               type="button"
               onClick={() => setZoom(key)}
-              className={`rounded-sm px-2 py-1 text-2xs font-semibold transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-2xs font-extrabold transition-all cursor-pointer ${
                 zoom === key
-                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]'
+                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-xs border border-[color:var(--color-border-soft)]'
+                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
               }`}
             >
               {ZOOM_LABELS[key]}
@@ -192,8 +175,8 @@ export function SeasonRoadmap() {
             <div className="absolute -top-3.5 z-30 flex items-center gap-1 rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] px-2 py-0.5 text-3xs font-black uppercase tracking-wider shadow-md border border-white shrink-0 select-none">
               HOY
             </div>
-            <div className="mt-2.5 size-2 rounded-full bg-[color:var(--color-primary)] ring-2 ring-white shadow-xs shrink-0" />
-            <div className="h-full w-0.5 bg-[color:var(--color-primary)] shadow-2xs opacity-90" />
+            <div className="mt-2.5 size-2 rounded-full bg-[color:var(--color-text-strong)] ring-2 ring-white dark:ring-slate-900 shadow-xs shrink-0" />
+            <div className="h-full w-0.5 bg-[color:var(--color-text-strong)] shadow-2xs opacity-90" />
           </div>
 
           {/* ── MACROCICLOS ── */}
