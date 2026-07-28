@@ -97,10 +97,10 @@ export function SessionDetailSikuTab({
       ],
       title: '',
       subtitle: 'Trabajo aeróbico medio',
-      distance: '2.0 km',
+      distance: '2000 m',
       duration: '25:00',
       pace: '1:38/100m',
-      details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
+      details: 'FC 150-160 · 50% TSS · 5×400m · desc 30 s · RPE 6',
       expanded: false,
       tipo: 'Principal',
       zonaObjetivo: 'Z3',
@@ -129,7 +129,7 @@ export function SessionDetailSikuTab({
       ],
       title: '',
       subtitle: 'Z2 → Z3 → Z4 progresivo',
-      distance: '1.2 km',
+      distance: '1200 m',
       duration: '19:00',
       pace: '1:35/100m',
       details: 'Pirámide 3 Zonas: Aeróbico Z2 + Umbral Z3 + VO2máx Z4',
@@ -197,10 +197,10 @@ export function SessionDetailSikuTab({
       ],
       title: '',
       subtitle: 'Recuperación activa',
-      distance: '2.0 km',
+      distance: '2000 m',
       duration: '25:00',
       pace: '1:38/100m',
-      details: 'FC 150-160 · 50% TSS · 5×400 · desc 30 s · RPE 6',
+      details: 'FC 150-160 · 50% TSS · 5×400m · desc 30 s · RPE 6',
       expanded: false,
       tipo: 'Enfriamiento',
       zonaObjetivo: 'Z2',
@@ -1401,146 +1401,137 @@ export function SessionDetailSikuTab({
                   </div>
                 </div>
 
-                {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18927:37446) */}
+                {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18895-25882) */}
                 {block.expanded && (
-                  <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
-                    {block.isMultiZone && block.multiZones ? (
-                      /* 3-ZONE MULTI-ZONE EXPANDED BREAKDOWN (Clickable Expandable Sub-Rows) */
-                      <div className="flex flex-col gap-1.5">
-                        {block.multiZones.map((mz) => {
-                          const mzKey = `${block.id}-${mz.zone}`;
-                          const isMzExpanded = expandedMultiZoneKey === mzKey;
+                  <div className="mt-2 flex flex-col gap-2 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-3.5 px-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
+                    {block.isMultiZone && block.multiZones && block.multiZones.length > 0 ? (
+                      <div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
+                        {block.multiZones.map((mz, idx) => {
+                          const zInfo = getZoneColorInfo(mz.zone);
+                          const isOnyxText =
+                            mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
                           return (
                             <div
-                              key={mz.zone}
-                              className="flex flex-col border-b border-[color:var(--color-border-soft)]/80 last:border-0 py-1"
+                              key={idx}
+                              className={`flex items-center justify-between gap-3 ${
+                                idx === 0 ? '' : 'pt-2'
+                              }`}
                             >
-                              <div
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleExpandMultiZone(mzKey);
-                                }}
-                                className="grid grid-cols-[45px_90px_1fr_50px_20px] items-center gap-2.5 p-2 rounded-xl hover:bg-[color:var(--color-surface)]/80 transition cursor-pointer select-none"
-                                title={`Haz clic para ${isMzExpanded ? 'plegar' : 'desplegar'} el desglose completo de la zona ${mz.zone}`}
-                              >
+                              <div className="flex items-center gap-2 flex-wrap text-xs">
                                 <span
-                                  className={`rounded-md ${mz.zoneColor} px-2.5 py-0.5 text-xs font-black text-white text-center shadow-2xs`}
+                                  className={`rounded-md ${mz.zoneColor || zInfo.bgClass} ${
+                                    isOnyxText
+                                      ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                                      : 'text-white'
+                                  } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
                                 >
                                   {mz.zone}
                                 </span>
-                                <span className="text-xs font-extrabold text-[color:var(--color-text-strong)]">
-                                  {mz.label}
+                                <span className="font-black text-[color:var(--color-text-strong)]">
+                                  {mz.reps}
                                 </span>
-                                <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">
-                                  <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                                    {mz.reps}
-                                  </span>
-                                  <span>·</span>
-                                  <span>{mz.dist}</span>
-                                  <span>·</span>
-                                  <span>{mz.time}</span>
-                                  <span>·</span>
-                                  <span>{mz.pace}</span>
-                                  <span>·</span>
-                                  <span>{mz.hr}</span>
-                                  <span>·</span>
-                                  <span>{mz.rest}</span>
-                                  <span>·</span>
-                                  <span>{mz.rpe}</span>
-                                </div>
-                                <span className="text-right text-xs font-black text-[color:var(--color-text-strong)]">
-                                  {mz.pct}
-                                </span>
-                                <div className="flex justify-end text-[color:var(--color-text-faint)]">
-                                  {isMzExpanded ? (
-                                    <ChevronUp size={15} />
-                                  ) : (
-                                    <ChevronDown size={15} />
-                                  )}
-                                </div>
+                                {mz.dist && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.dist}
+                                    </span>
+                                  </>
+                                )}
+                                {mz.time && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.time}
+                                    </span>
+                                  </>
+                                )}
+                                {mz.pace && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.pace}
+                                    </span>
+                                  </>
+                                )}
+                                {mz.hr && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.hr}
+                                    </span>
+                                  </>
+                                )}
+                                {mz.rest && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.rest}
+                                    </span>
+                                  </>
+                                )}
+                                {mz.rpe && (
+                                  <>
+                                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                                    <span className="text-[color:var(--color-text-muted)]">
+                                      {mz.rpe}
+                                    </span>
+                                  </>
+                                )}
                               </div>
 
-                              {/* NESTED EXPANDED DETAILS PANEL FOR THIS SPECIFIC ZONE */}
-                              {isMzExpanded && (
-                                <div className="mt-2 ml-1 flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                                        REPETICIONES
-                                      </span>
-                                      <span className="font-black text-[color:var(--color-text-strong)]">
-                                        {mz.reps} ({mz.dist})
-                                      </span>
-                                    </div>
-                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                                        RITMO / TIEMPO
-                                      </span>
-                                      <span className="font-black text-[color:var(--color-text-strong)]">
-                                        {mz.time} · {mz.pace}
-                                      </span>
-                                    </div>
-                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                                        INTENSIDAD / FC
-                                      </span>
-                                      <span className="font-black text-[color:var(--color-text-strong)]">
-                                        {mz.hr}
-                                      </span>
-                                    </div>
-                                    <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                                        PAUSA & RPE
-                                      </span>
-                                      <span className="font-black text-[color:var(--color-text-strong)]">
-                                        {mz.rest} · {mz.rpe}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
+                              <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
+                                {mz.pct}
+                              </span>
                             </div>
                           );
                         })}
                       </div>
                     ) : (
-                      /* Standard Single-Zone Expanded Breakdown (Exact 4-Card Metric Grid Box) */
-                      <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                              REPETICIONES
-                            </span>
-                            <span className="font-black text-[color:var(--color-text-strong)]">
-                              {block.numSeries || '5'}×{block.trabajoDist || '400m'} (
-                              {block.distance})
-                            </span>
-                          </div>
-                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                              RITMO / TIEMPO
-                            </span>
-                            <span className="font-black text-[color:var(--color-text-strong)]">
-                              {block.duration} · {block.pace || "1'38/100m"}
-                            </span>
-                          </div>
-                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                              INTENSIDAD / FC
-                            </span>
-                            <span className="font-black text-[color:var(--color-text-strong)]">
-                              FC 150-160 (50% TSS)
-                            </span>
-                          </div>
-                          <div className="flex flex-col gap-0.5 rounded-lg bg-[color:var(--color-surface-muted)]/60 p-2">
-                            <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                              PAUSA & RPE
-                            </span>
-                            <span className="font-black text-[color:var(--color-text-strong)]">
-                              desc {block.recuperacion || '30 s'} · RPE 6
-                            </span>
-                          </div>
+                      /* Single Zone Horizontal Row (Figma 1:1 Node 18895-25882) */
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span
+                            className={`rounded-md ${
+                              block.badgeColor || getZoneColorInfo(block.badgeText || 'Z3').bgClass
+                            } ${
+                              block.badgeText === 'Z1' ||
+                              block.badgeText === 'Z2' ||
+                              block.badgeText === 'Z3'
+                                ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                                : 'text-white'
+                            } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
+                          >
+                            {block.badgeText || 'Z3'}
+                          </span>
+                          <span className="font-black text-[color:var(--color-text-strong)]">
+                            {block.numSeries || '5'}×{block.trabajoDist || '400m'}
+                          </span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">
+                            {block.distance || '2000 m'}
+                          </span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">
+                            {block.duration}
+                          </span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">
+                            {block.pace || "1'38/100m"}
+                          </span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">FC 150-160</span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">
+                            desc {block.recuperacion || '30 s'}
+                          </span>
+                          <span className="text-[color:var(--color-text-faint)]">·</span>
+                          <span className="text-[color:var(--color-text-muted)]">RPE 6</span>
                         </div>
+
+                        <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
+                          100%
+                        </span>
                       </div>
                     )}
                   </div>
@@ -1753,41 +1744,74 @@ export function SessionDetailSikuTab({
           </div>
 
           {/* INTERACTIVE ZONE DETAILS POPOVER BANNER FOR INDIVIDUAL CLICKED ITEM */}
-          {selectedZoneIndex !== null && activeZonesList[selectedZoneIndex] && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-2.5 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="rounded-md bg-[color:var(--color-text-strong)] px-2 py-0.5 text-xs font-black text-[color:var(--color-surface-inverse)] uppercase">
-                  {activeZonesList[selectedZoneIndex].zone}
-                </span>
-                <span className="font-extrabold">
-                  {activeZonesList[selectedZoneIndex].label ||
-                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).name}
-                </span>
-                <span>·</span>
-                <span className="text-[color:var(--color-text-muted)] font-bold">
-                  {activeZonesList[selectedZoneIndex].pct ||
-                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).pct}{' '}
-                  de la sesión (
-                  {activeZonesList[selectedZoneIndex].time ||
-                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).duration}
-                  )
-                </span>
-                <span>·</span>
-                <span className="text-[color:var(--color-text-strong)] font-black">
-                  {activeZonesList[selectedZoneIndex].pace ||
-                    activeZonesList[selectedZoneIndex].hr ||
-                    getZoneMeta(activeZonesList[selectedZoneIndex].zone).range}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedZoneIndex(null)}
-                className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-1 rounded-full hover:bg-slate-200 shrink-0"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
+          {selectedZoneIndex !== null &&
+            activeZonesList[selectedZoneIndex] &&
+            (() => {
+              const item = activeZonesList[selectedZoneIndex];
+              const zCode = item.zone || 'Z1';
+              const zInfo = getZoneColorInfo(zCode);
+              const isOnyxText = zCode === 'Z1' || zCode === 'Z2' || zCode === 'Z3';
+              const meta = getZoneMeta(zCode);
+
+              const repsStr = item.reps || '4×100m';
+              const distStr = item.dist || '400 m';
+              const timeStr = item.time || meta.duration || '6:40';
+              const paceStr = item.pace || "1'40/100m";
+              const hrStr = item.hr || 'FC 140-150';
+              const restStr = item.rest
+                ? item.rest.includes('desc')
+                  ? item.rest
+                  : `desc ${item.rest}`
+                : 'desc 30 s';
+              const rpeStr = item.rpe
+                ? item.rpe.includes('RPE')
+                  ? item.rpe
+                  : `RPE ${item.rpe}`
+                : 'RPE 5';
+              const pctStr = item.pct || meta.pct;
+
+              return (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-2.5 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] animate-in fade-in-0 duration-200">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`rounded-md ${item.zoneColor || zInfo.bgClass} ${
+                        isOnyxText ? 'text-[color:var(--color-text-strong,#1a1c1d)]' : 'text-white'
+                      } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
+                    >
+                      {zCode}
+                    </span>
+                    <span className="font-black text-[color:var(--color-text-strong)]">
+                      {repsStr}
+                    </span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{distStr}</span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{timeStr}</span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{paceStr}</span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{hrStr}</span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{restStr}</span>
+                    <span className="text-[color:var(--color-text-faint)]">·</span>
+                    <span className="text-[color:var(--color-text-muted)]">{rpeStr}</span>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="font-black text-[color:var(--color-text-strong)]">
+                      {pctStr}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedZoneIndex(null)}
+                      className="text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-1 rounded-full hover:bg-slate-200 shrink-0"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
         </div>
       </div>
 
