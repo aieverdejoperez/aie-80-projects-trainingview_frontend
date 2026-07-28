@@ -1331,10 +1331,10 @@ export function SessionDetailSikuTab({
               <div
                 key={block.id}
                 onClick={() => toggleExpandBlock(block.id)}
-                className={`group flex flex-col gap-3 rounded-2xl border bg-[color:var(--color-surface)] p-5 shadow-xs transition cursor-pointer select-none ${
+                className={`group flex flex-col gap-3 rounded-2xl bg-[color:var(--color-surface)] p-5 shadow-xs transition cursor-pointer select-none ${
                   isSelected
-                    ? 'border-2 border-[color:var(--color-border-strong)] shadow-sm'
-                    : 'border border-[color:var(--color-border)] hover:border-[color:var(--color-border-strong)]'
+                    ? 'border-2 border-[color:var(--color-border-soft,#e2e8f0)] shadow-sm'
+                    : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -1364,12 +1364,23 @@ export function SessionDetailSikuTab({
                       </span>
                     )}
 
-                    <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
-                      {block.title ? <span>{block.title}</span> : null}
-                      <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
-                        {block.title ? `· ${block.details}` : block.details}
-                      </span>
-                    </div>
+                    {(() => {
+                      const summaryDetails =
+                        block.isMultiZone && block.multiZones && block.multiZones.length > 0
+                          ? block.multiZones
+                              .map((mz) => `${mz.reps || '4×100m'} ${mz.zone}`)
+                              .join(' · ')
+                          : block.details;
+
+                      return (
+                        <div className="flex items-center gap-2.5 text-sm font-extrabold text-[color:var(--color-text-strong)] flex-wrap">
+                          {block.title ? <span>{block.title}</span> : null}
+                          <span className="text-xs font-semibold text-[color:var(--color-text-muted)]">
+                            {block.title ? `· ${summaryDetails}` : summaryDetails}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex items-center gap-3">
