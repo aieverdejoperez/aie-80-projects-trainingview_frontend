@@ -1709,7 +1709,7 @@ export function SessionDetailSikuTab({
                 }}
                 className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
-                    ? 'border-2 border-[color:var(--color-primary,#2094f3)] shadow-sm'
+                    ? 'border-2 border-slate-300 shadow-sm'
                     : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
                 }`}
               >
