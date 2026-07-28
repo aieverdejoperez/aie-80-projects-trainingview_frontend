@@ -36,6 +36,13 @@ export function CalendarWeekView(props: CalendarViewProps) {
     return monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) || monthGrid.weeks[0];
   }, [monthGrid.weeks]);
 
+  const [editableStats, setEditableStats] = useState<Record<string, string>>({});
+  const [editingStatLabel, setEditingStatLabel] = useState<string | null>(null);
+
+  const handleStatChange = (label: string, newVal: string) => {
+    setEditableStats((prev) => ({ ...prev, [label]: newVal }));
+  };
+
   // Si dayDetail existe, usamos sus stats de semana. Si no, calculamos un fallback simple.
   const weekStats = dayDetail?.weekStats || [
     { icon: 'calendar', label: 'DURACIÓN', value: '0m' },
@@ -185,20 +192,44 @@ export function CalendarWeekView(props: CalendarViewProps) {
                     Resumen semana
                   </Text>
                   <div className="grid grid-cols-2 gap-3">
-                    {weekStats.map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="bg-[color:var(--color-surface-muted)] rounded-lg p-3 flex flex-col gap-1 items-start"
-                      >
-                        <div className="flex items-center gap-1.5 text-[color:var(--color-text-faint)]">
-                          <Icon name={stat.icon} size={14} />
-                          <span className="text-3xs uppercase tracking-widest">{stat.label}</span>
+                    {weekStats.map((stat) => {
+                      const currentVal = editableStats[stat.label] ?? stat.value;
+                      const isEditing = editingStatLabel === stat.label;
+
+                      return (
+                        <div
+                          key={stat.label}
+                          onClick={() => setEditingStatLabel(stat.label)}
+                          className="bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-surface-muted)]/80 rounded-lg p-3 flex flex-col gap-1 items-start cursor-pointer transition relative group"
+                        >
+                          <div className="flex items-center justify-between w-full text-[color:var(--color-text-faint)]">
+                            <div className="flex items-center gap-1.5">
+                              <Icon name={stat.icon} size={14} />
+                              <span className="text-3xs uppercase tracking-widest font-bold">{stat.label}</span>
+                            </div>
+                            <Icon name="pencil" size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              autoFocus
+                              value={currentVal}
+                              onChange={(e) => handleStatChange(stat.label, e.target.value)}
+                              onBlur={() => setEditingStatLabel(null)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') setEditingStatLabel(null);
+                              }}
+                              className="w-full bg-white dark:bg-[#1f2226] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
+                            />
+                          ) : (
+                            <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
+                              {currentVal}
+                            </Text>
+                          )}
                         </div>
-                        <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                          {stat.value}
-                        </Text>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </Card>
 

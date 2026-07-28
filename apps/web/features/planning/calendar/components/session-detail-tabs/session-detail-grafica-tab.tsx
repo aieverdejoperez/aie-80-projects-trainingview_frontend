@@ -18,6 +18,9 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
     altitude: false,
   });
 
+  // Lap selection state: null by default (hidden tooltip), click V1-V4 to select & reveal tooltip!
+  const [selectedLap, setSelectedLap] = useState<string | null>(null);
+
   const toggleStream = (key: keyof typeof activeStreams) => {
     setActiveStreams((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -34,9 +37,16 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
     session?.sikuInsight ||
     'SIKU: en la V4 tu potencia cae un 12 % con FC estable — fatiga muscular, no cardiovascular. Prueba +5 rpm de cadencia en las subidas de la próxima salida.';
 
+  const lapDetails: Record<string, { label: string; text: string }> = {
+    V1: { label: 'V1 · seleccionada', text: '12:10 · 24,2 km/h · 165 W · 142 ppm · calentamiento' },
+    V2: { label: 'V2 · seleccionada', text: '25:40 · 26,1 km/h · 178 W · 149 ppm · ritmo constante' },
+    V3: { label: 'V3 · seleccionada', text: '38:05 · 26,8 km/h · 182 W · 152 ppm · vuelta más rápida' },
+    V4: { label: 'V4 · seleccionada', text: '51:20 · 23,9 km/h · 155 W · 158 ppm · tramo final' },
+  };
+
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailGraficaTab">
-      {/* Telemetry Chart Main Card (1:1 Figma Node 18685:5014) */}
+      {/* Telemetry Chart Main Card (1:1 Figma Node 18682:59255) */}
       <div className="flex flex-col gap-5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
         {/* Top Streams Toggle Pills Row */}
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -103,7 +113,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
           </div>
         </div>
 
-        {/* Synchronized Telemetry SVG Graphs Stack with V3 Selection Range (Figma 1:1 Spec 18685:5014) */}
+        {/* Synchronized Telemetry SVG Graphs Stack */}
         <div className="relative flex flex-col gap-4 pt-1">
           {/* Stream 1: Velocidad */}
           {activeStreams.speed && (
@@ -119,32 +129,82 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </div>
               <div className="relative h-24 w-full bg-[#F4F5F8]/50 rounded-xl border border-[color:var(--color-border-soft)] overflow-hidden">
                 <svg className="h-full w-full" viewBox="0 0 800 70" fill="none" preserveAspectRatio="none">
-                  <text x="140" y="14" fill="#858C94" fontSize="10" fontWeight="bold">V1</text>
-                  <text x="360" y="14" fill="#858C94" fontSize="10" fontWeight="bold">V2</text>
-                  <text x="477" y="14" fill="#858C94" fontSize="10" fontWeight="bold">V3</text>
-                  <text x="680" y="14" fill="#858C94" fontSize="10" fontWeight="bold">V4</text>
+                  {/* Interactive Lap Markers V1, V2, V3, V4 */}
+                  <text
+                    x="140"
+                    y="14"
+                    fill={selectedLap === 'V1' ? '#1668B8' : '#858C94'}
+                    fontSize="10"
+                    fontWeight="bold"
+                    className="cursor-pointer hover:font-black"
+                    onClick={() => setSelectedLap(selectedLap === 'V1' ? null : 'V1')}
+                  >
+                    V1
+                  </text>
+                  <text
+                    x="360"
+                    y="14"
+                    fill={selectedLap === 'V2' ? '#1668B8' : '#858C94'}
+                    fontSize="10"
+                    fontWeight="bold"
+                    className="cursor-pointer hover:font-black"
+                    onClick={() => setSelectedLap(selectedLap === 'V2' ? null : 'V2')}
+                  >
+                    V2
+                  </text>
+                  <text
+                    x="477"
+                    y="14"
+                    fill={selectedLap === 'V3' ? '#1668B8' : '#858C94'}
+                    fontSize="10"
+                    fontWeight="bold"
+                    className="cursor-pointer hover:font-black"
+                    onClick={() => setSelectedLap(selectedLap === 'V3' ? null : 'V3')}
+                  >
+                    V3
+                  </text>
+                  <text
+                    x="680"
+                    y="14"
+                    fill={selectedLap === 'V4' ? '#1668B8' : '#858C94'}
+                    fontSize="10"
+                    fontWeight="bold"
+                    className="cursor-pointer hover:font-black"
+                    onClick={() => setSelectedLap(selectedLap === 'V4' ? null : 'V4')}
+                  >
+                    V4
+                  </text>
 
-                  <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
-                  <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                  {/* Active selection shaded column */}
+                  {selectedLap && (
+                    <>
+                      <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
+                      <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx="477" cy="35" r="3.5" fill="#1668B8" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30 L 800 70 L 0 70 Z" fill="#1668B8" opacity="0.12" />
                   <path d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30" stroke="#1668B8" strokeWidth="2.5" />
-
-                  <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx="477" cy="35" r="3.5" fill="#1668B8" stroke="#ffffff" strokeWidth="2" />
                 </svg>
 
-                <div className="absolute top-1 left-[58%] -translate-x-1/2 flex items-center gap-2.5 rounded-xl border border-[color:var(--color-border)] bg-white px-3.5 py-1.5 shadow-md text-xs font-bold text-[#1A1C1D] z-20">
-                  <span className="rounded-md bg-[#d9f926] px-2 py-0.5 text-3xs font-black text-black uppercase">
-                    V3 · seleccionada
-                  </span>
-                  <span>38:05 · 26,8 km/h · 182 W · 152 ppm · vuelta más rápida</span>
-                </div>
+                {/* Dynamic Floating Lap Tooltip Badge - ONLY visible when a lap is selected! */}
+                {selectedLap && lapDetails[selectedLap] && (
+                  <div className="absolute top-1 left-[58%] -translate-x-1/2 flex items-center gap-2.5 rounded-xl border border-[color:var(--color-border)] bg-white px-3.5 py-1.5 shadow-md text-xs font-bold text-[#1A1C1D] z-20">
+                    <span className="rounded-md bg-[#d9f926] px-2 py-0.5 text-3xs font-black text-black uppercase">
+                      {lapDetails[selectedLap].label}
+                    </span>
+                    <span>{lapDetails[selectedLap].text}</span>
+                  </div>
+                )}
 
-                <div className="absolute bottom-1 left-[57.5%] -translate-x-1/2 text-3xs font-bold text-[#858C94]">
-                  km 40,5
-                </div>
+                {selectedLap && (
+                  <div className="absolute bottom-1 left-[57.5%] -translate-x-1/2 text-3xs font-bold text-[#858C94]">
+                    km 40,5
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -163,15 +223,18 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </div>
               <div className="relative h-24 w-full bg-[#F4F5F8]/50 rounded-xl border border-[color:var(--color-border-soft)] overflow-hidden">
                 <svg className="h-full w-full" viewBox="0 0 800 70" fill="none" preserveAspectRatio="none">
-                  <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
-                  <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                  {selectedLap && (
+                    <>
+                      <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
+                      <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx="477" cy="27" r="3.5" fill="#B4232A" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45 L 800 70 L 0 70 Z" fill="#B4232A" opacity="0.1" />
                   <path d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45" stroke="#B4232A" strokeWidth="2.5" />
-
-                  <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx="477" cy="27" r="3.5" fill="#B4232A" stroke="#ffffff" strokeWidth="2" />
                 </svg>
               </div>
             </div>
@@ -191,32 +254,59 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </div>
               <div className="relative h-24 w-full bg-[#F4F5F8]/50 rounded-xl border border-[color:var(--color-border-soft)] overflow-hidden">
                 <svg className="h-full w-full" viewBox="0 0 800 70" fill="none" preserveAspectRatio="none">
-                  <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
-                  <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
-                  <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                  {selectedLap && (
+                    <>
+                      <rect x="420" y="0" width="150" height="70" fill="#E8E8EC" opacity="0.4" />
+                      <line x1="420" y1="0" x2="420" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="570" y1="0" x2="570" y2="70" stroke="#858C94" strokeWidth="1" strokeDasharray="3 3" />
+                      <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
+                      <circle cx="477" cy="32" r="3.5" fill="#D2620C" stroke="#ffffff" strokeWidth="2" />
+                    </>
+                  )}
 
                   <path d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25 L 800 70 L 0 70 Z" fill="#D2620C" opacity="0.1" />
                   <path d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25" stroke="#D2620C" strokeWidth="2.5" />
-
-                  <line x1="477" y1="0" x2="477" y2="70" stroke="#858C94" strokeWidth="1.5" />
-                  <circle cx="477" cy="32" r="3.5" fill="#D2620C" stroke="#ffffff" strokeWidth="2" />
                 </svg>
               </div>
             </div>
           )}
         </div>
 
-        {/* Comparador de Vueltas Section (0-17 km) (Figma 1:1 Spec Node 18685:5014) */}
+        {/* Comparador de Vueltas Section (0-17 km) (Figma 1:1 Spec Node 18682:59255) */}
         <div className="flex flex-col gap-2.5 border-t border-[color:var(--color-border-soft)] pt-4">
           <div className="flex items-center justify-between text-xs font-bold flex-wrap gap-2">
             <span className="text-[#858C94] uppercase tracking-wider">
               COMPARADOR DE VUELTAS · POTENCIA (0-17 KM)
             </span>
             <div className="flex items-center gap-3.5 text-xs text-[#858C94] flex-wrap">
-              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#C4C8D0]" /> V1</span>
-              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#858C94]" /> V2</span>
-              <span className="flex items-center gap-1.5 font-extrabold text-[#1A1C1D]"><span className="size-2.5 rounded-full bg-[#1A1C1D]" /> V3 · PR</span>
-              <span className="flex items-center gap-1.5 font-bold text-[#D2620C]"><span className="size-2.5 rounded-full bg-[#D2620C]" /> V4 · -12 %</span>
+              <button
+                type="button"
+                onClick={() => setSelectedLap(selectedLap === 'V1' ? null : 'V1')}
+                className={`flex items-center gap-1.5 transition ${selectedLap === 'V1' ? 'font-extrabold text-[#1668B8]' : ''}`}
+              >
+                <span className="size-2 rounded-full bg-[#C4C8D0]" /> V1
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLap(selectedLap === 'V2' ? null : 'V2')}
+                className={`flex items-center gap-1.5 transition ${selectedLap === 'V2' ? 'font-extrabold text-[#1668B8]' : ''}`}
+              >
+                <span className="size-2 rounded-full bg-[#858C94]" /> V2
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLap(selectedLap === 'V3' ? null : 'V3')}
+                className={`flex items-center gap-1.5 font-extrabold transition ${selectedLap === 'V3' ? 'text-[#1668B8]' : 'text-[#1A1C1D]'}`}
+              >
+                <span className="size-2.5 rounded-full bg-[#1A1C1D]" /> V3 · PR
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLap(selectedLap === 'V4' ? null : 'V4')}
+                className={`flex items-center gap-1.5 font-bold text-[#D2620C] transition ${selectedLap === 'V4' ? 'font-black' : ''}`}
+              >
+                <span className="size-2.5 rounded-full bg-[#D2620C]" /> V4 · -12 %
+              </button>
             </div>
           </div>
 
@@ -240,7 +330,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
           </div>
         </div>
 
-        {/* Siku AI Insight Banner (1:1 FIGMA NODE 18685:5014 EXACT SOFT LIME CARD & NEON SPARKLES) */}
+        {/* Siku AI Insight Banner (1:1 FIGMA NODE 18682:59255 EXACT SOFT LIME CARD & NEON SPARKLES) */}
         <div className="flex items-center gap-3.5 rounded-2xl bg-[#f4fce3] p-4 text-xs font-bold text-[#1A1C1D] border border-[#e4f8b0] shadow-2xs">
           <div className="flex size-9 items-center justify-center rounded-xl bg-[#d9f926] text-black shrink-0 shadow-xs">
             <Sparkles size={18} strokeWidth={2.5} className="text-black" />
@@ -248,6 +338,73 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
           <span className="text-[#1A1C1D] font-bold leading-relaxed">
             {sukuText}
           </span>
+        </div>
+
+        {/* 4 Bottom KPI Metric Cards (1:1 Figma Node 18682:59255 Spec) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          {/* Card 1: VEL. MÁXIMA */}
+          <div className="flex flex-col gap-1 rounded-2xl border border-[color:var(--color-border-soft)] bg-white p-4 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-[#1668B8]" />
+              <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
+                VEL. MÁXIMA
+              </span>
+            </div>
+            <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
+              39,3 <span className="text-xs font-bold text-[#858C94]">km/h</span>
+            </span>
+            <span className="text-3xs font-semibold text-[#858C94]">
+              en km 13,4 · bajada
+            </span>
+          </div>
+
+          {/* Card 2: FC MÁXIMA */}
+          <div className="flex flex-col gap-1 rounded-2xl border border-[color:var(--color-border-soft)] bg-white p-4 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-[#B4232A]" />
+              <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
+                FC MÁXIMA
+              </span>
+            </div>
+            <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
+              166 <span className="text-xs font-bold text-[#858C94]">ppm</span>
+            </span>
+            <span className="text-3xs font-semibold text-[#858C94]">
+              en km 43,1 · 3ª subida
+            </span>
+          </div>
+
+          {/* Card 3: POTENCIA MÁXIMA */}
+          <div className="flex flex-col gap-1 rounded-2xl border border-[color:var(--color-border-soft)] bg-white p-4 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-[#D2620C]" />
+              <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
+                POTENCIA MÁXIMA
+              </span>
+            </div>
+            <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
+              842 <span className="text-xs font-bold text-[#858C94]">W</span>
+            </span>
+            <span className="text-3xs font-semibold text-[#858C94]">
+              pico de 1 s · ver curva
+            </span>
+          </div>
+
+          {/* Card 4: CADENCIA MEDIA */}
+          <div className="flex flex-col gap-1 rounded-2xl border border-[color:var(--color-border-soft)] bg-white p-4 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-[#1A1C1D]" />
+              <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
+                CADENCIA MEDIA
+              </span>
+            </div>
+            <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
+              89 <span className="text-xs font-bold text-[#858C94]">rpm</span>
+            </span>
+            <span className="text-3xs font-semibold text-[#858C94]">
+              estable toda la salida
+            </span>
+          </div>
         </div>
       </div>
     </div>

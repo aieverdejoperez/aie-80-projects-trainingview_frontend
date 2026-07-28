@@ -237,7 +237,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                     </svg>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)] transition">
+                    <span className="text-xs font-bold text-[color:var(--color-text-strong)] group-hover:underline transition">
                       {route.title}
                     </span>
                     <span className="text-xs font-semibold text-[color:var(--color-text-faint)]">
