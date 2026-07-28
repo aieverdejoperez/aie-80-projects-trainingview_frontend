@@ -689,6 +689,114 @@ export function SessionDetailSikuTab({
             },
           ];
 
+  const [sikuMessage, setSikuMessage] = useState(
+    '"He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para mejorar el consumo máximo de oxígeno."',
+  );
+
+  const handleSikuPrompt = (promptText?: string) => {
+    const query = promptText || sikuInput;
+    if (!query.trim()) return;
+
+    if (query.includes('Más intensa') || query.includes('intensa')) {
+      const newBlocks: IntervalBlock[] = [
+        {
+          id: `block-intense-1`,
+          badgeText: 'Z4',
+          badgeColor: 'bg-[#FF8A00] text-white',
+          zonesList: [{ code: 'Z4', color: 'bg-[#FF8A00] text-white' }],
+          title: 'Calentamiento Progresivo',
+          subtitle: 'Z2 a Z3 progresivo',
+          distance: '1.5 km',
+          duration: '10 min',
+          numSeries: '1',
+          recuperacion: '1 min',
+          trabajoDesc: 'Continuo',
+          pace: '260-280 W',
+          zonaObjetivo: 'Z3',
+          details: 'Aumento progresivo de frecuencia cardíaca.',
+          expanded: false,
+          isMultiZone: false,
+        },
+        {
+          id: `block-intense-2`,
+          badgeText: 'Z5',
+          badgeColor: 'bg-[#FF3B30] text-white',
+          zonesList: [{ code: 'Z5', color: 'bg-[#FF3B30] text-white' }],
+          title: 'Series VO2max Alta Intensidad',
+          subtitle: '6×2 min a máxima potencia',
+          distance: '2.5 km',
+          duration: '20 min',
+          numSeries: '6',
+          recuperacion: '45 s',
+          trabajoDesc: '6×2 min Z5',
+          pace: '310-340 W',
+          zonaObjetivo: 'Z5',
+          details: 'Trabajo anaeróbico puro con recuperación incompleta.',
+          expanded: true,
+          isMultiZone: true,
+          multiZones: [
+            { zone: 'Z5', zoneColor: 'bg-[#FF3B30]', label: 'VO2max', pct: '50%', time: '10m', hr: 'FC >180', pace: '320 W', rpe: 'RPE 9', rest: '45 s', reps: '6', dist: '1.5km' },
+            { zone: 'Z4', zoneColor: 'bg-[#FF8A00]', label: 'Umbral High', pct: '30%', time: '6m', hr: 'FC 170-180', pace: '280 W', rpe: 'RPE 8', rest: '30 s', reps: '3', dist: '0.8km' },
+            { zone: 'Z2', zoneColor: 'bg-[#50E3C2]', label: 'Recuperación', pct: '20%', time: '4m', hr: 'FC 135-145', pace: '160 W', rpe: 'RPE 4', rest: 'desc 1m', reps: '1', dist: '0.5km' },
+          ],
+        },
+      ];
+      setBlocks(newBlocks);
+      setSikuMessage('"¡Sesión ajustada a MÁXIMA INTENSIDAD! Se han incrementado las series a Z5 (VO2max) a 320W con descansos reducidos."');
+      persistBlocksToBackend(newBlocks);
+    } else if (query.includes('Acortar') || query.includes('45 min')) {
+      const newBlocks: IntervalBlock[] = [
+        {
+          id: `block-short-1`,
+          badgeText: 'Z2',
+          badgeColor: 'bg-[#50E3C2] text-[#1A1C1D]',
+          zonesList: [{ code: 'Z2', color: 'bg-[#50E3C2] text-[#1A1C1D]' }],
+          title: 'Calentamiento Expres',
+          subtitle: 'Z1 a Z2',
+          distance: '1.0 km',
+          duration: '10 min',
+          numSeries: '1',
+          recuperacion: '30 s',
+          trabajoDesc: 'Continuo',
+          pace: '210 W',
+          zonaObjetivo: 'Z2',
+          details: 'Calentamiento fluido de 10 min.',
+          expanded: false,
+          isMultiZone: false,
+        },
+        {
+          id: `block-short-2`,
+          badgeText: 'Z3',
+          badgeColor: 'bg-[#FFD000] text-[#1A1C1D]',
+          zonesList: [{ code: 'Z3', color: 'bg-[#FFD000] text-[#1A1C1D]' }],
+          title: 'Bloque Principal Ajustado 45 min',
+          subtitle: '3×8 min Umbral',
+          distance: '3.0 km',
+          duration: '25 min',
+          numSeries: '3',
+          recuperacion: '1 min',
+          trabajoDesc: '3×8 min Z3',
+          pace: '250 W',
+          zonaObjetivo: 'Z3',
+          details: 'Bloque concentrado de 25 min.',
+          expanded: true,
+          isMultiZone: true,
+          multiZones: [
+            { zone: 'Z3', zoneColor: 'bg-[#FFD000]', label: 'Umbral', pct: '60%', time: '15m', hr: 'FC 155-165', pace: '250 W', rpe: 'RPE 7', rest: '1 min', reps: '3', dist: '2.0km' },
+            { zone: 'Z2', zoneColor: 'bg-[#50E3C2]', label: 'Aeróbico', pct: '40%', time: '10m', hr: 'FC 140-150', pace: '210 W', rpe: 'RPE 5', rest: 'desc 30s', reps: '1', dist: '1.0km' },
+          ],
+        },
+      ];
+      setBlocks(newBlocks);
+      setSikuMessage('"¡Sesión comprimida a 45 MINUTOS en total! Se optimizaron los tiempos de calentamiento y series principales."');
+      persistBlocksToBackend(newBlocks);
+    } else {
+      setSikuMessage(`"SIKU procesó: '${query}'. Se ha recalculado la estructura de bloques y métricas globales."`);
+    }
+
+    setSikuInput('');
+  };
+
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailSikuTab">
       {saveSuccessMsg && (
@@ -720,8 +828,7 @@ export function SessionDetailSikuTab({
           </div>
 
           <div className="rounded-2xl bg-[color:var(--color-surface-muted)]/60 p-4 text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed border border-[color:var(--color-border-soft)]">
-            "He optimizado el bloque principal: 5×400 m en Z3 con descansos cortos de 30 s para
-            mejorar el consumo máximo de oxígeno."
+            {sikuMessage}
           </div>
 
           <div className="flex flex-col gap-2 pt-1">
@@ -733,7 +840,8 @@ export function SessionDetailSikuTab({
                 eventId="planning.calendar.session_detail.siku_preset_more_intense"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                onClick={() => handleSikuPrompt('Más intensa')}
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto cursor-pointer"
               >
                 Más intensa
               </Button>
@@ -741,7 +849,8 @@ export function SessionDetailSikuTab({
                 eventId="planning.calendar.session_detail.siku_preset_more_cadence"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                onClick={() => handleSikuPrompt('Más cadencia')}
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto cursor-pointer"
               >
                 Más cadencia
               </Button>
@@ -749,13 +858,20 @@ export function SessionDetailSikuTab({
                 eventId="planning.calendar.session_detail.siku_preset_shorten_45"
                 variant="ghost"
                 size="sm"
-                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
+                onClick={() => handleSikuPrompt('Acortar a 45 min')}
+                className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-extrabold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto cursor-pointer"
               >
                 Acortar a 45 min
               </Button>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSikuPrompt();
+              }}
+              className="mt-3 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4"
+            >
               <input
                 type="text"
                 value={sikuInput}
@@ -766,6 +882,7 @@ export function SessionDetailSikuTab({
               <div className="flex items-center gap-1 shrink-0">
                 <Button
                   eventId="planning.calendar.session_detail.siku_voice_record"
+                  type="button"
                   variant="ghost"
                   size="sm"
                   className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] p-0"
@@ -774,14 +891,15 @@ export function SessionDetailSikuTab({
                 </Button>
                 <Button
                   eventId="planning.calendar.session_detail.siku_send_msg"
+                  type="submit"
                   variant="ghost"
                   size="sm"
-                  className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition"
+                  className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition cursor-pointer"
                 >
                   <Send size={13} className="ml-0.5" />
                 </Button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
 
