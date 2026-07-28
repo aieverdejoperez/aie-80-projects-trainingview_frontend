@@ -22,6 +22,7 @@ export interface SportsCatalogDict {
   };
   columns: {
     name: string;
+    color: string;
     sport: string;
     measure: string;
     category: string;
@@ -30,6 +31,13 @@ export interface SportsCatalogDict {
     requiredFactors: string;
     status: string;
     actions: string;
+  };
+  // Color del deporte. Sin color es un estado real (la app pinta el pictograma en
+  // gris neutro), así que en la tabla se dice con palabras, no solo con la muestra.
+  sportColor: {
+    none: string;
+    noneTitle: string;
+    swatchTitle: (hex: string) => string;
   };
   actions: {
     edit: string;
@@ -226,6 +234,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     },
     columns: {
       name: 'Nombre',
+      color: 'Color',
       sport: 'Deporte',
       measure: 'Medida',
       category: 'Categoría',
@@ -243,6 +252,11 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       zones: 'Zonas',
       deactivate: 'Dar de baja',
       reactivate: 'Reactivar',
+    },
+    sportColor: {
+      none: 'Sin color',
+      noneTitle: 'Este deporte no tiene color asignado',
+      swatchTitle: (hex) => `Color del deporte: ${hex}`,
     },
     activeState: {
       active: 'En alta',
