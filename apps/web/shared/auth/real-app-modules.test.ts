@@ -61,6 +61,18 @@ describe('real-app-modules', () => {
       expect(isRealAppApiPath(`${API}/sports-catalog/metrics`, 'GET')).toBe(false);
     });
 
+    it('GET sports-catalog/sports es real (nivel padre del catálogo, verificado en backend)', async () => {
+      const { isRealAppApiPath } = await loadModule(['training-session']);
+
+      expect(isRealAppApiPath(`${API}/sports-catalog/sports`, 'GET')).toBe(true);
+      // Anclado: una subruta hermana futura (p.ej. sports/{id}) seguiría mockeada.
+      expect(isRealAppApiPath(`${API}/sports-catalog/sports/abc`, 'GET')).toBe(false);
+      // Cualificado por verbo: el catálogo es de solo lectura desde el app.
+      expect(isRealAppApiPath(`${API}/sports-catalog/sports`, 'POST')).toBe(false);
+      // Y no captura el hermano `disciplines` por prefijo compartido.
+      expect(isRealAppApiPath(`${API}/sports-catalog`, 'GET')).toBe(false);
+    });
+
     it('training-sessions/* es real (backend TV-716 mergeado en beta, 27-07) salvo DELETE, sin endpoint ni consumidor', async () => {
       const { isRealAppApiPath } = await loadModule(['training-session']);
 
