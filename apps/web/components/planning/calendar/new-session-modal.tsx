@@ -112,82 +112,6 @@ const HEALTH_LANE_BY_ID: Record<string, LaneRestriction> = {
 type LibrarySource = 'mine' | 'favorite' | 'coach' | 'siku';
 type ModalStep = 'browse' | 'form';
 
-interface SportDef {
-  id: string;
-  label: string;
-  description: string;
-  letter: string;
-  color: string;
-  mapsTo: ActivityType;
-}
-
-const SPORTS: ReadonlyArray<SportDef> = [
-  {
-    id: 'swimming',
-    label: 'Natación',
-    description: 'Piscina o aguas abiertas',
-    letter: 'N',
-    color: 'oklch(0.62 0.16 240)',
-    mapsTo: 'swimming',
-  },
-  {
-    id: 'cycling',
-    label: 'Ciclismo ruta',
-    description: 'Bici de carretera',
-    letter: 'C',
-    color: 'oklch(0.72 0.17 55)',
-    mapsTo: 'cycling-road',
-  },
-  {
-    id: 'running',
-    label: 'Carrera',
-    description: 'Asfalto y pista',
-    letter: 'R',
-    color: 'oklch(0.62 0.21 25)',
-    mapsTo: 'running',
-  },
-  {
-    id: 'strength',
-    label: 'Fuerza',
-    description: 'Gym, home o crossfit',
-    letter: 'F',
-    color: 'oklch(0.58 0.22 295)',
-    mapsTo: 'strength',
-  },
-  {
-    id: 'triathlon',
-    label: 'Triatlón',
-    description: 'Brick / simulacros',
-    letter: 'T',
-    color: 'oklch(0.66 0.13 200)',
-    mapsTo: 'brick',
-  },
-  {
-    id: 'trail',
-    label: 'Trail running',
-    description: 'Carrera por montaña',
-    letter: 'L',
-    color: 'oklch(0.45 0.07 60)',
-    mapsTo: 'trail',
-  },
-  {
-    id: 'kayak',
-    label: 'Kayak',
-    description: 'Aguas tranquilas o bravas',
-    letter: 'K',
-    color: 'oklch(0.55 0.12 195)',
-    mapsTo: 'swimming',
-  },
-  {
-    id: 'hiking',
-    label: 'Senderismo',
-    description: 'Caminata por terreno natural',
-    letter: 'S',
-    color: 'oklch(0.62 0.15 145)',
-    mapsTo: 'mobility',
-  },
-];
-
 interface HealthDef {
   id: string;
   label: string;
@@ -255,12 +179,6 @@ const LIBRARY_TABS: ReadonlyArray<{ id: LibrarySource; label: string }> = [
 ];
 
 const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
-
-function getSportColor(type: ActivityType): string {
-  const sport = SPORTS.find((s) => s.mapsTo === type);
-  if (sport) return sport.color;
-  return getActivityMeta(type).color;
-}
 
 // Mapeo VISUAL `code` del catálogo real → vocabulario del editor (ActivityType: filtro
 // de biblioteca y campos del formulario). La clave de mapeo es SIEMPRE el `code` del
@@ -375,7 +293,9 @@ const TIPOS: ReadonlyArray<TipoDef> = [
     id: 'physio',
     label: 'Fisioterapia',
     icon: Hand,
-    color: 'var(--color-sport-yoga)',
+    // Fisioterapia no es un deporte: acento semántico, como sus vecinas. Antes usaba
+    // `--color-sport-yoga` de la paleta de deportes retirada.
+    color: 'var(--color-bussines)',
     block: 'recuperacion',
   },
   {
@@ -556,6 +476,24 @@ export function NewSessionModal({
   const selectedSport: ActivityType | null = selectedDiscipline
     ? (disciplineActivityType(selectedDiscipline.code) ?? null)
     : null;
+
+  /**
+   * Color con el que se rotula la cabecerilla del formulario cuando lo que se está
+   * dando de alta es un DEPORTE. Sale de `colorHex` del catálogo vía `sportColor()`
+   * (ya calculado en `sportOptions`), nunca de un color escrito en el frontend.
+   *
+   *   · `undefined` → no es un alta deportiva (fisio, nutrición…): manda el acento
+   *     semántico del tipo.
+   *   · `null`      → catálogo en vuelo. No se pinta color, igual que hace el
+   *     calendario: pintar neutro para repintar un instante después es un parpadeo.
+   *   · color       → el del deporte elegido, o el NEUTRO si no lo trae.
+   */
+  const selectedSportColor: string | null | undefined =
+    selectedTipo !== 'deporte'
+      ? undefined
+      : catalogPending
+        ? null
+        : (sportOptions.find((s) => s.id === selectedSportId)?.color ?? NEUTRAL_SPORT_COLOR);
 
   const handleSelectSport = (sportId: string) => {
     // Re-clicar el deporte ya elegido no puede tirar la modalidad seleccionada.
@@ -775,6 +713,7 @@ export function NewSessionModal({
           ) : (
             <FormStep
               type={type}
+              accentColor={selectedSportColor}
               title={title}
               setTitle={setTitle}
               date={date}
@@ -1214,7 +1153,6 @@ function LibraryRow({
   disabled?: boolean;
 }) {
   const activityType = item.sport as ActivityType;
-  const accent = getSportColor(activityType);
   const subtitle = formatLibraryItemSubtitle(item);
 
   return (
@@ -1283,6 +1221,12 @@ function formatLibraryItemSubtitle(item: ApiLibraryItem): string {
 
 interface FormStepProps {
   type: ActivityType | null;
+  /**
+   * Color del DEPORTE elegido, servido por el catálogo. `undefined` = el alta no es
+   * deportiva y manda el acento semántico del tipo; `null` = catálogo en vuelo, no se
+   * pinta ningún color todavía.
+   */
+  accentColor?: string | null;
   title: string;
   setTitle: (t: string) => void;
   date: string;
@@ -1302,6 +1246,7 @@ interface FormStepProps {
 
 function FormStep({
   type,
+  accentColor,
   title,
   setTitle,
   date,
@@ -1322,16 +1267,20 @@ function FormStep({
   // sin deporte). Antes esto era imposible: toda disciplina desconocida entraba aquí
   // como running y el formulario se abría rotulado "Running".
   const meta = type ? getActivityMeta(type) : null;
-  const badgeColor = meta ? meta.color : NEUTRAL_SPORT_COLOR;
+  // En un alta DEPORTIVA el color lo pone el catálogo (`accentColor`); en las demás,
+  // el acento semántico del tipo. `accentColor === null` es el catálogo en vuelo: la
+  // cabecerilla se queda sin tinte hasta saber, no en neutro para repintarse.
+  const catalogPending = accentColor === null;
+  const badgeColor = accentColor ?? meta?.color ?? NEUTRAL_SPORT_COLOR;
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
         <div
           className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
           style={{
-            background: meta
-              ? meta.surface
-              : `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 14%, transparent)`,
+            background: catalogPending
+              ? undefined
+              : `color-mix(in oklch, ${badgeColor} 14%, transparent)`,
           }}
         >
           {meta ? (
