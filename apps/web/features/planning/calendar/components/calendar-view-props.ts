@@ -70,7 +70,7 @@ export interface CalendarDayChip {
 
 /** Resuelve las clases CSS y estilos dinámicos para los tres diseños de cajitas (caja de sesión). */
 export function getChipStyle(chip: CalendarDayChip) {
-  const isSport = chip.sport !== null;
+  const isSport = chip.sport !== null || Boolean(chip.sportColor);
   const status = chip.status ?? 'planned';
 
   if (!isSport) {
@@ -87,7 +87,8 @@ export function getChipStyle(chip: CalendarDayChip) {
     };
   }
 
-  const sportColor = `var(--color-sport-${chip.sport})`;
+  const sportColor =
+    chip.sportColor || (chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)');
 
   if (status === 'completed') {
     // REALIZADA (Diseño Biblioteca/Figma: Tarjeta Blanca + Borde SÓLIDO 2px del deporte + Tile SÓLIDO con Icono Blanco + Texto Ónix)
@@ -193,6 +194,8 @@ export interface CalendarDaySessionVM {
    * que no tener icono.
    */
   sport: SportGlyphName | null;
+  /** ColorHex del catálogo deportivo (opcional) */
+  sportColor?: string | null;
   title: string;
   /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
   metaLabel: string;
@@ -258,7 +261,7 @@ export interface CalendarSeasonSummaryVM {
   totalDistanceKm: number;
   totalSessions: number;
   averageLoad: number;
-  sports: { sport: CalendarSportGlyph; percent: number }[];
+  sports: { sport: CalendarSportGlyph; label?: string; color?: string; percent: number }[];
 }
 
 export interface CalendarViewProps {
