@@ -339,13 +339,10 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
           Distribución por deporte
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          {seasonSummary.sports.map(({ sport, percent }) => (
-            <span key={sport} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: `var(--color-sport-${sport})` }}
-              />
-              <span className="capitalize">{getSportName(sport)}</span>
+          {seasonSummary.sports.map(({ label, color, percent }) => (
+            <span key={label} className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+              <span className="capitalize">{label}</span>
               <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
             </span>
           ))}
@@ -821,7 +818,9 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor = session.sport ? `var(--color-sport-${session.sport})` : undefined;
+  // El sidebar y el chip de la rejilla pintan la MISMA sesión y leen el mismo color del
+  // catálogo: dos colores distintos para una misma sesión es peor que ninguno.
+  const sportColor = session.sportColor ?? undefined;
 
   return (
     <button

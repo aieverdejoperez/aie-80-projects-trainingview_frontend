@@ -18,6 +18,7 @@ function makeChip(overrides: Partial<CalendarDayChip> = {}): CalendarDayChip {
   return {
     eventId: 'e1',
     sport: 'running',
+    sportColor: CATALOG_COLOR,
     primaryLabel: '1h 30m',
     secondaryLabel: '',
     startAtUtc: '2026-07-06T07:00:00Z',
@@ -46,21 +47,28 @@ describe('getChipStyle · el color sale del catálogo', () => {
     }
   });
 
+  // El PORCENTAJE del tinte no se fija a propósito: es una decisión de diseño (el
+  // rediseño de la cajita lo movió del 8 % al 10 %) y congelarlo aquí convierte este
+  // guard en un freno al diseño. Lo que sí se fija es que el tinte se compone con
+  // `color-mix(in oklch, …)` SOBRE el color del catálogo, que es la regla.
   it('el tinte sigue componiéndose con color-mix(in oklch, …) sobre el color del catálogo', () => {
     const styles = getChipStyle(makeChip({ status: 'draft' }));
-    expect(styles.style.backgroundColor).toBe(
-      `color-mix(in oklch, ${CATALOG_COLOR} 8%, transparent)`,
+    expect(styles.style.backgroundColor).toMatch(
+      new RegExp(`^color-mix\\(in oklch, ${CATALOG_COLOR} \\d+%, transparent\\)$`),
     );
   });
 
+  // Tampoco se fija EN QUÉ propiedad cae el neutro (`tileBg`, fondo, borde…): cada
+  // estado de la cajita tiene su diseño. Lo que se vigila es que el color pintado sea
+  // el neutro y que no se cuele el de un deporte con color.
   it('una actividad cuyo deporte no tiene color se pinta con el NEUTRO', () => {
-    const styles = getChipStyle(makeChip({ sport: null }));
-    expect(styles.tileBg).toBe('var(--color-surface)');
-    expect(styleColors(makeChip({ sport: null }))).not.toContain(CATALOG_COLOR);
+    const colors = styleColors(makeChip({ sport: null, sportColor: NEUTRAL_SPORT_COLOR }));
+    expect(colors).toContain(NEUTRAL_SPORT_COLOR);
+    expect(colors).not.toContain(CATALOG_COLOR);
   });
 
   it('sin color todavía (catálogo en vuelo) la cajita se pinta SIN color, no de neutro', () => {
-    const colors = styleColors(makeChip({ sport: null }));
+    const colors = styleColors(makeChip({ sportColor: null }));
     expect(colors).not.toContain(CATALOG_COLOR);
     expect(colors).not.toContain(NEUTRAL_SPORT_COLOR);
   });

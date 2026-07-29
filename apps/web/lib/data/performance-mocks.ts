@@ -3,12 +3,12 @@
 // del PRD §3.14 / UIUX §19. Cuando llegue el backend se sustituyen por
 // llamadas a `/api/v1/performance/*` (ver registry · ON_DEMAND_SYNC.md).
 
-import type { SportSlug } from '@/features/onboarding/api/contracts';
+import type { SportCode } from '@/features/onboarding/api/contracts';
 
 // Re-export del tipo de dominio para que la capa UI del feature performance lo
 // consuma desde lib/ (capa de datos del cliente) sin cruzar a features/onboarding
 // (evita la violación B1 cross-feature; mismo patrón que calendar con calendar-types).
-export type { SportSlug } from '@/features/onboarding/api/contracts';
+export type { SportCode } from '@/features/onboarding/api/contracts';
 
 // ─── Period selector ────────────────────────────────────────────────────────
 export type PerformancePeriodId = '7d' | '28d' | '90d' | '6m' | '1y' | 'all' | 'custom';
@@ -38,7 +38,7 @@ export interface KpiValue {
   hint?: string;
 }
 
-export const KPI_BAND_BY_SPORT: Partial<Record<SportSlug, KpiValue[]>> = {
+export const KPI_BAND_BY_SPORT: Partial<Record<SportCode, KpiValue[]>> = {
   running: [
     { label: 'Distancia', value: '142', unit: 'km', delta: 12, trend: 'up' },
     { label: 'Duración', value: '14h 38’', delta: 8, trend: 'up' },
@@ -123,7 +123,7 @@ function fmtWeekLabel(d: Date): string {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-export function buildWeeklySeries(sport: SportSlug): WeeklyBucket[] {
+export function buildWeeklySeries(sport: SportCode): WeeklyBucket[] {
   const seed = sport.charCodeAt(0) % 17;
   const out: WeeklyBucket[] = [];
   for (let i = 11; i >= 0; i--) {
@@ -164,7 +164,7 @@ export interface ZoneSlice {
   colorVar: string;
 }
 
-export const ZONE_DISTRIBUTION_BY_SPORT: Partial<Record<SportSlug, ZoneSlice[]>> = {
+export const ZONE_DISTRIBUTION_BY_SPORT: Partial<Record<SportCode, ZoneSlice[]>> = {
   running: [
     { id: 'z1', label: 'Z1 · Easy', pct: 38, colorVar: 'oklch(70% 0.10 220)' },
     {
@@ -237,7 +237,7 @@ export interface IntensityZone {
 }
 
 export interface SportZoneSet {
-  sport: SportSlug;
+  sport: SportCode;
   metric: 'pace' | 'power' | 'hr' | 'rpe';
   metricLabel: string;
   anchor: string;
@@ -245,7 +245,7 @@ export interface SportZoneSet {
   zones: IntensityZone[];
 }
 
-export const ZONE_SETS_BY_SPORT: Partial<Record<SportSlug, SportZoneSet[]>> = {
+export const ZONE_SETS_BY_SPORT: Partial<Record<SportCode, SportZoneSet[]>> = {
   running: [
     {
       sport: 'running',
@@ -531,7 +531,7 @@ export interface IntensityProfile {
   name: string;
   description?: string;
   isDefault: boolean;
-  sportsConfigured: SportSlug[];
+  sportsConfigured: SportCode[];
   updatedAt: string;
 }
 
@@ -593,12 +593,12 @@ export interface ZoneMatrixRow {
 }
 
 export interface SportZoneMatrix {
-  sport: SportSlug;
+  sport: SportCode;
   metrics: ZoneMatrixMetric[];
   rows: ZoneMatrixRow[];
 }
 
-export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportSlug, SportZoneMatrix>> = {
+export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportCode, SportZoneMatrix>> = {
   running: {
     sport: 'running',
     metrics: [
@@ -939,7 +939,7 @@ export interface SportProfileField {
   editable?: boolean;
 }
 
-export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportSlug, SportProfileField[]>> = {
+export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportCode, SportProfileField[]>> = {
   running: [
     {
       key: 'vdot',
@@ -1125,7 +1125,7 @@ export interface BestEffort {
   delta?: number;
 }
 
-export const BEST_EFFORTS_BY_SPORT: Partial<Record<SportSlug, BestEffort[]>> = {
+export const BEST_EFFORTS_BY_SPORT: Partial<Record<SportCode, BestEffort[]>> = {
   running: [
     {
       id: 'r-1k',
@@ -1313,7 +1313,7 @@ export type GoalStatus = 'active' | 'paused' | 'completed' | 'abandoned';
 export interface Goal {
   id: string;
   type: GoalType;
-  sport: SportSlug;
+  sport: SportCode;
   title: string;
   description: string;
   targetValue: string;

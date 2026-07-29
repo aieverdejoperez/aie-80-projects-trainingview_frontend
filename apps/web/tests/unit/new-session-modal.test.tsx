@@ -117,6 +117,10 @@ vi.mock('@/features/planning/sessions', () => ({
 
 vi.mock('@/features/planning/seasons', () => ({
   useActiveSeason: () => ({ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }),
+  // El modal resuelve la temporada del slug de la URL antes de caer a la activa. Aquí se
+  // renderiza sin slug, así que la lista va vacía y manda la activa: por eso las
+  // aserciones de `seasonId` siguen esperando 'season-real-1' sin tocarse.
+  useOwnedSeasons: () => [],
 }));
 
 vi.mock('@/features/planning/library', () => ({

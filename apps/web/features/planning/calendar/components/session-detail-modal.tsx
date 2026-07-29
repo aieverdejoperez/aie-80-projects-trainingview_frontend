@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
+import { NEUTRAL_SPORT_COLOR, sportGlyphForCode } from '@/shared/sports-catalog';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -49,8 +50,17 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
 
   if (!open) return null;
 
-  const sportName: SportGlyphName = (session?.sport || 'cycling') as SportGlyphName;
-  const sportColor = `var(--color-sport-${sportName})`;
+  // Pictograma: se resuelve con el mapa único del catálogo, sin cast y sin fallback.
+  // Antes era `(session?.sport || 'cycling') as SportGlyphName`: cualquier sesión que no
+  // resolviese —o un `sessionId` desconocido— salía DISFRAZADA DE CICLISMO, con su icono
+  // y su color, y ese mismo `sportName` bajaba a las pestañas y acababa en el `sport` de
+  // la sesión que se guarda en la biblioteca. `undefined` es una respuesta legítima: el
+  // primitivo pinta entonces la caja sin trazo.
+  const sportName: SportGlyphName | undefined = sportGlyphForCode(session?.sport);
+  // El color de un deporte es dato del catálogo (`colorHex`) y este detalle se sirve hoy
+  // desde un mock de UI que no lo trae: sin color conocido, NEUTRO. Nunca el de otro
+  // deporte.
+  const sportColor = NEUTRAL_SPORT_COLOR;
 
   const getMetricsForSport = () => {
     switch (sportName) {

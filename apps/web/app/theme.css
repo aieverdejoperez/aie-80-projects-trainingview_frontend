@@ -57,6 +57,11 @@
   --color-danger: #e23c3e; /* v2 danger */
   --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
+  /* Paso claro de la rampa de éxito, para superficies OSCURAS (paneles de datos).
+     --color-success (green-600) sobre --color-analytics-panel se queda en 5,5:1 y pierde
+     presencia; este emerald-500 sube a 7,2:1. Es el mismo rol semántico (positivo /
+     mejora), no un color nuevo: se usa en la curva de potencia del panel de rendimiento. */
+  --color-success-bright: #10b981;
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
@@ -75,6 +80,23 @@
   --color-stream-power: #d2620c;
   --color-stream-cadence: #34d399;
   --color-stream-altitude: #a855f7;
+
+  /* Panel de análisis de rendimiento (invariante — NO participa del tema).
+     El bloque "Rendimiento" del detalle de sesión es una superficie oscura fija con
+     texto blanco en los 19 temas, igual que los colores de deporte son canónicos
+     (handbook/specs/00-vision/catalogos-seed.md §1). Atarlo a una superficie del tema
+     lo volvería claro en las variantes oscuras y el texto blanco desaparecería.
+     Tiñe también el halo de los puntos de la curva, que recorta sobre ese fondo. */
+  --color-analytics-panel: #141617;
+
+  /* Lima-neón de destacado del detalle de sesión (Figma 18682:59255). Una sola familia
+     en tres pasos: relleno suave → borde → chip sólido (siempre con texto oscuro encima).
+     No es la lima de marca (--color-primary #ccff00) sino la variante que el diseño usa
+     para resaltar un dato sobre superficie clara. Invariante, como el resto de colores
+     de dato: el banner de SIKU y la píldora de vuelta se ven igual en los 19 temas. */
+  --color-highlight-soft: #f4fce3;
+  --color-highlight-border: #e4f8b0;
+  --color-highlight: #d9f926;
 
   /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */

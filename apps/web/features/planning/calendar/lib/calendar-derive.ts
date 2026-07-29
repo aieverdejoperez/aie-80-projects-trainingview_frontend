@@ -15,6 +15,7 @@ import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import type {
   CalendarDayChip,
   CalendarDayDetailVM,
+  CalendarDaySessionVM,
   CalendarLoadLevel,
   CalendarSeasonSummaryVM,
 } from '../components/calendar-view-props';
@@ -223,10 +224,9 @@ export function buildDayDetail(
   dateISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
   labels: DayDetailLabels,
-  presentationOf: (event: CalendarEvent) => {
-    sport: CalendarDayDetailVM['sessions'][number]['sport'];
-    sportColor: string | null;
-  },
+  // Devuelve pictograma Y color juntos: son la misma decisión de presentación y
+  // separarlos es cómo el sidebar acababa pintando un color distinto al del chip.
+  sportOf: (event: CalendarEvent) => Pick<CalendarDaySessionVM, 'sport' | 'sportColor'>,
 ): CalendarDayDetailVM {
   const dayEvents = eventsByDay.get(dateISO) ?? [];
   const volumeMin = dayEvents.reduce((acc, event) => acc + event.durationMin, 0);
@@ -248,8 +248,11 @@ export function buildDayDetail(
       longDateLabel: labels.longDateLabel,
       loadLevel,
     },
+    // Se copian `sport` y `sportColor` de una en una, sin `...sportOf(event)`: el
+    // resolver del catálogo devuelve además `sportId`/`sportLabel` para los agregados,
+    // y el spread los colaría en el VM de la sesión.
     sessions: dayEvents.map((event) => {
-      const presentation = presentationOf(event);
+      const presentation = sportOf(event);
       return {
         sessionId: event.sessionId ?? event.eventId,
         sport: presentation.sport,

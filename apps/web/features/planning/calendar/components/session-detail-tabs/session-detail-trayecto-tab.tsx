@@ -136,8 +136,9 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             {/* Start Pin */}
             <circle cx="60" cy="180" r="6" fill="var(--color-text-strong)" />
-            {/* Finish Pin */}
-            <circle cx="840" cy="70" r="6" style={{ fill: 'var(--color-sport-cycling)' }} />
+            {/* Finish Pin: se tiñe con el color del deporte de ESTA sesión (el que llega
+                por prop desde el catálogo), no con el de ciclismo escrito a mano. */}
+            <circle cx="840" cy="70" r="6" style={{ fill: sportColor }} />
           </svg>
 
           {/* Floating Elevation Marker */}

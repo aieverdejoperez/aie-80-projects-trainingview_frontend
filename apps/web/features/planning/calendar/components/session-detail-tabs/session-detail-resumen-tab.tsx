@@ -11,7 +11,8 @@ import type {
 
 interface SessionDetailResumenTabProps {
   session?: SessionDetailDto | null;
-  sportName: SportGlyphName;
+  /** Opcional: un deporte que el FE no reconoce se presenta sin pictograma, no con otro. */
+  sportName?: SportGlyphName;
   sportColor: string;
 }
 

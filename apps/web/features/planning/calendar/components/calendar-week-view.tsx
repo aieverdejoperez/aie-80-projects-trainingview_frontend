@@ -420,7 +420,9 @@ function VerticalSessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  // Mismo color que pinta la misma sesión en la rejilla de mes y en el sidebar: el
+  // `colorHex` del catálogo, ya resuelto en el chip. Ver `getChipStyle`.
+  const sportColor = chip.sportColor ?? undefined;
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();

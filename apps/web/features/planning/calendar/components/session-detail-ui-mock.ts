@@ -137,6 +137,9 @@ export function useApplyLibrarySession() {
   };
 }
 import { z } from 'zod';
+// `unknown[]` y no `any[]`: el resto del mock ya modela el payload como datos opacos
+// (`Record<string, unknown>`, `z.record(z.unknown())`) y un `any` aquí desactivaría el
+// chequeo en el único sitio que lo consume.
 export type SaveLibrarySessionDto = Record<string, unknown> & { blocks?: unknown[] };
 export const SaveLibrarySessionSchema = z.record(z.unknown());
 export const SikuIntervalBlockSchema = z.record(z.unknown());

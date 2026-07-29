@@ -1,6 +1,16 @@
 /**
- * @fileoverview Sport-icon registry — fuente única de verdad para mapear actividades
- * a sus iconos custom multicolor (ilustración flat-sticker con paleta interna fija).
+ * @fileoverview Registry de ASSETS de icono custom — mapea `icon-id` → SVG multicolor
+ * (ilustración flat-sticker con paleta interna fija) y ACTIVIDAD del catálogo → `icon-id`.
+ *
+ * ⚠️ Esto NO es una lista de deportes, y no puede convertirse en una. Los deportes los
+ * sirve el catálogo (`GET /api/v1/sports-catalog/sports`) y su pictograma sale del `code`
+ * vía `sportGlyphForCode()` de `@/shared/sports-catalog`. Aquí solo viven las
+ * ilustraciones de ACTIVIDAD, que son cosa del frontend y no existen en ningún endpoint.
+ *
+ * Vivía en `lib/onboarding/sport-icon-assets.ts` junto a la lista de deportes cableada
+ * del onboarding, con un alias `SPORT_CUSTOM_ICONS` tipado contra aquel enum de ocho
+ * slugs en inglés. La lista se retiró (el onboarding lee el catálogo) y el alias con
+ * ella; el registry se mudó aquí para que su nombre y su ruta digan lo que es.
  *
  * Documentación completa del sistema en `frontend/docs/SPORT_ICONS.md`.
  *
@@ -23,19 +33,17 @@
  *   El `colorHex` del catálogo tiñe el contenedor (borde/fondo), nunca el SVG.
  */
 
-import type { SportSlug } from '@/features/onboarding/api/contracts';
-
 /**
  * Registry: `icon-id` → ruta del asset SVG en `/public/sport-icons/`.
  *
- * Las claves son strings libres porque las modalidades (mtb, gravel, swim-pool) no son
- * SportSlug del contrato canónico. Si añades una modalidad nueva, NO añadas su slug al
- * Zod schema de SportSlug — usa una key string específica aquí.
+ * Las claves son strings libres y ad-hoc del frontend (mtb, gravel, swim-pool,
+ * alimentacion): identifican una ILUSTRACIÓN, no un deporte del catálogo. Que una de
+ * ellas coincida con un `code` es casualidad y no debe usarse para resolver deportes.
  *
  * @example
- *   CUSTOM_ICONS['trail']      // SportSlug existente
- *   CUSTOM_ICONS['mtb']        // modalidad sin slug propio
- *   CUSTOM_ICONS['swim-pool']  // modalidad de swimming
+ *   CUSTOM_ICONS['mtb']        // modalidad con ilustración propia
+ *   CUSTOM_ICONS['swim-pool']  // modalidad de natación
+ *   CUSTOM_ICONS['nu-plan']    // ni siquiera es deporte
  */
 export const CUSTOM_ICONS: Record<string, string> = {
   trail: '/sport-icons/trail.svg',
@@ -53,22 +61,12 @@ export const CUSTOM_ICONS: Record<string, string> = {
 /**
  * Comprueba si un `icon-id` tiene asset SVG custom disponible.
  *
- * @param id — icon-id a buscar (SportSlug, modalidad o ad-hoc)
+ * @param id — icon-id a buscar (modalidad o ad-hoc)
  * @returns `true` si CUSTOM_ICONS tiene una entrada para ese id
  */
 export function hasCustomIcon(id: string): boolean {
   return id in CUSTOM_ICONS;
 }
-
-/**
- * Alias tipado para consumidores que solo trabajan con `SportSlug` (e.g., el chip de
- * onboarding). Resuelve al mismo registry pero garantiza al compilador TS que las claves
- * usadas son `SportSlug` válidos del contrato Zod.
- *
- * @internal — no exportar a consumidores externos. Los usuarios públicos del registry
- * deberían usar `CUSTOM_ICONS` directamente.
- */
-export const SPORT_CUSTOM_ICONS = CUSTOM_ICONS as Partial<Record<SportSlug, string>>;
 
 /**
  * Registry: `CatalogActivity.id` → `icon-id` concreto del registry CUSTOM_ICONS.
