@@ -441,11 +441,28 @@ export function NewSessionModal({
       });
 
       await createActivityMutation.mutateAsync({
-        sportDisciplineId: effectiveDisciplineId,
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
-        durationMinutes: input.durationMin,
-        sessionId: session.id,
         seasonId,
+        sessionId: session.id,
+        sessionPlan: {
+          sportDisciplineId: effectiveDisciplineId,
+          name: input.title,
+          type: 'training',
+          durationMinutes: input.durationMin,
+          intensity: 'moderate',
+          description: input.description?.trim() ?? '',
+          category: 'sport',
+          distanceKm: input.distanceKm ?? null,
+          zones: input.zone
+            ? [
+                {
+                  zone: input.zone,
+                  minutes: input.durationMin,
+                  distanceKm: null,
+                },
+              ]
+            : [],
+        },
       });
 
       // INVALIDACIÓN CRÍTICA DE CACHE TANSTACK QUERY PARA RE-RENDER INMEDIATO EN EL CALENDARIO
@@ -562,7 +579,7 @@ export function NewSessionModal({
           ) : (
             <FormStep
               type={type}
-              accentColor={selectedSportColor}
+              accentColor={null}
               title={title}
               setTitle={setTitle}
               date={date}

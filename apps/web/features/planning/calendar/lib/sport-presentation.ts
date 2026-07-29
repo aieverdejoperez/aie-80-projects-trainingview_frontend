@@ -73,6 +73,14 @@ export type SportPresentationResolver = (
   sportDisciplineId: string | null | undefined,
 ) => CalendarSportPresentation;
 
+export function presentationOf(
+  event: { sportDisciplineId?: string | null },
+  resolve?: SportPresentationResolver,
+): CalendarSportPresentation {
+  if (!resolve) return NEUTRAL_SPORT_PRESENTATION;
+  return resolve(event.sportDisciplineId);
+}
+
 /**
  * Los GUID del catálogo de beta se cargaron por CSV y su serialización no está
  * garantizada en un único caso: la comparación se hace normalizada, no con `===`

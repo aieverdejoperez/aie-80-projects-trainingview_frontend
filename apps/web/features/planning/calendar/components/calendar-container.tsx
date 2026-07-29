@@ -33,6 +33,11 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
+import {
+  presentationOf,
+  type SportPresentationResolver,
+  useSportPresentationResolver,
+} from '../lib/sport-presentation';
 import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
@@ -165,16 +170,16 @@ function isoDate(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function toChip(ev: CalendarEvent, resolve?: (ev: CalendarEvent) => { sport: CalendarSport | null; sportColor: string | null }): CalendarDayChip {
+export function toChip(ev: CalendarEvent, resolve?: SportPresentationResolver): CalendarDayChip {
   const cleanTitle = sanitizeText(ev.title || '');
   const durationLabel = formatDuration(ev.durationMin);
   const distanceKm = (ev as { distanceKm?: number }).distanceKm;
   const volumeUnits = (ev as { volumeUnits?: number }).volumeUnits;
   const pace = (ev as { pace?: string }).pace;
 
-  const resolvedPres = resolve ? resolve(ev) : null;
-  const sport = resolvedPres?.sport ?? sportOf(ev);
-  const sportColor = resolvedPres?.sportColor ?? null;
+  const presentation = presentationOf(ev, resolve);
+  const sport = (presentation.sport as CalendarSport | null) ?? sportOf(ev);
+  const sportColor = presentation.sportColor;
 
   let computedDist = distanceKm;
   if (computedDist === undefined && sport) {
@@ -237,11 +242,12 @@ export function calendarRangeForSeason(
 }
 
 /** Construye la grid de mes (6 semanas L→D) centrada en `anchor`, con eventos por día. */
-function buildMonthGrid(
+export function buildMonthGrid(
   anchor: Date,
   todayISO: string,
   selectedISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
+  resolve?: SportPresentationResolver,
 ): CalendarMonthGrid {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
@@ -263,7 +269,7 @@ function buildMonthGrid(
       // Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
       // `position` era frontend-first y ya no viaja en el DTO real).
       const dayEvents = eventsByDay.get(dateISO) ?? [];
-      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map(toChip);
+      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev) => toChip(ev, resolve));
       week.push({
         dateISO,
         dayNumber: cursor.getUTCDate(),
@@ -322,6 +328,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
   const track = useTrack();
+  const resolveSportPresentation = useSportPresentationResolver();
 
   // Día seleccionado: por defecto hoy.
   const todayISO = useMemo(() => isoDate(new Date()), []);
@@ -442,8 +449,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   );
 
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay),
-    [anchor, todayISO, selectedDate, eventsByDay],
+    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
+    [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
   );
 
   const periodLabel = useMemo(() => {

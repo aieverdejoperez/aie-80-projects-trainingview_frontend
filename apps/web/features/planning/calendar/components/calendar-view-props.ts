@@ -38,7 +38,7 @@ export type CalendarSport =
   | 'climbing';
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
+export type CalendarSportGlyph = SportGlyphName | null;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
