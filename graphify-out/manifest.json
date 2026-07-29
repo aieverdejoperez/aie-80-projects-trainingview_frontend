@@ -9734,11 +9734,6 @@
     "ast_hash": "f1680327e2f7cadf13ea0d2aa32201b2",
     "semantic_hash": ""
   },
-  "apps/back-office/scripts/extract-endpoints.js": {
-    "mtime": 1785327432.1436224,
-    "ast_hash": "adc5e2bbe20b5e4221c0e84fab071229",
-    "semantic_hash": ""
-  },
   "apps/desktop/biome.json": {
     "mtime": 1784824488.062667,
     "ast_hash": "a24e33d68a3b94b74b41a8ef2c3e3823",
