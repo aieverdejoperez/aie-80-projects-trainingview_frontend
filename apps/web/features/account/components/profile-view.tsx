@@ -69,7 +69,6 @@ function Field({
 export function ProfileView({
   values,
   errors,
-  missingFields,
   avatarInitials,
   accountEmail,
   accountUsername,
@@ -103,21 +102,6 @@ export function ProfileView({
     { code: 'pt', name: t.locale_pt },
     { code: 'fr', name: t.locale_fr },
   ];
-
-  const MISSING_FIELD_LABEL: Record<(typeof missingFields)[number], string> = {
-    first_name: t.field_first_name,
-    last_name: t.field_last_name,
-    birthdate: t.field_birthdate,
-    timezone: t.field_timezone,
-  };
-
-  // El select nativo cae en su primera opción cuando el valor no está en la lista, y
-  // el usuario acabaría guardando una zona que nunca eligió. Si el perfil trae una
-  // zona fuera del catálogo, se añade tal cual.
-  const timezoneOptions =
-    values.timezone && !TIMEZONES.includes(values.timezone)
-      ? [values.timezone, ...TIMEZONES]
-      : TIMEZONES;
 
   if (loading) {
     return (
@@ -171,13 +155,6 @@ export function ProfileView({
           </>
         }
       />
-
-      {missingFields.length > 0 && (
-        <Alert tone="warn" title={t.incomplete_title} className="mb-5">
-          {t.incomplete_body}{' '}
-          <strong>{missingFields.map((field) => MISSING_FIELD_LABEL[field]).join(', ')}</strong>.
-        </Alert>
-      )}
 
       {saveError && (
         <Alert tone="danger" title={t.save_error_title} className="mb-5">
@@ -355,7 +332,7 @@ export function ProfileView({
               value={values.timezone}
               onChange={(e) => onChange('timezone', e.target.value)}
             >
-              {timezoneOptions.map((tz) => (
+              {TIMEZONES.map((tz) => (
                 <option key={tz} value={tz}>
                   {tz}
                 </option>

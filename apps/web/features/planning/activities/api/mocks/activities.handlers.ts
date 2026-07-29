@@ -10,7 +10,6 @@
 // Las URL se resuelven con `getApiBaseUrl()`, nunca leyendo `process.env` directo.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
-import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-disciplines.json';
 import { http, HttpResponse } from 'msw';
 import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
 import { addMockEvent, findMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
@@ -21,6 +20,7 @@ import {
   RecordActivityResultRequestSchema,
 } from '../contracts/activity-result.contract';
 import activitiesCatalogFx from './fixtures/activities-catalog.json';
+import sportsDisciplinesFx from './fixtures/sports-disciplines.json';
 
 const API = getApiBaseUrl();
 

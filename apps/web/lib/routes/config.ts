@@ -397,11 +397,6 @@ export const routesConfig = {
                     },
                   },
                 },
-                privacy: {
-                  path: 'privacy',
-                  kind: 'app-screen',
-                  analytics: 'app.planning.season.privacy.view',
-                },
                 // Biblioteca movida a top-level /library (transversal, no de temporada).
                 // Esta ruta legacy /season/[slug]/library redirige a /library.
                 library: {

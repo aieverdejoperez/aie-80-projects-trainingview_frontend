@@ -18,7 +18,6 @@ import type {
   CalendarLoadLevel,
   CalendarSeasonSummaryVM,
 } from '../components/calendar-view-props';
-import type { CalendarSportPresentation } from './sport-presentation';
 
 /** Clave de agrupación de los eventos sin temporada asignada. */
 export const NO_SEASON_KEY = '__sin-temporada__';
@@ -224,7 +223,7 @@ export function buildDayDetail(
   dateISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
   labels: DayDetailLabels,
-  presentationOf: (event: CalendarEvent) => CalendarSportPresentation,
+  sportOf: (event: CalendarEvent) => CalendarDayDetailVM['sessions'][number]['sport'],
 ): CalendarDayDetailVM {
   const dayEvents = eventsByDay.get(dateISO) ?? [];
   const volumeMin = dayEvents.reduce((acc, event) => acc + event.durationMin, 0);
@@ -248,7 +247,7 @@ export function buildDayDetail(
     },
     sessions: dayEvents.map((event) => ({
       sessionId: event.sessionId ?? event.eventId,
-      ...presentationOf(event),
+      sport: sportOf(event),
       title: event.title ?? 'Sesión sin título',
       metaLabel: `${event.eventType} · ${event.durationMin} min`,
       timeLabel: timeLabel(event),
@@ -257,10 +256,7 @@ export function buildDayDetail(
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
       { value: '0', label: 'TSS' },
-      {
-        value: loadLevel === 'baja' ? 'Baja' : loadLevel === 'media' ? 'Media' : 'Alta',
-        label: 'CARGA',
-      },
+      { value: loadLevel === 'baja' ? 'Baja' : loadLevel === 'media' ? 'Media' : 'Alta', label: 'CARGA' },
       { value: '0 km', label: 'DISTANCIA' },
       { value: '0', label: 'CALORÍAS' },
       { value: '0 m', label: 'DESNIVEL' },

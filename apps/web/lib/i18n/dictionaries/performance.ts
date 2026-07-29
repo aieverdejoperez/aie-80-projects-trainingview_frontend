@@ -22,29 +22,10 @@ export type PerformanceDict = {
   intensity_profiles_aria: string;
   profile_default_badge: string;
   intensity_zones_title: string;
+  reset_template_aria: string;
+  zone_column: string;
   level_veteran_athlete: string;
   streak_days_unit: string;
-  // ── Panel de zonas cableado al backend (GET/PUT users/me/sports/{id}/zones) ──
-  zones_sport_profile_label: string;
-  zones_loading: string;
-  zones_empty: string;
-  zones_no_sports: string;
-  zones_load_error_title: string;
-  zones_retry: string;
-  zones_name_label: string;
-  zones_color_label: string;
-  zones_lower_label: string;
-  zones_upper_label: string;
-  zones_open_boundary_hint: string;
-  zones_save: string;
-  zones_saving: string;
-  zones_saved: string;
-  zones_discard: string;
-  zones_unsaved: string;
-  zones_name_required: string;
-  zones_number_invalid: string;
-  zones_source_user: string;
-  zones_source_template: string;
 };
 
 const es: PerformanceDict = {
@@ -61,29 +42,10 @@ const es: PerformanceDict = {
   intensity_profiles_aria: 'Perfiles de intensidad',
   profile_default_badge: 'Defecto',
   intensity_zones_title: 'Zonas de intensidad',
+  reset_template_aria: 'Resetear plantilla',
+  zone_column: 'Zona',
   level_veteran_athlete: '· Atleta veterano',
   streak_days_unit: 'días',
-  zones_sport_profile_label: 'Perfil deportivo',
-  zones_loading: 'Cargando tus zonas…',
-  zones_empty: 'Este deporte todavía no tiene zonas configuradas.',
-  zones_no_sports: 'Aún no has añadido ningún deporte a tu perfil.',
-  zones_load_error_title: 'No hemos podido cargar tus zonas',
-  zones_retry: 'Reintentar',
-  zones_name_label: 'Nombre',
-  zones_color_label: 'Color',
-  zones_lower_label: 'Desde',
-  zones_upper_label: 'Hasta',
-  zones_open_boundary_hint: 'Déjalo vacío para dejar el límite abierto.',
-  zones_save: 'Guardar',
-  zones_saving: 'Guardando…',
-  zones_saved: 'Guardado',
-  zones_discard: 'Descartar',
-  zones_unsaved: 'Sin guardar',
-  zones_name_required: 'El nombre de la zona no puede estar vacío.',
-  zones_number_invalid:
-    'Los límites tienen que ser números. Deja el campo vacío para no poner límite.',
-  zones_source_user: 'Editada por ti',
-  zones_source_template: 'Valor de plantilla',
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).

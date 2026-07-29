@@ -22,8 +22,6 @@ export type AccountDict = {
     discard: string;
     save: string;
     save_error_title: string;
-    incomplete_title: string;
-    incomplete_body: string;
     card_identity_title: string;
     field_first_name: string;
     field_last_name: string;
@@ -250,9 +248,6 @@ const es: AccountDict = {
     discard: 'Descartar',
     save: 'Guardar cambios',
     save_error_title: 'Error',
-    incomplete_title: 'Completa tu perfil',
-    incomplete_body:
-      'Mientras falten estos datos aparecerás por tu email en la app y no podremos guardar el perfil. Te falta:',
     card_identity_title: 'Foto e identidad',
     field_first_name: 'Nombre',
     field_last_name: 'Apellidos',

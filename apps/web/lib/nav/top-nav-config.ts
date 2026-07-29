@@ -159,12 +159,6 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'seasons',
       },
       {
-        id: 'privacidad',
-        label: 'Privacidad',
-        route: ROUTES.app.season.bySeason.privacy(),
-        icon: 'privacy',
-      },
-      {
         id: 'sesion',
         label: 'Sesión',
         route: ROUTES.app.season.bySeason.sessions(),

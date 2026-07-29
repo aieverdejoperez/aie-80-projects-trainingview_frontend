@@ -3,7 +3,6 @@
 // pisar el contrato. Sólo tipos del contrato (B8): el view nunca toca api/ runtime.
 
 import type { LibraryItem } from '../api/contracts/library.contract';
-import type { TemplateApplyTarget, TemplateSeasonOption } from './template-apply-dialog';
 
 export interface LibraryViewProps {
   items: LibraryItem[];
@@ -15,9 +14,4 @@ export interface LibraryViewProps {
   onQueryChange: (value: string) => void;
   /** Abre un elemento de la biblioteca. */
   onOpen: (item: LibraryItem) => void;
-  seasons: TemplateSeasonOption[];
-  applyTarget: TemplateApplyTarget | null;
-  applyPending: boolean;
-  onApplyClose: (open: boolean) => void;
-  onApply: (templateId: string, seasonId: string, startDate: string, planName: string) => void;
 }

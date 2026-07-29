@@ -140,33 +140,13 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PATCH training-sessions/:id$',
     'POST activities/:activityId/result$',
     'DELETE activities/:activityId/result$',
-    // Catálogo deportivo (SportsCatalog en AppApi): los dos niveles del catálogo,
-    // deportes y sus modalidades. Verificados 1:1 el 2026-07-28 contra el backend
-    // (SportsCatalogSportsEndpoints.cs / SportsCatalogDisciplinesEndpoints.cs, grupo
-    // /api/v1/sports-catalog con RequireAuthorization).
-    //
-    // ⚠️ Viaja con `training-session` por herencia: cuando solo existía el selector
-    // del modal Nueva sesión, ése era su único consumidor. Ya NO lo es —el catálogo
-    // es dato transversal (shared/sports-catalog)— así que en cuanto lo consuma una
-    // pantalla fuera de este flujo (onboarding, performance) hay que sacarlo a su
-    // propio módulo `sports-catalog`. Mientras tanto NO se separa: darle clave propia
-    // exigiría añadirla a NEXT_PUBLIC_REAL_APP_MODULES en Railway y, hasta ese
-    // redeploy, el catálogo volvería a mockearse sin que nadie se entere.
-    //
-    // Ambas ancladas (`$`): una subruta hermana futura se queda mockeada, y
-    // `sports-catalog/metrics` (que sigue siendo otra cosa) no se captura.
-    'GET sports-catalog/sports$',
+    // Catálogo de disciplinas (SportsCatalog en AppApi, spec R12 §IN): lo consume el
+    // selector de deporte del modal Nueva sesión para mandar sportDisciplineId
+    // reales. Viaja con este módulo porque su único consumidor es este flujo.
     'GET sports-catalog/disciplines$',
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
-    // TV-778: las plantillas de planificación tienen backend real. Deben
-    // atravesar MSW incluso cuando el resto de módulos frontend siga en mock.
-    'GET planning/templates$',
-    'POST planning/templates$',
-    'GET planning/templates/:id$',
-    'DELETE planning/templates/:id$',
-    'POST planning/templates/:id/apply$',
     'season/list',
     'season/create',
     // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la

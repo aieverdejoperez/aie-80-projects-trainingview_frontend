@@ -71,43 +71,8 @@ let dataExportState: {
 
 // Merge stateful del perfil, compartido por PUT (verbo real del contrato) y PATCH
 // (compatibilidad). Devuelve el UserProfileView resultante, como el backend.
-// El AppApi valida el DTO con DataAnnotations (RequestValidationFilter) y responde
-// ValidationProblem con las claves en NOMBRE DE PROPIEDAD C#. Reproducirlo aquí evita
-// que el mock acepte payloads que el backend real rechaza (nombre vacío, dataURL).
-//   backend/src/Apps/AppApi/Endpoints/UserProfile/UserProfileEndpoints.cs
-function validateProfilePut(body: Record<string, unknown>): Record<string, string[]> | null {
-  const errors: Record<string, string[]> = {};
-  const requiredText: Array<[string, string]> = [
-    ['first_name', 'FirstName'],
-    ['last_name', 'LastName'],
-    ['time_zone', 'TimeZone'],
-  ];
-  for (const [key, member] of requiredText) {
-    if (key in body && !String(body[key] ?? '').trim()) {
-      errors[member] = ['The field is required.'];
-    }
-  }
-  const avatarUrl = body.avatar_url;
-  if (typeof avatarUrl === 'string' && !/^https?:\/\//i.test(avatarUrl)) {
-    errors.AvatarUrl = ['The AvatarUrl field is not a valid fully-qualified http URL.'];
-  }
-  return Object.keys(errors).length > 0 ? errors : null;
-}
-
 async function mergeProfileUpdate({ request }: { request: Request }) {
   const body = (await request.json()) as Record<string, unknown>;
-  const validationErrors = validateProfilePut(body);
-  if (validationErrors) {
-    return HttpResponse.json(
-      {
-        type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
-        title: 'One or more validation errors occurred.',
-        status: 400,
-        errors: validationErrors,
-      },
-      { status: 400 },
-    );
-  }
   // Campos del backend (UserProfileView)
   profileState = {
     ...profileState,

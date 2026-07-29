@@ -13,7 +13,6 @@
 // cablea en el container como capa API-ready; su swap a la UI es trabajo aparte
 // (ver nota en performance-container.tsx).
 
-import { IntensityZonesPanel } from '@/components/performance/intensity-zones-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SportIcon } from '@/components/ui/sport-icon';
@@ -31,6 +30,7 @@ import {
   STREAK_DAYS,
   type SportSlug,
   ZONE_DISTRIBUTION_BY_SPORT,
+  ZONE_MATRIX_BY_SPORT,
   buildEvolutionSeries,
   buildPMC,
   buildWeeklySeries,
@@ -51,6 +51,7 @@ import {
   Medal,
   Minus,
   Plus,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Target,
@@ -59,7 +60,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
@@ -1427,6 +1428,7 @@ function ZonesTab({
 }: { sport: SportSlug; onSportChange: (s: SportSlug) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
+  const zoneMatrix = ZONE_MATRIX_BY_SPORT[sport];
   const [profileId, setProfileId] = useState<string>(
     INTENSITY_PROFILES.find((p) => p.isDefault)?.id ?? INTENSITY_PROFILES[0]!.id,
   );
@@ -1451,14 +1453,44 @@ function ZonesTab({
       currentSport={effectiveSport}
       onSportChange={onSportChange}
     >
-      {/* Zonas REALES: GET/PUT /users/me/sports/{sportProfileId}/zones. El panel vive en
-          components/ porque los datos son de features/user-profile y B1 prohíbe el import
-          cruzado entre features. Aquí ya no hay matriz mock ni botones decorativos: la
-          tabla se edita y se guarda contra el backend, con su propio feedback y su propio
-          estado de error. */}
-      <Card title={dict.intensity_zones_title}>
-        <IntensityZonesPanel />
-      </Card>
+      {!zoneMatrix ? (
+        <Card title="Zonas de intensidad" subtitle="Sin zonas para este deporte">
+          <EmptyHint message="Este deporte usa RPE / RIR como referencia (no zonas aerobicas)." />
+        </Card>
+      ) : (
+        <Card
+          title={
+            <span className="flex items-center gap-2">
+              <span>{dict.intensity_zones_title}</span>
+              <span className="text-[color:var(--color-text-faint)]">—</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/60 px-2 py-0.5 text-xs font-medium text-[color:var(--color-text)]">
+                {(() => {
+                  const entry = SPORTS_CATALOG.find((e) => e.slug === sport);
+                  return entry ? <SportIcon sport={entry.slug} /> : null;
+                })()}
+                <span className="capitalize">{labelForSport(sport)}</span>
+              </span>
+            </span>
+          }
+          action={
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label={dict.reset_template_aria}
+                title={dict.reset_template_aria}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+              <Button size="sm" variant="secondary">
+                <Edit3 className="h-3.5 w-3.5" /> Editar
+              </Button>
+            </div>
+          }
+        >
+          <ZoneMatrixTable matrix={zoneMatrix} />
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Card
@@ -1535,6 +1567,261 @@ function ZonesTab({
         </Card>
       </div>
     </IntensityProfileHeader>
+  );
+}
+
+function ZoneMatrixTable({
+  matrix,
+}: {
+  matrix: {
+    sport: string;
+    metrics: { key: string; label: string; unit?: string; anchor?: string }[];
+    rows: {
+      id: string;
+      shortLabel: string;
+      label: string;
+      colorVar: string;
+      description?: string;
+      values: Record<string, string>;
+    }[];
+  };
+}) {
+  // Estado local con la copia editable de la matriz. Reset cuando el deporte
+  // cambia (la prop `matrix` cambia de identidad cada render porque viene de
+  // un objeto literal aguas arriba, así que dependemos de `sport` que sí es
+  // un primitivo estable).
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
+  const [editable, setEditable] = useState(() =>
+    matrix.rows.map((r) => ({ ...r, values: { ...r.values } })),
+  );
+
+  useEffect(() => {
+    setEditable(matrix.rows.map((r) => ({ ...r, values: { ...r.values } })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matrix.sport]);
+
+  const updateValue = (rowId: string, metricKey: string, next: string) => {
+    setEditable((prev) =>
+      prev.map((row) =>
+        row.id === rowId ? { ...row, values: { ...row.values, [metricKey]: next } } : row,
+      ),
+    );
+  };
+
+  const metricWidth = 'minmax(96px, 1fr)';
+  const gridTemplate = `28px minmax(160px, 220px) ${matrix.metrics
+    .map(() => metricWidth)
+    .join(' ')} auto`;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div
+        className="grid items-end gap-0 border border-transparent px-2 pb-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+        style={{ gridTemplateColumns: gridTemplate }}
+      >
+        <span aria-hidden />
+        <span>{dict.zone_column}</span>
+        {matrix.metrics.map((m) => (
+          <span
+            key={m.key}
+            className="flex flex-col items-center gap-0.5 border-l border-[color:var(--color-border-soft)] px-1.5 text-center"
+            title={m.anchor}
+          >
+            <span className="text-2xs text-[color:var(--color-text)]">{m.label}</span>
+            {m.unit && (
+              <span className="font-mono text-3xs normal-case tracking-normal text-[color:var(--color-text-faint)]">
+                {m.unit}
+              </span>
+            )}
+          </span>
+        ))}
+        <span aria-hidden className="inline-block h-0 w-7" />
+      </div>
+      <ul className="flex flex-col gap-1">
+        {editable.map((row) => (
+          <li
+            key={row.id}
+            className="grid items-center gap-0 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1.5 pl-2 pr-2"
+            style={{ gridTemplateColumns: gridTemplate }}
+          >
+            <span
+              className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-2xs font-bold text-white"
+              style={{ backgroundColor: row.colorVar }}
+            >
+              {row.shortLabel}
+            </span>
+            <div className="flex flex-col pr-2">
+              <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+                {row.label}
+              </span>
+              {row.description && (
+                <span className="text-2xs text-[color:var(--color-text-muted)]">
+                  {row.description}
+                </span>
+              )}
+            </div>
+            {matrix.metrics.map((m) => (
+              <div key={m.key} className="border-l border-[color:var(--color-border-soft)] px-1.5">
+                <EditableCell
+                  value={row.values[m.key] ?? '—'}
+                  ariaLabel={`${row.label} · ${m.label}${m.unit ? ` (${m.unit})` : ''}`}
+                  onCommit={(next) => updateValue(row.id, m.key, next)}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              aria-label={`Editar ${row.label}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function parseRangeValue(raw: string): {
+  min: string;
+  max: string;
+  sep: ' → ' | '-';
+} {
+  const v = (raw ?? '').trim();
+  if (!v || v === '—') return { min: '', max: '', sep: ' → ' };
+  const gt = v.match(/^>\s*(.+)$/);
+  if (gt?.[1]) return { min: gt[1].trim(), max: '', sep: ' → ' };
+  const lt = v.match(/^<\s*(.+)$/);
+  if (lt?.[1]) return { min: '', max: lt[1].trim(), sep: ' → ' };
+  if (v.includes('→')) {
+    const [a, b] = v.split('→');
+    return { min: (a ?? '').trim(), max: (b ?? '').trim(), sep: ' → ' };
+  }
+  const dashRange = v.match(/^([0-9]+(?:[.,][0-9]+)?)\s*-\s*([0-9]+(?:[.,][0-9]+)?)$/);
+  if (dashRange?.[1] && dashRange[2]) {
+    return { min: dashRange[1], max: dashRange[2], sep: '-' };
+  }
+  const tokens = v.split(/\s+/);
+  if (tokens.length === 2 && tokens[0] && tokens[1]) {
+    return { min: tokens[0], max: tokens[1], sep: ' → ' };
+  }
+  return { min: v, max: '', sep: ' → ' };
+}
+
+function composeRangeValue(min: string, max: string, sep: ' → ' | '-'): string {
+  const m = (min ?? '').trim();
+  const M = (max ?? '').trim();
+  if (!m && !M) return '—';
+  if (!m) return `< ${M}`;
+  if (!M) return `> ${m}`;
+  return `${m}${sep}${M}`;
+}
+
+function EditableCell({
+  value,
+  ariaLabel,
+  onCommit,
+}: {
+  value: string;
+  ariaLabel: string;
+  onCommit: (next: string) => void;
+}) {
+  const parsed = parseRangeValue(value);
+
+  const commitMin = (nextMin: string) => {
+    const composed = composeRangeValue(nextMin, parsed.max, parsed.sep);
+    if (composed !== value) onCommit(composed);
+  };
+  const commitMax = (nextMax: string) => {
+    const composed = composeRangeValue(parsed.min, nextMax, parsed.sep);
+    if (composed !== value) onCommit(composed);
+  };
+
+  return (
+    <div className="flex min-w-0 items-center justify-center gap-0">
+      <EditablePart value={parsed.min} ariaLabel={`${ariaLabel} · mínimo`} onCommit={commitMin} />
+      <span aria-hidden className="select-none text-2xs text-[color:var(--color-text-faint)]">
+        {parsed.sep === '-' ? '–' : '→'}
+      </span>
+      <EditablePart value={parsed.max} ariaLabel={`${ariaLabel} · máximo`} onCommit={commitMax} />
+    </div>
+  );
+}
+
+function EditablePart({
+  value,
+  ariaLabel,
+  onCommit,
+}: {
+  value: string;
+  ariaLabel: string;
+  onCommit: (next: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!editing) setDraft(value);
+  }, [value, editing]);
+
+  useEffect(() => {
+    if (editing) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [editing]);
+
+  const commit = () => {
+    const next = draft.trim();
+    setEditing(false);
+    if (next === value) return;
+    onCommit(next);
+  };
+
+  const cancel = () => {
+    setDraft(value);
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancel();
+          }
+        }}
+        aria-label={`Editar ${ariaLabel}`}
+        className="h-7 w-full min-w-0 flex-1 rounded-sm border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-1.5 text-center font-mono text-xs tabular-nums text-[color:var(--color-text-strong)] outline-none ring-2 ring-[color:var(--color-primary-soft)]"
+      />
+    );
+  }
+
+  const display = value.trim() === '' ? '—' : value;
+  const isEmpty = value.trim() === '';
+
+  return (
+    <button
+      type="button"
+      onClick={() => setEditing(true)}
+      aria-label={`Editar ${ariaLabel}: valor actual ${isEmpty ? 'vacío' : value}`}
+      title="Click para editar"
+      className={`group/cell flex h-7 min-w-[2.25rem] items-center justify-center rounded-sm border border-transparent px-1 text-center font-mono text-xs tabular-nums transition-colors hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] ${
+        isEmpty ? 'text-[color:var(--color-text-faint)]' : 'text-[color:var(--color-text-muted)]'
+      }`}
+    >
+      <span className="truncate">{display}</span>
+    </button>
   );
 }
 

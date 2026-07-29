@@ -27,7 +27,7 @@ Confirmado leyendo el código real (`backend/src/apps/webApi/Endpoints/IdentityA
 - **Auth** (`features/auth/api/contracts/`): `POST auth/register`, `auth/verify-email`, `auth/resend-verification`, `auth/forgot-password`, `auth/reset-password`, `auth/change-password`, `auth/logout`, `GET auth/me`, `GET auth/sessions`, `DELETE auth/sessions/{id}`.
   - ⚠️ **NO son reales** (transport-mock en las ramas de arriba): `auth/magic-link`, `auth/magic-verify`, `auth/sso/{start,callback,complete}`, `auth/2fa/{enroll/start,enroll/verify,disable,regenerate-recovery}`, `auth/recovery-confirm/verify`, `auth/validate-promo`, `auth/security-events`, `auth/sessions/revoke-others`. (Coincide con CLAUDE.md §8.)
   - ✅ **Sí son reales**: `auth/2fa/verify`, `auth/2fa/recovery` cuando `NEXT_PUBLIC_REAL_APP_MODULES` incluye `auth`.
-- **Perfil** (`features/account/profile.contract.ts`, `features/user-profile/update-profile.contract.ts`): `GET users/me/profile`, `PUT users/me/profile`, `GET users/by-handle/{handle}`.
+- **Perfil** (`features/account/profile.contract.ts`, `features/user-profile/update-profile.contract.ts`): `GET users/me/profile`, `PUT users/me/profile`, `PATCH users/me/profile`, `GET users/by-handle/{handle}`.
 - **Account seguridad/sesiones** (`features/account/{security,sessions}.contract.ts`): cambio de contraseña + sesiones (comparten rutas auth).
 - **Onboarding** (`features/onboarding/api/contracts/`): `GET onboarding/progress`, `POST onboarding/save-step` (vía `save-step.contract`), `onboarding/complete`, `onboarding/skip`, `onboarding/skip-step`.
 - **Planning real** (`features/planning/{activities,calendar}/`): `GET activities/catalog`, `POST activities`, `POST activities/{activityId}/schedule`, `GET training-sessions`, `GET training-sessions/{id}`, `POST sessions/save`, `GET planning/calendar`.
@@ -85,5 +85,5 @@ Agrupados por módulo. Cada uno tiene contrato + mock en `features/<feature>/api
 3. Implementar la ruta backend devolviendo esa forma (snake/camel según el contrato).
 4. Avisar al FE: cambiar `NEXT_PUBLIC_MOCK_API=false` (por entorno) hace que la app pegue al backend real. Hoy beta/prod corren en `MOCK_API=true` hasta que el módulo esté listo.
 
-## Gap §8 (perfil) — verbo cerrado, campos abiertos
-`account` escribe perfil por `PUT users/me/profile`, el verbo real: `updateUserProfile` compone el recurso entero (`first_name`, `last_name`, `birthdate`, `phone`, `avatar_url`, `time_zone`) a partir del GET previo, así que un cambio parcial no pisa lo demás. Lo que sigue abierto es el SUPERSET FE-first: `handle`, `bio`, `city`, `country`, `locale` no viajan al backend (siguen en `profile-extras`, deshabilitados en el formulario) y **no hay endpoint de subida de avatar**: `avatar_url` solo admite http(s), el backend valida `[Url]` y rechaza dataURLs. Pedro decide si `UpdateProfileRequest` crece. Detalle: `profile.contract.ts` + CLAUDE.md §8.
+## Gap §8 abierto (perfil)
+`account` escribe perfil por `PATCH users/me/profile` con un superset FE-first (incluye handle/bio/city/country/locale + birthdate/phone), mientras el backend real expone `PUT users/me/profile` con un set menor. Decisión FE ya tomada (el contrato manda); Pedro alinea verbo + campos. Detalle: `profile.contract.ts` + CLAUDE.md §8.

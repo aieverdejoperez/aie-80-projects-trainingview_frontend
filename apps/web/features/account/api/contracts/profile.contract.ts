@@ -18,23 +18,10 @@
 //          · email + displayName  → se mergean de GET auth/me (useAuthMeQuery).
 //          · el resto             → contrato FE-first `profile-extras.contract.ts`
 //            (con su mock) hasta que Pedro los añada a UserProfileView. Ver TV-705.
-//   F2 · RESUELTO. El update real es PUT /api/v1/users/me/profile con el DTO
-//        snake_case UpdateProfileRequest (first_name/last_name/birthdate/phone/
-//        avatar_url/time_zone). `updateUserProfile` compone el recurso ENTERO a
-//        partir del perfil cargado (read-modify-write); ya no se manda PATCH.
-//
-// ── Nulabilidad: qué permite REALMENTE el DTO (leído en el C#, no en el OpenAPI) ──
-//   backend/src/Modules/UserProfile/Application/Profile/GetProfile/UserProfileView.cs
-//   + Persistence/Migrations/20260506142006_Init.cs (nullability de columnas):
-//     · first_name, last_name, timezone → NOT NULL en BD y no-nullable en C#, pero
-//       una cuenta recién registrada los tiene VACÍOS ('' — ProvisionInitialProfile).
-//       Por eso el schema NO los relaja a nullable (sería inventar nulabilidad) pero
-//       la UI trata '' como "falta por completar" y enseña el fallback.
-//     · birth_date → NOT NULL; el provisioning escribe el centinela 1900-01-01.
-//     · phone, avatar_url → nullable en C# y en BD → `.nullish()` (null o clave
-//       ausente si el host activa DefaultIgnoreCondition) normalizado a null.
-//     · sports → lista vacía en una cuenta sin deportes; `.nullish()` → [].
-//   `.strict()` se mantiene en el CONJUNTO de claves: es lo que detecta el drift.
+//   F2 · El update real es PUT (no PATCH) y con OTROS campos
+//        (first_name/last_name/birthdate/phone/avatar_url/time_zone). El FE manda hoy
+//        PATCH con handle/bio/city/country/locale → el backend NO puede satisfacerlo.
+//        No se cambia el verbo unilateralmente: gap §8, requiere Pedro. Ver TV-705.
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
@@ -54,50 +41,32 @@ export interface ProfileIdentity {
 // GET /users/me/profile — STRICT, = backend UserProfileView (camelCase)
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * Campo que el DTO C# declara nullable (`string?`, `int?`). Acepta null y también la
- * clave ausente — el host serializa nulls hoy, pero un `DefaultIgnoreCondition` en el
- * backend es un cambio de una línea y no debe tumbar el perfil. Normaliza a null para
- * que el tipo que ve el UI siga siendo `T | null` (no `| undefined`).
- */
-function dtoNullable<T extends z.ZodTypeAny>(schema: T) {
-  return schema.nullish().transform((value) => (value ?? null) as z.infer<T> | null);
-}
-
 export const UserSportProfileViewSchema = z
   .object({
     sportProfileId: z.string().uuid(),
     sportId: z.number().int(),
     sportCode: z.string().min(1),
     isPrimary: z.boolean(),
-    level: dtoNullable(z.string()),
-    weeklySessionsTarget: dtoNullable(z.number().int()),
-    preferredSessionDurationMin: dtoNullable(z.number().int()),
-    primaryGoal: dtoNullable(z.string()),
-    experienceYears: dtoNullable(z.number().int()),
+    level: z.string().nullable(),
+    weeklySessionsTarget: z.number().int().nullable(),
+    preferredSessionDurationMin: z.number().int().nullable(),
+    primaryGoal: z.string().nullable(),
+    experienceYears: z.number().int().nullable(),
   })
   .strict();
 export type UserSportProfileView = z.infer<typeof UserSportProfileViewSchema>;
 
-/**
- * Centinela que escribe el backend al provisionar el perfil cuando aún no conoce la
- * fecha de nacimiento (`UserProfileRepository.UnknownBirthDate`). NO es un dato del
- * usuario: la UI lo muestra como "sin rellenar", no como un cumpleaños de 1900.
- */
-export const UNKNOWN_BIRTHDATE = '1900-01-01';
-
 export const UserProfileViewSchema = z
   .object({
     userId: z.string(),
-    /** NOT NULL en BD, pero '' en una cuenta recién registrada. */
     firstName: z.string(),
     lastName: z.string(),
-    /** DateOnly del backend, serializado como "YYYY-MM-DD" (centinela: 1900-01-01). */
+    /** DateOnly del backend, serializado como "YYYY-MM-DD". */
     birthDate: z.string(),
-    phone: dtoNullable(z.string()),
-    avatarUrl: dtoNullable(z.string()),
+    phone: z.string().nullable(),
+    avatarUrl: z.string().nullable(),
     timeZone: z.string(),
-    sports: dtoNullable(z.array(UserSportProfileViewSchema)).transform((value) => value ?? []),
+    sports: z.array(UserSportProfileViewSchema),
   })
   .strict();
 export type UserProfileView = z.infer<typeof UserProfileViewSchema>;
@@ -163,8 +132,7 @@ export function composeUserProfile(
     avatar_url: view.avatarUrl,
     bio: extras.bio,
     phone: view.phone,
-    // El centinela de provisioning NO es una fecha del usuario → null (sin rellenar).
-    date_of_birth: view.birthDate === UNKNOWN_BIRTHDATE ? null : view.birthDate,
+    date_of_birth: view.birthDate,
     city: extras.city,
     country: extras.country,
     timezone: view.timeZone,
@@ -178,56 +146,14 @@ export function composeUserProfile(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Perfil incompleto — una cuenta recién registrada existe con los campos VACÍOS.
-// El backend los exige en el PUT, así que "incompleto" no es un matiz estético:
-// hasta que se rellenen, cualquier guardado devuelve 400.
+// PATCH /users/me/profile — ⚠️ Finding F2: el backend real expone PUT con OTROS
+// campos (first_name/last_name/birthdate/phone/avatar_url/time_zone). Mantener el
+// shape FE actual hasta resolver el gap §8 con Pedro (TV-705). El mock lo acepta.
 // ═══════════════════════════════════════════════════════════════════════════
-
-/** Campos que el PUT del backend exige y que una cuenta recién registrada no trae. */
-export type MissingProfileField = 'first_name' | 'last_name' | 'birthdate' | 'timezone';
-
-/** Qué le falta al perfil para poder guardarse contra el backend real. */
-export function getMissingProfileFields(
-  profile: UserProfile | UserProfileView | null | undefined,
-): MissingProfileField[] {
-  if (!profile) return [];
-  const isView = 'firstName' in profile;
-  const firstName = isView ? profile.firstName : profile.first_name;
-  const lastName = isView ? profile.lastName : profile.last_name;
-  const timeZone = isView ? profile.timeZone : profile.timezone;
-  const birthDate = isView ? profile.birthDate : (profile.date_of_birth ?? '');
-
-  const missing: MissingProfileField[] = [];
-  if (!firstName?.trim()) missing.push('first_name');
-  if (!lastName?.trim()) missing.push('last_name');
-  if (!birthDate || birthDate === UNKNOWN_BIRTHDATE) missing.push('birthdate');
-  if (!timeZone?.trim()) missing.push('timezone');
-  return missing;
-}
-
-export function isProfileIncomplete(
-  profile: UserProfile | UserProfileView | null | undefined,
-): boolean {
-  return getMissingProfileFields(profile).length > 0;
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// PUT /users/me/profile — DTO snake_case UpdateProfileRequest. El shape de entrada
-// es el superset FE (el form escribe también handle/bio/city/country/locale, hoy
-// disabled y pendientes de BE → TV-705); al backend solo viajan sus seis campos.
-//
-// Validaciones alineadas con el C# (RequestValidationFilter + UpdateProfile):
-//   · first_name / last_name → [Required] + PersonName.Create rechaza blancos → min(1)
-//   · time_zone              → [Required] + TimeZoneValidator.IsValid            → min(1)
-//   · avatar_url             → [Url]: solo http/https (una dataURL da 400)
-// Validarlo aquí convierte un 400 opaco del servidor en un error de campo legible.
-// ═══════════════════════════════════════════════════════════════════════════
-
-const HTTP_URL = /^https?:\/\//i;
 
 export const UserProfileUpdateSchema = z.object({
-  first_name: z.string().trim().min(1, 'El nombre es obligatorio.').max(40).optional(),
-  last_name: z.string().trim().min(1, 'Los apellidos son obligatorios.').max(40).optional(),
+  first_name: z.string().trim().min(0).max(40).optional(),
+  last_name: z.string().trim().min(0).max(40).optional(),
   // FE-first: el FE decide que birthdate/phone forman parte de la escritura de perfil.
   // El backend YA los soporta en PUT /users/me/profile (birthdate DateOnly, phone?);
   // el alineamiento del verbo (PATCH vs PUT) + extras queda para Pedro (gap §8).
@@ -243,95 +169,11 @@ export const UserProfileUpdateSchema = z.object({
   bio: z.string().max(500).optional(),
   city: z.string().max(80).optional(),
   country: z.string().length(2).nullable().optional(),
-  timezone: z.string().trim().min(1, 'La zona horaria es obligatoria.').optional(),
+  timezone: z.string().optional(),
   locale: z.string().min(2).max(8).optional(),
-  avatar_url: z
-    .string()
-    .url()
-    .regex(HTTP_URL, 'La foto debe ser una URL http(s); el backend rechaza dataURLs.')
-    .nullable()
-    .optional(),
+  avatar_url: z.string().url().nullable().optional(),
 });
 export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
-
-// ─── Errores de guardado con detalle por campo ─────────────────────────────
-
-/** Errores por campo del formulario de perfil (mismas claves que UserProfileUpdate). */
-export type ProfileSaveFieldErrors = Partial<
-  Record<'first_name' | 'last_name' | 'birthdate' | 'phone' | 'timezone' | 'avatar_url', string>
->;
-
-/** Fallo de guardado con el motivo real del backend, no un "algo ha ido mal". */
-export class ProfileSaveError extends Error {
-  readonly fieldErrors: ProfileSaveFieldErrors;
-
-  constructor(message: string, fieldErrors: ProfileSaveFieldErrors = {}) {
-    super(message);
-    this.name = 'ProfileSaveError';
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-/** Nombres de propiedad C# (los que devuelve ValidationProblem) → campos del form. */
-const CSHARP_MEMBER_TO_FIELD: Record<string, keyof ProfileSaveFieldErrors> = {
-  FirstName: 'first_name',
-  LastName: 'last_name',
-  BirthDate: 'birthdate',
-  Phone: 'phone',
-  AvatarUrl: 'avatar_url',
-  TimeZone: 'timezone',
-};
-
-/** errorCode de OperationResult (UpdateProfile) → campos que lo provocan. */
-const ERROR_CODE_TO_FIELDS: Record<string, Array<keyof ProfileSaveFieldErrors>> = {
-  name_required: ['first_name', 'last_name'],
-  timezone_invalid: ['timezone'],
-};
-
-interface BackendErrorBody {
-  errorCode?: string;
-  errorMessage?: string;
-  title?: string;
-  detail?: string;
-  errors?: Record<string, string[]>;
-}
-
-/**
- * Traduce el 400 del backend a un ProfileSaveError con detalle por campo. El AppApi
- * devuelve dos formas distintas: ValidationProblem (`errors` por propiedad C#, del
- * RequestValidationFilter) y OperationResult (`errorCode` + `errorMessage`).
- */
-async function toProfileSaveError(error: unknown): Promise<ProfileSaveError> {
-  const response = (error as { response?: Response })?.response;
-  if (!response) {
-    return new ProfileSaveError('No hemos podido guardar los cambios. Inténtalo de nuevo.');
-  }
-
-  let body: BackendErrorBody = {};
-  try {
-    body = (await response.clone().json()) as BackendErrorBody;
-  } catch {
-    // Respuesta sin cuerpo JSON → nos quedamos con el mensaje genérico.
-  }
-
-  const fieldErrors: ProfileSaveFieldErrors = {};
-  for (const [member, messages] of Object.entries(body.errors ?? {})) {
-    const field = CSHARP_MEMBER_TO_FIELD[member];
-    if (field && messages?.[0]) fieldErrors[field] = messages[0];
-  }
-  for (const field of ERROR_CODE_TO_FIELDS[body.errorCode ?? ''] ?? []) {
-    fieldErrors[field] ??= body.errorMessage ?? 'Valor no válido.';
-  }
-
-  const message =
-    body.errorMessage ??
-    body.detail ??
-    (Object.keys(fieldErrors).length > 0
-      ? 'Revisa los campos marcados: el servidor los ha rechazado.'
-      : 'No hemos podido guardar los cambios. Inténtalo de nuevo.');
-
-  return new ProfileSaveError(message, fieldErrors);
-}
 
 /** Devuelve el perfil rico recompuesto (backend view + extras; auth/me lo refresca el query). */
 export async function updateUserProfile(body: UserProfileUpdate): Promise<UserProfile> {
@@ -356,26 +198,7 @@ export async function updateUserProfile(body: UserProfileUpdate): Promise<UserPr
     time_zone: parsed.timezone ?? current.timeZone,
   };
 
-  // Cuenta recién registrada: el perfil actual viene con los campos VACÍOS y el PUT
-  // los exige. Sin este guard el payload heredaría '' del GET y el backend
-  // contestaría un 400 que el usuario ve como "algo ha ido mal" sin saber qué falta.
-  const missing: ProfileSaveFieldErrors = {};
-  if (!putPayload.first_name.trim()) missing.first_name = 'El nombre es obligatorio.';
-  if (!putPayload.last_name.trim()) missing.last_name = 'Los apellidos son obligatorios.';
-  if (!putPayload.time_zone.trim()) missing.timezone = 'La zona horaria es obligatoria.';
-  if (Object.keys(missing).length > 0) {
-    throw new ProfileSaveError(
-      'Completa los campos obligatorios de tu perfil antes de guardar.',
-      missing,
-    );
-  }
-
-  let response: unknown;
-  try {
-    response = await apiClient.put('users/me/profile', { json: putPayload }).json();
-  } catch (error) {
-    throw await toProfileSaveError(error);
-  }
+  const response = await apiClient.put('users/me/profile', { json: putPayload }).json();
   return composeUserProfile(UserProfileViewSchema.parse(response));
 }
 

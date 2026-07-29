@@ -8,6 +8,7 @@ import type {
   MaterialProfile,
   SessionBlock,
   SessionDraft,
+  SportProfileOption,
 } from './session-editor-types';
 
 // ─── Atletas / temporadas (subset coherente con calendar-mocks) ─────
@@ -52,12 +53,47 @@ export const MOCK_SEASONS: ReadonlyArray<SeasonOption> = [
 ];
 
 // ─── Catálogos del SportProfileBar ──────────────────────────────────
-// Deportes y modalidades NO viven aquí: son dato de referencia y se leen del
-// catálogo (`@/shared/sports-catalog`), nunca se replican en código —
-// ADR handbook 2026-07-006. Las listas que había aquí (`SPORT_OPTIONS`,
-// `SPECIFIC_SPORT_OPTIONS`) inventaban deportes que el producto no reconoce
-// ("Movilidad", "Triatlón" como modalidad brick) y colgaban trail de running
-// cuando en el catálogo es deporte de primer nivel.
+export const SPORT_OPTIONS: ReadonlyArray<SportProfileOption> = [
+  { id: 'swimming', label: 'Natación' },
+  { id: 'cycling', label: 'Ciclismo' },
+  { id: 'running', label: 'Carrera' },
+  { id: 'strength', label: 'Fuerza' },
+  { id: 'brick', label: 'Triatlón' },
+  { id: 'mobility', label: 'Movilidad' },
+];
+
+export const SPECIFIC_SPORT_OPTIONS: Record<string, ReadonlyArray<SportProfileOption>> = {
+  swimming: [
+    { id: 'pool-25', label: 'Piscina 25m' },
+    { id: 'pool-50', label: 'Piscina 50m' },
+    { id: 'open-water', label: 'Aguas abiertas' },
+  ],
+  cycling: [
+    { id: 'road', label: 'Carretera' },
+    { id: 'mtb', label: 'MTB' },
+    { id: 'trainer', label: 'Rodillo' },
+    { id: 'gravel', label: 'Gravel' },
+  ],
+  running: [
+    { id: 'road', label: 'Asfalto' },
+    { id: 'trail', label: 'Trail' },
+    { id: 'track', label: 'Pista' },
+    { id: 'treadmill', label: 'Cinta' },
+  ],
+  strength: [
+    { id: 'gym', label: 'Gimnasio' },
+    { id: 'home', label: 'Casa' },
+    { id: 'crossfit', label: 'CrossFit' },
+  ],
+  brick: [
+    { id: 'bike-run', label: 'Bici → Carrera' },
+    { id: 'swim-bike', label: 'Natación → Bici' },
+  ],
+  mobility: [
+    { id: 'yoga', label: 'Yoga' },
+    { id: 'stretching', label: 'Estiramientos' },
+  ],
+};
 
 export const INTENSITY_PROFILES: ReadonlyArray<IntensityZoneProfile> = [
   {
@@ -377,12 +413,8 @@ export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionD
     seasonId,
     date: '2026-05-02',
     time: '18:30',
-    // `swimming` es el `code` de natación en el catálogo real, así que la barra lo
-    // resuelve. La modalidad arranca VACÍA a propósito: 'pool-25' era vocabulario
-    // inventado que ya no existe en el catálogo y se habría enviado al backend como
-    // texto opaco fantasma. La elige el usuario sobre las modalidades reales.
     sportId: 'swimming',
-    specificSportId: undefined,
+    specificSportId: 'pool-25',
     intensityProfileId: 'swim-pace-pool',
     materialProfileId: 'swim-default',
     title: 'Sesión SIKU · Natación · Bloques Z3',
