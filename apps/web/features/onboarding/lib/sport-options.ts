@@ -81,7 +81,7 @@ function toOption(sport: Sport): OnboardingSportOption {
  * para el nombre (lo resuelve cada pantalla con `?? code`).
  */
 export function useOnboardingSportCatalog(): OnboardingSportCatalog {
-  const query = useSportsQuery();
+  const query = useSportsQuery('selectable');
 
   const options = useMemo(
     () => (query.data ?? []).filter((sport) => sport.isActive).map(toOption),

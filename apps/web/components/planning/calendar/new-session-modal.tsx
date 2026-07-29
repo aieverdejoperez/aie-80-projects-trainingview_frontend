@@ -262,8 +262,8 @@ export function NewSessionModal({
   // selector. Sin catálogo no hay sportDisciplineId que enviar → el modal lo dice y no
   // deja crear (nada de GUIDs inventados). Los DEPORTES ya no son sólo la fuente del
   // color: son el primer escalón de la cascada, así que sin ellos no hay selector.
-  const disciplinesQuery = useSportDisciplinesQuery();
-  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery('selectable');
+  const sportsQuery = useSportsQuery('selectable');
   const athleteProfileQuery = useAthleteProfileQuery();
 
   const allDisciplines = useMemo(() => disciplinesQuery.data ?? [], [disciplinesQuery.data]);

@@ -13,7 +13,7 @@ export function LibraryContainer() {
   const { data, isPending, isError } = usePlanningTemplatesQuery();
   const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const disciplinesQuery = useSportDisciplinesQuery('selectable');
   const [applyTarget, setApplyTarget] = useState<TemplateApplyTarget | null>(null);
   const needle = query.trim().toLowerCase();
   const items: LibraryItem[] = (data?.items ?? [])

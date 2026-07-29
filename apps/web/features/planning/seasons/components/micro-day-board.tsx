@@ -67,8 +67,8 @@ export function MicroDayBoard({
   onClose: () => void;
 }) {
   const { createSession: addSession, updateSession, deleteSession: removeSession } = persistence;
-  const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const sportsQuery = useSportsQuery('selectable');
+  const disciplinesQuery = useSportDisciplinesQuery('selectable');
   const athleteProfileQuery = useAthleteProfileQuery();
   const sportNames = new Map((sportsQuery.data ?? []).map((sport) => [sport.id, sport.name]));
   const disciplineOptions = (disciplinesQuery.data ?? [])
