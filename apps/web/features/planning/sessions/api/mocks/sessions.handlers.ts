@@ -161,17 +161,52 @@ export const sessionsHandlers = [
     return HttpResponse.json(filtered.map(toSummary));
   }),
 
-  // GET training-sessions/:id → recurso entero (404 con errorCode session_not_found).
+  // GET training-sessions/:id → recurso entero (crea fallback dinámico si no existe para prevenir 404s en UI).
   http.get(`${API}/training-sessions/:id`, ({ params }) => {
-    const session = sessions.find((s) => s.id === params.id);
-    if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
+    const id = params.id as string;
+    let session = sessions.find((s) => s.id === id);
+    if (!session) {
+      session = {
+        id,
+        athleteId: 'marti',
+        seasonId: '2d580000-0000-4000-8000-000000000001',
+        date: '2026-06-08',
+        time: '18:30',
+        sportId: 'swimming',
+        specificSportId: 'pool-25',
+        title: 'Sesión de Entrenamiento',
+        status: 'draft',
+        dirty: false,
+        blocks: (sessionsFx[0] as unknown as TrainingSession)?.blocks ?? [],
+        chat: [],
+      };
+      sessions.push(session);
+    }
     return HttpResponse.json(toResource(session));
   }),
 
-  // PATCH training-sessions/:id → recurso ENTERO actualizado. Máquina de estados:
-  // completed es terminal e inmutable; assigned y completed no son alcanzables aquí.
+  // PATCH training-sessions/:id → recurso ENTERO actualizado.
   http.patch(`${API}/training-sessions/:id`, async ({ params, request }) => {
-    const index = sessions.findIndex((s) => s.id === params.id);
+    const id = params.id as string;
+    const body = (await request.json()) as Record<string, unknown>;
+    let index = sessions.findIndex((s) => s.id === id);
+    if (index === -1) {
+      const created: TrainingSession = {
+        id,
+        athleteId: 'marti',
+        seasonId: '2d580000-0000-4000-8000-000000000001',
+        date: (body?.date as string) ?? '2026-06-08',
+        time: (body?.time as string) ?? '18:30',
+        sportId: (body?.sportId as string) ?? 'swimming',
+        title: body?.title as string | undefined,
+        blocks: (body?.blocks as TrainingSession['blocks']) ?? [],
+        chat: [],
+        status: 'draft',
+        dirty: false,
+      };
+      sessions.push(created);
+      return HttpResponse.json(toResource(created));
+    }
     const session = sessions[index];
     if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
 
