@@ -185,7 +185,7 @@ export function SessionDetailMaterialTab() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
@@ -249,7 +249,7 @@ export function SessionDetailMaterialTab() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
@@ -313,7 +313,7 @@ export function SessionDetailMaterialTab() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                           item.siku
-                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                             : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                         }`}
                       >
@@ -362,7 +362,7 @@ export function SessionDetailMaterialTab() {
             CÁLCULO DE SIKU
           </span>
           <div className="flex items-start gap-3">
-            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 mt-0.5 shadow-2xs">
+            <div className="flex size-7 items-center justify-center rounded-xl bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shrink-0 mt-0.5 shadow-2xs">
               <Sparkles size={14} className="text-[color:var(--color-text-strong)]" />
             </div>
             <p className="text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed">
@@ -378,7 +378,7 @@ export function SessionDetailMaterialTab() {
           variant="primary"
           size="md"
           onClick={markAllReady}
-          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-xs flex items-center justify-center gap-2 py-3"
+          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-xs flex items-center justify-center gap-2 py-3"
         >
           <CheckCircle2 size={16} className="text-[color:var(--color-text-strong)]" /> Marcar todo
           preparado

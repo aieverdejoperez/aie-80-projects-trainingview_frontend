@@ -426,7 +426,7 @@ export function SessionDetailResumenTab({
                     <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">
                       {comment.authorName} · {comment.timeAgo}
                     </span>
-                    <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-text-strong)] leading-normal shadow-xs">
+                    <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-on-primary)] leading-normal shadow-xs">
                       {comment.text}
                     </div>
                   </>
@@ -446,7 +446,7 @@ export function SessionDetailResumenTab({
                 eventId="planning.calendar.session_detail.add_comment"
                 variant="primary"
                 size="sm"
-                className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition shrink-0"
+                className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] p-0 shadow-xs hover:opacity-90 transition shrink-0"
               >
                 <Send size={13} className="ml-0.5" />
               </Button>

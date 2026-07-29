@@ -192,7 +192,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
         <div className="flex flex-col gap-5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs">
+              <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-2xs">
                 <Sparkles size={14} />
               </div>
               <span className="text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider">
@@ -207,7 +207,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 onClick={() => setActiveFilter('siku')}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'siku'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -218,7 +218,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 onClick={() => setActiveFilter('comunidad')}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'comunidad'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -229,7 +229,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 onClick={() => setActiveFilter('manual')}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
                   activeFilter === 'manual'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold shadow-2xs'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
                     : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
                 }`}
               >
@@ -352,7 +352,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
             {/* Segment 1 */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 shadow-2xs">
+                <div className="flex size-9 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shrink-0 shadow-2xs">
                   <Trophy size={16} />
                 </div>
                 <div className="flex flex-col">
@@ -365,7 +365,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase shadow-2xs">
+                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-on-primary)] uppercase shadow-2xs">
                   PR
                 </span>
                 <span className="text-xs font-black text-[color:var(--color-text-strong)]">
@@ -377,7 +377,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
             {/* Segment 2 */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-9 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 shadow-2xs">
+                <div className="flex size-9 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shrink-0 shadow-2xs">
                   <Zap size={16} />
                 </div>
                 <div className="flex flex-col">
@@ -390,7 +390,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase shadow-2xs">
+                <span className="rounded bg-[color:var(--color-accent)] px-2 py-0.5 text-xs font-extrabold text-[color:var(--color-on-primary)] uppercase shadow-2xs">
                   PR
                 </span>
                 <span className="text-xs font-black text-[color:var(--color-text-strong)]">
