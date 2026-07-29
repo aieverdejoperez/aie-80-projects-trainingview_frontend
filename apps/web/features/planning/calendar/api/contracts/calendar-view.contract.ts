@@ -72,7 +72,7 @@ export const CalendarEventSchema = z
     eventId: z.string().uuid(),
     userId: z.string().uuid(),
     /** Temporada del evento. Clave de la agrupación por temporada (sustituye a calendarId). */
-    seasonId: z.string().uuid().nullable(),
+    seasonId: z.string().nullable(),
     /** Disciplina deportiva del evento. Hoy solo el id: no hay catálogo cableado en el FE. */
     sportDisciplineId: z.string().uuid(),
     /** Sesión PLANIFICADA de la que nace el evento (si viene del plan). */
