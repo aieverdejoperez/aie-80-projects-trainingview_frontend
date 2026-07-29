@@ -1,33 +1,36 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
-import {
-  AccessModeSchema,
-  type TrainingListParams,
-  toTrainingSearchParams,
-} from './training-scope.contract';
+import { type TrainingListParams, toTrainingSearchParams } from './training-scope.contract';
 
-const ActivityReadBaseSchema = z
+const ActivityOwnerSchema = z
   .object({
     id: z.string().uuid(),
     name: z.string().min(1),
     sport: z.string().min(1),
     start_at_utc: z.string(),
-    access_mode: AccessModeSchema,
+    access_mode: z.literal('owner'),
+    owner_user_id: z.string().uuid(),
     season_id: z.string().uuid().optional(),
     planification_id: z.string().uuid().optional(),
     summary: z.string().optional(),
   })
   .strict();
 
-export const ActivityReadSchema = z.discriminatedUnion('access_mode', [
-  ActivityReadBaseSchema.extend({
-    access_mode: z.literal('owner'),
-    owner_user_id: z.string().uuid(),
-  }).strict(),
-  ActivityReadBaseSchema.extend({
+const ActivityPublicSchema = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string().min(1),
+    sport: z.string().min(1),
+    start_at_utc: z.string(),
     access_mode: z.literal('public'),
     owner_user_id: z.string().uuid().optional(),
-  }).strict(),
+    summary: z.string().optional(),
+  })
+  .strict();
+
+export const ActivityReadSchema = z.discriminatedUnion('access_mode', [
+  ActivityOwnerSchema,
+  ActivityPublicSchema,
 ]);
 export type ActivityRead = z.infer<typeof ActivityReadSchema>;
 export const ActivityReadPageSchema = z

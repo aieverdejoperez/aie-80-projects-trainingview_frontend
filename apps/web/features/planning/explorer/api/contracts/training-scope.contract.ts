@@ -16,7 +16,8 @@ export const CursorPageSchema = z
 
 export function normalizeTrainingScope(value: string | null | undefined): TrainingReadScope {
   if (!value) return 'own';
-  return TrainingReadScopeSchema.parse(value.toLowerCase());
+  const parsed = TrainingReadScopeSchema.safeParse(value.toLowerCase());
+  return parsed.success ? parsed.data : 'own';
 }
 
 export function normalizeOwnerUserId(value: string | null | undefined): string | undefined {

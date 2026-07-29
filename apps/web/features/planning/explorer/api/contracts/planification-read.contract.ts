@@ -1,33 +1,37 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
-import {
-  AccessModeSchema,
-  type TrainingListParams,
-  toTrainingSearchParams,
-} from './training-scope.contract';
+import { type TrainingListParams, toTrainingSearchParams } from './training-scope.contract';
 
-const PlanificationBaseSchema = z
+const PlanificationCycleSchema = z
+  .object({ name: z.string(), start_date: z.string(), end_date: z.string() })
+  .strict();
+
+const PlanificationOwnerSchema = z
   .object({
     id: z.string().uuid(),
     name: z.string().min(1),
-    access_mode: AccessModeSchema,
+    access_mode: z.literal('owner'),
+    owner_user_id: z.string().uuid(),
     season_id: z.string().uuid().optional(),
     season_name: z.string().min(1).optional(),
-    cycles: z
-      .array(z.object({ name: z.string(), start_date: z.string(), end_date: z.string() }).strict())
-      .optional(),
+    cycles: z.array(PlanificationCycleSchema).optional(),
+  })
+  .strict();
+
+const PlanificationPublicSchema = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string().min(1),
+    access_mode: z.literal('public'),
+    season_id: z.string().uuid().optional(),
+    season_name: z.string().min(1).optional(),
+    cycles: z.array(PlanificationCycleSchema).optional(),
   })
   .strict();
 
 export const PlanificationReadSchema = z.discriminatedUnion('access_mode', [
-  PlanificationBaseSchema.extend({
-    access_mode: z.literal('owner'),
-    owner_user_id: z.string().uuid(),
-  }).strict(),
-  PlanificationBaseSchema.extend({
-    access_mode: z.literal('public'),
-    owner_user_id: z.string().uuid().optional(),
-  }).strict(),
+  PlanificationOwnerSchema,
+  PlanificationPublicSchema,
 ]);
 export type PlanificationRead = z.infer<typeof PlanificationReadSchema>;
 export const PlanificationReadPageSchema = z

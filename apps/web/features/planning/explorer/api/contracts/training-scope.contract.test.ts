@@ -14,6 +14,7 @@ describe('training explorer contracts', () => {
   it('defaults missing scope to own and rejects unknown scopes', () => {
     expect(normalizeTrainingScope(undefined)).toBe('own');
     expect(normalizeTrainingScope('PUBLIC')).toBe('public');
+    expect(normalizeTrainingScope('invalid')).toBe('own');
     expect(() => TrainingReadScopeSchema.parse('private')).toThrow();
   });
 
@@ -39,6 +40,29 @@ describe('training explorer contracts', () => {
     });
     expect(planification).not.toHaveProperty('season_id');
     expect(planification).not.toHaveProperty('season_name');
+  });
+
+  it('accepts public planification context when the parent is public', () => {
+    const planification = PlanificationReadSchema.parse({
+      id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      name: 'Pública con padre público',
+      access_mode: 'public',
+      season_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      season_name: 'Temporada pública',
+    });
+    expect(planification.season_id).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    expect(planification.season_name).toBe('Temporada pública');
+  });
+
+  it('rejects owner identity in a public planification projection', () => {
+    expect(() =>
+      PlanificationReadSchema.parse({
+        id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        name: 'Pública con propietario expuesto',
+        access_mode: 'public',
+        owner_user_id: '22222222-2222-4222-8222-222222222222',
+      }),
+    ).toThrow();
   });
 
   it('validates owner/public unions and rejects sensitive fields', () => {
@@ -68,6 +92,19 @@ describe('training explorer contracts', () => {
     ).toThrow();
   });
 
+  it('rejects private parent identifiers in public activity projections', () => {
+    expect(() =>
+      ActivityReadSchema.parse({
+        id: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+        name: 'Pública con padre privado',
+        sport: 'cycling',
+        start_at_utc: '2026-07-29T07:00:00Z',
+        access_mode: 'public',
+        season_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        planification_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      }),
+    ).toThrow();
+  });
   it('normalizes owner filters and deduplicates all scope', () => {
     expect(normalizeOwnerUserId('not-a-uuid')).toBeUndefined();
     expect(

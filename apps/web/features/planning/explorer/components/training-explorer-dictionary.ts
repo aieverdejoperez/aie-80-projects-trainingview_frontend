@@ -13,9 +13,14 @@ type TrainingExplorerDictionary = {
   viewDetail: string;
   retry: string;
   error: string;
+  noOwn: string;
   noPublic: string;
   noResults: string;
+  noContext: string;
   unavailable: string;
+  authenticationRequired: string;
+  validationError: string;
+  conflictError: string;
   loading: string;
   back: string;
   manageSeason: string;
@@ -36,9 +41,14 @@ const es: TrainingExplorerDictionary = {
   viewDetail: 'Ver detalle',
   retry: 'Reintentar',
   error: 'No se pudo cargar el explorador.',
+  noOwn: 'No tienes registros propios disponibles.',
   noPublic: 'No hay registros públicos disponibles.',
   noResults: 'No hay registros para este alcance.',
+  noContext: 'Sin contexto público',
   unavailable: 'Recurso no disponible',
+  authenticationRequired: 'La sesión es necesaria para consultar este recurso.',
+  validationError: 'La solicitud no es válida.',
+  conflictError: 'El recurso cambió. Vuelve a intentarlo.',
   loading: 'Cargando detalle…',
   back: 'Volver al explorador',
   manageSeason: 'Gestionar temporada',

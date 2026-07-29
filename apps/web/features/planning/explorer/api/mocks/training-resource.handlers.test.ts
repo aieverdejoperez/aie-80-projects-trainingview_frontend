@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isTrainingRequestAuthenticated,
   paginateTrainingResourceItems,
   selectTrainingResourceItems,
 } from './training-resource.handlers';
@@ -38,5 +39,29 @@ describe('training resource MSW semantics', () => {
     const second = paginateTrainingResourceItems([{ id: 'one' }, { id: 'two' }], first.next_cursor);
     expect(first).toEqual({ items: [{ id: 'one' }], next_cursor: 'page-2' });
     expect(second).toEqual({ items: [{ id: 'two' }], next_cursor: null });
+  });
+
+  it('does not repeat items when equal dates span cursor pages', () => {
+    const sameDate = [
+      { id: 'one', start_at_utc: '2026-07-29T07:00:00Z' },
+      { id: 'two', start_at_utc: '2026-07-29T07:00:00Z' },
+    ];
+    const first = paginateTrainingResourceItems(sameDate);
+    const second = paginateTrainingResourceItems(sameDate, first.next_cursor);
+    expect(first.items.map((item) => (item as { id: string }).id)).toEqual(['one']);
+    expect(second.items.map((item) => (item as { id: string }).id)).toEqual(['two']);
+  });
+  it('requires an authenticated request for training resources', () => {
+    expect(isTrainingRequestAuthenticated(new Request('https://example.test'))).toBe(false);
+    expect(
+      isTrainingRequestAuthenticated(
+        new Request('https://example.test', { headers: { Authorization: 'Bearer test' } }),
+      ),
+    ).toBe(true);
+    expect(
+      isTrainingRequestAuthenticated(
+        new Request('https://example.test', { headers: { Cookie: 'tv_session=true' } }),
+      ),
+    ).toBe(true);
   });
 });

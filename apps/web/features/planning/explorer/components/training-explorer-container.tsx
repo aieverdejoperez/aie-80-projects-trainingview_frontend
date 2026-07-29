@@ -57,7 +57,10 @@ export function TrainingExplorerContainer() {
         : resource === 'planification'
           ? ROUTES.app.training.planifications.byId()
           : ROUTES.app.training.activities.byId();
-    router.push(`${template.replace(/\[[^\]]+\]/, item.id)}?resource=${resource}&scope=${scope}`);
+    const detailParams = new URLSearchParams(params.toString());
+    detailParams.set('resource', resource);
+    detailParams.set('scope', scope);
+    router.push(buildTrainingDetailUrl(template, item.id, detailParams));
   };
   return (
     <TrainingExplorerView
@@ -78,4 +81,12 @@ export function TrainingExplorerContainer() {
 
 function parseResource(value: string | null): ExplorerResource {
   return value === 'planification' || value === 'activity' ? value : 'season';
+}
+
+export function buildTrainingDetailUrl(
+  template: string,
+  id: string,
+  params: URLSearchParams,
+): string {
+  return `${template.replace(/\[[^\]]+\]/, id)}?${params.toString()}`;
 }

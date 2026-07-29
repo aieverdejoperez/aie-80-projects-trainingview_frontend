@@ -680,7 +680,17 @@ export const Events = {
     category: 'analytics',
     description: 'User opened a library item.',
   },
-  'app.training.explore.load-more': {
+  'app.training.explore.resource_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer resource type.',
+    props: { resource: ['season', 'planification', 'activity'] },
+  },
+  'app.training.explore.scope_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer scope.',
+    props: { scope: ['own', 'public', 'all'] },
+  },
+  'app.training.explore.load_more': {
     category: 'analytics',
     description: 'User loaded another training explorer page.',
   },

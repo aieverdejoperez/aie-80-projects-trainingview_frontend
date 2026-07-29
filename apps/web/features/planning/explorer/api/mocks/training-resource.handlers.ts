@@ -132,6 +132,7 @@ export function paginateTrainingResourceItems(items: unknown[], cursor: string |
 }
 
 function page(items: unknown[], request: Request) {
+  if (!isTrainingRequestAuthenticated(request)) return unauthorizedResponse();
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') ?? 'own';
   const ownerFilter = url.searchParams.get('owner_user_id');
@@ -160,10 +161,29 @@ export const trainingResourceHandlers = [
 ];
 
 function detail(items: unknown[], id: string, request: Request) {
+  if (!isTrainingRequestAuthenticated(request)) return unauthorizedResponse();
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') ?? 'own';
   const visible = preferOwner(items.filter((item) => isVisible(item, scope, null)));
   const item = visible.find((candidate) => (candidate as { id: string }).id === id);
   if (!item) return HttpResponse.json({ error_code: 'resource_not_found' }, { status: 404 });
   return HttpResponse.json(item);
+}
+
+export function isTrainingRequestAuthenticated(request: Request): boolean {
+  const authorization = request.headers.get('authorization');
+  if (authorization?.toLowerCase().startsWith('bearer ')) return true;
+  return (
+    request.headers
+      .get('cookie')
+      ?.split(';')
+      .some((part) => part.trim() === 'tv_session=true') ?? false
+  );
+}
+
+function unauthorizedResponse() {
+  return HttpResponse.json(
+    { error_code: 'authentication_required', error_message: 'Authentication required.' },
+    { status: 401 },
+  );
 }

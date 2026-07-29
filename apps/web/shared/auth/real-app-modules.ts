@@ -160,6 +160,12 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
+    'GET training/seasons$',
+    'GET training/seasons/:id$',
+    'GET training/planifications$',
+    'GET training/planifications/:id$',
+    'GET training/activities$',
+    'GET training/activities/:id$',
     'season/list',
     'season/create',
     // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la
