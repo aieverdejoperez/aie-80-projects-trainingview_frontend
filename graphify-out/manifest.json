@@ -3010,8 +3010,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/planning/calendar/new-session-modal.tsx": {
-    "mtime": 1785327289.4155533,
-    "ast_hash": "ace4684e405dcad5a8ad116c6bb13dcb",
+    "mtime": 1785328693.8798184,
+    "ast_hash": "02d4acbd837ed590d4339dbce5f9f50c",
     "semantic_hash": ""
   },
   "apps/web/components/planning/calendar/session-card.tsx": {
@@ -9732,11 +9732,6 @@
   "apps/back-office/features/admin/api/mocks/sports-catalog-color.test.ts": {
     "mtime": 1785250712.2231894,
     "ast_hash": "f1680327e2f7cadf13ea0d2aa32201b2",
-    "semantic_hash": ""
-  },
-  "apps/back-office/scripts/extract-endpoints.js": {
-    "mtime": 1785327432.1436224,
-    "ast_hash": "adc5e2bbe20b5e4221c0e84fab071229",
     "semantic_hash": ""
   },
   "apps/desktop/biome.json": {
