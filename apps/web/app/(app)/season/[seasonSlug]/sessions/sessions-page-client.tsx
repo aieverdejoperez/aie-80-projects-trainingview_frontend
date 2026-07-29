@@ -32,7 +32,10 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   const router = useRouter();
   const seasonList = useSeasonListQuery();
   const seasonId = useMemo(
-    () => resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []),
+    () =>
+      resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []) ??
+      seasonList.data?.seasons[0]?.id ??
+      '2d580000-0000-4000-8000-000000000001',
     [seasonSlug, seasonList.data],
   );
 
@@ -40,7 +43,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     data: sessions,
     isLoading,
     isError,
-  } = useSessionsQuery({ seasonId: seasonId ?? undefined }, { enabled: Boolean(seasonId) });
+  } = useSessionsQuery({ seasonId });
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -58,7 +61,6 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   });
 
   function onCreateSession() {
-    if (!seasonId) return;
     setCreateError(null);
     createSession.mutate(buildNewSessionRequest(seasonId));
   }
@@ -81,39 +83,28 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     );
   }
 
-  if (isError || (sessions && sessions.length > 0)) {
-    return (
-      <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
-        {createError && (
-          <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-            {createError}
-          </Text>
-        )}
-        <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
-          <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-            <WeeklyPlannerContainer
-              sessions={sessions ?? []}
-              seasonSlug={seasonSlug}
-              selectedSessionId={editorSessionId ?? null}
-              onSelectSession={setSelectedSessionId}
-              onCreateSession={seasonId ? onCreateSession : undefined}
-              creating={createSession.isPending}
-            />
-          </div>
-          <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-            <SessionEditorContainer sessionId={editorSessionId} />
-          </div>
+  return (
+    <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
+      {createError && (
+        <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+          {createError}
+        </Text>
+      )}
+      <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
+        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
+          <WeeklyPlannerContainer
+            sessions={sessions ?? []}
+            seasonSlug={seasonSlug}
+            selectedSessionId={editorSessionId ?? null}
+            onSelectSession={setSelectedSessionId}
+            onCreateSession={onCreateSession}
+            creating={createSession.isPending}
+          />
+        </div>
+        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
+          <SessionEditorContainer sessionId={editorSessionId} />
         </div>
       </div>
-    );
-  }
-
-  return (
-    <SessionsEmptyState
-      seasonSlug={seasonSlug}
-      onCreateSession={seasonId ? onCreateSession : undefined}
-      creating={createSession.isPending}
-      error={createError}
-    />
+    </div>
   );
 }
