@@ -1,5 +1,6 @@
 'use client';
 
+import { defaultSportColor } from '@/shared/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -50,7 +51,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
   if (!open) return null;
 
   const sportName: SportGlyphName = (session?.sport || 'cycling') as SportGlyphName;
-  const sportColor = `var(--color-sport-${sportName})`;
+  const sportColor = defaultSportColor(sportName);
 
   const getMetricsForSport = () => {
     switch (sportName) {

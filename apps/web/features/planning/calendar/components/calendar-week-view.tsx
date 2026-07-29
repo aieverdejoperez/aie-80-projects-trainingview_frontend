@@ -3,6 +3,7 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
@@ -401,7 +402,7 @@ function VerticalSessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
@@ -464,7 +465,7 @@ function VerticalSessionChip({
   let chipStyleClass = 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
   let chipInlineStyle: React.CSSProperties = {};
 
-  if (chip.sport) {
+  if (chip.sport || chip.sportColor) {
     if (isCompleted) {
       // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
       chipStyleClass = 'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';

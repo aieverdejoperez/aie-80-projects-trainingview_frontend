@@ -33,6 +33,7 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import {
   presentationOf,
   type SportPresentationResolver,
@@ -179,7 +180,10 @@ export function toChip(ev: CalendarEvent, resolve?: SportPresentationResolver): 
 
   const presentation = presentationOf(ev, resolve);
   const sport = (presentation.sport as CalendarSport | null) ?? sportOf(ev);
-  const sportColor = presentation.sportColor;
+  const sportColor =
+    presentation.sportColor && presentation.sportColor !== 'var(--color-text-strong)'
+      ? presentation.sportColor
+      : defaultSportColor(sport);
 
   let computedDist = distanceKm;
   if (computedDist === undefined && sport) {

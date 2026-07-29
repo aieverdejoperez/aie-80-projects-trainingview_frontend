@@ -13,6 +13,7 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
+import { defaultSportColor } from '@/shared/sports-catalog';
 import type { SportGlyphName } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
@@ -87,8 +88,7 @@ export function getChipStyle(chip: CalendarDayChip) {
     };
   }
 
-  const sportColor =
-    chip.sportColor || (chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)');
+  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
   if (status === 'completed') {
     // REALIZADA (Diseño Biblioteca/Figma: Tarjeta Blanca + Borde SÓLIDO 2px del deporte + Tile SÓLIDO con Icono Blanco + Texto Ónix)

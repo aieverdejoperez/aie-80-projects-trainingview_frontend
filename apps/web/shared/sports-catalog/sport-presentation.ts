@@ -128,6 +128,24 @@ export function sportColor(sport: Pick<Sport, 'colorHex'> | null | undefined): s
   return sportColorFromHex(sport?.colorHex);
 }
 
+export const DEFAULT_SPORT_COLORS: Record<string, string> = {
+  running: '#1E824C',
+  cycling: '#CF5F13',
+  swimming: '#1D62B8',
+  trail: '#7C3AED',
+  strength: '#7C4F35',
+  triathlon: '#06B6D4',
+  kayak: '#14B8A6',
+  canoe: '#0284C7',
+  yoga: '#EC4899',
+  climbing: '#8B5CF6',
+};
+
+export function defaultSportColor(sport: string | null | undefined): string {
+  if (!sport) return NEUTRAL_SPORT_COLOR;
+  return DEFAULT_SPORT_COLORS[sport.toLowerCase()] ?? NEUTRAL_SPORT_COLOR;
+}
+
 /** `true` si el color efectivo es el neutro (el deporte se pinta sin identidad propia). */
 export function isNeutralSportColor(color: string): boolean {
   return color === NEUTRAL_SPORT_COLOR;

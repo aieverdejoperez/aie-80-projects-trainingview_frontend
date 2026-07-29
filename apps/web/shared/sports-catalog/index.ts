@@ -38,7 +38,9 @@ export {
 // no en cada pantalla para que la regla "deporte desconocido → neutro" sea una sola,
 // y no seis mapas escritos a mano que caen cada uno a un deporte distinto.
 export {
+  DEFAULT_SPORT_COLORS,
   NEUTRAL_SPORT_COLOR,
+  defaultSportColor,
   isNeutralSportColor,
   normalizeSportCode,
   sportColor,
