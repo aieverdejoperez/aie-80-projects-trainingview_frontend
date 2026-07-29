@@ -73,6 +73,13 @@
   --color-zone-4: #ff8a00; /* Z4 — rojo (umbral láctico) */
   --color-zone-5: #ff3b30; /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+  /* Tinta SOBRE las bandas claras Z1–Z3. INVARIANTE por la misma razón que las zonas:
+     el fondo es el dato (la intensidad), no una superficie del tema, así que no se
+     invierte en los temas oscuros. Si el texto encima sí se invirtiera —como pasaba con
+     --color-text-strong, blanco en los 4 temas oscuros— quedaba en 1,2:1 sobre el verde
+     de Z1: invisible. Mismo criterio que --color-on-primary sobre el fondo de marca.
+     Token propio y no un alias porque la rampa de zonas puede cambiar sin tocar la marca. */
+  --color-on-zone: #1a1c1d;
 
   /* Data Streams (Métricas) */
   --color-stream-speed: #1668b8;
