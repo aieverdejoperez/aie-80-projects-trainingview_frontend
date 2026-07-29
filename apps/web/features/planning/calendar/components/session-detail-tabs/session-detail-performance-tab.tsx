@@ -132,8 +132,11 @@ export function SessionDetailPerformanceTab() {
               className="flex items-center gap-1.5 font-bold text-xs"
               style={{ color: 'var(--color-label)' }}
             >
-              <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--color-label)' }} /> ---
-              histórico 90 días
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: 'var(--color-label)' }}
+              />{' '}
+              --- histórico 90 días
             </span>
           </div>
         </div>
@@ -301,7 +304,10 @@ export function SessionDetailPerformanceTab() {
                 >
                   {z.zone}
                 </span>
-                <span className="w-20 text-3xs font-bold shrink-0" style={{ color: 'var(--color-label)' }}>
+                <span
+                  className="w-20 text-3xs font-bold shrink-0"
+                  style={{ color: 'var(--color-label)' }}
+                >
                   {z.title}
                 </span>
                 <div className="h-3 w-full overflow-hidden rounded-full bg-[color:var(--color-text-strong)]">
@@ -326,7 +332,10 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* FOOTER SUBTEXT */}
-      <span className="text-center text-[11px] font-semibold pt-2" style={{ color: 'var(--color-label)' }}>
+      <span
+        className="text-center text-[11px] font-semibold pt-2"
+        style={{ color: 'var(--color-label)' }}
+      >
         FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
         Garmin Edge 530
       </span>

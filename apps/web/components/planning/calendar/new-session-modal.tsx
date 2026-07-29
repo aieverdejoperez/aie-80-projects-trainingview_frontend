@@ -33,8 +33,6 @@
 import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
-import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
-import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
@@ -94,7 +92,7 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
 
 type ModalStep = 'browse' | 'form';
 
-import React from 'react';
+import type React from 'react';
 interface TipoDef {
   id: string;
   label: string;
@@ -389,12 +387,14 @@ export function NewSessionModal({
       CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
       '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
 
-    const statusMap: Record<string, string> = {
-      planificada: 'draft',
-      programada: 'scheduled',
-      realizada: 'completed',
-    };
-    const targetStatus = input.statusFilter ? (statusMap[input.statusFilter] ?? 'draft') : 'draft';
+    // NOTA: aquí se calculaba un `targetStatus` (planificada→draft, programada→scheduled,
+    // realizada→completed) a partir de un `input.statusFilter` que el tipo del parámetro
+    // nunca declaró, y el resultado no se usaba en ninguna parte. No se puede usar:
+    // `CreateActivityRequestSchema` es `.strict()` y NO tiene campo de estado, así que
+    // mandarlo haría fallar el parseo antes de salir del navegador. Se retira el cálculo
+    // muerto en vez de declarar el campo: eso habría compilado dejando código que finge
+    // hacer algo que el contrato no permite. El alta sigue creándose como borrador.
+    // Para elegir el estado al crear hace falta primero el campo en el contrato (BE).
 
     submittingRef.current = true;
     setSubmitError(null);

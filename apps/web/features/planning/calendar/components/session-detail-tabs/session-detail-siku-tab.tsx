@@ -303,9 +303,12 @@ export function SessionDetailSikuTab({
     if (!editForm) return;
 
     let badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
-    if (targetZone === 'Z1') badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
-    else if (targetZone === 'Z2') badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
-    else if (targetZone === 'Z3') badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
+    if (targetZone === 'Z1')
+      badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
+    else if (targetZone === 'Z2')
+      badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
+    else if (targetZone === 'Z3')
+      badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
     else if (targetZone === 'Z4') badgeColor = 'bg-[color:var(--color-zone-4)] text-white';
     else if (targetZone === 'Z5') badgeColor = 'bg-[color:var(--color-zone-5)] text-white';
 
@@ -447,7 +450,12 @@ export function SessionDetailSikuTab({
       id: newId,
       badgeText: 'Z1',
       badgeColor: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
-      zonesList: [{ code: 'Z1', color: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]' }],
+      zonesList: [
+        {
+          code: 'Z1',
+          color: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+        },
+      ],
       title: '',
       subtitle: 'Personalizado',
       distance: '1.0 km',
@@ -476,16 +484,22 @@ export function SessionDetailSikuTab({
     if (!editForm) return;
 
     let badgeColor = editForm.badgeColor;
-    if (editForm.zonaObjetivo === 'Z1') badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
-    else if (editForm.zonaObjetivo === 'Z2') badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
-    else if (editForm.zonaObjetivo === 'Z3') badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
-    else if (editForm.zonaObjetivo === 'Z4') badgeColor = 'bg-[color:var(--color-zone-4)] text-white';
-    else if (editForm.zonaObjetivo === 'Z5') badgeColor = 'bg-[color:var(--color-zone-5)] text-white';
+    if (editForm.zonaObjetivo === 'Z1')
+      badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z2')
+      badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z3')
+      badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z4')
+      badgeColor = 'bg-[color:var(--color-zone-4)] text-white';
+    else if (editForm.zonaObjetivo === 'Z5')
+      badgeColor = 'bg-[color:var(--color-zone-5)] text-white';
 
     const savedForm: IntervalBlock = {
       ...editForm,
       badgeText: editForm.zonaObjetivo || editForm.badgeText || 'Z1',
-      badgeColor: badgeColor || 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+      badgeColor:
+        badgeColor || 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
       zonesList:
         editForm.isMultiZone && editForm.multiZones
           ? editForm.multiZones.map((z) => ({
@@ -495,7 +509,9 @@ export function SessionDetailSikuTab({
           : [
               {
                 code: editForm.zonaObjetivo || 'Z1',
-                color: badgeColor || 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+                color:
+                  badgeColor ||
+                  'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
               },
             ],
     };
@@ -601,8 +617,13 @@ export function SessionDetailSikuTab({
 
       const validatedPayload = SaveLibrarySessionSchema.parse(payload);
 
-      if (onSaveToLibrary && payload.blocks?.[0]) {
-        onSaveToLibrary(payload.blocks[0]);
+      // Se avisa con el bloque LOCAL ya tipado, no con el que acaba de pasar por
+      // `SikuIntervalBlockSchema` (que es `z.record(z.unknown())`: no valida nada y
+      // devuelve el valor sin tipo). Es el mismo objeto por los dos caminos; la vuelta
+      // por el payload solo le quitaba el tipo, y era lo que obligaba a un `any`.
+      const savedBlock = activeBlock ?? blocks[0];
+      if (onSaveToLibrary && savedBlock) {
+        onSaveToLibrary(savedBlock);
       }
 
       saveLibrarySessionMutation
@@ -920,7 +941,12 @@ export function SessionDetailSikuTab({
           id: `block-short-1`,
           badgeText: 'Z2',
           badgeColor: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]',
-          zonesList: [{ code: 'Z2', color: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]' }],
+          zonesList: [
+            {
+              code: 'Z2',
+              color: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]',
+            },
+          ],
           title: '',
           subtitle: 'Z1 a Z2',
           distance: '1.0 km',
@@ -938,7 +964,12 @@ export function SessionDetailSikuTab({
           id: `block-short-2`,
           badgeText: 'Z3',
           badgeColor: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]',
-          zonesList: [{ code: 'Z3', color: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]' }],
+          zonesList: [
+            {
+              code: 'Z3',
+              color: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]',
+            },
+          ],
           title: '',
           subtitle: '3×8 min Umbral',
           distance: '3.0 km',
