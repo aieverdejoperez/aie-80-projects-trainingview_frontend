@@ -1,4 +1,27 @@
 'use client';
+// R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
+// Estructura: 1) Header título · 2) DEPORTE → MODALIDAD (catálogo real, en cascada) ·
+// 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
+// con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
+//
+// FLUJO REAL: al crear se envía un único POST /activities con la información
+// prescriptiva dentro de `sessionPlan`. El backend conserva ese snapshot sin crear
+// un SessionPlan de la jerarquía ni asociarlo a un microciclo.
+// El selector se alimenta de GET /sports-catalog/{sports,disciplines} y mapea por
+// `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
+// `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
+// desde donde estaba. Error del backend → banner visible; doble-submit
+// bloqueado (isPending + guarda de reentrada). Este cableado entre features
+// (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
+//
+// SELECTOR EN CASCADA (2026-07-28). Antes el campo rotulado "Deporte" listaba las 41
+// MODALIDADES del catálogo, planas y sin agrupar: "Acuatlón, Asfalto, Body Pump, Campo
+// a través, Ciclocross, Gravel, HIIT, MTB, Spinning, TRX…" bajo una etiqueta que
+// promete deportes. Ahora se elige primero el DEPORTE y después su MODALIDAD (filtrada
+// por `sportId`). Lo que se persiste sigue siendo el `sportDisciplineId` de la
+// modalidad: sólo cambia cómo se llega hasta él. De paso la identidad visual queda más
+// limpia — el pictograma y el color salen del deporte padre, que ahora es una elección
+// explícita del usuario y no una deducción a partir de la modalidad.
 
 // figma-frame: 17198:25851 (Nueva sesión modal — Centrado Perfecto, Grid 3x2 Deportes, Biblioteca Ampliada & Invalidation de Calendario)
 // Especificación exacta:
@@ -170,18 +193,10 @@ export function NewSessionModal({
   const params = useParams<{ seasonSlug?: string }>();
   const ownedSeasons = useOwnedSeasons();
   const activeSeason = useActiveSeason();
-
-  const currentSeasonId = useMemo(() => {
-    if (params?.seasonSlug) {
-      const resolved = resolveSeasonIdFromSlug(params.seasonSlug, ownedSeasons);
-      if (resolved) return resolved;
-    }
-    return activeSeason?.id || ownedSeasons[0]?.id || '2d580000-0000-4000-8000-000000000001';
-  }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
-
-  const createSessionMutation = useCreateSessionMutation();
   const createActivityMutation = useCreateActivityMutation();
-  const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
+  const isSaving = createActivityMutation.isPending;
+  // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
+  // colarse en el mismo tick antes del re-render (el bug del doble POST en beta).
   const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -333,10 +348,19 @@ export function NewSessionModal({
     });
   }, [libraryData, selectedTipo, selectedSport]);
 
+  /**
+   * Flujo real de creación (CA-ALTA-008): 1) sesión prescriptiva con el título y la
+   * fecha del día → 2) alta de la actividad planificada con la disciplina real, el
+   * hueco del día y el sessionId como snapshot → 3) la mutación del alta invalida
+   * ['planning','calendar'] (el evento aparece sin recargar) y se cierra el modal.
+   * Cualquier fallo se muestra en el banner del modal, nunca solo en consola.
+   */
   const runCreateFlow = async (input: {
     title: string;
     durationMin: number;
-    statusFilter?: 'planificada' | 'programada' | 'realizada' | string;
+    description?: string;
+    distanceKm?: number;
+    zone?: IntensityZone | null;
   }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
@@ -375,21 +399,28 @@ export function NewSessionModal({
     submittingRef.current = true;
     setSubmitError(null);
     try {
-      const seasonId = currentSeasonId;
-      const session = await createSessionMutation.mutateAsync({
-        date,
-        time: START_HOUR_UTC,
-        seasonId,
-        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport),
-        title: input.title,
-      });
-
       await createActivityMutation.mutateAsync({
-        sportDisciplineId: effectiveDisciplineId,
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
-        durationMinutes: input.durationMin,
-        sessionId: session.id,
-        seasonId,
+        seasonId: activeSeason?.id ?? '2d580000-0000-4000-8000-000000000001',
+        sessionPlan: {
+          sportDisciplineId: effectiveDisciplineId,
+          name: input.title,
+          type: 'training',
+          durationMinutes: input.durationMin,
+          intensity: 'moderate',
+          description: input.description?.trim() ?? '',
+          category: 'sport',
+          distanceKm: input.distanceKm ?? null,
+          zones: input.zone
+            ? [
+                {
+                  zone: input.zone,
+                  minutes: input.durationMin,
+                  distanceKm: null,
+                },
+              ]
+            : [],
+        },
       });
 
       // INVALIDACIÓN CRÍTICA DE CACHE TANSTACK QUERY PARA RE-RENDER INMEDIATO EN EL CALENDARIO
@@ -411,7 +442,7 @@ export function NewSessionModal({
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
-      statusFilter,
+      description: item.description,
     });
   };
 
@@ -432,6 +463,9 @@ export function NewSessionModal({
     void runCreateFlow({
       title: title.trim(),
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
+      description,
+      distanceKm: typeof distance === 'number' ? distance : undefined,
+      zone,
     });
   };
 

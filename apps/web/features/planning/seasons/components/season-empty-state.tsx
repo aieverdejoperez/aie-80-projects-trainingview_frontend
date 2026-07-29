@@ -33,7 +33,11 @@ export function SeasonEmptyState() {
 
   const createMutation = useCreateSeasonMutation({
     onSuccess: (created) => {
-      upsertSeason({ id: created.id, name: created.name, sport: created.sport });
+      upsertSeason({
+        id: created.id,
+        name: created.name,
+        sportId: created.sport_id ?? undefined,
+      });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
       router.push(base);

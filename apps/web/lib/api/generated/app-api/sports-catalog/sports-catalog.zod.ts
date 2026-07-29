@@ -7,6 +7,15 @@
 import * as zod from 'zod';
 
 
+export const GetApiV1SportsCatalogDisciplinesResponseItem = zod.object({
+  "code": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "name": zod.string().nullish(),
+  "sportId": zod.string().uuid().optional()
+})
+export const GetApiV1SportsCatalogDisciplinesResponse = zod.array(GetApiV1SportsCatalogDisciplinesResponseItem)
+
 export const GetApiV1SportsCatalogMetricsVolumeQueryParams = zod.object({
   "durationSeconds": zod.number(),
   "unitValue": zod.number(),
@@ -17,4 +26,13 @@ export const GetApiV1SportsCatalogMetricsVolumeResponse = zod.object({
   "volume": zod.number().optional(),
   "volumeUnit": zod.string().nullish()
 })
+
+export const GetApiV1SportsCatalogSportsResponseItem = zod.object({
+  "code": zod.string().nullish(),
+  "colorHex": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "name": zod.string().nullish()
+})
+export const GetApiV1SportsCatalogSportsResponse = zod.array(GetApiV1SportsCatalogSportsResponseItem)
 

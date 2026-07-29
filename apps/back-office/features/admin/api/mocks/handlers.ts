@@ -153,13 +153,21 @@ function insertMockAdministrator(body: {
   const duplicateUsername = MOCK_USERS_DATASET.some((user) => user.name.toLowerCase() === username);
   if (duplicateEmail) {
     return {
-      error: { ok: false, code: 'duplicate_email', message: 'El email ya existe.' },
+      error: {
+        ok: false,
+        code: 'duplicate_email',
+        message: 'El email ya existe.',
+      },
       status: 409 as const,
     };
   }
   if (duplicateUsername) {
     return {
-      error: { ok: false, code: 'duplicate_username', message: 'El username ya existe.' },
+      error: {
+        ok: false,
+        code: 'duplicate_username',
+        message: 'El username ya existe.',
+      },
       status: 409 as const,
     };
   }
@@ -1820,7 +1828,10 @@ export const adminAuthHandlers = [
 
     switch (unitCode) {
       case 'm_per_s':
-        return HttpResponse.json({ volume: unitValue * durationSeconds, volumeUnit: 'm' });
+        return HttpResponse.json({
+          volume: unitValue * durationSeconds,
+          volumeUnit: 'm',
+        });
       case 'km_per_h':
         return HttpResponse.json({
           volume: (unitValue * durationSeconds * 1000) / 3600,
@@ -2635,9 +2646,10 @@ export const adminAuthHandlers = [
   http.post(`${API}/backoffice/sports-catalog/sports`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      code?: string;
       colorHex?: unknown;
     } | null;
-    if (!body?.name?.trim()) {
+    if (!body?.name?.trim() || !body.code?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
     // En el alta no hay color previo que conservar: omitido y vaciado acaban
@@ -2650,7 +2662,7 @@ export const adminAuthHandlers = [
     const sport = {
       id: nextCatalogId(),
       name,
-      code: slugifyCatalogCode(name),
+      code: body.code.trim(),
       colorHex: color.state === 'valid' ? color.colorHex : null,
       isActive: true,
     };
@@ -2660,7 +2672,9 @@ export const adminAuthHandlers = [
   // Baja / reactivación de un deporte. No borra: solo conmuta `isActive`, para que
   // el histórico de actividades que referencia su Guid siga resolviendo el nombre.
   http.put(`${API}/backoffice/sports-catalog/sports/:id/active`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+    const body = (await request.json().catch(() => null)) as {
+      isActive?: boolean;
+    } | null;
     const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
     const current = MOCK_SPORTS[idx];
     if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
@@ -2674,12 +2688,13 @@ export const adminAuthHandlers = [
   http.put(`${API}/backoffice/sports-catalog/sports/:id`, async ({ params, request }) => {
     const body = (await request.json().catch(() => null)) as {
       name?: string;
+      code?: string;
       colorHex?: unknown;
     } | null;
     const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);
     const current = MOCK_SPORTS[idx];
     if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-    if (!body?.name?.trim()) {
+    if (!body?.name?.trim() || !body.code?.trim()) {
       return HttpResponse.json({ error: 'name_required' }, { status: 400 });
     }
     // Las tres lecturas, como UpdateSport.cs: omitido conserva el color que ya
@@ -2694,7 +2709,12 @@ export const adminAuthHandlers = [
         : color.state === 'cleared'
           ? null
           : color.colorHex;
-    const updated = { ...current, name: body.name.trim(), colorHex };
+    const updated = {
+      ...current,
+      name: body.name.trim(),
+      code: body.code.trim(),
+      colorHex,
+    };
     MOCK_SPORTS[idx] = updated;
     return HttpResponse.json(updated);
   }),
@@ -2800,17 +2820,18 @@ export const adminAuthHandlers = [
     const body = (await request.json().catch(() => null)) as {
       sportId?: string;
       name?: string;
+      code?: string;
       exerciseIds?: string[];
       metricIds?: string[];
     } | null;
-    if (!body?.sportId || !body?.name?.trim()) {
+    if (!body?.sportId || !body?.name?.trim() || !body.code?.trim()) {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
     }
     const discipline = {
       id: nextCatalogId(),
       sportId: body.sportId,
       name: body.name.trim(),
-      code: slugifyCatalogCode(body.name.trim()),
+      code: body.code.trim(),
       exerciseIds: body.exerciseIds ?? [],
       metricIds: body.metricIds ?? [],
       isActive: true,
@@ -2822,7 +2843,9 @@ export const adminAuthHandlers = [
   http.put(
     `${API}/backoffice/sports-catalog/disciplines/:id/active`,
     async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as { isActive?: boolean } | null;
+      const body = (await request.json().catch(() => null)) as {
+        isActive?: boolean;
+      } | null;
       const idx = MOCK_DISCIPLINES.findIndex((d) => d.id === params.id);
       const current = MOCK_DISCIPLINES[idx];
       if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
@@ -2838,20 +2861,21 @@ export const adminAuthHandlers = [
     const body = (await request.json().catch(() => null)) as {
       sportId?: string;
       name?: string;
+      code?: string;
       exerciseIds?: string[];
       metricIds?: string[];
     } | null;
     const idx = MOCK_DISCIPLINES.findIndex((d) => d.id === params.id);
     const current = MOCK_DISCIPLINES[idx];
     if (!current) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-    if (!body?.sportId || !body?.name?.trim()) {
+    if (!body?.sportId || !body?.name?.trim() || !body.code?.trim()) {
       return HttpResponse.json({ error: 'invalid' }, { status: 400 });
     }
     const updated = {
       ...current,
       sportId: body.sportId,
       name: body.name.trim(),
-      code: slugifyCatalogCode(body.name.trim()),
+      code: body.code.trim(),
       exerciseIds: body.exerciseIds ?? current.exerciseIds,
       metricIds: body.metricIds ?? current.metricIds,
     };
@@ -3054,7 +3078,9 @@ export const adminAuthHandlers = [
   // ─── Identity access catalog · roles & permissions text management ─────────
   http.get(`${API}/backoffice/catalog/roles`, () => HttpResponse.json(getRoleCatalogFixtures())),
   http.put(`${API}/backoffice/catalog/roles/:id/description`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { displayName?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      displayName?: string;
+    } | null;
     if (!body?.displayName?.trim()) {
       return HttpResponse.json({ error: 'display_name_required' }, { status: 400 });
     }
@@ -3066,7 +3092,9 @@ export const adminAuthHandlers = [
   http.post(
     `${API}/backoffice/catalog/roles/:id/translations/:locale`,
     async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as { displayName?: string } | null;
+      const body = (await request.json().catch(() => null)) as {
+        displayName?: string;
+      } | null;
       if (!body?.displayName?.trim()) {
         return HttpResponse.json({ error: 'display_name_required' }, { status: 400 });
       }
@@ -3084,7 +3112,9 @@ export const adminAuthHandlers = [
     HttpResponse.json(getPermissionCatalogFixtures()),
   ),
   http.put(`${API}/backoffice/catalog/permissions/:id/description`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { description?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      description?: string;
+    } | null;
     if (!body?.description?.trim()) {
       return HttpResponse.json({ error: 'description_required' }, { status: 400 });
     }
@@ -3096,7 +3126,9 @@ export const adminAuthHandlers = [
   http.post(
     `${API}/backoffice/catalog/permissions/:id/translations/:locale`,
     async ({ params, request }) => {
-      const body = (await request.json().catch(() => null)) as { description?: string } | null;
+      const body = (await request.json().catch(() => null)) as {
+        description?: string;
+      } | null;
       if (!body?.description?.trim()) {
         return HttpResponse.json({ error: 'description_required' }, { status: 400 });
       }

@@ -45,7 +45,7 @@ vi.mock('@/features/planning/seasons/components/season-visibility-control', () =
 
 import SeasonSlugLayout from '@/app/(app)/season/[seasonSlug]/layout';
 
-const SEASON_A: SeasonRef = { id: 'plan_aaaaaa_1a2b3c', name: 'Temporada A', sport: 'running' };
+const SEASON_A: SeasonRef = { id: 'plan_aaaaaa_1a2b3c', name: 'Temporada A' };
 
 function seed(seasons: SeasonRef[], activeSeasonId: string) {
   useSeasonStore.setState({ seasons, activeSeasonId, hydrated: true, ownerUserId: 'user-1' });

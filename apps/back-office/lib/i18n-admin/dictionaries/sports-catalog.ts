@@ -21,6 +21,7 @@ export interface SportsCatalogDict {
     category: string;
   };
   columns: {
+    code: string;
     name: string;
     color: string;
     sport: string;
@@ -233,6 +234,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       category: 'Nueva categoría',
     },
     columns: {
+      code: 'Código',
       name: 'Nombre',
       color: 'Color',
       sport: 'Deporte',

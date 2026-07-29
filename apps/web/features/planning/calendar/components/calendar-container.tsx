@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
+import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { useCalendarViewQuery } from '../api/queries';
 import {
@@ -33,6 +33,11 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
+import {
+  type CalendarSportPresentation,
+  type SportPresentationResolver,
+  useSportPresentationResolver,
+} from '../lib/sport-presentation';
 import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
@@ -42,7 +47,6 @@ import type {
   CalendarDayDetailVM,
   CalendarMonthGrid,
   CalendarSeasonSummaryVM,
-  CalendarSport,
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
@@ -91,60 +95,16 @@ export function applyOptimisticMove(
   );
 }
 
-function sportOf(event: CalendarEvent): CalendarSport | null {
-  const map: Record<string, CalendarSport> = {
-    // Canonical UUIDs
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01': 'swimming',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02': 'cycling',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03': 'running',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04': 'strength',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05': 'running',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06': 'trail',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07': 'swimming',
-    '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08': 'running',
-
-    // Pre-seeded Fixture UUIDs (d15c0000-...)
-    'd15c0000-0000-4000-8000-000000000001': 'running',
-    'd15c0000-0000-4000-8000-000000000002': 'cycling',
-    'd15c0000-0000-4000-8000-000000000003': 'swimming',
-    'd15c0000-0000-4000-8000-000000000004': 'strength',
-    'd15c0000-0000-4000-8000-000000000009': 'running',
-  };
-  if (event.sportDisciplineId && map[event.sportDisciplineId]) {
-    return map[event.sportDisciplineId] ?? null;
-  }
-
-  const title = (event.title || '').toLowerCase();
-  if (title.includes('brick') || title.includes('triat')) return 'triathlon';
-  if (
-    title.includes('rodaje') ||
-    title.includes('carrera') ||
-    title.includes('series') ||
-    title.includes('run')
-  )
-    return 'running';
-  if (title.includes('cicl') || title.includes('bici') || title.includes('bike')) return 'cycling';
-  if (title.includes('nata') || title.includes('swim')) return 'swimming';
-  if (title.includes('fuerza') || title.includes('gimnasio') || title.includes('core'))
-    return 'strength';
-  if (title.includes('trail')) return 'trail';
-  if (title.includes('climb') || title.includes('escalada')) return 'climbing';
-  if (title.includes('yoga')) return 'yoga';
-
-  return 'running';
-}
-
-function sanitizeText(str: string): string {
-  if (!str) return str;
-  return str
-    .replaceAll('especÃfico', 'específico')
-    .replaceAll('Â·', '·')
-    .replaceAll('Ã³', 'ó')
-    .replaceAll('Ã¡', 'á')
-    .replaceAll('Ã©', 'é')
-    .replaceAll('Ãº', 'ú')
-    .replaceAll('Ã±', 'ñ')
-    .replaceAll('RevisiÃ³n', 'Revisión');
+/**
+ * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
+ * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
+ * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
+ */
+function presentationOf(
+  event: CalendarEvent,
+  resolve: SportPresentationResolver,
+): CalendarSportPresentation {
+  return resolve(event.sportDisciplineId);
 }
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -157,6 +117,10 @@ const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
 });
+// Mes y año se formatean por SEPARADO a propósito. El patrón es-ES de
+// `{ month: 'long', year: 'numeric' }` intercala la preposición ("junio de 2026"),
+// y el diseño pide "JUNIO 2026". El "de" lo mete el idioma, no el código, así que
+// no se puede quitar con un replace sin romper otros locales.
 const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
   month: 'long',
   timeZone: 'UTC',
@@ -171,53 +135,50 @@ function isoDate(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function toChip(ev: CalendarEvent): CalendarDayChip {
-  const cleanTitle = sanitizeText(ev.title || '');
-  const durationLabel = formatDuration(ev.durationMin);
-  const distanceKm = (ev as { distanceKm?: number }).distanceKm;
-  const volumeUnits = (ev as { volumeUnits?: number }).volumeUnits;
-  const pace = (ev as { pace?: string }).pace;
-
-  const sport = sportOf(ev);
-  let computedDist = distanceKm;
-  if (computedDist === undefined && sport) {
-    if (sport === 'running') computedDist = Math.round(((ev.durationMin * 10.2) / 52) * 10) / 10;
-    else if (sport === 'cycling') computedDist = Math.round(((ev.durationMin * 30) / 60) * 10) / 10;
-    else if (sport === 'swimming')
-      computedDist = Math.round(((ev.durationMin * 2.5) / 45) * 10) / 10;
-    else if (sport === 'strength') computedDist = 6;
-    else if (sport === 'triathlon')
-      computedDist = Math.round(((ev.durationMin * 28) / 60) * 10) / 10;
-  }
-
-  const primaryLabel =
-    computedDist && computedDist > 0
-      ? `${durationLabel} · ${computedDist.toLocaleString('es-ES')} km`
-      : durationLabel;
-
-  let secondaryLabel = '';
-  if (pace) {
-    secondaryLabel = pace;
-  } else if (volumeUnits) {
-    secondaryLabel = `${volumeUnits} Uds`;
-  } else if (sport === 'running') {
-    secondaryLabel = '5:06 /km';
-  } else if (ev.durationMin > 0) {
-    secondaryLabel = `${Math.round(ev.durationMin * 2.5)} Uds`;
-  }
-
+/**
+ * Construye el chip de la grid a partir del evento real.
+ *
+ * `secondaryLabel` sale vacío y `block`/`customIconSvg` sin valor: distancia, volumen en
+ * unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
+ * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
+ *
+ * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
+ */
+export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): CalendarDayChip {
+  const presentation = presentationOf(ev, resolve);
   return {
     eventId: ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
-    sport,
-    primaryLabel,
-    secondaryLabel,
+    sport: presentation.sport,
+    sportColor: presentation.sportColor,
+    primaryLabel: formatDuration(ev.durationMin),
+    secondaryLabel: '',
     title: ev.title ?? undefined,
     startAtUtc: eventStartInstant(ev) ?? '',
     durationMin: ev.durationMin,
     status: toChipStatus(ev),
+  };
+}
+
+/** La pantalla consulta la temporada completa; mes y semana son solo proyecciones visuales. */
+export function calendarRangeForSeason(
+  season: SeasonRef | undefined,
+  visibleRange: { fromUtc: string; toUtc: string },
+): { fromUtc: string; toUtc: string } {
+  if (
+    !season?.start_date ||
+    !season.end_date ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.start_date) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.end_date)
+  ) {
+    return visibleRange;
+  }
+
+  return {
+    fromUtc: `${season.start_date}T00:00:00.000Z`,
+    toUtc: `${season.end_date}T23:59:59.999Z`,
   };
 }
 
@@ -227,6 +188,7 @@ function buildMonthGrid(
   todayISO: string,
   selectedISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
+  resolve: SportPresentationResolver,
 ): CalendarMonthGrid {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
@@ -237,7 +199,7 @@ function buildMonthGrid(
   const gridStart = new Date(first);
   gridStart.setUTCDate(first.getUTCDate() - firstDow);
 
-  const weekdayLabels = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const weekdayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   const weeks: CalendarDayCell[][] = [];
   const cursor = new Date(gridStart);
@@ -248,7 +210,7 @@ function buildMonthGrid(
       // Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
       // `position` era frontend-first y ya no viaja en el DTO real).
       const dayEvents = eventsByDay.get(dateISO) ?? [];
-      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map(toChip);
+      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev) => toChip(ev, resolve));
       week.push({
         dateISO,
         dayNumber: cursor.getUTCDate(),
@@ -326,7 +288,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [selectedDate]);
 
   // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
-  const range = useMemo(() => {
+  const visibleRange = useMemo(() => {
     const from = new Date(anchor);
     from.setUTCDate(from.getUTCDate() - 7);
     const to = new Date(anchor);
@@ -344,6 +306,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const seasonId = useMemo(
     () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null),
     [seasonSlug, ownedSeasons],
+  );
+  const selectedSeason = useMemo(
+    () => ownedSeasons.find((season) => season.id === seasonId),
+    [ownedSeasons, seasonId],
+  );
+  const range = useMemo(
+    () => calendarRangeForSeason(selectedSeason, visibleRange),
+    [selectedSeason, visibleRange],
   );
 
   // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
@@ -397,6 +367,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   // Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
   const eventsByDay = useMemo(() => groupEventsByDay(deduplicatedEvents), [deduplicatedEvents]);
+
+  // Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
+  // la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
+  // vuelo el resolver devuelve color `null` y la rejilla se pinta sin color: repintarla
+  // entera un instante después sería un parpadeo de color en toda la pantalla.
+  const resolveSportPresentation = useSportPresentationResolver();
   const activityVisibilityQuery = useActivityVisibilityQuery(selectedActivityId ?? '');
   const activityVisibilityMutation = useSetActivityVisibilityMutation({
     activityId: selectedActivityId ?? '',
@@ -408,16 +384,19 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-  // Resumen agregado EN CLIENTE (el nodo Summary no existe en el backend), acotado a la
-  // misma temporada que la query: si no, los totales contarían eventos que la grid no pinta.
+  // Resumen agregado EN CLIENTE sobre toda la temporada. Mes y semana solo cambian la
+  // proyección visual; la query usa el rango completo de la temporada.
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(
-    () => buildSeasonSummary(deduplicatedEvents, seasonId),
-    [deduplicatedEvents, seasonId],
+    () =>
+      buildSeasonSummary(deduplicatedEvents, seasonId, (event) =>
+        presentationOf(event, resolveSportPresentation),
+      ),
+    [deduplicatedEvents, seasonId, resolveSportPresentation],
   );
 
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay),
-    [anchor, todayISO, selectedDate, eventsByDay],
+    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
+    [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
   );
 
   const periodLabel = useMemo(() => {
@@ -463,14 +442,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       eventsByDay,
       {
         weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
-        longDateLabel: `${monthLongFmt.format(dayDate).charAt(0).toUpperCase()}${monthLongFmt.format(dayDate).slice(1)} ${dayDate.getUTCFullYear()}`,
+        longDateLabel: longDateFmt.format(dayDate),
       },
-      // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
-      // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
-      // por una de fuerza.
-      sportOf,
+      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
+      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
+      // color aproximados.
+      (event) => presentationOf(event, resolveSportPresentation),
     );
-  }, [selectedDate, eventsByDay]);
+  }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 

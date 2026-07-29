@@ -16,10 +16,10 @@
 //     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
 //
 //   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
-//     POST /sports          {name,colorHex?}                         · PUT /sports/{id}          {id,name,colorHex?}
+//     POST /sports          {name,code,colorHex?}                    · PUT /sports/{id}          {id,name,code,colorHex?}
 //     `colorHex` tiene tres lecturas (omitido/null · '' · '#RRGGBB'): ver el
 //     bloque sobre SportColorInput más abajo antes de tocarlo.
-//     POST /disciplines     {sportId,name,exerciseIds?,metricIds?}    · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?,metricIds?}
+//     POST /disciplines     {sportId,name,code,exerciseIds?,metricIds?} · PUT /disciplines/{id}   {id,sportId,name,code,exerciseIds?,metricIds?}
 //     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
 //     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
 //     POST /metrics         {name,measure}                            · PUT /metrics/{id}         {id,name,measure}
@@ -42,6 +42,14 @@ import { z } from 'zod';
 import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/sports-catalog';
+const CatalogCodeSchema = z
+  .string({ required_error: 'El código es obligatorio' })
+  .trim()
+  .min(1, 'El código es obligatorio')
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'El código solo admite minúsculas, números y guiones simples',
+  );
 
 // ── Sports ──────────────────────────────────────────────────────────────────
 export const SportSchema = z
@@ -65,7 +73,9 @@ export const SportSchema = z
 export type Sport = z.infer<typeof SportSchema>;
 
 export async function fetchSports(): Promise<Sport[]> {
-  const response = await apiClient.get(`${GROUP}/sports`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/sports`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -122,6 +132,7 @@ const SportColorHexSchema = z
 export const CreateSportRequestSchema = z
   .object({
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    code: CatalogCodeSchema,
     colorHex: SportColorHexSchema,
   })
   .strict();
@@ -179,7 +190,9 @@ export const DisciplineSchema = z
 export type Discipline = z.infer<typeof DisciplineSchema>;
 
 export async function fetchDisciplines(): Promise<Discipline[]> {
-  const response = await apiClient.get(`${GROUP}/disciplines`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/disciplines`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -194,6 +207,7 @@ export const CreateDisciplineRequestSchema = z
   .object({
     sportId: z.string().uuid('Selecciona un deporte'),
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    code: CatalogCodeSchema,
     exerciseIds: z.array(z.string().uuid()).optional(),
     metricIds: z.array(z.string().uuid()).optional(),
   })
@@ -293,7 +307,9 @@ export const ExerciseSchema = z
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 export async function fetchExercises(): Promise<Exercise[]> {
-  const response = await apiClient.get(`${GROUP}/exercises`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/exercises`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -411,7 +427,9 @@ export const MetricSchema = z
 export type Metric = z.infer<typeof MetricSchema>;
 
 export async function fetchMetrics(): Promise<Metric[]> {
-  const response = await apiClient.get(`${GROUP}/metrics`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/metrics`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -505,7 +523,9 @@ export function isFactorApplicableToSport(factor: Factor, sportId: string): bool
 }
 
 export async function fetchFactors(): Promise<Factor[]> {
-  const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/factors`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -601,7 +621,9 @@ export const SupportedLocalesViewSchema = z
   .strict();
 
 export async function fetchSupportedLocales(): Promise<SupportedLocale[]> {
-  const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/locales`, {
+    throwHttpErrors: false,
+  });
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar los locales soportados.',

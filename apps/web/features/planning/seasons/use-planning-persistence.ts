@@ -9,7 +9,7 @@ import type {
 } from './api/contracts/planning-creator.contract';
 import { PlanningCreatorSchema } from './api/contracts/planning-creator.contract';
 import { useActivePlanQuery, useUpdatePlanMutation } from './api/queries';
-import { proposeCycleCreation, proposeCycleUpdate } from './cycle-timeline';
+import { fitPlanningWithinRange, proposeCycleCreation, proposeCycleUpdate } from './cycle-timeline';
 import { useActiveSeason } from './season-store';
 import { usePlanningCreatorStore } from './store';
 
@@ -136,14 +136,37 @@ export function usePlanningPersistence(): PlanningPersistence {
     }
     try {
       const { active: currentState } = usePlanningCreatorStore.getState();
+      const sessionsWithoutDiscipline = currentState.macrocycles.flatMap((macro) =>
+        macro.mesocycles.flatMap((meso) =>
+          meso.microcycles.flatMap((micro) =>
+            micro.days.flatMap((day) =>
+              day.sessions.filter((session) => !session.sport_discipline_id),
+            ),
+          ),
+        ),
+      );
+      if (sessionsWithoutDiscipline.length > 0) {
+        throw new Error(
+          `${sessionsWithoutDiscipline.length} sesiones no tienen disciplina. Selecciónala en cada sesión antes de guardar.`,
+        );
+      }
+
+      const fitted = fitPlanningWithinRange(
+        currentState,
+        season.start_date ?? activePlanQuery.data?.start_date ?? currentState.start_date,
+        season.end_date ?? activePlanQuery.data?.end_date ?? currentState.end_date,
+      );
+      if (!fitted.ok) {
+        throw new Error(fitted.message);
+      }
+      const planningToSave = fitted.planning;
       const response = await updatePlan.mutateAsync({
         planId,
         body: {
-          name: currentState.name,
-          sport: currentState.sport,
-          start_date: currentState.start_date,
-          end_date: currentState.end_date,
-          macrocycles: currentState.macrocycles,
+          name: planningToSave.name,
+          start_date: planningToSave.start_date,
+          end_date: planningToSave.end_date,
+          macrocycles: planningToSave.macrocycles,
         },
       });
       // preserveHistory: el guardado sincroniza ids/casacadas del servidor pero
@@ -283,7 +306,6 @@ export function usePlanningPersistence(): PlanningPersistence {
         intensity: 'moderate',
         description: '',
         category: 'sport',
-        sport: planning.sport,
       };
 
       addLocalSession(macroId, mesoId, microId, dayId, optimisticSession);

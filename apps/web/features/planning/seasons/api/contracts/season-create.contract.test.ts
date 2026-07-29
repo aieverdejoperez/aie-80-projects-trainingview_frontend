@@ -14,7 +14,6 @@ function makeCreateBody() {
     id: _id,
     active_planning_id: _apid,
     periodization_model: _periodizationModel,
-    sport_distribution: _sportDistribution,
     summary: _summary,
     ...header
   } = seasonListFx.seasons[0]! as Record<string, unknown>;
@@ -31,7 +30,7 @@ describe('contrato season-create', () => {
   it('acepta el body mínimo del modal (defaults de status/objectives)', () => {
     const parsed = SeasonCreateRequestSchema.parse({
       name: 'Temporada test',
-      sport: 'running',
+      sport_id: 'a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b',
       start_date: '2026-01-01',
       end_date: '2026-06-30',
     });

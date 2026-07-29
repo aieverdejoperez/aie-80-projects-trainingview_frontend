@@ -7,7 +7,6 @@
 // directamente desde sikuStream.messages y ejecuta los tools frontend `planning.*` contra
 // usePlanningCreatorStore vía plan-tool-bridge.ts. Mutaciones con confirmación (modal info).
 
-import type { Sport } from '@/features/planning/seasons/api/contracts/planning-creator.contract';
 import { usePlanningCreatorStore } from '@/features/planning/seasons/store';
 import { sendSikuFeedback } from '@/features/siku/api/feedback';
 import { useSikuStream } from '@/features/siku/api/queries';
@@ -28,23 +27,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // de planning). No son 1:1: triatlón/yoga/escalada no existen como slug — se mapean al
 // deporte representativo más cercano (solo afecta a qué sección de KB de deporte entra
 // en el prompt; para plan_mutator el deporte es contexto, no gatea metodología aún).
-const SPORT_TO_SLUG: Record<Sport, SikuContext['sport']> = {
-  triathlon: 'brick',
-  running: 'running',
-  cycling: 'cycling',
-  swimming: 'swimming',
-  strength: 'strength',
-  trail: 'trail',
-  yoga: 'mobility',
-  climbing: 'strength',
-};
-
 function buildPlanSnapshot(): PlanStateSnapshot {
   const { active } = usePlanningCreatorStore.getState();
   return {
     planning_id: active.id,
     name: active.name,
-    sport: active.sport,
     start_date: active.start_date,
     end_date: active.end_date,
     macrocycles: active.macrocycles.map((macro) => ({
@@ -166,7 +153,7 @@ export function SikuPlanChat() {
     return {
       surface: 'plan_mutator',
       userId,
-      sport: SPORT_TO_SLUG[active.sport] ?? 'running',
+      sport: 'running',
       currentRoute: pathname ?? '',
       activePlanningId: active.id,
       ...(selectedMicroId ? { activeMicroId: selectedMicroId } : {}),

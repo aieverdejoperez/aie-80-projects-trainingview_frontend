@@ -283,15 +283,59 @@ export function buildDayDetail(
  * Resumen agregado de un conjunto de eventos. Con `seasonId` acota a esa temporada
  * (agrupación por `seasonId`); sin él, agrega todo lo cargado en el rango.
  *
- * Distancia, carga media y reparto por deporte salen a cero/vacío: el DTO real no trae
- * distancia ni carga, y la disciplina viaja como `sportDisciplineId` sin catálogo cableado.
+ * Distancia y carga media salen a cero porque el DTO real no las trae. El reparto por
+ * deporte se calcula desde la disciplina de cada actividad y su deporte padre del catálogo.
  */
 export function buildSeasonSummary(
   events: readonly CalendarEvent[],
   seasonId?: string | null,
+  presentationOf?: (event: CalendarEvent) => {
+    sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
+    sportColor: string | null;
+    sportId?: string | null;
+    sportLabel?: string | null;
+  },
 ): CalendarSeasonSummaryVM {
   const scoped = seasonId === undefined ? [...events] : eventsOfSeason(events, seasonId);
   const totalMinutes = scoped.reduce((acc, event) => acc + event.durationMin, 0);
+  const bySport = new Map<
+    string,
+    {
+      sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
+      label: string;
+      color: string;
+      minutes: number;
+    }
+  >();
+
+  if (presentationOf) {
+    for (const event of scoped) {
+      const presentation = presentationOf(event);
+      if (!presentation.sportId || !presentation.sportLabel || !presentation.sportColor) continue;
+
+      const current = bySport.get(presentation.sportId);
+      if (current) {
+        current.minutes += event.durationMin;
+      } else {
+        bySport.set(presentation.sportId, {
+          sport: presentation.sport,
+          label: presentation.sportLabel,
+          color: presentation.sportColor,
+          minutes: event.durationMin,
+        });
+      }
+    }
+  }
+
+  const resolvedMinutes = [...bySport.values()].reduce((sum, item) => sum + item.minutes, 0);
+  const sports = [...bySport.values()]
+    .sort((left, right) => right.minutes - left.minutes || left.label.localeCompare(right.label))
+    .map(({ sport, label, color, minutes }) => ({
+      sport,
+      label,
+      color,
+      percent: resolvedMinutes === 0 ? 0 : Math.round((minutes / resolvedMinutes) * 100),
+    }));
 
   return {
     volumeHours: Math.floor(totalMinutes / 60),
@@ -299,6 +343,6 @@ export function buildSeasonSummary(
     totalDistanceKm: 0,
     totalSessions: scoped.length,
     averageLoad: 0,
-    sports: [],
+    sports,
   };
 }

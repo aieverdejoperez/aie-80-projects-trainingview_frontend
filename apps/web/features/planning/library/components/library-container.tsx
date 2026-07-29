@@ -1,6 +1,7 @@
 'use client';
 
 import { useSeasonListQuery } from '@/features/planning/seasons/api/queries';
+import { useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import { useState } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
 import { useApplyPlanningTemplateMutation, usePlanningTemplatesQuery } from '../api/queries';
@@ -12,6 +13,7 @@ export function LibraryContainer() {
   const { data, isPending, isError } = usePlanningTemplatesQuery();
   const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
+  const disciplinesQuery = useSportDisciplinesQuery();
   const [applyTarget, setApplyTarget] = useState<TemplateApplyTarget | null>(null);
   const needle = query.trim().toLowerCase();
   const items: LibraryItem[] = (data?.items ?? [])
@@ -20,7 +22,16 @@ export function LibraryContainer() {
       id: template.id,
       name: template.name,
       kind: 'plan',
-      sport: template.sport,
+      sport:
+        template.disciplineSummary
+          .map(
+            (summary) =>
+              disciplinesQuery.data?.find(
+                (discipline) => discipline.id === summary.sportDisciplineId,
+              )?.name,
+          )
+          .filter((name): name is string => Boolean(name))
+          .join(', ') || 'Sin modalidades',
       durationMin: template.durationDays * 24 * 60,
       description: `${template.plan.macros.length} macrociclos · plantilla relativa`,
       tags: ['template'],
@@ -33,7 +44,6 @@ export function LibraryContainer() {
       setApplyTarget({
         id: template.id,
         name: template.name,
-        sport: template.sport,
         durationDays: template.durationDays,
       });
   };
@@ -56,7 +66,6 @@ export function LibraryContainer() {
       seasons={(seasonData?.seasons ?? []).map((season) => ({
         id: season.id,
         name: season.name,
-        sport: season.sport,
         startDate: season.start_date,
         endDate: season.end_date,
       }))}

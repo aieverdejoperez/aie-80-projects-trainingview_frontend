@@ -97,6 +97,7 @@ export function SportsCatalogFormModal({
   const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
   const titleId = useId();
   const [name, setName] = useState('');
+  const [code, setCode] = useState('');
   // `null` = sin color (estado real del dominio). Cadena = lo que hay escrito en el
   // campo hex, válido o no: la validación es del schema al guardar, no del teclado.
   const [colorHex, setColorHex] = useState<string | null>(null);
@@ -117,6 +118,7 @@ export function SportsCatalogFormModal({
     setSubmitting(false);
     if (editing) {
       setName('name' in editing ? editing.name : '');
+      setCode('code' in editing ? editing.code : '');
       setColorHex('colorHex' in editing ? editing.colorHex : null);
       setSportId('sportId' in editing ? editing.sportId : '');
       setCategoryId('categoryId' in editing ? editing.categoryId : '');
@@ -130,6 +132,7 @@ export function SportsCatalogFormModal({
       else setMulti([]);
     } else {
       setName('');
+      setCode('');
       setColorHex(null);
       setSportId('');
       setCategoryId('');
@@ -194,7 +197,7 @@ export function SportsCatalogFormModal({
       if (entity === 'sport') {
         // Alta: "sin color" es `null` — el deporte NO tiene color, que no es lo
         // mismo que pedir que se lo quiten.
-        const input = CreateSportRequestSchema.parse({ name, colorHex });
+        const input = CreateSportRequestSchema.parse({ name, code, colorHex });
         if (editing) {
           // Edición: `null` significa "no toques el color" y dejaría el que ya
           // tenía. Quitarlo se pide con cadena vacía, a propósito y explícito.
@@ -209,6 +212,7 @@ export function SportsCatalogFormModal({
         const input = CreateDisciplineRequestSchema.parse({
           sportId,
           name,
+          code,
           exerciseIds: multi,
           metricIds,
         });
@@ -313,6 +317,25 @@ export function SportsCatalogFormModal({
                 data-component-id="CMP-SportsCatalogFormModal-Name"
               />
             </Field>
+            {(entity === 'sport' || entity === 'discipline') && (
+              <Field label="Código">
+                <input
+                  type="text"
+                  value={code}
+                  disabled={submitting}
+                  onChange={(e) => setCode(e.target.value)}
+                  placeholder="ejemplo-en-minusculas"
+                  aria-label="Código"
+                  autoComplete="off"
+                  className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 font-mono text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+                  data-component-id="CMP-SportsCatalogFormModal-Code"
+                />
+                <p className="text-[11.5px] leading-snug text-[color:var(--color-text-muted)]">
+                  Identificador estable: minúsculas, números y guiones. No cambia con las
+                  traducciones del nombre.
+                </p>
+              </Field>
+            )}
             {/* Color (solo sport) — tiñe el pictograma del deporte en toda la app.
                 Picker + campo hex: el picker es para elegir a ojo y el campo para
                 pegar el código exacto que manda diseño. */}

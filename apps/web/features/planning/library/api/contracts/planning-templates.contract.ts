@@ -18,9 +18,7 @@ const SessionSchema = z
     intensity: z.string(),
     description: z.string(),
     category: z.string().nullable(),
-    sport: z.string().nullable(),
     distanceKm: z.number().nullable(),
-    timeOfDay: z.string().nullable(),
     zones: z.array(ZoneSchema),
   })
   .strict();
@@ -59,7 +57,6 @@ const MacroSchema = z
 export const TemplatePlanSchema = z
   .object({
     name: z.string(),
-    sport: z.string(),
     periodizationModel: z.string().nullable(),
     durationDays: z.number().int(),
     macros: z.array(MacroSchema),
@@ -69,11 +66,19 @@ export const PlanningTemplateSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    sport: z.string(),
     durationDays: z.number().int(),
     createdAtUtc: z.string(),
     updatedAtUtc: z.string(),
     plan: TemplatePlanSchema,
+    disciplineSummary: z.array(
+      z
+        .object({
+          sportDisciplineId: z.string().uuid(),
+          sessionCount: z.number().int().min(0),
+          totalMinutes: z.number().int().min(0),
+        })
+        .strict(),
+    ),
   })
   .strict();
 export const PlanningTemplateListSchema = z

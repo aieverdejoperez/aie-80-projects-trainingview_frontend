@@ -11,7 +11,6 @@ import type {
   Microcycle,
   Planning,
   Session,
-  Sport,
 } from '@/features/planning';
 import { safeMigrate } from '@/shared/persist/safe-persist';
 import { addDays, differenceInDays, format, isAfter, parseISO } from 'date-fns';
@@ -30,7 +29,7 @@ export interface PlanningState {
   active: Planning;
 
   // Lista de plannings disponibles en el selector superior
-  availablePlannings: Array<Pick<Planning, 'id' | 'name' | 'sport'>>;
+  availablePlannings: Array<Pick<Planning, 'id' | 'name'>>;
 
   // Selección compartida macro/meso/micro. Vive en el store para que la
   // gráfica del roadmap (SeasonRoadmap) y el editor (PlanningEditor) estén
@@ -47,7 +46,6 @@ export interface PlanningState {
   setName: (name: string) => void;
   /** Renombra cualquier planning del listado (no solo el activo). */
   renamePlanning: (planningId: string, name: string) => void;
-  setSport: (sport: Sport) => void;
   setRange: (startISO: string, endISO: string) => void;
 
   // === MACROCYCLES ===
@@ -251,17 +249,17 @@ function buildInitialPlanning(): Planning {
   return {
     id: newId('plan'),
     name: 'Planning anual triatlón 2026',
-    sport: 'triathlon',
     start_date: isoDate(seasonStart),
     end_date: isoDate(seasonEnd),
     macrocycles: [],
     is_active: true,
+    discipline_summary: [],
   };
 }
 
-const INITIAL_AVAILABLE: Array<Pick<Planning, 'id' | 'name' | 'sport'>> = [
-  { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
-  { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
+const INITIAL_AVAILABLE: Array<Pick<Planning, 'id' | 'name'>> = [
+  { id: 'sample-1', name: 'Planning anual triatlón 2026' },
+  { id: 'sample-2', name: 'Pretemporada running 2026' },
 ];
 
 export const usePlanningStore = create<PlanningState>()(
@@ -315,7 +313,6 @@ export const usePlanningStore = create<PlanningState>()(
             p.id === planningId ? { ...p, name } : p,
           ),
         })),
-      setSport: (sport) => set((s) => ({ active: { ...s.active, sport } })),
       setRange: (startISO, endISO) =>
         set((s) => ({
           active: rebuild({

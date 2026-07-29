@@ -10,6 +10,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { useSportsQuery } from '@/shared/sports-catalog';
 import { Button, Icon } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -19,8 +20,6 @@ import { useEffect, useState } from 'react';
 import type { SeasonCreateRequest } from '../api/contracts/season-create.contract';
 
 // Sport por defecto del alta.
-const DEFAULT_SPORT = 'running' as const;
-
 interface GroupItem {
   id: string;
   name: string;
@@ -106,6 +105,8 @@ export function NewSeasonModal({
   const [endDate, setEndDate] = useState('2026-12-31');
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
+  const [sportId, setSportId] = useState('');
+  const sportsQuery = useSportsQuery();
 
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -120,6 +121,7 @@ export function NewSeasonModal({
       setEndDate('2026-12-31');
       setObjectiveName('Maratón de Valencia');
       setObjectiveDate('2026-11-29');
+      setSportId('');
       setValidationError(null);
     }
   }, [open]);
@@ -163,7 +165,7 @@ export function NewSeasonModal({
 
     const body: SeasonCreateRequest = {
       name: trimmedName,
-      sport: DEFAULT_SPORT,
+      sport_id: sportId || undefined,
       start_date: startDate,
       end_date: endDate,
       status: 'borrador',
@@ -337,6 +339,32 @@ export function NewSeasonModal({
                   placeholder={tm.name_placeholder}
                   className={fieldClass}
                 />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel htmlFor="new-season-sport" icon="activity">
+                  Deporte informativo
+                </FieldLabel>
+                <select
+                  id="new-season-sport"
+                  value={sportId}
+                  onChange={(event) => setSportId(event.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">Sin especificar</option>
+                  {(sportsQuery.data ?? [])
+                    .filter((sport) => sport.isActive)
+                    .map((sport) => (
+                      <option key={sport.id} value={sport.id}>
+                        {sport.name}
+                      </option>
+                    ))}
+                </select>
+                {sportsQuery.isError ? (
+                  <span className="text-xs text-[color:var(--color-danger-strong)]">
+                    No se pudo cargar SportsCatalog; puedes crear la temporada sin deporte.
+                  </span>
+                ) : null}
               </div>
 
               {/* Inicio / Fin */}

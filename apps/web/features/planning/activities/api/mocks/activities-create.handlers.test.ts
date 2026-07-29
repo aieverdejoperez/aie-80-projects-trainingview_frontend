@@ -42,9 +42,15 @@ const postActivity = (body: unknown) =>
   });
 
 const validBody = () => ({
-  sportDisciplineId: DISCIPLINE_ID,
   startAtUtc: '2026-07-27T09:00:00Z',
-  durationMinutes: 45,
+  sessionPlan: {
+    sportDisciplineId: DISCIPLINE_ID,
+    name: 'Rodaje de calendario',
+    type: 'training',
+    durationMinutes: 45,
+    intensity: 'moderate',
+    description: '',
+  },
 });
 
 describe('MSW alta de actividad · POST /activities', () => {
@@ -59,8 +65,15 @@ describe('MSW alta de actividad · POST /activities', () => {
     expect(json.scheduled).toBe(true);
     expect(json.durationMin).toBe(45);
     expect(json.status).toBe('planned');
-    // Sin sessionId no hay snapshot: el evento va sin título (CA-ALTA-006).
-    expect(json.title).toBeNull();
+    expect(json.title).toBe('Rodaje de calendario');
+    expect(json.sessionPlanId).toBeNull();
+    expect(json.sessionPlan).toEqual(
+      expect.objectContaining({
+        sportDisciplineId: DISCIPLINE_ID,
+        name: 'Rodaje de calendario',
+        durationMinutes: 45,
+      }),
+    );
     // El evento queda en el store del calendario (visible en GET /activities/calendar).
     expect(calendarEvents.some((e) => e.eventId === json.eventId)).toBe(true);
   });
@@ -81,7 +94,11 @@ describe('MSW alta de actividad · POST /activities', () => {
     expect(sessionResponse.status).toBe(201);
     const session = await sessionResponse.json();
 
-    const response = await postActivity({ ...validBody(), sessionId: session.id });
+    const response = await postActivity({
+      ...validBody(),
+      sessionId: session.id,
+      sessionPlan: { ...validBody().sessionPlan, name: session.title },
+    });
     expect(response.status).toBe(201);
     const json = await response.json();
     expect(() => CalendarEventSchema.parse(json)).not.toThrow();
@@ -91,7 +108,10 @@ describe('MSW alta de actividad · POST /activities', () => {
 
   it('400 validation_failed con durationMinutes 0 (CA-ALTA-005), sin crear nada', async () => {
     const before = calendarEvents.length;
-    const response = await postActivity({ ...validBody(), durationMinutes: 0 });
+    const response = await postActivity({
+      ...validBody(),
+      sessionPlan: { ...validBody().sessionPlan, durationMinutes: 0 },
+    });
     expect(response.status).toBe(400);
     const json = await response.json();
     expect(json.errorCode).toBe('validation_failed');
@@ -101,7 +121,10 @@ describe('MSW alta de actividad · POST /activities', () => {
   it('400 discipline_not_found con una disciplina fuera del catálogo (CA-ALTA-004)', async () => {
     const response = await postActivity({
       ...validBody(),
-      sportDisciplineId: '00000000-0000-4000-8000-000000000000',
+      sessionPlan: {
+        ...validBody().sessionPlan,
+        sportDisciplineId: '00000000-0000-4000-8000-000000000000',
+      },
     });
     expect(response.status).toBe(400);
     const json = await response.json();

@@ -5,11 +5,11 @@
 // boundaries:audit cuando el view lleva el marcador `// figma-frame:`.
 //
 // El view es puro (regla B8): recibe filas ya tipadas + estado + handlers, y emite
-// eventos. Los tipos de dominio (Sport, PlanningStatus, PeriodizationModel) viven en
+// eventos. Los tipos de dominio (PlanningStatus, PeriodizationModel) viven en
 // el contrato del feature (api/contracts/_shared) — el view importa SÓLO tipos (no
 // runtime), permitido por B8.
 
-import type { PeriodizationModel, PlanningStatus, Sport } from '../api/contracts/_shared';
+import type { PeriodizationModel, PlanningStatus } from '../api/contracts/_shared';
 
 /** Una fila del listado, ya derivada/normalizada por el container para el view. */
 export interface SeasonRow {
@@ -18,8 +18,6 @@ export interface SeasonRow {
   name: string;
   /** Subtítulo de la temporada: evento + fecha objetivo (columna TEMPORADA, línea 2). */
   subtitle?: string;
-  /** Deporte primario (para el glyph/avatar). */
-  sport: Sport;
   /** Nombre del atleta o grupo asignado (columna ATLETA); undefined = sin asignar. */
   athleteName?: string;
   /** Rango de fechas ya formateado para mostrar (columna FECHAS). */

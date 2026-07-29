@@ -23,9 +23,15 @@ const DISCIPLINE_ID = '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
 // Cuerpo mínimo válido del alta (POST /activities).
 function makeCreateRequest() {
   return {
-    sportDisciplineId: DISCIPLINE_ID,
     startAtUtc: '2026-07-27T09:00:00Z',
-    durationMinutes: 60,
+    sessionPlan: {
+      sportDisciplineId: DISCIPLINE_ID,
+      name: 'Serie 6×400 a CV',
+      type: 'training',
+      durationMinutes: 60,
+      intensity: 'moderate',
+      description: '',
+    },
   };
 }
 
@@ -112,19 +118,30 @@ describe('contrato activities · create (POST activities, R12 alta-actividad)', 
 
   it('rechaza un sportDisciplineId que no es uuid (nada de literales locales)', () => {
     expect(() =>
-      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), sportDisciplineId: 'running' }),
+      CreateActivityRequestSchema.parse({
+        ...makeCreateRequest(),
+        sessionPlan: { ...makeCreateRequest().sessionPlan, sportDisciplineId: 'running' },
+      }),
     ).toThrow();
   });
 
   it('rechaza durationMinutes < 1', () => {
     expect(() =>
-      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), durationMinutes: 0 }),
+      CreateActivityRequestSchema.parse({
+        ...makeCreateRequest(),
+        sessionPlan: { ...makeCreateRequest().sessionPlan, durationMinutes: 0 },
+      }),
     ).toThrow();
   });
 
   it('⭐ RECHAZA durationMin: ese nombre es del body de /schedule, no del alta', () => {
-    const { durationMinutes: _omit, ...rest } = makeCreateRequest();
-    expect(() => CreateActivityRequestSchema.parse({ ...rest, durationMin: 60 })).toThrow();
+    const { durationMinutes: _omit, ...plan } = makeCreateRequest().sessionPlan;
+    expect(() =>
+      CreateActivityRequestSchema.parse({
+        ...makeCreateRequest(),
+        sessionPlan: { ...plan, durationMin: 60 },
+      }),
+    ).toThrow();
   });
 
   it('rechaza un sessionId que no es uuid', () => {

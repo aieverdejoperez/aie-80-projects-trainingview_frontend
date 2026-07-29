@@ -321,7 +321,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
       upsertSeason({
         id: created.id,
         name: created.name,
-        sport: created.sport,
+        sportId: created.sport_id ?? undefined,
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));

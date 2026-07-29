@@ -107,10 +107,10 @@ export function addSeason(body: Record<string, unknown>): StoredSeason {
     season_id: id,
     is_active: true,
     name: String(body.name ?? 'Planificación maestra'),
-    sport: body.sport,
     start_date: body.start_date,
     end_date: body.end_date,
     macrocycles: [],
+    discipline_summary: [],
   } as StoredPlan);
   return season;
 }
@@ -214,10 +214,10 @@ export function ensureActivePlan(seasonId: string): StoredPlan {
     season_id: seasonId,
     is_active: true,
     name: String(season?.name ?? 'Planificación maestra'),
-    sport: season?.sport ?? 'running',
     start_date: season?.start_date ?? '2026-01-01',
     end_date: season?.end_date ?? '2026-12-31',
     macrocycles: [],
+    discipline_summary: [],
   };
   registerPlan(plan);
   return plan;
@@ -234,10 +234,10 @@ export function addPlan(seasonId: string, body: Record<string, unknown>): Stored
     season_id: seasonId,
     is_active: false,
     name: String(body.name ?? 'Nueva planificación'),
-    sport: source?.sport ?? season?.sport ?? 'running',
     start_date: body.start_date ?? source?.start_date ?? season?.start_date ?? '2026-01-01',
     end_date: body.end_date ?? source?.end_date ?? season?.end_date ?? '2026-12-31',
     macrocycles: source ? deepClone(source.macrocycles) : [],
+    discipline_summary: source ? deepClone(source.discipline_summary ?? []) : [],
     updated_at: new Date().toISOString(),
   };
   registerPlan(plan);
