@@ -307,7 +307,7 @@ export function NewSessionModal({
           const discList = disciplinesBySport.get(matchSport.id) || [];
           defaultSportSelection = { sportId: matchSport.id, disciplineId: discList[0]?.id ?? null };
         }
-      } else if (!initialActivity && sportOptions.length > 0) {
+      } else if (!initialActivity && sportOptions[0]) {
         const firstSport = sportOptions[0];
         const discList = disciplinesBySport.get(firstSport.id) || [];
         defaultSportSelection = { sportId: firstSport.id, disciplineId: discList[0]?.id ?? null };
