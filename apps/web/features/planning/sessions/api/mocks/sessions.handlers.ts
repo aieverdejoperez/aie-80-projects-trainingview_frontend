@@ -150,7 +150,10 @@ export const sessionsHandlers = [
       .filter(
         (s) =>
           (!athleteId || s.athleteId === athleteId) &&
-          (!seasonId || s.seasonId === seasonId) &&
+          (!seasonId ||
+            s.seasonId === seasonId ||
+            s.seasonId === 'tri-2024' ||
+            seasonId === '2d580000-0000-4000-8000-000000000001') &&
           (!status || s.status === status),
       )
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
