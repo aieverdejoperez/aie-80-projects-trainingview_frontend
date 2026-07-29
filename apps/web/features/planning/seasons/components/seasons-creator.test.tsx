@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HTTPError } from 'ky';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ROUTES } from '@/lib/routes/gen';
+import { renderWithProviders } from '@/tests/shared/render';
 import { withSeasonSlug } from '../lib/season-slug';
 
 // ─── Fixtures y estado mutable de los mocks ──────────────────────────────────
@@ -75,6 +76,7 @@ const planningState = vi.hoisted(() => {
 vi.mock('next/navigation', () => ({
   useParams: () => testState.params,
   useRouter: () => ({ push: testState.push, replace: testState.push }),
+  usePathname: () => `/es/season/${SEASON_SLUG}/plan/${testState.params.planId}`,
 }));
 
 vi.mock('../api/queries', () => ({
@@ -138,7 +140,7 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
       error: makeHttpError(404, 'Not Found'),
     });
 
-    render(<SeasonsCreatorView userId="user-1" />);
+    renderWithProviders(<SeasonsCreatorView userId="user-1" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Este plan no existe o fue eliminado.');
     // Sin Reintentar: reintentar un 404 es un botón que jamás funcionará.
@@ -163,7 +165,7 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
       data: { plannings: [{ id: 'plan-1', name: 'Planificación v1', is_active: false }] },
     });
 
-    render(<SeasonsCreatorView userId="user-1" />);
+    renderWithProviders(<SeasonsCreatorView userId="user-1" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Este plan no existe o fue eliminado.');
 
@@ -181,7 +183,7 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
       error: makeHttpError(500, 'Internal Server Error'),
     });
 
-    render(<SeasonsCreatorView userId="user-1" />);
+    renderWithProviders(<SeasonsCreatorView userId="user-1" />);
 
     expect(screen.queryByText('Este plan no existe o fue eliminado.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();

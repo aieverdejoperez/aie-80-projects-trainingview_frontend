@@ -6,7 +6,6 @@ export {
   useRecordActivityResultMutation,
   useRemoveActivityResultMutation,
   useScheduleActivityMutation,
-  useSportsDisciplinesQuery,
 } from './use-activities';
 export type { UseCreateActivityMutationOptions } from './use-activities';
 export type { UseScheduleActivityMutationOptions } from './use-activities';

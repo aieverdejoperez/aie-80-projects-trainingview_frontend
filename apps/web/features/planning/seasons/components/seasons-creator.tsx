@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
@@ -80,12 +81,20 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const undo = usePlanningCreatorStore((s) => s.undo);
   const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
+  const createTemplate = useCreatePlanningTemplateMutation();
 
   const activeSeason = useActiveSeason(userId);
   const router = useRouter();
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
+
+  const saveAsTemplate = () => {
+    const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
+    if (name?.trim() && planning.id) {
+      createTemplate.mutate({ planificationId: planning.id, name: name.trim() });
+    }
+  };
 
   const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
 
@@ -193,9 +202,12 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const onNewPlan = () => {
     if (!activeSeason.id) return;
     const nextIdx = plannings.length + 1;
+    // Evitar enviar un id obsoleto si el estado global de planning se quedó en otra temporada
+    const validPlanId = plannings.find((p) => p.id === planning.id)?.id ?? plannings[0]?.id;
+
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
+      copy_from_plan_id: validPlanId, // No copiar si no hay un plan válido
     });
   };
 
@@ -420,6 +432,17 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                     {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
                   </span>
                 </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={saveAsTemplate}
+                  disabled={!planning.id || createTemplate.isPending}
+                >
+                  <FileText className="h-4 w-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">
+                    {createTemplate.isPending ? 'Guardando plantilla...' : 'Guardar como plantilla'}
+                  </span>
+                </Button>
               </div>
             </div>
           </div>
@@ -574,14 +597,14 @@ function PlanningSelector({
                   className={cn(
                     'group/row flex items-center gap-2 rounded-md px-2.5 py-2.5 transition-colors',
                     isActive
-                      ? 'bg-[color:var(--color-surface-muted)] font-bold border border-[color:var(--color-border-soft)]'
+                      ? 'bg-[color:var(--color-primary-soft)]'
                       : 'hover:bg-[color:var(--color-surface-muted)]',
                   )}
                 >
                   <Check
                     className={cn(
                       'h-3.5 w-3.5 shrink-0',
-                      isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
+                      isActive ? 'text-[color:var(--color-primary)]' : 'text-transparent',
                     )}
                     aria-hidden
                   />
@@ -656,9 +679,9 @@ function PlanningSelector({
             setOpen(false);
             onNewPlan?.();
           }}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none cursor-pointer"
+          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
         >
-          <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
+          <Icon name="plus" size={14} />
           Nueva planificación
         </button>
       </PopoverContent>
