@@ -84,7 +84,9 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
   }
 }
 
-type Mointerface HealthDef {
+type ModalStep = 'browse' | 'form';
+
+interface HealthDef {
   id: string;
   label: string;
   description: string;
@@ -193,10 +195,6 @@ const TIPOS: ReadonlyArray<TipoDef> = [
     color: 'var(--color-text-muted)',
     block: 'recuperacion',
   },
-];    color: 'var(--color-text-muted)',
-    block: 'recuperacion',
-  },
->>>>>>> origin/beta
 ];
 
 const START_HOUR_UTC = '09:00';
@@ -1017,51 +1015,6 @@ function FormStep({
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 pt-4">
-=======
-}: FormStepProps) {
-  // Sin tipo reconocido la cabecerilla va NEUTRA (icono genérico, gris y etiqueta
-  // sin deporte). Antes esto era imposible: toda disciplina desconocida entraba aquí
-  // como running y el formulario se abría rotulado "Running".
-  const meta = type ? getActivityMeta(type) : null;
-  // En un alta DEPORTIVA el color lo pone el catálogo (`accentColor`); en las demás,
-  // el acento semántico del tipo. `accentColor === null` es el catálogo en vuelo: la
-  // cabecerilla se queda sin tinte hasta saber, no en neutro para repintarse.
-  const catalogPending = accentColor === null;
-  const badgeColor = accentColor ?? meta?.color ?? NEUTRAL_SPORT_COLOR;
-  return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
-        <div
-          className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
-          style={{
-            background: catalogPending
-              ? undefined
-              : `color-mix(in oklch, ${badgeColor} 14%, transparent)`,
-          }}
-        >
-          {meta ? (
-            <ActivityIcon
-              icon={meta.icon}
-              customSportIcon={meta.customSportIcon}
-              size={14}
-              strokeWidth={2}
-              style={{ color: badgeColor }}
-            />
-          ) : (
-            <Activity
-              size={14}
-              strokeWidth={2}
-              style={{ color: badgeColor }}
-              data-sport-glyph="generic"
-              aria-hidden
-            />
-          )}
-          <span className="text-xs font-semibold" style={{ color: badgeColor }}>
-            {meta ? meta.label : 'Sesión'}
-          </span>
-        </div>
-
->>>>>>> origin/beta
         <div>
           <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
             Título de la sesión *
