@@ -37,33 +37,48 @@ while read -r _local_ref _local_sha remote_ref _remote_sha; do
 done
 
 if [ -n "$bloqueadas" ]; then
-	echo ""
-	echo "⛔ PUSH DIRECTO BLOQUEADO — destino:$bloqueadas"
-	echo ""
-	echo "   \`beta\` y \`main\` no se tocan sin PR. Un push directo se salta CI, y con CI"
-	echo "   se salta todos los guards del repo: typecheck, lint, fronteras, tokens,"
-	echo "   catálogo, arquitectura. El 2026-07-29 entraron 16 commits en beta y solo 5"
-	echo "   pasaron por PR: 7 errores de typecheck, 15 de lint, 39 de fronteras y 32"
-	echo "   tests en rojo. Los tests que lo detectaban ya estaban escritos y ya estaban"
-	echo "   en rojo — nadie los vio porque el merge no pasó por CI."
-	echo ""
-	echo "   Haz esto en su lugar:"
-	echo ""
-	echo "     git switch -c fix/lo-que-sea      # o: git worktree add ../tv-<tarea> -b fix/..."
-	echo "     git push -u origin fix/lo-que-sea"
-	echo "     gh pr create --base beta ..."
-	echo "     gh pr checks <n>                  # ESPERAR el veredicto, no encadenarlo al merge"
-	echo "     gh pr merge <n> --merge"
-	echo ""
-	echo "   Si de verdad hace falta saltárselo (hotfix con CI caída, etc.):"
-	echo ""
-	echo "     git push --no-verify origin beta"
-	echo ""
-	echo "   La salida existe a propósito y está documentada: lo que se busca es que sea"
-	echo "   un gesto consciente, no un accidente. Si la usas, dilo en el canal del equipo."
-	echo ""
-	echo "   Norma completa: handbook/specs/03-constraints/trabajo-multiagente-y-git.md §3-ter"
-	echo ""
+	# OJO al imprimir: si la salida del hook va a una tubería con un lector que se
+	# cierra pronto (`git push 2>&1 | head -1`), cada línea que escribimos adelanta
+	# ese cierre; el wrapper `_/h` de husky muere entonces por SIGPIPE antes de
+	# devolverle a git el código de rechazo y **el push se cuela**. Medido en este
+	# repo: 0/30 fugas sin imprimir nada, 1/10 con el aviso largo, 5/30 con una sola
+	# línea y 30/30 al forzar la impresión completa con `trap '' PIPE`. No hay una
+	# longitud "segura": basta con que el lector corte antes de lo que escribimos.
+	# Por eso el aviso SOLO se imprime cuando stderr es un terminal —el caso real de
+	# una persona empujando, donde nadie trunca— y en cualquier otro contexto el hook
+	# rechaza en silencio: husky ya imprime su "pre-push script failed (code 1)" y
+	# esa primera línea nunca corre riesgo. El rechazo no depende de imprimir nada.
+	if [ -t 2 ]; then
+		cat >&2 <<'FIN_AVISO'
+
+⛔ PUSH DIRECTO BLOQUEADO
+
+   `beta` y `main` no se tocan sin PR. Un push directo se salta CI, y con CI se
+   salta todos los guards del repo: typecheck, lint, fronteras, tokens, catálogo,
+   arquitectura. El 2026-07-29 entraron 16 commits en beta y solo 5 pasaron por PR:
+   7 errores de typecheck, 15 de lint, 39 de fronteras y 32 tests en rojo. Los tests
+   que lo detectaban ya estaban escritos y ya estaban en rojo — nadie los vio porque
+   el merge no pasó por CI.
+
+   Haz esto en su lugar:
+
+     git switch -c fix/lo-que-sea      # o: git worktree add ../tv-<tarea> -b fix/...
+     git push -u origin fix/lo-que-sea
+     gh pr create --base beta ...
+     gh pr checks <n>                  # ESPERAR el veredicto, no encadenarlo al merge
+     gh pr merge <n> --merge
+
+   Si de verdad hace falta saltárselo (hotfix con CI caída, etc.):
+
+     git push --no-verify origin beta
+
+   La salida existe a propósito y está documentada: lo que se busca es que sea un
+   gesto consciente, no un accidente. Si la usas, dilo en el canal del equipo.
+
+   Norma completa: handbook/specs/03-constraints/trabajo-multiagente-y-git.md §3-ter
+
+FIN_AVISO
+	fi
 	exit 1
 fi
 
