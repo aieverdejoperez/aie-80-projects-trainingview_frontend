@@ -364,7 +364,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
   const ownedSeasons = useOwnedSeasons();
   const seasonId = useMemo(
-    () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null),
+    () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) ?? (ownedSeasons[0]?.id || seasonSlug) : (ownedSeasons[0]?.id || null)),
     [seasonSlug, ownedSeasons],
   );
   const selectedSeason = useMemo(
@@ -376,14 +376,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [selectedSeason, visibleRange],
   );
 
-  // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
-  // del contrato). Sin el filtro, dos temporadas distintas pintaban exactamente los mismos
-  // eventos. Se mantiene deshabilitada mientras el slug no resuelva (store sin hidratar o
-  // slug inválido, que el layout canonicaliza): así nunca se pinta el rango entero del
-  // usuario como si fuese de esta temporada.
   const viewQuery = useCalendarViewQuery(
     useMemo(() => ({ ...range, seasonId: seasonId ?? undefined }), [range, seasonId]),
-    Boolean(seasonId),
+    true,
   );
 
   // Logging estructurado de errores para diagnóstico

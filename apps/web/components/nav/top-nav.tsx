@@ -438,9 +438,9 @@ function SeasonSelector({ userId }: { userId: string | null }) {
               setOpen(false);
               setNewModalOpen(true);
             }}
-            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-[color:var(--color-accent)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
           >
-            <Icon name="plus" size={14} />
+            <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
             Nueva temporada
           </button>
         </PopoverContent>
