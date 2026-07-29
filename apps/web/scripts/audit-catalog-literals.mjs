@@ -50,22 +50,12 @@ const ROOT = path.resolve(__dirname, '..');
 // puede pudrirse: en cuanto migras el consumidor, el gate te obliga a borrar su línea.
 const EXCEPCIONES_HEREDADAS = [
   // ── features/ ──────────────────────────────────────────────────────────────
-  // `SportSlugSchema`: enum zod de los 8 slugs de deporte del onboarding, del que cuelgan
-  // todos sus contratos. Es la lista que el catálogo real (R12) viene a sustituir.
-  'features/onboarding/api/contracts/_shared.ts',
   // `SPORTS_WITH_DATA`: subconjunto de deportes con datos de rendimiento, escrito a mano
   // para filtrar el selector de la vista de performance.
   'features/performance/components/performance-view.tsx',
   // `CalendarSport`: unión de presentación con las 8 disciplinas que el calendario sabe
   // colorear, mientras el DTO real ya viaja con `sportDisciplineId`.
   'features/planning/calendar/components/calendar-view-props.ts',
-  // `SportSchema`: enum zod de los 8 deportes canónicos R013 reusado por los contratos de
-  // planning; réplica del catálogo dentro de la feature.
-  'features/planning/seasons/api/contracts/_shared.ts',
-  // `SportSchema` del contrato del creador de planificación: segunda copia del enum anterior.
-  'features/planning/seasons/api/contracts/planning-creator.contract.ts',
-  // `SPORTS`: pares value/label en español que alimentan el selector del creador de temporadas.
-  'features/planning/seasons/components/seasons-creator.tsx',
   // `EventSportSchema`: enum zod de los 5 deportes admitidos en eventos de social training.
   'features/social-training/events/api/contracts/events.contract.ts',
   // `GroupSportSchema`: enum zod de los 5 deportes válidos para un grupo de entrenamiento.
@@ -92,13 +82,6 @@ const EXCEPCIONES_HEREDADAS = [
   'lib/data/calendar-utils.ts',
   // `MOCK_GOALS`: objetivos mock de rendimiento, cada uno con su `sport` literal.
   'lib/data/performance-mocks.ts',
-  // `sport_labels`: claves de traducción por slug de deporte del onboarding. Las etiquetas
-  // son i18n legítimo; la lista de slugs es la que debe venir del catálogo.
-  'lib/i18n/dictionaries/onboarding.ts',
-  // `SPORTS_CATALOG`: catálogo del onboarding legacy con slug, icono y modalidades. Ya
-  // no lleva color (el de un deporte lo sirve el catálogo en `colorHex`), pero la lista
-  // de deportes sigue cableada aquí: unificarla arrastra i18n, iconos y `SportSlug`.
-  'lib/onboarding/sports-catalog.ts',
 
   // ── components/ (capa de composición legacy) ───────────────────────────────
   // `EVENTS`: sesiones ficticias del calendario decorativo del hero de la landing.

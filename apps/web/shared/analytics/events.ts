@@ -161,6 +161,11 @@ export const Events = {
     category: 'analytics',
     description: 'Onboarding completed.',
   },
+  'onboarding.catalog.retry': {
+    category: 'analytics',
+    description:
+      'Onboarding: user retried loading the sports catalogue after it failed (R004.C020 / R005.C003).',
+  },
   'onboarding.pro.start': {
     category: 'analytics',
     description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',

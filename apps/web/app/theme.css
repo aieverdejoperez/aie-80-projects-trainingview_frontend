@@ -67,19 +67,19 @@
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
-  --color-zone-1: #9FE88D; /* Z1 — verde (recuperación / aeróbico base) */
-  --color-zone-2: #50E3C2; /* Z2 — ámbar (aeróbico moderado) */
-  --color-zone-3: #FFD000; /* Z3 — naranja (tempo / subumbral) */
-  --color-zone-4: #FF8A00; /* Z4 — rojo (umbral láctico) */
-  --color-zone-5: #FF3B30; /* Z5 — morado (VO2max / anaeróbico) */
+  --color-zone-1: #9fe88d; /* Z1 — verde (recuperación / aeróbico base) */
+  --color-zone-2: #50e3c2; /* Z2 — ámbar (aeróbico moderado) */
+  --color-zone-3: #ffd000; /* Z3 — naranja (tempo / subumbral) */
+  --color-zone-4: #ff8a00; /* Z4 — rojo (umbral láctico) */
+  --color-zone-5: #ff3b30; /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
 
   /* Data Streams (Métricas) */
-  --color-stream-speed: #1668B8;
-  --color-stream-hr: #B4232A;
-  --color-stream-power: #D2620C;
-  --color-stream-cadence: #34D399;
-  --color-stream-altitude: #A855F7;
+  --color-stream-speed: #1668b8;
+  --color-stream-hr: #b4232a;
+  --color-stream-power: #d2620c;
+  --color-stream-cadence: #34d399;
+  --color-stream-altitude: #a855f7;
 
   /* Panel de análisis de rendimiento (invariante — NO participa del tema).
      El bloque "Rendimiento" del detalle de sesión es una superficie oscura fija con

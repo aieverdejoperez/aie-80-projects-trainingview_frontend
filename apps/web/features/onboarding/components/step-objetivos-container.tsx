@@ -8,17 +8,18 @@
 
 import {
   ObjetivosStepSchema,
-  type SportSlug,
+  type SportCode,
   type TrainingGoal,
 } from '@/features/onboarding/api/contracts';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { useMemo, useState } from 'react';
 
 import { useSaveOnboardingStepMutation } from '../api/queries';
+import { useOnboardingSportNames } from '../lib/sport-options';
 import { StepObjetivosView } from './step-objetivos-view';
 import type { TargetEvent } from './step-objetivos-view-props';
 
-const EMPTY_SPORTS_OBJ: ReadonlyArray<SportSlug> = [];
+const EMPTY_SPORTS_OBJ: ReadonlyArray<SportCode> = [];
 
 export function StepObjetivosContainer() {
   const deportesDraft = useOnboardingStore((s) => s.responses.deportes);
@@ -27,6 +28,9 @@ export function StepObjetivosContainer() {
   const patchStep = useOnboardingStore((s) => s.patchStep);
   const saveStep = useOnboardingStore((s) => s.saveStep);
   const saveMutation = useSaveOnboardingStepMutation();
+  // Solo para ROTULAR el selector de deporte del evento objetivo: los deportes ya los
+  // eligió el paso anterior, así que el catálogo aquí no bloquea nada.
+  const sportNames = useOnboardingSportNames();
 
   const [goals, setGoals] = useState<TrainingGoal[]>(draft?.goals ?? []);
   const [event, setEvent] = useState<TargetEvent | null>(draft?.target_event ?? null);
@@ -81,6 +85,7 @@ export function StepObjetivosContainer() {
   return (
     <StepObjetivosView
       sports={sports}
+      sportNames={sportNames}
       goals={goals}
       recommendedGoals={recommendedGoals}
       event={event}

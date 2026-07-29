@@ -10,13 +10,14 @@ import {
   type ExperienceLevel,
   ExperienceLevelSchema,
   NivelStepSchema,
-  type SportSlug,
+  type SportCode,
 } from '@/features/onboarding/api/contracts';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { useState } from 'react';
 import type { z } from 'zod';
 
 import { useSaveOnboardingStepMutation } from '../api/queries';
+import { useOnboardingSportNames } from '../lib/sport-options';
 import { StepNivelView } from './step-nivel-view';
 import type { NivelEntry, NivelMode } from './step-nivel-view-props';
 
@@ -29,7 +30,7 @@ function scoreToLevel(score: number): ExperienceLevel {
   return 'elite';
 }
 
-const EMPTY_SPORTS: ReadonlyArray<SportSlug> = [];
+const EMPTY_SPORTS: ReadonlyArray<SportCode> = [];
 
 export function StepNivelContainer() {
   const deportesDraft = useOnboardingStore((s) => s.responses.deportes);
@@ -38,6 +39,9 @@ export function StepNivelContainer() {
   const patchStep = useOnboardingStore((s) => s.patchStep);
   const saveStep = useOnboardingStore((s) => s.saveStep);
   const saveMutation = useSaveOnboardingStepMutation();
+  // Solo para ROTULAR: los deportes ya los eligió el paso anterior. Si el catálogo no
+  // llega, cada tarjeta se rotula con su `code` y el paso sigue siendo usable.
+  const sportNames = useOnboardingSportNames();
 
   const initialEntries: NivelEntry[] =
     draft?.entries?.map((e) => ({
@@ -55,12 +59,12 @@ export function StepNivelContainer() {
 
   const [mode, setMode] = useState<NivelMode>('choose');
   const [entries, setEntries] = useState<NivelEntry[]>(initialEntries);
-  const [quizSport, setQuizSport] = useState<SportSlug | null>(sports[0] ?? null);
+  const [quizSport, setQuizSport] = useState<SportCode | null>(sports[0] ?? null);
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizScores, setQuizScores] = useState<number[]>([]);
   const [aiResult, setAiResult] = useState<ExperienceLevel | null>(null);
 
-  function updateEntry<K extends keyof NivelEntry>(sport: SportSlug, key: K, value: NivelEntry[K]) {
+  function updateEntry<K extends keyof NivelEntry>(sport: SportCode, key: K, value: NivelEntry[K]) {
     const next = entries.map((e) => (e.sport === sport ? { ...e, [key]: value } : e));
     setEntries(next);
     patchStep('nivel', { entries: next });
@@ -116,6 +120,7 @@ export function StepNivelContainer() {
   return (
     <StepNivelView
       sports={sports}
+      sportNames={sportNames}
       entries={entries}
       mode={mode}
       quizSport={quizSport}

@@ -145,13 +145,16 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     // (SportsCatalogSportsEndpoints.cs / SportsCatalogDisciplinesEndpoints.cs, grupo
     // /api/v1/sports-catalog con RequireAuthorization).
     //
-    // ⚠️ Viaja con `training-session` por herencia: cuando solo existía el selector
-    // del modal Nueva sesión, ése era su único consumidor. Ya NO lo es —el catálogo
-    // es dato transversal (shared/sports-catalog)— así que en cuanto lo consuma una
-    // pantalla fuera de este flujo (onboarding, performance) hay que sacarlo a su
-    // propio módulo `sports-catalog`. Mientras tanto NO se separa: darle clave propia
-    // exigiría añadirla a NEXT_PUBLIC_REAL_APP_MODULES en Railway y, hasta ese
-    // redeploy, el catálogo volvería a mockearse sin que nadie se entere.
+    // ⚠️ Viaja con `training-session` por herencia: cuando solo existía el selector del
+    // modal Nueva sesión, ése era su único consumidor. YA NO LO ES — desde 2026-07 el
+    // ONBOARDING (pasos Deportes y Especialización del coach) también lista deportes del
+    // catálogo, y es la primera pantalla que ve un usuario nuevo.
+    //
+    // Aun así NO se separa todavía, y es deliberado: darle clave propia `sports-catalog`
+    // exigiría añadirla a NEXT_PUBLIC_REAL_APP_MODULES en Railway y, hasta ese redeploy,
+    // el catálogo volvería a mockearse en el onboarding sin que nadie se entere —
+    // exactamente el defecto que acabamos de quitar. La separación se hace CON el cambio
+    // de la variable de entorno delante, nunca antes.
     //
     // Ambas ancladas (`$`): una subruta hermana futura se queda mockeada, y
     // `sports-catalog/metrics` (que sigue siendo otra cosa) no se captura.

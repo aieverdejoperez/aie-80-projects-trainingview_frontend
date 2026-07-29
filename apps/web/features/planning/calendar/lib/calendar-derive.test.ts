@@ -46,7 +46,11 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
 }
 
 const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
-const genericSport = () => 'strength' as const;
+/**
+ * Presentación fija para las pruebas de AGREGACIÓN (volumen, carga, semana): estos casos
+ * no hablan de color, así que el deporte va con pictograma y sin color del catálogo.
+ */
+const genericSport = () => ({ sport: 'strength', sportColor: null }) as const;
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {
