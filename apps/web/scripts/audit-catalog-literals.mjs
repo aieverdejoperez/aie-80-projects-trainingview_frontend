@@ -56,13 +56,6 @@ const EXCEPCIONES_HEREDADAS = [
   // `CalendarSport`: unión de presentación con las 8 disciplinas que el calendario sabe
   // colorear, mientras el DTO real ya viaja con `sportDisciplineId`.
   'features/planning/calendar/components/calendar-view-props.ts',
-  // `SportSchema`: enum zod de los 8 deportes canónicos R013 reusado por los contratos de
-  // planning; réplica del catálogo dentro de la feature.
-  'features/planning/seasons/api/contracts/_shared.ts',
-  // `SportSchema` del contrato del creador de planificación: segunda copia del enum anterior.
-  'features/planning/seasons/api/contracts/planning-creator.contract.ts',
-  // `SPORTS`: pares value/label en español que alimentan el selector del creador de temporadas.
-  'features/planning/seasons/components/seasons-creator.tsx',
   // `EventSportSchema`: enum zod de los 5 deportes admitidos en eventos de social training.
   'features/social-training/events/api/contracts/events.contract.ts',
   // `GroupSportSchema`: enum zod de los 5 deportes válidos para un grupo de entrenamiento.

@@ -10,14 +10,20 @@
 // después no iba a encontrar y no veía los que sí existen.
 //
 // El detector NO se reimplementa aquí: es `scripts/audit-catalog-literals.mjs`, el gate
-// que `verify:all` y el pre-push ya ejecutan. Este test lo ENGANCHA a la suite (para que
-// `npx vitest run` también lo haga fallar) y añade lo que un script de auditoría no puede
-// comprobar por sí mismo:
+// que `verify:all` y el pre-push ya ejecutan sobre TODA la app (`--scope=all`). Este test
+// lo engancha a la suite acotado a `features/` + `shared/` —donde vive el onboarding— y
+// añade lo que un script de auditoría no puede comprobar por sí mismo:
 //
 //   · que los archivos del onboarding NO están en `EXCEPCIONES_HEREDADAS` — reintroducir
 //     la lista y silenciar el guard con una línea de excepción rompe este test;
 //   · que el archivo cableado sigue borrado;
 //   · que el detector caza de verdad una lista reintroducida (sonda en `features/`).
+//
+// POR QUÉ `--scope=new` Y NO `--scope=all`: el scope completo ya es un gate de CI y del
+// pre-push, así que repetirlo aquí no protege nada nuevo; lo único que añadiría es que
+// esta suite se pusiera roja por una lista escrita a mano en `components/` o `lib/`, que
+// son otras pantallas y otro dueño. La regla del onboarding se vigila donde vive el
+// onboarding; la de la app entera, en su gate.
 //
 // Decisión: `handbook/decisions/2026-07-006-dato-real-en-cuanto-el-endpoint-existe.md`.
 
@@ -55,9 +61,9 @@ afterEach(() => {
 
 describe('apps/web no tiene una lista de deportes escrita a mano', () => {
   it(
-    'el guard de listas de catálogo pasa sobre toda la app',
+    'el guard pasa sobre features/ y shared/, donde vive el onboarding',
     () => {
-      const result = runAudit('all');
+      const result = runAudit('new');
       expect(`${result.stdout}${result.stderr}`).toContain(
         'Sin listas de catálogo escritas a mano',
       );
