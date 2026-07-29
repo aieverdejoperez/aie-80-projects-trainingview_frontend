@@ -121,8 +121,8 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
       totalSessions: 12,
       averageLoad: 80,
       sports: [
-        { sport: 'running', percent: 60 },
-        { sport: 'cycling', percent: 40 },
+        { sport: 'running', label: 'Carrera', color: '#ff7a00', percent: 60 },
+        { sport: 'cycling', label: 'Ciclismo', color: '#7c3aed', percent: 40 },
       ],
     },
     monthGrid: makeGrid(),

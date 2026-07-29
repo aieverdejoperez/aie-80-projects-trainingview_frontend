@@ -30,11 +30,19 @@ export interface ProfileFormValues {
 /** Errores de validación por campo (mensaje legible o undefined). */
 export type ProfileFieldErrors = Partial<Record<keyof ProfileFormValues, string>>;
 
+/** Campos obligatorios que el perfil GUARDADO todavía no tiene. */
+export type MissingProfileFieldKey = 'first_name' | 'last_name' | 'birthdate' | 'timezone';
+
 export interface ProfileViewProps {
   /** Valores actuales del formulario. */
   values: ProfileFormValues;
   /** Errores por campo. */
   errors: ProfileFieldErrors;
+  /**
+   * Campos obligatorios aún vacíos en el perfil guardado (cuenta recién registrada).
+   * Se enseñan en un aviso visible: mientras falten, el backend rechaza el guardado.
+   */
+  missingFields: MissingProfileFieldKey[];
   /** Iniciales para el fallback del avatar (ya en mayúsculas, ≤2 chars). */
   avatarInitials: string;
   /** Email de acceso (read-only). */

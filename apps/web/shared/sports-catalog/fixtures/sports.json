@@ -1,0 +1,58 @@
+[
+  {
+    "id": "a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "swimming",
+    "name": "Natación",
+    "isActive": true,
+    "colorHex": "#1D62B8"
+  },
+  {
+    "id": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "running",
+    "name": "Running",
+    "isActive": true,
+    "colorHex": "#1E824C"
+  },
+  {
+    "id": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "trail",
+    "name": "Trail",
+    "isActive": true,
+    "colorHex": "#7C3AED"
+  },
+  {
+    "id": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "cycling",
+    "name": "Ciclismo",
+    "isActive": true,
+    "colorHex": "#CF5F13"
+  },
+  {
+    "id": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "strength",
+    "name": "Fuerza",
+    "isActive": true,
+    "colorHex": "#7C4F35"
+  },
+  {
+    "id": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "triathlon",
+    "name": "Triatlón",
+    "isActive": true,
+    "colorHex": "#06B6D4"
+  },
+  {
+    "id": "a1b2c3d4-0007-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "kayak",
+    "name": "Kayak",
+    "isActive": true,
+    "colorHex": "#14B8A6"
+  },
+  {
+    "id": "a1b2c3d4-0008-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "canoe",
+    "name": "Canoa",
+    "isActive": true,
+    "colorHex": null
+  }
+]

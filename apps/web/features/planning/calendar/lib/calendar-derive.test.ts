@@ -46,7 +46,7 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
 }
 
 const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
-const genericSport = () => 'strength' as const;
+const genericSport = () => ({ sport: 'strength', sportColor: null }) as const;
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {
@@ -150,10 +150,21 @@ describe('buildDayDetail', () => {
 
     expect(detail.header.dayNumber).toBe(6);
     expect(detail.header.loadLevel).toBe('alta'); // 150 min
+    // El rediseño de KPIs del calendario (91fdba87) cambió el juego de tres a seis y
+    // sustituyó SESIONES por TSS, DISTANCIA, CALORÍAS y DESNIVEL.
+    //
+    // Los cuatro nuevos salen a CERO a propósito, no por un fallo de este cálculo: el DTO
+    // real de GET /activities/calendar no trae ni carga ni distancia ni desnivel, y la
+    // regla de honestidad del módulo dice que lo que el backend no manda no se inventa.
+    // Este test afirma esa forma, NO afirma que los ceros sean el comportamiento
+    // deseado: el día que el backend sirva esos datos, el test debe cambiar con ellos.
     expect(detail.kpis).toEqual([
       { value: '2h 30m', label: 'VOLUMEN' },
-      { value: '2', label: 'SESIONES' },
+      { value: '0', label: 'TSS' },
       { value: 'Alta', label: 'CARGA' },
+      { value: '0 km', label: 'DISTANCIA' },
+      { value: '0', label: 'CALORÍAS' },
+      { value: '0 m', label: 'DESNIVEL' },
     ]);
   });
 

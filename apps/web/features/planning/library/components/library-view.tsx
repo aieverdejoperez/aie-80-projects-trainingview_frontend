@@ -16,6 +16,7 @@ import { Pill } from '@/shared/ui';
 import { Text } from '@/shared/ui';
 import type { LibraryItem } from '../api/contracts/library.contract';
 import type { LibraryViewProps } from './library-view-props';
+import { TemplateApplyDialog } from './template-apply-dialog';
 
 export function LibraryView({
   items,
@@ -24,6 +25,11 @@ export function LibraryView({
   query,
   onQueryChange,
   onOpen,
+  seasons,
+  applyTarget,
+  applyPending,
+  onApplyClose,
+  onApply,
 }: LibraryViewProps) {
   const t = useDict(PLANNING_DICTIONARIES).library;
   const kindLabel: Record<LibraryItem['kind'], string> = {
@@ -128,6 +134,14 @@ export function LibraryView({
           ))}
         </ul>
       )}
+      <TemplateApplyDialog
+        open={Boolean(applyTarget)}
+        onOpenChange={onApplyClose}
+        template={applyTarget}
+        seasons={seasons}
+        pending={applyPending}
+        onApply={onApply}
+      />
     </div>
   );
 }

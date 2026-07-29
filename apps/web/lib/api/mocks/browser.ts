@@ -19,12 +19,16 @@ import { socialTrainingHandlers } from '@/features/social-training/mocks';
 import { trainLinkHandlers } from '@/features/train-link/mocks';
 import { userProfileHandlers } from '@/features/user-profile/api/mocks';
 import { isRealAppApiPath } from '@/shared/auth/real-app-modules';
+import { sportsCatalogHandlers } from '@/shared/sports-catalog/sports-catalog.handlers';
 import { type SetupWorker, setupWorker } from 'msw/browser';
 
 const ALL_APP_HANDLERS = [
   ...authHandlers,
   ...onboardingHandlers,
   ...accountHandlers,
+  // Catálogo deportivo: módulo COMPARTIDO (shared/sports-catalog), no de planning.
+  // Va antes que las features para que cualquiera que lea deportes lo tenga servido.
+  ...sportsCatalogHandlers,
   ...planningHandlers,
   ...performanceHandlers,
   ...sikuHandlers,
