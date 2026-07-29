@@ -1,5 +1,4 @@
 // Agregador de handlers MSW del feature planning (todas las pantallas).
-import { sportsCatalogHandlers } from '@/shared/sports-catalog/sports-catalog.handlers';
 import { activitiesHandlers } from './activities/api/mocks/activities.handlers';
 import { sportsDisciplinesHandlers } from './activities/api/mocks/sports-disciplines.handlers';
 import { activityVisibilityHandlers } from './calendar/api/mocks/activity-visibility.handlers';
@@ -19,8 +18,7 @@ export const planningHandlers = [
   ...calendarHandlers,
   ...activityVisibilityHandlers,
   ...activitiesHandlers,
-  // Catálogo de deportes y disciplinas (sports-catalog/*).
-  ...sportsCatalogHandlers,
+  // Catálogo de disciplinas (sports-catalog/*, prefijo propio fuera de activities/*).
   ...sportsDisciplinesHandlers,
   ...sessionsHandlers,
   // Doctrina Temporada≠Planificación: season/* (entidad Season) + plan/* (árbol).

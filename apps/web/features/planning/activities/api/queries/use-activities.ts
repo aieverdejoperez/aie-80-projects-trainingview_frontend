@@ -1,9 +1,8 @@
-// planning/activities — TanStack Query hooks (catálogo, alta, programar, resultado).
+// planning/activities — TanStack Query hooks (catálogo, alta, programar,
+// resultado, disciplinas).
 //
-// Queries: catálogo de actividades planificables. Las disciplinas del catálogo
-// deportivo ya NO viven aquí: son dato de referencia transversal y su hook es
-// `useSportDisciplinesQuery` de `@/shared/sports-catalog`.
-// Mutaciones: alta planificada (POST /activities, R12
+// Queries: catálogo de actividades planificables + disciplinas del catálogo real
+// (sports-catalog). Mutaciones: alta planificada (POST /activities, R12
 // alta-actividad), programar (POST /activities/{id}/schedule) y resultado de
 // actividad (POST/DELETE /activities/{activityId}/result, R12/TV-863). Envuelven
 // las funciones tipadas del contrato. Los side effects viven en el container vía
@@ -29,6 +28,10 @@ import {
   recordActivityResultRequest,
   removeActivityResultRequest,
 } from '../contracts/activity-result.contract';
+import {
+  type SportsDisciplinesResponse,
+  getSportsDisciplines,
+} from '../contracts/sports-disciplines.contract';
 
 /**
  * Prefijo de la query del calendario (useCalendarViewQuery usa
@@ -43,6 +46,19 @@ export function useActivitiesCatalogQuery() {
     queryKey: ['planning', 'activities', 'catalog'],
     queryFn: getActivitiesCatalog,
     staleTime: 60 * 1000,
+  });
+}
+
+/**
+ * Disciplinas del catálogo real (GET /sports-catalog/disciplines). Alimenta el
+ * selector de deporte del modal Nueva sesión: el mapeo es SIEMPRE por `code`,
+ * nunca por GUID hardcodeado. Catálogo estático → staleTime largo.
+ */
+export function useSportsDisciplinesQuery() {
+  return useQuery<SportsDisciplinesResponse>({
+    queryKey: ['sports-catalog', 'disciplines'],
+    queryFn: getSportsDisciplines,
+    staleTime: 5 * 60 * 1000,
   });
 }
 

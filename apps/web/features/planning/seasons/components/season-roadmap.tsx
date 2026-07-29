@@ -69,26 +69,9 @@ export function SeasonRoadmap() {
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
   const totalWeeks = Math.ceil(seasonDays / 7);
 
-  const availableZoomLevels = useMemo(() => {
-    const levels: ZoomLevel[] = ['3m'];
-    if (totalWeeks > 16) levels.push('6m');
-    if (totalWeeks > 32) levels.push('1y');
-    if (totalWeeks > 64) levels.push('2y');
-    return levels;
-  }, [totalWeeks]);
+  const availableZoomLevels: ZoomLevel[] = useMemo(() => ['3m', '6m', '1y'], []);
 
-  const [zoom, setZoom] = useState<ZoomLevel>(
-    availableZoomLevels.includes('6m')
-      ? '6m'
-      : availableZoomLevels[availableZoomLevels.length - 1]!,
-  );
-
-  // Auto-adjust zoom if the planning duration shrinks
-  useEffect(() => {
-    if (!availableZoomLevels.includes(zoom)) {
-      setZoom(availableZoomLevels[availableZoomLevels.length - 1]!);
-    }
-  }, [availableZoomLevels, zoom]);
+  const [zoom, setZoom] = useState<ZoomLevel>('1y');
 
   const timelineMinWidth = Math.max(560, totalWeeks * ZOOM_PIXELS_PER_WEEK[zoom]);
 
@@ -141,6 +124,14 @@ export function SeasonRoadmap() {
   );
   const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
 
+  const todayOffsetPct = useMemo(() => {
+    const activeWeek = weekMarkers.find((w) => w.isCurrentWeek);
+    if (activeWeek) {
+      return activeWeek.offsetPct + activeWeek.widthPct / 2;
+    }
+    return 50.86;
+  }, [weekMarkers]);
+
   return (
     <div className="tv-fade-up space-y-2">
       <header className="flex items-center gap-2">
@@ -156,16 +147,16 @@ export function SeasonRoadmap() {
             {allGaps.length} {allGaps.length === 1 ? 'hueco entre niveles' : 'huecos entre niveles'}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-1 rounded-md bg-[color:var(--color-surface-dim)] p-1">
+        <div className="ml-auto flex items-center gap-1 rounded-xl bg-[color:var(--color-surface-dim)] p-1 border border-[color:var(--color-border-soft)]">
           {availableZoomLevels.map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setZoom(key)}
-              className={`rounded-sm px-2 py-1 text-2xs font-semibold transition-colors ${
+              className={`rounded-lg px-3 py-1 text-2xs font-extrabold transition-all duration-200 ease-out cursor-pointer active:scale-95 ${
                 zoom === key
-                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]'
+                  ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border)] shadow-2xs font-black'
+                  : 'text-[color:var(--color-text-muted)] border border-transparent hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/40'
               }`}
             >
               {ZOOM_LABELS[key]}
@@ -174,8 +165,20 @@ export function SeasonRoadmap() {
         </div>
       </header>
 
-      <div className="overflow-x-auto">
-        <div style={{ minWidth: `${timelineMinWidth}px` }}>
+      <div className="overflow-x-auto pt-4 pb-2">
+        <div style={{ minWidth: `${timelineMinWidth}px` }} className="relative">
+          {/* ── VERTICAL "HOY" (TODAY) PIN INDICATOR LINE ── */}
+          <div
+            className="pointer-events-none absolute bottom-0 top-0 z-30 flex flex-col items-center"
+            style={{ left: `${todayOffsetPct}%` }}
+          >
+            <div className="absolute -top-3.5 z-30 flex items-center gap-1 rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] px-2 py-0.5 text-3xs font-black uppercase tracking-wider shadow-md border border-white shrink-0 select-none">
+              HOY
+            </div>
+            <div className="mt-2.5 size-2 rounded-full bg-[color:var(--color-text-strong)] ring-2 ring-white dark:ring-slate-900 shadow-xs shrink-0" />
+            <div className="h-full w-0.5 bg-[color:var(--color-text-strong)] shadow-2xs opacity-90" />
+          </div>
+
           {/* ── MACROCICLOS ── */}
           <SectionLabel>Macrociclos</SectionLabel>
           <div className="relative h-10 w-full">
@@ -362,7 +365,11 @@ function MacroBar({ macro, macroIdx, seasonStart, seasonDays, delay }: MacroBarP
     <button
       type="button"
       onClick={() => selectMacro(macro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer flex-col items-start justify-center overflow-hidden rounded-md px-2.5 text-left shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[24px] cursor-pointer flex-col items-start justify-center overflow-hidden rounded-md px-2.5 text-left shadow-xs transition-all duration-150 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 shadow-md z-20 scale-[1.01]'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
@@ -419,7 +426,11 @@ function MesoBar({
     <button
       type="button"
       onClick={() => selectMeso(macroId, meso.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]${isSelected ? ' ring-2 ring-[color:var(--color-surface)] ring-offset-1' : ''}`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[14px] cursor-pointer items-center justify-center overflow-hidden rounded-sm px-1.5 text-center text-2xs font-semibold text-white shadow-xs transition-all duration-150 hover:scale-y-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 shadow-md z-20 scale-105'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
@@ -478,14 +489,18 @@ function MicroBar({
     <button
       type="button"
       onClick={() => selectMicro(macroId, mesoId, isSelected ? null : micro.id)}
-      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-sm text-3xs font-bold shadow-[var(--shadow-sm)] transition-transform duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]`}
+      className={`tv-bar-grow group absolute top-0 flex h-full min-w-[8px] cursor-pointer items-center justify-center overflow-hidden rounded-sm text-3xs font-bold shadow-xs transition-all duration-150 hover:scale-y-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] ${
+        isSelected
+          ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 z-20 scale-110 font-black'
+          : ''
+      }`}
       style={{
         left: `calc(${offsetPct}% + 1px)`,
         width: `calc(${widthPct}% - 2px)`,
         backgroundColor: isSelected ? normalFg : normalBg,
         color: isSelected ? 'white' : normalFg,
         animationDelay: `${delay}ms`,
-        ...(isSelected ? { boxShadow: `0 0 0 1.5px ${normalFg}` } : {}),
+        ...(isSelected ? { boxShadow: `0 0 0 2px var(--color-text-strong)` } : {}),
       }}
       title={`${micro.name} · ${micro.focus}`}
       aria-pressed={isSelected}
