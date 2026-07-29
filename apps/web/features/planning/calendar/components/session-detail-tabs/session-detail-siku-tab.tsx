@@ -1705,7 +1705,7 @@ export function SessionDetailSikuTab({
                 key={block.id}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedBlockId(block.id);
+                  setSelectedBlockId((prev) => (prev === block.id ? null : block.id));
                 }}
                 className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
