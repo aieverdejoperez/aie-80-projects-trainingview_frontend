@@ -292,7 +292,11 @@ function SessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  const sportColor = chip.sport ? `var(--color-sport-${chip.sport})` : undefined;
+  // El color sale del catálogo (`colorHex`), que es donde vive: viaja ya resuelto en
+  // `chip.sportColor`. Antes se componía el nombre de un token de deporte a partir del
+  // pictograma, contra una paleta escrita a mano en theme.css que ya no existe — así que
+  // la cajita pedía un color inexistente y se quedaba sin teñir.
+  const sportColor = chip.sportColor ?? undefined;
 
   return (
     <button

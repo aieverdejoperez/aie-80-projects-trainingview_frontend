@@ -310,8 +310,13 @@ export interface CalendarSeasonSummaryVM {
   /**
    * Reparto de volumen por deporte. Agrupa por `sportId` del catálogo, así que un deporte
    * SIN pictograma sigue contando y apareciendo — solo va sin icono (`sport: null`).
+   *
+   * `label` y `color` son DATO DEL CATÁLOGO (`name` y `colorHex`), no una tabla del FE:
+   * `buildSeasonSummary` ya los resolvía y sólo llegaban hasta aquí para perderse, de
+   * modo que la vista se inventaba el nombre con un mapa escrito a mano y el color con un
+   * token de la paleta retirada. Un deporte sin `colorHex` no entra en el reparto.
    */
-  sports: { sport: SportGlyphName | null; percent: number }[];
+  sports: { sport: SportGlyphName | null; label: string; color: string; percent: number }[];
 }
 
 export interface CalendarViewProps {
