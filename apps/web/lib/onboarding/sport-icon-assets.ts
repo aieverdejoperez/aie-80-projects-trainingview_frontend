@@ -19,7 +19,8 @@
  * **NUNCA**:
  * - Usar `activity.mapsTo` para dispatch de iconos (varios `mapsTo` comparten valor).
  * - Asignar `customSportIcon` a un META genérico tipo `cycling` (contagia MTB, gravel, indoor).
- * - Teñir el icono con `--color-sport-*`: el icono custom tiene paleta propia FIJA.
+ * - Teñir el icono con el color del deporte: el icono custom tiene paleta propia FIJA.
+ *   El `colorHex` del catálogo tiñe el contenedor (borde/fondo), nunca el SVG.
  */
 
 import type { SportSlug } from '@/features/onboarding/api/contracts';

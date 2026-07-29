@@ -20,14 +20,17 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Activity, Plus, Trash2, X } from 'lucide-react';
 
+// Acentos de los TIPOS de sesión (resistencia, fuerza, velocidad…). No son deportes
+// y su color nunca salió del catálogo: son tokens semánticos del tema. Antes tres de
+// ellos usaban la paleta de deportes duplicada que se retiró de theme.css.
 const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
   {
     value: 'endurance',
     label: 'Resistencia',
-    color: 'var(--color-sport-running)',
+    color: 'var(--color-planning-pill)',
   },
-  { value: 'strength', label: 'Fuerza', color: 'var(--color-sport-strength)' },
-  { value: 'speed', label: 'Velocidad', color: 'var(--color-sport-cycling)' },
+  { value: 'strength', label: 'Fuerza', color: 'var(--color-bussines)' },
+  { value: 'speed', label: 'Velocidad', color: 'var(--color-warn)' },
   { value: 'technique', label: 'Técnica', color: 'var(--color-info)' },
   { value: 'recovery', label: 'Recuperación', color: 'var(--color-success)' },
   { value: 'test', label: 'Test', color: 'var(--color-primary)' },

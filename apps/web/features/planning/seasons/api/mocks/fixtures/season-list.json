@@ -3,7 +3,7 @@
     {
       "id": "sample-1",
       "name": "Planning anual triatlón 2026",
-      "sport": "triathlon",
+      "sport_id": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
       "start_date": "2026-01-01",
       "end_date": "2026-12-31",
       "status": "activa",
@@ -24,11 +24,6 @@
       "athlete_id": "ath_001",
       "athlete_name": "Laura Martín",
       "periodization_model": "atr",
-      "sport_distribution": [
-        { "sport": "swimming", "pct": 25 },
-        { "sport": "cycling", "pct": 45 },
-        { "sport": "running", "pct": 30 }
-      ],
       "summary": {
         "duration_weeks": 52,
         "volume_h": 620,
@@ -40,7 +35,7 @@
     {
       "id": "sample-2",
       "name": "Maratón otoño 2026",
-      "sport": "running",
+      "sport_id": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
       "start_date": "2026-05-01",
       "end_date": "2026-10-18",
       "status": "activa",
@@ -55,7 +50,6 @@
       "athlete_id": "ath_002",
       "athlete_name": "Marc Vidal",
       "periodization_model": "lineal",
-      "sport_distribution": [{ "sport": "running", "pct": 85 }, { "sport": "strength", "pct": 15 }],
       "summary": {
         "duration_weeks": 24,
         "volume_h": 210,
@@ -67,7 +61,7 @@
     {
       "id": "sample-3",
       "name": "Bloque fuerza pretemporada",
-      "sport": "strength",
+      "sport_id": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
       "start_date": "2026-09-01",
       "end_date": "2026-11-30",
       "status": "borrador",
@@ -86,7 +80,7 @@
     {
       "id": "sample-4",
       "name": "Trail ultra 2025",
-      "sport": "trail",
+      "sport_id": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
       "start_date": "2025-02-01",
       "end_date": "2025-08-31",
       "status": "completada",
@@ -107,11 +101,6 @@
       "athlete_id": "ath_003",
       "athlete_name": "Núria Pons",
       "periodization_model": "3:1",
-      "sport_distribution": [
-        { "sport": "trail", "pct": 70 },
-        { "sport": "running", "pct": 20 },
-        { "sport": "strength", "pct": 10 }
-      ],
       "summary": {
         "duration_weeks": 30,
         "volume_h": 410,
@@ -123,7 +112,7 @@
     {
       "id": "sample-5",
       "name": "Base ciclismo invierno 2024",
-      "sport": "cycling",
+      "sport_id": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
       "start_date": "2024-11-01",
       "end_date": "2025-02-28",
       "status": "archivada",

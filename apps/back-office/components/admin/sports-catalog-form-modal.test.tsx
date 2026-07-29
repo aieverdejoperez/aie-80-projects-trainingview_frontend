@@ -24,7 +24,8 @@ vi.mock('@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context
   }),
 }));
 
-const { createSportSpy, updateSportSpy } = vi.hoisted(() => ({
+const { createDisciplineSpy, createSportSpy, updateSportSpy } = vi.hoisted(() => ({
+  createDisciplineSpy: vi.fn(),
   createSportSpy: vi.fn(),
   updateSportSpy: vi.fn(),
 }));
@@ -35,6 +36,7 @@ vi.mock('@/features/admin/api/contracts/sports-catalog.contract', async (importO
   ...(await importOriginal<
     typeof import('@/features/admin/api/contracts/sports-catalog.contract')
   >()),
+  createDiscipline: createDisciplineSpy,
   createSport: createSportSpy,
   updateSport: updateSportSpy,
 }));
@@ -76,11 +78,16 @@ function hexField(): HTMLInputElement {
   return screen.getByLabelText('Código hexadecimal del color') as HTMLInputElement;
 }
 
+function fillCode(value: string) {
+  fireEvent.change(screen.getByLabelText('Código'), { target: { value } });
+}
+
 describe('SportsCatalogFormModal · color del deporte', () => {
   it('precarga el color actual al editar', () => {
     renderModal(SPORT_WITH_COLOR);
 
     expect(hexField().value).toBe('#FF6B35');
+    expect((screen.getByLabelText('Código') as HTMLInputElement).value).toBe('ciclismo-indoor');
     expect((screen.getByLabelText('Elegir el color del deporte') as HTMLInputElement).value).toBe(
       '#ff6b35',
     );
@@ -100,6 +107,7 @@ describe('SportsCatalogFormModal · color del deporte', () => {
     expect(updateSportSpy).toHaveBeenCalledWith({
       id: SPORT_WITH_COLOR.id,
       name: 'Ciclismo Indoor',
+      code: 'ciclismo-indoor',
       colorHex: '',
     });
   });
@@ -107,12 +115,19 @@ describe('SportsCatalogFormModal · color del deporte', () => {
   it('crear un deporte sin color manda null, no cadena vacia', async () => {
     renderModal(null);
 
-    fireEvent.change(screen.getByPlaceholderText('Nombre…'), { target: { value: 'Padel' } });
+    fireEvent.change(screen.getByPlaceholderText('Nombre…'), {
+      target: { value: 'Padel' },
+    });
+    fillCode('padel');
     fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
 
     await waitFor(() => expect(createSportSpy).toHaveBeenCalledTimes(1));
     // En el alta no hay color que vaciar: el deporte simplemente no tiene.
-    expect(createSportSpy).toHaveBeenCalledWith({ name: 'Padel', colorHex: null });
+    expect(createSportSpy).toHaveBeenCalledWith({
+      name: 'Padel',
+      code: 'padel',
+      colorHex: null,
+    });
   });
 
   it('manda el hex escrito a mano al crear', async () => {
@@ -121,21 +136,66 @@ describe('SportsCatalogFormModal · color del deporte', () => {
     fireEvent.change(screen.getByPlaceholderText('Nombre…'), {
       target: { value: 'Ciclismo Indoor' },
     });
+    fillCode('ciclismo-indoor');
     fireEvent.change(hexField(), { target: { value: '#00aa55' } });
     fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
 
     await waitFor(() => expect(createSportSpy).toHaveBeenCalledTimes(1));
-    expect(createSportSpy).toHaveBeenCalledWith({ name: 'Ciclismo Indoor', colorHex: '#00aa55' });
+    expect(createSportSpy).toHaveBeenCalledWith({
+      name: 'Ciclismo Indoor',
+      code: 'ciclismo-indoor',
+      colorHex: '#00aa55',
+    });
   });
 
   it('no deja guardar un color que no es #RRGGBB', async () => {
     renderModal(null);
 
-    fireEvent.change(screen.getByPlaceholderText('Nombre…'), { target: { value: 'Padel' } });
+    fireEvent.change(screen.getByPlaceholderText('Nombre…'), {
+      target: { value: 'Padel' },
+    });
+    fillCode('padel');
     fireEvent.change(hexField(), { target: { value: 'rojo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
 
     await waitFor(() => expect(screen.getAllByText(/formato #RRGGBB/).length).toBeGreaterThan(0));
     expect(createSportSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('SportsCatalogFormModal · código de disciplina', () => {
+  it('lo incluye en el alta sin enviar un id', async () => {
+    render(
+      <SportsCatalogFormModal
+        entity="discipline"
+        open
+        onOpenChange={() => {}}
+        editing={null}
+        onSaved={() => {}}
+        sports={[SPORT_WITH_COLOR]}
+        exercises={[]}
+        metrics={[]}
+        factors={[]}
+        categories={[]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('Nombre…'), {
+      target: { value: 'Ciclismo en ruta' },
+    });
+    fillCode('road');
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: SPORT_WITH_COLOR.id },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
+
+    await waitFor(() => expect(createDisciplineSpy).toHaveBeenCalledTimes(1));
+    expect(createDisciplineSpy).toHaveBeenCalledWith({
+      sportId: SPORT_WITH_COLOR.id,
+      name: 'Ciclismo en ruta',
+      code: 'road',
+      exerciseIds: [],
+      metricIds: [],
+    });
   });
 });

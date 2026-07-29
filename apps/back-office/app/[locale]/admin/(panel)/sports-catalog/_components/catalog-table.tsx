@@ -162,6 +162,14 @@ export function NameCell({
   );
 }
 
+export function CodeCell({ children }: { children: ReactNode }) {
+  return (
+    <td className="px-3 py-2 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+      {children}
+    </td>
+  );
+}
+
 // Celda de columna de relación: muestra el NOMBRE de la entidad referenciada
 // (deporte / categoría), resuelto vía lookup id→nombre, no el GUID.
 export function RelationCell({ children }: { children: ReactNode }) {

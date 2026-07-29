@@ -31,7 +31,10 @@ function makeDay(date: string, sessions: Session[]): Day {
   return { id: tid('day'), date, name: '', notes: '', sessions };
 }
 
-function makePlanning(days: Day[]): { planning: PlanningCreator; microId: string } {
+function makePlanning(days: Day[]): {
+  planning: PlanningCreator;
+  microId: string;
+} {
   const micro: MicrocycleCreator = {
     id: tid('micro'),
     name: 'Microciclo 1',
@@ -44,7 +47,6 @@ function makePlanning(days: Day[]): { planning: PlanningCreator; microId: string
   const planning: PlanningCreator = {
     id: tid('plan'),
     name: 'Planning test',
-    sport: 'triathlon',
     start_date: '2026-01-01',
     end_date: '2026-12-31',
     macrocycles: [
@@ -169,8 +171,8 @@ describe('setActivePlanning', () => {
     ]);
     // F2: la identidad de temporada ya no vive en este store — `setActivePlanning`
     // recibe la SeasonRef completa (viene de season-store) y siembra si no hay árbol.
-    const other = { id: tid('plan'), name: 'Pretemporada running', sport: 'running' as const };
-    const current = { id: planning.id, name: planning.name, sport: planning.sport };
+    const other = { id: tid('plan'), name: 'Pretemporada running' };
+    const current = { id: planning.id, name: planning.name };
     usePlanningCreatorStore.setState({
       active: planning,
       planningsById: {},
@@ -178,7 +180,9 @@ describe('setActivePlanning', () => {
     return { planning, other, current };
   }
 
-  function sessionMinutes(p: { macrocycles: PlanningCreator['macrocycles'] }): number {
+  function sessionMinutes(p: {
+    macrocycles: PlanningCreator['macrocycles'];
+  }): number {
     return p.macrocycles
       .flatMap((m) => m.mesocycles)
       .flatMap((m) => m.microcycles)
@@ -196,7 +200,6 @@ describe('setActivePlanning', () => {
     // El nuevo activo es un seed con la identidad de la SeasonRef recibida.
     expect(s.active.id).toBe(other.id);
     expect(s.active.name).toBe('Pretemporada running');
-    expect(s.active.sport).toBe('running');
     expect(s.active.macrocycles).toHaveLength(0);
     // El árbol del anterior queda guardado íntegro bajo su id.
     expect(s.planningsById[planning.id]).toBeDefined();
@@ -233,20 +236,17 @@ describe('setActivePlanning', () => {
 
   // La identidad la manda la TEMPORADA: un árbol guardado con nombre stale
   // (rename en otro dispositivo) se re-ancla al nombre/deporte del servidor.
-  it('re-ancla nombre y deporte del árbol guardado a los de la temporada', () => {
+  it('re-ancla el nombre del árbol guardado al de la temporada', () => {
     const { planning, other, current } = setup();
     // Guardamos el árbol de `other` con identidad vieja y volvemos a él con la
     // identidad nueva que llega del servidor.
     usePlanningCreatorStore.getState().setActivePlanning(other);
     usePlanningCreatorStore.getState().setActivePlanning(current);
-    usePlanningCreatorStore
-      .getState()
-      .setActivePlanning({ ...other, name: 'Maratón otoño 2026', sport: 'trail' });
+    usePlanningCreatorStore.getState().setActivePlanning({ ...other, name: 'Maratón otoño 2026' });
 
     const s = usePlanningCreatorStore.getState();
     expect(s.active.id).toBe(other.id);
     expect(s.active.name).toBe('Maratón otoño 2026');
-    expect(s.active.sport).toBe('trail');
     // El árbol de la saliente sigue intacto (solo cambió la identidad de la entrante).
     expect(s.planningsById[planning.id]).toBeDefined();
   });
@@ -256,7 +256,7 @@ describe('setActivePlanning', () => {
   // validación de "existe" la hace season-store contra la lista del backend.
   it('siembra un árbol para una temporada sin árbol local', () => {
     setup();
-    const fromServer = { id: 'sample-3', name: 'Bloque fuerza', sport: 'strength' as const };
+    const fromServer = { id: 'sample-3', name: 'Bloque fuerza' };
 
     usePlanningCreatorStore.getState().setActivePlanning(fromServer);
 

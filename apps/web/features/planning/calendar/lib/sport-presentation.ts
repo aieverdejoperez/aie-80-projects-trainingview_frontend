@@ -10,8 +10,8 @@
 //                            → modalidad.sportId → deporte → deporte.colorHex
 //
 // El COLOR ES DEL CATÁLOGO, y solo del catálogo (ADR 2026-07-006). Antes de esto el
-// calendario componía el nombre de un token `--color-sport-{deporte}` contra ocho
-// valores escritos a mano en theme.css: no reconocía casi ninguna modalidad real
+// calendario componía el nombre de un token de deporte contra ocho valores escritos
+// a mano en theme.css: no reconocía casi ninguna modalidad real
 // (acuatlón, gravel, hiit, mtb, spinning, trx…) y las que sí reconocía las pintaba de
 // un color que contradecía al de la base de datos (running verde aquí, naranja en el
 // catálogo).
@@ -46,18 +46,26 @@ export interface CalendarSportPresentation {
   sport: SportGlyphName | null;
   /** Color del catálogo, el neutro, o `null` mientras el catálogo no ha llegado. */
   sportColor: string | null;
+  /** Identidad del deporte padre para agregados; null si la modalidad no resuelve. */
+  sportId?: string | null;
+  /** Nombre del catálogo que se muestra en agregados; null si no hay relación válida. */
+  sportLabel?: string | null;
 }
 
 /** Catálogo todavía en vuelo: no se sabe el color, así que no se pinta ninguno. */
 export const PENDING_SPORT_PRESENTATION: CalendarSportPresentation = {
   sport: null,
   sportColor: null,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Catálogo disponible pero la modalidad no resuelve: neutro, nunca una aproximación. */
 export const NEUTRAL_SPORT_PRESENTATION: CalendarSportPresentation = {
   sport: null,
   sportColor: NEUTRAL_SPORT_COLOR,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Traduce el `sportDisciplineId` de un evento a su presentación. */
@@ -98,6 +106,8 @@ export function buildSportPresentationResolver(options: {
     byDisciplineId.set(normalizeId(discipline.id), {
       sport: sportGlyphForCode(parent.code) ?? null,
       sportColor: sportColor(parent),
+      sportId: parent.id,
+      sportLabel: parent.name,
     });
   }
 

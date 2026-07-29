@@ -13,7 +13,7 @@ Existen **dos tipos de iconos** en la app y NO deben confundirse:
 | **Lucide line icons** | `Footprints`, `Bike`, `Apple`, `Triangle` | `lucide-react` (dependency) | Hereda `currentColor` del padre — usa el sport-color del usuario |
 | **Custom flat-sticker icons** | `trail.svg`, `running.svg`, `cycling.svg`, `mtb.svg`, `swim-pool.svg`, `kayak.svg`, `strength.svg`, `triathlon.svg`, `supplementation.svg`, `alimentacion.svg` | `frontend/public/sport-icons/*.svg` | **Paleta interna FIJA** — NO se tiñe con tokens del usuario |
 
-> **Regla canónica:** los iconos custom representan visualmente la actividad (ej. zapatilla naranja+negra para trail). Tienen identidad cromática propia. El **color de deporte** (`var(--color-sport-running)`, etc.) es un token modificable por el usuario que se usa en bordes/badges/fondos del wrapper, NUNCA dentro del icono.
+> **Regla canónica:** los iconos custom representan visualmente la actividad (ej. zapatilla naranja+negra para trail). Tienen identidad cromática propia. El **color de deporte** (`colorHex` del catálogo, editable desde el back-office) se usa en bordes/badges/fondos del wrapper, NUNCA dentro del icono.
 
 ---
 
@@ -162,7 +162,7 @@ El calendar opera sobre `ActivityType` (enum más reducido que `SportSlug`/activ
        short: 'Trail',
        icon: Footprints,                  // lucide fallback
        customSportIcon: 'trail',          // ← override custom asset
-       color: 'var(--color-sport-trail)',
+       color: sportColor(sport), // colorHex del catálogo
        surface: '...',
        bullet: '...',
      },
@@ -280,4 +280,4 @@ Caso simple: cambiar `trail.svg` por una versión nueva.
 - [`lib/data/calendar-types.ts`](../lib/data/calendar-types.ts) — `ActivityType` enum
 - [`lib/data/activities-catalog.ts`](../lib/data/activities-catalog.ts) — catálogo `CatalogActivity[]` con `id`/`mapsTo`
 - [`frontend/public/sport-icons/`](../public/sport-icons/) — assets SVG
-- `BRAND_SYSTEM.md` — tokens `--color-sport-*` (NO afectan el icono custom)
+- `shared/sports-catalog` — `sportColor()` / `NEUTRAL_SPORT_COLOR` (NO afectan al icono custom)

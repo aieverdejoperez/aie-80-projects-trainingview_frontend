@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Icon, Spinner } from '@/shared/ui';
@@ -27,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { PlanningCreatorSchema, type Sport } from '../api/contracts/planning-creator.contract';
+import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
   useCreatePlanMutation,
@@ -48,17 +49,6 @@ import { VolumeTimeSheet } from './volume-time-sheet';
 type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet';
 const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet'];
 
-const SPORTS: Array<{ value: Sport; label: string }> = [
-  { value: 'triathlon', label: 'Triatlón' },
-  { value: 'running', label: 'Running' },
-  { value: 'cycling', label: 'Ciclismo' },
-  { value: 'swimming', label: 'Natación' },
-  { value: 'strength', label: 'Fuerza' },
-  { value: 'trail', label: 'Trail' },
-  { value: 'yoga', label: 'Yoga' },
-  { value: 'climbing', label: 'Escalada' },
-];
-
 export interface SeasonsCreatorViewProps {
   /**
    * Id del usuario dueño de la temporada. Llega por props desde la capa de
@@ -72,7 +62,6 @@ export interface SeasonsCreatorViewProps {
 export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const planning = usePlanningCreatorStore((s) => s.active);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
-  const setSport = usePlanningCreatorStore((s) => s.setSport);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
   const past = usePlanningCreatorStore((s) => s.past);
   const future = usePlanningCreatorStore((s) => s.future);
@@ -118,11 +107,10 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         storeState.setActivePlanning({
           id: activePlan.id,
           name: activePlan.name,
-          sport: activeSeason.sport,
         });
       }
     }
-  }, [urlPlanId, activePlan, activeSeason.sport]);
+  }, [urlPlanId, activePlan]);
 
   // Redirigir a la URL canónica del plan tras éxito
   const navigateToPlan = (planId: string) => {
@@ -168,7 +156,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
       usePlanningCreatorStore.getState().setActivePlanning({
         id: activated.id,
         name: activated.name,
-        sport: activeSeason.sport,
       });
       navigateToPlan(activated.id);
     },
@@ -185,7 +172,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
       usePlanningCreatorStore.getState().setActivePlanning({
         id: created.id,
         name: created.name,
-        sport: activeSeason.sport,
       });
       navigateToPlan(created.id);
     },
@@ -359,7 +345,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                 <Plus className="h-[18px] w-[18px]" />
               </button>
 
-              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                 <PlanningSelector
                   items={selectorItems}
                   activeId={activePlan ? planning.id : ''}
@@ -369,18 +355,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   onNewPlan={onNewPlan}
                 />
 
-                <Select value={planning.sport} onValueChange={(v: string) => setSport(v as Sport)}>
-                  <SelectTrigger aria-label="Deporte">
-                    <SelectValue placeholder="Deporte" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SPORTS.map((s) => (
-                      <SelectItem key={s.value} value={s.value}>
-                        {s.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="date"

@@ -57,7 +57,7 @@ export interface PlanStateMacroSnapshot {
 export interface PlanStateSnapshot {
   planning_id: string;
   name: string;
-  sport: string;
+  sport?: string;
   start_date: string;
   end_date: string;
   macrocycles: PlanStateMacroSnapshot[];

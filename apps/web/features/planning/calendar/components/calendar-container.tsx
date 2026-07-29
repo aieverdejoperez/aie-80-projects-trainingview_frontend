@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
+import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { useCalendarViewQuery } from '../api/queries';
 import {
@@ -165,14 +165,17 @@ function isoDate(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function toChip(ev: CalendarEvent): CalendarDayChip {
+export function toChip(ev: CalendarEvent, resolve?: (ev: CalendarEvent) => { sport: CalendarSport | null; sportColor: string | null }): CalendarDayChip {
   const cleanTitle = sanitizeText(ev.title || '');
   const durationLabel = formatDuration(ev.durationMin);
   const distanceKm = (ev as { distanceKm?: number }).distanceKm;
   const volumeUnits = (ev as { volumeUnits?: number }).volumeUnits;
   const pace = (ev as { pace?: string }).pace;
 
-  const sport = sportOf(ev);
+  const resolvedPres = resolve ? resolve(ev) : null;
+  const sport = resolvedPres?.sport ?? sportOf(ev);
+  const sportColor = resolvedPres?.sportColor ?? null;
+
   let computedDist = distanceKm;
   if (computedDist === undefined && sport) {
     if (sport === 'running') computedDist = Math.round((ev.durationMin * 10.2 / 52) * 10) / 10;
@@ -203,12 +206,33 @@ export function toChip(ev: CalendarEvent): CalendarDayChip {
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
     sport,
+    sportColor,
     primaryLabel,
     secondaryLabel,
-    title: ev.title ?? undefined,
+    title: cleanTitle || ev.title || undefined,
     startAtUtc: eventStartInstant(ev) ?? '',
     durationMin: ev.durationMin,
     status: toChipStatus(ev),
+  };
+}
+
+/** La pantalla consulta la temporada completa; mes y semana son solo proyecciones visuales. */
+export function calendarRangeForSeason(
+  season: SeasonRef | undefined,
+  visibleRange: { fromUtc: string; toUtc: string },
+): { fromUtc: string; toUtc: string } {
+  if (
+    !season?.start_date ||
+    !season.end_date ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.start_date) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.end_date)
+  ) {
+    return visibleRange;
+  }
+
+  return {
+    fromUtc: `${season.start_date}T00:00:00.000Z`,
+    toUtc: `${season.end_date}T23:59:59.999Z`,
   };
 }
 
@@ -317,7 +341,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [selectedDate]);
 
   // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
-  const range = useMemo(() => {
+  const visibleRange = useMemo(() => {
     const from = new Date(anchor);
     from.setUTCDate(from.getUTCDate() - 7);
     const to = new Date(anchor);
@@ -335,6 +359,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const seasonId = useMemo(
     () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null),
     [seasonSlug, ownedSeasons],
+  );
+  const selectedSeason = useMemo(
+    () => ownedSeasons.find((season) => season.id === seasonId),
+    [ownedSeasons, seasonId],
+  );
+  const range = useMemo(
+    () => calendarRangeForSeason(selectedSeason, visibleRange),
+    [selectedSeason, visibleRange],
   );
 
   // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
@@ -399,11 +431,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-  // Resumen agregado EN CLIENTE (el nodo Summary no existe en el backend), acotado a la
-  // misma temporada que la query: si no, los totales contarían eventos que la grid no pinta.
+  // Resumen agregado EN CLIENTE sobre toda la temporada. Mes y semana solo cambian la
+  // proyección visual; la query usa el rango completo de la temporada.
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(
-    () => buildSeasonSummary(deduplicatedEvents, seasonId),
-    [deduplicatedEvents, seasonId],
+    () =>
+      buildSeasonSummary(deduplicatedEvents, seasonId, (event) =>
+        presentationOf(event, resolveSportPresentation),
+      ),
+    [deduplicatedEvents, seasonId, resolveSportPresentation],
   );
 
   const monthGrid = useMemo(

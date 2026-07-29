@@ -3,7 +3,6 @@
   "season_id": "sample-1",
   "is_active": true,
   "name": "Planning anual triatlón 2026",
-  "sport": "triathlon",
   "start_date": "2026-01-01",
   "end_date": "2026-12-31",
   "updated_at": "2026-06-05T09:00:00.000Z",
@@ -13,10 +12,17 @@
   "periodization_model": "atr",
   "target_event": "Ironman 70.3 Barcelona",
   "target_date": "2026-09-27",
-  "sport_distribution": [
-    { "sport": "swimming", "pct": 25 },
-    { "sport": "cycling", "pct": 45 },
-    { "sport": "running", "pct": 30 }
+  "discipline_summary": [
+    {
+      "sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01",
+      "session_count": 3,
+      "total_minutes": 180
+    },
+    {
+      "sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03",
+      "session_count": 5,
+      "total_minutes": 330
+    }
   ],
   "summary": {
     "duration_weeks": 52,
@@ -237,7 +243,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "running",
                       "distance_km": 10.0
                     }
                   ]
@@ -256,7 +261,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "cycling",
                       "distance_km": 18.0
                     }
                   ]
@@ -275,7 +279,6 @@
                       "intensity": "moderate",
                       "description": "",
                       "category": "sport",
-                      "sport": "cycling",
                       "distance_km": 26.0
                     }
                   ]
@@ -294,7 +297,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "swimming",
                       "distance_km": 1.5
                     }
                   ]
@@ -312,8 +314,7 @@
                       "duration_min": 40,
                       "intensity": "moderate",
                       "description": "",
-                      "category": "sport",
-                      "sport": "strength"
+                      "category": "sport"
                     }
                   ]
                 },
@@ -331,7 +332,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "running",
                       "distance_km": 8.0
                     }
                   ]
@@ -813,7 +813,6 @@
                       "intensity": "moderate",
                       "description": "",
                       "category": "sport",
-                      "sport": "cycling",
                       "distance_km": 12.0
                     }
                   ]
@@ -832,7 +831,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "running",
                       "distance_km": 14.0
                     }
                   ]
@@ -850,8 +848,7 @@
                       "duration_min": 45,
                       "intensity": "moderate",
                       "description": "",
-                      "category": "sport",
-                      "sport": "strength"
+                      "category": "sport"
                     },
                     {
                       "id": "s4",
@@ -861,7 +858,6 @@
                       "intensity": "low",
                       "description": "",
                       "category": "sport",
-                      "sport": "swimming",
                       "distance_km": 1.2
                     }
                   ]
@@ -880,7 +876,6 @@
                       "intensity": "high",
                       "description": "",
                       "category": "sport",
-                      "sport": "running",
                       "distance_km": 32.0
                     }
                   ]
@@ -906,7 +901,6 @@
                       "intensity": "moderate",
                       "description": "",
                       "category": "sport",
-                      "sport": "cycling",
                       "distance_km": 16.0
                     }
                   ]
@@ -925,7 +919,6 @@
                       "intensity": "moderate",
                       "description": "",
                       "category": "sport",
-                      "sport": "cycling",
                       "distance_km": 28.0
                     }
                   ]

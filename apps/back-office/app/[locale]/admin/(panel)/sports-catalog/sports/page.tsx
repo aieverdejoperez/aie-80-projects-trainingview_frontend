@@ -12,6 +12,7 @@ import { useCatalog } from '../_components/catalog-context';
 import {
   ActionsCell,
   CatalogTable,
+  CodeCell,
   NameCell,
   RowActionButton,
   Th,
@@ -27,7 +28,9 @@ export default function SportsTabPage() {
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+  const filtered = q
+    ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
+    : rows;
 
   return (
     <CatalogTable
@@ -49,6 +52,7 @@ export default function SportsTabPage() {
       onCreate={() => openCreate('sport')}
       head={
         <>
+          <Th>{t.columns.code}</Th>
           <Th>{t.columns.name}</Th>
           <Th>{t.columns.color}</Th>
           <Th>{t.columns.status}</Th>
@@ -58,6 +62,7 @@ export default function SportsTabPage() {
     >
       {filtered.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
+          <CodeCell>{s.code}</CodeCell>
           <NameCell inactive={!s.isActive}>{s.name}</NameCell>
           <td className="px-3 py-2">
             <SportColorCell colorHex={s.colorHex} t={t} />

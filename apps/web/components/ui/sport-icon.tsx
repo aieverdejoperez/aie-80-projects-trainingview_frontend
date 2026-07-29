@@ -1,6 +1,7 @@
 // CMP-SPORT-ICON — render del icono de un deporte.
 // Decide entre asset SVG custom (ilustración multicolor con paleta fija) y fallback lucide-react.
-// Los iconos NO consumen --color-sport-*: son ilustraciones con identidad cromática propia.
+// Los iconos NO se tiñen con el color del deporte: son ilustraciones con identidad
+// cromática propia. El color del catálogo (`colorHex`) va al contenedor, no al SVG.
 
 import type { SportSlug } from '@/features/onboarding/api/contracts';
 import { CUSTOM_ICONS, SPORT_CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';

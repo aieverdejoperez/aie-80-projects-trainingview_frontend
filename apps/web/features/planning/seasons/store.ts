@@ -12,7 +12,6 @@ import type {
   MicrocycleCreator as Microcycle,
   PlanningCreator as Planning,
   Session,
-  Sport,
 } from './api/contracts/planning-creator.contract';
 // Type-only: la identidad de temporada vive en season-store (F2). Import de tipo
 // (se borra al compilar) → no crea ciclo en runtime con season-store, que sí
@@ -73,7 +72,6 @@ export interface PlanningCreatorState {
 
   setName: (name: string) => void;
   renamePlanning: (planningId: string, name: string) => void;
-  setSport: (sport: Sport) => void;
   setRange: (startISO: string, endISO: string) => void;
 
   addMacrocycle: (macrocycle?: Macrocycle) => void;
@@ -388,13 +386,8 @@ function cascadePlanningDates(planning: Planning): Planning {
     currentCursor = addDays(parseISO(shifted.end_date), 1);
   }
 
-  const lastMacroEnd = updatedMacros[updatedMacros.length - 1]?.end_date;
-  const newPlanningEnd =
-    lastMacroEnd && lastMacroEnd > planning.end_date ? lastMacroEnd : planning.end_date;
-
   return {
     ...planning,
-    end_date: newPlanningEnd,
     macrocycles: updatedMacros,
   };
 }
@@ -415,7 +408,6 @@ function buildInitialPlanning(): Planning {
   return {
     id: DEFAULT_SEASON_ID,
     name: 'Planning anual triatlón 2026',
-    sport: 'triathlon',
     start_date: isoDate(seasonStart),
     end_date: isoDate(seasonEnd),
     macrocycles: [],
@@ -425,7 +417,13 @@ function buildInitialPlanning(): Planning {
 // Seed para una temporada que aún no tiene árbol (mismo factory que el inicial,
 // con la identidad que llega de season-store).
 function buildSeedPlanning(season: SeasonRef): Planning {
-  return { ...buildInitialPlanning(), id: season.id, name: season.name, sport: season.sport };
+  return {
+    ...buildInitialPlanning(),
+    id: season.id,
+    name: season.name,
+    start_date: season.start_date ?? buildInitialPlanning().start_date,
+    end_date: season.end_date ?? buildInitialPlanning().end_date,
+  };
 }
 
 // Helper para empujar al historial
@@ -459,7 +457,6 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             active: rebuild({
               ...(stored ?? buildSeedPlanning(season)),
               name: season.name,
-              sport: season.sport,
             }),
             // El árbol saliente se preserva bajo su id (el usuario no pierde nada).
             planningsById: { ...rest, [s.active.id]: s.active },
@@ -566,8 +563,6 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
             ? { ...s.planningsById, [planningId]: { ...s.planningsById[planningId]!, name } }
             : s.planningsById,
         })),
-
-      setSport: (sport) => set((s) => pushHistory(s, { ...s.active, sport })),
 
       setRange: (startISO, endISO) =>
         set((s) =>

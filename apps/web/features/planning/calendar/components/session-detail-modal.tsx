@@ -152,6 +152,8 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                   </div>
                 </div>
               </div>
+                </div>
+              </div>
 
               <div className="flex items-center gap-2">
                 <Button

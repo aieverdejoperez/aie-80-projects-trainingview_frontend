@@ -1,5 +1,10 @@
 'use client';
 
+// R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
+// Estructura: 1) Header título · 2) DEPORTE → MODALIDAD (catálogo real, en cascada) ·
+// 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
+// con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
+
 // figma-frame: 17198:25851 (Nueva sesión modal — Centrado Perfecto, Grid 3x2 Deportes, Biblioteca Ampliada & Invalidation de Calendario)
 // Especificación exacta:
 // 1. Centrado en pantalla: `top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2`.
@@ -79,20 +84,119 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
   }
 }
 
-type ModalStep = 'browse' | 'form';
+type Mointerface HealthDef {
+  id: string;
+  label: string;
+  description: string;
+  color: string;
+  mapsTo: ActivityType;
+  customIconId?: string;
+}
+
+const HEALTH_ITEMS: ReadonlyArray<HealthDef> = [
+  {
+    id: 'physio',
+    label: 'Fisioterapia',
+    description: 'Sesión con profesional',
+    color: 'oklch(0.62 0.21 25)',
+    mapsTo: 'physio',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    description: 'Masaje, sauna o baño frío',
+    color: 'oklch(0.66 0.13 200)',
+    mapsTo: 'recovery',
+  },
+  {
+    id: 'test',
+    label: 'Test fisiológico',
+    description: 'VO2max, FTP, lactato',
+    color: 'oklch(0.58 0.22 295)',
+    mapsTo: 'rest',
+  },
+  {
+    id: 'blood',
+    label: 'Análisis sangre',
+    description: 'Marcadores hematológicos',
+    color: 'oklch(0.62 0.21 25)',
+    mapsTo: 'rest',
+  },
+  {
+    id: 'nutrition',
+    label: 'Alimentación',
+    description: 'Pauta semanal personalizada',
+    color: 'oklch(0.62 0.15 145)',
+    mapsTo: 'nutrition',
+    customIconId: 'alimentacion',
+  },
+  {
+    id: 'supplement',
+    label: 'Suplementación',
+    description: 'Pre / intra / post entreno',
+    color: 'oklch(0.72 0.17 55)',
+    mapsTo: 'nutrition',
+    customIconId: 'supplementation',
+  },
+];
+
+const LIBRARY_TABS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'mine', label: 'Mis sesiones' },
+  { id: 'favorite', label: 'Favoritas' },
+  { id: 'coach', label: 'Compartidas por coach' },
+  { id: 'siku', label: 'Plantillas SIKU' },
+];
+
+const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
 
 interface TipoDef {
   id: string;
   label: string;
   icon: any;
+  color?: string;
+  block?: string;
 }
 
 const TIPOS: ReadonlyArray<TipoDef> = [
-  { id: 'deporte', label: 'Deporte', icon: Activity },
-  { id: 'nutrition', label: 'Nutrición', icon: Apple },
-  { id: 'physio', label: 'Fisioterapia', icon: Hand },
-  { id: 'psychology', label: 'Psicología', icon: Brain },
-  { id: 'recovery', label: 'Recovery', icon: Heart },
+  {
+    id: 'deporte',
+    label: 'Deporte',
+    icon: Activity,
+    color: 'oklch(0.85 0.25 115)',
+    block: 'deportiva',
+  },
+  {
+    id: 'nutrition',
+    label: 'Nutrición',
+    icon: Apple,
+    color: 'var(--color-success)',
+    block: 'alimentacion',
+  },
+  {
+    id: 'physio',
+    label: 'Fisioterapia',
+    icon: Hand,
+    color: 'var(--color-bussines)',
+    block: 'recuperacion',
+  },
+  {
+    id: 'psychology',
+    label: 'Psicología',
+    icon: Brain,
+    color: 'var(--color-info)',
+    block: 'recuperacion',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    icon: Heart,
+    color: 'var(--color-text-muted)',
+    block: 'recuperacion',
+  },
+];    color: 'var(--color-text-muted)',
+    block: 'recuperacion',
+  },
+>>>>>>> origin/beta
 ];
 
 const START_HOUR_UTC = '09:00';
@@ -175,7 +279,6 @@ export function NewSessionModal({
   const params = useParams<{ seasonSlug?: string }>();
   const ownedSeasons = useOwnedSeasons();
   const activeSeason = useActiveSeason();
-
   const currentSeasonId = useMemo(() => {
     if (params?.seasonSlug) {
       const resolved = resolveSeasonIdFromSlug(params.seasonSlug, ownedSeasons);
@@ -215,7 +318,7 @@ export function NewSessionModal({
     disciplines.find((d: SportDiscipline) => d.id === selectedDisciplineId) ?? defaultDiscipline;
 
   const selectedSport: ActivityType = selectedDiscipline
-    ? disciplineActivityType(selectedDiscipline.code)
+    ? (disciplineActivityType(selectedDiscipline.code) ?? 'running')
     : (initialActivity?.type ?? 'running');
 
   useEffect(() => {
@@ -260,7 +363,7 @@ export function NewSessionModal({
 
     return disciplines
       .map((d: SportDiscipline) => {
-        const mapsTo = disciplineActivityType(d.code);
+        const mapsTo = disciplineActivityType(d.code) ?? 'running';
         const colorMap: Record<string, string> = {
           running: '#2E7D32',
           'cycling-road': '#E65100',
@@ -297,6 +400,9 @@ export function NewSessionModal({
   const runCreateFlow = async (input: {
     title: string;
     durationMin: number;
+    description?: string;
+    distanceKm?: number;
+    zone?: IntensityZone | null;
     statusFilter?: 'planificada' | 'programada' | 'realizada' | string;
   }) => {
     if (submittingRef.current || isSaving) return;
@@ -324,13 +430,6 @@ export function NewSessionModal({
       CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
       '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
 
-    const statusMap: Record<string, string> = {
-      planificada: 'draft',
-      programada: 'scheduled',
-      realizada: 'completed',
-    };
-    const targetStatus = input.statusFilter ? (statusMap[input.statusFilter] ?? 'draft') : 'draft';
-
     submittingRef.current = true;
     setSubmitError(null);
     try {
@@ -339,7 +438,7 @@ export function NewSessionModal({
         date,
         time: START_HOUR_UTC,
         seasonId,
-        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport),
+        sportId: (disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running'),
         title: input.title,
       });
 
@@ -369,6 +468,7 @@ export function NewSessionModal({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
       statusFilter,
+      description: item.description,
     });
   };
 
@@ -389,6 +489,9 @@ export function NewSessionModal({
     void runCreateFlow({
       title: title.trim(),
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
+      description,
+      distanceKm: typeof distance === 'number' ? distance : undefined,
+      zone,
     });
   };
 
@@ -461,6 +564,7 @@ export function NewSessionModal({
           ) : (
             <FormStep
               type={type}
+              accentColor={selectedSportColor}
               title={title}
               setTitle={setTitle}
               date={date}
@@ -843,7 +947,7 @@ function LibraryItemRow({
         </span>
       </div>
 
-      {/* Botón de añadir (+) — Aparece suavemente solo en hover sin ningun salto de escala */}
+      {/* Botón de añadir (+) */}
       <button
         type="button"
         onClick={(e) => {
@@ -872,6 +976,7 @@ function LibraryItemRow({
 
 function FormStep({
   type,
+  accentColor,
   title,
   setTitle,
   date,
@@ -889,6 +994,7 @@ function FormStep({
   isSaving,
 }: {
   type: ActivityType;
+  accentColor?: string | null;
   title: string;
   setTitle: (v: string) => void;
   date: string;
@@ -911,6 +1017,51 @@ function FormStep({
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 pt-4">
+=======
+}: FormStepProps) {
+  // Sin tipo reconocido la cabecerilla va NEUTRA (icono genérico, gris y etiqueta
+  // sin deporte). Antes esto era imposible: toda disciplina desconocida entraba aquí
+  // como running y el formulario se abría rotulado "Running".
+  const meta = type ? getActivityMeta(type) : null;
+  // En un alta DEPORTIVA el color lo pone el catálogo (`accentColor`); en las demás,
+  // el acento semántico del tipo. `accentColor === null` es el catálogo en vuelo: la
+  // cabecerilla se queda sin tinte hasta saber, no en neutro para repintarse.
+  const catalogPending = accentColor === null;
+  const badgeColor = accentColor ?? meta?.color ?? NEUTRAL_SPORT_COLOR;
+  return (
+    <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-5">
+        <div
+          className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] px-3 py-2"
+          style={{
+            background: catalogPending
+              ? undefined
+              : `color-mix(in oklch, ${badgeColor} 14%, transparent)`,
+          }}
+        >
+          {meta ? (
+            <ActivityIcon
+              icon={meta.icon}
+              customSportIcon={meta.customSportIcon}
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+            />
+          ) : (
+            <Activity
+              size={14}
+              strokeWidth={2}
+              style={{ color: badgeColor }}
+              data-sport-glyph="generic"
+              aria-hidden
+            />
+          )}
+          <span className="text-xs font-semibold" style={{ color: badgeColor }}>
+            {meta ? meta.label : 'Sesión'}
+          </span>
+        </div>
+
+>>>>>>> origin/beta
         <div>
           <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
             Título de la sesión *

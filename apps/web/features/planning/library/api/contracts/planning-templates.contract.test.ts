@@ -4,17 +4,22 @@ import { PlanningTemplateListSchema, TemplatePlanSchema } from './planning-templ
 const sample = {
   id: 'template-1',
   name: 'Base',
-  sport: 'triathlon',
   durationDays: 14,
   createdAtUtc: '2026-07-27T00:00:00Z',
   updatedAtUtc: '2026-07-27T00:00:00Z',
   plan: {
     name: 'Base',
-    sport: 'triathlon',
     periodizationModel: '3:1',
     durationDays: 14,
     macros: [],
   },
+  disciplineSummary: [
+    {
+      sportDisciplineId: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
+      sessionCount: 2,
+      totalMinutes: 120,
+    },
+  ],
 };
 
 describe('TV-778 planning templates contract', () => {

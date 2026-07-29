@@ -163,7 +163,7 @@ export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
     adoptionPct: 1,
     wcagAaPass: false,
     primary: 'var(--color-primary)',
-    accent: 'var(--color-sport-yoga)',
+    accent: 'var(--color-bussines)',
   },
   {
     id: 'data-realtime',

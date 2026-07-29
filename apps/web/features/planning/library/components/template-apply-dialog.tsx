@@ -7,14 +7,12 @@ import { useEffect, useMemo, useState } from 'react';
 export interface TemplateApplyTarget {
   id: string;
   name: string;
-  sport: string;
   durationDays: number;
 }
 
 export interface TemplateSeasonOption {
   id: string;
   name: string;
-  sport: string;
   startDate: string;
   endDate: string;
 }
