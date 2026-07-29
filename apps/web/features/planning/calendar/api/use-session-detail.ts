@@ -1,5 +1,6 @@
 'use client';
 
+import { getSession } from '@/features/planning/sessions/api/contracts/sessions.contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SessionDetailDto } from './contracts/session-detail-contract';
 
@@ -99,14 +100,35 @@ export function useSessionDetail(sessionId: string | null) {
     queryFn: async () => {
       if (!sessionId) throw new Error('SessionId is required');
 
-      // Intentar llamar al backend C# si existe endpoint
       try {
-        const res = await fetch(`/api/v1/sessions/${sessionId}`);
-        if (res.ok) {
-          return await res.json();
+        const session = await getSession(sessionId);
+        if (session) {
+          const sport = (session.sportId || 'cycling') as SessionDetailDto['sport'];
+          const baseMock =
+            sport === 'strength'
+              ? MOCK_STRENGTH_SESSION
+              : sport === 'running' || sport === 'trail'
+                ? MOCK_RUNNING_SESSION
+                : MOCK_CYCLING_SESSION;
+
+          const totalDurationMin =
+            session.blocks?.reduce((acc, b) => acc + (b.durationMin ?? 0), 0) ||
+            baseMock.durationMinutes;
+
+          return {
+            ...baseMock,
+            sessionId: session.id,
+            title: session.title || baseMock.title,
+            sport,
+            dateFormatted: `${session.date} · ${session.time}`,
+            scheduledAtUtc: `${session.date}T${session.time}:00Z`,
+            durationMinutes: totalDurationMin,
+            durationFormatted: `${Math.floor(totalDurationMin / 60)}h ${totalDurationMin % 60}m`,
+            status: session.status === 'completed' ? 'completed' : 'scheduled',
+          };
         }
       } catch {
-        // Fallback a mock data
+        // Fallback a mock data por deporte
       }
 
       const idLower = sessionId.toLowerCase();
