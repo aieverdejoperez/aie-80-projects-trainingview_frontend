@@ -125,8 +125,11 @@ export function SessionDetailPerformanceTab() {
               className="flex items-center gap-1.5 font-bold text-xs"
               style={{ color: 'var(--color-success-bright)' }}
             >
-              <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--color-success-bright)' }} /> esta
-              sesión · mejora
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: 'var(--color-success-bright)' }}
+              />{' '}
+              esta sesión · mejora
             </span>
             <span
               className="flex items-center gap-1.5 font-bold text-xs"
@@ -202,7 +205,14 @@ export function SessionDetailPerformanceTab() {
                 </text>
 
                 {/* Active line dot & text */}
-                <circle cx={pt.x} cy={pt.y} r="4" fill="var(--color-success-bright)" stroke="var(--color-analytics-panel)" strokeWidth="2" />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="4"
+                  fill="var(--color-success-bright)"
+                  stroke="var(--color-analytics-panel)"
+                  strokeWidth="2"
+                />
                 <text
                   x={pt.x}
                   y={pt.y - 8}
@@ -270,7 +280,10 @@ export function SessionDetailPerformanceTab() {
                   style={{ width: `${row.pct}%`, backgroundColor: 'var(--color-success-bright)' }}
                 />
               </div>
-              <span className="text-xs font-black shrink-0" style={{ color: 'var(--color-success-bright)' }}>
+              <span
+                className="text-xs font-black shrink-0"
+                style={{ color: 'var(--color-success-bright)' }}
+              >
                 {row.diff}
               </span>
             </div>
