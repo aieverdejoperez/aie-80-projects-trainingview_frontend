@@ -203,7 +203,7 @@ function MockCalendario() {
         <ChromeBar
           title="Calendario"
           pill={
-            <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-primary-deep)]">
               Semana 32
             </span>
           }
@@ -291,9 +291,9 @@ function MockSiku() {
         <ChromeBar
           title="SIKU AI"
           pill={
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[10px] font-semibold text-[color:var(--color-text-strong)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-primary-deep)]">
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-text-strong)]"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
                 aria-hidden="true"
               />
               En vivo
@@ -460,7 +460,7 @@ function MockDashboard() {
                     {k.value}
                   </span>
                   {k.tag ? (
-                    <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[color:var(--color-text-strong)]">
+                    <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[color:var(--color-primary-deep)]">
                       {k.tag}
                     </span>
                   ) : null}

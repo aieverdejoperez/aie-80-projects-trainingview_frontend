@@ -48,6 +48,8 @@ export interface CalendarDayChip {
   eventType?: string;
   /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
   sport: CalendarSport | null;
+  /** ColorHex del catálogo deportivo (opcional) */
+  sportColor?: string | null;
   /** Custom SVG representation of the sport/event icon from database */
   customIconSvg?: string;
   /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
@@ -190,7 +192,7 @@ export interface CalendarDaySessionVM {
    * pinta icono; nunca cae a uno genérico, porque un rodaje con icono de pesas es peor
    * que no tener icono.
    */
-  sport: CalendarSportGlyph | null;
+  sport: SportGlyphName | null;
   title: string;
   /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
   metaLabel: string;

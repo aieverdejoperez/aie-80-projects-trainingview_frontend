@@ -50,7 +50,7 @@ export function PricingMonthlyAnnualToggle({
           className={`flex h-[18px] items-center rounded-md px-2 text-2xs font-bold ${
             interval === 'annual'
               ? 'bg-[var(--color-training)] text-[color:var(--color-surface)]'
-              : 'bg-[var(--color-accent)] text-[color:var(--color-text-strong)]'
+              : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
           }`}
         >
           -17%

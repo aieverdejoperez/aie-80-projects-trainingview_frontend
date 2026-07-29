@@ -459,7 +459,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
       // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
       // por una de fuerza.
-      sportOf,
+      (ev) => ({ sport: sportOf(ev), sportColor: null }),
     );
   }, [selectedDate, eventsByDay]);
 
