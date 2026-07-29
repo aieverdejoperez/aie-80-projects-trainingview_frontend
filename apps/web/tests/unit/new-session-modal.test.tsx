@@ -195,11 +195,40 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
         type: 'training',
         durationMinutes: 52,
         intensity: 'moderate',
-        description: '',
+        description: LIBRARY_ITEM.description,
         category: 'sport',
+        distanceKm: null,
         zones: [],
       },
     });
+  });
+
+  it('conserva distancia, zona y notas en el snapshot ad hoc del formulario', async () => {
+    renderModal();
+    pickSportAndModality('Running', 'Carrera');
+    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
+
+    fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
+      target: { value: 'Rodaje controlado' },
+    });
+    const numericInputs = screen.getAllByRole('spinbutton');
+    fireEvent.change(numericInputs[1]!, { target: { value: '12.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Z3' }));
+    fireEvent.change(screen.getByPlaceholderText(/Descripción/), {
+      target: { value: 'Bloque continuo' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
+
+    await waitFor(() => expect(createActivityMock).toHaveBeenCalledTimes(1));
+    expect(createActivityMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionPlan: expect.objectContaining({
+          description: 'Bloque continuo',
+          distanceKm: 12.5,
+          zones: [{ zone: 'Z3', minutes: 60, distanceKm: null }],
+        }),
+      }),
+    );
   });
 
   it('un error del backend se muestra en el modal y NO se cierra', async () => {

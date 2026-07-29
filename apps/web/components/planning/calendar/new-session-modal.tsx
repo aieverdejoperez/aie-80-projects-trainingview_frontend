@@ -545,7 +545,13 @@ export function NewSessionModal({
    * ['planning','calendar'] (el evento aparece sin recargar) y se cierra el modal.
    * Cualquier fallo se muestra en el banner del modal, nunca solo en consola.
    */
-  const runCreateFlow = async (input: { title: string; durationMin: number }) => {
+  const runCreateFlow = async (input: {
+    title: string;
+    durationMin: number;
+    description?: string;
+    distanceKm?: number;
+    zone?: IntensityZone | null;
+  }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
       // El alta real exige una disciplina del catálogo (sportDisciplineId uuid);
@@ -584,9 +590,18 @@ export function NewSessionModal({
           type: 'training',
           durationMinutes: input.durationMin,
           intensity: 'moderate',
-          description: '',
+          description: input.description?.trim() ?? '',
           category: 'sport',
-          zones: [],
+          distanceKm: input.distanceKm ?? null,
+          zones: input.zone
+            ? [
+                {
+                  zone: input.zone,
+                  minutes: input.durationMin,
+                  distanceKm: null,
+                },
+              ]
+            : [],
         },
       });
 
@@ -606,6 +621,7 @@ export function NewSessionModal({
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+      description: item.description,
     });
   };
 
@@ -626,6 +642,9 @@ export function NewSessionModal({
     void runCreateFlow({
       title: title.trim(),
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
+      description,
+      distanceKm: typeof distance === 'number' ? distance : undefined,
+      zone,
     });
   };
 

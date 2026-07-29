@@ -46,18 +46,26 @@ export interface CalendarSportPresentation {
   sport: SportGlyphName | null;
   /** Color del catálogo, el neutro, o `null` mientras el catálogo no ha llegado. */
   sportColor: string | null;
+  /** Identidad del deporte padre para agregados; null si la modalidad no resuelve. */
+  sportId?: string | null;
+  /** Nombre del catálogo que se muestra en agregados; null si no hay relación válida. */
+  sportLabel?: string | null;
 }
 
 /** Catálogo todavía en vuelo: no se sabe el color, así que no se pinta ninguno. */
 export const PENDING_SPORT_PRESENTATION: CalendarSportPresentation = {
   sport: null,
   sportColor: null,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Catálogo disponible pero la modalidad no resuelve: neutro, nunca una aproximación. */
 export const NEUTRAL_SPORT_PRESENTATION: CalendarSportPresentation = {
   sport: null,
   sportColor: NEUTRAL_SPORT_COLOR,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Traduce el `sportDisciplineId` de un evento a su presentación. */
@@ -98,6 +106,8 @@ export function buildSportPresentationResolver(options: {
     byDisciplineId.set(normalizeId(discipline.id), {
       sport: sportGlyphForCode(parent.code) ?? null,
       sportColor: sportColor(parent),
+      sportId: parent.id,
+      sportLabel: parent.name,
     });
   }
 
