@@ -14,7 +14,7 @@ import { Alert } from '@/components/ui/alert';
 import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
+import { Button, Skeleton } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { Sparkles } from 'lucide-react';
 
@@ -24,11 +24,19 @@ import { WizardShell } from './wizard-shell';
 
 export type { StepDeportesViewProps } from './step-deportes-view-props';
 
+/** Tarjetas fantasma mientras llega el catálogo: la rejilla nunca aparece vacía. */
+const SKELETON_CARDS = [0, 1, 2, 3, 4, 5, 6, 7];
+
 export function StepDeportesView(props: StepDeportesViewProps) {
   const {
+    sports,
+    catalogPending,
+    catalogError,
+    catalogEmpty,
+    onRetryCatalog,
     selected,
     primary,
-    sportLabels,
+    suggestedSportNames,
     errorEmpty,
     errorMessage,
     saving,
@@ -41,6 +49,7 @@ export function StepDeportesView(props: StepDeportesViewProps) {
 
   const t = useDict(ONBOARDING_DICTIONARIES);
   const tp = useDict(LAURENT_PENDING_DICTIONARIES);
+  const showSuggestion = suggestedSportNames.length > 0;
 
   return (
     <WizardShell
@@ -68,28 +77,68 @@ export function StepDeportesView(props: StepDeportesViewProps) {
         <span className="mt-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           {t.shell.selected_counter
             .replace('{n}', String(selected.length))
-            .replace('{total}', String(SPORTS_CATALOG.length))}
+            .replace('{total}', String(sports.length))}
         </span>
       </header>
 
+      {/* CATÁLOGO CAÍDO — estado dibujado, nunca una excepción ni una rejilla vacía.
+          El wizard sigue en pie: el paso es opcional y se puede saltar. */}
+      {catalogError && (
+        <Alert tone="danger" className="mb-4">
+          <span className="flex flex-wrap items-center gap-3">
+            {t.deportes.catalog_error}
+            <Button
+              variant="secondary"
+              size="sm"
+              eventId="onboarding.catalog.retry"
+              onClick={onRetryCatalog}
+            >
+              {t.deportes.catalog_retry}
+            </Button>
+          </span>
+        </Alert>
+      )}
+
+      {/* Catálogo vivo pero sin deportes activos: se dice, no se calla. */}
+      {catalogEmpty && (
+        <Alert tone="warn" className="mb-4">
+          {t.deportes.catalog_empty}
+        </Alert>
+      )}
+
       {/* Grid 4x2 (desktop) / 2x4 (mobile) */}
-      <div
-        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-        role="group"
-        aria-label={tp.sports_available}
-      >
-        {SPORTS_CATALOG.map((sport) => (
-          <SportChip
-            key={sport.slug}
-            sport={sport}
-            label={sportLabels[sport.slug]}
-            selected={selected.includes(sport.slug)}
-            isPrimary={primary === sport.slug}
-            onToggle={() => onToggle(sport.slug)}
-            onMakePrimary={() => onMakePrimary(sport.slug)}
-          />
-        ))}
-      </div>
+      {catalogPending ? (
+        <div
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+          role="status"
+          aria-busy="true"
+          aria-label={t.deportes.catalog_loading}
+        >
+          {SKELETON_CARDS.map((slot) => (
+            <Skeleton key={slot} className="h-[168px] rounded-[var(--radius-xl)]" />
+          ))}
+        </div>
+      ) : (
+        <div
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+          role="group"
+          aria-label={tp.sports_available}
+        >
+          {sports.map((sport) => (
+            <SportChip
+              key={sport.code}
+              sport={sport}
+              primaryLabel={t.deportes.primary_badge}
+              makePrimaryLabel={t.deportes.make_primary}
+              makePrimaryAriaLabel={t.deportes.make_primary_aria.replace('{sport}', sport.name)}
+              selected={selected.includes(sport.code)}
+              isPrimary={primary === sport.code}
+              onToggle={() => onToggle(sport.code)}
+              onMakePrimary={() => onMakePrimary(sport.code)}
+            />
+          ))}
+        </div>
+      )}
 
       {errorEmpty && (
         <p
@@ -105,37 +154,41 @@ export function StepDeportesView(props: StepDeportesViewProps) {
         </p>
       )}
 
-      {/* AI panel R004.C021 — sugerencia SIKU bajo el grid */}
-      <div
-        className="mt-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-3.5"
-        data-component-id="CMP-R004.C021-OBR-AISuggestionPanel"
-        data-figma-frame="R004.C021"
-      >
-        <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
-          aria-hidden="true"
+      {/* AI panel R004.C021 — sugerencia SIKU bajo el grid. Solo se pinta si los
+          deportes que sugiere existen HOY en el catálogo: prometer un deporte que la
+          rejilla no ofrece es el defecto que este cambio viene a quitar. */}
+      {showSuggestion && (
+        <div
+          className="mt-6 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-accent)]/25 bg-[color:var(--color-accent-soft)] p-3.5"
+          data-component-id="CMP-R004.C021-OBR-AISuggestionPanel"
+          data-figma-frame="R004.C021"
         >
-          <Sparkles size={15} className="text-[color:var(--color-on-primary)]" />
-        </span>
-        <div className="flex flex-1 flex-col gap-1">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
-            {t.deportes.ai_suggestion_eyebrow}
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)]"
+            aria-hidden="true"
+          >
+            <Sparkles size={15} className="text-[color:var(--color-on-primary)]" />
           </span>
-          <p className="text-sm leading-normal text-[color:var(--color-text)]">
-            {t.deportes.ai_suggestion_body}
-          </p>
+          <div className="flex flex-1 flex-col gap-1">
+            <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">
+              {t.deportes.ai_suggestion_eyebrow}
+            </span>
+            <p className="text-sm leading-normal text-[color:var(--color-text)]">
+              {t.deportes.ai_suggestion_body.replace('{sports}', suggestedSportNames.join(' + '))}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onApplyAiSuggestion}
+            className={cn(
+              'shrink-0 rounded-[var(--radius-pill)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition',
+              'hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]',
+            )}
+          >
+            {t.deportes.ai_suggestion_cta}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onApplyAiSuggestion}
-          className={cn(
-            'shrink-0 rounded-[var(--radius-pill)] border border-[color:var(--color-accent)]/40 bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-accent)] transition',
-            'hover:bg-[color:var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]',
-          )}
-        >
-          {t.deportes.ai_suggestion_cta}
-        </button>
-      </div>
+      )}
     </WizardShell>
   );
 }

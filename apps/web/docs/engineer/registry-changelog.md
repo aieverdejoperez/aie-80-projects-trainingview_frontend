@@ -116,8 +116,8 @@
 **Sistema unificado de iconos de actividad/deporte:**
 
 - **10 SVG flat-sticker** en `frontend/public/sport-icons/` — paleta interna FIJA (multicolor, NO se tiñen): `trail · running · cycling · mtb · swim-pool · kayak · strength · triathlon · supplementation · alimentacion`.
-- **Wrappers obligatorios:** `<SportIcon sport={SportSlug}>` (typed onboarding) + `<ActivityIcon icon={lucide} customSportIcon={icon-id}>` (string-typed calendar/catalog).
-- **Registry dispatch:** `frontend/lib/onboarding/sport-icon-assets.ts` con `CUSTOM_ICONS` (icon-id→ruta SVG) + `ACTIVITY_TO_CUSTOM_ICON` (CatalogActivity.id→icon-id). NO usar `mapsTo` para dispatch (varios `mapsTo` comparten valor — ej. sp-mtb/sp-cycling/sp-gravel todas a 'cycling').
+- **Wrappers obligatorios:** `<SportIcon sport={code}>` (pictograma del set Figma resuelto por el `code` del catálogo deportivo) + `<ActivityIcon icon={lucide} customSportIcon={icon-id}>` (ilustración custom de ACTIVIDAD, calendar/catalog).
+- **Registry dispatch:** `frontend/lib/sport-icons/custom-icon-assets.ts` con `CUSTOM_ICONS` (icon-id→ruta SVG) + `ACTIVITY_TO_CUSTOM_ICON` (CatalogActivity.id→icon-id). NO usar `mapsTo` para dispatch (varios `mapsTo` comparten valor — ej. sp-mtb/sp-cycling/sp-gravel todas a 'cycling').
 - **Sub-modalidades:** nuevos `ActivityType` 'trail' + 'cycling-road' (subtypes de running/cycling para evitar contagio cross-modalidad) + lane switches actualizados (`getLane` views.tsx + `laneOfType` new-session-modal.tsx).
 - **12 sites migrados a wrappers:** session-card · session-detail-panel · views.tsx · new-session-modal form-step · calendar-toolbar ×2 · metrics-panel · activity catalog · sesiones sport-profile-bar · onboarding sport-chip + step-nivel.
 - **PROHIBIDO** `meta.icon`/`sport.icon` directo — auditoría limpia post-migración.

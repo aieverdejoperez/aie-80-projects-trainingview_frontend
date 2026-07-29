@@ -10,7 +10,7 @@
 // Rediseño Figma R004.C040: cabecera centrada + contador + grid de tarjetas verticales
 // (SelectionCard). Los paneles de competición objetivo (C042) y chat SIKU (C041) van debajo.
 
-import type { SportSlug, TrainingGoal } from '@/features/onboarding/api/contracts';
+import type { SportCode, TrainingGoal } from '@/features/onboarding/api/contracts';
 import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
@@ -60,6 +60,7 @@ const GOAL_ICONS: Record<TrainingGoal, LucideIcon> = {
 export function StepObjetivosView(props: StepObjetivosViewProps) {
   const {
     sports,
+    sportNames,
     goals,
     event,
     showEventForm,
@@ -171,7 +172,7 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
                   {event.name}
                 </span>
                 <span className="text-xs text-[color:var(--color-text-muted)]">
-                  {event.date} · {t.deportes.sport_labels[event.sport]}{' '}
+                  {event.date} · {sportNames[event.sport] ?? event.sport}{' '}
                   {event.distance_km ? `· ${event.distance_km} km` : ''}
                 </span>
               </div>
@@ -197,8 +198,8 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
         ) : (
           <EventForm
             initial={event}
-            sports={sports.length ? sports : (['running'] as SportSlug[])}
-            sportLabels={t.deportes.sport_labels}
+            sports={sports.length ? sports : (['running'] as SportCode[])}
+            sportNames={sportNames}
             labels={{
               name: t.objetivos.target_event_form_name,
               date: t.objetivos.target_event_form_date,
@@ -262,18 +263,19 @@ export function StepObjetivosView(props: StepObjetivosViewProps) {
 
 interface EventFormProps {
   initial: TargetEvent | null;
-  sports: ReadonlyArray<SportSlug>;
-  sportLabels: Record<SportSlug, string>;
+  sports: ReadonlyArray<SportCode>;
+  /** `code` → nombre del catálogo; sin entrada, se rotula con el propio `code`. */
+  sportNames: Readonly<Record<SportCode, string>>;
   labels: { name: string; date: string; sport: string; distance: string };
   onCancel: () => void;
   onSave: (event: TargetEvent) => void;
 }
 
-function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: EventFormProps) {
+function EventForm({ initial, sports, sportNames, labels, onCancel, onSave }: EventFormProps) {
   const tp = useDict(LAURENT_PENDING_DICTIONARIES);
   const [name, setName] = useState(initial?.name ?? '');
   const [date, setDate] = useState(initial?.date ?? '');
-  const [sport, setSport] = useState<SportSlug>(initial?.sport ?? sports[0] ?? 'running');
+  const [sport, setSport] = useState<SportCode>(initial?.sport ?? sports[0] ?? 'running');
   const [distance, setDistance] = useState<number | ''>(initial?.distance_km ?? '');
 
   const valid = name.trim().length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(date);
@@ -304,12 +306,12 @@ function EventForm({ initial, sports, sportLabels, labels, onCancel, onSave }: E
         <span className="font-semibold text-[color:var(--color-text-strong)]">{labels.sport}</span>
         <select
           value={sport}
-          onChange={(e) => setSport(e.target.value as SportSlug)}
+          onChange={(e) => setSport(e.target.value as SportCode)}
           className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
         >
           {sports.map((s) => (
             <option key={s} value={s}>
-              {sportLabels[s]}
+              {sportNames[s] ?? s}
             </option>
           ))}
         </select>

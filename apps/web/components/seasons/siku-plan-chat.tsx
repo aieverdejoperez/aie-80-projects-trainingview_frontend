@@ -23,7 +23,7 @@ import { ArrowUp, Loader2, MessageSquarePlus, Sparkles, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// El motor usa SportSlug (calendar-types) y el store de temporadas usa Sport (contrato
+// El motor usa SportCode (calendar-types) y el store de temporadas usa Sport (contrato
 // de planning). No son 1:1: triatlón/yoga/escalada no existen como slug — se mapean al
 // deporte representativo más cercano (solo afecta a qué sección de KB de deporte entra
 // en el prompt; para plan_mutator el deporte es contexto, no gatea metodología aún).

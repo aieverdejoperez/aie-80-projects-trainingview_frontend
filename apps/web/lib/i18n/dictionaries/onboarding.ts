@@ -255,10 +255,12 @@ export interface OnboardingDictionary {
     ai_suggestion_eyebrow: string;
     ai_suggestion_body: string;
     ai_suggestion_cta: string;
-    sport_labels: Record<
-      'swimming' | 'cycling' | 'running' | 'strength' | 'triathlon' | 'trail' | 'kayak' | 'hiking',
-      string
-    >;
+    make_primary: string;
+    make_primary_aria: string;
+    catalog_loading: string;
+    catalog_error: string;
+    catalog_retry: string;
+    catalog_empty: string;
   };
   nivel: {
     title: string;
@@ -744,18 +746,14 @@ const es: OnboardingDictionary = {
     select_at_least_one: 'Selecciona al menos un deporte para continuar.',
     ai_suggestion_eyebrow: 'Sugerencia SIKU',
     ai_suggestion_body:
-      'Basándonos en deportistas con tu edad y objetivo, te sugerimos comenzar con Running + Fuerza.',
+      'Basándonos en deportistas con tu edad y objetivo, te sugerimos comenzar con {sports}.',
     ai_suggestion_cta: 'Aplicar sugerencia',
-    sport_labels: {
-      swimming: 'Natación',
-      cycling: 'Ciclismo',
-      running: 'Running',
-      strength: 'Fuerza',
-      triathlon: 'Triatlón',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Senderismo',
-    },
+    make_primary: 'Hacer principal',
+    make_primary_aria: 'Marcar {sport} como principal',
+    catalog_loading: 'Cargando el catálogo de deportes…',
+    catalog_error: 'No hemos podido cargar el catálogo de deportes.',
+    catalog_retry: 'Reintentar',
+    catalog_empty: 'Ahora mismo no hay ningún deporte disponible en el catálogo.',
   },
   nivel: {
     title: '¿Cuál es tu nivel?',
@@ -1265,18 +1263,14 @@ const en: OnboardingDictionary = {
     select_at_least_one: 'Select at least one sport to continue.',
     ai_suggestion_eyebrow: 'SIKU suggestion',
     ai_suggestion_body:
-      'Based on athletes your age with your goal, we suggest starting with Running + Strength.',
+      'Based on athletes your age with your goal, we suggest starting with {sports}.',
     ai_suggestion_cta: 'Apply suggestion',
-    sport_labels: {
-      swimming: 'Swimming',
-      cycling: 'Cycling',
-      running: 'Running',
-      strength: 'Strength',
-      triathlon: 'Triathlon',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Hiking',
-    },
+    make_primary: 'Make main',
+    make_primary_aria: 'Set {sport} as your main sport',
+    catalog_loading: 'Loading the sports catalogue…',
+    catalog_error: 'We could not load the sports catalogue.',
+    catalog_retry: 'Try again',
+    catalog_empty: 'There are no sports available in the catalogue right now.',
   },
   nivel: {
     title: 'What is your level?',
@@ -1794,18 +1788,14 @@ const ca: OnboardingDictionary = {
     select_at_least_one: 'Selecciona almenys un esport per continuar.',
     ai_suggestion_eyebrow: 'Suggeriment SIKU',
     ai_suggestion_body:
-      'A partir d’esportistes de la teva edat i objectiu, et suggerim començar amb Running + Força.',
+      'A partir d’esportistes de la teva edat i objectiu, et suggerim començar amb {sports}.',
     ai_suggestion_cta: 'Aplicar el suggeriment',
-    sport_labels: {
-      swimming: 'Natació',
-      cycling: 'Ciclisme',
-      running: 'Running',
-      strength: 'Força',
-      triathlon: 'Triatló',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Senderisme',
-    },
+    make_primary: 'Fer principal',
+    make_primary_aria: 'Marcar {sport} com a principal',
+    catalog_loading: 'Carregant el catàleg d’esports…',
+    catalog_error: 'No hem pogut carregar el catàleg d’esports.',
+    catalog_retry: 'Tornar-ho a provar',
+    catalog_empty: 'Ara mateix no hi ha cap esport disponible al catàleg.',
   },
   nivel: {
     title: 'Quin és el teu nivell?',
@@ -2339,18 +2329,14 @@ const fr: OnboardingDictionary = {
     select_at_least_one: 'Sélectionnez au moins un sport pour continuer.',
     ai_suggestion_eyebrow: 'Suggestion SIKU',
     ai_suggestion_body:
-      'D’après les sportifs de votre âge ayant le même objectif, nous vous suggérons de commencer par Running + Renforcement.',
+      'D’après les sportifs de votre âge ayant le même objectif, nous vous suggérons de commencer par {sports}.',
     ai_suggestion_cta: 'Appliquer la suggestion',
-    sport_labels: {
-      swimming: 'Natation',
-      cycling: 'Cyclisme',
-      running: 'Running',
-      strength: 'Renforcement',
-      triathlon: 'Triathlon',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Randonnée',
-    },
+    make_primary: 'Définir comme principal',
+    make_primary_aria: 'Définir {sport} comme sport principal',
+    catalog_loading: 'Chargement du catalogue de sports…',
+    catalog_error: 'Impossible de charger le catalogue de sports.',
+    catalog_retry: 'Réessayer',
+    catalog_empty: 'Aucun sport n’est disponible dans le catalogue pour le moment.',
   },
   nivel: {
     title: 'Quel est votre niveau ?',
@@ -2889,18 +2875,14 @@ const de: OnboardingDictionary = {
     select_at_least_one: 'Wähle mindestens eine Sportart aus, um fortzufahren.',
     ai_suggestion_eyebrow: 'SIKU-Vorschlag',
     ai_suggestion_body:
-      'Basierend auf Sportlern in deinem Alter mit deinem Ziel empfehlen wir, mit Running + Kraft zu starten.',
+      'Basierend auf Sportlern in deinem Alter mit deinem Ziel empfehlen wir, mit {sports} zu starten.',
     ai_suggestion_cta: 'Vorschlag übernehmen',
-    sport_labels: {
-      swimming: 'Schwimmen',
-      cycling: 'Radfahren',
-      running: 'Running',
-      strength: 'Kraft',
-      triathlon: 'Triathlon',
-      trail: 'Trailrunning',
-      kayak: 'Kajak',
-      hiking: 'Wandern',
-    },
+    make_primary: 'Als Hauptsportart',
+    make_primary_aria: '{sport} als Hauptsportart festlegen',
+    catalog_loading: 'Sportartenkatalog wird geladen…',
+    catalog_error: 'Der Sportartenkatalog konnte nicht geladen werden.',
+    catalog_retry: 'Erneut versuchen',
+    catalog_empty: 'Derzeit ist keine Sportart im Katalog verfügbar.',
   },
   nivel: {
     title: 'Wie ist dein Niveau?',
@@ -3429,18 +3411,14 @@ const it: OnboardingDictionary = {
     select_at_least_one: 'Seleziona almeno uno sport per continuare.',
     ai_suggestion_eyebrow: 'Suggerimento SIKU',
     ai_suggestion_body:
-      'In base agli sportivi della tua età con il tuo obiettivo, ti suggeriamo di iniziare con Running + Forza.',
+      'In base agli sportivi della tua età con il tuo obiettivo, ti suggeriamo di iniziare con {sports}.',
     ai_suggestion_cta: 'Applica il suggerimento',
-    sport_labels: {
-      swimming: 'Nuoto',
-      cycling: 'Ciclismo',
-      running: 'Running',
-      strength: 'Forza',
-      triathlon: 'Triathlon',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Escursionismo',
-    },
+    make_primary: 'Rendi principale',
+    make_primary_aria: 'Imposta {sport} come sport principale',
+    catalog_loading: 'Caricamento del catalogo sport…',
+    catalog_error: 'Non siamo riusciti a caricare il catalogo sport.',
+    catalog_retry: 'Riprova',
+    catalog_empty: 'Al momento non c’è nessuno sport disponibile nel catalogo.',
   },
   nivel: {
     title: 'Qual è il tuo livello?',
@@ -3964,18 +3942,14 @@ const pt: OnboardingDictionary = {
     select_at_least_one: 'Seleciona pelo menos um desporto para continuar.',
     ai_suggestion_eyebrow: 'Sugestão SIKU',
     ai_suggestion_body:
-      'Com base em desportistas da tua idade e objetivo, sugerimos começar com Running + Força.',
+      'Com base em desportistas da tua idade e objetivo, sugerimos começar com {sports}.',
     ai_suggestion_cta: 'Aplicar sugestão',
-    sport_labels: {
-      swimming: 'Natação',
-      cycling: 'Ciclismo',
-      running: 'Running',
-      strength: 'Força',
-      triathlon: 'Triatlo',
-      trail: 'Trail running',
-      kayak: 'Kayak',
-      hiking: 'Caminhada',
-    },
+    make_primary: 'Tornar principal',
+    make_primary_aria: 'Definir {sport} como desporto principal',
+    catalog_loading: 'A carregar o catálogo de desportos…',
+    catalog_error: 'Não foi possível carregar o catálogo de desportos.',
+    catalog_retry: 'Tentar novamente',
+    catalog_empty: 'De momento não há desportos disponíveis no catálogo.',
   },
   nivel: {
     title: 'Qual é o teu nível?',

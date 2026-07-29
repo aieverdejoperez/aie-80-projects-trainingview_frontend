@@ -17,7 +17,7 @@
 // vivo (`features/planning/calendar`) resuelve `sportDisciplineId → deporte → colorHex`
 // y el modal de alta usa `sportColor()` sobre el deporte elegido.
 
-import type { SportSlug } from '@/features/onboarding/api/contracts';
+import type { SportCode } from '@/features/onboarding/api/contracts';
 import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import {
   Activity,
@@ -42,7 +42,7 @@ export interface ActivityMeta {
   icon: LucideIcon;
   /** Si presente, render-time se usa SportIcon (ilustración multicolor con paleta propia)
    *  en lugar del lucide `icon`. El lucide queda como fallback de tamaños extremos. */
-  customSportIcon?: SportSlug;
+  customSportIcon?: SportCode;
   color: string;
   surface: string;
   bullet: string;

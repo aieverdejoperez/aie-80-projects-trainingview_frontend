@@ -29,13 +29,12 @@ import {
   SPORT_PROFILE_BY_SPORT,
   STREAK_BEST,
   STREAK_DAYS,
-  type SportSlug,
+  type SportCode,
   ZONE_DISTRIBUTION_BY_SPORT,
   buildEvolutionSeries,
   buildPMC,
   buildWeeklySeries,
 } from '@/lib/data/performance-mocks';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
 import {
   Activity,
@@ -74,7 +73,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-const SPORTS_WITH_DATA: SportSlug[] = [
+const SPORTS_WITH_DATA: SportCode[] = [
   'running',
   'cycling',
   'swimming',
@@ -159,8 +158,8 @@ function PageHeader({
   compare,
   onCompareChange,
 }: {
-  sport: SportSlug;
-  onSportChange: (s: SportSlug) => void;
+  sport: SportCode;
+  onSportChange: (s: SportCode) => void;
   period: PerformancePeriodId;
   onPeriodChange: (p: PerformancePeriodId) => void;
   compare: boolean;
@@ -214,11 +213,10 @@ function SportPicker({
   sport,
   onChange,
 }: {
-  sport: SportSlug;
-  onChange: (s: SportSlug) => void;
+  sport: SportCode;
+  onChange: (s: SportCode) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const current = SPORTS_CATALOG.find((s) => s.slug === sport);
   return (
     <div className="relative">
       <button
@@ -228,7 +226,7 @@ function SportPicker({
         aria-expanded={open}
         className="group/sport inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-xs font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
       >
-        {current ? <SportIcon sport={current.slug} /> : <Activity className="h-3.5 w-3.5" />}
+        <SportIcon sport={sport} />
         <span className="capitalize">{labelForSport(sport)}</span>
         <ChevronDown
           className={cn(
@@ -245,7 +243,6 @@ function SportPicker({
             className="absolute right-0 top-[calc(100%+4px)] z-50 flex w-[200px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
           >
             {SPORTS_WITH_DATA.map((s) => {
-              const entry = SPORTS_CATALOG.find((e) => e.slug === s);
               const isActive = s === sport;
               return (
                 <li key={s}>
@@ -262,7 +259,7 @@ function SportPicker({
                         : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
                     )}
                   >
-                    {entry && <SportIcon sport={entry.slug} />}
+                    <SportIcon sport={s} />
                     <span className="capitalize">{labelForSport(s)}</span>
                     {isActive && (
                       <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-[color:var(--color-text-strong)]" />
@@ -392,8 +389,8 @@ function PerformanceTab({
   compare,
   onCompareChange,
 }: {
-  sport: SportSlug;
-  onSportChange: (s: SportSlug) => void;
+  sport: SportCode;
+  onSportChange: (s: SportCode) => void;
   period: PerformancePeriodId;
   onPeriodChange: (p: PerformancePeriodId) => void;
   compare: boolean;
@@ -1002,7 +999,7 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
 
 // ─── Evolution chart ────────────────────────────────────────────────────────
 
-function EvolutionChartCard({ sport }: { sport: SportSlug }) {
+function EvolutionChartCard({ sport }: { sport: SportCode }) {
   const efforts = BEST_EFFORTS_BY_SPORT[sport] ?? BEST_EFFORTS_BY_SPORT.running ?? [];
   const [selected, setSelected] = useState<string>(efforts[0]?.distance ?? '5K');
   const points = useMemo(() => buildEvolutionSeries(selected), [selected]);
@@ -1233,8 +1230,8 @@ function IntensityProfileHeader({
 }: {
   profileId: string;
   onProfileChange: (id: string) => void;
-  currentSport: SportSlug;
-  onSportChange: (s: SportSlug) => void;
+  currentSport: SportCode;
+  onSportChange: (s: SportCode) => void;
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -1281,7 +1278,6 @@ function IntensityProfileHeader({
         <ul className="flex flex-wrap gap-1.5">
           {active.sportsConfigured.map((s) => {
             const isActive = s === currentSport;
-            const entry = SPORTS_CATALOG.find((e) => e.slug === s);
             return (
               <li key={s}>
                 <button
@@ -1294,7 +1290,7 @@ function IntensityProfileHeader({
                       : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
                   )}
                 >
-                  {entry && <SportIcon sport={entry.slug} />}
+                  <SportIcon sport={s} />
                   <span className="capitalize">{labelForSport(s)}</span>
                 </button>
               </li>
@@ -1424,7 +1420,7 @@ function ProfileDropdown({
 function ZonesTab({
   sport,
   onSportChange,
-}: { sport: SportSlug; onSportChange: (s: SportSlug) => void }) {
+}: { sport: SportCode; onSportChange: (s: SportCode) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
   const [profileId, setProfileId] = useState<string>(
@@ -1616,7 +1612,6 @@ function GoalsTab() {
 }
 
 function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
-  const entry = SPORTS_CATALOG.find((e) => e.slug === goal.sport);
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
@@ -1628,7 +1623,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {goal.title}
             </span>
-            {entry && <SportIcon sport={entry.slug} />}
+            <SportIcon sport={goal.sport} />
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>
@@ -1665,12 +1660,11 @@ function ChallengeCard({
   title,
   sport,
   period,
-}: { title: string; sport: SportSlug; period: string }) {
-  const entry = SPORTS_CATALOG.find((e) => e.slug === sport);
+}: { title: string; sport: SportCode; period: string }) {
   return (
     <li className="flex flex-col gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-3 transition-colors hover:bg-[color:var(--color-surface)]">
       <div className="flex items-center gap-1.5">
-        {entry && <SportIcon sport={entry.slug} />}
+        <SportIcon sport={sport} />
         <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{title}</span>
       </div>
       <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
@@ -1868,7 +1862,7 @@ function LeaderRow({ scope, rank, total }: { scope: string; rank: string; total:
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-const SPORT_LABELS: Record<SportSlug, string> = {
+const SPORT_LABELS: Record<SportCode, string> = {
   swimming: 'Natación',
   cycling: 'Ciclismo',
   running: 'Carrera',
@@ -1879,6 +1873,6 @@ const SPORT_LABELS: Record<SportSlug, string> = {
   hiking: 'Senderismo',
 };
 
-function labelForSport(s: SportSlug): string {
+function labelForSport(s: SportCode): string {
   return SPORT_LABELS[s] ?? s;
 }
