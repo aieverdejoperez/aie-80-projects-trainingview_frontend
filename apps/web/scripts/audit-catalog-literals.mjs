@@ -95,7 +95,9 @@ const EXCEPCIONES_HEREDADAS = [
   // `sport_labels`: claves de traducción por slug de deporte del onboarding. Las etiquetas
   // son i18n legítimo; la lista de slugs es la que debe venir del catálogo.
   'lib/i18n/dictionaries/onboarding.ts',
-  // `SPORTS_CATALOG`: catálogo del onboarding legacy con slug, color, icono y modalidades.
+  // `SPORTS_CATALOG`: catálogo del onboarding legacy con slug, icono y modalidades. Ya
+  // no lleva color (el de un deporte lo sirve el catálogo en `colorHex`), pero la lista
+  // de deportes sigue cableada aquí: unificarla arrastra i18n, iconos y `SportSlug`.
   'lib/onboarding/sports-catalog.ts',
 
   // ── components/ (capa de composición legacy) ───────────────────────────────
@@ -105,8 +107,6 @@ const EXCEPCIONES_HEREDADAS = [
   'components/landing/sports-strip.tsx',
   // `SPORT_STACK_ORDER`: orden de apilado de deportes en las barras del panel de métricas.
   'components/planning/calendar/metrics-panel.tsx',
-  // `SPORTS`: definiciones (id, label, color, `mapsTo`) del selector del modal de nueva sesión.
-  'components/planning/calendar/new-session-modal.tsx',
   // `SORT_ORDER`: orden de las sesiones por tipo de actividad dentro de cada día.
   'components/planning/calendar/views.tsx',
 ];

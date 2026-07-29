@@ -2,7 +2,7 @@
 
 // CMP-R012.C001-EDITOR-SportProfileBar — fila de perfil deportivo.
 // Sport · Specific Sport · Intensity Zones Profile · Material Profile.
-// Patrón: avatar de deporte (color invariante --color-sport-*) + 4 pill-selects.
+// Patrón: avatar de deporte (color del catálogo, `colorHex`) + 4 pill-selects.
 
 import { INTENSITY_PROFILES, MATERIAL_PROFILES } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';

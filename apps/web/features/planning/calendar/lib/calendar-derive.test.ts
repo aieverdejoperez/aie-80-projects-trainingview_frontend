@@ -46,7 +46,7 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
 }
 
 const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
-const genericSport = () => 'strength' as const;
+const genericSport = () => ({ sport: 'strength', sportColor: null }) as const;
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {

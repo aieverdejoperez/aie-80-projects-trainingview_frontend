@@ -23,9 +23,9 @@ export type CalendarApiSync = 'loading' | 'ready' | 'error';
 export type CalendarViewTab = 'schedule' | 'week' | 'month';
 
 /**
- * Disciplinas que la UI sabe teñir/iconizar. Es un concepto de PRESENTACIÓN, no del wire: el
- * DTO real viaja con `sportDisciplineId` (uuid) y todavía no hay catálogo cableado que lo
- * traduzca a estos nombres.
+ * Subconjunto histórico de deportes que la UI sabía teñir con un token propio. Ya NO
+ * decide el color: lo pone `colorHex` del catálogo (ver `lib/sport-presentation.ts`).
+ * Se conserva solo como alias de tipo para los consumidores que todavía lo nombran.
  */
 export type CalendarSport =
   | 'running'
@@ -46,8 +46,19 @@ export interface CalendarDayChip {
   activityId?: string;
   sourceModule?: string;
   eventType?: string;
-  /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
-  sport: CalendarSportGlyph | null;
+  /**
+   * Pictograma del deporte padre de la modalidad (`sportGlyphForCode`), o `null` si el
+   * FE no tiene glyph para ese deporte. NO decide el color.
+   */
+  sport: SportGlyphName | null;
+  /**
+   * Color con el que se tiñe el chip: el `colorHex` del deporte en el catálogo, o el
+   * neutro si el deporte no tiene color o la modalidad no resuelve.
+   *
+   * `null`/ausente = todavía no se sabe (catálogo en vuelo, o chip sin deporte) → el
+   * chip se pinta SIN color. Nunca se rellena con una aproximación.
+   */
+  sportColor?: string | null;
   /** Custom SVG representation of the sport/event icon from database */
   customIconSvg?: string;
   /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
@@ -66,13 +77,21 @@ export interface CalendarDayChip {
   status?: 'planned' | 'completed' | 'skipped' | 'draft';
 }
 
-/** Resuelve las clases CSS y estilos dinámicos para los tres diseños de cajitas (caja de sesión). */
+/**
+ * Resuelve las clases CSS y estilos dinámicos para los tres diseños de cajitas (caja de
+ * sesión).
+ *
+ * El color SIEMPRE sale de `chip.sportColor` (colorHex del catálogo o el neutro). El
+ * `color-mix(in oklch, …)` de los tintes funciona igual con un hex que con un token,
+ * así que solo cambió de dónde sale el color, no cómo se compone.
+ */
 export function getChipStyle(chip: CalendarDayChip) {
-  const isSport = chip.sport !== null;
+  const sportColor = chip.sportColor ?? null;
   const status = chip.status ?? 'planned';
 
-  if (!isSport) {
-    // Eventos no deportivos (alimentación, profesional, etc.)
+  if (sportColor === null) {
+    // Sin color todavía: evento no deportivo, o catálogo en vuelo. Estilo sin
+    // identidad cromática — no se inventa un color provisional que luego cambie.
     return {
       className:
         'w-full text-left px-3 py-2.5 rounded-md border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-sm text-[color:var(--color-text-strong)] flex items-center gap-2 transition-shadow hover:shadow-md focus:outline-none',
@@ -84,8 +103,6 @@ export function getChipStyle(chip: CalendarDayChip) {
       tileBg: 'var(--color-surface-muted)',
     };
   }
-
-  const sportColor = `var(--color-sport-${chip.sport})`;
 
   if (status === 'completed') {
     // Realizada (gris + borde + texto oscuro)
@@ -185,12 +202,13 @@ export interface CalendarDayHeaderVM {
 export interface CalendarDaySessionVM {
   sessionId: string;
   /**
-   * Nulable a propósito: el DTO real solo trae `sportDisciplineId` (uuid) y todavía no
-   * existe catálogo de disciplinas que lo traduzca. Sin deporte resuelto la fila no
-   * pinta icono; nunca cae a uno genérico, porque un rodaje con icono de pesas es peor
-   * que no tener icono.
+   * Nulable a propósito: el catálogo puede no tener pictograma para ese deporte. Sin
+   * glyph resuelto la fila no pinta icono; nunca cae a uno genérico, porque un rodaje
+   * con icono de pesas es peor que no tener icono.
    */
-  sport: CalendarSportGlyph | null;
+  sport: SportGlyphName | null;
+  /** Color del catálogo (o neutro); `null` mientras el catálogo no ha llegado. */
+  sportColor?: string | null;
   title: string;
   /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
   metaLabel: string;
@@ -256,7 +274,8 @@ export interface CalendarSeasonSummaryVM {
   totalDistanceKm: number;
   totalSessions: number;
   averageLoad: number;
-  sports: { sport: CalendarSportGlyph; percent: number }[];
+  /** Reparto por deporte; `color` es el del catálogo (o el neutro), nunca un token propio. */
+  sports: { sport: SportGlyphName | null; label: string; color: string; percent: number }[];
 }
 
 export interface CalendarViewProps {

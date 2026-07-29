@@ -33,6 +33,11 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
+import {
+  type CalendarSportPresentation,
+  type SportPresentationResolver,
+  useSportPresentationResolver,
+} from '../lib/sport-presentation';
 import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
@@ -42,7 +47,6 @@ import type {
   CalendarDayDetailVM,
   CalendarMonthGrid,
   CalendarSeasonSummaryVM,
-  CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
@@ -92,15 +96,15 @@ export function applyOptimisticMove(
 }
 
 /**
- * Disciplina del evento para pintar icono y color.
- *
- * ⚠️ Devuelve SIEMPRE `null` hoy: el DTO real trae `sportDisciplineId` (uuid) y el frontend
- * no tiene todavía cableado el catálogo de disciplinas que lo traduzca a un nombre de glyph.
- * Los chips salen con el estilo neutro en vez de con un deporte inventado. Aquí es donde se
- * enchufa el catálogo cuando exista; ni la rejilla ni el sidebar cambian.
+ * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
+ * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
+ * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
  */
-function sportOf(_event: CalendarEvent): CalendarSportGlyph | null {
-  return null;
+function presentationOf(
+  event: CalendarEvent,
+  resolve: SportPresentationResolver,
+): CalendarSportPresentation {
+  return resolve(event.sportDisciplineId);
 }
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -134,17 +138,19 @@ function isoDate(d: Date): string {
 /**
  * Construye el chip de la grid a partir del evento real.
  *
- * `secondaryLabel` sale vacío y `sport`/`block`/`customIconSvg` sin valor: distancia,
- * volumen en unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
+ * `secondaryLabel` sale vacío y `block`/`customIconSvg` sin valor: distancia, volumen en
+ * unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
  * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
+ *
+ * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
  */
-export function toChip(ev: CalendarEvent): CalendarDayChip {
+export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): CalendarDayChip {
   return {
     eventId: ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
-    sport: sportOf(ev),
+    ...presentationOf(ev, resolve),
     primaryLabel: formatDuration(ev.durationMin),
     secondaryLabel: '',
     title: ev.title ?? undefined,
@@ -160,6 +166,7 @@ function buildMonthGrid(
   todayISO: string,
   selectedISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
+  resolve: SportPresentationResolver,
 ): CalendarMonthGrid {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
@@ -181,7 +188,7 @@ function buildMonthGrid(
       // Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
       // `position` era frontend-first y ya no viaja en el DTO real).
       const dayEvents = eventsByDay.get(dateISO) ?? [];
-      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map(toChip);
+      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev) => toChip(ev, resolve));
       week.push({
         dateISO,
         dayNumber: cursor.getUTCDate(),
@@ -330,6 +337,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   // Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
   const eventsByDay = useMemo(() => groupEventsByDay(deduplicatedEvents), [deduplicatedEvents]);
+
+  // Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
+  // la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
+  // vuelo el resolver devuelve color `null` y la rejilla se pinta sin color: repintarla
+  // entera un instante después sería un parpadeo de color en toda la pantalla.
+  const resolveSportPresentation = useSportPresentationResolver();
   const activityVisibilityQuery = useActivityVisibilityQuery(selectedActivityId ?? '');
   const activityVisibilityMutation = useSetActivityVisibilityMutation({
     activityId: selectedActivityId ?? '',
@@ -349,8 +362,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   );
 
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay),
-    [anchor, todayISO, selectedDate, eventsByDay],
+    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
+    [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
   );
 
   const periodLabel = useMemo(() => {
@@ -398,12 +411,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
         weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
         longDateLabel: longDateFmt.format(dayDate),
       },
-      // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
-      // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
-      // por una de fuerza.
-      sportOf,
+      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
+      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
+      // color aproximados.
+      (event) => presentationOf(event, resolveSportPresentation),
     );
-  }, [selectedDate, eventsByDay]);
+  }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 

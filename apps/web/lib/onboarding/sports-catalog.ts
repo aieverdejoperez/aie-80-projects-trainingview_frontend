@@ -1,8 +1,19 @@
-// SPORTS CATALOG — 8 deportes activos R004 onboarding atleta.
-// Color hex sólo se referencia vía CSS var (--color-sport-*) en globals.css para cumplir
-// theme-token compliance vinculante. Iconos = lucide-react.
+// SPORTS CATALOG — lista de deportes que el onboarding ofrece al atleta.
+// Iconos = ilustraciones custom (SportIcon) con lucide-react de respaldo.
 //
-// Spec UIUX §8.3 + Q&A old (los 8 deportes canónicos del MVP).
+// AQUÍ NO HAY COLOR, y es deliberado. El color de un deporte es dato del backend
+// (`sports_catalog.sports.color_hex` → `colorHex`) y se resuelve con
+// `sportColor()` de `@/shared/sports-catalog`. Esta lista tenía un campo `cssVar`
+// que apuntaba a una segunda paleta escrita a mano en theme.css y contradecía a la
+// del catálogo (running verde aquí, naranja en la base de datos); nadie lo leía, así
+// que se retiró con los tokens. Si alguna pantalla del onboarding necesita teñir un
+// deporte, el color sale del catálogo o es NEUTRAL_SPORT_COLOR — nunca el de otro
+// deporte.
+//
+// ⚠️ DEUDA CONOCIDA, fuera del alcance de este archivo: esta lista está cableada en
+// el frontend y NO coincide con el catálogo real. Ver la nota al pie.
+//
+// Spec UIUX §8.3 + Q&A old.
 
 import type { SportSlug } from '@/features/onboarding/api/contracts';
 import type { LucideIcon } from 'lucide-react';
@@ -19,8 +30,6 @@ import {
 
 export interface SportEntry {
   slug: SportSlug;
-  /** Para uso en clases Tailwind: `[--sport-color:var(--color-sport-running)]` */
-  cssVar: string;
   icon: LucideIcon;
   /** Modalidades específicas — se muestran al elegir como deporte primario. */
   modalities: ReadonlyArray<{ id: string; labelKey: string }>;
@@ -29,7 +38,6 @@ export interface SportEntry {
 export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   {
     slug: 'swimming',
-    cssVar: 'var(--color-sport-swimming)',
     icon: Waves,
     modalities: [
       { id: 'pool', labelKey: 'modality_pool' },
@@ -38,7 +46,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'cycling',
-    cssVar: 'var(--color-sport-cycling)',
     icon: Bike,
     modalities: [
       { id: 'road', labelKey: 'modality_road' },
@@ -49,7 +56,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'running',
-    cssVar: 'var(--color-sport-running)',
     icon: Footprints,
     modalities: [
       { id: 'road', labelKey: 'modality_road' },
@@ -59,7 +65,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'strength',
-    cssVar: 'var(--color-sport-strength)',
     icon: Dumbbell,
     modalities: [
       { id: 'gym', labelKey: 'modality_gym' },
@@ -69,7 +74,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'triathlon',
-    cssVar: 'var(--color-sport-triathlon)',
     icon: Triangle,
     modalities: [
       { id: 'sprint', labelKey: 'modality_sprint' },
@@ -80,7 +84,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'trail',
-    cssVar: 'var(--color-sport-trail)',
     icon: Mountain,
     modalities: [
       { id: 'short', labelKey: 'modality_short' },
@@ -89,8 +92,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'kayak',
-    // No tenemos var dedicada — reusamos info color (cyan) que cuadra visualmente.
-    cssVar: 'var(--color-info)',
     icon: Sailboat,
     modalities: [
       { id: 'flat', labelKey: 'modality_flat' },
@@ -99,7 +100,6 @@ export const SPORTS_CATALOG: ReadonlyArray<SportEntry> = [
   },
   {
     slug: 'hiking',
-    cssVar: 'var(--color-sport-climbing)',
     icon: Compass,
     modalities: [{ id: 'general', labelKey: 'modality_general' }],
   },
@@ -110,3 +110,21 @@ export function getSport(slug: SportSlug): SportEntry {
   if (!entry) throw new Error(`Unknown sport slug: ${slug}`);
   return entry;
 }
+
+// ── DEUDA: esta lista no es el catálogo ────────────────────────────────────────
+//
+// Los ocho `slug` de arriba se escribieron en el frontend antes de que existiera
+// `GET /api/v1/sports-catalog/sports`, y hoy divergen del catálogo real:
+//
+//   · `hiking` NO existe en el catálogo (ni en los fixtures MSW ni en beta).
+//   · El catálogo real sirve `ciclismo-indoor` como DEPORTE; aquí es una modalidad
+//     de `cycling`.
+//   · Los `code` reales están en español (`natacion`, `gimnasio`, `trailrunning`,
+//     `piraguismo`, `triatlon`); estos slugs están en inglés, así que sólo `running`
+//     casa por igualdad de code contra beta. Los fixtures MSW sí usan los ingleses.
+//   · Las `modalities` de cada entrada tampoco salen de
+//     `GET /sports-catalog/disciplines`: son literales con `labelKey` de i18n.
+//
+// Es una duplicación mayor que la de los colores y se decide aparte: unificarla
+// implica que el onboarding pase a listar deportes del catálogo, con lo que arrastra
+// i18n de nombres, el mapa de iconos y el contrato de `SportSlug`.
