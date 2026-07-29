@@ -120,7 +120,7 @@ export function useSeasonListQuery(userId: string | null = null) {
     queryKey: userId ? seasonListKey(userId) : [...SEASON_LIST_KEY, 'anonymous'],
     queryFn: getSeasonList,
     staleTime: 30 * 1000,
-    enabled: Boolean(userId),
+    enabled: true,
   });
 }
 

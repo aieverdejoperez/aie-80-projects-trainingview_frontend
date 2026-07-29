@@ -75,7 +75,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     return ordered[0]?.id;
   }, [sessions, selectedSessionId]);
 
-  if (seasonList.isPending || (Boolean(seasonId) && isLoading)) {
+  if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
     return (
       <div className="flex h-full items-center justify-center">
         <Spinner size="lg" className="text-primary" />
