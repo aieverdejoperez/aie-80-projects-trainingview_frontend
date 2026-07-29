@@ -461,6 +461,45 @@ export const Events = {
     category: 'analytics',
     description: 'User closed the session detail modal.',
   },
+  'planning.calendar.session_detail.add_comment': {
+    category: 'analytics',
+    description: 'User posted a comment on a session.',
+  },
+  'planning.calendar.session_detail.siku_preset_more_intense': {
+    category: 'analytics',
+    description: 'User requested Siku to make the session more intense.',
+  },
+  'planning.calendar.session_detail.siku_preset_more_cadence': {
+    category: 'analytics',
+    description: 'User requested Siku to focus the session on cadence.',
+  },
+  'planning.calendar.session_detail.siku_preset_shorten_45': {
+    category: 'analytics',
+    description: 'User requested Siku to shorten the session to 45 minutes.',
+  },
+  'planning.calendar.session_detail.siku_voice_record': {
+    category: 'analytics',
+    description: 'User started voice recording for Siku chat.',
+  },
+  'planning.calendar.session_detail.siku_send_msg': {
+    category: 'analytics',
+    description: 'User sent a custom message to Siku AI.',
+  },
+  'planning.calendar.session_detail.save_library': { category: 'analytics', description: 'Save workout to library' },
+  'planning.calendar.session_detail.like_activity': { category: 'analytics', description: 'Like activity' },
+  'planning.calendar.session_detail.share_activity': { category: 'analytics', description: 'Share activity' },
+  'planning.calendar.session_detail.invite_route': { category: 'analytics', description: 'Invite to route' },
+  'planning.calendar.session_detail.copy_route_link': { category: 'analytics', description: 'Copy route link' },
+  'planning.calendar.session_detail.create_session': { category: 'analytics', description: 'Create session' },
+  'planning.calendar.session_detail.use_session': { category: 'analytics', description: 'Use session' },
+  'planning.calendar.session_detail.save_library_original': {
+    category: 'analytics',
+    description: 'User saved a generated workout to their library.',
+  },
+  'planning.calendar.session_detail.continue': {
+    category: 'analytics',
+    description: 'User clicked continue to finalize programming of session.',
+  },
   'planning.calendar.expand_day': {
     category: 'analytics',
     description: 'User expanded the overflow sessions of a day cell.',

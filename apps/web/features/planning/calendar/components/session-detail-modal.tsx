@@ -1,12 +1,41 @@
 'use client';
 
-import { ActivityIcon } from '@/components/ui/sport-icon';
 import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
-import { Button } from '@/shared/ui';
+import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Calendar, CheckCircle2, Dumbbell, X } from 'lucide-react';
-import type { CalendarSportGlyph } from './calendar-view-props';
+import {
+  Activity,
+  Download,
+  Flame,
+  Layers,
+  List,
+  Route,
+  Settings,
+  Share2,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useSessionDetail } from '../api/use-session-detail';
+import { SessionDetailGraficaTab } from './session-detail-tabs/session-detail-grafica-tab';
+import { SessionDetailMaterialTab } from './session-detail-tabs/session-detail-material-tab';
+import { SessionDetailPerformanceTab } from './session-detail-tabs/session-detail-performance-tab';
+import { SessionDetailResumenTab } from './session-detail-tabs/session-detail-resumen-tab';
+import { SessionDetailSesionesTab } from './session-detail-tabs/session-detail-sesiones-tab';
+import { SessionDetailSikuTab } from './session-detail-tabs/session-detail-siku-tab';
+import { SessionDetailSocialTab } from './session-detail-tabs/session-detail-social-tab';
+import { SessionDetailTrayectoTab } from './session-detail-tabs/session-detail-trayecto-tab';
+
+type ActivityDetailTab =
+  | 'resumen'
+  | 'siku'
+  | 'sesiones'
+  | 'social'
+  | 'trayecto'
+  | 'grafica'
+  | 'performance'
+  | 'material';
 
 interface SessionDetailModalProps {
   open: boolean;
@@ -15,195 +44,229 @@ interface SessionDetailModalProps {
 }
 
 export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailModalProps) {
-  // Mock data to match Figma (since GET /sessions/{id} is not yet implemented)
-  const session = {
-    title: 'Fuerza · core',
-    category: 'Fuerza',
-    sport: 'strength' as CalendarSportGlyph,
-    time: '18:00',
-    duration: '1h 30m',
-    intensity: 'Moderado',
-    zones: [
-      { name: 'Z1', value: 10, max: 90, color: 'oklch(0.85 0.05 180)' }, // Gris/Suave
-      { name: 'Z2', value: 50, max: 90, color: 'oklch(0.7 0.1 200)' }, // Azul
-      { name: 'Z3', value: 30, max: 90, color: 'oklch(0.65 0.15 150)' }, // Verde
-      { name: 'Z4', value: 0, max: 90, color: 'oklch(0.65 0.2 60)' }, // Amarillo/Naranja
-      { name: 'Z5', value: 0, max: 90, color: 'oklch(0.55 0.2 25)' }, // Rojo
-    ],
-    description:
-      'Circuito de core: 4 vueltas de 45s trabajo x 15s descanso. Planchas, russian twists, dead bugs.',
+  const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
+  const { data: session } = useSessionDetail(sessionId);
+
+  if (!open) return null;
+
+  const sportName: SportGlyphName = (session?.sport || 'cycling') as SportGlyphName;
+  const sportColor = `var(--color-sport-${sportName})`;
+
+  const getMetricsForSport = () => {
+    switch (sportName) {
+      case 'running':
+      case 'trail':
+        return [
+          {
+            label: 'DISTANCIA',
+            val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '12,5 km',
+          },
+          { label: 'TIEMPO', val: session?.durationFormatted || '52:40' },
+          { label: 'RITMO MEDIO', val: '4:12 min/km' },
+          {
+            label: 'DESNIVEL',
+            val: session?.metrics.elevationGainM ? `${session.metrics.elevationGainM} m` : '185 m',
+          },
+          {
+            label: 'FC MEDIA',
+            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '158 ppm',
+          },
+        ];
+      case 'swimming':
+        return [
+          { label: 'DISTANCIA', val: '2.500 m' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '45:00' },
+          { label: 'RITMO MEDIO', val: '1:24 /100m' },
+          { label: 'SWOLF', val: '32' },
+          {
+            label: 'FC MEDIA',
+            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '142 ppm',
+          },
+        ];
+      case 'strength':
+        return [
+          { label: 'EJERCICIOS', val: '8' },
+          { label: 'TIEMPO', val: session?.durationFormatted || '1h 15m' },
+          { label: 'SERIES TOTALES', val: '24' },
+          { label: 'VOLUMEN TOTAL', val: '4.250 kg' },
+          { label: 'RPE MEDIO', val: '8 / 10' },
+        ];
+      default:
+        return [
+          {
+            label: 'DISTANCIA',
+            val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '67,97 km',
+          },
+          { label: 'TIEMPO', val: session?.durationFormatted || '2:40:13' },
+          {
+            label: 'VEL. MEDIA',
+            val: session?.metrics.avgSpeedKmh ? `${session.metrics.avgSpeedKmh} km/h` : '25,5 km/h',
+          },
+          {
+            label: 'POTENCIA',
+            val: session?.metrics.avgPowerWatts ? `${session.metrics.avgPowerWatts} W` : '167 W',
+          },
+          {
+            label: 'FC MEDIA',
+            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '148 ppm',
+          },
+        ];
+    }
   };
+
+  const currentMetrics = getMetricsForSport();
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        {/* Backdrop sutil semi-transparente y desenfocado para ver el mes detrás */}
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(700px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95"
           data-component-id="CMP-SessionDetailModal"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-[color:var(--color-border)] px-6 py-4">
-            <div className="flex items-center gap-3">
-              {/* Sin sesión real no hay deporte que consultar en el catálogo, así que
-                  tampoco hay color: NEUTRO. Antes esto tiraba de
-                  un token de deporte escrito a mano en theme.css (la paleta duplicada,
-                  ya retirada; su variante `-soft` ni siquiera existía). */}
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-lg"
-                style={{
-                  background: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
-                  color: NEUTRAL_SPORT_COLOR,
-                }}
-              >
-                <ActivityIcon
-                  icon={Dumbbell}
-                  customSportIcon="strength"
-                  size={20}
-                  strokeWidth={2.5}
-                />
-              </div>
-              <div className="flex flex-col">
-                <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight text-[color:var(--color-text-strong)]">
-                  {session.title}
-                </Dialog.Title>
-                <div className="flex items-center gap-2 text-sm text-[color:var(--color-text-muted)]">
-                  <span
-                    className="font-semibold uppercase tracking-wider text-2xs"
-                    style={{ color: NEUTRAL_SPORT_COLOR }}
-                  >
-                    {session.category}
-                  </span>
-                  <span>·</span>
-                  <span className="flex items-center gap-1">
-                    <Calendar size={14} />
-                    Hoy, {session.time}
-                  </span>
+          {/* FIXED / STICKY HEADER SECTION (Does not scroll with tab content) */}
+          <div className="shrink-0 z-20 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-6 pt-4 pb-2 lg:px-8 flex flex-col gap-2.5">
+            {/* Row 1: Title, Author, Date & Action Buttons */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex size-10 items-center justify-center rounded-full text-white shadow-2xs shrink-0 transition-colors"
+                  style={{ backgroundColor: sportColor }}
+                >
+                  <SportGlyph name={sportName} size={20} />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <Dialog.Title className="text-lg sm:text-xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-tight">
+                    {session?.title || 'Palma de Mallorca Cycling'}
+                  </Dialog.Title>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-3xs font-black text-[color:var(--color-surface-inverse)] shrink-0">
+                      MV
+                    </span>
+                    <span className="text-[color:var(--color-text-strong)] font-bold">
+                      Martí Verdejo Amengual
+                    </span>
+                    <span>·</span>
+                    <span>{session?.dateFormatted || 'Sáb 26 Oct 2024 · 08:44'}</span>
+                  </div>
                 </div>
               </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  eventId="planning.calendar.session_detail.share_activity"
+                  variant="ghost"
+                  size="sm"
+                  title="Compartir"
+                  className="flex size-8.5 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                >
+                  <Share2 size={14} />
+                </Button>
+                <Button
+                  eventId="planning.calendar.session_detail.close"
+                  variant="ghost"
+                  size="sm"
+                  title="Descargar FIT/GPX"
+                  className="flex size-8.5 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                >
+                  <Download size={14} />
+                </Button>
+                <Button
+                  eventId="planning.calendar.session_detail.close"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onClose}
+                  title="Cerrar"
+                  className="flex size-8.5 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs transition hover:bg-[color:var(--color-surface-muted)]"
+                >
+                  <X size={16} />
+                </Button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button
-                eventId="planning.calendar.session_detail.complete"
-                variant="ghost"
-                className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-3 text-sm font-medium text-[color:var(--color-text-strong)] transition hover:bg-[color:var(--color-surface-muted)]"
-              >
-                <CheckCircle2 size={16} className="text-[color:var(--color-text-muted)]" />
-                Completar
-              </Button>
-              <Button
-                eventId="planning.calendar.session_detail.close"
-                variant="ghost"
-                onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-md p-0 text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)]"
-              >
-                <X size={18} />
-              </Button>
+
+            {/* Row 2: Subheader Pill Tabs Bar (Sleek Figma Capsules 1:1, Tightened Spacing) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+              {[
+                { id: 'resumen', label: 'Resumen', icon: List },
+                { id: 'siku', label: 'Siku', icon: Sparkles },
+                { id: 'sesiones', label: 'Sesiones', icon: Layers },
+                { id: 'social', label: 'Social', icon: Users },
+                { id: 'trayecto', label: 'Trayecto', icon: Route },
+                { id: 'grafica', label: 'Gráfica', icon: Activity },
+                { id: 'performance', label: 'Performance', icon: Flame },
+                { id: 'material', label: 'Material', icon: Settings },
+              ].map((tab) => {
+                const active = activeTab === tab.id;
+                const IconCmp = tab.icon;
+                return (
+                  <Button
+                    key={tab.id}
+                    eventId="planning.calendar.session_detail.change_tab"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setActiveTab(tab.id as ActivityDetailTab)}
+                    className={cn(
+                      'flex !h-7 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-all whitespace-nowrap focus:outline-none border select-none shrink-0',
+                      active
+                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)] font-black'
+                        : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    <IconCmp
+                      size={13}
+                      className={
+                        active
+                          ? 'text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text-faint)]'
+                      }
+                    />
+                    {tab.label}
+                  </Button>
+                );
+              })}
+            </div>
+
+            {/* Row 3: Dynamic Top Metrics Row (5 KPIs, Tight Symmetrical Spacing 1:1 Figma) */}
+            <div className="flex items-center justify-between gap-4 pt-2 pb-1 border-t border-[color:var(--color-border-soft)]/60">
+              {currentMetrics.map((m) => (
+                <div
+                  key={m.label}
+                  className="flex flex-col items-center justify-center text-center gap-0.5"
+                >
+                  <span className="text-3xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                    {m.label}
+                  </span>
+                  <span className="text-lg font-black text-[color:var(--color-text-strong)] tracking-tight">
+                    {m.val}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Body */}
-          <div className="flex flex-1 overflow-auto bg-[color:var(--color-surface-muted)]/30 p-6">
-            <div className="grid w-full grid-cols-[2fr_1fr] gap-6">
-              {/* Left Column */}
-              <div className="flex flex-col gap-6">
-                {/* Tabs */}
-                <div className="flex gap-6 border-b border-[color:var(--color-border)]">
-                  {['Resumen', 'Zonas', 'Evolutivo', 'Métricas'].map((tab, i) => (
-                    <Button
-                      key={tab}
-                      eventId="planning.calendar.session_detail.change_tab"
-                      variant="ghost"
-                      className={cn(
-                        'h-auto rounded-none bg-transparent px-0 pb-3 text-sm font-medium transition-colors hover:bg-transparent',
-                        i === 0
-                          ? 'border-b-2 border-[color:var(--color-primary)] text-[color:var(--color-text-strong)]'
-                          : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
-                      )}
-                    >
-                      {tab}
-                    </Button>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-sm font-bold text-[color:var(--color-text-strong)]">
-                    Descripción
-                  </h3>
-                  <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 text-sm text-[color:var(--color-text)]">
-                    {session.description}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  <h3 className="text-sm font-bold text-[color:var(--color-text-strong)]">
-                    Tiempo en zonas
-                  </h3>
-                  <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-                    {session.zones.map((zone) => (
-                      <div key={zone.name} className="flex items-center gap-3">
-                        <span className="w-6 text-sm font-medium text-[color:var(--color-text-muted)]">
-                          {zone.name}
-                        </span>
-                        <div className="h-2 flex-1 rounded-full bg-[color:var(--color-surface-muted)] overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${(zone.value / zone.max) * 100}%`,
-                              backgroundColor: zone.color,
-                            }}
-                          />
-                        </div>
-                        <span className="w-12 text-right text-sm font-medium text-[color:var(--color-text-strong)]">
-                          {zone.value}m
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column */}
-              <div className="flex flex-col gap-4">
-                <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-                  <div className="flex flex-col gap-5">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xs font-medium text-[color:var(--color-text-muted)] uppercase tracking-wider">
-                        Duración
-                      </span>
-                      <span className="text-2xl font-bold text-[color:var(--color-text-strong)] font-[family-name:var(--font-display)]">
-                        {session.duration}
-                      </span>
-                    </div>
-
-                    <div className="h-px w-full bg-[color:var(--color-border-soft)]" />
-
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xs font-medium text-[color:var(--color-text-muted)] uppercase tracking-wider">
-                        Intensidad
-                      </span>
-                      <div className="flex items-center gap-2 mt-1">
-                        <div className="flex gap-1">
-                          {[1, 2, 3, 4, 5].map((i) => (
-                            <div
-                              key={i}
-                              className={cn(
-                                'h-1.5 w-4 rounded-full',
-                                i > 3 && 'bg-[color:var(--color-border)]',
-                              )}
-                              style={i <= 3 ? { backgroundColor: NEUTRAL_SPORT_COLOR } : undefined}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-sm font-medium text-[color:var(--color-text-strong)]">
-                          {session.intensity}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* SCROLLABLE TAB CONTENT BODY (Compact top padding) */}
+          <div className="flex-1 overflow-y-auto p-4 pt-3.5 lg:p-6 lg:pt-4">
+            {activeTab === 'resumen' && (
+              <SessionDetailResumenTab
+                session={session}
+                sportName={sportName}
+                sportColor={sportColor}
+              />
+            )}
+            {activeTab === 'siku' && (
+              <SessionDetailSikuTab sportName={sportName} sportColor={sportColor} />
+            )}
+            {activeTab === 'sesiones' && (
+              <SessionDetailSesionesTab sportName={sportName} sportColor={sportColor} />
+            )}
+            {activeTab === 'social' && <SessionDetailSocialTab />}
+            {activeTab === 'trayecto' && <SessionDetailTrayectoTab sportColor={sportColor} />}
+            {activeTab === 'grafica' && (
+              <SessionDetailGraficaTab session={session} sportColor={sportColor} />
+            )}
+            {activeTab === 'performance' && <SessionDetailPerformanceTab />}
+            {activeTab === 'material' && <SessionDetailMaterialTab />}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

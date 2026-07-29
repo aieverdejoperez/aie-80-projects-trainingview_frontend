@@ -193,7 +193,7 @@ export function PricingSection() {
                   <Icon
                     name="check"
                     size={16}
-                    className="mt-0.5 shrink-0 text-[color:var(--color-primary-deep)]"
+                    className="mt-0.5 shrink-0 text-[color:var(--color-text-strong)]"
                     strokeWidth={2.5}
                   />
                   <span className="flex-1">{f}</span>

@@ -14,7 +14,7 @@ import './globals.css';
 // branding-v2-tokens.css y deprecar Inter completamente.
 const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['400', '700', '800'],
+  weight: ['400', '500', '600', '700', '800', '900'],
   style: ['normal', 'italic'],
   variable: '--font-display-src',
   display: 'swap',
@@ -22,7 +22,7 @@ const montserrat = Montserrat({
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800', '900'],
   variable: '--font-body-src',
   display: 'swap',
 });

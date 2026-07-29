@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
-import { PENDING_SPORT_PRESENTATION } from '../lib/sport-presentation';
 import { toChip } from './calendar-container';
-
-/** Catálogo aún en vuelo: el chip se construye igual, solo que sin color. */
-const pending = () => PENDING_SPORT_PRESENTATION;
 
 const event = {
   eventId: '8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b',
@@ -27,7 +23,7 @@ const event = {
 
 describe('calendar activity identity', () => {
   it('conserves eventId, sourceModule and eventType in the chip', () => {
-    expect(toChip(event, pending)).toMatchObject({
+    expect(toChip(event)).toMatchObject({
       eventId: event.eventId,
       activityId: event.eventId,
       sourceModule: 'TrainingSession',
@@ -36,7 +32,7 @@ describe('calendar activity identity', () => {
   });
 
   it('un evento sin programar sigue siendo pintable (se ancla a las 00:00Z de su día)', () => {
-    const chip = toChip({ ...event, scheduled: false, startAtUtc: null }, pending);
+    const chip = toChip({ ...event, scheduled: false, startAtUtc: null });
     expect(chip.startAtUtc).toBe('2026-07-06T00:00:00Z');
     expect(chip.status).toBe('draft');
   });
