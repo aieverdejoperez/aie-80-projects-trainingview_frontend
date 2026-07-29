@@ -52,17 +52,32 @@ export interface UseCreateActivityMutationOptions {
 }
 
 /**
+ * Vistas que quedan obsoletas en cuanto se da de alta una actividad: la rejilla del
+ * calendario, el detalle del día y la lista de sesiones. La invalidación vive AQUÍ y no
+ * en quien abre el modal: la mutación es la dueña de su efecto sobre la caché, y así
+ * cualquier pantalla que dé de alta una actividad la refresca igual sin repetir la
+ * lista de claves (ni necesitar un QueryClient propio en la capa de composición).
+ */
+const CREATE_ACTIVITY_INVALIDATED_KEYS = [
+  CALENDAR_QUERY_KEY,
+  ['planning', 'day'],
+  ['planning', 'sessions'],
+] as const;
+
+/**
  * Alta de la actividad planificada (POST /activities, R12 alta-actividad).
  * Sustituye al retirado useConfigureActivityMutation (ConfigureActivity murió en
  * la refactor CQRS). El 201 es la MISMA CalendarEventHeader que /calendar, así
- * que se invalida la query del calendario para que el evento aparezca sin recarga.
+ * que se invalidan las queries de planning para que el evento aparezca sin recarga.
  */
 export function useCreateActivityMutation(options: UseCreateActivityMutationOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation<CalendarEvent, unknown, CreateActivityRequest>({
     mutationFn: (input) => createActivityRequest(input),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      for (const queryKey of CREATE_ACTIVITY_INVALIDATED_KEYS) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
       options.onSuccess?.(data);
     },
     onError: options.onError,
