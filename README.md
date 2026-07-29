@@ -71,3 +71,11 @@ Doctrina de ingeniería completa en [`apps/web/CLAUDE.md`](./apps/web/CLAUDE.md)
 ## 🔀 Flujo de ramas
 
 Todo el equipo trabaja sobre **`beta`** (push libre). El merge `beta → main` lo hace el responsable del repo. `main` = rama estable/producción.
+
+---
+
+## 🎨 Integración de Diseño (Figma / Laurent)
+
+Cuando se integren diseños visuales creados por roles de UX (ej. la rama de Laurent), es **obligatorio** seguir estas directrices para no corromper el producto:
+- **Respeto al Backend:** La lógica de negocio, colores dinámicos (ej. procedentes de `useSportsQuery()`) y estructuras de mutación prevalecen. Nunca se debe hardcodear un color o eliminar un selector en cascada por hacer que la UI encaje.
+- **Doctrina:** Consulta las reglas de gobernanza en `../CLAUDE.md` y `../.agents/AGENTS.md` para evitar romper las integraciones con el Backend.
