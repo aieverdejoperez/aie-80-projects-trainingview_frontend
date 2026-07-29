@@ -137,6 +137,6 @@ export function useApplyLibrarySession() {
   };
 }
 import { z } from 'zod';
-export type SaveLibrarySessionDto = Record<string, unknown> & { blocks?: any[] };
+export type SaveLibrarySessionDto = Record<string, unknown> & { blocks?: unknown[] };
 export const SaveLibrarySessionSchema = z.record(z.unknown());
 export const SikuIntervalBlockSchema = z.record(z.unknown());

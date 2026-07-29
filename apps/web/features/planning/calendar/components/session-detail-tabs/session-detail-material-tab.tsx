@@ -380,7 +380,8 @@ export function SessionDetailMaterialTab() {
           onClick={markAllReady}
           className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-xs flex items-center justify-center gap-2 py-3"
         >
-          <CheckCircle2 size={16} className="text-[color:var(--color-text-strong)]" /> Marcar todo preparado
+          <CheckCircle2 size={16} className="text-[color:var(--color-text-strong)]" /> Marcar todo
+          preparado
         </Button>
 
         <Button

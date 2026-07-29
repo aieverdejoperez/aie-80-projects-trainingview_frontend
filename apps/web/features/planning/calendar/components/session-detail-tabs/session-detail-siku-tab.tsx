@@ -618,7 +618,7 @@ export function SessionDetailSikuTab({
       const validatedPayload = SaveLibrarySessionSchema.parse(payload);
 
       if (onSaveToLibrary && payload.blocks?.[0]) {
-        onSaveToLibrary(payload.blocks[0]);
+        onSaveToLibrary(payload.blocks[0] as SikuIntervalBlockDto);
       }
 
       saveLibrarySessionMutation
