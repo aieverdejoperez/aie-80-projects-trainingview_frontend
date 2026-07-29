@@ -152,7 +152,7 @@
   <div class="header">
     <h1>Iconos deporte · v1</h1>
     <p class="subtitle">
-      Estilo "Bold Flat Sticker": ilustración multicolor con paleta interna fija. Los iconos NO consumen <code style="font-family: monospace; background: #eef2ff; padding: 1px 5px; border-radius: 4px; font-size: 11px;">--color-sport-*</code> — esos tokens son para bordes/badges del calendario, no para teñir el icono.
+      Estilo "Bold Flat Sticker": ilustración multicolor con paleta interna fija. Los iconos NO se tiñen con el color del deporte — ese color (el <code style="font-family: monospace; background: #eef2ff; padding: 1px 5px; border-radius: 4px; font-size: 11px;">colorHex</code> del catálogo) es para bordes/badges del calendario, no para el interior del icono.
     </p>
     <div class="meta">
       <span class="meta-pill">viewBox 200×200</span>
@@ -449,7 +449,7 @@
   </div>
 
   <div class="footer">
-    <strong>Cómo encajan con TrainingView:</strong> los iconos viven aparte del color de deporte. En el calendario R011 una sesión de running mostrará el icono multicolor (rojo+blanco+negro fijo) sobre un fondo o borde teñido con <code>var(--color-sport-running)</code> (que SÍ es el token modificable). Si el usuario cambia su color de running a azul, solo cambia el fondo/borde — el icono sigue siendo la zapatilla roja-blanca-negra reconocible al instante. <br><br>
+    <strong>Cómo encajan con TrainingView:</strong> los iconos viven aparte del color de deporte. En el calendario R011 una sesión de running mostrará el icono multicolor (rojo+blanco+negro fijo) sobre un fondo o borde teñido con el <code>colorHex</code> que el catálogo sirve para running (que SÍ es modificable, desde el back-office). Si el usuario cambia su color de running a azul, solo cambia el fondo/borde — el icono sigue siendo la zapatilla roja-blanca-negra reconocible al instante. <br><br>
     <strong>Pendiente Fase 4 (revisión):</strong> <code>/sharp-edges</code> para alineaciones sub-pixel · <code>/ui-visual-validator</code> contra Figma cuando exista · <code>/ui-a11y</code> para validar contraste de outline 3:1 mín. y target size 24×24.
   </div>
 </body>

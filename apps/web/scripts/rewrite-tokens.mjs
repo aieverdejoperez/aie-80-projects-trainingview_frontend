@@ -73,12 +73,15 @@ const HEX_TO_TOKEN = new Map([
   ['0f7570', 'var(--color-training)'],
   ['3859f7', 'var(--color-primary-light)'],
   ['8b5cf6', 'var(--color-bussines)'],
-  // Sport / nav accents — mirror the --color-sport-* tokens in globals.css
-  ['06b6d4', 'var(--color-sport-triathlon)'],
-  ['ef4444', 'var(--color-sport-running)'],
-  ['ec4899', 'var(--color-sport-yoga)'],
-  ['14b8a6', 'var(--color-sport-climbing)'],
-  ['7c3aed', 'var(--color-sport-trail)'],
+  // Nav / decorative accents. Estos cinco apuntaban a la paleta de deportes de
+  // theme.css, retirada en 2026-07: el color de un deporte lo sirve el catálogo en
+  // `colorHex` y no hay token de tema que lo represente. Van al token semántico más
+  // cercano, que es lo que este codemod hace con el resto.
+  ['06b6d4', 'var(--color-info)'],
+  ['ef4444', 'var(--color-danger)'],
+  ['ec4899', 'var(--color-bussines)'],
+  ['14b8a6', 'var(--color-success)'],
+  ['7c3aed', 'var(--color-bussines)'],
   // Neutral / generic accents → closest brand token
   ['10b981', 'var(--color-success)'],
   ['6366f1', 'var(--color-primary-light)'],

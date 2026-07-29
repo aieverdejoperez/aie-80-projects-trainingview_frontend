@@ -47,8 +47,8 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             <div className="flex items-center gap-3">
               {/* Sin sesión real no hay deporte que consultar en el catálogo, así que
                   tampoco hay color: NEUTRO. Antes esto tiraba de
-                  `--color-sport-strength(-soft)` — un color de deporte escrito a mano
-                  (y `-soft` ni siquiera existía en theme.css). */}
+                  un token de deporte escrito a mano en theme.css (la paleta duplicada,
+                  ya retirada; su variante `-soft` ni siquiera existía). */}
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-lg"
                 style={{

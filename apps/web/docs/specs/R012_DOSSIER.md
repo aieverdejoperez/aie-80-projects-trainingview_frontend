@@ -38,7 +38,7 @@ PAGE-R012.C001-session-editor (page.tsx wrapper)
     │   ├── PillSelect × 4 (atleta · temporada · fecha · hora)
     │   ├── Acciones (cloud sync · refresh · download · share · settings)
     │   └── SportProfileBar
-    │       ├── SportAvatar (color invariante --color-sport-*)
+    │       ├── SportAvatar (color del catálogo, colorHex)
     │       └── PillSelect × 4 (sport · specific · intensity · material)
     ├── Grid 2-col
     │   ├── SikuChatPanel (col izq)
