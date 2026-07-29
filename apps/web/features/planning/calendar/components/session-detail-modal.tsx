@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useSessionDetail } from '../api/use-session-detail';
 import { SessionDetailGraficaTab } from './session-detail-tabs/session-detail-grafica-tab';
 import { SessionDetailMaterialTab } from './session-detail-tabs/session-detail-material-tab';
 import { SessionDetailPerformanceTab } from './session-detail-tabs/session-detail-performance-tab';
@@ -26,6 +25,7 @@ import { SessionDetailSesionesTab } from './session-detail-tabs/session-detail-s
 import { SessionDetailSikuTab } from './session-detail-tabs/session-detail-siku-tab';
 import { SessionDetailSocialTab } from './session-detail-tabs/session-detail-social-tab';
 import { SessionDetailTrayectoTab } from './session-detail-tabs/session-detail-trayecto-tab';
+import { getMockSessionDetail } from './session-detail-ui-mock';
 
 type ActivityDetailTab =
   | 'resumen'
@@ -45,7 +45,7 @@ interface SessionDetailModalProps {
 
 export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailModalProps) {
   const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
-  const { data: session } = useSessionDetail(sessionId);
+  const session = getMockSessionDetail(sessionId);
 
   if (!open) return null;
 

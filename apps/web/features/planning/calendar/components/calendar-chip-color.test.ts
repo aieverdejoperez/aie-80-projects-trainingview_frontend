@@ -18,7 +18,6 @@ function makeChip(overrides: Partial<CalendarDayChip> = {}): CalendarDayChip {
   return {
     eventId: 'e1',
     sport: 'running',
-    sportColor: CATALOG_COLOR,
     primaryLabel: '1h 30m',
     secondaryLabel: '',
     startAtUtc: '2026-07-06T07:00:00Z',
@@ -55,15 +54,13 @@ describe('getChipStyle · el color sale del catálogo', () => {
   });
 
   it('una actividad cuyo deporte no tiene color se pinta con el NEUTRO', () => {
-    const styles = getChipStyle(makeChip({ sport: null, sportColor: NEUTRAL_SPORT_COLOR }));
-    expect(styles.tileBg).toBe(NEUTRAL_SPORT_COLOR);
-    expect(styleColors(makeChip({ sport: null, sportColor: NEUTRAL_SPORT_COLOR }))).not.toContain(
-      CATALOG_COLOR,
-    );
+    const styles = getChipStyle(makeChip({ sport: null }));
+    expect(styles.tileBg).toBe('var(--color-surface)');
+    expect(styleColors(makeChip({ sport: null }))).not.toContain(CATALOG_COLOR);
   });
 
   it('sin color todavía (catálogo en vuelo) la cajita se pinta SIN color, no de neutro', () => {
-    const colors = styleColors(makeChip({ sportColor: null }));
+    const colors = styleColors(makeChip({ sport: null }));
     expect(colors).not.toContain(CATALOG_COLOR);
     expect(colors).not.toContain(NEUTRAL_SPORT_COLOR);
   });

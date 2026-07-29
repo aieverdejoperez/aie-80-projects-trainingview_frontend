@@ -3,7 +3,7 @@
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import { Check, ChevronDown, ChevronUp, GripVertical, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
-import { useApplyLibrarySession } from '../../api/use-apply-library-session';
+import { useApplyLibrarySession } from '../session-detail-ui-mock';
 
 interface SessionCardData {
   id: string;

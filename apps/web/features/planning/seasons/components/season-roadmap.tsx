@@ -11,7 +11,7 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   MesoType,
   MesocycleCreator as Mesocycle,

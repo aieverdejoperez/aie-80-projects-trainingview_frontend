@@ -30,7 +30,12 @@ export default function NotFound() {
           </span>
 
           <span className="-mt-2 flex items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-3.5 py-1.5 text-2xs font-bold uppercase tracking-[2px] text-[color:var(--color-text-strong)]">
-            <Icon name="square" size={12} aria-hidden="true" className="text-[color:var(--color-text-strong)]" />
+            <Icon
+              name="square"
+              size={12}
+              aria-hidden="true"
+              className="text-[color:var(--color-text-strong)]"
+            />
             Sección en desarrollo
           </span>
 

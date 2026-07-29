@@ -276,7 +276,9 @@ function HeroMock() {
             SIKU ajustó tu martes — dormiste poco
           </span>
         </div>
-        <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">hace 3 min</span>
+        <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+          hace 3 min
+        </span>
       </div>
     </div>
   );

@@ -3,7 +3,11 @@
 import { Button, type SportGlyphName } from '@/shared/ui';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
-import type { SessionDetailDto } from '../../api/contracts/session-detail-contract';
+import type {
+  SessionCommentDto,
+  SessionDetailDto,
+  SessionLapDto,
+} from '../session-detail-ui-types';
 
 interface SessionDetailResumenTabProps {
   session?: SessionDetailDto | null;
@@ -392,7 +396,7 @@ export function SessionDetailResumenTab({
               NOTA DEL ENTRENADOR
             </span>
 
-            {commentsData.map((comment) => (
+            {commentsData.map((comment: SessionCommentDto) => (
               <div
                 key={comment.id}
                 className={`flex flex-col ${comment.authorRole === 'athlete' ? 'items-end self-end max-w-[85%] mt-1' : 'items-start gap-2.5'}`}
@@ -459,7 +463,7 @@ export function SessionDetailResumenTab({
             <span>ZONAS · Z1–Z5</span>
           </div>
 
-          {lapsData.map((row) => (
+          {lapsData.map((row: SessionLapDto) => (
             <div
               key={row.lapNumber}
               className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_1.8fr] gap-2 items-center py-3.5 border-b last:border-b-0 border-[color:var(--color-border-soft)]"

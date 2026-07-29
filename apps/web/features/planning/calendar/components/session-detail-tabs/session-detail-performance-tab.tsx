@@ -13,11 +13,20 @@ export function SessionDetailPerformanceTab() {
       <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-[#26282a] pb-6 pt-1 w-full flex-wrap">
         {/* Col 1: FTP ESTIMADO */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span
+            className="text-[11px] font-extrabold tracking-[0.08em] uppercase"
+            style={{ color: '#9CA1A8' }}
+          >
             FTP ESTIMADO
           </span>
-          <span className="text-3xl font-black tracking-tight leading-none mt-1" style={{ color: '#CCFF00' }}>
-            245 <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>W</span>
+          <span
+            className="text-3xl font-black tracking-tight leading-none mt-1"
+            style={{ color: '#CCFF00' }}
+          >
+            245{' '}
+            <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>
+              W
+            </span>
           </span>
         </div>
 
@@ -26,11 +35,17 @@ export function SessionDetailPerformanceTab() {
 
         {/* Col 2: POTENCIA RELATIVA */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span
+            className="text-[11px] font-extrabold tracking-[0.08em] uppercase"
+            style={{ color: '#9CA1A8' }}
+          >
             POTENCIA RELATIVA
           </span>
           <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
-            3,4 <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>W/kg</span>
+            3,4{' '}
+            <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>
+              W/kg
+            </span>
           </span>
         </div>
 
@@ -39,7 +54,10 @@ export function SessionDetailPerformanceTab() {
 
         {/* Col 3: CARGA · TSS */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span
+            className="text-[11px] font-extrabold tracking-[0.08em] uppercase"
+            style={{ color: '#9CA1A8' }}
+          >
             CARGA · TSS
           </span>
           <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
@@ -52,7 +70,10 @@ export function SessionDetailPerformanceTab() {
 
         {/* Col 4: INTENSIDAD · IF */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span
+            className="text-[11px] font-extrabold tracking-[0.08em] uppercase"
+            style={{ color: '#9CA1A8' }}
+          >
             INTENSIDAD · IF
           </span>
           <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
@@ -65,10 +86,16 @@ export function SessionDetailPerformanceTab() {
 
         {/* Col 5: DESACOPLE PW:FC */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span
+            className="text-[11px] font-extrabold tracking-[0.08em] uppercase"
+            style={{ color: '#9CA1A8' }}
+          >
             DESACOPLE PW:FC
           </span>
-          <span className="text-3xl font-black tracking-tight leading-none mt-1" style={{ color: '#FBBF24' }}>
+          <span
+            className="text-3xl font-black tracking-tight leading-none mt-1"
+            style={{ color: '#FBBF24' }}
+          >
             +4,2
           </span>
         </div>
@@ -88,14 +115,25 @@ export function SessionDetailPerformanceTab() {
 
       {/* 3. POWER CURVE CHART (Emerald Green #10b981 Stroke & Gradient Bounded to Baseline) */}
       <div className="flex flex-col gap-3 pt-2">
-        <div className="relative flex items-center justify-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
+        <div
+          className="relative flex items-center justify-center text-[11px] font-extrabold uppercase tracking-widest"
+          style={{ color: '#9CA1A8' }}
+        >
           <span className="text-center">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
           <div className="absolute right-0 top-0 hidden sm:flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#10b981' }}>
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#10b981' }} /> esta sesión · mejora
+            <span
+              className="flex items-center gap-1.5 font-bold text-xs"
+              style={{ color: '#10b981' }}
+            >
+              <span className="size-2 rounded-full" style={{ backgroundColor: '#10b981' }} /> esta
+              sesión · mejora
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#9CA1A8' }}>
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#9CA1A8' }} /> --- histórico 90 días
+            <span
+              className="flex items-center gap-1.5 font-bold text-xs"
+              style={{ color: '#9CA1A8' }}
+            >
+              <span className="size-2 rounded-full" style={{ backgroundColor: '#9CA1A8' }} /> ---
+              histórico 90 días
             </span>
           </div>
         </div>
@@ -192,7 +230,10 @@ export function SessionDetailPerformanceTab() {
 
       {/* 4. POWER TABLE CARD (With 1:1 Duration Column) */}
       <div className="flex flex-col gap-2 rounded-xl bg-[#111314] p-5 border border-[#26282a]">
-        <div className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[#26282a]" style={{ color: '#9CA1A8' }}>
+        <div
+          className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[#26282a]"
+          style={{ color: '#9CA1A8' }}
+        >
           <span>DURACIÓN</span>
           <span>HISTÓRICO 90 DÍAS</span>
           <span style={{ color: '#10b981' }}>ESTA SESIÓN</span>
@@ -213,8 +254,12 @@ export function SessionDetailPerformanceTab() {
             className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[#26282a]/40 last:border-b-0"
           >
             <span className="text-white font-black">{row.dur}</span>
-            <span className="font-bold" style={{ color: '#9CA1A8' }}>{row.hist}</span>
-            <span className="font-black" style={{ color: '#10b981' }}>{row.sess}</span>
+            <span className="font-bold" style={{ color: '#9CA1A8' }}>
+              {row.hist}
+            </span>
+            <span className="font-black" style={{ color: '#10b981' }}>
+              {row.sess}
+            </span>
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
                 <div
@@ -222,7 +267,9 @@ export function SessionDetailPerformanceTab() {
                   style={{ width: `${row.pct}%`, backgroundColor: '#10b981' }}
                 />
               </div>
-              <span className="text-xs font-black shrink-0" style={{ color: '#10b981' }}>{row.diff}</span>
+              <span className="text-xs font-black shrink-0" style={{ color: '#10b981' }}>
+                {row.diff}
+              </span>
             </div>
           </div>
         ))}
@@ -230,7 +277,10 @@ export function SessionDetailPerformanceTab() {
 
       {/* 5. TIEMPO EN ZONAS DE POTENCIA (Official Canonical App Tokens getZoneColorInfo(zone)) */}
       <div className="flex flex-col gap-3 pt-2">
-        <span className="text-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
+        <span
+          className="text-center text-[11px] font-extrabold uppercase tracking-widest"
+          style={{ color: '#9CA1A8' }}
+        >
           TIEMPO EN ZONAS DE POTENCIA
         </span>
 
@@ -263,7 +313,10 @@ export function SessionDetailPerformanceTab() {
                 <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
                   {z.time}
                 </span>
-                <span className="w-12 text-right text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
+                <span
+                  className="w-12 text-right text-3xs font-bold shrink-0"
+                  style={{ color: '#9CA1A8' }}
+                >
                   {z.pct} %
                 </span>
               </div>
@@ -274,7 +327,8 @@ export function SessionDetailPerformanceTab() {
 
       {/* FOOTER SUBTEXT */}
       <span className="text-center text-[11px] font-semibold pt-2" style={{ color: '#9CA1A8' }}>
-        FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con Garmin Edge 530
+        FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
+        Garmin Edge 530
       </span>
     </div>
   );

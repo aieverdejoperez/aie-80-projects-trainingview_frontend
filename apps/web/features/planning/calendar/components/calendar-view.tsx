@@ -15,7 +15,7 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, Heading, Icon, Pill, SportGlyph, Text } from '@/shared/ui';
+import { Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
 import { getChipStyle } from './calendar-view-props';
 import type {
   CalendarDayCell,
@@ -509,10 +509,22 @@ function DayCell({
             className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
             title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
           >
-            <span className="truncate">+ {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}</span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5">
-              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)"/>
-              <path d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z" fill="white"/>
+            <span className="truncate">
+              + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
+            </span>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
+            >
+              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
+              <path
+                d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
+                fill="white"
+              />
             </svg>
           </button>
         )}
@@ -524,8 +536,18 @@ function DayCell({
         onClick={() => onCreate(cell.dateISO)}
         className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
       >
-        <svg width="9" height="9" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
-          <path d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z" fill="currentColor"/>
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 8 8"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="shrink-0"
+        >
+          <path
+            d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
+            fill="currentColor"
+          />
         </svg>
       </button>
     </div>
@@ -632,7 +654,10 @@ export function DayDetail({
             {detail.header.dayNumber}
           </span>
           <div className="flex min-w-0 flex-col">
-            <Text tone="faint" className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+            <Text
+              tone="faint"
+              className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]"
+            >
               {detail.header.weekdayLabel}
             </Text>
             <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
@@ -655,7 +680,10 @@ export function DayDetail({
 
         {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)] mb-2">
+          <Text
+            tone="faint"
+            className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)] mb-2"
+          >
             {t.day_sessions}
           </Text>
           <div className="flex flex-col gap-1">
@@ -678,7 +706,10 @@ export function DayDetail({
               <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
                 {kpi.value}
               </Text>
-              <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+              <Text
+                tone="faint"
+                className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+              >
                 {kpi.label}
               </Text>
             </div>
@@ -688,7 +719,10 @@ export function DayDetail({
         {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
           <div className="flex items-center justify-between">
-            <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+            <Text
+              tone="faint"
+              className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+            >
               {t.day_zones}
             </Text>
             <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
@@ -729,7 +763,10 @@ export function DayDetail({
       {/* ESTADO DE FORMA */}
       <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
         <div className="flex items-center justify-between">
-          <Text tone="faint" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+          <Text
+            tone="faint"
+            className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+          >
             {t.day_form}
           </Text>
           <Text tone="muted" className="text-xs font-semibold">
@@ -745,7 +782,11 @@ export function DayDetail({
 
       {/* RESUMEN · SEMANA N */}
       <div className="flex flex-col gap-3">
-        <Text tone="faint" align="center" className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+        <Text
+          tone="faint"
+          align="center"
+          className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+        >
           {detail.weekTitle}
         </Text>
         <div className="grid grid-cols-2 gap-3">
@@ -829,7 +870,10 @@ function SessionRow({
         <Text className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
           {session.title}
         </Text>
-        <Text tone="faint" className="truncate text-xs font-medium text-[color:var(--color-text-muted)]">
+        <Text
+          tone="faint"
+          className="truncate text-xs font-medium text-[color:var(--color-text-muted)]"
+        >
           {session.metaLabel}
         </Text>
         <div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">

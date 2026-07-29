@@ -23,10 +23,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
   const [activeFilter, setActiveFilter] = useState<'siku' | 'comunidad' | 'manual'>('siku');
 
   return (
-    <div
-      className="flex flex-col gap-6"
-      data-component-id="CMP-SessionDetailTrayectoTab"
-    >
+    <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailTrayectoTab">
       {/* Route Map Header Card */}
       <div className="relative flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs overflow-hidden">
         {/* Top Info Bar */}
@@ -74,9 +71,33 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
             preserveAspectRatio="none"
           >
             {/* Background Grid Lines */}
-            <line x1="0" y1="60" x2="900" y2="60" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="0" y1="120" x2="900" y2="120" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="0" y1="180" x2="900" y2="180" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
+            <line
+              x1="0"
+              y1="60"
+              x2="900"
+              y2="60"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="0"
+              y1="120"
+              x2="900"
+              y2="120"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="0"
+              y1="180"
+              x2="900"
+              y2="180"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
 
             {/* Circuit Vector Polyline */}
             <path
@@ -89,13 +110,27 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             {/* Segment Pin 1 (Binissalem) */}
             <g transform="translate(340, 100)">
-              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle
+                cx="0"
+                cy="0"
+                r="10"
+                fill="var(--color-surface)"
+                stroke="var(--color-text-strong)"
+                strokeWidth="2"
+              />
               <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
             </g>
 
             {/* Segment Pin 2 (Badia de Palma) */}
             <g transform="translate(600, 130)">
-              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle
+                cx="0"
+                cy="0"
+                r="10"
+                fill="var(--color-surface)"
+                stroke="var(--color-text-strong)"
+                strokeWidth="2"
+              />
               <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
             </g>
 
@@ -119,7 +154,12 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
           </div>
 
           <div className="h-10 w-full rounded-xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] p-1">
-            <svg className="h-full w-full" viewBox="0 0 800 30" fill="none" preserveAspectRatio="none">
+            <svg
+              className="h-full w-full"
+              viewBox="0 0 800 30"
+              fill="none"
+              preserveAspectRatio="none"
+            >
               <path
                 d="M 0 25 L 120 20 L 250 12 L 380 5 L 500 15 L 650 22 L 800 10 L 800 30 L 0 30 Z"
                 fill="var(--color-accent)"
