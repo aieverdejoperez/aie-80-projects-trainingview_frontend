@@ -51,7 +51,7 @@ describe('contrato season-actions', () => {
   it('UpdateSeasonRequestSchema acepta la identidad editable y rechaza campos derivados', () => {
     const parsed = UpdateSeasonRequestSchema.parse({
       name: seasonFx.name,
-      sport: seasonFx.sport,
+      sport_id: seasonFx.sport_id,
       start_date: seasonFx.start_date,
       end_date: seasonFx.end_date,
       objectives: seasonFx.objectives,

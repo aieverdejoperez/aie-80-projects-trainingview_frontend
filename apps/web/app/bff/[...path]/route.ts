@@ -21,6 +21,7 @@ const STRIP_REQUEST_HEADERS = new Set([
   'host',
   'connection',
   'content-length',
+  'expect',
   'transfer-encoding',
   'keep-alive',
   'upgrade',
@@ -95,7 +96,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
 
   const method = request.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
-  const body = hasBody ? await request.arrayBuffer() : undefined;
+  const body = hasBody ? Buffer.from(await request.arrayBuffer()) : undefined;
 
   let upstream: Response;
   try {
@@ -104,12 +105,15 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
       headers: forwardHeaders,
       body,
       redirect: 'manual',
-      // @ts-expect-error — duplex requerido por Node fetch cuando hay body
-      duplex: hasBody ? 'half' : undefined,
     });
   } catch (err) {
+    console.error('[bff] upstream request failed', {
+      method,
+      targetUrl,
+      error: err,
+    });
     return NextResponse.json(
-      { error: 'bff_upstream_unreachable', message: String(err) },
+      { error: 'bff_upstream_unreachable', message: 'No se pudo contactar con el API interno' },
       { status: 502 },
     );
   }

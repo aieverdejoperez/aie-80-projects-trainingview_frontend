@@ -171,7 +171,7 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
     expect(screen.queryByRole('button', { name: 'Natación en piscina' })).toBeNull();
   });
 
-  it('CREAR una pieza de biblioteca: UNA sesión + UNA actividad, sin duplicados, y cierra', async () => {
+  it('CREAR una pieza de biblioteca: UNA actividad con snapshot ad hoc, sin duplicados, y cierra', async () => {
     const onClose = renderModal();
     pickSportAndModality('Running', 'Carrera');
     const addButton = screen.getByRole('button', { name: 'Añadir Serie 6×400 a CV' });
@@ -182,24 +182,23 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-    expect(createSessionMock).toHaveBeenCalledTimes(1);
-    expect(createSessionMock).toHaveBeenCalledWith({
-      date: '2026-07-27',
-      time: '09:00',
-      seasonId: 'season-real-1',
-      sportId: 'running',
-      title: 'Serie 6×400 a CV',
-    });
+    expect(createSessionMock).not.toHaveBeenCalled();
 
     expect(createActivityMock).toHaveBeenCalledTimes(1);
     expect(createActivityMock).toHaveBeenCalledWith({
       // uuid REAL del catálogo, no un literal local.
-      sportDisciplineId: DISCIPLINES[0]?.id,
       startAtUtc: '2026-07-27T09:00:00Z',
-      durationMinutes: 52,
-      // El id de la sesión recién creada viaja como snapshot.
-      sessionId: SESSION_ID,
       seasonId: 'season-real-1',
+      sessionPlan: {
+        sportDisciplineId: DISCIPLINES[0]?.id,
+        name: 'Serie 6×400 a CV',
+        type: 'training',
+        durationMinutes: 52,
+        intensity: 'moderate',
+        description: '',
+        category: 'sport',
+        zones: [],
+      },
     });
   });
 
@@ -547,12 +546,12 @@ describe('NewSessionModal · disciplina desconocida', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
 
-    await waitFor(() => expect(createSessionMock).toHaveBeenCalled());
-    expect(createSessionMock).toHaveBeenCalledWith(
-      expect.objectContaining({ sportId: 'acuatlon' }),
-    );
-    expect(createSessionMock).not.toHaveBeenCalledWith(
-      expect.objectContaining({ sportId: 'running' }),
+    await waitFor(() => expect(createActivityMock).toHaveBeenCalled());
+    expect(createSessionMock).not.toHaveBeenCalled();
+    expect(createActivityMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionPlan: expect.objectContaining({ sportDisciplineId: ACUATLON.id }),
+      }),
     );
   });
 });

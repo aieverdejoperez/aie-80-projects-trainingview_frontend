@@ -12,6 +12,7 @@ import { useCatalog } from '../_components/catalog-context';
 import {
   ActionsCell,
   CatalogTable,
+  CodeCell,
   CountBadge,
   NameCell,
   RelationCell,
@@ -37,7 +38,9 @@ export default function DisciplinesTabPage() {
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+  const filtered = q
+    ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
+    : rows;
 
   return (
     <CatalogTable
@@ -67,6 +70,7 @@ export default function DisciplinesTabPage() {
       onCreate={() => openCreate('discipline')}
       head={
         <>
+          <Th>{t.columns.code}</Th>
           <Th>{t.columns.name}</Th>
           <Th>{t.columns.sport}</Th>
           <Th align="right">{t.columns.exercises}</Th>
@@ -77,6 +81,7 @@ export default function DisciplinesTabPage() {
     >
       {filtered.map((d) => (
         <tr key={d.id} className="border-t border-[color:var(--color-border-soft)]">
+          <CodeCell>{d.code}</CodeCell>
           <NameCell inactive={!d.isActive}>{d.name}</NameCell>
           <RelationCell>{sportNameById.get(d.sportId) ?? '—'}</RelationCell>
           <td className="px-3 py-2 text-right">
