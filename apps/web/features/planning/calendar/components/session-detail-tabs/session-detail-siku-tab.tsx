@@ -274,6 +274,8 @@ export function SessionDetailSikuTab({
 
   const handleFullSessionView = () => {
     setSelectedBlockId(null);
+    setEditingId(null);
+    setEditForm(null);
     setBlocks((prev) => prev.map((b) => ({ ...b, expanded: false })));
   };
 
