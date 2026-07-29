@@ -10,6 +10,7 @@
 // Las URL se resuelven con `getApiBaseUrl()`, nunca leyendo `process.env` directo.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
+import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-disciplines.json';
 import { http, HttpResponse } from 'msw';
 import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
 import { addMockEvent, findMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
@@ -20,7 +21,6 @@ import {
   RecordActivityResultRequestSchema,
 } from '../contracts/activity-result.contract';
 import activitiesCatalogFx from './fixtures/activities-catalog.json';
-import sportsDisciplinesFx from './fixtures/sports-disciplines.json';
 
 const API = getApiBaseUrl();
 
@@ -88,8 +88,8 @@ export const activitiesHandlers = [
     const event: CalendarEvent = {
       eventId: crypto.randomUUID(),
       userId: MOCK_USER_ID,
-      // seasonId del evento se refleja si viene informado.
-      seasonId: seasonId ?? null,
+      // seasonId del evento es Guid? en el DTO: solo se refleja si es un uuid real.
+      seasonId: seasonId && UUID_PATTERN.test(seasonId) ? seasonId : null,
       sportDisciplineId,
       sessionPlanId: null,
       sessionId: sessionId ?? null,
@@ -102,7 +102,7 @@ export const activitiesHandlers = [
       date: isoDay(startAtUtc),
       durationMin: durationMinutes,
       title: session?.title ?? null,
-      status: (body as { status?: string })?.status ?? session?.status ?? 'planned',
+      status: 'planned',
     };
     addMockEvent(event);
     return HttpResponse.json(event, { status: 201 });

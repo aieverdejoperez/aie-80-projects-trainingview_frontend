@@ -4,53 +4,34 @@
 // Sport · Specific Sport · Intensity Zones Profile · Material Profile.
 // Patrón: avatar de deporte (color invariante --color-sport-*) + 4 pill-selects.
 
-import { ActivityIcon } from '@/components/ui/sport-icon';
-import {
-  INTENSITY_PROFILES,
-  MATERIAL_PROFILES,
-  SPECIFIC_SPORT_OPTIONS,
-  SPORT_OPTIONS,
-} from '@/lib/data/session-editor-mocks';
+import { INTENSITY_PROFILES, MATERIAL_PROFILES } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
-import * as Popover from '@radix-ui/react-popover';
 import {
-  Bike,
-  Check,
-  ChevronDown,
-  Dumbbell,
-  Footprints,
-  type LucideIcon,
-  MoveDiagonal,
-  Waves,
-  Zap,
-} from 'lucide-react';
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
+import * as Popover from '@radix-ui/react-popover';
+import { Activity, Check, ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 
-const SPORT_VAR: Record<string, string> = {
-  swimming: 'var(--color-sport-swimming)',
-  cycling: 'var(--color-sport-cycling)',
-  running: 'var(--color-sport-running)',
-  strength: 'var(--color-sport-strength)',
-  brick: 'var(--color-sport-triathlon)',
-  mobility: 'var(--color-sport-yoga)',
-};
-
-// Lucide fallback por sport id (calendar ActivityType-like). Si el id está en el
-// registry CUSTOM_ICONS (lib/onboarding/sport-icon-assets.ts) ActivityIcon renderiza
-// el asset multicolor; si no, usa este lucide.
-const SPORT_LUCIDE_FALLBACK: Record<string, LucideIcon> = {
-  swimming: Waves,
-  cycling: Bike,
-  running: Footprints,
-  strength: Dumbbell,
-  brick: Zap,
-  mobility: MoveDiagonal,
-};
-
-function SportIcon({ id, className }: { id: string; className?: string }) {
-  const fallback = SPORT_LUCIDE_FALLBACK[id] ?? Waves;
-  return <ActivityIcon icon={fallback} customSportIcon={id} className={className} />;
+// Color e icono son PRESENTACIÓN, pero ya no se inventan aquí: el pictograma sale del
+// set estático del FE por `code` (shared/sports-catalog) y el COLOR lo sirve el propio
+// catálogo en `colorHex`. Antes había dos mapas escritos a mano en inglés que no
+// casaban con los codes reales (`natacion`, `ciclismo`…) y caían a `?? Waves`, así que
+// TODOS los deportes salían con la ola de natación.
+//
+// Un deporte que el FE no reconoce se pinta NEUTRO: icono genérico y gris. Sigue
+// siendo seleccionable — lo que no hace es disfrazarse de otro deporte.
+function SportAvatarGlyph({ code, className }: { code: string | undefined; className?: string }) {
+  const glyph = sportGlyphForCode(code);
+  // `data-sport-glyph` deja el veredicto visible en el DOM: qué pictograma se eligió,
+  // o `generic` si el FE no reconoce el deporte. Es lo que asertan los tests.
+  if (!glyph) return <Activity className={className} data-sport-glyph="generic" aria-hidden />;
+  return <SportGlyph name={glyph} className={className} data-sport-glyph={glyph} />;
 }
 
 interface PillProps {
@@ -154,15 +135,38 @@ export function SportProfileBar({
   const setIntensity = useSessionEditorStore((s) => s.setIntensityProfile);
   const setMaterial = useSessionEditorStore((s) => s.setMaterialProfile);
 
+  // Catálogo real: los dos selectores de deporte NO tienen lista propia. Mapeo
+  // siempre por `code` (el GUID del catálogo de beta se cargó por CSV y no es
+  // estable); el GUID solo se usa para relacionar disciplina → deporte padre.
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
+
+  const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
+  const sportsLoading = sportsQuery.isPending;
+  // Un catálogo vacío es tan inservible como uno caído: en ambos casos se avisa y no
+  // se deja elegir. Nunca se cae de vuelta a una lista escrita a mano (ADR 2026-07-006).
+  const sportsUnavailable = !sportsLoading && (sportsQuery.isError || sports.length === 0);
+
   const sport = useMemo(
-    () => SPORT_OPTIONS.find((s) => s.id === draft.sportId) ?? SPORT_OPTIONS[0]!,
-    [draft.sportId],
+    () => sports.find((s) => s.code === draft.sportId),
+    [sports, draft.sportId],
   );
-  const specificOptions = SPECIFIC_SPORT_OPTIONS[draft.sportId] ?? [];
+
+  const specificOptions = useMemo(() => {
+    if (!sport) return [];
+    return (disciplinesQuery.data ?? []).filter((d) => d.sportId === sport.id);
+  }, [disciplinesQuery.data, sport]);
+
   const specific = useMemo(
-    () => specificOptions.find((s) => s.id === draft.specificSportId),
+    () => specificOptions.find((s) => s.code === draft.specificSportId),
     [draft.specificSportId, specificOptions],
   );
+
+  const specificLoading = Boolean(sport) && disciplinesQuery.isPending;
+  const specificUnavailable =
+    Boolean(sport) &&
+    !specificLoading &&
+    (disciplinesQuery.isError || specificOptions.length === 0);
   const intensity = useMemo(
     () => INTENSITY_PROFILES.find((p) => p.id === draft.intensityProfileId),
     [draft.intensityProfileId],
@@ -172,88 +176,126 @@ export function SportProfileBar({
     [draft.materialProfileId],
   );
 
-  const sportColor = SPORT_VAR[sport.id] ?? 'var(--color-primary)';
+  // El color sale del catálogo. Sin deporte elegido, sin `colorHex`, o con un valor
+  // que no es un hex → neutro. El FE ya no tiene una tabla de colores por deporte.
+  const avatarColor = sportColor(sport);
+
+  // Mientras carga no se finge una opción, y si el catálogo no está no se ofrece
+  // ninguna: el valor lo dice y el selector queda deshabilitado.
+  const sportValue = sportsLoading
+    ? 'Cargando…'
+    : sportsUnavailable
+      ? 'No disponible'
+      : (sport?.name ?? 'Selecciona deporte');
+
+  const specificValue = !sport
+    ? '—'
+    : specificLoading
+      ? 'Cargando…'
+      : specificUnavailable
+        ? 'No disponible'
+        : (specific?.name ?? '—');
 
   return (
     <section
       data-component-id="CMP-R012.C001-EDITOR-SportProfileBar"
       aria-label="Perfil deportivo de la sesión"
       className={cn(
-        'flex items-center gap-2',
+        'flex flex-col gap-1',
         variant === 'standalone' &&
           'rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 shadow-[var(--shadow-sm)]',
       )}
     >
-      {/* Avatar deporte */}
-      <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[var(--shadow-sm)]"
-        style={{
-          background: `linear-gradient(135deg, ${sportColor}, color-mix(in oklch, ${sportColor} 60%, var(--color-primary-deep)))`,
-        }}
-        aria-hidden
-      >
-        <SportIcon id={sport.id} className="h-4 w-4" />
+      <div className="flex items-center gap-2">
+        {/* Avatar deporte — el glyph es monocromo sobre `currentColor`, así que teñirlo
+            con el color del catálogo es poner ese color en el contenedor. */}
+        <div
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-[var(--shadow-sm)]"
+          style={{
+            color: avatarColor,
+            background: `color-mix(in oklch, ${avatarColor} 14%, transparent)`,
+          }}
+          aria-hidden
+        >
+          <SportAvatarGlyph code={sport?.code} className="h-5 w-5" />
+        </div>
+
+        <Pill
+          label="Sport"
+          ariaLabel="Seleccionar deporte"
+          value={sportValue}
+          disabled={sportsLoading || sportsUnavailable}
+        >
+          {sports.map((s) => (
+            <Item
+              key={s.id}
+              selected={s.code === draft.sportId}
+              onSelect={() => setSport(s.code)}
+              primary={s.name}
+              swatch={sportColor(s)}
+            />
+          ))}
+        </Pill>
+
+        <Pill
+          label="Specific sport"
+          ariaLabel="Seleccionar especialidad"
+          value={specificValue}
+          disabled={specificOptions.length === 0}
+        >
+          {specificOptions.map((s) => (
+            <Item
+              key={s.id}
+              selected={s.code === draft.specificSportId}
+              onSelect={() => setSpecific(s.code)}
+              primary={s.name}
+            />
+          ))}
+        </Pill>
+
+        <Pill
+          label="Intensity zones profile"
+          ariaLabel="Seleccionar perfil de zonas de intensidad"
+          value={intensity?.label ?? 'Sin perfil'}
+        >
+          {INTENSITY_PROFILES.map((p) => (
+            <Item
+              key={p.id}
+              selected={p.id === draft.intensityProfileId}
+              onSelect={() => setIntensity(p.id)}
+              primary={p.label}
+              secondary={`${p.zones.length} zonas`}
+            />
+          ))}
+        </Pill>
+
+        <Pill
+          label="Material profile"
+          ariaLabel="Seleccionar perfil de material"
+          value={material?.label ?? 'Sin material'}
+        >
+          {MATERIAL_PROFILES.map((m) => (
+            <Item
+              key={m.id}
+              selected={m.id === draft.materialProfileId}
+              onSelect={() => setMaterial(m.id)}
+              primary={m.label}
+              secondary={m.items.join(' · ')}
+            />
+          ))}
+        </Pill>
       </div>
 
-      <Pill label="Sport" ariaLabel="Seleccionar deporte" value={sport.label}>
-        {SPORT_OPTIONS.map((s) => (
-          <Item
-            key={s.id}
-            selected={s.id === draft.sportId}
-            onSelect={() => setSport(s.id)}
-            primary={s.label}
-            swatch={SPORT_VAR[s.id]}
-          />
-        ))}
-      </Pill>
-
-      <Pill
-        label="Specific sport"
-        ariaLabel="Seleccionar especialidad"
-        value={specific?.label ?? '—'}
-        disabled={specificOptions.length === 0}
-      >
-        {specificOptions.map((s) => (
-          <Item
-            key={s.id}
-            selected={s.id === draft.specificSportId}
-            onSelect={() => setSpecific(s.id)}
-            primary={s.label}
-          />
-        ))}
-      </Pill>
-
-      <Pill
-        label="Intensity zones profile"
-        ariaLabel="Seleccionar perfil de zonas de intensidad"
-        value={intensity?.label ?? 'Sin perfil'}
-      >
-        {INTENSITY_PROFILES.map((p) => (
-          <Item
-            key={p.id}
-            selected={p.id === draft.intensityProfileId}
-            onSelect={() => setIntensity(p.id)}
-            primary={p.label}
-            secondary={`${p.zones.length} zonas`}
-          />
-        ))}
-      </Pill>
-
-      <Pill
-        label="Material profile"
-        ariaLabel="Seleccionar perfil de material"
-        value={material?.label ?? 'Sin material'}
-      >
-        {MATERIAL_PROFILES.map((m) => (
-          <Item
-            key={m.id}
-            selected={m.id === draft.materialProfileId}
-            onSelect={() => setMaterial(m.id)}
-            primary={m.label}
-            secondary={m.items.join(' · ')}
-          />
-        ))}
-      </Pill>
+      {sportsUnavailable && (
+        <p role="alert" className="text-2xs text-[color:var(--color-danger)]">
+          No se ha podido cargar el catálogo de deportes. Vuelve a intentarlo.
+        </p>
+      )}
+      {!sportsUnavailable && specificUnavailable && (
+        <p role="alert" className="text-2xs text-[color:var(--color-danger)]">
+          No se han podido cargar las modalidades de este deporte.
+        </p>
+      )}
     </section>
   );
 }

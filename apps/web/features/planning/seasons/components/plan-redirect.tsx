@@ -2,6 +2,7 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 import { Spinner } from '@/shared/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useActivePlanQuery } from '../api/queries';
@@ -13,6 +14,7 @@ export function PlanRedirect() {
   const router = useRouter();
   const pathname = usePathname();
   const activeSeason = useActiveSeason();
+  const queryClient = useQueryClient();
   const hydrated = useSeasonsHydrated();
   const seasons = useOwnedSeasons();
   const seasonSlug = buildSeasonSlug(activeSeason);
@@ -20,7 +22,15 @@ export function PlanRedirect() {
   // arrastrar un id seed/rancio y navegar a un plan inexistente (404/400 hasta
   // que un F5 re-hidrataba el store — bug "no entra en la temporada recién creada").
   const activePlanQuery = useActivePlanQuery(activeSeason.id);
-  const activePlanningId = activeSeason.active_planning_id ?? activePlanQuery.data?.id ?? null;
+  const activePlanningId = activePlanQuery.data?.id ?? null;
+
+  useEffect(() => {
+    if (!activePlanQuery.data) return;
+
+    // /plan/active already contains the complete tree. Reuse it for the
+    // canonical detail query instead of fetching /plan/{id} again.
+    queryClient.setQueryData(['plan', activePlanQuery.data.id], activePlanQuery.data);
+  }, [activePlanQuery.data, queryClient]);
   const redirectedDestination = useRef<string | null>(null);
 
   useEffect(() => {
