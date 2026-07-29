@@ -450,7 +450,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="35"
                         r="3.5"
                         fill="[color:var(--color-stream-speed)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -469,7 +469,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="35"
                         r="3.5"
                         fill="[color:var(--color-stream-speed)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -495,7 +495,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     transform: 'translateX(-50%)',
                   }}
                 >
-                  <span className="rounded-md bg-[#d9f926] px-2 py-0.5 text-3xs font-black text-black uppercase">
+                  <span className="rounded-md bg-[color:var(--color-highlight)] px-2 py-0.5 text-3xs font-black text-black uppercase">
                     {activeMetrics.label}
                   </span>
                   <span>
@@ -577,7 +577,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="27"
                         r="3.5"
                         fill="[color:var(--color-stream-hr)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -596,7 +596,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="27"
                         r="3.5"
                         fill="[color:var(--color-stream-hr)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -677,7 +677,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="32"
                         r="3.5"
                         fill="[color:var(--color-stream-power)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -696,7 +696,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="32"
                         r="3.5"
                         fill="[color:var(--color-stream-power)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
                     </>
@@ -782,8 +782,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
         </div>
 
         {/* Siku AI Insight Banner (1:1 FIGMA NODE 18682:59255 EXACT SOFT LIME CARD & NEON SPARKLES) */}
-        <div className="flex items-center gap-3.5 rounded-2xl bg-[#f4fce3] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[#e4f8b0] shadow-2xs">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-[#d9f926] text-black shrink-0 shadow-xs">
+        <div className="flex items-center gap-3.5 rounded-2xl bg-[color:var(--color-highlight-soft)] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[color:var(--color-highlight-border)] shadow-2xs">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[color:var(--color-highlight)] text-black shrink-0 shadow-xs">
             <Sparkles size={18} strokeWidth={2.5} className="text-black" />
           </div>
           <span className="text-[color:var(--color-text-strong)] font-bold leading-relaxed">{sukuText}</span>
