@@ -128,7 +128,7 @@ export function SessionDetailSocialTab() {
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-3xs font-black text-slate-800 shadow-2xs">
+              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[color:var(--color-surface)]/90 px-1.5 py-0.5 text-3xs font-black text-slate-800 shadow-2xs">
                 3,6 vueltas
               </span>
             </div>

@@ -62,12 +62,20 @@
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
-  --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
-  --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
-  --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
-  --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
-  --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
+  --color-zone-1: #9FE88D; /* Z1 — verde (recuperación / aeróbico base) */
+  --color-zone-2: #50E3C2; /* Z2 — ámbar (aeróbico moderado) */
+  --color-zone-3: #FFD000; /* Z3 — naranja (tempo / subumbral) */
+  --color-zone-4: #FF8A00; /* Z4 — rojo (umbral láctico) */
+  --color-zone-5: #FF3B30; /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+
+  /* Data Streams (Métricas) */
+  --color-stream-speed: #1668B8;
+  --color-stream-hr: #B4232A;
+  --color-stream-power: #D2620C;
+  --color-stream-cadence: #34D399;
+  --color-stream-altitude: #A855F7;
+
   /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
   --color-planning-pill: oklch(47% 0.277 264);

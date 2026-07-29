@@ -230,7 +230,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') setEditingStatLabel(null);
                               }}
-                              className="w-full bg-white dark:bg-[#1f2226] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
+                              className="w-full bg-[color:var(--color-surface)] dark:bg-[color:var(--color-text-strong)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
                             />
                           ) : (
                             <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">

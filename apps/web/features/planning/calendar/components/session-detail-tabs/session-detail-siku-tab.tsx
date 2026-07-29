@@ -302,12 +302,12 @@ export function SessionDetailSikuTab({
   const updateZoneInEditForm = (targetZone: string) => {
     if (!editForm) return;
 
-    let badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
-    if (targetZone === 'Z1') badgeColor = 'bg-[#9FE88D] text-[#1A1C1D]';
-    else if (targetZone === 'Z2') badgeColor = 'bg-[#50E3C2] text-[#1A1C1D]';
-    else if (targetZone === 'Z3') badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
-    else if (targetZone === 'Z4') badgeColor = 'bg-[#FF8A00] text-white';
-    else if (targetZone === 'Z5') badgeColor = 'bg-[#FF3B30] text-white';
+    let badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
+    if (targetZone === 'Z1') badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
+    else if (targetZone === 'Z2') badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
+    else if (targetZone === 'Z3') badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
+    else if (targetZone === 'Z4') badgeColor = 'bg-[color:var(--color-zone-4)] text-white';
+    else if (targetZone === 'Z5') badgeColor = 'bg-[color:var(--color-zone-5)] text-white';
 
     setEditForm({
       ...editForm,
@@ -446,8 +446,8 @@ export function SessionDetailSikuTab({
     const newBlock: IntervalBlock = {
       id: newId,
       badgeText: 'Z1',
-      badgeColor: 'bg-[#9FE88D] text-[#1A1C1D]',
-      zonesList: [{ code: 'Z1', color: 'bg-[#9FE88D] text-[#1A1C1D]' }],
+      badgeColor: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+      zonesList: [{ code: 'Z1', color: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]' }],
       title: '',
       subtitle: 'Personalizado',
       distance: '1.0 km',
@@ -476,16 +476,16 @@ export function SessionDetailSikuTab({
     if (!editForm) return;
 
     let badgeColor = editForm.badgeColor;
-    if (editForm.zonaObjetivo === 'Z1') badgeColor = 'bg-[#9FE88D] text-[#1A1C1D]';
-    else if (editForm.zonaObjetivo === 'Z2') badgeColor = 'bg-[#50E3C2] text-[#1A1C1D]';
-    else if (editForm.zonaObjetivo === 'Z3') badgeColor = 'bg-[#FFD000] text-[#1A1C1D]';
-    else if (editForm.zonaObjetivo === 'Z4') badgeColor = 'bg-[#FF8A00] text-white';
-    else if (editForm.zonaObjetivo === 'Z5') badgeColor = 'bg-[#FF3B30] text-white';
+    if (editForm.zonaObjetivo === 'Z1') badgeColor = 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z2') badgeColor = 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z3') badgeColor = 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]';
+    else if (editForm.zonaObjetivo === 'Z4') badgeColor = 'bg-[color:var(--color-zone-4)] text-white';
+    else if (editForm.zonaObjetivo === 'Z5') badgeColor = 'bg-[color:var(--color-zone-5)] text-white';
 
     const savedForm: IntervalBlock = {
       ...editForm,
       badgeText: editForm.zonaObjetivo || editForm.badgeText || 'Z1',
-      badgeColor: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]',
+      badgeColor: badgeColor || 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
       zonesList:
         editForm.isMultiZone && editForm.multiZones
           ? editForm.multiZones.map((z) => ({
@@ -495,7 +495,7 @@ export function SessionDetailSikuTab({
           : [
               {
                 code: editForm.zonaObjetivo || 'Z1',
-                color: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]',
+                color: badgeColor || 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
               },
             ],
     };
@@ -727,7 +727,7 @@ export function SessionDetailSikuTab({
           const z = zl.code || 'Z1';
           list.push({
             zone: z,
-            zoneColor: zl.color || zoneColorMap[z] || 'bg-[#FFD000]',
+            zoneColor: zl.color || zoneColorMap[z] || 'bg-[color:var(--color-zone-3)]',
             label: zoneLabelMap[z] || z,
             reps: b.numSeries || '',
             dist: b.distance || '',
@@ -744,7 +744,7 @@ export function SessionDetailSikuTab({
           const z = mz.zone || 'Z1';
           list.push({
             zone: z,
-            zoneColor: mz.zoneColor || zoneColorMap[z] || 'bg-[#FFD000]',
+            zoneColor: mz.zoneColor || zoneColorMap[z] || 'bg-[color:var(--color-zone-3)]',
             label: mz.label || zoneLabelMap[z] || z,
             reps: mz.reps || '',
             dist: mz.dist || '',
@@ -760,7 +760,7 @@ export function SessionDetailSikuTab({
         const z = b.zonaObjetivo || b.badgeText || 'Z1';
         list.push({
           zone: z,
-          zoneColor: b.badgeColor || zoneColorMap[z] || 'bg-[#9FE88D]',
+          zoneColor: b.badgeColor || zoneColorMap[z] || 'bg-[color:var(--color-zone-1)]',
           label: zoneLabelMap[z] || z,
           reps: b.numSeries || '',
           dist: b.distance || '',
@@ -791,7 +791,7 @@ export function SessionDetailSikuTab({
             const z = zl.code || 'Z1';
             return {
               zone: z,
-              zoneColor: zl.color || 'bg-[#FFD000]',
+              zoneColor: zl.color || 'bg-[color:var(--color-zone-3)]',
               label: z,
               reps: activeBlock.numSeries || '',
               dist: activeBlock.distance || '',
@@ -808,7 +808,7 @@ export function SessionDetailSikuTab({
           : [
               {
                 zone: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
-                zoneColor: activeBlock.badgeColor || 'bg-[#FFD000]',
+                zoneColor: activeBlock.badgeColor || 'bg-[color:var(--color-zone-3)]',
                 label: activeBlock.zonaObjetivo || activeBlock.badgeText || 'Z1',
                 reps: activeBlock.numSeries || '',
                 dist: activeBlock.distance || '',
@@ -834,8 +834,8 @@ export function SessionDetailSikuTab({
         {
           id: `block-intense-1`,
           badgeText: 'Z4',
-          badgeColor: 'bg-[#FF8A00] text-white',
-          zonesList: [{ code: 'Z4', color: 'bg-[#FF8A00] text-white' }],
+          badgeColor: 'bg-[color:var(--color-zone-4)] text-white',
+          zonesList: [{ code: 'Z4', color: 'bg-[color:var(--color-zone-4)] text-white' }],
           title: '',
           subtitle: 'Z2 a Z3 progresivo',
           distance: '1.5 km',
@@ -852,8 +852,8 @@ export function SessionDetailSikuTab({
         {
           id: `block-intense-2`,
           badgeText: 'Z5',
-          badgeColor: 'bg-[#FF3B30] text-white',
-          zonesList: [{ code: 'Z5', color: 'bg-[#FF3B30] text-white' }],
+          badgeColor: 'bg-[color:var(--color-zone-5)] text-white',
+          zonesList: [{ code: 'Z5', color: 'bg-[color:var(--color-zone-5)] text-white' }],
           title: '',
           subtitle: '6×2 min a máxima potencia',
           distance: '2.5 km',
@@ -869,7 +869,7 @@ export function SessionDetailSikuTab({
           multiZones: [
             {
               zone: 'Z5',
-              zoneColor: 'bg-[#FF3B30]',
+              zoneColor: 'bg-[color:var(--color-zone-5)]',
               label: 'VO2max',
               pct: '50%',
               time: '10m',
@@ -882,7 +882,7 @@ export function SessionDetailSikuTab({
             },
             {
               zone: 'Z4',
-              zoneColor: 'bg-[#FF8A00]',
+              zoneColor: 'bg-[color:var(--color-zone-4)]',
               label: 'Umbral High',
               pct: '30%',
               time: '6m',
@@ -895,7 +895,7 @@ export function SessionDetailSikuTab({
             },
             {
               zone: 'Z2',
-              zoneColor: 'bg-[#50E3C2]',
+              zoneColor: 'bg-[color:var(--color-zone-2)]',
               label: 'Recuperación',
               pct: '20%',
               time: '4m',
@@ -919,8 +919,8 @@ export function SessionDetailSikuTab({
         {
           id: `block-short-1`,
           badgeText: 'Z2',
-          badgeColor: 'bg-[#50E3C2] text-[#1A1C1D]',
-          zonesList: [{ code: 'Z2', color: 'bg-[#50E3C2] text-[#1A1C1D]' }],
+          badgeColor: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]',
+          zonesList: [{ code: 'Z2', color: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]' }],
           title: '',
           subtitle: 'Z1 a Z2',
           distance: '1.0 km',
@@ -937,8 +937,8 @@ export function SessionDetailSikuTab({
         {
           id: `block-short-2`,
           badgeText: 'Z3',
-          badgeColor: 'bg-[#FFD000] text-[#1A1C1D]',
-          zonesList: [{ code: 'Z3', color: 'bg-[#FFD000] text-[#1A1C1D]' }],
+          badgeColor: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]',
+          zonesList: [{ code: 'Z3', color: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]' }],
           title: '',
           subtitle: '3×8 min Umbral',
           distance: '3.0 km',
@@ -954,7 +954,7 @@ export function SessionDetailSikuTab({
           multiZones: [
             {
               zone: 'Z3',
-              zoneColor: 'bg-[#FFD000]',
+              zoneColor: 'bg-[color:var(--color-zone-3)]',
               label: 'Umbral',
               pct: '60%',
               time: '15m',
@@ -967,7 +967,7 @@ export function SessionDetailSikuTab({
             },
             {
               zone: 'Z2',
-              zoneColor: 'bg-[#50E3C2]',
+              zoneColor: 'bg-[color:var(--color-zone-2)]',
               label: 'Aeróbico',
               pct: '40%',
               time: '10m',

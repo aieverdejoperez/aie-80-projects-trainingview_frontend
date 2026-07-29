@@ -71,10 +71,11 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
 
 type ModalStep = 'browse' | 'form';
 
+import React from 'react';
 interface TipoDef {
   id: string;
   label: string;
-  icon: unknown;
+  icon: React.ElementType;
 }
 
 const TIPOS: ReadonlyArray<TipoDef> = [
