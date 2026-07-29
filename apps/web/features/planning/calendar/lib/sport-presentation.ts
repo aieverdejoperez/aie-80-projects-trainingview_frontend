@@ -10,8 +10,8 @@
 //                            → modalidad.sportId → deporte → deporte.colorHex
 //
 // El COLOR ES DEL CATÁLOGO, y solo del catálogo (ADR 2026-07-006). Antes de esto el
-// calendario componía el nombre de un token `--color-sport-{deporte}` contra ocho
-// valores escritos a mano en theme.css: no reconocía casi ninguna modalidad real
+// calendario componía el nombre de un token de deporte contra ocho valores escritos
+// a mano en theme.css: no reconocía casi ninguna modalidad real
 // (acuatlón, gravel, hiit, mtb, spinning, trx…) y las que sí reconocía las pintaba de
 // un color que contradecía al de la base de datos (running verde aquí, naranja en el
 // catálogo).

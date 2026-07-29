@@ -72,15 +72,19 @@
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
   --color-planning-pill: oklch(47% 0.277 264);
 
-  /* Sport (invariantes) */
-  --color-sport-swimming: oklch(50% 0.18 250); /* azul natación (~#1d62b8) */
-  --color-sport-running: oklch(52% 0.16 142); /* verde running (~#1e824c) */
-  --color-sport-cycling: oklch(56% 0.19 42); /* naranja ciclismo (~#cf5f13) */
-  --color-sport-strength: oklch(42% 0.08 50); /* marrón fuerza (~#7c4f35) */
-  --color-sport-trail: oklch(54% 0.281 293); /* violet-600 (~#7c3aed) */
-  --color-sport-yoga: oklch(66% 0.241 354); /* pink-500 (~#ec4899) */
-  --color-sport-triathlon: oklch(72% 0.143 215); /* cyan-500 (~#06b6d4) */
-  --color-sport-climbing: oklch(70% 0.14 182); /* teal-500 (~#14b8a6) */
+  /* SIN paleta de deportes. Aquí vivieron ocho tokens de color por deporte
+     (natación, running, ciclismo, fuerza, trail, yoga, triatlón, escalada). Se
+     retiraron en 2026-07 porque eran una SEGUNDA paleta que contradecía a la única
+     fuente de verdad: el color de un deporte es dato del backend
+     (`sports_catalog.sports.color_hex` → `colorHex`), se edita desde el back-office y
+     llega al frontend en el propio catálogo. Running era verde aquí y naranja allí;
+     ciclismo naranja frente a morado; gimnasio marrón frente a rojo. Además dos de
+     ellos (yoga, escalada) nombraban deportes que el catálogo no tiene.
+
+     Para teñir un deporte: `sportColor()` / `sportColorFromHex()` de
+     `@/shared/sports-catalog`, y `NEUTRAL_SPORT_COLOR` cuando no hay color — nunca el
+     de otro deporte. Un guard lo vigila:
+     `shared/sports-catalog/sport-palette-tokens.test.ts`. */
 
   /* Typography */
   --font-sans: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, sans-serif;

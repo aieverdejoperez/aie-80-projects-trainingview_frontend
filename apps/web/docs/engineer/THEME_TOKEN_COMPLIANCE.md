@@ -59,7 +59,7 @@ Este doc define el **proceso obligatorio** en dos fases: **antes** (durante el d
 
 ### 1.6 Invariantes (NO usar tokens, son fijos cross-tema)
 - `--color-danger` `#DC2626` · `--color-warn` `#F59E0B` · `--color-success` `#16A34A` · `--color-info` `#0EA5E9`
-- Sport colors (`--color-sport-running`, etc.)
+- ~~Sport colors~~ — retirados en 2026-07: el color de un deporte lo sirve el catálogo en `colorHex`, no hay token de tema
 - Domain accents (`--color-training`, `--color-bussines`)
 
 ---

@@ -28,7 +28,7 @@ When any of the three drift, this document is wrong; fix it before merging.
 | Color · brand | `--color-primary*`, `--color-accent*` | n/a | The only category that themes override |
 | Color · domain | `--color-training*`, `--color-bussines*` | n/a | Invariant across themes |
 | Color · semantic | `--color-danger`, `--color-warn`, `--color-success`, `--color-info` | n/a | Invariant |
-| Color · sport | `--color-sport-*` | n/a | 8 sports, invariant |
+| Color · sport | — (dato del backend) | n/a | `colorHex` del catálogo vía `sportColor()`; sin color → `NEUTRAL_SPORT_COLOR` |
 | Typography · families | `--font-display`, `--font-body`, `--font-mono` | `tokens/typography.ts` `fontFamily` | |
 | Typography · scale | n/a (Tailwind native) | `tokens/typography.ts` `fontSize` | 8 steps from `xs` to `4xl` |
 | Typography · weights | `--display-weight`, `--body-weight` | `tokens/typography.ts` `fontWeight` | |

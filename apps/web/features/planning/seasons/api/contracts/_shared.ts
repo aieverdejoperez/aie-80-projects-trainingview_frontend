@@ -17,7 +17,8 @@ import { z } from 'zod';
 // Nota: este `SportSchema` es local al feature planning y NO coincide con el
 // de SIKU. Cada feature define sus enums según su dominio.
 
-// 8 deportes canónicos R013 (alineado con --color-sport-*)
+// 8 deportes canónicos R013. Vocabulario LOCAL del feature: no es el catálogo
+// (`shared/sports-catalog`), del que sale hoy el color y el pictograma de un deporte.
 export const SportSchema = z.enum([
   'triathlon',
   'running',
