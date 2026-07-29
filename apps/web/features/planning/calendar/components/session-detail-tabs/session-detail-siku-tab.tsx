@@ -706,11 +706,11 @@ export function SessionDetailSikuTab({
     }> = [];
 
     const zoneColorMap: Record<string, string> = {
-      Z1: 'bg-[color:var(--color-zone-1,#9FE88D)] text-[color:var(--color-text-strong,#1a1c1d)]',
-      Z2: 'bg-[color:var(--color-zone-2,#50E3C2)] text-[color:var(--color-text-strong,#1a1c1d)]',
-      Z3: 'bg-[color:var(--color-zone-3,#FFD000)] text-[color:var(--color-text-strong,#1a1c1d)]',
-      Z4: 'bg-[color:var(--color-zone-4,#FF8A00)] text-white',
-      Z5: 'bg-[color:var(--color-zone-5,#FF3B30)] text-white',
+      Z1: 'bg-[color:var(--color-zone-1)] text-[color:var(--color-text-strong)]',
+      Z2: 'bg-[color:var(--color-zone-2)] text-[color:var(--color-text-strong)]',
+      Z3: 'bg-[color:var(--color-zone-3)] text-[color:var(--color-text-strong)]',
+      Z4: 'bg-[color:var(--color-zone-4)] text-white',
+      Z5: 'bg-[color:var(--color-zone-5)] text-white',
     };
 
     const zoneLabelMap: Record<string, string> = {
@@ -1938,7 +1938,7 @@ export function SessionDetailSikuTab({
                 className={`group relative flex flex-col rounded-2xl bg-[color:var(--color-surface)] shadow-xs transition cursor-pointer select-none ${
                   isSelected
                     ? 'border-2 border-slate-300 shadow-sm'
-                    : 'border border-[color:var(--color-border-soft,#e2e8f0)] hover:border-[color:var(--color-border)]'
+                    : 'border border-[color:var(--color-border-soft)] hover:border-[color:var(--color-border)]'
                 }`}
               >
                 <div className="flex items-center justify-between p-4 px-5 gap-3 flex-wrap sm:flex-nowrap">
@@ -2167,7 +2167,7 @@ export function SessionDetailSikuTab({
                               <span
                                 className={`rounded-md ${mz.zoneColor || zInfo.bgClass} ${
                                   isOnyxText
-                                    ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                                    ? 'text-[color:var(--color-text-strong)]'
                                     : 'text-white'
                                 } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
                               >
@@ -2250,7 +2250,7 @@ export function SessionDetailSikuTab({
                             block.badgeText === 'Z1' ||
                             block.badgeText === 'Z2' ||
                             block.badgeText === 'Z3'
-                              ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                              ? 'text-[color:var(--color-text-strong)]'
                               : 'text-white'
                           } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
                         >
@@ -2478,7 +2478,7 @@ export function SessionDetailSikuTab({
                   const textColorClass = z.zoneColor.includes('text-')
                     ? ''
                     : z.zone === 'Z1' || z.zone === 'Z2' || z.zone === 'Z3'
-                      ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                      ? 'text-[color:var(--color-text-strong)]'
                       : 'text-white';
 
                   return (
@@ -2533,7 +2533,7 @@ export function SessionDetailSikuTab({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={`rounded-md ${item.zoneColor || zInfo.bgClass} ${
-                        isOnyxText ? 'text-[color:var(--color-text-strong,#1a1c1d)]' : 'text-white'
+                        isOnyxText ? 'text-[color:var(--color-text-strong)]' : 'text-white'
                       } px-2 py-0.5 text-xs font-black uppercase shadow-2xs shrink-0`}
                     >
                       {zCode}
