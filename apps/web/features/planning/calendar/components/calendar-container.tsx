@@ -152,7 +152,6 @@ export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): C
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
     sport: presentation.sport,
-    sportColor: presentation.sportColor,
     primaryLabel: formatDuration(ev.durationMin),
     secondaryLabel: '',
     title: ev.title ?? undefined,

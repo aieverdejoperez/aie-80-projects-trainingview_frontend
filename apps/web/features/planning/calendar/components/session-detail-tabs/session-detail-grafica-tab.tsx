@@ -219,7 +219,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
             DISTANCIA
           </span>
           <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-            {totalDistanceKm} <span className="text-xs font-bold text-[color:var(--color-label)]">km</span>
+            {totalDistanceKm}{' '}
+            <span className="text-xs font-bold text-[color:var(--color-label)]">km</span>
           </span>
         </div>
         <div className="flex flex-col">
@@ -235,7 +236,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
             VEL. MEDIA
           </span>
           <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-            {baseAvgSpeed} <span className="text-xs font-bold text-[color:var(--color-label)]">km/h</span>
+            {baseAvgSpeed}{' '}
+            <span className="text-xs font-bold text-[color:var(--color-label)]">km/h</span>
           </span>
         </div>
         <div className="flex flex-col">
@@ -243,7 +245,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
             POTENCIA
           </span>
           <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-            {baseAvgPower} <span className="text-xs font-bold text-[color:var(--color-label)]">W</span>
+            {baseAvgPower}{' '}
+            <span className="text-xs font-bold text-[color:var(--color-label)]">W</span>
           </span>
         </div>
         <div className="flex flex-col">
@@ -251,7 +254,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
             FC MEDIA
           </span>
           <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-            {baseAvgHr} <span className="text-xs font-bold text-[color:var(--color-label)]">ppm</span>
+            {baseAvgHr}{' '}
+            <span className="text-xs font-bold text-[color:var(--color-label)]">ppm</span>
           </span>
         </div>
       </div>
@@ -274,7 +278,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   : 'border-transparent bg-[color:var(--color-surface-inset)] text-[color:var(--color-label)]'
               }`}
             >
-              <span className="size-2.5 rounded-full bg-[color:var(--color-stream-speed)]" /> Velocidad
+              <span className="size-2.5 rounded-full bg-[color:var(--color-stream-speed)]" />{' '}
+              Velocidad
             </button>
             <button
               type="button"
@@ -296,7 +301,8 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   : 'border-transparent bg-[color:var(--color-surface-inset)] text-[color:var(--color-label)]'
               }`}
             >
-              <span className="size-2.5 rounded-full bg-[color:var(--color-stream-power)]" /> Potencia
+              <span className="size-2.5 rounded-full bg-[color:var(--color-stream-power)]" />{' '}
+              Potencia
             </button>
             <button
               type="button"
@@ -354,7 +360,11 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   <text
                     x="12%"
                     y="14"
-                    fill={selectedLapName === 'V1' ? '[color:var(--color-stream-speed)]' : '[color:var(--color-label)]'}
+                    fill={
+                      selectedLapName === 'V1'
+                        ? '[color:var(--color-stream-speed)]'
+                        : '[color:var(--color-label)]'
+                    }
                     fontSize="10"
                     fontWeight="bold"
                     className="cursor-pointer hover:font-black"
@@ -368,7 +378,11 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   <text
                     x="35%"
                     y="14"
-                    fill={selectedLapName === 'V2' ? '[color:var(--color-stream-speed)]' : '[color:var(--color-label)]'}
+                    fill={
+                      selectedLapName === 'V2'
+                        ? '[color:var(--color-stream-speed)]'
+                        : '[color:var(--color-label)]'
+                    }
                     fontSize="10"
                     fontWeight="bold"
                     className="cursor-pointer hover:font-black"
@@ -382,7 +396,11 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   <text
                     x="58%"
                     y="14"
-                    fill={selectedLapName === 'V3' ? '[color:var(--color-stream-speed)]' : '[color:var(--color-label)]'}
+                    fill={
+                      selectedLapName === 'V3'
+                        ? '[color:var(--color-stream-speed)]'
+                        : '[color:var(--color-label)]'
+                    }
                     fontSize="10"
                     fontWeight="bold"
                     className="cursor-pointer hover:font-black"
@@ -396,7 +414,11 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                   <text
                     x="85%"
                     y="14"
-                    fill={selectedLapName === 'V4' ? '[color:var(--color-stream-speed)]' : '[color:var(--color-label)]'}
+                    fill={
+                      selectedLapName === 'V4'
+                        ? '[color:var(--color-stream-speed)]'
+                        : '[color:var(--color-label)]'
+                    }
                     fontSize="10"
                     fontWeight="bold"
                     className="cursor-pointer hover:font-black"
@@ -450,7 +472,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="35"
                         r="3.5"
                         fill="[color:var(--color-stream-speed)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -469,7 +491,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="35"
                         r="3.5"
                         fill="[color:var(--color-stream-speed)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -495,7 +517,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     transform: 'translateX(-50%)',
                   }}
                 >
-                  <span className="rounded-md bg-[#d9f926] px-2 py-0.5 text-3xs font-black text-black uppercase">
+                  <span className="rounded-md bg-[color:var(--color-primary)] px-2 py-0.5 text-3xs font-black text-black uppercase">
                     {activeMetrics.label}
                   </span>
                   <span>
@@ -577,7 +599,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="27"
                         r="3.5"
                         fill="[color:var(--color-stream-hr)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -596,7 +618,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="27"
                         r="3.5"
                         fill="[color:var(--color-stream-hr)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -677,7 +699,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="32"
                         r="3.5"
                         fill="[color:var(--color-stream-power)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -696,7 +718,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         cy="32"
                         r="3.5"
                         fill="[color:var(--color-stream-power)]"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         strokeWidth="2"
                       />
                     </>
@@ -744,14 +766,16 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                 onClick={() => handleSelectLap('V3')}
                 className={`flex items-center gap-1.5 font-extrabold transition cursor-pointer ${selectedLapName === 'V3' ? 'text-[color:var(--color-stream-speed)]' : 'text-[color:var(--color-text-strong)]'}`}
               >
-                <span className="size-2.5 rounded-full bg-[color:var(--color-text-strong)]" /> V3 · PR
+                <span className="size-2.5 rounded-full bg-[color:var(--color-text-strong)]" /> V3 ·
+                PR
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectLap('V4')}
                 className={`flex items-center gap-1.5 font-bold text-[color:var(--color-stream-power)] transition cursor-pointer ${selectedLapName === 'V4' ? 'font-black' : ''}`}
               >
-                <span className="size-2.5 rounded-full bg-[color:var(--color-stream-power)]" /> V4 · -12 %
+                <span className="size-2.5 rounded-full bg-[color:var(--color-stream-power)]" /> V4 ·
+                -12 %
               </button>
             </div>
           </div>
@@ -763,10 +787,26 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               fill="none"
               preserveAspectRatio="none"
             >
-              <path d="M 0 40 Q 200 25 400 35 T 800 30" stroke="[color:var(--color-border)]" strokeWidth="2" />
-              <path d="M 0 35 Q 200 30 400 25 T 800 40" stroke="[color:var(--color-label)]" strokeWidth="2" />
-              <path d="M 0 25 Q 200 15 400 20 T 800 25" stroke="[color:var(--color-text-strong)]" strokeWidth="3" />
-              <path d="M 0 45 Q 200 40 400 48 T 800 50" stroke="[color:var(--color-stream-power)]" strokeWidth="2.5" />
+              <path
+                d="M 0 40 Q 200 25 400 35 T 800 30"
+                stroke="[color:var(--color-border)]"
+                strokeWidth="2"
+              />
+              <path
+                d="M 0 35 Q 200 30 400 25 T 800 40"
+                stroke="[color:var(--color-label)]"
+                strokeWidth="2"
+              />
+              <path
+                d="M 0 25 Q 200 15 400 20 T 800 25"
+                stroke="[color:var(--color-text-strong)]"
+                strokeWidth="3"
+              />
+              <path
+                d="M 0 45 Q 200 40 400 48 T 800 50"
+                stroke="[color:var(--color-stream-power)]"
+                strokeWidth="2.5"
+              />
             </svg>
 
             <div className="flex justify-between px-6 pt-1 text-3xs font-bold text-[color:var(--color-label)]">
@@ -782,11 +822,13 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
         </div>
 
         {/* Siku AI Insight Banner (1:1 FIGMA NODE 18682:59255 EXACT SOFT LIME CARD & NEON SPARKLES) */}
-        <div className="flex items-center gap-3.5 rounded-2xl bg-[#f4fce3] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[#e4f8b0] shadow-2xs">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-[#d9f926] text-black shrink-0 shadow-xs">
+        <div className="flex items-center gap-3.5 rounded-2xl bg-[color:var(--color-primary-light)] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[color:var(--color-primary-light)] shadow-2xs">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[color:var(--color-primary)] text-black shrink-0 shadow-xs">
             <Sparkles size={18} strokeWidth={2.5} className="text-black" />
           </div>
-          <span className="text-[color:var(--color-text-strong)] font-bold leading-relaxed">{sukuText}</span>
+          <span className="text-[color:var(--color-text-strong)] font-bold leading-relaxed">
+            {sukuText}
+          </span>
         </div>
 
         {/* 4 Bottom KPI Metric Cards (1:1 Figma Node 18682:59255 Spec) */}
@@ -800,9 +842,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </span>
             </div>
             <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-              {baseMaxSpeed} <span className="text-xs font-bold text-[color:var(--color-label)]">km/h</span>
+              {baseMaxSpeed}{' '}
+              <span className="text-xs font-bold text-[color:var(--color-label)]">km/h</span>
             </span>
-            <span className="text-3xs font-semibold text-[color:var(--color-label)]">en km 13,4 · bajada</span>
+            <span className="text-3xs font-semibold text-[color:var(--color-label)]">
+              en km 13,4 · bajada
+            </span>
           </div>
 
           {/* Card 2: FC MÁXIMA */}
@@ -814,9 +859,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </span>
             </div>
             <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-              {baseMaxHr} <span className="text-xs font-bold text-[color:var(--color-label)]">ppm</span>
+              {baseMaxHr}{' '}
+              <span className="text-xs font-bold text-[color:var(--color-label)]">ppm</span>
             </span>
-            <span className="text-3xs font-semibold text-[color:var(--color-label)]">en km 43,1 · 3ª subida</span>
+            <span className="text-3xs font-semibold text-[color:var(--color-label)]">
+              en km 43,1 · 3ª subida
+            </span>
           </div>
 
           {/* Card 3: POTENCIA MÁXIMA */}
@@ -828,9 +876,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </span>
             </div>
             <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-              {baseMaxPower} <span className="text-xs font-bold text-[color:var(--color-label)]">W</span>
+              {baseMaxPower}{' '}
+              <span className="text-xs font-bold text-[color:var(--color-label)]">W</span>
             </span>
-            <span className="text-3xs font-semibold text-[color:var(--color-label)]">pico de 1 s · ver curva</span>
+            <span className="text-3xs font-semibold text-[color:var(--color-label)]">
+              pico de 1 s · ver curva
+            </span>
           </div>
 
           {/* Card 4: CADENCIA MEDIA */}
@@ -842,9 +893,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
               </span>
             </div>
             <span className="text-2xl font-black text-[color:var(--color-text-strong)] tracking-tight">
-              {baseAvgCadence} <span className="text-xs font-bold text-[color:var(--color-label)]">rpm</span>
+              {baseAvgCadence}{' '}
+              <span className="text-xs font-bold text-[color:var(--color-label)]">rpm</span>
             </span>
-            <span className="text-3xs font-semibold text-[color:var(--color-label)]">estable toda la salida</span>
+            <span className="text-3xs font-semibold text-[color:var(--color-label)]">
+              estable toda la salida
+            </span>
           </div>
         </div>
       </div>

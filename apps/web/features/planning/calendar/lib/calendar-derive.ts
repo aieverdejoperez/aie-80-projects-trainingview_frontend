@@ -223,7 +223,10 @@ export function buildDayDetail(
   dateISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
   labels: DayDetailLabels,
-  sportOf: (event: CalendarEvent) => CalendarDayDetailVM['sessions'][number]['sport'],
+  presentationOf: (event: CalendarEvent) => {
+    sport: CalendarDayDetailVM['sessions'][number]['sport'];
+    sportColor: string | null;
+  },
 ): CalendarDayDetailVM {
   const dayEvents = eventsByDay.get(dateISO) ?? [];
   const volumeMin = dayEvents.reduce((acc, event) => acc + event.durationMin, 0);
@@ -245,14 +248,18 @@ export function buildDayDetail(
       longDateLabel: labels.longDateLabel,
       loadLevel,
     },
-    sessions: dayEvents.map((event) => ({
-      sessionId: event.sessionId ?? event.eventId,
-      sport: sportOf(event),
-      title: event.title ?? 'Sesión sin título',
-      metaLabel: `${event.eventType} · ${event.durationMin} min`,
-      timeLabel: timeLabel(event),
-      status: toChipStatus(event),
-    })),
+    sessions: dayEvents.map((event) => {
+      const presentation = presentationOf(event);
+      return {
+        sessionId: event.sessionId ?? event.eventId,
+        sport: presentation.sport,
+        sportColor: presentation.sportColor,
+        title: event.title ?? 'Sesión sin título',
+        metaLabel: `${event.eventType} · ${event.durationMin} min`,
+        timeLabel: timeLabel(event),
+        status: toChipStatus(event),
+      };
+    }),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
       { value: '0', label: 'TSS' },
@@ -290,7 +297,7 @@ export function buildSeasonSummary(
   events: readonly CalendarEvent[],
   seasonId?: string | null,
   presentationOf?: (event: CalendarEvent) => {
-    sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
+    sport: CalendarSeasonSummaryVM['sports'][number]['sport'] | null;
     sportColor: string | null;
     sportId?: string | null;
     sportLabel?: string | null;
@@ -311,7 +318,13 @@ export function buildSeasonSummary(
   if (presentationOf) {
     for (const event of scoped) {
       const presentation = presentationOf(event);
-      if (!presentation.sportId || !presentation.sportLabel || !presentation.sportColor) continue;
+      if (
+        !presentation.sport ||
+        !presentation.sportId ||
+        !presentation.sportLabel ||
+        !presentation.sportColor
+      )
+        continue;
 
       const current = bySport.get(presentation.sportId);
       if (current) {

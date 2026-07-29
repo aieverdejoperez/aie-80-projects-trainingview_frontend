@@ -27,18 +27,10 @@ export type CalendarViewTab = 'schedule' | 'week' | 'month';
  * DTO real viaja con `sportDisciplineId` (uuid) y todavía no hay catálogo cableado que lo
  * traduzca a estos nombres.
  */
-export type CalendarSport =
-  | 'running'
-  | 'cycling'
-  | 'swimming'
-  | 'strength'
-  | 'trail'
-  | 'triathlon'
-  | 'yoga'
-  | 'climbing';
+export type CalendarSport = SportGlyphName;
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
+export type CalendarSportGlyph = SportGlyphName;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {

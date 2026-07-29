@@ -1,27 +1,4 @@
 'use client';
-// R011 Calendar — modal de creación rápida (Radix Dialog: focus-trap + Escape automáticos).
-// Estructura: 1) Header título · 2) DEPORTE → MODALIDAD (catálogo real, en cascada) ·
-// 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
-// con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
-//
-// FLUJO REAL: al crear se envía un único POST /activities con la información
-// prescriptiva dentro de `sessionPlan`. El backend conserva ese snapshot sin crear
-// un SessionPlan de la jerarquía ni asociarlo a un microciclo.
-// El selector se alimenta de GET /sports-catalog/{sports,disciplines} y mapea por
-// `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
-// `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
-// desde donde estaba. Error del backend → banner visible; doble-submit
-// bloqueado (isPending + guarda de reentrada). Este cableado entre features
-// (activities + sessions + seasons) vive aquí en components/ a propósito (B1).
-//
-// SELECTOR EN CASCADA (2026-07-28). Antes el campo rotulado "Deporte" listaba las 41
-// MODALIDADES del catálogo, planas y sin agrupar: "Acuatlón, Asfalto, Body Pump, Campo
-// a través, Ciclocross, Gravel, HIIT, MTB, Spinning, TRX…" bajo una etiqueta que
-// promete deportes. Ahora se elige primero el DEPORTE y después su MODALIDAD (filtrada
-// por `sportId`). Lo que se persiste sigue siendo el `sportDisciplineId` de la
-// modalidad: sólo cambia cómo se llega hasta él. De paso la identidad visual queda más
-// limpia — el pictograma y el color salen del deporte padre, que ahora es una elección
-// explícita del usuario y no una deducción a partir de la modalidad.
 
 // figma-frame: 17198:25851 (Nueva sesión modal — Centrado Perfecto, Grid 3x2 Deportes, Biblioteca Ampliada & Invalidation de Calendario)
 // Especificación exacta:
@@ -94,7 +71,7 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
 
 type ModalStep = 'browse' | 'form';
 
-import React from 'react';
+import type React from 'react';
 interface TipoDef {
   id: string;
   label: string;
@@ -193,10 +170,18 @@ export function NewSessionModal({
   const params = useParams<{ seasonSlug?: string }>();
   const ownedSeasons = useOwnedSeasons();
   const activeSeason = useActiveSeason();
+
+  const currentSeasonId = useMemo(() => {
+    if (params?.seasonSlug) {
+      const resolved = resolveSeasonIdFromSlug(params.seasonSlug, ownedSeasons);
+      if (resolved) return resolved;
+    }
+    return activeSeason?.id || ownedSeasons[0]?.id || '2d580000-0000-4000-8000-000000000001';
+  }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
+
+  const createSessionMutation = useCreateSessionMutation();
   const createActivityMutation = useCreateActivityMutation();
-  const isSaving = createActivityMutation.isPending;
-  // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
-  // colarse en el mismo tick antes del re-render (el bug del doble POST en beta).
+  const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
   const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -386,15 +371,8 @@ export function NewSessionModal({
 
     const effectiveDisciplineId =
       selectedDiscipline?.id ??
-      CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
+      CANONICAL_DISCIPLINE_UUIDS[selectedSport as string] ??
       '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
-
-    const statusMap: Record<string, string> = {
-      planificada: 'draft',
-      programada: 'scheduled',
-      realizada: 'completed',
-    };
-    const targetStatus = input.statusFilter ? (statusMap[input.statusFilter] ?? 'draft') : 'draft';
 
     submittingRef.current = true;
     setSubmitError(null);
@@ -442,12 +420,17 @@ export function NewSessionModal({
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
-      description: item.description,
     });
   };
 
   const handleCreateBlank = () => {
-    const mapsTo = selectedTipo === 'deporte' ? selectedSport : (selectedTipo as ActivityType);
+    // If we're creating a blank sport session, try to fallback to the sport code if valid ActivityType, otherwise 'running'
+    let mapsTo: ActivityType = 'running';
+    if (selectedTipo === 'deporte') {
+      mapsTo = selectedSport ?? 'running';
+    } else {
+      mapsTo = (selectedTipo as ActivityType) ?? 'running';
+    }
     setType(mapsTo);
     setTitle('');
     setDuration(60);
@@ -463,9 +446,6 @@ export function NewSessionModal({
     void runCreateFlow({
       title: title.trim(),
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
-      description,
-      distanceKm: typeof distance === 'number' ? distance : undefined,
-      zone,
     });
   };
 

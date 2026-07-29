@@ -6,11 +6,11 @@ import { Flame, Trophy } from 'lucide-react';
 export function SessionDetailPerformanceTab() {
   return (
     <div
-      className="flex flex-col gap-6 rounded-2xl border border-[color:var(--color-border)] bg-[#141617] p-6 sm:p-8 text-white shadow-2xl select-none"
+      className="flex flex-col gap-6 rounded-2xl border border-var(--color-border) bg-[color:var(--color-bg)] p-6 sm:p-8 text-white shadow-2xl select-none"
       data-component-id="CMP-SessionDetailPerformanceTab"
     >
       {/* 1. TOP HEADER KPIS (Explicit Solid Inline Color Styles to prevent Tailwind JIT Purging) */}
-      <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-[color:var(--color-border)] pb-6 pt-1 w-full flex-wrap">
+      <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-var(--color-border) pb-6 pt-1 w-full flex-wrap">
         {/* Col 1: FTP ESTIMADO */}
         <div className="flex flex-col items-center justify-center text-center">
           <span
@@ -31,7 +31,7 @@ export function SessionDetailPerformanceTab() {
         </div>
 
         {/* Divider 1 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-var(--color-border)" />
 
         {/* Col 2: POTENCIA RELATIVA */}
         <div className="flex flex-col items-center justify-center text-center">
@@ -50,7 +50,7 @@ export function SessionDetailPerformanceTab() {
         </div>
 
         {/* Divider 2 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-var(--color-border)" />
 
         {/* Col 3: CARGA · TSS */}
         <div className="flex flex-col items-center justify-center text-center">
@@ -66,7 +66,7 @@ export function SessionDetailPerformanceTab() {
         </div>
 
         {/* Divider 3 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-var(--color-border)" />
 
         {/* Col 4: INTENSIDAD · IF */}
         <div className="flex flex-col items-center justify-center text-center">
@@ -82,7 +82,7 @@ export function SessionDetailPerformanceTab() {
         </div>
 
         {/* Divider 4 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-var(--color-border)" />
 
         {/* Col 5: DESACOPLE PW:FC */}
         <div className="flex flex-col items-center justify-center text-center">
@@ -103,17 +103,17 @@ export function SessionDetailPerformanceTab() {
 
       {/* 2. RECORD BADGES ROW (Centered green outline capsules with icons) */}
       <div className="flex items-center justify-center gap-3 flex-wrap text-center">
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[color:var(--color-primary)]/35 bg-[color:var(--color-primary)]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Trophy size={14} className="text-[color:var(--color-warn)] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-var(--color-primary)/35 bg-var(--color-primary)/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
+          <Trophy size={14} className="text-var(--color-warn) shrink-0" />
           Nuevo récord de 20 min · 262 W · +8 W vs. tu mejor marca
         </span>
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[color:var(--color-primary)]/35 bg-[color:var(--color-primary)]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Flame size={14} className="text-[color:var(--color-warn)] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-var(--color-primary)/35 bg-var(--color-primary)/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
+          <Flame size={14} className="text-var(--color-warn) shrink-0" />
           Mejor 5 min del mes · 305 W
         </span>
       </div>
 
-      {/* 3. POWER CURVE CHART (Emerald Green #10b981 Stroke & Gradient Bounded to Baseline) */}
+      {/* 3. POWER CURVE CHART (Emerald Green  Stroke & Gradient Bounded to Baseline) */}
       <div className="flex flex-col gap-3 pt-2">
         <div
           className="relative flex items-center justify-center text-[11px] font-extrabold uppercase tracking-widest"
@@ -123,17 +123,23 @@ export function SessionDetailPerformanceTab() {
           <div className="absolute right-0 top-0 hidden sm:flex items-center gap-4">
             <span
               className="flex items-center gap-1.5 font-bold text-xs"
-              style={{ color: '#10b981' }}
+              style={{ color: 'var(--color-success)' }}
             >
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#10b981' }} /> esta
-              sesión · mejora
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: 'var(--color-success)' }}
+              />{' '}
+              esta sesión · mejora
             </span>
             <span
               className="flex items-center gap-1.5 font-bold text-xs"
               style={{ color: 'var(--color-label)' }}
             >
-              <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--color-label)' }} /> ---
-              histórico 90 días
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: 'var(--color-label)' }}
+              />{' '}
+              --- histórico 90 días
             </span>
           </div>
         </div>
@@ -148,8 +154,8 @@ export function SessionDetailPerformanceTab() {
           >
             <defs>
               <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="var(--color-success)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--color-success)" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -167,10 +173,10 @@ export function SessionDetailPerformanceTab() {
               strokeDasharray="4 4"
             />
 
-            {/* Active session improvement line (Emerald #10b981) */}
+            {/* Active session improvement line (Emerald ) */}
             <path
               d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102"
-              stroke="#10b981"
+              stroke="var(--color-success)"
               strokeWidth="3"
             />
 
@@ -199,12 +205,19 @@ export function SessionDetailPerformanceTab() {
                 </text>
 
                 {/* Active line dot & text */}
-                <circle cx={pt.x} cy={pt.y} r="4" fill="#10b981" stroke="#141617" strokeWidth="2" />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="4"
+                  fill="var(--color-success)"
+                  stroke="var(--color-bg)"
+                  strokeWidth="2"
+                />
                 <text
                   x={pt.x}
                   y={pt.y - 8}
                   textAnchor="middle"
-                  fill="#10b981"
+                  fill="var(--color-success)"
                   fontSize="10"
                   fontWeight="black"
                 >
@@ -229,15 +242,15 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* 4. POWER TABLE CARD (With 1:1 Duration Column) */}
-      <div className="flex flex-col gap-2 rounded-xl bg-[color:var(--color-text-strong)] p-5 border border-[color:var(--color-border)]">
+      <div className="flex flex-col gap-2 rounded-xl bg-var(--color-text-strong) p-5 border border-var(--color-border)">
         <div
-          className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[color:var(--color-border)]"
+          className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-var(--color-border)"
           style={{ color: 'var(--color-label)' }}
         >
           <span>DURACIÓN</span>
           <span>HISTÓRICO 90 DÍAS</span>
-          <span style={{ color: '#10b981' }}>ESTA SESIÓN</span>
-          <span style={{ color: '#10b981' }}>MEJORA</span>
+          <span style={{ color: 'var(--color-success)' }}>ESTA SESIÓN</span>
+          <span style={{ color: 'var(--color-success)' }}>MEJORA</span>
         </div>
 
         {[
@@ -251,23 +264,26 @@ export function SessionDetailPerformanceTab() {
         ].map((row, idx) => (
           <div
             key={idx}
-            className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[color:var(--color-border)]/40 last:border-b-0"
+            className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-var(--color-border)/40 last:border-b-0"
           >
             <span className="text-white font-black">{row.dur}</span>
             <span className="font-bold" style={{ color: 'var(--color-label)' }}>
               {row.hist}
             </span>
-            <span className="font-black" style={{ color: '#10b981' }}>
+            <span className="font-black" style={{ color: 'var(--color-success)' }}>
               {row.sess}
             </span>
             <div className="flex items-center gap-3">
-              <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[color:var(--color-text-strong)]">
+              <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-var(--color-text-strong)">
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${row.pct}%`, backgroundColor: '#10b981' }}
+                  style={{ width: `${row.pct}%`, backgroundColor: 'var(--color-success)' }}
                 />
               </div>
-              <span className="text-xs font-black shrink-0" style={{ color: '#10b981' }}>
+              <span
+                className="text-xs font-black shrink-0"
+                style={{ color: 'var(--color-success)' }}
+              >
                 {row.diff}
               </span>
             </div>
@@ -301,10 +317,13 @@ export function SessionDetailPerformanceTab() {
                 >
                   {z.zone}
                 </span>
-                <span className="w-20 text-3xs font-bold shrink-0" style={{ color: 'var(--color-label)' }}>
+                <span
+                  className="w-20 text-3xs font-bold shrink-0"
+                  style={{ color: 'var(--color-label)' }}
+                >
                   {z.title}
                 </span>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[color:var(--color-text-strong)]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-var(--color-text-strong)">
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${z.pct}%`, backgroundColor: zInfo.token }}
@@ -326,7 +345,10 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* FOOTER SUBTEXT */}
-      <span className="text-center text-[11px] font-semibold pt-2" style={{ color: 'var(--color-label)' }}>
+      <span
+        className="text-center text-[11px] font-semibold pt-2"
+        style={{ color: 'var(--color-label)' }}
+      >
         FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
         Garmin Edge 530
       </span>
