@@ -47,15 +47,6 @@ function eventInstant(event: CalendarEvent): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
-function matchesSeasonId(eventSeasonId: string | null, targetSeasonId: string | null): boolean {
-  if (!targetSeasonId) return true;
-  if (!eventSeasonId) return true;
-  if (eventSeasonId === targetSeasonId) return true;
-  // Match sample-1 <-> 2d580000-0000-4000-8000-000000000001 alias in mock mode
-  const aliases = new Set(['sample-1', '2d580000-0000-4000-8000-000000000001']);
-  return aliases.has(eventSeasonId) && aliases.has(targetSeasonId);
-}
-
 export const calendarHandlers = [
   // GET /activities/calendar → CalendarEvent[].
   //
@@ -78,7 +69,7 @@ export const calendarHandlers = [
       if (instant === null) return false;
       if (!Number.isNaN(fromUtc) && instant < fromUtc) return false;
       if (!Number.isNaN(toUtc) && instant > toUtc) return false;
-      if (seasonId && !matchesSeasonId(event.seasonId, seasonId)) return false;
+      if (seasonId && event.seasonId !== seasonId) return false;
       if (hasSessionPlanRaw !== null) {
         const wants = hasSessionPlanRaw === 'true';
         if (wants !== (event.sessionPlanId !== null)) return false;
@@ -87,50 +78,5 @@ export const calendarHandlers = [
     });
 
     return HttpResponse.json(cloneFixture(events));
-  }),
-
-  // Telemetry range analysis MSW handler: POST /api/v1/sessions/:sessionId/telemetry/range-analysis
-  http.post('/api/v1/sessions/:sessionId/telemetry/range-analysis', async ({ request, params }) => {
-    const { sessionId } = params;
-    const body = (await request.json()) as { startPct: number; endPct: number; startKm?: number; endKm?: number };
-
-    const minPct = Math.min(body.startPct, body.endPct);
-    const maxPct = Math.max(body.startPct, body.endPct);
-    const spanPct = Math.max(1, maxPct - minPct);
-
-    const startKm = body.startKm ?? Math.round((minPct / 100) * 67.97 * 10) / 10;
-    const endKm = body.endKm ?? Math.round((maxPct / 100) * 67.97 * 10) / 10;
-
-    const rangeSec = Math.round((spanPct / 100) * 9613);
-    const m = Math.floor(rangeSec / 60);
-    const s = Math.floor(rangeSec % 60);
-    const durationFormatted = `${m}:${s < 10 ? '0' : ''}${s}`;
-
-    return HttpResponse.json({
-      sessionId: String(sessionId),
-      label: 'Rango · seleccionado',
-      durationFormatted,
-      startKm,
-      endKm,
-      avgSpeedKmh: 26.8,
-      avgPowerWatts: 182,
-      avgHrBpm: 152,
-      maxSpeedKmh: 39.3,
-      maxPowerWatts: 842,
-      maxHrBpm: 166,
-    });
-  }),
-
-  // Update session blocks MSW handler: PUT /api/v1/sessions/:sessionId/blocks
-  http.put('/api/v1/sessions/:sessionId/blocks', async ({ request, params }) => {
-    const { sessionId } = params;
-    const body = (await request.json()) as { blocks: unknown[] };
-
-    return HttpResponse.json({
-      sessionId: String(sessionId),
-      success: true,
-      blocksCount: body.blocks?.length || 0,
-      updatedAtUtc: new Date().toISOString(),
-    });
   }),
 ];

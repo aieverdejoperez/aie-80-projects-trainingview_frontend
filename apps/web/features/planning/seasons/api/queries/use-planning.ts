@@ -120,7 +120,9 @@ export function useSeasonListQuery(userId: string | null = null) {
     queryKey: userId ? seasonListKey(userId) : [...SEASON_LIST_KEY, 'anonymous'],
     queryFn: getSeasonList,
     staleTime: 30 * 1000,
-    enabled: Boolean(userId),
+    // El endpoint identifica al usuario por la sesión autenticada; no es
+    // necesario consultar auth/me antes de cargar sus temporadas.
+    enabled: true,
   });
 }
 
