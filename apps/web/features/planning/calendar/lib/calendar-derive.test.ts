@@ -50,7 +50,7 @@ const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
  * Presentación fija para las pruebas de AGREGACIÓN (volumen, carga, semana): estos casos
  * no hablan de color, así que el deporte va con pictograma y sin color del catálogo.
  */
-const genericSport = () => ({ sport: 'strength', sportColor: null }) as const;
+const genericSport = () => ({ sport: 'strength' as const, sportColor: null });
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {

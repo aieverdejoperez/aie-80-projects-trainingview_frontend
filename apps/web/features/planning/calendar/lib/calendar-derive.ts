@@ -248,14 +248,21 @@ export function buildDayDetail(
       longDateLabel: labels.longDateLabel,
       loadLevel,
     },
-    sessions: dayEvents.map((event) => ({
-      sessionId: event.sessionId ?? event.eventId,
-      ...sportOf(event),
-      title: event.title ?? 'Sesión sin título',
-      metaLabel: `${event.eventType} · ${event.durationMin} min`,
-      timeLabel: timeLabel(event),
-      status: toChipStatus(event),
-    })),
+    // Se copian `sport` y `sportColor` de una en una, sin `...sportOf(event)`: el
+    // resolver del catálogo devuelve además `sportId`/`sportLabel` para los agregados,
+    // y el spread los colaría en el VM de la sesión.
+    sessions: dayEvents.map((event) => {
+      const presentation = sportOf(event);
+      return {
+        sessionId: event.sessionId ?? event.eventId,
+        sport: presentation.sport,
+        sportColor: presentation.sportColor,
+        title: event.title ?? 'Sesión sin título',
+        metaLabel: `${event.eventType} · ${event.durationMin} min`,
+        timeLabel: timeLabel(event),
+        status: toChipStatus(event),
+      };
+    }),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
       { value: '0', label: 'TSS' },
@@ -293,7 +300,7 @@ export function buildSeasonSummary(
   events: readonly CalendarEvent[],
   seasonId?: string | null,
   presentationOf?: (event: CalendarEvent) => {
-    sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
+    sport: CalendarSeasonSummaryVM['sports'][number]['sport'] | null;
     sportColor: string | null;
     sportId?: string | null;
     sportLabel?: string | null;
@@ -314,7 +321,13 @@ export function buildSeasonSummary(
   if (presentationOf) {
     for (const event of scoped) {
       const presentation = presentationOf(event);
-      if (!presentation.sportId || !presentation.sportLabel || !presentation.sportColor) continue;
+      if (
+        !presentation.sport ||
+        !presentation.sportId ||
+        !presentation.sportLabel ||
+        !presentation.sportColor
+      )
+        continue;
 
       const current = bySport.get(presentation.sportId);
       if (current) {

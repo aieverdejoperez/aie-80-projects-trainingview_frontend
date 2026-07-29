@@ -47,18 +47,10 @@ export type CalendarViewTab = 'schedule' | 'week' | 'month';
  * glyph sale del `code` (ver `lib/sport-presentation.ts`). Se conserva solo como alias de
  * tipo para los consumidores que todavía lo nombran.
  */
-export type CalendarSport =
-  | 'running'
-  | 'cycling'
-  | 'swimming'
-  | 'strength'
-  | 'trail'
-  | 'triathlon'
-  | 'yoga'
-  | 'climbing';
+export type CalendarSport = SportGlyphName;
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
+export type CalendarSportGlyph = SportGlyphName;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {

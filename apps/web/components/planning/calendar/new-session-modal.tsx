@@ -41,7 +41,8 @@
 
 import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
-import { useActiveSeason } from '@/features/planning/seasons';
+import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
+import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
@@ -57,6 +58,7 @@ import {
 import { SportGlyph, type SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Activity, Apple, ArrowLeft, Brain, Hand, Heart, Layers, Plus, X } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -334,7 +336,26 @@ export function NewSessionModal({
     sportsQuery.isError ||
     (!catalogPending && sportOptions.length === 0);
 
+  const params = useParams<{ seasonSlug?: string }>();
+  const ownedSeasons = useOwnedSeasons();
   const activeSeason = useActiveSeason();
+
+  /**
+   * La temporada del slug de la URL manda sobre la "activa" global: creando desde la
+   * vista de una temporada, la sesión pertenece a ESA temporada y no a otra que
+   * estuviera activa de antes. Si no resuelve ninguna se devuelve `null` y corta
+   * con un aviso: antes se caía a un GUID escrito a mano y la sesión aterrizaba en una
+   * temporada fantasma. Mismo criterio que con el deporte — antes no crear nada que
+   * crearlo colgando de una identidad inventada.
+   */
+  const currentSeasonId = useMemo(() => {
+    if (params?.seasonSlug) {
+      const resolved = resolveSeasonIdFromSlug(params.seasonSlug, ownedSeasons);
+      if (resolved) return resolved;
+    }
+    return activeSeason?.id ?? null;
+  }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
+
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createActivityMutation.isPending;
   // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
@@ -463,7 +484,7 @@ export function NewSessionModal({
       setSubmitError('Elige el deporte y la modalidad antes de crear la sesión.');
       return;
     }
-    if (!activeSeason?.id) {
+    if (!currentSeasonId) {
       setSubmitError('No hay temporada activa: crea una temporada antes de programar sesiones.');
       return;
     }
@@ -473,7 +494,7 @@ export function NewSessionModal({
     try {
       await createActivityMutation.mutateAsync({
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
-        seasonId: activeSeason.id,
+        seasonId: currentSeasonId,
         sessionPlan: {
           // El uuid REAL de la modalidad elegida. Nunca un GUID escrito aquí ni el de
           // otra disciplina: es el dato que se persiste.
@@ -510,6 +531,9 @@ export function NewSessionModal({
   };
 
   const handleCreateBlank = () => {
+    // `mapsTo` puede ser null y se queda null: `type` es `ActivityType | null` justamente
+    // para que una sesión sin deporte reconocido se pinte neutra. Defaultear aquí a
+    // 'running' es lo que disfrazaba de corredor a todo el que no eligiera deporte.
     const mapsTo = selectedTipo === 'deporte' ? selectedSport : (selectedTipo as ActivityType);
     setType(mapsTo);
     setTitle('');
