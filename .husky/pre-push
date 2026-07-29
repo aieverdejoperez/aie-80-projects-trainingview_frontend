@@ -1,10 +1,73 @@
 #!/usr/bin/env sh
-# Pre-push hook — full audit suite (ambas apps + cross-app) antes de que el código
-# salga de la estación. Espeja lo que CI exige, así cualquier fallo de tokens /
-# boundaries / typecheck / lint sale local primero. Restaurado tras el bypass de
-# Pedro (TV-686), cubriendo ahora también el back-office.
+# Pre-push hook — dos puertas, en este orden:
+#
+#   1. GUARD DE DESTINO: rechaza cualquier push cuyo destino sea `beta` o `main`.
+#   2. AUDIT SUITE: `verify:all` (ambas apps + cross-app) antes de que el código salga
+#      de la estación. Espeja lo que CI exige, así cualquier fallo de tokens /
+#      boundaries / typecheck / lint sale local primero. Restaurado tras el bypass de
+#      Pedro (TV-686), cubriendo ahora también el back-office.
 #
 # verify:all = audit:all (apps/app) + audit:all:back-office + audit:cross-app.
 # Es rápido (~segundos). Los tests (vitest, ~90s) se ejecutan en CI, NO aquí, para
 # no penalizar cada push del equipo — ese era el "gran impacto" a evitar.
+
+# ---------------------------------------------------------------------------
+# 1. Guard de destino (incidente 2026-07-29: 16 commits en beta, 11 sin PR, 0 CI)
+# ---------------------------------------------------------------------------
+# git NO pasa el destino por argumentos: $1 es el nombre del remoto y $2 su URL.
+# Lo que importa llega por STDIN, una línea por ref empujada:
+#
+#     <local ref> <local sha> <remote ref> <remote sha>
+#
+# El destino real es <remote ref> (p.ej. `refs/heads/beta`). Mirar la rama LOCAL
+# con `git branch --show-current` no sirve: `git push origin HEAD:beta` desde
+# `fix/lo-que-sea` se colaría entero, y es justo la forma en que se cuelan los
+# pushes accidentales. Se comprueba el destino, no el origen.
+#
+# También cubre el borrado de la rama (local sha a ceros) y el push a cualquier
+# remoto, no solo a `origin`.
+bloqueadas=''
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	[ -z "$remote_ref" ] && continue
+	case "$remote_ref" in
+	refs/heads/beta | refs/heads/main)
+		bloqueadas="$bloqueadas ${remote_ref#refs/heads/}"
+		;;
+	esac
+done
+
+if [ -n "$bloqueadas" ]; then
+	echo ""
+	echo "⛔ PUSH DIRECTO BLOQUEADO — destino:$bloqueadas"
+	echo ""
+	echo "   \`beta\` y \`main\` no se tocan sin PR. Un push directo se salta CI, y con CI"
+	echo "   se salta todos los guards del repo: typecheck, lint, fronteras, tokens,"
+	echo "   catálogo, arquitectura. El 2026-07-29 entraron 16 commits en beta y solo 5"
+	echo "   pasaron por PR: 7 errores de typecheck, 15 de lint, 39 de fronteras y 32"
+	echo "   tests en rojo. Los tests que lo detectaban ya estaban escritos y ya estaban"
+	echo "   en rojo — nadie los vio porque el merge no pasó por CI."
+	echo ""
+	echo "   Haz esto en su lugar:"
+	echo ""
+	echo "     git switch -c fix/lo-que-sea      # o: git worktree add ../tv-<tarea> -b fix/..."
+	echo "     git push -u origin fix/lo-que-sea"
+	echo "     gh pr create --base beta ..."
+	echo "     gh pr checks <n>                  # ESPERAR el veredicto, no encadenarlo al merge"
+	echo "     gh pr merge <n> --merge"
+	echo ""
+	echo "   Si de verdad hace falta saltárselo (hotfix con CI caída, etc.):"
+	echo ""
+	echo "     git push --no-verify origin beta"
+	echo ""
+	echo "   La salida existe a propósito y está documentada: lo que se busca es que sea"
+	echo "   un gesto consciente, no un accidente. Si la usas, dilo en el canal del equipo."
+	echo ""
+	echo "   Norma completa: handbook/specs/03-constraints/trabajo-multiagente-y-git.md §3-ter"
+	echo ""
+	exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Audit suite
+# ---------------------------------------------------------------------------
 npm run verify:all
