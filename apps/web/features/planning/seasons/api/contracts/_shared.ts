@@ -14,23 +14,6 @@
 import { z } from 'zod';
 
 // ─── ENUMS canónicos del feature planning ──────────────────────────────
-// Nota: este `SportSchema` es local al feature planning y NO coincide con el
-// de SIKU. Cada feature define sus enums según su dominio.
-
-// 8 deportes canónicos R013. Vocabulario LOCAL del feature: no es el catálogo
-// (`shared/sports-catalog`), del que sale hoy el color y el pictograma de un deporte.
-export const SportSchema = z.enum([
-  'triathlon',
-  'running',
-  'cycling',
-  'swimming',
-  'strength',
-  'trail',
-  'yoga',
-  'climbing',
-]);
-export type Sport = z.infer<typeof SportSchema>;
-
 // Tipos de mesociclo canónicos en periodización deportiva (Bompa / Issurin)
 export const MesoTypeSchema = z.enum([
   'preparation_general',
@@ -60,16 +43,6 @@ export type PlanningStatus = z.infer<typeof PlanningStatusSchema>;
 // Modelo de periodización aplicado a la temporada (diseño Figma 16059-8602).
 export const PeriodizationModelSchema = z.enum(['3:1', '4:1', 'atr', 'lineal', 'ondulante']);
 export type PeriodizationModel = z.infer<typeof PeriodizationModelSchema>;
-
-// Reparto multideporte de la temporada (porcentaje por deporte). `sport` del
-// Planning sigue siendo el deporte PRIMARIO; esto añade el desglose completo.
-export const SportDistributionEntrySchema = z
-  .object({
-    sport: SportSchema,
-    pct: z.number().min(0).max(100),
-  })
-  .strict();
-export type SportDistributionEntry = z.infer<typeof SportDistributionEntrySchema>;
 
 // KPIs de resumen de la temporada (cabecera del board: "X semanas · Y h · …").
 export const PlanningSummarySchema = z
@@ -148,7 +121,6 @@ export const SessionZoneSchema = z
 export type SessionZone = z.infer<typeof SessionZoneSchema>;
 
 // Hora del día en formato HH:MM (24h).
-const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM');
 
 export const SessionSchema = z
   .object({
@@ -163,10 +135,8 @@ export const SessionSchema = z
     // hoy es string libre (deporte/tipo); `category` añade la dimensión
     // multidisciplinar (sport/nutrition/physio/psychology/recovery) sin tocarlo.
     category: SessionCategorySchema.optional(),
-    sport: SportSchema.optional(),
     sport_discipline_id: z.string().optional(),
     distance_km: z.number().min(0).optional(),
-    time_of_day: timeOfDay.optional(),
     zones: z.array(SessionZoneSchema).optional(),
   })
   .strict();
@@ -280,6 +250,15 @@ export const SeasonObjectiveSchema = z
   .strict();
 export type SeasonObjective = z.infer<typeof SeasonObjectiveSchema>;
 
+export const PlanificationDisciplineSummarySchema = z
+  .object({
+    sport_discipline_id: z.string().uuid(),
+    session_count: z.number().int().min(0),
+    total_minutes: z.number().int().min(0),
+  })
+  .strict();
+export type PlanificationDisciplineSummary = z.infer<typeof PlanificationDisciplineSummarySchema>;
+
 // TEMPORADA (Season) — contenedor con objetivos. Marco de longitud variable
 // (9-18 meses, definido por el ciclo hacia los objetivos, no 12 fijos). N por
 // atleta sin solapar; histórico plurianual. El `periodization_model` es un
@@ -288,7 +267,7 @@ export const SeasonSchema = z
   .object({
     id: z.string(),
     name: z.string().min(1).max(120),
-    sport: SportSchema,
+    sport_id: z.string().uuid().nullable().optional(),
     start_date: isoDate,
     end_date: isoDate,
     status: PlanningStatusSchema.default('borrador'),
@@ -299,8 +278,6 @@ export const SeasonSchema = z
     group_id: z.string().optional(),
     group_name: z.string().optional(),
     periodization_model: PeriodizationModelSchema.optional(),
-    // Reparto multideporte (sport sigue siendo el primario; triatlón = una temporada).
-    sport_distribution: z.array(SportDistributionEntrySchema).optional(),
     // KPIs de resumen (comparar temporadas entre sí — histórico plurianual).
     summary: PlanningSummarySchema.optional(),
     // Planificación ACTIVA de la temporada (una y solo una). El backend la fija
@@ -315,7 +292,6 @@ export const PlanningSchema = z
   .object({
     id: z.string(),
     name: z.string().min(1).max(120),
-    sport: SportSchema,
     start_date: isoDate,
     end_date: isoDate,
     macrocycles: z.array(MacrocycleSchema).default([]),
@@ -342,8 +318,8 @@ export const PlanningSchema = z
     // Evento/fecha objetivo de la temporada.
     target_event: z.string().max(120).optional(),
     target_date: isoDate.optional(),
-    // Reparto multideporte (sport sigue siendo el deporte primario).
-    sport_distribution: z.array(SportDistributionEntrySchema).optional(),
+    // Agregado calculado desde las disciplinas de las sesiones planificadas descendientes.
+    discipline_summary: z.array(PlanificationDisciplineSummarySchema).default([]),
     // KPIs de resumen para la cabecera del board.
     summary: PlanningSummarySchema.optional(),
     // Serie semanal de carga para el gráfico de carga del detalle (F1c, aditivo).

@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils/cn';
+import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
 import { Input } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -61,6 +62,15 @@ export function MicroDayBoard({
   onClose: () => void;
 }) {
   const { createSession: addSession, updateSession, deleteSession: removeSession } = persistence;
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
+  const sportNames = new Map((sportsQuery.data ?? []).map((sport) => [sport.id, sport.name]));
+  const disciplineOptions = (disciplinesQuery.data ?? [])
+    .filter((discipline) => discipline.isActive)
+    .map((discipline) => ({
+      id: discipline.id,
+      label: `${sportNames.get(discipline.sportId) ?? 'Deporte'} · ${discipline.name}`,
+    }));
 
   const totalSessions = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
   const totalMin = micro.days.reduce(
@@ -131,6 +141,7 @@ export function MicroDayBoard({
                     <SessionCard
                       key={session.id}
                       session={session}
+                      disciplineOptions={disciplineOptions}
                       onUpdate={(patch) =>
                         updateSession(macro.id, meso.id, micro.id, day.id, session.id, patch)
                       }
@@ -160,10 +171,12 @@ export function MicroDayBoard({
 
 function SessionCard({
   session,
+  disciplineOptions,
   onUpdate,
   onRemove,
 }: {
   session: Session;
+  disciplineOptions: Array<{ id: string; label: string }>;
   onUpdate: (patch: Partial<Session>) => void;
   onRemove: () => void;
 }) {
@@ -236,6 +249,28 @@ function SessionCard({
         />
         <span className="text-2xs text-[color:var(--color-text-muted)]">min</span>
       </div>
+
+      <Select
+        value={session.sport_discipline_id}
+        onValueChange={(value: string) => onUpdate({ sport_discipline_id: value })}
+      >
+        <SelectTrigger
+          aria-label="Disciplina"
+          className={cn(
+            'h-6 w-full bg-[color:var(--color-surface-muted)] px-1.5 text-2xs',
+            !session.sport_discipline_id && 'border-[color:var(--color-danger)]',
+          )}
+        >
+          <SelectValue placeholder="Selecciona disciplina" />
+        </SelectTrigger>
+        <SelectContent>
+          {disciplineOptions.map((discipline) => (
+            <SelectItem key={discipline.id} value={discipline.id}>
+              {discipline.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <div className="flex items-center justify-between">
         <Select

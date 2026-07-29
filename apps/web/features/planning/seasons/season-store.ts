@@ -7,14 +7,15 @@ import { persist } from 'zustand/middleware';
 import { isRealAppModule } from '@/shared/auth/real-app-modules';
 import { safeMigrate } from '@/shared/persist/safe-persist';
 
-import type { Sport } from './api/contracts/_shared';
 import { useSeasonListQuery } from './api/queries';
 import { usePlanningCreatorStore } from './store';
 
 export interface SeasonRef {
   id: string;
   name: string;
-  sport: Sport;
+  sportId?: string;
+  start_date?: string;
+  end_date?: string;
   active_planning_id?: string;
 }
 
@@ -31,8 +32,8 @@ const MOCK_SEASONS_SEED =
 
 const INITIAL_SEASONS: SeasonRef[] = MOCK_SEASONS_SEED
   ? [
-      { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
-      { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
+      { id: 'sample-1', name: 'Planning anual triatlón 2026' },
+      { id: 'sample-2', name: 'Pretemporada running 2026' },
     ]
   : [];
 
@@ -172,7 +173,6 @@ export function useActiveSeason(userId?: string | null): SeasonRef {
       visibleSeasons.find((s) => s.id === activeSeasonId) ?? {
         id: visibleActiveId,
         name: '',
-        sport: 'running',
       },
     [activeSeasonId, visibleActiveId, visibleSeasons],
   );
@@ -194,7 +194,9 @@ export function useHydrateSeasons(userId: string | null = null) {
       query.data.seasons.map((s) => ({
         id: s.id,
         name: s.name,
-        sport: s.sport,
+        sportId: s.sport_id ?? undefined,
+        start_date: s.start_date,
+        end_date: s.end_date,
         active_planning_id: s.active_planning_id,
       })),
       userId,

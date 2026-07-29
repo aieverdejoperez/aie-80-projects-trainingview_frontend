@@ -7,7 +7,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
-import { applyOptimisticMove } from './calendar-container';
+import { applyOptimisticMove, calendarRangeForSeason } from './calendar-container';
 
 const listKey = [
   'planning',
@@ -60,5 +60,33 @@ describe('applyOptimisticMove', () => {
     // Y la lista sí se actualiza.
     const list = queryClient.getQueryData<CalendarEvent[]>(listKey);
     expect(list?.[0]?.startAtUtc).toBe('2026-07-05T09:00:00Z');
+  });
+});
+
+describe('calendarRangeForSeason', () => {
+  const visibleRange = {
+    fromUtc: '2026-07-01T00:00:00.000Z',
+    toUtc: '2026-08-08T00:00:00.000Z',
+  };
+
+  it('consulta toda la temporada aunque la vista activa sea mes o semana', () => {
+    expect(
+      calendarRangeForSeason(
+        {
+          id: 'season-1',
+          name: 'Temporada 2026/27',
+          start_date: '2026-07-29',
+          end_date: '2027-01-24',
+        },
+        visibleRange,
+      ),
+    ).toEqual({
+      fromUtc: '2026-07-29T00:00:00.000Z',
+      toUtc: '2027-01-24T23:59:59.999Z',
+    });
+  });
+
+  it('no inventa fechas si la temporada todavía no está hidratada', () => {
+    expect(calendarRangeForSeason(undefined, visibleRange)).toEqual(visibleRange);
   });
 });

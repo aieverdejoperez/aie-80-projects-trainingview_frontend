@@ -71,7 +71,8 @@ export const activitiesHandlers = [
     if (!parsed.success) {
       return resultError(400, 'validation_failed', 'Revisa los datos de la actividad.');
     }
-    const { sportDisciplineId, startAtUtc, durationMinutes, sessionId, seasonId } = parsed.data;
+    const { startAtUtc, sessionId, seasonId, sessionPlan } = parsed.data;
+    const { sportDisciplineId, durationMinutes } = sessionPlan;
     if (Number.isNaN(Date.parse(startAtUtc))) {
       return resultError(400, 'validation_failed', 'startAtUtc no es un instante válido.');
     }
@@ -101,8 +102,14 @@ export const activitiesHandlers = [
       endAtUtc: new Date(new Date(startAtUtc).getTime() + durationMinutes * 60_000).toISOString(),
       date: isoDay(startAtUtc),
       durationMin: durationMinutes,
-      title: session?.title ?? null,
+      title: sessionPlan.name ?? session?.title ?? null,
       status: 'planned',
+      sessionPlan: {
+        ...sessionPlan,
+        category: sessionPlan.category ?? null,
+        distanceKm: sessionPlan.distanceKm ?? null,
+        zones: sessionPlan.zones ?? null,
+      },
     };
     addMockEvent(event);
     return HttpResponse.json(event, { status: 201 });
@@ -163,6 +170,7 @@ export const activitiesHandlers = [
       durationMin,
       title: 'Actividad programada',
       status: 'Scheduled',
+      sessionPlan: null,
     };
 
     addMockEvent(newEvent);

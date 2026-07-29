@@ -222,10 +222,44 @@ describe('buildSeasonSummary', () => {
     expect(summary.volumeMinutes).toBe(30);
   });
 
-  it('⭐ distancia, carga media y reparto por deporte salen a cero: no existen en el DTO', () => {
+  it('⭐ distancia y carga media salen a cero: no existen en el DTO', () => {
     const summary = buildSeasonSummary(events);
     expect(summary.totalDistanceKm).toBe(0);
     expect(summary.averageLoad).toBe(0);
     expect(summary.sports).toEqual([]);
+  });
+
+  it('calcula el reparto informativo por deporte desde las disciplinas del catálogo', () => {
+    const cyclingDiscipline = 'd15c0000-0000-4000-8000-000000000002';
+    const summary = buildSeasonSummary(
+      [
+        makeEvent({ eventId: 'run', durationMin: 60 }),
+        makeEvent({
+          eventId: 'bike',
+          durationMin: 120,
+          sportDisciplineId: cyclingDiscipline,
+        }),
+      ],
+      SEASON_A,
+      (event) =>
+        event.sportDisciplineId === cyclingDiscipline
+          ? {
+              sport: 'cycling',
+              sportColor: '#7C3AED',
+              sportId: 'sport-cycling',
+              sportLabel: 'Ciclismo',
+            }
+          : {
+              sport: 'running',
+              sportColor: '#FF7A00',
+              sportId: 'sport-running',
+              sportLabel: 'Running',
+            },
+    );
+
+    expect(summary.sports).toEqual([
+      { sport: 'cycling', label: 'Ciclismo', color: '#7C3AED', percent: 67 },
+      { sport: 'running', label: 'Running', color: '#FF7A00', percent: 33 },
+    ]);
   });
 });

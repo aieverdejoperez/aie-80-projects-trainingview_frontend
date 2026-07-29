@@ -34,7 +34,6 @@ import {
   PlanningSchema,
   SessionCategorySchema,
   SessionSchema,
-  SportSchema,
 } from './_shared';
 
 // ─── Respuesta de confirmación para borrado ──────────────────────────────────
@@ -258,7 +257,6 @@ export const CreateSessionPlanRequestSchema = z
     intensity: z.enum(['low', 'moderate', 'high', 'maximal']).default('moderate'),
     description: z.string().max(500).default(''),
     category: SessionCategorySchema.optional(),
-    sport: SportSchema.optional(),
     sport_discipline_id: z.string().uuid().optional(),
   })
   .strict();

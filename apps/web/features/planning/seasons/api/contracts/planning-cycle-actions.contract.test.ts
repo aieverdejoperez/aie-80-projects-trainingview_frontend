@@ -27,7 +27,6 @@ describe('planning tree action contracts', () => {
         duration_min: 120,
         intensity: 'moderate',
         category: 'sport',
-        sport: 'running',
         sport_discipline_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       }),
     ).not.toThrow();

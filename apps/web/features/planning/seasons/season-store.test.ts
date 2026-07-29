@@ -7,9 +7,9 @@ import { DEFAULT_SEASON_ID, type SeasonRef, useSeasonStore } from './season-stor
 import { usePlanningCreatorStore } from './store';
 
 const SEASONS: SeasonRef[] = [
-  { id: 'sample-1', name: 'Planning anual triatlón 2026', sport: 'triathlon' },
-  { id: 'sample-2', name: 'Pretemporada running 2026', sport: 'running' },
-  { id: 'sample-3', name: 'Bloque fuerza pretemporada', sport: 'strength' },
+  { id: 'sample-1', name: 'Planning anual triatlón 2026' },
+  { id: 'sample-2', name: 'Pretemporada running 2026' },
+  { id: 'sample-3', name: 'Bloque fuerza pretemporada' },
 ];
 
 describe('season-store', () => {
@@ -53,8 +53,8 @@ describe('season-store', () => {
 
   describe('aislamiento por usuario', () => {
     it('cambia de propietario y no conserva la temporada activa anterior', () => {
-      useSeasonStore.getState().setSeasons([{ id: 'a-1', name: 'A', sport: 'running' }], 'user-a');
-      useSeasonStore.getState().setSeasons([{ id: 'b-1', name: 'B', sport: 'cycling' }], 'user-b');
+      useSeasonStore.getState().setSeasons([{ id: 'a-1', name: 'A' }], 'user-a');
+      useSeasonStore.getState().setSeasons([{ id: 'b-1', name: 'B' }], 'user-b');
 
       const state = useSeasonStore.getState();
       expect(state.ownerUserId).toBe('user-b');
@@ -109,7 +109,6 @@ describe('season-store', () => {
       useSeasonStore.getState().upsertSeason({
         id: 'nueva',
         name: 'Temporada nueva',
-        sport: 'cycling',
       });
 
       const s = useSeasonStore.getState();
@@ -118,9 +117,7 @@ describe('season-store', () => {
     });
 
     it('actualiza una existente sin duplicarla', () => {
-      useSeasonStore
-        .getState()
-        .upsertSeason({ id: 'sample-2', name: 'Renombrada', sport: 'running' });
+      useSeasonStore.getState().upsertSeason({ id: 'sample-2', name: 'Renombrada' });
 
       const s = useSeasonStore.getState();
       expect(s.seasons).toHaveLength(3);

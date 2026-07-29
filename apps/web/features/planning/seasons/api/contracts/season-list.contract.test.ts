@@ -11,8 +11,8 @@ import { SeasonListResponseSchema } from './season-list.contract';
 // Card mínima: solo los campos requeridos del Season (los demás tienen default
 // u opcional).
 function makeListResponse() {
-  const { id, name, sport, start_date, end_date } = seasonListFx.seasons[0]!;
-  return { seasons: [{ id, name, sport, start_date, end_date }] };
+  const { id, name, sport_id, start_date, end_date } = seasonListFx.seasons[0]!;
+  return { seasons: [{ id, name, sport_id, start_date, end_date }] };
 }
 
 describe('contrato season-list', () => {

@@ -4,10 +4,9 @@
 // 3) SALUD · TESTS · SUPLEMENTACIÓN (6 píldoras con bullet) · 4) BIBLIOTECA PERSONAL
 // con tabs · 5) Footer CTA. Tras click en deporte/salud/biblioteca → step form.
 //
-// FLUJO REAL (spec R12-alta-actividad, CA-ALTA-008): al CREAR se encadenan
-//   1) POST /training-sessions (sesión prescriptiva R11: título de la pieza + fecha)
-//   2) POST /activities (disciplina real + startAtUtc + duración + sessionId snapshot)
-//   3) invalidación de ['planning','calendar'] (la hace useCreateActivityMutation)
+// FLUJO REAL: al crear se envía un único POST /activities con la información
+// prescriptiva dentro de `sessionPlan`. El backend conserva ese snapshot sin crear
+// un SessionPlan de la jerarquía ni asociarlo a un microciclo.
 // El selector se alimenta de GET /sports-catalog/{sports,disciplines} y mapea por
 // `code` (nunca GUID local). Ese catálogo es dato de referencia transversal y vive en
 // `@/shared/sports-catalog`, no en planning: B1 impedía que otras features lo usaran
@@ -29,7 +28,6 @@ import { ActivityIcon } from '@/components/ui/sport-icon';
 import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason } from '@/features/planning/seasons';
-import { useCreateSessionMutation } from '@/features/planning/sessions';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
@@ -429,9 +427,8 @@ export function NewSessionModal({
     (!catalogPending && sportOptions.length === 0);
 
   const activeSeason = useActiveSeason();
-  const createSessionMutation = useCreateSessionMutation();
   const createActivityMutation = useCreateActivityMutation();
-  const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
+  const isSaving = createActivityMutation.isPending;
   // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
   // colarse en el mismo tick antes del re-render (el bug del doble POST en beta).
   const submittingRef = useRef(false);
@@ -548,7 +545,13 @@ export function NewSessionModal({
    * ['planning','calendar'] (el evento aparece sin recargar) y se cierra el modal.
    * Cualquier fallo se muestra en el banner del modal, nunca solo en consola.
    */
-  const runCreateFlow = async (input: { title: string; durationMin: number }) => {
+  const runCreateFlow = async (input: {
+    title: string;
+    durationMin: number;
+    description?: string;
+    distanceKm?: number;
+    zone?: IntensityZone | null;
+  }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
       // El alta real exige una disciplina del catálogo (sportDisciplineId uuid);
@@ -578,26 +581,28 @@ export function NewSessionModal({
     submittingRef.current = true;
     setSubmitError(null);
     try {
-      const session = await createSessionMutation.mutateAsync({
-        date,
-        time: START_HOUR_UTC,
-        seasonId: activeSeason.id,
-        // Vocabulario del editor (R11): texto opaco para el backend, derivado del
-        // code real de la disciplina — el uuid viaja solo en la actividad.
-        //
-        // Si el editor no reconoce la disciplina se manda su `code` del catálogo TAL
-        // CUAL. Es igual de opaco y es verdad; antes se grababa `running`, así que una
-        // sesión de kayak quedaba registrada como carrera a pie en el backend.
-        sportId: disciplineActivityType(selectedDiscipline.code) ?? selectedDiscipline.code,
-        title: input.title,
-      });
-
       await createActivityMutation.mutateAsync({
-        sportDisciplineId: selectedDiscipline.id,
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
-        durationMinutes: input.durationMin,
-        sessionId: session.id,
         seasonId: activeSeason.id,
+        sessionPlan: {
+          sportDisciplineId: selectedDiscipline.id,
+          name: input.title,
+          type: 'training',
+          durationMinutes: input.durationMin,
+          intensity: 'moderate',
+          description: input.description?.trim() ?? '',
+          category: 'sport',
+          distanceKm: input.distanceKm ?? null,
+          zones: input.zone
+            ? [
+                {
+                  zone: input.zone,
+                  minutes: input.durationMin,
+                  distanceKm: null,
+                },
+              ]
+            : [],
+        },
       });
 
       onClose();
@@ -616,6 +621,7 @@ export function NewSessionModal({
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+      description: item.description,
     });
   };
 
@@ -636,6 +642,9 @@ export function NewSessionModal({
     void runCreateFlow({
       title: title.trim(),
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
+      description,
+      distanceKm: typeof distance === 'number' ? distance : undefined,
+      zone,
     });
   };
 
