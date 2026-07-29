@@ -43,7 +43,9 @@ interface SessionDetailSesionesTabProps {
 }
 
 export function SessionDetailSesionesTab({
-  sportName = 'cycling',
+  // Sin default: `= 'cycling'` bajaba al `sport` de la sesión que se aplica desde la
+  // biblioteca, así que una sesión sin deporte resuelto se guardaba como ciclismo.
+  sportName,
   sportColor,
 }: SessionDetailSesionesTabProps) {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -238,7 +240,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -294,7 +296,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -345,7 +347,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -416,7 +418,7 @@ export function SessionDetailSesionesTab({
                 />
                 <div
                   className="flex size-11 items-center justify-center rounded-2xl text-white shadow-2xs shrink-0"
-                  style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                  style={{ backgroundColor: sportColor }}
                 >
                   <SportGlyph name={sportName} size={22} />
                 </div>

@@ -75,7 +75,10 @@ interface SessionDetailSikuTabProps {
 }
 
 export function SessionDetailSikuTab({
-  sportName = 'cycling',
+  // Sin default: `= 'cycling'` hacía que una sesión sin deporte resuelto se etiquetase
+  // como ciclismo, y ese valor se escribe en el `sport` de la sesión que se guarda en la
+  // biblioteca. Un deporte disfrazado de otro se persiste y ya no hay forma de detectarlo.
+  sportName,
   sportColor,
   onSaveToLibrary,
 }: SessionDetailSikuTabProps) {
@@ -2398,7 +2401,7 @@ export function SessionDetailSikuTab({
             />
             <div
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-              style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+              style={{ backgroundColor: sportColor }}
             >
               <SportGlyph name={sportName} size={18} />
             </div>
