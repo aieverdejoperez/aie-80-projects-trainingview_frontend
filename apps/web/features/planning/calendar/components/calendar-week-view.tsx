@@ -5,6 +5,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
@@ -87,7 +88,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 title="Reducir horas (Ver 24h)"
                 className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
               >
-                <Icon name="minus" size={14} />
+                <Minus size={14} strokeWidth={1.75} />
               </button>
               <span className="text-3xs font-black text-[color:var(--color-text-faint)] px-1 min-w-[36px] text-center select-none">
                 {Math.round((hourHeight / 34) * 100)}%
@@ -98,7 +99,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 title="Ampliar horas"
                 className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
               >
-                <Icon name="plus" size={14} />
+                <Plus size={14} strokeWidth={1.75} />
               </button>
             </div>
 
@@ -108,7 +109,11 @@ export function CalendarWeekView(props: CalendarViewProps) {
               onClick={() => setShowSidebar(!showSidebar)}
               className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
             >
-              <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} className="text-[color:var(--color-text-faint)]" />
+              <Icon
+                name={showSidebar ? 'panel-right-close' : 'panel-right-open'}
+                size={14}
+                className="text-[color:var(--color-text-faint)]"
+              />
               {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
             </button>
           </div>
@@ -206,9 +211,15 @@ export function CalendarWeekView(props: CalendarViewProps) {
                           <div className="flex items-center justify-between w-full text-[color:var(--color-text-faint)]">
                             <div className="flex items-center gap-1.5">
                               <Icon name={stat.icon} size={14} />
-                              <span className="text-3xs uppercase tracking-widest font-bold">{stat.label}</span>
+                              <span className="text-3xs uppercase tracking-widest font-bold">
+                                {stat.label}
+                              </span>
                             </div>
-                            <Icon name="pencil" size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <Icon
+                              name="pencil"
+                              size={10}
+                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                            />
                           </div>
 
                           {isEditing ? (
@@ -221,7 +232,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') setEditingStatLabel(null);
                               }}
-                              className="w-full bg-white dark:bg-[#1f2226] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
+                              className="w-full bg-[color:var(--color-surface)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
                             />
                           ) : (
                             <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
@@ -344,7 +355,9 @@ function WeekDayColumn({
     <div
       className={cn(
         'flex-1 relative border-r last:border-r-0 border-[color:var(--color-border-soft)] transition-colors p-0.5',
-        cell.isToday ? 'bg-[color:var(--color-primary)]/[0.03]' : 'hover:bg-[color:var(--color-surface-muted)]/30',
+        cell.isToday
+          ? 'bg-[color:var(--color-primary)]/[0.03]'
+          : 'hover:bg-[color:var(--color-surface-muted)]/30',
         isDragOver &&
           'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)] border-dashed border-r-2',
       )}
@@ -369,8 +382,15 @@ function WeekDayColumn({
     >
       {/* Líneas horizontales de las horas y media horas (30 min) para cuadrícula fluida */}
       {hours.map((hour) => (
-        <div key={hour} style={{ height: `${hourHeight}px` }} className="w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between">
-          <div style={{ height: `${hourHeight / 2}px` }} className="w-full border-b border-dashed border-[color:var(--color-border-soft)]/40" />
+        <div
+          key={hour}
+          style={{ height: `${hourHeight}px` }}
+          className="w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between"
+        >
+          <div
+            style={{ height: `${hourHeight / 2}px` }}
+            className="w-full border-b border-dashed border-[color:var(--color-border-soft)]/40"
+          />
           <div style={{ height: `${hourHeight / 2}px` }} className="w-full" />
         </div>
       ))}
@@ -462,13 +482,15 @@ function VerticalSessionChip({
   };
 
   // Computar estilos para los 3 estados (Realizada, Planificada, Programada)
-  let chipStyleClass = 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
+  let chipStyleClass =
+    'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
   let chipInlineStyle: React.CSSProperties = {};
 
   if (chip.sport || chip.sportColor) {
     if (isCompleted) {
       // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
-      chipStyleClass = 'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
+      chipStyleClass =
+        'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
       chipInlineStyle = { borderColor: sportColor };
     } else if (isDraft) {
       // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
@@ -528,24 +550,29 @@ function VerticalSessionChip({
             </span>
           ) : isDraft ? (
             // Icono teñido para PLANIFICADA
-            <SportGlyph name={chip.sport} size={15} style={{ color: sportColor }} className="shrink-0" />
+            <SportGlyph
+              name={chip.sport}
+              size={15}
+              style={{ color: sportColor }}
+              className="shrink-0"
+            />
           ) : (
             // Icono blanco para PROGRAMADA
             <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
           )
         ) : (
-          <Icon name="calendar" size={14} className="shrink-0 text-[color:var(--color-text-strong)]" />
+          <Icon
+            name="calendar"
+            size={14}
+            className="shrink-0 text-[color:var(--color-text-strong)]"
+          />
         )}
 
         <div className="flex flex-col min-w-0 flex-1 text-left">
           <span
             className={cn(
               'text-xs font-extrabold truncate leading-tight w-full',
-              isCompleted
-                ? 'text-[color:var(--color-text-strong)]'
-                : isDraft
-                  ? ''
-                  : 'text-white',
+              isCompleted ? 'text-[color:var(--color-text-strong)]' : isDraft ? '' : 'text-white',
             )}
           >
             {chip.title || chip.primaryLabel}
