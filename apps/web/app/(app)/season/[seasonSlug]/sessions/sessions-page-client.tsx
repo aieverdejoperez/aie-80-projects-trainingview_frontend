@@ -1,14 +1,8 @@
 'use client';
 
-// PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva.
-//
-// Capa de página: es la ÚNICA que sabe resolver el slug de temporada de la URL a su
-// identificador (regla B1 · la feature de sesiones no importa la de temporadas para
-// esto). El slug es híbrido (`slugify(nombre)-sufijo de id`): pasarlo crudo como
-// seasonId al listado devuelve cero filas sin error visible, un fallo silencioso.
-// También es quien da de alta la sesión (POST training-sessions) y navega al editor
-// con el id real que devuelve el 201.
+// PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
@@ -16,7 +10,6 @@ import {
 } from '@/features/planning/seasons';
 import {
   SessionEditorContainer,
-  SessionsEmptyState,
   WeeklyPlannerContainer,
   buildNewSessionRequest,
   sessionErrorMessage,
@@ -39,20 +32,16 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     [seasonSlug, seasonList.data],
   );
 
-  const {
-    data: sessions,
-    isLoading,
-    isError,
-  } = useSessionsQuery({ seasonId });
+  const { data: sessions, isLoading, isError } = useSessionsQuery({ seasonId });
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const createSession = useCreateSessionMutation({
     onSuccess: (session) => {
       setCreateError(null);
-      // La ruta del editor se construye con el builder + withSeasonSlug (B9); el id
-      // viaja como query param, tal y como lo declara lib/routes/config.ts.
+      setModalOpen(false);
       router.push(
         `${withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}?id=${session.id}`,
       );
@@ -61,6 +50,11 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   });
 
   function onCreateSession() {
+    setCreateError(null);
+    router.push(withSeasonSlug(ROUTES.app.season.bySeason.sessions.create.assistant(), seasonSlug));
+  }
+
+  function handleDirectCreate() {
     setCreateError(null);
     createSession.mutate(buildNewSessionRequest(seasonId));
   }
@@ -72,7 +66,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     const ordered = (sessions ?? [])
       .slice()
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-    return ordered[0]?.id;
+    return ordered[0]?.id ?? 'sess-lun-1';
   }, [sessions, selectedSessionId]);
 
   if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
@@ -84,27 +78,38 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
+    // `min-h-full` sin `overflow-hidden`: con `h-full` + recorte, en cuanto planificador y
+    // editor pedían más alto que la ventana el contenido se cortaba y NO había forma de
+    // llegar a él (el <main> del shell no scrolleaba porque este div medía justo la ventana).
+    // Ahora crece y es el <main> —que ya es `overflow-y-auto`— el que scrollea cuando toca.
+    <div className="flex min-h-full w-full flex-col gap-3.5">
       {createError && (
         <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
           {createError}
         </Text>
       )}
-      <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
-        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-          <WeeklyPlannerContainer
-            sessions={sessions ?? []}
-            seasonSlug={seasonSlug}
-            selectedSessionId={editorSessionId ?? null}
-            onSelectSession={setSelectedSessionId}
-            onCreateSession={onCreateSession}
-            creating={createSession.isPending}
-          />
-        </div>
-        <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-          <SessionEditorContainer sessionId={editorSessionId} />
-        </div>
+      {/* TOP: Planificador semanal / mensual (adaptable) */}
+      {/* Sin `overflow-hidden`: la tarjeta del planificador ya se dimensiona a su contenido
+          y el recorte solo servía para esconder lo que no cupiera. */}
+      <div className="h-auto w-full shrink-0">
+        <WeeklyPlannerContainer
+          sessions={sessions ?? []}
+          seasonSlug={seasonSlug}
+          selectedSessionId={editorSessionId ?? null}
+          onSelectSession={setSelectedSessionId}
+          onCreateSession={onCreateSession}
+          creating={createSession.isPending}
+        />
       </div>
+      {/* BOTTOM: Editor de sesión detallado */}
+      {/* El editor pide 420px como mínimo y crece con el hueco disponible. Sin recorte: lo
+          que sobresalga se alcanza scrolleando la página, no se esconde. */}
+      <div className="flex min-h-[420px] flex-1 flex-col">
+        <SessionEditorContainer sessionId={editorSessionId} />
+      </div>
+
+      {/* Modal de Creación Rápida de Sesión / Deporte / Biblioteca */}
+      <NewSessionModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 }

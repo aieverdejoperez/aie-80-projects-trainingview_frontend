@@ -95,4 +95,10 @@ export interface WeeklyPlannerViewProps {
   onPrevPeriod?: () => void;
   /** Navega a la semana siguiente. */
   onNextPeriod?: () => void;
+  /**
+   * Tira una sesión de la semana. Lo dispara el propio planificador cuando se arrastra
+   * una tarjeta fuera de las columnas de día y se confirma en el diálogo (o directamente,
+   * si el usuario marcó "no volver a mostrar esta ventana").
+   */
+  onDiscardSession?: (sessionId: string) => void;
 }

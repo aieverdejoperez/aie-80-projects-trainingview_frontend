@@ -42,25 +42,33 @@ const buttonStyles = cva(
       variant: {
         // CTA: fondo lima + texto on-primary oscuro (el lima es acento de fondo, nunca
         // texto), uppercase, plano. Ver app/brand-tokens.css + auth-styles.ts.
+        // NOTA DE DISEÑO (raíz): el hover de cada variant va condicionado a que el botón
+        // NO esté marcado como seleccionado. Un control ya activo no debe reaccionar al
+        // pasar por encima — el hover comunica "puedes pulsar esto para cambiar de estado",
+        // y sobre el estado vigente sólo genera ruido (el caso típico: la pastilla activa
+        // parpadeando a gris). Se detecta por `aria-selected`, `aria-pressed` o
+        // `data-state=active`, que es como marcan la selección los tablists y los toggles.
+        // Las clases se escriben literales porque el escáner de Tailwind no ve utilidades
+        // construidas por interpolación.
         primary: [
           'bg-[var(--color-primary)] text-[var(--color-on-primary)]',
           'uppercase tracking-wide',
           'shadow-none',
-          'hover:opacity-95',
+          '[&:not([aria-selected=true]):not([aria-pressed=true]):not([data-state=active])]:hover:opacity-95',
         ],
         secondary: [
           'bg-[var(--color-surface-muted)] text-[var(--color-text-strong)]',
           'uppercase tracking-wide',
-          'hover:opacity-90',
+          '[&:not([aria-selected=true]):not([aria-pressed=true]):not([data-state=active])]:hover:opacity-90',
         ],
         ghost: [
           'bg-transparent text-[var(--color-text-strong)]',
-          'hover:bg-[var(--color-surface-muted)]',
+          '[&:not([aria-selected=true]):not([aria-pressed=true]):not([data-state=active])]:hover:bg-[var(--color-surface-muted)]',
         ],
         danger: [
           'bg-[var(--color-danger)] text-white',
           'uppercase tracking-wide',
-          'hover:opacity-90',
+          '[&:not([aria-selected=true]):not([aria-pressed=true]):not([data-state=active])]:hover:opacity-90',
         ],
         // Link legible: texto oscuro subrayado (NO lima — sería ilegible).
         link: [

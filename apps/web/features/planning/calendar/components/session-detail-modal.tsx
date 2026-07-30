@@ -1,7 +1,7 @@
 'use client';
 
-import { defaultSportColor } from '@/shared/sports-catalog';
 import { cn } from '@/lib/utils/cn';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -206,11 +206,20 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                     eventId="planning.calendar.session_detail.change_tab"
                     variant="ghost"
                     size="sm"
+                    role="tab"
+                    // `aria-selected` no era sólo accesibilidad pendiente: es la marca que
+                    // usa el primitivo `Button` para NO aplicar hover sobre un control ya
+                    // seleccionado (ver shared/ui/primitives/button.tsx).
+                    aria-selected={active}
                     onClick={() => setActiveTab(tab.id as ActivityDetailTab)}
                     className={cn(
-                      'flex !h-7 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-all whitespace-nowrap focus:outline-none border select-none shrink-0',
+                      // `transition-colors`, no `transition-all`: el peso de letra cambiaba
+                      // entre estados y animar el ancho hacía saltar la fila.
+                      'flex !h-7 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-colors whitespace-nowrap focus:outline-none border select-none shrink-0',
                       active
-                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-accent-strong)] hover:bg-[color:var(--color-accent)] font-black'
+                        ? // Borde: `--color-accent-strong` NO existe en los tokens; el lima
+                          // oscuro real es `--color-primary-deep`. Y sin regla `hover:`.
+                          'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-primary-deep)]'
                         : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >

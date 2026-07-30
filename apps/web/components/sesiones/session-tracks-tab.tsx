@@ -1,19 +1,13 @@
-import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
-import { Route } from 'lucide-react';
+'use client';
+
+// Pestaña "Trayecto" del editor de sesión: mismo contenido que el modal de detalle de
+// actividad del calendario (CMP-SessionDetailTrayectoTab), no un placeholder.
+
+import { SessionDetailTrayectoTab } from '@/features/planning/calendar';
+import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { defaultSportColor } from '@/shared/sports-catalog';
 
 export function SessionTracksTab() {
-  return (
-    <SessionTabPlaceholder
-      variant="embedded"
-      title="Tracks · rutas y circuitos"
-      description="Asigna una ruta GPX al bloque correspondiente. Se sincroniza automáticamente con los rangos de altimetría / segmentos."
-      icon={<Route className="h-6 w-6" aria-hidden />}
-      ctaLabel="Importar GPX"
-      bullets={[
-        'Mis rutas guardadas + Strava segments.',
-        'Renderizado mapa + perfil altimétrico.',
-        'Vinculación automática a bloques de carrera / ciclismo.',
-      ]}
-    />
-  );
+  const sportId = useSessionEditorStore((s) => s.draft.sportId);
+  return <SessionDetailTrayectoTab sportColor={defaultSportColor(sportId)} />;
 }

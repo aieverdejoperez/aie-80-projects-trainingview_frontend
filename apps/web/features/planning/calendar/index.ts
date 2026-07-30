@@ -34,3 +34,11 @@ export type {
   CalendarSeasonSummaryVM,
 } from './components/calendar-view-props';
 export { CalendarContainer } from './components/calendar-container';
+// Pestañas de detalle de actividad. Se exportan porque la capa de composición
+// (`components/sesiones/*`) las reutiliza en el editor de sesión del planificador: son el
+// MISMO contenido, y duplicarlo garantizaría que las dos copias se separen con el tiempo.
+export { SessionDetailGraficaTab } from './components/session-detail-tabs/session-detail-grafica-tab';
+export { SessionDetailMaterialTab } from './components/session-detail-tabs/session-detail-material-tab';
+export { SessionDetailPerformanceTab } from './components/session-detail-tabs/session-detail-performance-tab';
+export { SessionDetailSocialTab } from './components/session-detail-tabs/session-detail-social-tab';
+export { SessionDetailTrayectoTab } from './components/session-detail-tabs/session-detail-trayecto-tab';

@@ -1,15 +1,10 @@
-import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
-import { Bike } from 'lucide-react';
+'use client';
+
+// Pestaña "Material" del editor de sesión: mismo contenido que el modal de detalle de
+// actividad del calendario (CMP-SessionDetailMaterialTab), no un placeholder.
+
+import { SessionDetailMaterialTab } from '@/features/planning/calendar';
 
 export function SessionMaterialTab() {
-  return (
-    <SessionTabPlaceholder
-      variant="embedded"
-      title="Equipamiento"
-      description="Material usado durante la sesión (bicicletas, zapatillas, etc)."
-      icon={<Bike className="h-6 w-6" aria-hidden />}
-      ctaLabel="Gestionar material"
-      bullets={['Kilometraje de zapatillas.', 'Componentes de bicicleta.']}
-    />
-  );
+  return <SessionDetailMaterialTab />;
 }

@@ -74,7 +74,10 @@ function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDra
 
 export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   draft: emptyDraft(),
-  activeTab: 'summary',
+  // Al abrir una sesión se ve su ESTRUCTURA con el chat de SIKU ya abierto a la derecha
+  // (Figma 18869:31823). Al cerrarlo se repliega a la barra de SIKU del pie de la sesión,
+  // que es desde donde se vuelve a abrir.
+  activeTab: 'training',
   selectedNodeId: null,
   isChatOpen: true,
   isLibraryOpen: false,
@@ -262,7 +265,12 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
     })),
 
   reset: () =>
-    set({ draft: emptyDraft(), activeTab: 'summary', isChatOpen: true, isLibraryOpen: false }),
+    set({
+      draft: emptyDraft(),
+      activeTab: 'training',
+      isChatOpen: true,
+      isLibraryOpen: false,
+    }),
 }));
 
 // Selectores derivados (memoizables fuera del store).

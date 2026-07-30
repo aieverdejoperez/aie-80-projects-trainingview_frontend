@@ -48,9 +48,28 @@ export type PlanningDict = {
     load_baja: string;
     day_loading: string;
     day_empty: string;
+    rest: string;
     day_sessions: string;
     day_no_sessions: string;
     day_zones: string;
+    drop_here: string;
+    /** Flechas de navegación de semana del planificador. */
+    week_prev: string;
+    week_next: string;
+    /** Hover de la zona de soltar: la acción real es crear una sesión ese día. */
+    add_activity: string;
+    /** Hero del planificador cuando NO hay próxima sesión (no se inventa ninguna). */
+    no_next_session: string;
+    no_next_session_hint: string;
+    week_load: string;
+    week_completed: string;
+    /** Tirar una sesión arrastrándola fuera de los días del planificador. */
+    discard_hint: string;
+    discard_title: string;
+    discard_body: string;
+    discard_dont_ask: string;
+    discard_cancel: string;
+    discard_confirm: string;
     day_form: string;
     form_fitness: string;
     form_fatigue: string;
@@ -451,9 +470,24 @@ const es: PlanningDict = {
     load_baja: 'baja',
     day_loading: 'Cargando el detalle del día…',
     day_empty: 'Selecciona un día para ver su detalle.',
+    rest: 'Descanso',
     day_sessions: 'Sesiones',
     day_no_sessions: 'Sin sesiones este día.',
     day_zones: 'Tiempo en zonas',
+    drop_here: 'Soltar',
+    week_prev: 'Semana anterior',
+    week_next: 'Semana siguiente',
+    add_activity: 'Añadir actividad',
+    no_next_session: 'Sin sesiones',
+    no_next_session_hint: 'Añade una actividad a la semana',
+    week_load: 'CARGA SEMANAL',
+    week_completed: 'COMPLETADAS',
+    discard_hint: 'Suelta para tirar',
+    discard_title: '¿Quieres tirar esta sesión?',
+    discard_body: 'Saldrá de la semana. Puedes volver a añadirla desde la biblioteca.',
+    discard_dont_ask: 'No volver a mostrar esta ventana',
+    discard_cancel: 'No',
+    discard_confirm: 'Sí, tirar',
     day_form: 'Estado de forma',
     form_fitness: 'Forma',
     form_fatigue: 'Fatiga',

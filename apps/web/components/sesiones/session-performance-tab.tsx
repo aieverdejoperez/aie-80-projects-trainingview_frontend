@@ -1,15 +1,10 @@
-import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
-import { Activity } from 'lucide-react';
+'use client';
+
+// Pestaña "Performance" del editor de sesión: mismo contenido que el modal de detalle de
+// actividad del calendario (CMP-SessionDetailPerformanceTab), no un placeholder.
+
+import { SessionDetailPerformanceTab } from '@/features/planning/calendar';
 
 export function SessionPerformanceTab() {
-  return (
-    <SessionTabPlaceholder
-      variant="embedded"
-      title="Performance metrics"
-      description="Métricas avanzadas de rendimiento calculadas por TrainingView."
-      icon={<Activity className="h-6 w-6" aria-hidden />}
-      ctaLabel="Analizar rendimiento"
-      bullets={["W' balance.", 'Eficiencia aeróbica.', 'Fatigue rate.']}
-    />
-  );
+  return <SessionDetailPerformanceTab />;
 }
