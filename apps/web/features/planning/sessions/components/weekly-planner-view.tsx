@@ -717,10 +717,7 @@ export function WeeklyPlannerView({
   const [libraryOpen, setLibraryOpen] = useState(true);
 
   return (
-    <div className="flex h-full w-full flex-col gap-3 overflow-hidden bg-[color:var(--color-surface)] p-4">
-      {/* ══════════════════════════════════════════════════════════════════
-          HEADER — Figma SVG2
-      ═══════════════════════════════════════════════════════════════════ */}
+    <div className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
       {/* ══════════════════════════════════════════════════════════════════
           HEADER — Figma SVG2 (Idéntica posición en Programación, Semana y Mes)
       ═══════════════════════════════════════════════════════════════════ */}

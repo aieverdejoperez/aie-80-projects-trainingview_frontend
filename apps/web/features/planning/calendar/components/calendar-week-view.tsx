@@ -69,7 +69,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Week"
-      className="-mx-4 -my-5 flex flex-col gap-3 bg-[color:var(--color-bg)] px-4 py-3 lg:-mx-6 lg:px-6"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -133,7 +133,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
             )}
           >
             {/* Columna Izquierda: Week Time Grid */}
-            <div className="flex flex-col w-full max-h-[calc(100vh-80px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
+            <div className="flex flex-col w-full h-[calc(100vh-180px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
               {/* Contenedor principal con Scroll */}
               <div
                 ref={scrollContainerRef}
