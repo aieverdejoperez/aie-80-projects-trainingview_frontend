@@ -276,32 +276,32 @@ function DayColumn({
 
       {/* Rest day card */}
       {isRest && !isDragOver && (
-        <div className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] border-2 border-dashed border-[color:var(--color-border)] py-4 text-center transition-colors">
-          <Moon size={16} strokeWidth={1.5} className="text-[color:var(--color-text-muted)]" />
+        <div className="flex flex-row items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-[color:var(--color-border)] py-2 text-center transition-colors">
+          <Moon size={14} strokeWidth={1.5} className="text-[color:var(--color-text-muted)]" />
           <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">Descanso</span>
         </div>
       )}
 
-      {/* Drop zone button — Clean 1:1 match with user screenshot */}
+      {/* Drop zone button — Compact 38px button */}
       <Button
         variant="ghost"
         eventId="planning.session.create"
         onClick={() => onCreateSession?.(undefined, dayIndex)}
         className={cn(
-          'group/drop mt-auto flex min-h-[110px] flex-1 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border-2 border-dashed transition-all duration-200 text-xs',
+          'group/drop mt-auto flex h-[38px] min-h-[38px] shrink-0 w-full cursor-pointer flex-row items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed transition-all duration-200 text-xs',
           isDragOver
             ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] font-bold shadow-2xs'
             : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-border-strong)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface)]',
         )}
       >
         <div className="flex items-center gap-1.5">
-          <Plus size={16} strokeWidth={2} />
+          <Plus size={14} strokeWidth={2} />
           {isDragOver ? (
-            <span className="text-xs font-bold">Mover a este día</span>
+            <span className="text-2xs font-bold">Mover a este día</span>
           ) : (
             <>
-              <span className="text-xs font-bold group-hover/drop:hidden">Soltar</span>
-              <span className="text-xs font-bold hidden group-hover/drop:inline">Añadir</span>
+              <span className="text-2xs font-bold group-hover/drop:hidden">Soltar</span>
+              <span className="text-2xs font-bold hidden group-hover/drop:inline">Añadir</span>
             </>
           )}
         </div>
