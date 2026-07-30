@@ -721,79 +721,106 @@ export function WeeklyPlannerView({
       {/* ══════════════════════════════════════════════════════════════════
           HEADER — Figma SVG2
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative flex items-center justify-between min-h-[36px]">
+      {/* ══════════════════════════════════════════════════════════════════
+          HEADER — Figma SVG2 (Idéntica posición en Programación, Semana y Mes)
+      ═══════════════════════════════════════════════════════════════════ */}
+      <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
         {/* Left */}
-        <h1 className="text-base font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
-          {plannerViewMode === 'month' ? 'Planificador mensual' : 'Planificador semanal'}
-        </h1>
+        <div className="flex items-center gap-4 w-full md:w-auto">
+          <h1 className="text-xl font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
+            {plannerViewMode === 'month' ? 'Planificador mensual' : 'Planificador semanal'}
+          </h1>
+        </div>
 
-        {/* Center: View mode tabs centered 1:1 user HTML snippet */}
+        {/* Center: View mode tabs centered 1:1 con calendar-view.tsx */}
         <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
-          <SeasonSelector
-            currentSeasonName={currentSeasonName ?? 'TRIATLON 2026'}
-            seasons={seasons}
-          />
+          <div className="flex items-center gap-2">
+            <SeasonSelector
+              currentSeasonName={currentSeasonName ?? 'TRIATLON 2026'}
+              seasons={seasons}
+            />
 
-          <div
-            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-            role="tablist"
-            aria-label="Vista del calendario"
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              eventId="planning.calendar.change_tab"
-              onClick={() => setPlannerViewMode('week')}
-              role="tab"
-              aria-selected={plannerViewMode === 'week'}
-              className={cn(
-                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                plannerViewMode === 'week'
-                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
-                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-              )}
+            <div
+              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
+              role="tablist"
+              aria-label="Vista del calendario"
             >
-              <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
-              Semana
-            </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                eventId="planning.calendar.change_tab"
+                onClick={() => setPlannerViewMode('schedule')}
+                role="tab"
+                aria-selected={plannerViewMode === 'schedule'}
+                className={cn(
+                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                  plannerViewMode === 'schedule'
+                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
+                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+                )}
+              >
+                <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
+                Programación
+              </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              eventId="planning.calendar.change_tab"
-              onClick={() => setPlannerViewMode('month')}
-              role="tab"
-              aria-selected={plannerViewMode === 'month'}
-              className={cn(
-                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                plannerViewMode === 'month'
-                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
-                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-              )}
-            >
-              <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
-              Mes
-            </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                eventId="planning.calendar.change_tab"
+                onClick={() => setPlannerViewMode('week')}
+                role="tab"
+                aria-selected={plannerViewMode === 'week'}
+                className={cn(
+                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                  plannerViewMode === 'week'
+                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
+                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+                )}
+              >
+                <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
+                Semana
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                eventId="planning.calendar.change_tab"
+                onClick={() => setPlannerViewMode('month')}
+                role="tab"
+                aria-selected={plannerViewMode === 'month'}
+                className={cn(
+                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                  plannerViewMode === 'month'
+                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
+                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+                )}
+              >
+                <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
+                Mes
+              </Button>
+            </div>
           </div>
         </div>
 
         {/* Right: Nueva sesión */}
-        <Button
-          variant="primary"
-          eventId="planning.session.create"
-          onClick={() => onCreateSession?.()}
-          disabled={!onCreateSession || creating}
-          className="flex h-[36px] items-center justify-center gap-1.5 rounded-[8px] bg-[color:var(--color-primary)] px-4 text-[color:var(--color-on-primary)] transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 shadow-xs"
-        >
-          <Plus size={15} strokeWidth={2} className="text-[color:var(--color-on-primary)]" />
-          <span className="text-xs font-bold">{creating ? 'Creando…' : 'Nueva sesión'}</span>
-        </Button>
-      </div>
+        <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+          <Button
+            variant="primary"
+            eventId="planning.session.create"
+            onClick={() => onCreateSession?.()}
+            disabled={!onCreateSession || creating}
+            className="flex h-[36px] items-center justify-center gap-1.5 rounded-[8px] bg-[color:var(--color-primary)] px-4 text-[color:var(--color-on-primary)] transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 shadow-xs"
+          >
+            <Plus size={15} strokeWidth={2} className="text-[color:var(--color-on-primary)]" />
+            <span className="text-xs font-bold">{creating ? 'Creando…' : 'Nueva sesión'}</span>
+          </Button>
+        </div>
+      </header>
 
       {/* ══════════════════════════════════════════════════════════════════
           HERO BAR (84px) — Figma SVG1 (Fondo Blanco 1:1 Screenshot)
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex h-[84px] shrink-0 items-center justify-between px-4 bg-[color:var(--color-surface)] p-2">
+      <div className="flex h-[76px] shrink-0 items-center justify-between px-4 bg-[color:var(--color-surface)] p-2">
         {/* LEFT: Next session */}
         <div className="flex shrink-0 items-center gap-3">
           <Bell
