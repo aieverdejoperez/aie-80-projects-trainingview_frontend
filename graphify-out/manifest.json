@@ -3010,8 +3010,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/planning/calendar/new-session-modal.tsx": {
-    "mtime": 1785328693.8798184,
-    "ast_hash": "02d4acbd837ed590d4339dbce5f9f50c",
+    "mtime": 1785361493.6934838,
+    "ast_hash": "17c711ff58920be032dc13ef84ce827c",
     "semantic_hash": ""
   },
   "apps/web/components/planning/calendar/session-card.tsx": {
@@ -3120,8 +3120,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/seasons/siku-plan-chat.tsx": {
-    "mtime": 1785319893.2661319,
-    "ast_hash": "e3397eeda83dd7a1b25a206d5b46d455",
+    "mtime": 1785337928.8540702,
+    "ast_hash": "98544e30b6384313a995a29a72e9aff8",
     "semantic_hash": ""
   },
   "apps/web/components/sesiones/session-block-card.tsx": {
@@ -3160,7 +3160,7 @@
     "semantic_hash": ""
   },
   "apps/web/components/sesiones/sport-profile-bar.tsx": {
-    "mtime": 1785311169.1039734,
+    "mtime": 1785361493.696481,
     "ast_hash": "16a4a126ee34db296855c9f677b732e0",
     "semantic_hash": ""
   },
@@ -3215,8 +3215,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/sport-icon.tsx": {
-    "mtime": 1785319872.9912584,
-    "ast_hash": "4424ec698cded15b9312be89d0b2e703",
+    "mtime": 1785337928.855071,
+    "ast_hash": "08fceb997b93a528170bf251d5f59714",
     "semantic_hash": ""
   },
   "apps/web/docs/registry.json": {
@@ -5210,8 +5210,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/api/contracts/_shared.ts": {
-    "mtime": 1782401924.5861807,
-    "ast_hash": "2a598d60742ff58feff9f292bdc68955",
+    "mtime": 1785361493.6994488,
+    "ast_hash": "d5b96388fc3258708b76dfc1428af902",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/api/contracts/coach-invite.contract.ts": {
@@ -5360,8 +5360,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-details-container.tsx": {
-    "mtime": 1782401924.589703,
-    "ast_hash": "4fc1e33b2c6dee517e861b162fcdff9e",
+    "mtime": 1785337928.8623655,
+    "ast_hash": "966941365e0d605c8861762059ffad9d",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-details-view-props.ts": {
@@ -5375,18 +5375,18 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-expertise-container.tsx": {
-    "mtime": 1782401924.5907102,
-    "ast_hash": "2fe7a2b4d91bb213812602035dce6efd",
+    "mtime": 1785337928.8633606,
+    "ast_hash": "382670f8853d9fdd62ba46fcabbfce9a",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-expertise-view-props.ts": {
-    "mtime": 1782401973.3693137,
-    "ast_hash": "72860e2f1a0d1d240420eed680219ec3",
+    "mtime": 1785337928.8658707,
+    "ast_hash": "82ab55ed475caa38cf51fe2dc802a498",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-expertise-view.tsx": {
-    "mtime": 1782856492.7117872,
-    "ast_hash": "84eee831dc277ae781df05c7def94b14",
+    "mtime": 1785337928.866883,
+    "ast_hash": "e0fd561c88ffa230fd6f7330a618f18b",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-invite-container.tsx": {
@@ -5435,8 +5435,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-verified-container.tsx": {
-    "mtime": 1782401973.3733227,
-    "ast_hash": "3360b593e11766e290b810f4c8e7b92e",
+    "mtime": 1785337928.8691795,
+    "ast_hash": "57bf60dbc745d47bba449e8b7362584f",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/pro-verified-view-props.ts": {
@@ -5520,8 +5520,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/sport-chip.tsx": {
-    "mtime": 1782401973.375325,
-    "ast_hash": "7b2e70a9c53ea8df2c412d86b3544c82",
+    "mtime": 1785337928.8701777,
+    "ast_hash": "589326c353db706e480b9a81b21a9601",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-bienvenida-container.tsx": {
@@ -5540,48 +5540,48 @@
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-deportes-container.tsx": {
-    "mtime": 1782401924.593712,
-    "ast_hash": "3cbd5e4248ba466842c340e35a7cda85",
+    "mtime": 1785337928.871595,
+    "ast_hash": "4374ddf61a0a400370944d864d0994b6",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-deportes-view-props.ts": {
-    "mtime": 1782401973.3763247,
-    "ast_hash": "4b02c1d4e40358d6feabb40ceff76cd5",
+    "mtime": 1785337928.8729289,
+    "ast_hash": "7f47e941825c18b43d2f14634755439d",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-deportes-view.tsx": {
-    "mtime": 1783971359.8622599,
-    "ast_hash": "010957b1e273596607693ef72c4ccacb",
+    "mtime": 1785337928.8749323,
+    "ast_hash": "49558205c07b07a8594e6cae72d9a985",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-nivel-container.tsx": {
-    "mtime": 1782401973.3788445,
-    "ast_hash": "8c3d6dfe7aeb18129ba7721b5f29c03d",
+    "mtime": 1785337928.8759327,
+    "ast_hash": "aa1a07d99a82dce9bb14eb01f39ae954",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-nivel-view-props.ts": {
-    "mtime": 1782401973.3763247,
-    "ast_hash": "7cbbf28132a804168b670b844293c9d1",
+    "mtime": 1785337928.876932,
+    "ast_hash": "5d19388c1007ed1907f726ba33059ccf",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-nivel-view.tsx": {
-    "mtime": 1783963565.8793156,
-    "ast_hash": "0adc446083fe0fcfdf929c425bce65d1",
+    "mtime": 1785337928.877931,
+    "ast_hash": "fef6242805a24174f95f4f3c8e571372",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-objetivos-container.tsx": {
-    "mtime": 1782401924.5962212,
-    "ast_hash": "22e67a0fdcf60315bb89ab6e80b830a3",
+    "mtime": 1785337928.8804522,
+    "ast_hash": "61255b3c98992463e7dda6488edb27be",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-objetivos-view-props.ts": {
-    "mtime": 1782401973.3778327,
-    "ast_hash": "3de7890131922d22d38bd19156468f05",
+    "mtime": 1785337928.881454,
+    "ast_hash": "f2705a47202ad6a5b62f91c652332cb8",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-objetivos-view.tsx": {
-    "mtime": 1783971359.8657815,
-    "ast_hash": "a065458dc6e0f81c9258626f5dcd7274",
+    "mtime": 1785337928.8827178,
+    "ast_hash": "23c085c9ba9566de3f5f3d9acb50c42e",
     "semantic_hash": ""
   },
   "apps/web/features/onboarding/components/step-perfil-container.tsx": {
@@ -5670,18 +5670,18 @@
     "semantic_hash": ""
   },
   "apps/web/features/performance/components/performance-container.tsx": {
-    "mtime": 1783412074.511433,
-    "ast_hash": "66c71dd660016549d7562c09ba9fd3a2",
+    "mtime": 1785337928.8869717,
+    "ast_hash": "826a8f1e4758a4940540c2e06a293385",
     "semantic_hash": ""
   },
   "apps/web/features/performance/components/performance-view-props.ts": {
-    "mtime": 1782401973.3813574,
-    "ast_hash": "505f14bc02c753467f2ebe7197491e4c",
+    "mtime": 1785337928.8879714,
+    "ast_hash": "0d21d6f1269b3bd235414eb3d145d508",
     "semantic_hash": ""
   },
   "apps/web/features/performance/components/performance-view.tsx": {
-    "mtime": 1785223024.716218,
-    "ast_hash": "93c3c827aed6060a221584c829836f66",
+    "mtime": 1785337928.889971,
+    "ast_hash": "d066e4c047d0e393d0511054ea539932",
     "semantic_hash": ""
   },
   "apps/web/features/performance/index.ts": {
@@ -5695,12 +5695,12 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/api/contracts/activities.contract.ts": {
-    "mtime": 1785319893.2701428,
+    "mtime": 1785337928.8919396,
     "ast_hash": "4c3caef0640004f60622edbaece078f5",
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/api/mocks/activities.handlers.ts": {
-    "mtime": 1785319893.2721417,
+    "mtime": 1785337928.892951,
     "ast_hash": "779bce040c4090357716e435da610e14",
     "semantic_hash": ""
   },
@@ -5715,8 +5715,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/api/queries/use-activities.ts": {
-    "mtime": 1785225041.0893526,
-    "ast_hash": "2e5f173cb30626355fef034d8b19803c",
+    "mtime": 1785337928.8944583,
+    "ast_hash": "06e863e88b9a2f9eeb962bbfa751cbc1",
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/components/activities-catalog-container.tsx": {
@@ -5730,8 +5730,8 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/components/activities-catalog-view.tsx": {
-    "mtime": 1783971359.8748622,
-    "ast_hash": "439bda8eaa570761e73efc9e379c59aa",
+    "mtime": 1785337928.8954687,
+    "ast_hash": "c473bec50937845574b35078906ddd0b",
     "semantic_hash": ""
   },
   "apps/web/features/planning/activities/index.ts": {
@@ -5775,33 +5775,33 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-container.tsx": {
-    "mtime": 1785327162.499584,
+    "mtime": 1785348219.1136642,
     "ast_hash": "23d4b94dcbe45b69fe213c4c9193c9db",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-month-view.tsx": {
-    "mtime": 1785319873.010588,
-    "ast_hash": "da53929ae6314b6e639716a9e756a5e2",
+    "mtime": 1785337928.9019854,
+    "ast_hash": "e479dbd51cc70a77541ebd09f481c5c9",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-view-props.ts": {
-    "mtime": 1785327162.502198,
-    "ast_hash": "b43ecd2643c13c5d504bbe079a475f0e",
+    "mtime": 1785337928.903983,
+    "ast_hash": "49c5ab9a2486bba9d3ff260ff1784a2f",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-view.test.tsx": {
-    "mtime": 1785319873.0141716,
-    "ast_hash": "ee7111f47e3293261f092b116039576d",
+    "mtime": 1785337928.9049864,
+    "ast_hash": "bee6fe4cd1d4b2fd911047ada20f9c9e",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-view.tsx": {
-    "mtime": 1785319873.0181031,
-    "ast_hash": "96bfb3a38916849212ea453fc806089e",
+    "mtime": 1785337928.906983,
+    "ast_hash": "b17e44fabb0378d857fd69519eb367e7",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-week-view.tsx": {
-    "mtime": 1785319873.021617,
-    "ast_hash": "d9240c17b53436ff208fad1d33ddf986",
+    "mtime": 1785337928.9089818,
+    "ast_hash": "c9999149e8643846f2d7bdd3fdd67203",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/index.ts": {
@@ -5845,7 +5845,7 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/library/components/library-container.tsx": {
-    "mtime": 1785319893.2846823,
+    "mtime": 1785361493.7062404,
     "ast_hash": "424eabd5a71563082586ba989dc3bdcd",
     "semantic_hash": ""
   },
@@ -6135,12 +6135,12 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/seasons/components/micro-day-board.tsx": {
-    "mtime": 1785319893.3032682,
+    "mtime": 1785361493.7095718,
     "ast_hash": "d4b8f6456a14d69282ec5512e3d34f65",
     "semantic_hash": ""
   },
   "apps/web/features/planning/seasons/components/new-season-modal.tsx": {
-    "mtime": 1785319893.304775,
+    "mtime": 1785361493.7119317,
     "ast_hash": "77e9dd6087e67870a5b06dd45695a4d4",
     "semantic_hash": ""
   },
@@ -7225,8 +7225,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/data/calendar-utils.ts": {
-    "mtime": 1785311169.1203036,
-    "ast_hash": "12902e0cbf2ddff270a3940536ce9f70",
+    "mtime": 1785337928.935156,
+    "ast_hash": "08ed823e348a7b381336124f5e72338d",
     "semantic_hash": ""
   },
   "apps/web/lib/data/company.ts": {
@@ -7260,8 +7260,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/data/performance-mocks.ts": {
-    "mtime": 1782401973.4542212,
-    "ast_hash": "7063605e4cc0fcd3d0dbacf9a1e207be",
+    "mtime": 1785337928.9381566,
+    "ast_hash": "1012b8e36c5051adf7bd9d0c0e24b0de",
     "semantic_hash": ""
   },
   "apps/web/lib/data/planning-colors.ts": {
@@ -7360,8 +7360,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/i18n/dictionaries/onboarding.ts": {
-    "mtime": 1782401924.6461377,
-    "ast_hash": "79df1191cd4bdf0c43152956706ca6f5",
+    "mtime": 1785337928.9401617,
+    "ast_hash": "382e6cea78a27e2320a98d9f56b140f3",
     "semantic_hash": ""
   },
   "apps/web/lib/i18n/dictionaries/performance.ts": {
@@ -7445,7 +7445,7 @@
     "semantic_hash": ""
   },
   "apps/web/lib/nav/top-nav-config.ts": {
-    "mtime": 1785319873.079791,
+    "mtime": 1785350003.063321,
     "ast_hash": "4d8eec29b731f824e8e885a46f64b8ac",
     "semantic_hash": ""
   },
@@ -7457,16 +7457,6 @@
   "apps/web/lib/onboarding/pro-onboarding-store.ts": {
     "mtime": 1784824388.6240485,
     "ast_hash": "bafb4ae44aec03a31d98811b1847580b",
-    "semantic_hash": ""
-  },
-  "apps/web/lib/onboarding/sport-icon-assets.ts": {
-    "mtime": 1785311169.1236184,
-    "ast_hash": "4d2fa3242be6443481f88291405cc98b",
-    "semantic_hash": ""
-  },
-  "apps/web/lib/onboarding/sports-catalog.ts": {
-    "mtime": 1785311169.1236184,
-    "ast_hash": "dfb977c5a58feff5586a4a9f4ae0e509",
     "semantic_hash": ""
   },
   "apps/web/lib/planning-palette.ts": {
@@ -7735,8 +7725,8 @@
     "semantic_hash": ""
   },
   "apps/web/shared/analytics/events.ts": {
-    "mtime": 1785319873.0853233,
-    "ast_hash": "2aeeaa09d4409a95636605b0cc3bdf41",
+    "mtime": 1785337928.945743,
+    "ast_hash": "1bfeb80ba9ac209295d997d331f8fa42",
     "semantic_hash": ""
   },
   "apps/web/shared/analytics/index.ts": {
@@ -7785,8 +7775,8 @@
     "semantic_hash": ""
   },
   "apps/web/shared/auth/real-app-modules.ts": {
-    "mtime": 1785308583.025108,
-    "ast_hash": "5f47c7be606de3e887888c5ab085723c",
+    "mtime": 1785337928.9467418,
+    "ast_hash": "516aa8b7ff42c6821d3318c88aa53ed2",
     "semantic_hash": ""
   },
   "apps/web/shared/auth/real-backoffice-modules.test.ts": {
@@ -8095,13 +8085,13 @@
     "semantic_hash": ""
   },
   "apps/web/shared/ui/primitives/sport-glyph.test.tsx": {
-    "mtime": 1785319873.0883343,
-    "ast_hash": "7678b984cecbfcd53a233ccf3ae1b12e",
+    "mtime": 1785337928.952274,
+    "ast_hash": "cade427f26f35a009b54b775064f60bd",
     "semantic_hash": ""
   },
   "apps/web/shared/ui/primitives/sport-glyph.tsx": {
-    "mtime": 1785235482.0112412,
-    "ast_hash": "065d17a5b4923e18468b19cb15973f0d",
+    "mtime": 1785337928.9543877,
+    "ast_hash": "57a7395244922e84473df449e5176070",
     "semantic_hash": ""
   },
   "apps/web/shared/ui/primitives/text.test.tsx": {
@@ -8860,8 +8850,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1782401920.3426316,
-    "ast_hash": "acb9383c0abd4193e90eeb644dde9c7d",
+    "mtime": 1785328859.677879,
+    "ast_hash": "f34f2706db05a519d16fcf2a41602eb1",
     "semantic_hash": ""
   },
   "apps/back-office/docs/BACKOFFICE_API_HANDOFF.md": {
@@ -9020,8 +9010,8 @@
     "semantic_hash": ""
   },
   "apps/web/docs/engineer/registry-changelog.md": {
-    "mtime": 1782401920.5956807,
-    "ast_hash": "fab266bb4741096bb3c8923feedd63aa",
+    "mtime": 1785337928.8565147,
+    "ast_hash": "939770ea37e0ec65deb0c20f4e76a93b",
     "semantic_hash": ""
   },
   "apps/web/docs/functional/README.md": {
@@ -9150,8 +9140,8 @@
     "semantic_hash": ""
   },
   "apps/web/docs/sdd/FRONTEND_ID_SCHEMA.md": {
-    "mtime": 1782401920.5307546,
-    "ast_hash": "edb80019e17689fe54967cc4260aa57a",
+    "mtime": 1785337928.8576822,
+    "ast_hash": "e039468e2dd4dd2b1e3cba79a6a80de0",
     "semantic_hash": ""
   },
   "apps/web/docs/sdd/FRONT_API_CONTRACTS.md": {
@@ -9325,8 +9315,8 @@
     "semantic_hash": ""
   },
   "apps/web/docs/specs/SPORT_ICONS.md": {
-    "mtime": 1785311169.111693,
-    "ast_hash": "c02e65b5d8012c9184d94f59d6695721",
+    "mtime": 1785337928.8596811,
+    "ast_hash": "83cbf45b98fc6297f088d9739b5639c4",
     "semantic_hash": ""
   },
   "apps/web/docs/specs/TYPE_SCALE.md": {
@@ -9870,13 +9860,13 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-activity-identity.test.ts": {
-    "mtime": 1785327289.3867211,
-    "ast_hash": "b68e988627b14862b3a5e0c9082af062",
+    "mtime": 1785337928.8974679,
+    "ast_hash": "769a5e2d30fbd868349987052fbecbc0",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-chip-color.test.ts": {
-    "mtime": 1785319873.0049343,
-    "ast_hash": "cf79c1bfd6dc079686a12e384936313e",
+    "mtime": 1785348219.099,
+    "ast_hash": "e9378834ea68122fc8972a01977d47bc",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/calendar-container.test.ts": {
@@ -9890,18 +9880,18 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-modal.tsx": {
-    "mtime": 1785319873.0241404,
-    "ast_hash": "2099e8c137477106f80ff6d61de09a9a",
+    "mtime": 1785337928.9099822,
+    "ast_hash": "9d8880e4228cbb0ad900fdd6725b19a1",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/lib/calendar-derive.test.ts": {
-    "mtime": 1785327162.5093594,
-    "ast_hash": "d1bbcd6c9786f40199314115561393e3",
+    "mtime": 1785337928.9321437,
+    "ast_hash": "06b76efddea2aa4c3e9d6f82a4fb98d1",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/lib/calendar-derive.ts": {
-    "mtime": 1785327289.4019592,
-    "ast_hash": "4f12b1e1d67243ce9ee9f526f10a0dfc",
+    "mtime": 1785337928.9341595,
+    "ast_hash": "4f4f57d1522ad0ef2946f439e261a809",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/lib/sport-presentation.test.ts": {
@@ -9910,7 +9900,7 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/lib/sport-presentation.ts": {
-    "mtime": 1785319893.282274,
+    "mtime": 1785361493.70424,
     "ast_hash": "6b33881a82728e4a04b460243d2210ff",
     "semantic_hash": ""
   },
@@ -10060,8 +10050,8 @@
     "semantic_hash": ""
   },
   "apps/web/scripts/audit-catalog-literals.mjs": {
-    "mtime": 1785311169.1236184,
-    "ast_hash": "8d3dfb593d5f0521a4ca834e00897c78",
+    "mtime": 1785337928.9437332,
+    "ast_hash": "efc113a7205629d6d3d2f2527f2ed0e3",
     "semantic_hash": ""
   },
   "apps/web/shared/persist/safe-persist.test.ts": {
@@ -10120,7 +10110,7 @@
     "semantic_hash": ""
   },
   "apps/web/shared/sports-catalog/sports-disciplines.contract.ts": {
-    "mtime": 1785225041.1049993,
+    "mtime": 1785361493.7135725,
     "ast_hash": "d5000cabce1fe4de3867b3151c5f9057",
     "semantic_hash": ""
   },
@@ -10130,12 +10120,12 @@
     "semantic_hash": ""
   },
   "apps/web/shared/sports-catalog/sports.contract.ts": {
-    "mtime": 1785240779.3773775,
+    "mtime": 1785361493.7146711,
     "ast_hash": "22ea20f4430b2e4985a90d190f1f6aae",
     "semantic_hash": ""
   },
   "apps/web/shared/sports-catalog/use-sports-catalog.ts": {
-    "mtime": 1785225041.1080115,
+    "mtime": 1785361493.715683,
     "ast_hash": "5cbb47e8dfc1102eff66d54524f19a79",
     "semantic_hash": ""
   },
@@ -10150,8 +10140,8 @@
     "semantic_hash": ""
   },
   "apps/web/tests/unit/new-session-modal.test.tsx": {
-    "mtime": 1785319893.3309045,
-    "ast_hash": "846abadc122f1a8f074c76560209f668",
+    "mtime": 1785337928.9573884,
+    "ast_hash": "9ded58fdbd07e82a14d135ec33d236eb",
     "semantic_hash": ""
   },
   "apps/web/tests/unit/session-editor-mappers.test.ts": {
@@ -10195,48 +10185,48 @@
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-grafica-tab.tsx": {
-    "mtime": 1785327289.4175508,
-    "ast_hash": "731e4666eaab27c6d14b088acab5370e",
+    "mtime": 1785337928.9122007,
+    "ast_hash": "2915d33d8d75b48e4c3404eb241cd4dd",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-material-tab.tsx": {
-    "mtime": 1785327432.150728,
-    "ast_hash": "1185742207a59d7940b849c706460740",
+    "mtime": 1785337928.914321,
+    "ast_hash": "18dd9a678988972d7cbfc83dd66cd81a",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-performance-tab.tsx": {
-    "mtime": 1785327289.3969166,
-    "ast_hash": "b4cb183623b33cc6405256fde533e8f1",
+    "mtime": 1785337928.916317,
+    "ast_hash": "679ca88f8f731fc0407044a42b6bc5bc",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-resumen-tab.tsx": {
-    "mtime": 1785319873.0368044,
-    "ast_hash": "f3bb1482bd09ece1db5cd465eddfafd3",
+    "mtime": 1785337928.9192035,
+    "ast_hash": "cf2659b907012f97b9f5f9dd960a02f5",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-sesiones-tab.tsx": {
-    "mtime": 1785319873.0398073,
-    "ast_hash": "d854873031307e261b957012ef3a4721",
+    "mtime": 1785337928.9211566,
+    "ast_hash": "8bc35d962b841fbcd2005a009818adce",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-siku-tab.tsx": {
-    "mtime": 1785327533.3904245,
-    "ast_hash": "f5c7927b3cdd3c6ea5e892c4be053203",
+    "mtime": 1785337928.92346,
+    "ast_hash": "061b5b7120633123f9bc0f5b0ce2e53e",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-social-tab.tsx": {
-    "mtime": 1785319873.046331,
-    "ast_hash": "3db5c4648b2f4d7e67bb79abeb82a5d3",
+    "mtime": 1785337928.9254591,
+    "ast_hash": "3d62ca8d1ae0b36ae8de72fba2a15daa",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-trayecto-tab.tsx": {
-    "mtime": 1785319873.0493305,
-    "ast_hash": "39c3efd2665efc37494eff6fb821e6cd",
+    "mtime": 1785337928.927971,
+    "ast_hash": "98f20361c2baf0c6c485aac96abe586d",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-ui-mock.ts": {
-    "mtime": 1785327432.1527398,
-    "ast_hash": "c8efdb5be4c2c8c6c3c367870ae32097",
+    "mtime": 1785337928.930637,
+    "ast_hash": "613771118f985a129504954829a1cd74",
     "semantic_hash": ""
   },
   "apps/web/features/planning/calendar/components/session-detail-ui-types.ts": {
@@ -10272,6 +10262,46 @@
   "apps/web/tests/unit/api-client-locale.test.ts": {
     "mtime": 1785322259.6357396,
     "ast_hash": "20b18568e0905e6d444299a7e36a2ba6",
+    "semantic_hash": ""
+  },
+  "apps/web/features/onboarding/components/step-deportes-view.test.tsx": {
+    "mtime": 1785337928.8739321,
+    "ast_hash": "d3b25df9950af8b018aba2474e1f2160",
+    "semantic_hash": ""
+  },
+  "apps/web/features/onboarding/lib/sport-options.test.ts": {
+    "mtime": 1785337928.88492,
+    "ast_hash": "2aade79567b66c97e9162ff7dfc1d419",
+    "semantic_hash": ""
+  },
+  "apps/web/features/onboarding/lib/sport-options.ts": {
+    "mtime": 1785361493.7027936,
+    "ast_hash": "142c771012b2d30a78b0a05e4826d8a2",
+    "semantic_hash": ""
+  },
+  "apps/web/features/planning/calendar/components/session-detail-tabs/session-detail-tabs-contrast.test.ts": {
+    "mtime": 1785337928.9264586,
+    "ast_hash": "b349bbd0aad8be3cce1749c933c7e894",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/sport-icons/custom-icon-assets.ts": {
+    "mtime": 1785337928.9412246,
+    "ast_hash": "ebf1e7b2c3df154963a3f27763f698af",
+    "semantic_hash": ""
+  },
+  "apps/web/shared/design/svg-paint-attributes.test.ts": {
+    "mtime": 1785337928.947744,
+    "ast_hash": "7260a06e024538566baca72484c9bd31",
+    "semantic_hash": ""
+  },
+  "apps/web/shared/sports-catalog/hardcoded-sports-list.test.ts": {
+    "mtime": 1785337928.9492552,
+    "ast_hash": "d2bffd1e2f440c12ec0cbf4c817526c7",
+    "semantic_hash": ""
+  },
+  "test-schema.ts": {
+    "mtime": 1785329264.3442142,
+    "ast_hash": "6b0faffd201466ae833084abc782065f",
     "semantic_hash": ""
   }
 }
