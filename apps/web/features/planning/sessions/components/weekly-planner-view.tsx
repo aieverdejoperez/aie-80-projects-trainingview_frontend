@@ -4,7 +4,7 @@
 'use client';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
-import { PLANNING_DICTIONARIES, type PlanningDict } from '@/lib/i18n/dictionaries/planning';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
@@ -185,7 +185,6 @@ function DayColumn({
   onSelectSession,
   onCreateSession,
   onMoveSession,
-  dict,
 }: {
   dayLabel: string;
   dayNumber?: number;
@@ -200,7 +199,6 @@ function DayColumn({
     dayIndex?: number,
   ) => void;
   onMoveSession?: (sessionId: string, targetDayIndex: number) => void;
-  dict: PlanningDict;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const isRest = sessions.length === 0 && !tss;
@@ -212,7 +210,7 @@ function DayColumn({
         isDragOver
           ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] ring-2 ring-[color:var(--color-primary)]/50 scale-[1.02] shadow-lg'
           : isToday
-            ? 'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/40 shadow-xs'
+            ? 'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/50 shadow-sm'
             : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-border-strong)]',
       )}
       onDragOver={(e) => {
@@ -281,9 +279,7 @@ function DayColumn({
       {isRest && !isDragOver && (
         <div className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] border-2 border-dashed border-[color:var(--color-border)] py-4 text-center transition-colors">
           <Moon size={16} strokeWidth={1.5} className="text-[color:var(--color-text-muted)]" />
-          <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">
-            {dict.calendar.day_empty}
-          </span>
+          <span className="text-2xs font-bold text-[color:var(--color-text-muted)]">Descanso</span>
         </div>
       )}
 
@@ -302,15 +298,11 @@ function DayColumn({
         <div className="flex items-center gap-1.5">
           <Plus size={16} strokeWidth={2} />
           {isDragOver ? (
-            <span className="text-xs font-bold">{dict.calendar.day_no_sessions}</span>
+            <span className="text-xs font-bold">Mover a este día</span>
           ) : (
             <>
-              <span className="text-xs font-bold group-hover/drop:hidden">
-                {dict.calendar.visibility_origin_activity}
-              </span>
-              <span className="text-xs font-bold hidden group-hover/drop:inline">
-                {dict.calendar.new_session}
-              </span>
+              <span className="text-xs font-bold group-hover/drop:hidden">Soltar</span>
+              <span className="text-xs font-bold hidden group-hover/drop:inline">Añadir</span>
             </>
           )}
         </div>
@@ -655,32 +647,39 @@ function LibraryPanel({
 // ─── HERO BAR: days bars chart ────────────────────────────────────────────────
 function DayBarsChart({
   weekDays,
+  sessions,
   todayIndex,
 }: {
   weekDays?: { dayNumber: number; tss?: number }[];
+  sessions?: WeeklyPlannerViewProps['sessions'];
   todayIndex: number;
 }) {
-  const fallbackHeights = [20, 25, 12, 3, 42, 33, 27];
-
   return (
     <div className="flex flex-col items-center gap-1.5">
       {/* Bars */}
-      <div className="flex items-end gap-2.5">
+      <div className="flex items-end gap-2.5 h-[44px]">
         {WEEKDAY_SHORT.map((label, i) => {
-          const dayTss = weekDays?.[i]?.tss;
-          const h = dayTss
-            ? Math.min(Math.max(Math.round((dayTss / 120) * 42), 4), 45)
-            : (fallbackHeights[i] ?? 12);
+          const daySessions = sessions?.filter((s) => s.dayIndex === i) ?? [];
+          const sessionTss = daySessions.reduce((acc, curr) => acc + (curr.tss ?? 0), 0);
+          const dayTss = weekDays?.[i]?.tss ?? sessionTss;
+          const hasContent = dayTss > 0 || daySessions.length > 0;
+          const h = hasContent ? Math.min(Math.max(Math.round((dayTss / 120) * 38), 10), 42) : 4;
           const isToday = i === todayIndex;
+
           return (
             <div
               key={label}
-              className="w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom"
+              title={`${label}: ${dayTss} TSS`}
+              className={cn(
+                'w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom',
+                isToday
+                  ? 'bg-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary)]/40 shadow-2xs'
+                  : hasContent
+                    ? 'bg-[color:var(--color-primary)]/85'
+                    : 'bg-[color:var(--color-surface-inset)]',
+              )}
               style={{
                 height: `${h}px`,
-                backgroundColor: isToday
-                  ? 'var(--color-text-strong)'
-                  : 'var(--color-surface-inset)',
               }}
             />
           );
@@ -688,10 +687,15 @@ function DayBarsChart({
       </div>
       {/* Labels */}
       <div className="flex gap-2.5">
-        {WEEKDAY_SHORT.map((label) => (
+        {WEEKDAY_SHORT.map((label, i) => (
           <span
             key={label}
-            className="w-[22px] text-center text-xs font-black text-[color:var(--color-text-strong)] tracking-wider"
+            className={cn(
+              'w-[22px] text-center text-xs font-black tracking-wider',
+              i === todayIndex
+                ? 'text-[color:var(--color-primary-dark)]'
+                : 'text-[color:var(--color-text-strong)]',
+            )}
           >
             {label}
           </span>
@@ -774,7 +778,7 @@ export function WeeklyPlannerView({
             <div
               className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
               role="tablist"
-              aria-label={dict.calendar.view_tabs_label}
+              aria-label="Vista del calendario"
             >
               <Button
                 type="button"
@@ -854,9 +858,9 @@ export function WeeklyPlannerView({
           </div>
         </div>
 
-        {/* CENTER: 7-day bars chart — 1:1 Figma Screenshot */}
+        {/* CENTER: 7-day bars chart */}
         <div className="flex items-center justify-center">
-          <DayBarsChart weekDays={weekDays} todayIndex={todayIndex} />
+          <DayBarsChart weekDays={weekDays} sessions={sessions} todayIndex={todayIndex} />
         </div>
 
         {/* RIGHT: Stats */}
@@ -908,15 +912,12 @@ export function WeeklyPlannerView({
 
       {/* ── PHASE BAR ──────────────────────────────────────────────── */}
       <div className="flex shrink-0 items-center gap-3 px-2">
-        {/* Phase dots */}
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-primary)]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-primary)]" />
-          <span className="relative h-2.5 w-2.5">
-            <span className="absolute inset-0 rounded-full bg-[color:var(--color-primary)]/75 animate-ping" />
-            <span className="relative block h-2.5 w-2.5 rounded-full bg-[color:var(--color-text-muted)]" />
-          </span>
-          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-border)]" />
+        {/* Phase capsules (1:1 Figma SVG) */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="h-2 w-6 rounded-[3px] bg-[color:var(--color-border)]" />
+          <span className="h-2 w-6 rounded-[3px] bg-[color:var(--color-border)]" />
+          <span className="h-2 w-6 rounded-[3px] bg-[color:var(--color-primary)] shadow-2xs" />
+          <span className="h-2 w-6 rounded-[3px] bg-[color:var(--color-surface-inset)]" />
         </div>
         <span className="shrink-0 text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]">
           FASE DE CARGA · SEMANA 3 DE 4
@@ -956,7 +957,6 @@ export function WeeklyPlannerView({
                   onSelectSession={onSelectSession}
                   onCreateSession={handleCreateSessionFromView}
                   onMoveSession={onMoveSession}
-                  dict={dict}
                 />
               );
             })}
