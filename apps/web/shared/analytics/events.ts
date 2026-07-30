@@ -258,6 +258,38 @@ export const Events = {
     category: 'analytics',
     description: 'User discarded unsaved profile changes.',
   },
+  'settings.profile.tab.account': {
+    category: 'analytics',
+    description: 'User opened the account profile tab.',
+  },
+  'settings.profile.tab.athlete': {
+    category: 'analytics',
+    description: 'User opened the athlete profile tab.',
+  },
+  'settings.profile.athlete.discipline.add': {
+    category: 'analytics',
+    description: 'User added a discipline to the athlete profile.',
+  },
+  'settings.profile.athlete.discipline.remove': {
+    category: 'analytics',
+    description: 'User removed a discipline from the athlete profile.',
+  },
+  'settings.profile.athlete.zones.save': {
+    category: 'analytics',
+    description: 'User saved custom athlete intensity zones.',
+  },
+  'settings.profile.athlete.zones.discard': {
+    category: 'analytics',
+    description: 'User discarded unsaved athlete intensity zone changes.',
+  },
+  'settings.profile.athlete.zones.update_system': {
+    category: 'analytics',
+    description: 'User explicitly updated athlete zones from the system catalog.',
+  },
+  'settings.profile.athlete.zones.keep_custom': {
+    category: 'analytics',
+    description: 'User kept a divergent system snapshot as a custom configuration.',
+  },
   'settings.profile.avatar.change': {
     category: 'analytics',
     description: 'User opened the avatar file picker.',

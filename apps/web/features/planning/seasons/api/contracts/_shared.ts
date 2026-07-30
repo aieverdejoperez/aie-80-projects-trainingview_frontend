@@ -106,8 +106,11 @@ export const SessionCategorySchema = z.enum([
 ]);
 export type SessionCategory = z.infer<typeof SessionCategorySchema>;
 
-// Zona de intensidad fisiológica (modelo 5 zonas) para el desglose por sesión.
-export const TrainingZoneSchema = z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']);
+// Código snapshot de la zona configurada por el atleta (Z1, Z2A, Z10...).
+export const TrainingZoneSchema = z
+  .string()
+  .trim()
+  .regex(/^Z\d+[A-Z]?$/, 'Código de zona no válido');
 export type TrainingZone = z.infer<typeof TrainingZoneSchema>;
 
 // Reparto de tiempo/distancia por zona dentro de una sesión.

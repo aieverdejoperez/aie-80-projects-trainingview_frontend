@@ -446,7 +446,13 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
       // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
       // color aproximados.
-      (event) => presentationOf(event, resolveSportPresentation),
+      (event) => {
+        const presentation = presentationOf(event, resolveSportPresentation);
+        return {
+          sport: presentation.sport,
+          sportColor: presentation.sportColor,
+        };
+      },
     );
   }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
