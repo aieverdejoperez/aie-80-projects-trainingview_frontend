@@ -19,7 +19,9 @@ import {
   useSeasonStore,
   withSeasonSlug,
 } from '@/features/planning/seasons';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
   NAV_ROLE_LABEL,
@@ -311,6 +313,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
 
   const { id: activeId, name: activeName } = useActiveSeason(userId);
+  const planningText = useDict(PLANNING_DICTIONARIES).seasons;
   const seasons = useOwnedSeasons(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
@@ -379,6 +382,37 @@ function SeasonSelector({ userId }: { userId: string | null }) {
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
+          <nav aria-label="Opciones de temporada" className="flex flex-col gap-0.5">
+            <Link
+              href={ROUTES.app.season.seasons()}
+              onClick={() => setOpen(false)}
+              aria-current={
+                isRouteActive(pathname, ROUTES.app.season.seasons()) ? 'page' : undefined
+              }
+              className={cn(
+                'rounded-md px-2.5 py-2 text-sm transition-colors',
+                isRouteActive(pathname, ROUTES.app.season.seasons())
+                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {planningText.my_seasons}
+            </Link>
+            <Link
+              href={ROUTES.app.training.explore()}
+              onClick={() => setOpen(false)}
+              aria-current={isTrainingExploreRoute(pathname) ? 'page' : undefined}
+              className={cn(
+                'rounded-md px-2.5 py-2 text-sm transition-colors',
+                isTrainingExploreRoute(pathname)
+                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {planningText.explore}
+            </Link>
+          </nav>
+          <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
           <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
             {seasons.map((p) => {
               const isActive = p.id === activeId;
@@ -441,7 +475,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none cursor-pointer"
           >
             <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
-            Nueva temporada
+            {planningText.new_season}
           </button>
         </PopoverContent>
       </Popover>
@@ -466,6 +500,15 @@ function SeasonSelector({ userId }: { userId: string | null }) {
       />
     </div>
   );
+}
+
+function isTrainingExploreRoute(pathname: string): boolean {
+  return [
+    ROUTES.app.training.explore(),
+    ROUTES.app.training.seasons(),
+    ROUTES.app.training.planifications(),
+    ROUTES.app.training.activities(),
+  ].some((route) => isRouteActive(pathname, route));
 }
 
 function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {

@@ -28,6 +28,14 @@
     "app.feed": "/feed",
     "app.messages": "/messages",
     "app.library": "/library",
+    "app.training": "/training",
+    "app.training.explore": "/training/explore",
+    "app.training.seasons": "/training/seasons",
+    "app.training.seasons.byId": "/training/seasons/[seasonId]",
+    "app.training.planifications": "/training/planifications",
+    "app.training.planifications.byId": "/training/planifications/[planificationId]",
+    "app.training.activities": "/training/activities",
+    "app.training.activities.byId": "/training/activities/[activityId]",
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
     "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
@@ -282,6 +290,50 @@
         "feature": "planning/library",
         "screen": "library"
       }
+    },
+    {
+      "key": "app.training",
+      "path": "/training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.explore",
+      "path": "/training/explore",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/explorer",
+        "screen": "training-explorer"
+      }
+    },
+    {
+      "key": "app.training.seasons",
+      "path": "/training/seasons",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.seasons.byId",
+      "path": "/training/seasons/[seasonId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications",
+      "path": "/training/planifications",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications.byId",
+      "path": "/training/planifications/[planificationId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities",
+      "path": "/training/activities",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities.byId",
+      "path": "/training/activities/[activityId]",
+      "kind": "app-screen"
     },
     {
       "key": "app.season",

@@ -777,6 +777,32 @@ export const Events = {
     category: 'analytics',
     description: 'User opened a library item.',
   },
+  'app.training.explore.resource_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer resource type.',
+    props: { resource: ['season', 'planification', 'activity'] },
+  },
+  'app.training.explore.scope_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer scope.',
+    props: { scope: ['own', 'public', 'all'] },
+  },
+  'app.training.explore.load_more': {
+    category: 'analytics',
+    description: 'User loaded another training explorer page.',
+  },
+  'app.training.explore.open': {
+    category: 'analytics',
+    description: 'User opened a training explorer resource.',
+  },
+  'app.training.explore.retry': {
+    category: 'analytics',
+    description: 'User retried loading the training explorer.',
+  },
+  'app.training.explore.back': {
+    category: 'analytics',
+    description: 'User returned to the training explorer.',
+  },
   'planning.coaches.invite': {
     category: 'analytics',
     description: 'User invited a coach.',
