@@ -361,9 +361,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     x="12%"
                     y="14"
                     fill={
-                      selectedLapName === 'V1'
-                        ? '[color:var(--color-stream-speed)]'
-                        : '[color:var(--color-label)]'
+                      selectedLapName === 'V1' ? 'var(--color-stream-speed)' : 'var(--color-label)'
                     }
                     fontSize="10"
                     fontWeight="bold"
@@ -379,9 +377,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     x="35%"
                     y="14"
                     fill={
-                      selectedLapName === 'V2'
-                        ? '[color:var(--color-stream-speed)]'
-                        : '[color:var(--color-label)]'
+                      selectedLapName === 'V2' ? 'var(--color-stream-speed)' : 'var(--color-label)'
                     }
                     fontSize="10"
                     fontWeight="bold"
@@ -397,9 +393,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     x="58%"
                     y="14"
                     fill={
-                      selectedLapName === 'V3'
-                        ? '[color:var(--color-stream-speed)]'
-                        : '[color:var(--color-label)]'
+                      selectedLapName === 'V3' ? 'var(--color-stream-speed)' : 'var(--color-label)'
                     }
                     fontSize="10"
                     fontWeight="bold"
@@ -415,9 +409,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     x="85%"
                     y="14"
                     fill={
-                      selectedLapName === 'V4'
-                        ? '[color:var(--color-stream-speed)]'
-                        : '[color:var(--color-label)]'
+                      selectedLapName === 'V4' ? 'var(--color-stream-speed)' : 'var(--color-label)'
                     }
                     fontSize="10"
                     fontWeight="bold"
@@ -438,7 +430,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y="0"
                         width={`${activeMetrics.spanPct}%`}
                         height="70"
-                        fill="[color:var(--color-border)]"
+                        fill="var(--color-border)"
                         opacity="0.55"
                       />
                       <line
@@ -446,7 +438,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.minPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -455,7 +447,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.maxPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -464,14 +456,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="35"
                         r="3.5"
-                        fill="[color:var(--color-stream-speed)]"
+                        fill="var(--color-stream-speed)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -483,14 +475,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-stream-speed)]"
+                        stroke="var(--color-stream-speed)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="35"
                         r="3.5"
-                        fill="[color:var(--color-stream-speed)]"
+                        fill="var(--color-stream-speed)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -499,12 +491,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
 
                   <path
                     d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30 L 800 70 L 0 70 Z"
-                    fill="[color:var(--color-stream-speed)]"
+                    fill="var(--color-stream-speed)"
                     opacity="0.12"
                   />
                   <path
                     d="M 0 45 Q 100 25 200 40 T 400 20 T 600 50 T 800 30"
-                    stroke="[color:var(--color-stream-speed)]"
+                    stroke="var(--color-stream-speed)"
                     strokeWidth="2.5"
                   />
                 </svg>
@@ -517,7 +509,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                     transform: 'translateX(-50%)',
                   }}
                 >
-                  <span className="rounded-md bg-[color:var(--color-primary-light)] px-2 py-0.5 text-3xs font-black text-[color:var(--color-on-primary)] uppercase">
+                  <span className="rounded-md bg-[color:var(--color-primary)] px-2 py-0.5 text-3xs font-black text-black uppercase">
                     {activeMetrics.label}
                   </span>
                   <span>
@@ -565,7 +557,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y="0"
                         width={`${activeMetrics.spanPct}%`}
                         height="70"
-                        fill="[color:var(--color-border)]"
+                        fill="var(--color-border)"
                         opacity="0.55"
                       />
                       <line
@@ -573,7 +565,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.minPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -582,7 +574,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.maxPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -591,14 +583,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="27"
                         r="3.5"
-                        fill="[color:var(--color-stream-hr)]"
+                        fill="var(--color-stream-hr)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -610,14 +602,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-stream-hr)]"
+                        stroke="var(--color-stream-hr)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="27"
                         r="3.5"
-                        fill="[color:var(--color-stream-hr)]"
+                        fill="var(--color-stream-hr)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -626,12 +618,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
 
                   <path
                     d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45 L 800 70 L 0 70 Z"
-                    fill="[color:var(--color-stream-hr)]"
+                    fill="var(--color-stream-hr)"
                     opacity="0.1"
                   />
                   <path
                     d="M 0 50 Q 100 35 200 45 T 400 25 T 600 40 T 800 45"
-                    stroke="[color:var(--color-stream-hr)]"
+                    stroke="var(--color-stream-hr)"
                     strokeWidth="2.5"
                   />
                 </svg>
@@ -665,7 +657,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y="0"
                         width={`${activeMetrics.spanPct}%`}
                         height="70"
-                        fill="[color:var(--color-border)]"
+                        fill="var(--color-border)"
                         opacity="0.55"
                       />
                       <line
@@ -673,7 +665,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.minPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -682,7 +674,7 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.maxPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
@@ -691,14 +683,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-label)]"
+                        stroke="var(--color-label)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="32"
                         r="3.5"
-                        fill="[color:var(--color-stream-power)]"
+                        fill="var(--color-stream-power)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -710,14 +702,14 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
                         y1="0"
                         x2={`${activeMetrics.centerPct}%`}
                         y2="70"
-                        stroke="[color:var(--color-stream-power)]"
+                        stroke="var(--color-stream-power)"
                         strokeWidth="1.5"
                       />
                       <circle
                         cx={`${activeMetrics.centerPct}%`}
                         cy="32"
                         r="3.5"
-                        fill="[color:var(--color-stream-power)]"
+                        fill="var(--color-stream-power)"
                         stroke="var(--color-surface)"
                         strokeWidth="2"
                       />
@@ -726,12 +718,12 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
 
                   <path
                     d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25 L 800 70 L 0 70 Z"
-                    fill="[color:var(--color-stream-power)]"
+                    fill="var(--color-stream-power)"
                     opacity="0.1"
                   />
                   <path
                     d="M 0 40 L 50 30 L 100 45 L 150 25 L 200 35 L 250 30 L 300 50 L 350 25 L 400 20 L 450 35 L 500 30 L 550 45 L 600 25 L 650 40 L 700 30 L 750 35 L 800 25"
-                    stroke="[color:var(--color-stream-power)]"
+                    stroke="var(--color-stream-power)"
                     strokeWidth="2.5"
                   />
                 </svg>
@@ -789,22 +781,22 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
             >
               <path
                 d="M 0 40 Q 200 25 400 35 T 800 30"
-                stroke="[color:var(--color-border)]"
+                stroke="var(--color-border)"
                 strokeWidth="2"
               />
               <path
                 d="M 0 35 Q 200 30 400 25 T 800 40"
-                stroke="[color:var(--color-label)]"
+                stroke="var(--color-label)"
                 strokeWidth="2"
               />
               <path
                 d="M 0 25 Q 200 15 400 20 T 800 25"
-                stroke="[color:var(--color-text-strong)]"
+                stroke="var(--color-text-strong)"
                 strokeWidth="3"
               />
               <path
                 d="M 0 45 Q 200 40 400 48 T 800 50"
-                stroke="[color:var(--color-stream-power)]"
+                stroke="var(--color-stream-power)"
                 strokeWidth="2.5"
               />
             </svg>
@@ -822,13 +814,9 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
         </div>
 
         {/* Siku AI Insight Banner (1:1 FIGMA NODE 18682:59255 EXACT SOFT LIME CARD & NEON SPARKLES) */}
-        <div className="flex items-center gap-3.5 rounded-2xl bg-[color:var(--color-primary-soft)] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[color:var(--color-primary-light)] shadow-2xs">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-[color:var(--color-primary-light)] text-[color:var(--color-on-primary)] shrink-0 shadow-xs">
-            <Sparkles
-              size={18}
-              strokeWidth={2.5}
-              className="text-[color:var(--color-on-primary)]"
-            />
+        <div className="flex items-center gap-3.5 rounded-2xl bg-[color:var(--color-primary-light)] p-4 text-xs font-bold text-[color:var(--color-text-strong)] border border-[color:var(--color-primary-light)] shadow-2xs">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[color:var(--color-primary)] text-black shrink-0 shadow-xs">
+            <Sparkles size={18} strokeWidth={2.5} className="text-black" />
           </div>
           <span className="text-[color:var(--color-text-strong)] font-bold leading-relaxed">
             {sukuText}

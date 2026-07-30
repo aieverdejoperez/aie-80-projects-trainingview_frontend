@@ -18,11 +18,14 @@ const buttonVariants = cva(
           'bg-transparent text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
         danger: 'bg-[color:var(--color-danger)] text-white hover:brightness-95',
         link: 'bg-transparent text-[color:var(--color-text-strong)] hover:underline p-0 h-auto',
+        outline:
+          'border border-[color:var(--color-border)] bg-transparent hover:bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]',
       },
       size: {
         sm: 'h-9 px-3 text-sm',
         md: 'h-11 px-4',
         lg: 'h-12 px-5 text-md',
+        icon: 'h-10 w-10 p-0',
       },
       full: {
         true: 'w-full',

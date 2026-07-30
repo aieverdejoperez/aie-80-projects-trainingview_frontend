@@ -14,7 +14,6 @@ import { SportIcon } from '@/components/ui/sport-icon';
 import type { ExperienceLevel } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/shared/utils/cn';
 import { ChevronRight, Sparkles } from 'lucide-react';
 
@@ -42,6 +41,7 @@ const QUIZ_OPTIONS: ReadonlyArray<{ score: number; label: string }> = [
 export function StepNivelView(props: StepNivelViewProps) {
   const {
     sports,
+    sportNames,
     entries,
     mode,
     quizSport,
@@ -59,6 +59,8 @@ export function StepNivelView(props: StepNivelViewProps) {
 
   const t = useDict(ONBOARDING_DICTIONARIES);
   const isAiFlow = mode === 'ai_intro' || mode === 'ai_quiz' || mode === 'ai_result';
+  /** Nombre del catálogo; si no lo resuelve, el propio `code`. Nunca el de otro deporte. */
+  const nameOf = (code: string) => sportNames[code] ?? code;
 
   return (
     <WizardShell
@@ -94,8 +96,8 @@ export function StepNivelView(props: StepNivelViewProps) {
       {!isAiFlow && sports.length > 0 && (
         <div className="flex flex-col gap-3" data-component-id="CMP-R004.C030-OBR-LevelCards">
           {entries.map((entry) => {
-            const sport = SPORTS_CATALOG.find((s) => s.slug === entry.sport);
-            if (!sport) return null;
+            // Se pinta SIEMPRE: el deporte lo eligió el atleta en el paso anterior y
+            // saltárselo por no encontrarlo en una lista le borraría el nivel sin avisar.
             const levelIdx = Math.max(0, LEVELS.indexOf(entry.level));
             return (
               <div
@@ -104,11 +106,11 @@ export function StepNivelView(props: StepNivelViewProps) {
               >
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                    <SportIcon sport={entry.sport} size={22} fill />
+                    <SportIcon sport={entry.sport} size={22} />
                   </span>
                   <div className="flex flex-1 flex-col">
                     <h3 className="text-base font-semibold text-[color:var(--color-text-strong)]">
-                      {t.deportes.sport_labels[entry.sport]}
+                      {nameOf(entry.sport)}
                     </h3>
                     <span className="text-xs text-[color:var(--color-text-muted)]">
                       {entry.experience_years} {t.nivel.experience_unit}
@@ -133,7 +135,7 @@ export function StepNivelView(props: StepNivelViewProps) {
                     )
                   }
                   className="w-full accent-[color:var(--color-primary)]"
-                  aria-label={`${t.deportes.sport_labels[entry.sport]} — ${t.nivel.title}`}
+                  aria-label={`${nameOf(entry.sport)} — ${t.nivel.title}`}
                 />
                 <div className="mt-1 flex justify-between text-2xs text-[color:var(--color-text-faint)]">
                   {LEVELS.map((lvl) => (
@@ -227,7 +229,7 @@ export function StepNivelView(props: StepNivelViewProps) {
             >
               {sports.map((s) => (
                 <option key={s} value={s}>
-                  {t.deportes.sport_labels[s]}
+                  {nameOf(s)}
                 </option>
               ))}
             </select>

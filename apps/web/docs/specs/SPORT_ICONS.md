@@ -65,9 +65,9 @@ Naming canónico: `<icon-id>.svg` donde `<icon-id>` es:
 - `SportSlug` del catálogo onboarding (`running`, `trail`, `cycling`...) si el icono representa un deporte canónico
 - Identificador de modalidad (`mtb`, `swim-pool`, `swim-open`, `gravel`, `indoor`...) si es una sub-modalidad sin SportSlug propio
 
-### Paso 5 — Registrar en `sport-icon-assets.ts`
+### Paso 5 — Registrar en `custom-icon-assets.ts`
 
-Editar `frontend/lib/onboarding/sport-icon-assets.ts`:
+Editar `frontend/lib/sport-icons/custom-icon-assets.ts`:
 
 ```ts
 export const CUSTOM_ICONS: Record<string, string> = {
@@ -89,7 +89,7 @@ export const ACTIVITY_TO_CUSTOM_ICON: Record<string, string> = {
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  REGISTRIES (lib/onboarding/sport-icon-assets.ts)              │
+│  REGISTRIES (lib/sport-icons/custom-icon-assets.ts)              │
 ├─────────────────────────────────────────────────────────────────┤
 │  CUSTOM_ICONS:           icon-id → /sport-icons/<id>.svg       │
 │  ACTIVITY_TO_CUSTOM_ICON: activity.id → icon-id                 │
@@ -145,7 +145,7 @@ export const ACTIVITY_TO_CUSTOM_ICON: Record<string, string> = {
 | `nu-session` | Suplementación | `supplementation` | `/sport-icons/supplementation.svg` |
 | `nu-plan` | Alimentación | `alimentacion` | `/sport-icons/alimentacion.svg` |
 
-Para regenerar este snapshot: `node -e "console.log(require('./frontend/lib/onboarding/sport-icon-assets').ACTIVITY_TO_CUSTOM_ICON)"`.
+Para regenerar este snapshot: `node -e "console.log(require('./frontend/lib/sport-icons/custom-icon-assets').ACTIVITY_TO_CUSTOM_ICON)"`.
 
 ---
 
@@ -209,8 +209,8 @@ Lugares de la app donde se renderiza un sport-icon custom:
 [ ] 3. Aplicar script flatten Python (§2.3) hasta tener ≤5 colores planos
 [ ] 4. Verificar:  grep -oh '#[0-9A-Fa-f]\{6\}' file.svg | sort -u
 [ ] 5. Drop en frontend/public/sport-icons/<icon-id>.svg
-[ ] 6. Añadir entrada en CUSTOM_ICONS (sport-icon-assets.ts)
-[ ] 7. Añadir entrada en ACTIVITY_TO_CUSTOM_ICON (sport-icon-assets.ts)
+[ ] 6. Añadir entrada en CUSTOM_ICONS (custom-icon-assets.ts)
+[ ] 7. Añadir entrada en ACTIVITY_TO_CUSTOM_ICON (custom-icon-assets.ts)
 [ ] 8. (Si aplica) Añadir customSportIcon a META en calendar-utils.ts
 [ ] 9. (Si aplica) Añadir ActivityType nuevo + cases en switches (calendar-types, getLane, laneOfType)
 [ ] 10. Actualizar tabla snapshot de §4 de este documento
@@ -274,7 +274,7 @@ Caso simple: cambiar `trail.svg` por una versión nueva.
 
 ## 12. Referencias cruzadas
 
-- [`lib/onboarding/sport-icon-assets.ts`](../lib/onboarding/sport-icon-assets.ts) — registries
+- [`lib/sport-icons/custom-icon-assets.ts`](../lib/sport-icons/custom-icon-assets.ts) — registries
 - [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) — componentes `<SportIcon>` + `<ActivityIcon>`
 - [`lib/data/calendar-utils.ts`](../lib/data/calendar-utils.ts) — `ActivityMeta.customSportIcon` + META
 - [`lib/data/calendar-types.ts`](../lib/data/calendar-types.ts) — `ActivityType` enum

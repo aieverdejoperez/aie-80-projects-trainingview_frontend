@@ -3,14 +3,24 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DISCIPLINE_ID = '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
+const SPORT_ID = 'a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b';
 const createActivity = vi.fn();
 const DISCIPLINES = [
   {
     id: DISCIPLINE_ID,
-    sportId: 'a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b',
+    sportId: SPORT_ID,
     code: 'running',
     name: 'Carrera',
     isActive: true,
+  },
+];
+const SPORTS = [
+  {
+    id: SPORT_ID,
+    code: 'running',
+    name: 'Running',
+    isActive: true,
+    colorHex: '#1E824C',
   },
 ];
 
@@ -36,13 +46,22 @@ vi.mock('@/shared/sports-catalog', async (importOriginal) => {
     ...actual,
     useSportDisciplinesQuery: () => ({
       data: DISCIPLINES,
+      isPending: false,
+      isError: false,
+    }),
+    useSportsQuery: () => ({
+      data: SPORTS,
+      isPending: false,
+      isError: false,
     }),
   };
 });
 
 vi.mock('@/shared/athlete-profile', () => ({
-  athleteIntensityZoneCode: (zone: { zoneNumber: number; subzoneCode: string | null }) =>
-    `Z${zone.zoneNumber}${zone.subzoneCode ?? ''}`,
+  athleteIntensityZoneCode: (zone: {
+    zoneNumber: number;
+    subzoneCode: string | null;
+  }) => `Z${zone.zoneNumber}${zone.subzoneCode ?? ''}`,
   useAthleteProfileQuery: () => ({
     isPending: false,
     data: {
@@ -80,19 +99,23 @@ vi.mock('@tanstack/react-query', () => ({
 describe('NewSessionModal athlete intensity zones', () => {
   beforeEach(() => {
     createActivity.mockReset();
-    createActivity.mockResolvedValue({ eventId: '33333333-3333-4333-8333-333333333333' });
+    createActivity.mockResolvedValue({
+      eventId: '33333333-3333-4333-8333-333333333333',
+    });
   });
 
   it('loads the selected discipline zones and stores their minute allocation in the snapshot', async () => {
     render(<NewSessionModal open initialDate="2026-07-30" onClose={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Running' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Carrera' }));
+    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
     fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
       target: { value: 'Rodaje personalizado' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Z0A' }));
     fireEvent.click(screen.getByRole('button', { name: 'Z1B' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar sesión' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
 
     await waitFor(() => expect(createActivity).toHaveBeenCalledTimes(1));
     expect(createActivity).toHaveBeenCalledWith(

@@ -43,7 +43,9 @@ interface SessionDetailSesionesTabProps {
 }
 
 export function SessionDetailSesionesTab({
-  sportName = 'cycling',
+  // Sin default: `= 'cycling'` bajaba al `sport` de la sesión que se aplica desde la
+  // biblioteca, así que una sesión sin deporte resuelto se guardaba como ciclismo.
+  sportName,
   sportColor,
 }: SessionDetailSesionesTabProps) {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -208,7 +210,7 @@ export function SessionDetailSesionesTab({
       <div className="flex items-center gap-2">
         <div
           className="flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black shadow-2xs border border-[color:var(--color-accent-strong)]"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-strong)' }}
+          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-on-primary)' }}
         >
           <SportGlyph name={sportName} size={16} />
           <span className="capitalize">{sportName === 'cycling' ? 'Ciclismo' : sportName}</span>
@@ -238,7 +240,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -247,7 +249,7 @@ export function SessionDetailSesionesTab({
                   <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] truncate">
                     Umbral 4x8 min
                   </span>
-                  <span className="rounded bg-[color:var(--color-accent)] px-1.5 py-0.5 text-xs font-black text-[color:var(--color-text-strong)] flex items-center gap-0.5 shrink-0">
+                  <span className="rounded bg-[color:var(--color-accent)] px-1.5 py-0.5 text-xs font-black text-[color:var(--color-on-primary)] flex items-center gap-0.5 shrink-0">
                     <Sparkles size={9} /> SIKU
                   </span>
                 </div>
@@ -282,7 +284,7 @@ export function SessionDetailSesionesTab({
                   e.stopPropagation();
                   handleUseSession('quick-1', 'Umbral 4x8 min');
                 }}
-                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
+                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
                 {appliedSessionId === 'quick-1' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
               </Button>
@@ -294,7 +296,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -333,7 +335,7 @@ export function SessionDetailSesionesTab({
                   e.stopPropagation();
                   handleUseSession('quick-2', '3 x 5 min');
                 }}
-                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
+                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
                 {appliedSessionId === 'quick-2' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
               </Button>
@@ -345,7 +347,7 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{ backgroundColor: sportColor }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -389,7 +391,7 @@ export function SessionDetailSesionesTab({
                   e.stopPropagation();
                   handleUseSession('quick-3', 'Umbral 4x8 min');
                 }}
-                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
+                className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
                 {appliedSessionId === 'quick-3' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
               </Button>
@@ -416,7 +418,7 @@ export function SessionDetailSesionesTab({
                 />
                 <div
                   className="flex size-11 items-center justify-center rounded-2xl text-white shadow-2xs shrink-0"
-                  style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                  style={{ backgroundColor: sportColor }}
                 >
                   <SportGlyph name={sportName} size={22} />
                 </div>
@@ -428,7 +430,7 @@ export function SessionDetailSesionesTab({
                         {card.title}
                       </span>
                       {card.badge && (
-                        <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-black text-[color:var(--color-text-strong)] uppercase">
+                        <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-black text-[color:var(--color-on-primary)] uppercase">
                           {card.badge}
                         </span>
                       )}

@@ -57,24 +57,53 @@
   --color-danger: #e23c3e; /* v2 danger */
   --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
+  /* Paso claro de la rampa de éxito, para superficies OSCURAS (paneles de datos).
+     --color-success (green-600) sobre --color-analytics-panel se queda en 5,5:1 y pierde
+     presencia; este emerald-500 sube a 7,2:1. Es el mismo rol semántico (positivo /
+     mejora), no un color nuevo: se usa en la curva de potencia del panel de rendimiento. */
+  --color-success-bright: #10b981;
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
-  --color-zone-1: #9FE88D; /* Z1 — verde (recuperación / aeróbico base) */
-  --color-zone-2: #50E3C2; /* Z2 — ámbar (aeróbico moderado) */
-  --color-zone-3: #FFD000; /* Z3 — naranja (tempo / subumbral) */
-  --color-zone-4: #FF8A00; /* Z4 — rojo (umbral láctico) */
-  --color-zone-5: #FF3B30; /* Z5 — morado (VO2max / anaeróbico) */
+  --color-zone-1: #9fe88d; /* Z1 — verde (recuperación / aeróbico base) */
+  --color-zone-2: #50e3c2; /* Z2 — ámbar (aeróbico moderado) */
+  --color-zone-3: #ffd000; /* Z3 — naranja (tempo / subumbral) */
+  --color-zone-4: #ff8a00; /* Z4 — rojo (umbral láctico) */
+  --color-zone-5: #ff3b30; /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+  /* Tinta SOBRE las bandas claras Z1–Z3. INVARIANTE por la misma razón que las zonas:
+     el fondo es el dato (la intensidad), no una superficie del tema, así que no se
+     invierte en los temas oscuros. Si el texto encima sí se invirtiera —como pasaba con
+     --color-text-strong, blanco en los 4 temas oscuros— quedaba en 1,2:1 sobre el verde
+     de Z1: invisible. Mismo criterio que --color-on-primary sobre el fondo de marca.
+     Token propio y no un alias porque la rampa de zonas puede cambiar sin tocar la marca. */
+  --color-on-zone: #1a1c1d;
 
   /* Data Streams (Métricas) */
-  --color-stream-speed: #1668B8;
-  --color-stream-hr: #B4232A;
-  --color-stream-power: #D2620C;
-  --color-stream-cadence: #34D399;
-  --color-stream-altitude: #A855F7;
+  --color-stream-speed: #1668b8;
+  --color-stream-hr: #b4232a;
+  --color-stream-power: #d2620c;
+  --color-stream-cadence: #34d399;
+  --color-stream-altitude: #a855f7;
+
+  /* Panel de análisis de rendimiento (invariante — NO participa del tema).
+     El bloque "Rendimiento" del detalle de sesión es una superficie oscura fija con
+     texto blanco en los 19 temas, igual que los colores de deporte son canónicos
+     (handbook/specs/00-vision/catalogos-seed.md §1). Atarlo a una superficie del tema
+     lo volvería claro en las variantes oscuras y el texto blanco desaparecería.
+     Tiñe también el halo de los puntos de la curva, que recorta sobre ese fondo. */
+  --color-analytics-panel: #141617;
+
+  /* Lima-neón de destacado del detalle de sesión (Figma 18682:59255). Una sola familia
+     en tres pasos: relleno suave → borde → chip sólido (siempre con texto oscuro encima).
+     No es la lima de marca (--color-primary #ccff00) sino la variante que el diseño usa
+     para resaltar un dato sobre superficie clara. Invariante, como el resto de colores
+     de dato: el banner de SIKU y la píldora de vuelta se ven igual en los 19 temas. */
+  --color-highlight-soft: #f4fce3;
+  --color-highlight-border: #e4f8b0;
+  --color-highlight: #d9f926;
 
   /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
