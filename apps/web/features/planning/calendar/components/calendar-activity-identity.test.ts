@@ -23,7 +23,7 @@ const event = {
 
 describe('calendar activity identity', () => {
   it('conserves eventId, sourceModule and eventType in the chip', () => {
-    expect(toChip(event)).toMatchObject({
+    expect(toChip(event, () => ({ sport: null, sportColor: null }))).toMatchObject({
       eventId: event.eventId,
       activityId: event.eventId,
       sourceModule: 'TrainingSession',
@@ -32,7 +32,10 @@ describe('calendar activity identity', () => {
   });
 
   it('un evento sin programar sigue siendo pintable (se ancla a las 00:00Z de su día)', () => {
-    const chip = toChip({ ...event, scheduled: false, startAtUtc: null });
+    const chip = toChip({ ...event, scheduled: false, startAtUtc: null }, () => ({
+      sport: null,
+      sportColor: null,
+    }));
     expect(chip.startAtUtc).toBe('2026-07-06T00:00:00Z');
     expect(chip.status).toBe('draft');
   });

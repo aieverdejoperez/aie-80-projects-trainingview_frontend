@@ -33,11 +33,14 @@
 import { useCreateActivityMutation } from '@/features/planning/activities';
 import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
-import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
-import { useCreateSessionMutation } from '@/features/planning/sessions';
-import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
+import type { ActivityType } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import {
+  type AthleteIntensityZone,
+  athleteIntensityZoneCode,
+  useAthleteProfileQuery,
+} from '@/shared/athlete-profile';
 import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -94,7 +97,7 @@ function getSportGlyphName(mapsTo: string): SportGlyphName {
 
 type ModalStep = 'browse' | 'form';
 
-import React from 'react';
+import type React from 'react';
 interface TipoDef {
   id: string;
   label: string;
@@ -185,6 +188,7 @@ export function NewSessionModal({
   const queryClient = useQueryClient();
   const { data: libraryData } = useLibraryQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
+  const athleteProfileQuery = useAthleteProfileQuery();
   const disciplines = useMemo(
     () => (disciplinesQuery.data ?? []).filter((d: SportDiscipline) => d.isActive),
     [disciplinesQuery.data],
@@ -206,7 +210,7 @@ export function NewSessionModal({
   const [date, setDate] = useState(initialDate ?? isoDate(new Date()));
   const [duration, setDuration] = useState<number | ''>(60);
   const [distance, setDistance] = useState<number | ''>('');
-  const [zone, setZone] = useState<IntensityZone | null>(null);
+  const [zoneMinutes, setZoneMinutes] = useState<Record<string, number>>({});
   const [description, setDescription] = useState('');
 
   const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
@@ -227,6 +231,10 @@ export function NewSessionModal({
   const selectedSport: ActivityType = selectedDiscipline
     ? disciplineActivityType(selectedDiscipline.code)
     : (initialActivity?.type ?? 'running');
+  const athleteZones =
+    athleteProfileQuery.data?.disciplines.find(
+      (discipline) => discipline.disciplineId === selectedDiscipline?.id,
+    )?.zones ?? [];
 
   useEffect(() => {
     if (open) {
@@ -236,7 +244,7 @@ export function NewSessionModal({
       setDate(initialDate ?? isoDate(new Date()));
       setDuration(60);
       setDistance('');
-      setZone(null);
+      setZoneMinutes({});
       setDescription('');
       setSelectedTipo('deporte');
       const targetType = initialActivity?.type ?? 'running';
@@ -247,6 +255,10 @@ export function NewSessionModal({
       setSubmitError(null);
     }
   }, [open, initialDate, initialActivity, disciplines]);
+
+  useEffect(() => {
+    setZoneMinutes({});
+  }, [selectedDiscipline?.id]);
 
   useEffect(() => {
     if (open && !selectedDisciplineId && disciplines.length > 0) {
@@ -360,7 +372,7 @@ export function NewSessionModal({
     durationMin: number;
     description?: string;
     distanceKm?: number;
-    zone?: IntensityZone | null;
+    zones?: Array<{ zone: string; minutes: number }>;
   }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
@@ -389,13 +401,6 @@ export function NewSessionModal({
       CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
       '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
 
-    const statusMap: Record<string, string> = {
-      planificada: 'draft',
-      programada: 'scheduled',
-      realizada: 'completed',
-    };
-    const targetStatus = input.statusFilter ? (statusMap[input.statusFilter] ?? 'draft') : 'draft';
-
     submittingRef.current = true;
     setSubmitError(null);
     try {
@@ -411,15 +416,11 @@ export function NewSessionModal({
           description: input.description?.trim() ?? '',
           category: 'sport',
           distanceKm: input.distanceKm ?? null,
-          zones: input.zone
-            ? [
-                {
-                  zone: input.zone,
-                  minutes: input.durationMin,
-                  distanceKm: null,
-                },
-              ]
-            : [],
+          zones:
+            input.zones?.map((zone) => ({
+              ...zone,
+              distanceKm: null,
+            })) ?? [],
         },
       });
 
@@ -438,7 +439,7 @@ export function NewSessionModal({
     }
   };
 
-  const handlePickLibraryDirect = (item: ApiLibraryItem, statusFilter: string) => {
+  const handlePickLibraryDirect = (item: ApiLibraryItem, _statusFilter: string) => {
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
@@ -452,7 +453,7 @@ export function NewSessionModal({
     setTitle('');
     setDuration(60);
     setDistance('');
-    setZone(null);
+    setZoneMinutes({});
     setDescription('');
     setStep('form');
   };
@@ -465,7 +466,12 @@ export function NewSessionModal({
       durationMin: typeof duration === 'number' && duration > 0 ? duration : 60,
       description,
       distanceKm: typeof distance === 'number' ? distance : undefined,
-      zone,
+      zones: athleteZones
+        .filter((athleteZone) => athleteZone.zoneId in zoneMinutes)
+        .map((athleteZone) => ({
+          zone: athleteIntensityZoneCode(athleteZone),
+          minutes: zoneMinutes[athleteZone.zoneId] ?? 0,
+        })),
     });
   };
 
@@ -546,8 +552,10 @@ export function NewSessionModal({
               setDuration={setDuration}
               distance={distance}
               setDistance={setDistance}
-              zone={zone}
-              setZone={setZone}
+              availableZones={athleteZones}
+              zoneMinutes={zoneMinutes}
+              setZoneMinutes={setZoneMinutes}
+              zonesPending={athleteProfileQuery.isPending}
               description={description}
               setDescription={setDescription}
               onSubmit={handleSubmit}
@@ -949,8 +957,10 @@ function FormStep({
   setDuration,
   distance,
   setDistance,
-  zone,
-  setZone,
+  availableZones,
+  zoneMinutes,
+  setZoneMinutes,
+  zonesPending,
   description,
   setDescription,
   onSubmit,
@@ -966,8 +976,10 @@ function FormStep({
   setDuration: (v: number | '') => void;
   distance: number | '';
   setDistance: (v: number | '') => void;
-  zone: IntensityZone | null;
-  setZone: (v: IntensityZone | null) => void;
+  availableZones: AthleteIntensityZone[];
+  zoneMinutes: Record<string, number>;
+  setZoneMinutes: (value: Record<string, number>) => void;
+  zonesPending: boolean;
   description: string;
   setDescription: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -975,7 +987,18 @@ function FormStep({
   isSaving?: boolean;
 }) {
   const meta = getActivityMeta(type);
-  const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
+  const selectedZoneIds = Object.keys(zoneMinutes);
+  const toggleZone = (zoneId: string) => {
+    const nextIds = selectedZoneIds.includes(zoneId)
+      ? selectedZoneIds.filter((id) => id !== zoneId)
+      : [...selectedZoneIds, zoneId];
+    const totalMinutes = typeof duration === 'number' ? duration : 0;
+    const base = nextIds.length > 0 ? Math.floor(totalMinutes / nextIds.length) : 0;
+    const remainder = nextIds.length > 0 ? totalMinutes % nextIds.length : 0;
+    setZoneMinutes(
+      Object.fromEntries(nextIds.map((id, index) => [id, base + (index < remainder ? 1 : 0)])),
+    );
+  };
 
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
@@ -1026,25 +1049,71 @@ function FormStep({
 
         <div>
           <label className="mb-1.5 block text-2xs font-bold uppercase tracking-wider text-[#707582]">
-            Zona de Intensidad
+            Zonas de intensidad propias
           </label>
-          <div className="flex items-center gap-2">
-            {ZONES.map((z) => (
-              <button
-                key={z}
-                type="button"
-                onClick={() => setZone(zone === z ? null : z)}
-                className={cn(
-                  'flex-1 rounded-[12px] border py-2 text-xs font-extrabold transition-all',
-                  zone === z
-                    ? 'border-2 border-[#CCFF00] bg-[#F8FFD6] text-[#1A1C1D]'
-                    : 'border-[#E2E2E7] bg-white text-[#707582] hover:bg-[#F3F3F5]',
-                )}
-              >
-                {z}
-              </button>
-            ))}
-          </div>
+          {zonesPending ? (
+            <p className="text-xs text-[#707582]">Cargando configuración de zonas…</p>
+          ) : availableZones.length === 0 ? (
+            <p className="rounded-[12px] bg-[#FFF7E6] px-3 py-2 text-xs font-medium text-[#8A5A00]">
+              Esta disciplina no tiene zonas propias. Añádela y configúrala en Perfil → Deporte.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {availableZones.map((athleteZone) => {
+                  const selected = athleteZone.zoneId in zoneMinutes;
+                  const code = athleteIntensityZoneCode(athleteZone);
+                  return (
+                    <button
+                      key={athleteZone.zoneId}
+                      type="button"
+                      aria-pressed={selected}
+                      title={athleteZone.label}
+                      onClick={() => toggleZone(athleteZone.zoneId)}
+                      className={cn(
+                        'rounded-[12px] border px-3 py-2 text-xs font-extrabold transition-all',
+                        selected
+                          ? 'border-2 border-[#CCFF00] bg-[#F8FFD6] text-[#1A1C1D]'
+                          : 'border-[#E2E2E7] bg-white text-[#707582] hover:bg-[#F3F3F5]',
+                      )}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+              {availableZones
+                .filter((athleteZone) => athleteZone.zoneId in zoneMinutes)
+                .map((athleteZone) => (
+                  <label
+                    key={athleteZone.zoneId}
+                    className="flex items-center justify-between gap-3 text-xs text-[#707582]"
+                  >
+                    <span className="truncate">{athleteZone.label}</span>
+                    <span className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min={0}
+                        max={600}
+                        aria-label={`Minutos en ${athleteZone.label}`}
+                        value={zoneMinutes[athleteZone.zoneId] ?? 0}
+                        onChange={(event) =>
+                          setZoneMinutes({
+                            ...zoneMinutes,
+                            [athleteZone.zoneId]: Math.min(
+                              600,
+                              Math.max(0, Number.parseInt(event.target.value, 10) || 0),
+                            ),
+                          })
+                        }
+                        className="w-16 rounded-lg border border-[#E2E2E7] px-2 py-1 text-right font-semibold text-[#1A1C1D]"
+                      />
+                      min
+                    </span>
+                  </label>
+                ))}
+            </div>
+          )}
         </div>
 
         <div>

@@ -290,7 +290,7 @@ export function buildSeasonSummary(
   events: readonly CalendarEvent[],
   seasonId?: string | null,
   presentationOf?: (event: CalendarEvent) => {
-    sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
+    sport: CalendarSeasonSummaryVM['sports'][number]['sport'] | null;
     sportColor: string | null;
     sportId?: string | null;
     sportLabel?: string | null;
@@ -311,7 +311,13 @@ export function buildSeasonSummary(
   if (presentationOf) {
     for (const event of scoped) {
       const presentation = presentationOf(event);
-      if (!presentation.sportId || !presentation.sportLabel || !presentation.sportColor) continue;
+      if (
+        !presentation.sport ||
+        !presentation.sportId ||
+        !presentation.sportLabel ||
+        !presentation.sportColor
+      )
+        continue;
 
       const current = bySport.get(presentation.sportId);
       if (current) {

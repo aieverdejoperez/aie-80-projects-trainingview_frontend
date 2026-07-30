@@ -27,18 +27,10 @@ export type CalendarViewTab = 'schedule' | 'week' | 'month';
  * DTO real viaja con `sportDisciplineId` (uuid) y todavía no hay catálogo cableado que lo
  * traduzca a estos nombres.
  */
-export type CalendarSport =
-  | 'running'
-  | 'cycling'
-  | 'swimming'
-  | 'strength'
-  | 'trail'
-  | 'triathlon'
-  | 'yoga'
-  | 'climbing';
+export type CalendarSport = SportGlyphName;
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = Extract<SportGlyphName, CalendarSport>;
+export type CalendarSportGlyph = CalendarSport;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
@@ -48,6 +40,8 @@ export interface CalendarDayChip {
   eventType?: string;
   /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
   sport: CalendarSport | null;
+  /** Color resuelto desde SportCatalog; null mientras el catálogo no está disponible. */
+  sportColor?: string | null;
   /** Custom SVG representation of the sport/event icon from database */
   customIconSvg?: string;
   /** Línea primaria del chip, p.ej. "1h30 · 42 km". */

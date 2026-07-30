@@ -49,6 +49,37 @@ describe('planning tree action contracts', () => {
     });
   });
 
+  it('accepts athlete-configured zone and subzone codes', () => {
+    const parsed = CreateSessionPlanRequestSchema.parse({
+      name: 'Threshold intervals',
+      type: 'training',
+      date: '2026-01-03',
+      duration_min: 60,
+      sport_discipline_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      zones: [
+        { zone: 'Z0A', minutes: 15 },
+        { zone: 'Z3B', minutes: 45 },
+      ],
+    });
+
+    expect(parsed.zones).toEqual([
+      { zone: 'Z0A', minutes: 15 },
+      { zone: 'Z3B', minutes: 45 },
+    ]);
+  });
+
+  it('rejects zone labels that are not snapshot codes', () => {
+    expect(() =>
+      CreateSessionPlanRequestSchema.parse({
+        name: 'Invalid zones',
+        type: 'training',
+        date: '2026-01-03',
+        duration_min: 60,
+        zones: [{ zone: 'threshold', minutes: 60 }],
+      }),
+    ).toThrow();
+  });
+
   it('accepts an atomic schedule change with an update and a creation', () => {
     const parsed = CycleScheduleBulkRequestSchema.parse({
       level: 'macro',
