@@ -3,6 +3,7 @@ import {
   isTrainingRequestAuthenticated,
   paginateTrainingResourceItems,
   selectTrainingResourceItems,
+  trainingResourceNotFoundResponse,
 } from './training-resource.handlers';
 
 describe('training resource MSW semantics', () => {
@@ -69,4 +70,16 @@ describe('training resource MSW semantics', () => {
       ),
     ).toBe(true);
   });
+
+  it.each(['season', 'planification', 'activity'])(
+    'uses the uniform 404 payload for %s',
+    async () => {
+      const response = trainingResourceNotFoundResponse();
+      expect(response.status).toBe(404);
+      await expect(response.json()).resolves.toEqual({
+        error_code: 'resource_not_found',
+        error_message: 'Resource not found.',
+      });
+    },
+  );
 });

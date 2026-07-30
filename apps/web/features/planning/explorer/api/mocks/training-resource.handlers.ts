@@ -100,7 +100,7 @@ const activities = [
 function isVisible(item: unknown, scope: string, ownerFilter: string | null) {
   const value = item as { access_mode: string; owner_user_id?: string };
   if (ownerFilter && value.owner_user_id !== ownerFilter) return false;
-  if (scope === 'public') return value.access_mode === 'public';
+  if (scope === 'public') return value.access_mode === 'public' && value.owner_user_id !== owner;
   if (scope === 'all') {
     return value.access_mode === 'public' || value.owner_user_id === owner;
   }
@@ -166,8 +166,15 @@ function detail(items: unknown[], id: string, request: Request) {
   const scope = url.searchParams.get('scope') ?? 'own';
   const visible = preferOwner(items.filter((item) => isVisible(item, scope, null)));
   const item = visible.find((candidate) => (candidate as { id: string }).id === id);
-  if (!item) return HttpResponse.json({ error_code: 'resource_not_found' }, { status: 404 });
+  if (!item) return trainingResourceNotFoundResponse();
   return HttpResponse.json(item);
+}
+
+export function trainingResourceNotFoundResponse() {
+  return HttpResponse.json(
+    { error_code: 'resource_not_found', error_message: 'Resource not found.' },
+    { status: 404 },
+  );
 }
 
 export function isTrainingRequestAuthenticated(request: Request): boolean {
