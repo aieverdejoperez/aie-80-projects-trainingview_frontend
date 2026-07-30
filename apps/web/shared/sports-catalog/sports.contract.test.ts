@@ -33,13 +33,39 @@ describe('contrato sports-catalog · sports (GET sports-catalog/sports)', () => 
     expect(() => SportSchema.parse({ ...valid, __extra: 1 })).toThrow();
   });
 
-  // El DTO real trae EXACTAMENTE id/code/name/isActive: si el backend añadiera un
-  // campo, strict lo caza aquí antes de que llegue a una pantalla.
+  // El DTO real trae id/code/name/isActive (+ colorHex cuando el backend lo publique):
+  // si apareciera cualquier OTRO campo, strict lo caza aquí antes de llegar a pantalla.
   it('rechaza un deporte con la forma de una disciplina (sportId de más)', () => {
     const valid = SportSchema.parse(sportsFx[0]);
     expect(() =>
       SportSchema.parse({ ...valid, sportId: 'a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b' }),
     ).toThrow();
+  });
+
+  // ─── colorHex · el color es dato de catálogo ───────────────────────────────
+  // El backend lo sirve como `string?` en `#RRGGBB` mayúsculas (verificado campo a
+  // campo contra tv-be-color el 2026-07-28). El contrato tiene que tragar las tres
+  // formas sin romperse: ausente, nulo y con hex — beta puede ir por detrás del
+  // backend, y si `colorHex` fuese requerido un despliegue desacompasado dejaría de
+  // parsear el catálogo entero por un dato que es solo de presentación.
+  it('acepta un deporte SIN colorHex y lo normaliza a null (beta puede ir por detrás)', () => {
+    const { colorHex: _omitido, ...sinColor } = SportSchema.parse(sportsFx[0]);
+    expect(SportSchema.parse(sinColor).colorHex).toBeNull();
+  });
+
+  it('acepta colorHex nulo y colorHex con hex', () => {
+    const valid = SportSchema.parse(sportsFx[0]);
+    expect(SportSchema.parse({ ...valid, colorHex: null }).colorHex).toBeNull();
+    expect(SportSchema.parse({ ...valid, colorHex: '#1D62B8' }).colorHex).toBe('#1D62B8');
+  });
+
+  it('el fixture trae el color del catálogo, incluido un deporte sin color', () => {
+    const parsed = SportsResponseSchema.parse(sportsFx);
+    const swimming = parsed.find((sport) => sport.code === 'swimming');
+    expect(swimming?.colorHex).toMatch(/^#[0-9A-F]{6}$/);
+    // Canoa va sin color a propósito: es el caso "el catálogo no da color" vivo en
+    // los mocks, para que la presentación neutra se ejercite de verdad.
+    expect(parsed.find((sport) => sport.code === 'canoe')?.colorHex).toBeNull();
   });
 
   // ─── Test 3 · invariantes ──────────────────────────────────────────────────

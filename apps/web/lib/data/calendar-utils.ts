@@ -1,6 +1,24 @@
 // R011 Calendar — helpers para fechas, formato y meta de tipos de actividad.
+//
+// COLOR: `ActivityType` es vocabulario del EDITOR (running, trail, brick, physio,
+// mobility…), no el catálogo deportivo. No hay forma de resolver una de estas
+// etiquetas a una fila de `sports_catalog.sports`, así que las que nombran un deporte
+// se pintan NEUTRAS: el color de un deporte lo sirve el backend en `colorHex` (ADR
+// 2026-07-006) y una entidad que no resuelve va al neutro, nunca al color de otro
+// deporte. Hasta ahora esta tabla llevaba los ocho tokens `--color-sport-*` de
+// theme.css — una segunda paleta que CONTRADECÍA a la primera (running verde aquí,
+// naranja en la base de datos), y que se ha retirado.
+//
+// Las entradas que NO son un deporte (nutrición, fisio, psicología, movilidad,
+// descanso) conservan color propio porque el suyo nunca fue el de un deporte: es un
+// acento semántico y sale de los tokens semánticos del tema.
+//
+// Quien necesite el color REAL de un deporte tiene el catálogo a mano: el calendario
+// vivo (`features/planning/calendar`) resuelve `sportDisciplineId → deporte → colorHex`
+// y el modal de alta usa `sportColor()` sobre el deporte elegido.
 
-import type { SportSlug } from '@/features/onboarding/api/contracts';
+import type { SportCode } from '@/features/onboarding/api/contracts';
+import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import {
   Activity,
   Apple,
@@ -24,7 +42,7 @@ export interface ActivityMeta {
   icon: LucideIcon;
   /** Si presente, render-time se usa SportIcon (ilustración multicolor con paleta propia)
    *  en lugar del lucide `icon`. El lucide queda como fallback de tamaños extremos. */
-  customSportIcon?: SportSlug;
+  customSportIcon?: SportCode;
   color: string;
   surface: string;
   bullet: string;
@@ -37,9 +55,9 @@ const META: Record<ActivityType, ActivityMeta> = {
     short: 'Run',
     icon: Footprints,
     customSportIcon: 'running',
-    color: 'var(--color-sport-running)',
-    surface: 'color-mix(in oklch, var(--color-sport-running) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-running) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   trail: {
     type: 'trail',
@@ -47,18 +65,18 @@ const META: Record<ActivityType, ActivityMeta> = {
     short: 'Trail',
     icon: Footprints,
     customSportIcon: 'trail',
-    color: 'var(--color-sport-trail)',
-    surface: 'color-mix(in oklch, var(--color-sport-trail) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-trail) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   cycling: {
     type: 'cycling',
     label: 'Ciclismo',
     short: 'Bike',
     icon: Bike,
-    color: 'var(--color-sport-cycling)',
-    surface: 'color-mix(in oklch, var(--color-sport-cycling) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-cycling) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   'cycling-road': {
     type: 'cycling-road',
@@ -66,45 +84,48 @@ const META: Record<ActivityType, ActivityMeta> = {
     short: 'Road',
     icon: Bike,
     customSportIcon: 'cycling',
-    color: 'var(--color-sport-cycling)',
-    surface: 'color-mix(in oklch, var(--color-sport-cycling) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-cycling) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   swimming: {
     type: 'swimming',
     label: 'Natación',
     short: 'Swim',
     icon: Waves,
-    color: 'var(--color-sport-swimming)',
-    surface: 'color-mix(in oklch, var(--color-sport-swimming) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-swimming) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   strength: {
     type: 'strength',
     label: 'Fuerza',
     short: 'Gym',
     icon: Dumbbell,
-    color: 'var(--color-sport-strength)',
-    surface: 'color-mix(in oklch, var(--color-sport-strength) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-strength) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   brick: {
     type: 'brick',
     label: 'Brick',
     short: 'Brick',
     icon: Triangle,
-    color: 'var(--color-sport-triathlon)',
-    surface: 'color-mix(in oklch, var(--color-sport-triathlon) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-triathlon) 22%, transparent)',
+    color: NEUTRAL_SPORT_COLOR,
+    surface: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 12%, transparent)`,
+    bullet: `color-mix(in oklch, ${NEUTRAL_SPORT_COLOR} 22%, transparent)`,
   },
   physio: {
     type: 'physio',
     label: 'Fisioterapia',
     short: 'Fisio',
     icon: HeartPulse,
-    color: 'var(--color-sport-yoga)',
-    surface: 'color-mix(in oklch, var(--color-sport-yoga) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-yoga) 22%, transparent)',
+    // Fisioterapia no es un deporte: su acento es semántico. Antes tiraba de
+    // `--color-sport-yoga`, un rosa de la paleta retirada que además nombraba un
+    // deporte (yoga) que el catálogo no tiene.
+    color: 'var(--color-bussines)',
+    surface: 'color-mix(in oklch, var(--color-bussines) 12%, transparent)',
+    bullet: 'color-mix(in oklch, var(--color-bussines) 22%, transparent)',
   },
   nutrition: {
     type: 'nutrition',
@@ -138,9 +159,11 @@ const META: Record<ActivityType, ActivityMeta> = {
     label: 'Movilidad',
     short: 'Mob',
     icon: Wind,
-    color: 'var(--color-sport-trail)',
-    surface: 'color-mix(in oklch, var(--color-sport-trail) 12%, transparent)',
-    bullet: 'color-mix(in oklch, var(--color-sport-trail) 22%, transparent)',
+    // Movilidad tampoco es un deporte: acento semántico. Antes usaba
+    // `--color-sport-trail`, el violeta de la paleta retirada.
+    color: 'var(--color-warn)',
+    surface: 'color-mix(in oklch, var(--color-warn) 12%, transparent)',
+    bullet: 'color-mix(in oklch, var(--color-warn) 22%, transparent)',
   },
   rest: {
     type: 'rest',

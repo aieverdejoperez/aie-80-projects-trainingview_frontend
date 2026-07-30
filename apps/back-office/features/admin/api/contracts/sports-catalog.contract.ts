@@ -16,13 +16,23 @@
 //     GET /locales                     → SupportedLocaleEndpoints.cs · SupportedLocalesView { Items: SupportedLocaleView[] }
 //
 //   Mutaciones CRUD (BE-REAL · *Endpoints.cs MapPost/MapPut · commands CreateX/UpdateX):
-//     POST /sports          {name}                                   · PUT /sports/{id}          {id,name}
-//     POST /disciplines     {sportId,name,exerciseIds?,metricIds?}    · PUT /disciplines/{id}     {id,sportId,name,exerciseIds?,metricIds?}
+//     POST /sports          {name,code,colorHex?}                    · PUT /sports/{id}          {id,name,code,colorHex?}
+//     `colorHex` tiene tres lecturas (omitido/null · '' · '#RRGGBB'): ver el
+//     bloque sobre SportColorInput más abajo antes de tocarlo.
+//     POST /disciplines     {sportId,name,code,exerciseIds?,metricIds?} · PUT /disciplines/{id}   {id,sportId,name,code,exerciseIds?,metricIds?}
 //     POST /exercises       {sportId,name,requiredFactorIds?}        · PUT /exercises/{id}       {id,sportId,name,requiredFactorIds?}
 //     POST /factors         {categoryId,name,applicableSportIds?}    · PUT /factors/{id}         {id,categoryId,name,applicableSportIds?}
 //     POST /metrics         {name,measure}                            · PUT /metrics/{id}         {id,name,measure}
 //   El POST devuelve la entidad creada (con su id); el PUT devuelve la entidad
 //   actualizada. Ambos reusan los *View → reusamos los schemas read aquí.
+//
+//   Baja reversible (BE-PENDIENTE · se implementa en paralelo en el backend):
+//     PUT /sports/{id}/active        {isActive}
+//     PUT /disciplines/{id}/active   {isActive}
+//   NO existe borrado y no debe existir: las actividades del usuario referencian la
+//   modalidad por Guid SIN clave ajena entre esquemas, así que un DELETE corrompería
+//   el histórico en silencio. Una entrada dada de baja desaparece de los selectores
+//   de la app, pero el histórico sigue resolviendo su nombre.
 //
 //   El host serializa camelCase (Program.cs JsonNamingPolicy.CamelCase) → los
 //   campos Zod van en camelCase.
@@ -32,18 +42,40 @@ import { z } from 'zod';
 import { readBackofficeJson } from './api-error';
 
 const GROUP = 'backoffice/sports-catalog';
+const CatalogCodeSchema = z
+  .string({ required_error: 'El código es obligatorio' })
+  .trim()
+  .min(1, 'El código es obligatorio')
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'El código solo admite minúsculas, números y guiones simples',
+  );
 
 // ── Sports ──────────────────────────────────────────────────────────────────
 export const SportSchema = z
   .object({
     id: z.string().uuid(),
     name: z.string(),
+    // El backend añadió estos dos campos el 2026-07-28 y este schema es `.strict()`:
+    // sin declararlos, el listado entero revienta al parsear porque Zod rechaza las
+    // claves que no conoce. `code` es el slug estable con el que mapea la app (nunca el
+    // nombre, que se traduce, ni el GUID, que cambia entre entornos) y `colorHex` es el
+    // color canónico del deporte. Nullable el segundo: un deporte fuera de la lista
+    // canónica puede no tener color asignado, y eso es un estado real.
+    code: z.string(),
+    colorHex: z.string().nullable(),
+    // Estado de baja reversible. `.default(true)` a propósito: el backend lo está
+    // añadiendo en paralelo y el schema es `.strict()`, así que sin default un
+    // listado todavía sin el campo reventaría la pantalla entera al parsear.
+    isActive: z.boolean().default(true),
   })
   .strict();
 export type Sport = z.infer<typeof SportSchema>;
 
 export async function fetchSports(): Promise<Sport[]> {
-  const response = await apiClient.get(`${GROUP}/sports`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/sports`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -54,9 +86,54 @@ export async function fetchSports(): Promise<Sport[]> {
   return z.array(SportSchema).parse(payload);
 }
 
+// Réplica exacta de la validación de `SportColor` en el backend: `#RRGGBB`, seis
+// dígitos hexadecimales, ni más ni menos. Se aceptan minúsculas porque el backend
+// normaliza a mayúsculas al persistir; no lo hacemos aquí para no inventarnos una
+// normalización distinta de la suya.
+const SPORT_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+/** ¿Es `value` un color de deporte con el formato que acepta el backend? */
+export function isSportColorHex(value: string): boolean {
+  return SPORT_COLOR_HEX_PATTERN.test(value.trim());
+}
+
+/**
+ * Valor que hay que mandar para QUITARLE el color a un deporte. No es un detalle
+ * de estilo: es el único de los tres valores que el backend lee como "vacíalo".
+ */
+export const SPORT_COLOR_CLEAR = '';
+
+// ── `colorHex` tiene TRES lecturas en el backend, no dos ────────────────────
+// Fuente: SportsCatalog/Application/Sports/Shared/SportColorInput.cs (enum
+// SportColorState) + UpdateSport.cs · `colorState == Omitted ? existing.ColorHex : colorHex`.
+//
+//   ausente o null  → Omitted: el operador NO habla del color. En la edición se
+//                     conserva el que ya tenía el deporte (un formulario antiguo
+//                     que solo manda `name` no puede borrar dato canónico sin
+//                     querer); en el alta, el deporte nace sin color.
+//   cadena vacía    → Cleared: quítale el color. `SPORT_COLOR_CLEAR`.
+//   '#RRGGBB'       → Valid: sustitúyelo (el backend lo persiste en MAYÚSCULAS).
+//   cualquier otra  → Invalid: 400 `sport_color_invalid`.
+//
+// NO simplifiques esto a dos estados: mandar `null` para quitar el color deja al
+// deporte con el color que ya tenía y la pantalla diría que se ha guardado.
+// Por eso el schema es `.optional()` y NO tiene `.default(null)`: rellenar la clave
+// sola equivaldría a "no toques el color", que no es una decisión que deba tomar
+// un default silencioso.
+const SportColorHexSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === SPORT_COLOR_CLEAR || SPORT_COLOR_HEX_PATTERN.test(value), {
+    message: 'El color debe tener el formato #RRGGBB (6 dígitos hexadecimales)',
+  })
+  .nullable()
+  .optional();
+
 export const CreateSportRequestSchema = z
   .object({
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    code: CatalogCodeSchema,
+    colorHex: SportColorHexSchema,
   })
   .strict();
 export type CreateSportRequest = z.infer<typeof CreateSportRequestSchema>;
@@ -100,14 +177,22 @@ export const DisciplineSchema = z
     id: z.string().uuid(),
     sportId: z.string().uuid(),
     name: z.string(),
+    // Mismo motivo que en SportSchema: el backend ya manda `code` y sin declararlo el
+    // listado de modalidades revienta al parsear. Las modalidades NO llevan color: lo
+    // heredan de su deporte padre, por decisión de modelo.
+    code: z.string(),
     exerciseIds: z.array(z.string().uuid()),
     metricIds: z.array(z.string().uuid()),
+    // Ver nota en SportSchema.isActive.
+    isActive: z.boolean().default(true),
   })
   .strict();
 export type Discipline = z.infer<typeof DisciplineSchema>;
 
 export async function fetchDisciplines(): Promise<Discipline[]> {
-  const response = await apiClient.get(`${GROUP}/disciplines`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/disciplines`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -122,6 +207,7 @@ export const CreateDisciplineRequestSchema = z
   .object({
     sportId: z.string().uuid('Selecciona un deporte'),
     name: z.string().trim().min(1, 'El nombre es obligatorio'),
+    code: CatalogCodeSchema,
     exerciseIds: z.array(z.string().uuid()).optional(),
     metricIds: z.array(z.string().uuid()).optional(),
   })
@@ -161,6 +247,54 @@ export async function updateDiscipline(input: UpdateDisciplineRequest): Promise<
   return DisciplineSchema.parse(payload);
 }
 
+// ── Baja y reactivación de entradas de catálogo ─────────────────────────────
+// Un único cuerpo `{ isActive }` para las dos entidades: `false` da de baja,
+// `true` reactiva. La operación es idempotente y reversible.
+export const SetCatalogEntryActiveRequestSchema = z
+  .object({
+    isActive: z.boolean(),
+  })
+  .strict();
+export type SetCatalogEntryActiveRequest = z.infer<typeof SetCatalogEntryActiveRequestSchema>;
+
+/**
+ * No devolvemos la entidad actualizada a propósito: el endpoint todavía se está
+ * implementando en el backend y atarnos a la forma de su respuesta haría fallar la
+ * pantalla por un detalle de serialización. El estado de verdad se relee del listado
+ * (`reload()`), igual que hace `deleteMetric`.
+ */
+async function setCatalogEntryActive(
+  path: string,
+  isActive: boolean,
+  fallbackMessage: string,
+  forbiddenMessage: string,
+): Promise<void> {
+  const body = SetCatalogEntryActiveRequestSchema.parse({ isActive });
+  const response = await apiClient.put(path, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  await readBackofficeJson<unknown>(response, fallbackMessage, forbiddenMessage);
+}
+
+export function setSportActive(id: string, isActive: boolean): Promise<void> {
+  return setCatalogEntryActive(
+    `${GROUP}/sports/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar el deporte.' : 'No se pudo dar de baja el deporte.',
+    'No tienes permisos para cambiar el estado de los deportes.',
+  );
+}
+
+export function setDisciplineActive(id: string, isActive: boolean): Promise<void> {
+  return setCatalogEntryActive(
+    `${GROUP}/disciplines/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar la disciplina.' : 'No se pudo dar de baja la disciplina.',
+    'No tienes permisos para cambiar el estado de las disciplinas.',
+  );
+}
+
 // ── Exercises ───────────────────────────────────────────────────────────────
 export const ExerciseSchema = z
   .object({
@@ -173,7 +307,9 @@ export const ExerciseSchema = z
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 export async function fetchExercises(): Promise<Exercise[]> {
-  const response = await apiClient.get(`${GROUP}/exercises`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/exercises`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -291,7 +427,9 @@ export const MetricSchema = z
 export type Metric = z.infer<typeof MetricSchema>;
 
 export async function fetchMetrics(): Promise<Metric[]> {
-  const response = await apiClient.get(`${GROUP}/metrics`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/metrics`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -385,7 +523,9 @@ export function isFactorApplicableToSport(factor: Factor, sportId: string): bool
 }
 
 export async function fetchFactors(): Promise<Factor[]> {
-  const response = await apiClient.get(`${GROUP}/factors`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/factors`, {
+    throwHttpErrors: false,
+  });
 
   const payload = await readBackofficeJson<unknown>(
     response,
@@ -481,7 +621,9 @@ export const SupportedLocalesViewSchema = z
   .strict();
 
 export async function fetchSupportedLocales(): Promise<SupportedLocale[]> {
-  const response = await apiClient.get(`${GROUP}/locales`, { throwHttpErrors: false });
+  const response = await apiClient.get(`${GROUP}/locales`, {
+    throwHttpErrors: false,
+  });
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar los locales soportados.',

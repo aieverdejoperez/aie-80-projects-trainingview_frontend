@@ -166,6 +166,13 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'GET training/planifications/:id$',
     'GET training/activities$',
     'GET training/activities/:id$',
+    // TV-778: las plantillas de planificación tienen backend real. Deben
+    // atravesar MSW incluso cuando el resto de módulos frontend siga en mock.
+    'GET planning/templates$',
+    'POST planning/templates$',
+    'GET planning/templates/:id$',
+    'DELETE planning/templates/:id$',
+    'POST planning/templates/:id/apply$',
     'season/list',
     'season/create',
     // ⭐ ANCLADO: sin el `$`, `season/:id` capturaba TODAS las subrutas de la

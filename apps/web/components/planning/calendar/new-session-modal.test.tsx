@@ -39,12 +39,8 @@ let disciplinesState: { data?: typeof DISCIPLINES; isPending: boolean; isError: 
 let sessionPending = false;
 let activityPending = false;
 
-// El catálogo deportivo llega del módulo COMPARTIDO, no de la feature planning.
-vi.mock('@/shared/sports-catalog', () => ({
-  useSportDisciplinesQuery: () => disciplinesState,
-}));
-
 vi.mock('@/features/planning/activities', () => ({
+  useSportsDisciplinesQuery: () => disciplinesState,
   useCreateActivityMutation: () => ({
     mutateAsync: createActivityMock,
     isPending: activityPending,

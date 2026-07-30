@@ -1,18 +1,7 @@
 import { z } from 'zod';
+import { SessionZoneSchema } from './_shared';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
-
-export const SportSchema = z.enum([
-  'triathlon',
-  'running',
-  'cycling',
-  'swimming',
-  'strength',
-  'trail',
-  'yoga',
-  'climbing',
-]);
-export type Sport = z.infer<typeof SportSchema>;
 
 export const MesoTypeSchema = z.enum([
   'preparation_general',
@@ -42,22 +31,9 @@ export const SessionSchema = z.object({
   intensity: z.enum(['low', 'moderate', 'high', 'maximal']).default('moderate'),
   description: z.string().max(500).default(''),
   category: z.enum(['sport', 'nutrition', 'physio', 'psychology', 'recovery']).optional(),
-  sport: SportSchema.optional(),
   sport_discipline_id: z.string().optional(),
   distance_km: z.number().min(0).optional(),
-  time_of_day: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .optional(),
-  zones: z
-    .array(
-      z.object({
-        zone: z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']),
-        minutes: z.number().int().min(0).max(600).optional(),
-        distance_km: z.number().min(0).optional(),
-      }),
-    )
-    .optional(),
+  zones: z.array(SessionZoneSchema).optional(),
 });
 export type Session = z.infer<typeof SessionSchema>;
 
@@ -121,7 +97,6 @@ export type MacrocycleCreator = z.infer<typeof MacrocycleCreatorSchema>;
 export const PlanningCreatorSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(120),
-  sport: SportSchema,
   start_date: isoDate,
   end_date: isoDate,
   macrocycles: z.array(MacrocycleCreatorSchema).default([]),

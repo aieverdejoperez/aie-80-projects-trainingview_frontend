@@ -16,6 +16,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
+import { Button } from '@/shared/ui';
 import {
   ProfileSaveError,
   UserProfileUpdateSchema,
@@ -27,6 +28,7 @@ import {
   useMeProfileQuery,
   useUpdateProfileMutation,
 } from '../api/queries';
+import { AthleteProfileContainer } from './athlete-profile-container';
 import { ProfileView } from './profile-view';
 import type { ProfileFieldErrors, ProfileFormValues } from './profile-view-props';
 
@@ -55,7 +57,7 @@ const EMPTY_VALUES: ProfileFormValues = {
   avatar_url: null,
 };
 
-export function ProfileContainer() {
+function AccountProfileContainer() {
   const queryClient = useQueryClient();
   const { data: profile, isPending, isError } = useMeProfileQuery();
 
@@ -183,5 +185,43 @@ export function ProfileContainer() {
       onSubmit={handleSubmit}
       onDiscard={handleDiscard}
     />
+  );
+}
+
+export function ProfileContainer() {
+  const [activeTab, setActiveTab] = useState<'account' | 'athlete'>('account');
+
+  return (
+    <div>
+      <div
+        role="tablist"
+        aria-label="Secciones del perfil"
+        className="mb-6 flex gap-2 border-b border-[color:var(--color-border)] pb-2"
+      >
+        <Button
+          type="button"
+          eventId="settings.profile.tab.account"
+          role="tab"
+          aria-selected={activeTab === 'account'}
+          variant={activeTab === 'account' ? 'primary' : 'ghost'}
+          onClick={() => setActiveTab('account')}
+        >
+          Cuenta
+        </Button>
+        <Button
+          type="button"
+          eventId="settings.profile.tab.athlete"
+          role="tab"
+          aria-selected={activeTab === 'athlete'}
+          variant={activeTab === 'athlete' ? 'primary' : 'ghost'}
+          onClick={() => setActiveTab('athlete')}
+        >
+          Deporte
+        </Button>
+      </div>
+      <div role="tabpanel">
+        {activeTab === 'account' ? <AccountProfileContainer /> : <AthleteProfileContainer />}
+      </div>
+    </div>
   );
 }

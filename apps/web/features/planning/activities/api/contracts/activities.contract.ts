@@ -57,13 +57,34 @@ import {
 export const CreateActivityRequestSchema = z
   .object({
     /** Disciplina del catálogo real (GET /sports-catalog/disciplines), NUNCA un GUID local. */
-    sportDisciplineId: z.string().uuid(),
     /** Instante de inicio ISO 8601 en UTC. */
     startAtUtc: z.string(),
-    durationMinutes: z.number().int().min(1),
     /** Sesión prescriptiva propia; adjunta snapshot y aporta el título del evento. */
     sessionId: z.string().uuid().optional(),
     seasonId: z.string().optional(),
+    sessionPlan: z
+      .object({
+        sportDisciplineId: z.string().uuid(),
+        name: z.string().min(1).max(80),
+        type: z.string().min(1).max(40),
+        durationMinutes: z.number().int().min(1),
+        intensity: z.enum(['low', 'moderate', 'high', 'maximal']),
+        description: z.string().max(500),
+        category: z.string().nullable().optional(),
+        distanceKm: z.number().min(0).nullable().optional(),
+        zones: z
+          .array(
+            z
+              .object({
+                zone: z.string(),
+                minutes: z.number().int().min(0).nullable(),
+                distanceKm: z.number().min(0).nullable(),
+              })
+              .strict(),
+          )
+          .optional(),
+      })
+      .strict(),
   })
   .strict();
 export type CreateActivityRequest = z.infer<typeof CreateActivityRequestSchema>;

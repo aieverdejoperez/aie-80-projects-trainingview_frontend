@@ -74,8 +74,8 @@ export function ProblemSection() {
         {/* Transición al siguiente punto */}
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-[var(--color-border)]" />
-          <span className="flex items-center gap-2 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-2 text-sm font-semibold text-[color:var(--color-primary-deep)]">
-            <Icon name="bot" size={16} />
+          <span className="flex items-center gap-2 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-2 text-sm font-semibold text-[color:var(--color-text-strong)]">
+            <Icon name="bot" size={16} className="text-[color:var(--color-text-strong)]" />
             TrainingView resuelve esto
           </span>
           <div className="h-px flex-1 bg-[var(--color-border)]" />

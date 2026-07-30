@@ -20,7 +20,6 @@ export const SeasonCreateRequestSchema = SeasonSchema.omit({
   updated_at: true,
   active_planning_id: true,
   periodization_model: true,
-  sport_distribution: true,
   summary: true,
 });
 export type SeasonCreateRequest = z.input<typeof SeasonCreateRequestSchema>;

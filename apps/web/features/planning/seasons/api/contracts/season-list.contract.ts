@@ -19,7 +19,7 @@ import { SeasonSchema } from './_shared';
 export const SeasonListItemSchema = SeasonSchema.pick({
   id: true,
   name: true,
-  sport: true,
+  sport_id: true,
   start_date: true,
   end_date: true,
   status: true,
@@ -29,7 +29,6 @@ export const SeasonListItemSchema = SeasonSchema.pick({
   group_id: true,
   group_name: true,
   periodization_model: true,
-  sport_distribution: true,
   summary: true,
   active_planning_id: true,
 }).strip();

@@ -46,7 +46,11 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
 }
 
 const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
-const genericSport = () => 'strength' as const;
+/**
+ * Presentación fija para las pruebas de AGREGACIÓN (volumen, carga, semana): estos casos
+ * no hablan de color, así que el deporte va con pictograma y sin color del catálogo.
+ */
+const genericSport = () => ({ sport: 'strength' as const, sportColor: null });
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {
@@ -150,10 +154,22 @@ describe('buildDayDetail', () => {
 
     expect(detail.header.dayNumber).toBe(6);
     expect(detail.header.loadLevel).toBe('alta'); // 150 min
+    // El rediseño de KPIs del calendario (91fdba87) cambió el juego de tres a seis y
+    // sustituyó SESIONES por TSS, DISTANCIA, CALORÍAS y DESNIVEL.
+    //
+    // Los cuatro nuevos salen a CERO a propósito, no por un fallo de este cálculo: el DTO
+    // real de GET /activities/calendar no trae ni carga ni distancia ni desnivel, y la
+    // regla de honestidad del módulo dice que lo que el backend no manda no se inventa
+    // (misma razón por la que `zones` va vacío). Este test afirma esa FORMA, NO afirma
+    // que los ceros sean el comportamiento deseado: el día que el backend sirva esos
+    // datos, el test debe cambiar con ellos.
     expect(detail.kpis).toEqual([
       { value: '2h 30m', label: 'VOLUMEN' },
-      { value: '2', label: 'SESIONES' },
+      { value: '0', label: 'TSS' },
       { value: 'Alta', label: 'CARGA' },
+      { value: '0 km', label: 'DISTANCIA' },
+      { value: '0', label: 'CALORÍAS' },
+      { value: '0 m', label: 'DESNIVEL' },
     ]);
   });
 
@@ -211,10 +227,44 @@ describe('buildSeasonSummary', () => {
     expect(summary.volumeMinutes).toBe(30);
   });
 
-  it('⭐ distancia, carga media y reparto por deporte salen a cero: no existen en el DTO', () => {
+  it('⭐ distancia y carga media salen a cero: no existen en el DTO', () => {
     const summary = buildSeasonSummary(events);
     expect(summary.totalDistanceKm).toBe(0);
     expect(summary.averageLoad).toBe(0);
     expect(summary.sports).toEqual([]);
+  });
+
+  it('calcula el reparto informativo por deporte desde las disciplinas del catálogo', () => {
+    const cyclingDiscipline = 'd15c0000-0000-4000-8000-000000000002';
+    const summary = buildSeasonSummary(
+      [
+        makeEvent({ eventId: 'run', durationMin: 60 }),
+        makeEvent({
+          eventId: 'bike',
+          durationMin: 120,
+          sportDisciplineId: cyclingDiscipline,
+        }),
+      ],
+      SEASON_A,
+      (event) =>
+        event.sportDisciplineId === cyclingDiscipline
+          ? {
+              sport: 'cycling',
+              sportColor: '#7C3AED',
+              sportId: 'sport-cycling',
+              sportLabel: 'Ciclismo',
+            }
+          : {
+              sport: 'running',
+              sportColor: '#FF7A00',
+              sportId: 'sport-running',
+              sportLabel: 'Running',
+            },
+    );
+
+    expect(summary.sports).toEqual([
+      { sport: 'cycling', label: 'Ciclismo', color: '#7C3AED', percent: 67 },
+      { sport: 'running', label: 'Running', color: '#FF7A00', percent: 33 },
+    ]);
   });
 });

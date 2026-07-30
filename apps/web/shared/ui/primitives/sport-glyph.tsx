@@ -1,7 +1,9 @@
 // figma-frame: R001.C001
 // Sport line-glyphs — set OFICIAL de pictogramas de disciplina deportiva, extraídos 1:1
-// del componente Figma `CMP-ICON-Sports` (node 9576:348, "token v2"; 29 deportes,
-// ampliable). Reemplazan los Lucide genéricos/incorrectos que se usaban antes
+// del componente Figma `CMP-ICON-Sports` (node 9576:348, "token v2"; 29 deportes, más
+// triatlón y escalada del rediseño del calendario = 31, ampliable — el recuento exacto
+// lo fija `sport-glyph.test.tsx` para que el set no crezca por accidente).
+// Reemplazan los Lucide genéricos/incorrectos que se usaban antes
 // (Snowflake→ski, Flower2→yoga, Waves→swimming, Footprints→running, Activity→crossfit).
 //
 // Monocromos de línea: el trazo onyx del Figma (#1A1C1D = `--color-text-strong`) se
@@ -47,7 +49,9 @@ export type SportGlyphName =
   | 'skating'
   | 'equestrian'
   | 'handball'
-  | 'skydiving';
+  | 'skydiving'
+  | 'triathlon'
+  | 'climbing';
 
 // Paths exactos del set Figma. Cada entrada = los `d` de los trazos del pictograma.
 const SPORT_GLYPH_PATHS: Record<SportGlyphName, readonly string[]> = {
@@ -233,6 +237,15 @@ const SPORT_GLYPH_PATHS: Record<SportGlyphName, readonly string[]> = {
     'M2.33333 14L14 25.6667L9.91667 14',
     'M18.0833 14L14 25.6667L25.6667 14',
   ],
+  triathlon: [
+    'M13.5249 7.48325C13.0873 7.04566 12.8415 6.45217 12.8415 5.83333C12.8415 5.21449 13.0873 4.621 13.5249 4.18342C13.9625 3.74583 14.556 3.5 15.1748 3.5C15.7937 3.5 16.3872 3.74583 16.8247 4.18342C17.2623 4.621 17.5082 5.21449 17.5082 5.83333C17.5082 6.45217 17.2623 7.04566 16.8247 7.48325C16.3872 7.92083 15.7937 8.16667 15.1748 8.16667',
+    'M4.66667 22.1667L10.5 14L15.1667 18.6667L23.3333 10.5',
+    'M17.5 10.5H23.3333V16.3333',
+  ],
+  climbing: [
+    'M12.8333 24.5C12.8333 24.5 17.5 22.1667 17.5 17.5C17.5 12.8333 12.8333 10.5 12.8333 10.5',
+    'M15.1667 3.5C14.1997 3.5 13.2723 3.88378 12.5886 4.56749C11.9049 5.2512 11.5211 6.17863 11.5211 7.14563C11.5211 8.11263 11.9049 9.04006 12.5886 9.72377C13.2723 10.4075 14.1997 10.7913 15.1667 10.7913C16.1337 10.7913 17.0611 10.4075 17.7448 9.72377C18.4285 9.04006 18.8123 8.11263 18.8123 7.14563C18.8123 6.17863 18.4285 5.2512 17.7448 4.56749C17.0611 3.88378 16.1337 3.5 15.1667 3.5Z',
+  ],
 };
 
 /** Lista de glyphs disponibles (útil para tests / iteración). */
@@ -272,9 +285,10 @@ export function SportGlyph({ name, size = 28, customIconSvg, ...props }: SportGl
     );
   }
 
-  // Defensa del primitivo: si llega un `name` fuera del set (p.ej. una disciplina
-  // del contrato que aún no tiene pictograma, como triathlon/climbing), NO crashear
-  // el render con `undefined.map`. Sin glyph → no se pinta ningún trazo.
+  // Defensa del primitivo: si llega un `name` fuera del set (una disciplina del catálogo
+  // que aún no tiene pictograma), NO crashear el render con `undefined.map`. Sin glyph →
+  // no se pinta ningún trazo. Y JAMÁS un `?? OTRO_DEPORTE`: el deporte que el FE no
+  // reconoce se queda sin identidad visual, nunca con la de otro.
   const paths = name ? (SPORT_GLYPH_PATHS[name] ?? []) : [];
   return (
     <svg

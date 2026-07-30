@@ -95,6 +95,7 @@ export function SportsCatalogIntensityMetricsModal({
         id: discipline.id,
         sportId: discipline.sportId,
         name: discipline.name,
+        code: discipline.code,
         exerciseIds: discipline.exerciseIds,
         metricIds: selectedMetricIds,
       });

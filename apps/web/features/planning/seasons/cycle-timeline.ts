@@ -45,6 +45,10 @@ export interface TimelineGap {
   days: number;
 }
 
+export type PlanningRangeFitResult =
+  | { ok: true; planning: PlanningCreator }
+  | { ok: false; message: string };
+
 type Cycle = MacrocycleCreator | MesocycleCreator | MicrocycleCreator;
 
 const isoDate = (date: Date) => format(date, 'yyyy-MM-dd');
@@ -432,16 +436,61 @@ function expandAncestors(
     affectedIds.push(...updateParent.affectedIds);
   } else if (level === 'macro') {
     if (newEnd > currentPlanning.end_date) {
-      currentPlanning = { ...currentPlanning, end_date: newEnd };
-      cascades.push({
-        level: 'plan',
-        start_date: currentPlanning.start_date,
-        end_date: newEnd,
-      });
+      return warning(
+        'macro',
+        'la planificación no puede superar el rango temporal de la temporada.',
+      );
     }
   }
 
   return { ok: true, planning: currentPlanning, cascades, affectedIds };
+}
+
+/**
+ * Repairs a locally persisted planning tree that predates the season-range rule.
+ * It may shorten empty container time, but never removes a cycle or a session.
+ */
+export function fitPlanningWithinRange(
+  planning: PlanningCreator,
+  seasonStart: string,
+  seasonEnd: string,
+): PlanningRangeFitResult {
+  if (planning.start_date < seasonStart) {
+    return {
+      ok: false,
+      message: 'La planificación empieza antes que la temporada.',
+    };
+  }
+
+  const macros: MacrocycleCreator[] = [];
+  for (const macro of planning.macrocycles) {
+    if (macro.start_date > seasonEnd) {
+      return {
+        ok: false,
+        message: `«${macro.name}» empieza fuera de la temporada y debe reubicarse.`,
+      };
+    }
+    if (macro.end_date <= seasonEnd) {
+      macros.push(macro);
+      continue;
+    }
+    if (earliestSafeEnd(macro) > seasonEnd) {
+      return {
+        ok: false,
+        message: `«${macro.name}» contiene sesiones fuera de la temporada y no puede acortarse sin perderlas.`,
+      };
+    }
+    macros.push(clipSubtree(macro, seasonEnd, {}).cycle as MacrocycleCreator);
+  }
+
+  return {
+    ok: true,
+    planning: {
+      ...planning,
+      end_date: planning.end_date > seasonEnd ? seasonEnd : planning.end_date,
+      macrocycles: macros,
+    },
+  };
 }
 
 export function proposeCycleUpdate(

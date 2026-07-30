@@ -29,11 +29,19 @@ export function CalendarWeekView(props: CalendarViewProps) {
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const [showSidebar, setShowSidebar] = useState(true);
+  const [hourHeight, setHourHeight] = useState<number>(34); // Default 34px = 24h fit on screen (816px)
 
   // Encontrar la semana actual basada en el día seleccionado o mostrar la primera
   const currentWeek = useMemo(() => {
     return monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) || monthGrid.weeks[0];
   }, [monthGrid.weeks]);
+
+  const [editableStats, setEditableStats] = useState<Record<string, string>>({});
+  const [editingStatLabel, setEditingStatLabel] = useState<string | null>(null);
+
+  const handleStatChange = (label: string, newVal: string) => {
+    setEditableStats((prev) => ({ ...prev, [label]: newVal }));
+  };
 
   // Si dayDetail existe, usamos sus stats de semana. Si no, calculamos un fallback simple.
   const weekStats = dayDetail?.weekStats || [
@@ -50,16 +58,16 @@ export function CalendarWeekView(props: CalendarViewProps) {
       const now = new Date();
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
-      const nowTopPos = (currentHour + currentMinute / 60) * 80;
+      const nowTopPos = (currentHour + currentMinute / 60) * hourHeight;
       // Centrar el momento actual "Ahora" al entrar en la vista semanal
-      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 180);
+      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 100);
     }
-  }, []);
+  }, [hourHeight]);
 
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Week"
-      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      className="-mx-4 -my-5 flex flex-col gap-3 bg-[color:var(--color-bg)] px-4 py-3 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -68,6 +76,46 @@ export function CalendarWeekView(props: CalendarViewProps) {
         onPrevPeriod={onPrevPeriod}
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
+        rightExtra={
+          <div className="flex items-center gap-2">
+            {/* Controles de Zoom (+ / - circular) */}
+            <div className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setHourHeight((prev) => Math.max(24, prev - 4))}
+                title="Reducir horas (Ver 24h)"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+              >
+                <Icon name="minus" size={14} />
+              </button>
+              <span className="text-3xs font-black text-[color:var(--color-text-faint)] px-1 min-w-[36px] text-center select-none">
+                {Math.round((hourHeight / 34) * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setHourHeight((prev) => Math.min(64, prev + 4))}
+                title="Ampliar horas"
+                className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
+              >
+                <Icon name="plus" size={14} />
+              </button>
+            </div>
+
+            {/* Ocultar / Mostrar Resumen */}
+            <button
+              type="button"
+              onClick={() => setShowSidebar(!showSidebar)}
+              className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
+            >
+              <Icon
+                name={showSidebar ? 'panel-right-close' : 'panel-right-open'}
+                size={14}
+                className="text-[color:var(--color-text-faint)]"
+              />
+              {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
+            </button>
+          </div>
+        }
       />
 
       {apiSync === 'error' ? (
@@ -75,28 +123,19 @@ export function CalendarWeekView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-140px)] gap-4">
-          <div className="flex justify-end px-2">
-            <button
-              onClick={() => setShowSidebar(!showSidebar)}
-              className="text-xs font-semibold text-[color:var(--color-primary)] hover:underline flex items-center gap-1.5"
-            >
-              <Icon name={showSidebar ? 'panel-right-close' : 'panel-right-open'} size={14} />
-              {showSidebar ? 'Ocultar Resumen semana' : 'Mostrar Resumen semana'}
-            </button>
-          </div>
+        <div className="flex flex-col h-auto gap-3">
           <div
             className={cn(
-              'grid items-start w-full h-full',
-              showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-6' : 'grid-cols-1 gap-0',
+              'grid items-start w-full',
+              showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-5' : 'grid-cols-1 gap-0',
             )}
           >
             {/* Columna Izquierda: Week Time Grid */}
-            <div className="flex flex-col w-full h-full bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
+            <div className="flex flex-col w-full max-h-[calc(100vh-80px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
               {/* Contenedor principal con Scroll */}
               <div
                 ref={scrollContainerRef}
-                className="flex-1 overflow-y-auto relative bg-[color:var(--color-surface)]"
+                className="overflow-y-auto relative bg-[color:var(--color-surface)]"
               >
                 {/* Header Sticky */}
                 <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
@@ -105,7 +144,8 @@ export function CalendarWeekView(props: CalendarViewProps) {
                     {currentWeek?.map((cell, i) => (
                       <div
                         key={cell.dateISO}
-                        className="flex flex-col items-center justify-center py-4 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
+                        className="flex flex-col items-center justify-center py-2 border-r last:border-r-0 border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] cursor-pointer"
+                        onClick={() => onSelectDay(cell.dateISO)}
                       >
                         <Text
                           tone="faint"
@@ -113,16 +153,18 @@ export function CalendarWeekView(props: CalendarViewProps) {
                         >
                           {monthGrid.weekdayLabels[i]}
                         </Text>
-                        <Text
+                        <span
                           className={cn(
-                            'text-lg font-bold mt-1',
+                            'text-lg font-black mt-0.5 size-8 inline-flex items-center justify-center rounded-full transition-colors',
                             cell.isToday
-                              ? 'text-[color:var(--color-primary)]'
-                              : 'text-[color:var(--color-text-strong)]',
+                              ? 'bg-[color:var(--color-primary)] text-black font-black'
+                              : cell.isSelected
+                                ? 'text-[color:var(--color-text-strong)] font-black'
+                                : 'text-[color:var(--color-text-faint)] font-bold',
                           )}
                         >
                           {cell.dayNumber}
-                        </Text>
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -135,6 +177,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 ) : (
                   <WeekTimeGridBody
                     week={currentWeek}
+                    hourHeight={hourHeight}
                     onSelectDay={onSelectDay}
                     onOpenSession={onOpenSession}
                     onMoveEvent={onMoveEvent}
@@ -153,20 +196,50 @@ export function CalendarWeekView(props: CalendarViewProps) {
                     Resumen semana
                   </Text>
                   <div className="grid grid-cols-2 gap-3">
-                    {weekStats.map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="bg-[color:var(--color-surface-muted)] rounded-lg p-3 flex flex-col gap-1 items-start"
-                      >
-                        <div className="flex items-center gap-1.5 text-[color:var(--color-text-faint)]">
-                          <Icon name={stat.icon} size={14} />
-                          <span className="text-3xs uppercase tracking-widest">{stat.label}</span>
+                    {weekStats.map((stat) => {
+                      const currentVal = editableStats[stat.label] ?? stat.value;
+                      const isEditing = editingStatLabel === stat.label;
+
+                      return (
+                        <div
+                          key={stat.label}
+                          onClick={() => setEditingStatLabel(stat.label)}
+                          className="bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-surface-muted)]/80 rounded-lg p-3 flex flex-col gap-1 items-start cursor-pointer transition relative group"
+                        >
+                          <div className="flex items-center justify-between w-full text-[color:var(--color-text-faint)]">
+                            <div className="flex items-center gap-1.5">
+                              <Icon name={stat.icon} size={14} />
+                              <span className="text-3xs uppercase tracking-widest font-bold">
+                                {stat.label}
+                              </span>
+                            </div>
+                            <Icon
+                              name="pencil"
+                              size={10}
+                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                            />
+                          </div>
+
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              autoFocus
+                              value={currentVal}
+                              onChange={(e) => handleStatChange(stat.label, e.target.value)}
+                              onBlur={() => setEditingStatLabel(null)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') setEditingStatLabel(null);
+                              }}
+                              className="w-full bg-[color:var(--color-surface)] dark:bg-[color:var(--color-text-strong)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
+                            />
+                          ) : (
+                            <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
+                              {currentVal}
+                            </Text>
+                          )}
                         </div>
-                        <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                          {stat.value}
-                        </Text>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </Card>
 
@@ -260,6 +333,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
 function WeekDayColumn({
   cell,
   hours,
+  hourHeight,
   onSelectDay,
   onOpenSession,
   onMoveEvent,
@@ -267,6 +341,7 @@ function WeekDayColumn({
 }: {
   cell: CalendarDayCell;
   hours: number[];
+  hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
@@ -278,6 +353,9 @@ function WeekDayColumn({
     <div
       className={cn(
         'flex-1 relative border-r last:border-r-0 border-[color:var(--color-border-soft)] transition-colors p-0.5',
+        cell.isToday
+          ? 'bg-[color:var(--color-primary)]/[0.03]'
+          : 'hover:bg-[color:var(--color-surface-muted)]/30',
         isDragOver &&
           'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)] border-dashed border-r-2',
       )}
@@ -300,12 +378,19 @@ function WeekDayColumn({
         }
       }}
     >
-      {/* Líneas horizontales de las horas para la cuadrícula de fondo */}
+      {/* Líneas horizontales de las horas y media horas (30 min) para cuadrícula fluida */}
       {hours.map((hour) => (
         <div
           key={hour}
-          className="h-[80px] w-full border-b border-[color:var(--color-border-soft)]"
-        />
+          style={{ height: `${hourHeight}px` }}
+          className="w-full border-b border-[color:var(--color-border-soft)] flex flex-col justify-between"
+        >
+          <div
+            style={{ height: `${hourHeight / 2}px` }}
+            className="w-full border-b border-dashed border-[color:var(--color-border-soft)]/40"
+          />
+          <div style={{ height: `${hourHeight / 2}px` }} className="w-full" />
+        </div>
       ))}
 
       {/* Chips de sesión posicionados absolutamente */}
@@ -313,6 +398,7 @@ function WeekDayColumn({
         <VerticalSessionChip
           key={chip.eventId}
           chip={chip}
+          hourHeight={hourHeight}
           onOpenSession={onOpenSession}
           onResizeEvent={onResizeEvent}
         />
@@ -323,17 +409,22 @@ function WeekDayColumn({
 
 function VerticalSessionChip({
   chip,
+  hourHeight,
   onOpenSession,
   onResizeEvent,
 }: {
   chip: CalendarDayChip;
+  hourHeight: number;
   onOpenSession?: (sessionId: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
-  const isSport = chip.sport !== null || !!chip.customIconSvg;
+  const isCompleted = chip.status === 'completed';
+  const isDraft = chip.status === 'draft';
+  // Mismo color que pinta la misma sesión en la rejilla de mes y en el sidebar: el
+  // `colorHex` del catálogo, ya resuelto en el chip. Ver `getChipStyle`.
+  const sportColor = chip.sportColor ?? undefined;
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
-  // La duración por defecto de las pastillas es 8 horas (480 mins) si no se especifica
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
   if (!chip.startAtUtc) {
     startD.setUTCHours(9, 0, 0, 0);
@@ -344,11 +435,11 @@ function VerticalSessionChip({
   const [tempDurationOffset, setTempDurationOffset] = useState<number>(0);
 
   const startHour = startD.getUTCHours() + startD.getUTCMinutes() / 60;
-  const baseTop = startHour * 80;
-  const baseHeight = Math.max(30, (defaultDuration / 60) * 80);
+  const baseTop = startHour * hourHeight;
+  const baseHeight = Math.max(28, (defaultDuration / 60) * hourHeight);
 
   const top = baseTop + tempStartOffset;
-  const height = Math.max(30, baseHeight + tempDurationOffset - tempStartOffset);
+  const height = Math.max(28, baseHeight + tempDurationOffset - tempStartOffset);
 
   const handlePointerDown = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
     e.stopPropagation();
@@ -369,7 +460,7 @@ function VerticalSessionChip({
       document.removeEventListener('pointerup', handleUp);
 
       const deltaY = ev.clientY - startY;
-      const deltaMins = Math.round((deltaY / 80) * 60);
+      const deltaMins = Math.round((deltaY / hourHeight) * 60);
 
       setTempStartOffset(0);
       setTempDurationOffset(0);
@@ -390,6 +481,34 @@ function VerticalSessionChip({
     document.addEventListener('pointerup', handleUp);
   };
 
+  // Computar estilos para los 3 estados (Realizada, Planificada, Programada)
+  let chipStyleClass =
+    'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
+  let chipInlineStyle: React.CSSProperties = {};
+
+  if (chip.sport) {
+    if (isCompleted) {
+      // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
+      chipStyleClass =
+        'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
+      chipInlineStyle = { borderColor: sportColor };
+    } else if (isDraft) {
+      // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
+      chipStyleClass = 'border-[1.5px] border-dashed shadow-2xs hover:shadow-md';
+      chipInlineStyle = {
+        backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+        borderColor: sportColor,
+        color: sportColor,
+      };
+    } else {
+      // PROGRAMADA: Fondo sólido del deporte, texto blanco
+      chipStyleClass = 'border-0 text-white shadow-2xs hover:shadow-md';
+      chipInlineStyle = { backgroundColor: sportColor };
+    }
+  }
+
+  const isShort = height < 44;
+
   return (
     <button
       key={chip.eventId}
@@ -403,67 +522,81 @@ function VerticalSessionChip({
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={cn(
-        'absolute left-1 right-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm flex flex-col items-start gap-1 p-1.5 transition-shadow hover:shadow-md focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
-        !isSport && 'bg-[color:var(--color-surface-muted)]',
+        'absolute left-1 right-1 rounded-lg px-2 py-1 flex flex-col items-start justify-start gap-1 transition-all duration-150 hover:-translate-y-[1px] focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
+        chipStyleClass,
       )}
       style={{
         top: `${top}px`,
         height: `${height}px`,
         zIndex: tempStartOffset || tempDurationOffset ? 40 : 10,
+        ...chipInlineStyle,
       }}
     >
-      {/* Top resize handle */}
+      {/* Handle top */}
       <div
-        className="absolute top-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-[color:var(--color-border-soft)]"
+        className="absolute top-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-black/10 transition-colors"
         onPointerDown={(e) => handlePointerDown(e, 'top')}
       />
 
-      {isSport ? (
-        <>
-          <div
-            className="flex shrink-0 items-center justify-center p-1 rounded-md"
-            style={{
-              color: chip.sport ? `var(--color-sport-${chip.sport})` : 'var(--color-primary)',
-            }}
-          >
-            <SportGlyph
-              name={chip.sport || undefined}
-              customIconSvg={chip.customIconSvg}
-              size={16}
-            />
-          </div>
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-2xs font-bold leading-tight text-[color:var(--color-text-strong)] truncate w-full text-left">
-              {chip.primaryLabel}
+      <div className={cn('flex items-center gap-1.5 w-full min-w-0', isShort && 'h-full')}>
+        {chip.sport ? (
+          isCompleted ? (
+            // Tile badge para REALIZADA
+            <span
+              className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
+              style={{ borderColor: sportColor }}
+            >
+              <SportGlyph name={chip.sport} size={14} className="text-black" />
             </span>
-            {chip.secondaryLabel && (
-              <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate mt-0.5 w-full text-left">
-                {chip.secondaryLabel}
-              </span>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
+          ) : isDraft ? (
+            // Icono teñido para PLANIFICADA
+            <SportGlyph
+              name={chip.sport}
+              size={15}
+              style={{ color: sportColor }}
+              className="shrink-0"
+            />
+          ) : (
+            // Icono blanco para PROGRAMADA
+            <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
+          )
+        ) : (
           <Icon
             name="calendar"
             size={14}
-            className="text-[color:var(--color-text-faint)] shrink-0 self-start"
+            className="shrink-0 text-[color:var(--color-text-strong)]"
           />
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-2xs font-bold text-[color:var(--color-text-strong)] leading-tight truncate w-full text-left">
-              {chip.title || 'Evento'}
-            </span>
-            <span className="text-3xs font-medium text-[color:var(--color-text-faint)] leading-tight truncate w-full text-left">
-              {chip.secondaryLabel || chip.primaryLabel}
-            </span>
-          </div>
-        </>
-      )}
+        )}
 
-      {/* Bottom resize handle */}
+        <div className="flex flex-col min-w-0 flex-1 text-left">
+          <span
+            className={cn(
+              'text-xs font-extrabold truncate leading-tight w-full',
+              isCompleted ? 'text-[color:var(--color-text-strong)]' : isDraft ? '' : 'text-white',
+            )}
+          >
+            {chip.title || chip.primaryLabel}
+          </span>
+          {!isShort && (chip.primaryLabel || chip.secondaryLabel) && (
+            <span
+              className={cn(
+                'text-2xs font-semibold truncate leading-tight w-full mt-0.5',
+                isCompleted
+                  ? 'text-[color:var(--color-text-muted)]'
+                  : isDraft
+                    ? 'opacity-85'
+                    : 'text-white/90',
+              )}
+            >
+              {chip.primaryLabel && chip.title ? chip.primaryLabel : chip.secondaryLabel}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Handle bottom */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-[color:var(--color-border-soft)]"
+        className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-black/10 transition-colors"
         onPointerDown={(e) => handlePointerDown(e, 'bottom')}
       />
     </button>
@@ -472,12 +605,14 @@ function VerticalSessionChip({
 
 function WeekTimeGridBody({
   week,
+  hourHeight,
   onSelectDay,
   onOpenSession,
   onMoveEvent,
   onResizeEvent,
 }: {
   week?: CalendarDayCell[];
+  hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
@@ -492,28 +627,29 @@ function WeekTimeGridBody({
 
   // Show "Ahora" line if we're within 00:00 and 23:00 (always true)
   const showNowLine = true;
-  const nowTopPos = (currentHour + currentMinute / 60) * 80; // 80px per hour
+  const nowTopPos = (currentHour + currentMinute / 60) * hourHeight;
 
   return (
-    <div className="relative flex min-h-[calc(24*80px)] w-full">
+    <div className="relative flex w-full" style={{ minHeight: `${24 * hourHeight}px` }}>
       {/* Columna de horas */}
       <div className="w-12 shrink-0 border-r border-[color:var(--color-border-soft)] relative z-10 bg-[color:var(--color-surface)]">
         {hours.map((hour) => (
           <div
             key={hour}
-            className="h-[80px] w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
+            style={{ height: `${hourHeight}px` }}
+            className="w-full border-b border-[color:var(--color-border-soft)] flex items-center justify-center relative"
           >
-            <span className="text-2xs font-medium text-[color:var(--color-text-muted)]">
+            <span className="text-2xs font-bold text-[color:var(--color-text-muted)] select-none">
               {String(hour).padStart(2, '0')}:00
             </span>
           </div>
         ))}
         {showNowLine && (
           <div
-            className="absolute left-0 w-full flex items-center justify-center pointer-events-none"
+            className="absolute left-0 w-full flex items-center justify-center pointer-events-none z-30"
             style={{ top: `${nowTopPos}px`, transform: 'translateY(-50%)' }}
           >
-            <span className="bg-[color:var(--color-primary)] text-black text-2xs font-bold px-1 rounded-sm shadow-sm">
+            <span className="bg-[color:var(--color-primary)] text-black text-3xs font-black px-1.5 py-0.5 rounded-full shadow-xs tracking-tight select-none">
               {'Ahora'}
             </span>
           </div>
@@ -522,10 +658,10 @@ function WeekTimeGridBody({
 
       {/* Grid de días */}
       <div className="flex flex-1 relative">
-        {/* Línea horizontal de "Ahora" */}
+        {/* Línea horizontal de "Ahora" brillante */}
         {showNowLine && (
           <div
-            className="absolute left-0 right-0 h-px bg-[color:var(--color-primary)] z-20 pointer-events-none"
+            className="absolute left-0 right-0 h-[2px] bg-[color:var(--color-primary)] shadow-[0_0_8px_rgba(202,255,0,0.6)] z-20 pointer-events-none"
             style={{ top: `${nowTopPos}px` }}
           />
         )}
@@ -535,6 +671,7 @@ function WeekTimeGridBody({
             key={cell.dateISO}
             cell={cell}
             hours={hours}
+            hourHeight={hourHeight}
             onSelectDay={onSelectDay}
             onOpenSession={onOpenSession}
             onMoveEvent={onMoveEvent}

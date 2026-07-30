@@ -141,9 +141,32 @@ export function CatalogTable({
   );
 }
 
-export function NameCell({ children }: { children: ReactNode }) {
+// `inactive` tacha y atenúa el nombre de las entradas dadas de baja. Es un refuerzo
+// del badge de estado, no la única señal: el estado siempre va también en texto, para
+// no depender del color ni de un matiz tipográfico.
+export function NameCell({
+  children,
+  inactive = false,
+}: { children: ReactNode; inactive?: boolean }) {
   return (
-    <td className="px-3 py-2 font-semibold text-[color:var(--color-text-strong)]">{children}</td>
+    <td
+      className={cn(
+        'px-3 py-2 font-semibold',
+        inactive
+          ? 'text-[color:var(--color-text-muted)] line-through decoration-[1.5px]'
+          : 'text-[color:var(--color-text-strong)]',
+      )}
+    >
+      {children}
+    </td>
+  );
+}
+
+export function CodeCell({ children }: { children: ReactNode }) {
+  return (
+    <td className="px-3 py-2 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+      {children}
+    </td>
   );
 }
 

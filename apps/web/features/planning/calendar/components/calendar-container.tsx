@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
+import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import { useCalendarViewQuery } from '../api/queries';
 import {
@@ -33,6 +33,11 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
+import {
+  type CalendarSportPresentation,
+  type SportPresentationResolver,
+  useSportPresentationResolver,
+} from '../lib/sport-presentation';
 import { CalendarMonthView } from './calendar-month-view';
 import { CalendarView } from './calendar-view';
 import type {
@@ -42,7 +47,6 @@ import type {
   CalendarDayDetailVM,
   CalendarMonthGrid,
   CalendarSeasonSummaryVM,
-  CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
@@ -92,15 +96,15 @@ export function applyOptimisticMove(
 }
 
 /**
- * Disciplina del evento para pintar icono y color.
- *
- * ⚠️ Devuelve SIEMPRE `null` hoy: el DTO real trae `sportDisciplineId` (uuid) y el frontend
- * no tiene todavía cableado el catálogo de disciplinas que lo traduzca a un nombre de glyph.
- * Los chips salen con el estilo neutro en vez de con un deporte inventado. Aquí es donde se
- * enchufa el catálogo cuando exista; ni la rejilla ni el sidebar cambian.
+ * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
+ * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
+ * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
  */
-function sportOf(_event: CalendarEvent): CalendarSportGlyph | null {
-  return null;
+function presentationOf(
+  event: CalendarEvent,
+  resolve: SportPresentationResolver,
+): CalendarSportPresentation {
+  return resolve(event.sportDisciplineId);
 }
 
 // Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
@@ -134,17 +138,20 @@ function isoDate(d: Date): string {
 /**
  * Construye el chip de la grid a partir del evento real.
  *
- * `secondaryLabel` sale vacío y `sport`/`block`/`customIconSvg` sin valor: distancia,
- * volumen en unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
+ * `secondaryLabel` sale vacío y `block`/`customIconSvg` sin valor: distancia, volumen en
+ * unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
  * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
+ *
+ * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
  */
-export function toChip(ev: CalendarEvent): CalendarDayChip {
+export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): CalendarDayChip {
+  const presentation = presentationOf(ev, resolve);
   return {
     eventId: ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
-    sport: sportOf(ev),
+    sport: presentation.sport,
     primaryLabel: formatDuration(ev.durationMin),
     secondaryLabel: '',
     title: ev.title ?? undefined,
@@ -154,12 +161,33 @@ export function toChip(ev: CalendarEvent): CalendarDayChip {
   };
 }
 
+/** La pantalla consulta la temporada completa; mes y semana son solo proyecciones visuales. */
+export function calendarRangeForSeason(
+  season: SeasonRef | undefined,
+  visibleRange: { fromUtc: string; toUtc: string },
+): { fromUtc: string; toUtc: string } {
+  if (
+    !season?.start_date ||
+    !season.end_date ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.start_date) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(season.end_date)
+  ) {
+    return visibleRange;
+  }
+
+  return {
+    fromUtc: `${season.start_date}T00:00:00.000Z`,
+    toUtc: `${season.end_date}T23:59:59.999Z`,
+  };
+}
+
 /** Construye la grid de mes (6 semanas L→D) centrada en `anchor`, con eventos por día. */
 function buildMonthGrid(
   anchor: Date,
   todayISO: string,
   selectedISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
+  resolve: SportPresentationResolver,
 ): CalendarMonthGrid {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
@@ -181,7 +209,7 @@ function buildMonthGrid(
       // Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
       // `position` era frontend-first y ya no viaja en el DTO real).
       const dayEvents = eventsByDay.get(dateISO) ?? [];
-      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map(toChip);
+      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev) => toChip(ev, resolve));
       week.push({
         dateISO,
         dayNumber: cursor.getUTCDate(),
@@ -259,7 +287,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [selectedDate]);
 
   // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
-  const range = useMemo(() => {
+  const visibleRange = useMemo(() => {
     const from = new Date(anchor);
     from.setUTCDate(from.getUTCDate() - 7);
     const to = new Date(anchor);
@@ -277,6 +305,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const seasonId = useMemo(
     () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null),
     [seasonSlug, ownedSeasons],
+  );
+  const selectedSeason = useMemo(
+    () => ownedSeasons.find((season) => season.id === seasonId),
+    [ownedSeasons, seasonId],
+  );
+  const range = useMemo(
+    () => calendarRangeForSeason(selectedSeason, visibleRange),
+    [selectedSeason, visibleRange],
   );
 
   // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
@@ -330,6 +366,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   // Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
   const eventsByDay = useMemo(() => groupEventsByDay(deduplicatedEvents), [deduplicatedEvents]);
+
+  // Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
+  // la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
+  // vuelo el resolver devuelve color `null` y la rejilla se pinta sin color: repintarla
+  // entera un instante después sería un parpadeo de color en toda la pantalla.
+  const resolveSportPresentation = useSportPresentationResolver();
   const activityVisibilityQuery = useActivityVisibilityQuery(selectedActivityId ?? '');
   const activityVisibilityMutation = useSetActivityVisibilityMutation({
     activityId: selectedActivityId ?? '',
@@ -341,16 +383,19 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-  // Resumen agregado EN CLIENTE (el nodo Summary no existe en el backend), acotado a la
-  // misma temporada que la query: si no, los totales contarían eventos que la grid no pinta.
+  // Resumen agregado EN CLIENTE sobre toda la temporada. Mes y semana solo cambian la
+  // proyección visual; la query usa el rango completo de la temporada.
   const seasonSummary = useMemo<CalendarSeasonSummaryVM>(
-    () => buildSeasonSummary(deduplicatedEvents, seasonId),
-    [deduplicatedEvents, seasonId],
+    () =>
+      buildSeasonSummary(deduplicatedEvents, seasonId, (event) =>
+        presentationOf(event, resolveSportPresentation),
+      ),
+    [deduplicatedEvents, seasonId, resolveSportPresentation],
   );
 
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay),
-    [anchor, todayISO, selectedDate, eventsByDay],
+    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
+    [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
   );
 
   const periodLabel = useMemo(() => {
@@ -398,12 +443,18 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
         weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
         longDateLabel: longDateFmt.format(dayDate),
       },
-      // Sin catálogo de disciplinas no hay deporte que resolver: el sidebar recibe null y
-      // no pinta icono. No se cae a un glifo genérico, que haría pasar cualquier sesión
-      // por una de fuerza.
-      sportOf,
+      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
+      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
+      // color aproximados.
+      (event) => {
+        const presentation = presentationOf(event, resolveSportPresentation);
+        return {
+          sport: presentation.sport,
+          sportColor: presentation.sportColor,
+        };
+      },
     );
-  }, [selectedDate, eventsByDay]);
+  }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 

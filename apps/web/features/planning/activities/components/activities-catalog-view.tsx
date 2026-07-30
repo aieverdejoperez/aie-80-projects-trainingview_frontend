@@ -13,8 +13,8 @@ import { CATALOG_ACTIVITIES, type CatalogActivity } from '@/lib/data/activities-
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
-import { getActivityCustomIcon } from '@/lib/onboarding/sport-icon-assets';
 import { ROUTES } from '@/lib/routes/gen';
+import { getActivityCustomIcon } from '@/lib/sport-icons/custom-icon-assets';
 import { cn } from '@/lib/utils/cn';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import type {

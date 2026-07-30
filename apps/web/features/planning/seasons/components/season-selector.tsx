@@ -50,12 +50,14 @@ export function SeasonSelector({ currentSeasonName, seasons }: SeasonSelectorPro
         <Button
           eventId="planning.season.create"
           variant="ghost"
-          className="justify-start px-2 py-2 text-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] hover:bg-primary/10 w-full"
+          className="justify-start px-2 py-2 text-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] w-full font-bold"
           asChild
         >
           <Link href={ROUTES.app.season.seasons()}>
-            <span className="mr-2 text-lg">+</span>
-            <Text className="text-sm font-medium">Nueva temporada</Text>
+            <span className="mr-2 text-base font-bold">+</span>
+            <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
+              Nueva temporada
+            </Text>
           </Link>
         </Button>
       </PopoverContent>

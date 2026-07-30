@@ -2,55 +2,36 @@
 
 // CMP-R012.C001-EDITOR-SportProfileBar — fila de perfil deportivo.
 // Sport · Specific Sport · Intensity Zones Profile · Material Profile.
-// Patrón: avatar de deporte (color invariante --color-sport-*) + 4 pill-selects.
+// Patrón: avatar de deporte (color del catálogo, `colorHex`) + 4 pill-selects.
 
-import { ActivityIcon } from '@/components/ui/sport-icon';
 import { INTENSITY_PROFILES, MATERIAL_PROFILES } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
-import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
-import * as Popover from '@radix-ui/react-popover';
 import {
-  Bike,
-  Check,
-  ChevronDown,
-  Dumbbell,
-  Footprints,
-  type LucideIcon,
-  Mountain,
-  Waves,
-  Zap,
-} from 'lucide-react';
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
+import * as Popover from '@radix-ui/react-popover';
+import { Activity, Check, ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 
-// Color e icono son PRESENTACIÓN, no dato de referencia: la lista de deportes sale
-// entera del catálogo (ADR 2026-07-006) y estos mapas solo la visten. Un deporte del
-// catálogo sin entrada aquí se pinta igual, con el color y el icono de fallback —
-// nunca se oculta ni se sustituye por otro.
-const SPORT_VAR: Record<string, string> = {
-  swimming: 'var(--color-sport-swimming)',
-  cycling: 'var(--color-sport-cycling)',
-  running: 'var(--color-sport-running)',
-  strength: 'var(--color-sport-strength)',
-  trail: 'var(--color-sport-trail)',
-  triathlon: 'var(--color-sport-triathlon)',
-};
-
-// Lucide fallback por `code` del catálogo. Si el code está en el registry
-// CUSTOM_ICONS (lib/onboarding/sport-icon-assets.ts) ActivityIcon renderiza el asset
-// multicolor; si no, usa este lucide.
-const SPORT_LUCIDE_FALLBACK: Record<string, LucideIcon> = {
-  swimming: Waves,
-  cycling: Bike,
-  running: Footprints,
-  strength: Dumbbell,
-  trail: Mountain,
-  triathlon: Zap,
-};
-
-function SportIcon({ id, className }: { id: string; className?: string }) {
-  const fallback = SPORT_LUCIDE_FALLBACK[id] ?? Waves;
-  return <ActivityIcon icon={fallback} customSportIcon={id} className={className} />;
+// Color e icono son PRESENTACIÓN, pero ya no se inventan aquí: el pictograma sale del
+// set estático del FE por `code` (shared/sports-catalog) y el COLOR lo sirve el propio
+// catálogo en `colorHex`. Antes había dos mapas escritos a mano en inglés que no
+// casaban con los codes reales (`natacion`, `ciclismo`…) y caían a `?? Waves`, así que
+// TODOS los deportes salían con la ola de natación.
+//
+// Un deporte que el FE no reconoce se pinta NEUTRO: icono genérico y gris. Sigue
+// siendo seleccionable — lo que no hace es disfrazarse de otro deporte.
+function SportAvatarGlyph({ code, className }: { code: string | undefined; className?: string }) {
+  const glyph = sportGlyphForCode(code);
+  // `data-sport-glyph` deja el veredicto visible en el DOM: qué pictograma se eligió,
+  // o `generic` si el FE no reconoce el deporte. Es lo que asertan los tests.
+  if (!glyph) return <Activity className={className} data-sport-glyph="generic" aria-hidden />;
+  return <SportGlyph name={glyph} className={className} data-sport-glyph={glyph} />;
 }
 
 interface PillProps {
@@ -195,9 +176,9 @@ export function SportProfileBar({
     [draft.materialProfileId],
   );
 
-  const sportColor = sport
-    ? (SPORT_VAR[sport.code] ?? 'var(--color-primary)')
-    : 'var(--color-primary)';
+  // El color sale del catálogo. Sin deporte elegido, sin `colorHex`, o con un valor
+  // que no es un hex → neutro. El FE ya no tiene una tabla de colores por deporte.
+  const avatarColor = sportColor(sport);
 
   // Mientras carga no se finge una opción, y si el catálogo no está no se ofrece
   // ninguna: el valor lo dice y el selector queda deshabilitado.
@@ -226,15 +207,17 @@ export function SportProfileBar({
       )}
     >
       <div className="flex items-center gap-2">
-        {/* Avatar deporte */}
+        {/* Avatar deporte — el glyph es monocromo sobre `currentColor`, así que teñirlo
+            con el color del catálogo es poner ese color en el contenedor. */}
         <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[var(--shadow-sm)]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-[var(--shadow-sm)]"
           style={{
-            background: `linear-gradient(135deg, ${sportColor}, color-mix(in oklch, ${sportColor} 60%, var(--color-primary-deep)))`,
+            color: avatarColor,
+            background: `color-mix(in oklch, ${avatarColor} 14%, transparent)`,
           }}
           aria-hidden
         >
-          <SportIcon id={sport?.code ?? ''} className="h-4 w-4" />
+          <SportAvatarGlyph code={sport?.code} className="h-5 w-5" />
         </div>
 
         <Pill
@@ -249,7 +232,7 @@ export function SportProfileBar({
               selected={s.code === draft.sportId}
               onSelect={() => setSport(s.code)}
               primary={s.name}
-              swatch={SPORT_VAR[s.code]}
+              swatch={sportColor(s)}
             />
           ))}
         </Pill>

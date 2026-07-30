@@ -161,6 +161,11 @@ export const Events = {
     category: 'analytics',
     description: 'Onboarding completed.',
   },
+  'onboarding.catalog.retry': {
+    category: 'analytics',
+    description:
+      'Onboarding: user retried loading the sports catalogue after it failed (R004.C020 / R005.C003).',
+  },
   'onboarding.pro.start': {
     category: 'analytics',
     description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
@@ -252,6 +257,38 @@ export const Events = {
   'settings.profile.discard': {
     category: 'analytics',
     description: 'User discarded unsaved profile changes.',
+  },
+  'settings.profile.tab.account': {
+    category: 'analytics',
+    description: 'User opened the account profile tab.',
+  },
+  'settings.profile.tab.athlete': {
+    category: 'analytics',
+    description: 'User opened the athlete profile tab.',
+  },
+  'settings.profile.athlete.discipline.add': {
+    category: 'analytics',
+    description: 'User added a discipline to the athlete profile.',
+  },
+  'settings.profile.athlete.discipline.remove': {
+    category: 'analytics',
+    description: 'User removed a discipline from the athlete profile.',
+  },
+  'settings.profile.athlete.zones.save': {
+    category: 'analytics',
+    description: 'User saved custom athlete intensity zones.',
+  },
+  'settings.profile.athlete.zones.discard': {
+    category: 'analytics',
+    description: 'User discarded unsaved athlete intensity zone changes.',
+  },
+  'settings.profile.athlete.zones.update_system': {
+    category: 'analytics',
+    description: 'User explicitly updated athlete zones from the system catalog.',
+  },
+  'settings.profile.athlete.zones.keep_custom': {
+    category: 'analytics',
+    description: 'User kept a divergent system snapshot as a custom configuration.',
   },
   'settings.profile.avatar.change': {
     category: 'analytics',
@@ -460,6 +497,66 @@ export const Events = {
   'planning.calendar.session_detail.close': {
     category: 'analytics',
     description: 'User closed the session detail modal.',
+  },
+  'planning.calendar.session_detail.add_comment': {
+    category: 'analytics',
+    description: 'User posted a comment on a session.',
+  },
+  'planning.calendar.session_detail.siku_preset_more_intense': {
+    category: 'analytics',
+    description: 'User requested Siku to make the session more intense.',
+  },
+  'planning.calendar.session_detail.siku_preset_more_cadence': {
+    category: 'analytics',
+    description: 'User requested Siku to focus the session on cadence.',
+  },
+  'planning.calendar.session_detail.siku_preset_shorten_45': {
+    category: 'analytics',
+    description: 'User requested Siku to shorten the session to 45 minutes.',
+  },
+  'planning.calendar.session_detail.siku_voice_record': {
+    category: 'analytics',
+    description: 'User started voice recording for Siku chat.',
+  },
+  'planning.calendar.session_detail.siku_send_msg': {
+    category: 'analytics',
+    description: 'User sent a custom message to Siku AI.',
+  },
+  'planning.calendar.session_detail.save_library': {
+    category: 'analytics',
+    description: 'Save workout to library',
+  },
+  'planning.calendar.session_detail.like_activity': {
+    category: 'analytics',
+    description: 'Like activity',
+  },
+  'planning.calendar.session_detail.share_activity': {
+    category: 'analytics',
+    description: 'Share activity',
+  },
+  'planning.calendar.session_detail.invite_route': {
+    category: 'analytics',
+    description: 'Invite to route',
+  },
+  'planning.calendar.session_detail.copy_route_link': {
+    category: 'analytics',
+    description: 'Copy route link',
+  },
+  'planning.calendar.session_detail.create_session': {
+    category: 'analytics',
+    description: 'Create session',
+  },
+  'planning.calendar.session_detail.use_session': {
+    category: 'analytics',
+    description: 'Use session',
+  },
+  'planning.calendar.session_detail.save_library_original': {
+    category: 'analytics',
+    description: 'User saved a generated workout to their library.',
+  },
+  'planning.calendar.session_detail.continue': {
+    category: 'analytics',
+    description: 'User clicked continue to finalize programming of session.',
   },
   'planning.calendar.expand_day': {
     category: 'analytics',

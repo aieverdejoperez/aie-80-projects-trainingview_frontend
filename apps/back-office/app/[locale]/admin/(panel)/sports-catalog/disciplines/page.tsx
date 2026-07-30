@@ -1,12 +1,18 @@
 'use client';
 
+import {
+  CatalogActiveAction,
+  CatalogStatusBadge,
+} from '@/components/admin/sports-catalog-active-action';
 import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
+import { setDisciplineActive } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
   ActionsCell,
   CatalogTable,
+  CodeCell,
   CountBadge,
   NameCell,
   RelationCell,
@@ -32,7 +38,9 @@ export default function DisciplinesTabPage() {
   // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const filtered = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+  const filtered = q
+    ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
+    : rows;
 
   return (
     <CatalogTable
@@ -62,19 +70,25 @@ export default function DisciplinesTabPage() {
       onCreate={() => openCreate('discipline')}
       head={
         <>
+          <Th>{t.columns.code}</Th>
           <Th>{t.columns.name}</Th>
           <Th>{t.columns.sport}</Th>
           <Th align="right">{t.columns.exercises}</Th>
+          <Th>{t.columns.status}</Th>
           <Th align="right">{t.columns.actions}</Th>
         </>
       }
     >
       {filtered.map((d) => (
         <tr key={d.id} className="border-t border-[color:var(--color-border-soft)]">
-          <NameCell>{d.name}</NameCell>
+          <CodeCell>{d.code}</CodeCell>
+          <NameCell inactive={!d.isActive}>{d.name}</NameCell>
           <RelationCell>{sportNameById.get(d.sportId) ?? '—'}</RelationCell>
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />
+          </td>
+          <td className="px-3 py-2">
+            <CatalogStatusBadge isActive={d.isActive} t={t} />
           </td>
           <ActionsCell>
             <div className="flex justify-end gap-2">
@@ -85,6 +99,16 @@ export default function DisciplinesTabPage() {
               />
               <RowActionButton onClick={() => openIntensityMetrics(d)} label={t.actions.metrics} />
               <RowActionButton onClick={() => openIntensityZones(d)} label={t.actions.zones} />
+              <CatalogActiveAction
+                name={d.name}
+                isActive={d.isActive}
+                t={t}
+                onToggle={async (next) => {
+                  // Ver nota en la tabla de deportes: sin optimista, el listado manda.
+                  await setDisciplineActive(d.id, next);
+                  disciplines.reload();
+                }}
+              />
             </div>
           </ActionsCell>
         </tr>

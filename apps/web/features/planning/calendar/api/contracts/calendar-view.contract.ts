@@ -45,6 +45,28 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
+const CalendarSessionPlanZoneSchema = z
+  .object({
+    zone: z.string(),
+    minutes: z.number().int().nullable(),
+    distanceKm: z.number().nullable(),
+  })
+  .strict();
+
+export const CalendarSessionPlanSnapshotSchema = z
+  .object({
+    sportDisciplineId: z.string().uuid(),
+    name: z.string().nullable(),
+    type: z.string(),
+    durationMinutes: z.number().int().min(0),
+    intensity: z.string(),
+    description: z.string(),
+    category: z.string().nullable(),
+    distanceKm: z.number().nullable(),
+    zones: z.array(CalendarSessionPlanZoneSchema).nullable(),
+  })
+  .strict();
+
 export const CalendarEventSchema = z
   .object({
     eventId: z.string().uuid(),
@@ -77,6 +99,7 @@ export const CalendarEventSchema = z
     title: z.string().nullable(),
     /** Estado del evento, string libre en el DTO (F4). */
     status: z.string(),
+    sessionPlan: CalendarSessionPlanSnapshotSchema.nullable().optional(),
   })
   .strict();
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;

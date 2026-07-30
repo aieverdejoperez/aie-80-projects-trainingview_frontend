@@ -21,14 +21,24 @@ export interface SportsCatalogDict {
     category: string;
   };
   columns: {
+    code: string;
     name: string;
+    color: string;
     sport: string;
     measure: string;
     category: string;
     scope: string;
     exercises: string;
     requiredFactors: string;
+    status: string;
     actions: string;
+  };
+  // Color del deporte. Sin color es un estado real (la app pinta el pictograma en
+  // gris neutro), así que en la tabla se dice con palabras, no solo con la muestra.
+  sportColor: {
+    none: string;
+    noneTitle: string;
+    swatchTitle: (hex: string) => string;
   };
   actions: {
     edit: string;
@@ -36,6 +46,26 @@ export interface SportsCatalogDict {
     translations: string;
     metrics: string;
     zones: string;
+    deactivate: string;
+    reactivate: string;
+  };
+  // Baja reversible de una entrada del catálogo. Los textos son de género neutro
+  // ("en alta" / "de baja", nunca "activo"/"activa") porque el mismo diccionario
+  // sirve a deportes (masculino) y disciplinas (femenino).
+  activeState: {
+    active: string;
+    inactive: string;
+    working: string;
+    error: string;
+    confirm: {
+      title: (name: string) => string;
+      intro: (name: string) => string;
+      consequenceApp: string;
+      consequenceHistory: string;
+      consequenceReversible: string;
+      cancel: string;
+      submit: string;
+    };
   };
   states: {
     loading: string;
@@ -204,13 +234,16 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       category: 'Nueva categoría',
     },
     columns: {
+      code: 'Código',
       name: 'Nombre',
+      color: 'Color',
       sport: 'Deporte',
       measure: 'Medida',
       category: 'Categoría',
       scope: 'Alcance',
       exercises: 'Ejercicios',
       requiredFactors: 'Factores req.',
+      status: 'Estado',
       actions: 'Acciones',
     },
     actions: {
@@ -219,6 +252,32 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       translations: 'Traducciones',
       metrics: 'Métricas',
       zones: 'Zonas',
+      deactivate: 'Dar de baja',
+      reactivate: 'Reactivar',
+    },
+    sportColor: {
+      none: 'Sin color',
+      noneTitle: 'Este deporte no tiene color asignado',
+      swatchTitle: (hex) => `Color del deporte: ${hex}`,
+    },
+    activeState: {
+      active: 'En alta',
+      inactive: 'De baja',
+      working: 'Guardando…',
+      error: 'No se pudo cambiar el estado. Inténtalo de nuevo.',
+      confirm: {
+        title: (name) => `Dar de baja «${name}»`,
+        intro: (name) =>
+          `«${name}» dejará de estar disponible en la app, pero no se borra nada del sistema.`,
+        consequenceApp:
+          'Deja de poder elegirse en la app: nadie podrá seleccionar esta entrada al registrar nuevas actividades.',
+        consequenceHistory:
+          'El histórico se conserva: las actividades ya registradas mantienen su nombre y se siguen viendo igual.',
+        consequenceReversible:
+          'Es reversible: se puede volver a dar de alta desde esta misma tabla cuando quieras.',
+        cancel: 'Cancelar',
+        submit: 'Dar de baja',
+      },
     },
     states: {
       loading: 'Cargando…',

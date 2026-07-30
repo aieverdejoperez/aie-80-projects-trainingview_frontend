@@ -18,7 +18,7 @@ import { PlanningStatusSchema, SeasonSchema } from './_shared';
 
 export const UpdateSeasonRequestSchema = SeasonSchema.pick({
   name: true,
-  sport: true,
+  sport_id: true,
   start_date: true,
   end_date: true,
   objectives: true,
