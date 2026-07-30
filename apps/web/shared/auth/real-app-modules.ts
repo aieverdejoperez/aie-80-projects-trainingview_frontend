@@ -108,6 +108,16 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT visibility/metrics$',
     'PUT visibility/library$',
   ],
+  // UserRelation lifecycle — AppApi/Endpoints/UserContracts/UserRelationEndpoints.cs.
+  // All five endpoints have backend implementation and must bypass MSW together.
+  'user-relations': [
+    'GET user-relations$',
+    'POST user-relations$',
+    'GET user-relations/:relationId$',
+    'POST user-relations/:id/accept$',
+    'POST user-relations/:id/reject$',
+  ],
+
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
   //
   // ✅ 2026-07-27: los backends de calendario (TV-707), sesión prescriptiva (R11 · TV-716,
