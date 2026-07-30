@@ -110,9 +110,19 @@ npm run verify:all      # audits: tokens, boundaries, route-slice, rutas, view-a
 npx vitest run          # desde apps/web
 ```
 
-El hook de **pre-push** ejecuta `verify:all` sobre **todo el árbol**, incluidos archivos
-que no son tuyos. Si falla por trabajo ajeno en curso: **no lo borres ni lo apartes** —
-dilo, o trabaja en un worktree.
+El hook de **pre-push** rechaza los pushes a `beta`/`main` (§5) y luego ejecuta
+`verify:all` sobre **todo el árbol**, incluidos archivos que no son tuyos. Si falla por
+trabajo ajeno en curso: **no lo borres ni lo apartes** — dilo, o trabaja en un worktree.
+
+**Instalación de los hooks.** En un clon nuevo se instalan solos: `npm install` en
+`frontend/` dispara el `prepare` (`husky`), que genera `.husky/_` y apunta ahí
+`core.hooksPath`. **En un worktree recién creado NO**: `core.hooksPath` vale `.husky/_`
+relativo, esa carpeta está gitignorada y no existe todavía, así que git no ejecuta ningún
+hook **y no avisa de nada**. Actívalos a mano desde la raíz del worktree:
+
+```bash
+npx husky        # regenera .husky/_ ; requiere node_modules en el worktree
+```
 
 CI ejecuta esos mismos comandos **desde la raíz**: si añades un script en `apps/web`, añade
 también su passthrough en el `package.json` raíz o CI morirá con *"Missing script"*.
@@ -121,7 +131,14 @@ también su passthrough en el `package.json` raíz o CI morirá con *"Missing sc
 
 ## 5. Ramas, commits y despliegue
 
-- Rama de integración: **`beta`**. Nunca se pushea directo a `main` (solo Pedro mergea beta→main).
+- Rama de integración: **`beta`**. **Nunca se pushea ni se mergea directo a `beta` ni a
+  `main`**: siempre rama + PR + CI en verde antes de mergear (solo Pedro mergea beta→main).
+  Un push directo se salta CI y con ella todos los guards. El 2026-07-29 entraron 16 commits
+  en `beta` y solo 5 pasaron por PR: 7 errores de typecheck, 15 de lint, 39 de fronteras y
+  32 tests en rojo, con las sesiones sin poder crearse. El hook de pre-push lo rechaza
+  mirando el **destino** del push (`git push origin HEAD:beta` también cae). Salida
+  deliberada y documentada: `git push --no-verify`. Norma completa:
+  `handbook/specs/03-constraints/trabajo-multiagente-y-git.md` §3-ter.
 - Una rama por User Story; las subtareas van como commits con su `TV-NNN`.
 - Commits en español, imperativos, atómicos. **Nunca** añadas `Co-Authored-By: Claude`.
 - Push a `beta` despliega beta automáticamente. Las variables `NEXT_PUBLIC_*` se **hornean
