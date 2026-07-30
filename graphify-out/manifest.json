@@ -7649,11 +7649,6 @@
     "ast_hash": "4be646efedbce0ba847955dec9f75517",
     "semantic_hash": ""
   },
-  "apps/web/scripts/laurent-view-only-hook.mjs": {
-    "mtime": 1782401973.4597347,
-    "ast_hash": "9d3ab53c45a15cc694bbb7ba6b7de583",
-    "semantic_hash": ""
-  },
   "apps/web/scripts/perf-lighthouse.mjs": {
     "mtime": 1782401924.6637366,
     "ast_hash": "ee8760ab629c9c72a15f97192798d1bd",
@@ -8850,8 +8845,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1785328859.677879,
-    "ast_hash": "f34f2706db05a519d16fcf2a41602eb1",
+    "mtime": 1785420473.816463,
+    "ast_hash": "9a1764c125842d604c5deaafdf5959ab",
     "semantic_hash": ""
   },
   "apps/back-office/docs/BACKOFFICE_API_HANDOFF.md": {

@@ -1,4 +1,4 @@
-﻿---
+---
 name: laurent-merge-review
 description: Review exhaustivo OBLIGATORIO antes de mergear la rama `laurent` (rol de diseño/re-export). Verifica que nada rompe diseño, que es 100% responsive, que mocks + integración con la BD están bien, que el trabajo backend mergea limpio y que no se cuela ninguna violación de doctrina. Úsalo SIEMPRE que se vaya a mergear `laurent` a `beta`/`main`.
 when_to_use: Antes de aprobar/mergear cualquier PR o merge de la rama `origin/laurent` (o `design/*`, `view/*`, autor `Laurent-VP`).
@@ -90,7 +90,7 @@ beta), pero significa que esa rama no se auto-validó contra ellos → córrelos
 ## Fase 3 · Veredicto consolidado
 
 Por cada dimensión, clasificar hallazgos en **BLOCKER / WARNING / OK** y decidir:
-- **BLOCKERS** (lint rojo, contrato que romperá BD real, hardcode/hex en features/shared, B8/B10, ruta inconsistente, eventId sin registrar, i18n incompleto, doctrina alterada, CI insegura) → **NO mergear**. Arreglar en la rama `laurent` primero (o pedir al rol de diseño que lo corrija dentro de su scope).
+- **BLOCKERS** (lint rojo, contrato que romperá BD real, hardcode/hex en features/shared, B8/B10, ruta inconsistente, eventId sin registrar, i18n incompleto, doctrina alterada, CI insegura) → **NO mergear tal cual**. Debes actuar como SDD Engineer y **arreglar/adaptar tú mismo** estos problemas en la rama antes del merge. Recuerda el principio de **Adaptación Constructiva**: mapea sus colores estáticos a la BD, restaura la lógica, arregla el TypeScript, y luego haz el merge. No pidas al rol de diseño que lo corrija.
 - **WARNINGS** (handoff backend, nits de legacy) → mergeable, pero **comentar en el Jira** correspondiente (los de handoff backend van a Pedro).
 - **OK** → listo.
 
