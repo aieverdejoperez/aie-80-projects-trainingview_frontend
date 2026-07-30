@@ -221,7 +221,10 @@ function DisciplineCard({
 
 export function AthleteProfileContainer() {
   const profileQuery = useAthleteProfileQuery();
-  const catalogQuery = useSportDisciplinesQuery();
+  // `selectable`: este catálogo solo alimenta la lista de modalidades que el atleta
+  // puede AÑADIR. Las que ya tiene configuradas se nombran desde su propio perfil, así
+  // que aquí no hace falta resolver bajas.
+  const catalogQuery = useSportDisciplinesQuery('selectable');
   const mutations = useAthleteProfileMutations();
   const [selectedDisciplineId, setSelectedDisciplineId] = useState('');
   const [operationError, setOperationError] = useState<string | null>(null);
