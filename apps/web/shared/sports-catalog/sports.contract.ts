@@ -25,14 +25,18 @@
 // Las DISCIPLINAS no llevan color: `AppDisciplineDto` sigue con
 // id/sportId/code/name/isActive. Una disciplina hereda el color de su deporte padre.
 //
-// ⚠️ Semántica REAL del backend (ListSportsForApp.cs): `code` NO es un slug — se
-// rellena con el nombre canónico del deporte, porque no existe columna de código;
-// `name` es la traducción en el locale activo con fallback al canónico; e
-// `isActive` va hardcodeado a `true` (aún no hay flag de baja lógica). El fixture
-// MSW usa slugs estables (swimming, running, trail…) porque es el vocabulario con
-// el que mapea el FE. Antes de cablear una pantalla contra el catálogo real hay que
-// confirmar qué llega en `code`: si son nombres canónicos, el mapeo por código
-// necesita normalización, no comparación literal.
+// ⚠️ Semántica REAL del backend (ListSportsForApp.cs), al 2026-07-29:
+//   · `code` SÍ es un slug y sale de su columna, derivado del nombre en ESPAÑOL
+//     (ciclismo, natacion, trailrunning…). El mapeo del FE lo normaliza igualmente
+//     (`normalizeSportCode`), que replica el `CatalogCode.Slugify` del backend.
+//   · `name` es la traducción en el locale de la petición (cabecera X-TV-Locale),
+//     con la cadena de respaldo del catálogo y fallback al nombre canónico.
+//   · `isActive` sale de la columna `is_active` y significa "SE PUEDE ELEGIR". Por
+//     defecto este endpoint solo devuelve activos, así que llega siempre a `true`;
+//     con `?includeInactive=true` es el campo que separa lo elegible de lo que solo
+//     sirve para leer el histórico. Ver `CatalogScope` en use-sports-catalog.ts.
+// El fixture MSW conserva además slugs en inglés (swimming, running, trail…) porque
+// era el vocabulario anterior del FE y el mapa de pictogramas sigue aceptándolos.
 //
 // ENDURECIDO strict-by-default (mismo patrón que sports-disciplines.contract.ts).
 
@@ -74,7 +78,12 @@ export const SportsResponseSchema = z.array(SportSchema);
 export type SportsResponse = z.infer<typeof SportsResponseSchema>;
 
 /** GET sports-catalog/sports → deportes del catálogo real. */
-export async function getSports(): Promise<SportsResponse> {
-  const response = await apiClient.get('sports-catalog/sports').json();
+export async function getSports(includeInactive: boolean): Promise<SportsResponse> {
+  const response = await apiClient
+    .get(
+      'sports-catalog/sports',
+      includeInactive ? { searchParams: { includeInactive: true } } : {},
+    )
+    .json();
   return SportsResponseSchema.parse(response);
 }
