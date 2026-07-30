@@ -9,17 +9,17 @@ import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import { Button, SportGlyph } from '@/shared/ui';
 import {
-  Activity,
-  AlignJustify,
   Bell,
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Columns3,
   Layers,
   Moon,
   Plus,
   X,
+  Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 import { SeasonSelector } from '../../seasons/components/season-selector';
@@ -823,7 +823,7 @@ export function WeeklyPlannerView({
         <div className="flex shrink-0 items-center gap-6">
           {/* Completadas */}
           <div className="flex items-center gap-2.5">
-            <AlignJustify
+            <Clock
               size={18}
               strokeWidth={1.5}
               className="shrink-0 text-[color:var(--color-text-strong)]"
@@ -846,7 +846,7 @@ export function WeeklyPlannerView({
 
           {/* Carga semanal / TSS */}
           <div className="flex items-center gap-2.5">
-            <Activity
+            <Zap
               size={18}
               strokeWidth={1.5}
               className="shrink-0 text-[color:var(--color-text-strong)]"
