@@ -713,7 +713,7 @@ export function WeeklyPlannerView({
   librarySportsList,
 }: WeeklyPlannerViewProps) {
   const dict = useDict(PLANNING_DICTIONARIES);
-  const [plannerViewMode, setPlannerViewMode] = useState<'schedule' | 'week' | 'month'>('week');
+  const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
   const [libraryOpen, setLibraryOpen] = useState(true);
 
   return (
@@ -729,7 +729,7 @@ export function WeeklyPlannerView({
           </h1>
         </div>
 
-        {/* Center: View mode tabs centered 1:1 con calendar-view.tsx */}
+        {/* Center: SeasonSelector + View mode tabs (Semana | Mes) perfectamente centrados */}
         <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
           <div className="flex items-center gap-2">
             <SeasonSelector
@@ -742,24 +742,6 @@ export function WeeklyPlannerView({
               role="tablist"
               aria-label="Vista del calendario"
             >
-              <Button
-                type="button"
-                variant="ghost"
-                eventId="planning.calendar.change_tab"
-                onClick={() => setPlannerViewMode('schedule')}
-                role="tab"
-                aria-selected={plannerViewMode === 'schedule'}
-                className={cn(
-                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  plannerViewMode === 'schedule'
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-                )}
-              >
-                <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
-                Programación
-              </Button>
-
               <Button
                 type="button"
                 variant="ghost"
