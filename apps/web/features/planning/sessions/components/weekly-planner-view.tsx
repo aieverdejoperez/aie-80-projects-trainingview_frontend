@@ -3,6 +3,7 @@
 
 'use client';
 
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
@@ -730,6 +731,29 @@ export function WeeklyPlannerView({
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
   const [libraryOpen, setLibraryOpen] = useState(true);
 
+  const [smallModalOpen, setSmallModalOpen] = useState(false);
+  const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
+
+  const handleCreateSessionFromView = useCallback(
+    (
+      item?: WeeklyPlannerViewProps['libraryItems'] extends (infer U)[] ? U : never,
+      dayIndex?: number,
+    ) => {
+      if (!item && dayIndex !== undefined) {
+        // Formatear la fecha del día elegido para el modal pequeño
+        const d = new Date();
+        const mondayOffset = (d.getDay() + 6) % 7;
+        const targetDate = new Date(d.setDate(d.getDate() - mondayOffset + dayIndex));
+        const iso = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
+        setSmallModalDate(iso);
+        setSmallModalOpen(true);
+      } else {
+        onCreateSession?.(item, dayIndex);
+      }
+    },
+    [onCreateSession],
+  );
+
   return (
     <div className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
       {/* ══════════════════════════════════════════════════════════════════
@@ -954,7 +978,7 @@ export function WeeklyPlannerView({
                   sessions={daySessions}
                   selectedSessionId={selectedSessionId}
                   onSelectSession={onSelectSession}
-                  onCreateSession={onCreateSession}
+                  onCreateSession={handleCreateSessionFromView}
                   onMoveSession={onMoveSession}
                 />
               );
@@ -967,7 +991,7 @@ export function WeeklyPlannerView({
               sessions={sessions}
               todayIndex={todayIndex}
               onSelectSession={onSelectSession}
-              onCreateSession={onCreateSession}
+              onCreateSession={handleCreateSessionFromView}
               onMoveSession={onMoveSession}
             />
           </div>
@@ -1005,6 +1029,14 @@ export function WeeklyPlannerView({
           </Button>
         )}
       </div>
+
+      {smallModalOpen && (
+        <NewSessionModal
+          open={smallModalOpen}
+          initialDate={smallModalDate}
+          onClose={() => setSmallModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
