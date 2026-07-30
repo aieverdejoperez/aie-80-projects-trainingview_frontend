@@ -833,7 +833,7 @@ export function WeeklyPlannerView({
       {/* ══════════════════════════════════════════════════════════════════
           HERO BAR (84px) — Figma SVG1 (Fondo Blanco 1:1 Screenshot)
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex h-[76px] shrink-0 items-center justify-between px-6 bg-[color:var(--color-surface)] p-2 rounded-[16px] border border-[color:var(--color-border)] shadow-2xs">
+      <div className="flex h-[76px] shrink-0 items-center justify-between px-4 bg-[color:var(--color-surface)] p-2">
         {/* LEFT: Next session */}
         <div className="flex shrink-0 items-center gap-3">
           <Bell
