@@ -42,4 +42,37 @@ describe('TrainingExplorerView', () => {
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledOnce();
   });
-});
+
+  it('renders loading, empty and incremental-loading states', () => {
+    const { rerender } = render(<TrainingExplorerView {...baseProps} loading />);
+    expect(document.querySelectorAll('.animate-pulse')).toHaveLength(6);
+
+    rerender(<TrainingExplorerView {...baseProps} />);
+    expect(screen.getByText('No hay registros para este alcance.')).toBeVisible();
+
+    const onLoadMore = vi.fn();
+    rerender(
+      <TrainingExplorerView
+        {...baseProps}
+        items={[{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never}
+        hasNextPage
+        onLoadMore={onLoadMore}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
+    expect(onLoadMore).toHaveBeenCalledOnce();
+  });
+
+  it('renders a card and opens its detail', () => {
+    const onOpen = vi.fn();
+    render(
+      <TrainingExplorerView
+        {...baseProps}
+        items={[{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never}
+        onOpen={onOpen}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'season-1' }));
+  });\n});

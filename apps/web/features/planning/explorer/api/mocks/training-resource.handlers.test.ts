@@ -17,6 +17,11 @@ describe('training resource MSW semantics', () => {
     },
   ];
 
+  it('applies own, public and all visibility semantics', () => {
+    expect(selectTrainingResourceItems(items, 'own')).toEqual([items[0]]);
+    expect(selectTrainingResourceItems(items, 'public')).toEqual([items[2]]);
+    expect(selectTrainingResourceItems(items, 'all')).toEqual([items[0], items[2]]);
+  });
   it('restricts owner filters and keeps own/public duplicates once', () => {
     expect(
       selectTrainingResourceItems(items, 'all', '22222222-2222-4222-8222-222222222222'),
