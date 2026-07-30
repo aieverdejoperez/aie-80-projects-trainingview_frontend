@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SessionZoneSchema } from './_shared';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
 
@@ -32,15 +33,7 @@ export const SessionSchema = z.object({
   category: z.enum(['sport', 'nutrition', 'physio', 'psychology', 'recovery']).optional(),
   sport_discipline_id: z.string().optional(),
   distance_km: z.number().min(0).optional(),
-  zones: z
-    .array(
-      z.object({
-        zone: z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']),
-        minutes: z.number().int().min(0).max(600).optional(),
-        distance_km: z.number().min(0).optional(),
-      }),
-    )
-    .optional(),
+  zones: z.array(SessionZoneSchema).optional(),
 });
 export type Session = z.infer<typeof SessionSchema>;
 

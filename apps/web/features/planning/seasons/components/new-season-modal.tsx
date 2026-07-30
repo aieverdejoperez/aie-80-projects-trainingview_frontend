@@ -106,7 +106,7 @@ export function NewSeasonModal({
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
   const [sportId, setSportId] = useState('');
-  const sportsQuery = useSportsQuery();
+  const sportsQuery = useSportsQuery('selectable');
 
   const [validationError, setValidationError] = useState<string | null>(null);
 

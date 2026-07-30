@@ -4,6 +4,7 @@
 // Migrado de `lib/api/queries/me-profile.query.ts` en TV-528.
 
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import {
   type ProfileIdentity,
@@ -38,9 +39,17 @@ export function useMeProfileQuery() {
   });
 
   const identity = queryClient.getQueryData<ProfileIdentity>(AUTH_ME_QUERY_KEY);
-  const data: UserProfile | undefined = profileQuery.data
-    ? composeUserProfile(profileQuery.data, identity, extrasQuery.data)
-    : undefined;
+  // `composeUserProfile` crea un objeto nuevo. Sin memoizarlo, cualquier estado local
+  // del formulario provoca un render, cambia la referencia de `data` y el efecto de
+  // hidratación vuelve a copiar los valores del servidor sobre el borrador. El resultado
+  // práctico era un formulario que parecía de solo lectura.
+  const data: UserProfile | undefined = useMemo(
+    () =>
+      profileQuery.data
+        ? composeUserProfile(profileQuery.data, identity, extrasQuery.data)
+        : undefined,
+    [profileQuery.data, identity, extrasQuery.data],
+  );
 
   return { ...profileQuery, data };
 }

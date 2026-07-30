@@ -296,6 +296,56 @@ export const routesConfig = {
           slice: { feature: 'planning/library', screen: 'library' },
           analytics: 'app.library.view',
         },
+        training: {
+          path: 'training',
+          kind: 'app-screen',
+          analytics: 'app.training.view',
+          children: {
+            explore: {
+              path: 'explore',
+              kind: 'app-screen',
+              slice: { feature: 'planning/explorer', screen: 'training-explorer' },
+              query: { resource: 'string?', scope: 'string?', owner_user_id: 'string?' },
+              analytics: 'app.training.explore.view',
+            },
+            seasons: {
+              path: 'seasons',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[seasonId]',
+                  params: ['seasonId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.season.detail',
+                },
+              },
+            },
+            planifications: {
+              path: 'planifications',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[planificationId]',
+                  params: ['planificationId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.planification.detail',
+                },
+              },
+            },
+            activities: {
+              path: 'activities',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[activityId]',
+                  params: ['activityId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.activity.detail',
+                },
+              },
+            },
+          },
+        },
         season: {
           path: 'season',
           // Nodo de agrupación: /season (sin slug) redirige a la temporada activa. Sin view propia.

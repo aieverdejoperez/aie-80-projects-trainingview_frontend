@@ -23,7 +23,7 @@ import { z } from 'zod';
  * igualdad de `code` con beta. El onboarding ofrecía deportes que el usuario no
  * encontraría después y escondía los que sí existen.
  *
- * Quién manda ahora: el catálogo. La lista de deportes se lee con `useSportsQuery()`
+ * Quién manda ahora: el catálogo. La lista de deportes se lee con `useSportsQuery('selectable')`
  * de `@/shared/sports-catalog` y lo que se persiste aquí es su `code`, tal cual llega.
  * Por eso el schema es una cadena y no un enum: el frontend no tiene autoridad para
  * decidir qué deportes existen, y un enum cerrado rechazaría un deporte nuevo dado de

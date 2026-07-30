@@ -6,6 +6,7 @@
 
 export * from './api/contracts';
 export * from './api/queries';
+export * from '@/shared/athlete-profile';
 
 // Capa UI (split view/container): containers que cablean los contratos.
 export { ProfileContainer } from './components/profile-container';
