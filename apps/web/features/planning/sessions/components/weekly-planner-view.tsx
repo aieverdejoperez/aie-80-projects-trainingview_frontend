@@ -209,7 +209,7 @@ function DayColumn({
         isDragOver
           ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] ring-2 ring-[color:var(--color-primary)]/50 scale-[1.02] shadow-lg'
           : isToday
-            ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/40 shadow-xs'
+            ? 'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/50 shadow-sm'
             : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-border-strong)]',
       )}
       onDragOver={(e) => {
