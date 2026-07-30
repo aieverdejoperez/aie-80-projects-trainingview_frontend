@@ -646,32 +646,39 @@ function LibraryPanel({
 // ─── HERO BAR: days bars chart ────────────────────────────────────────────────
 function DayBarsChart({
   weekDays,
+  sessions,
   todayIndex,
 }: {
   weekDays?: { dayNumber: number; tss?: number }[];
+  sessions?: WeeklyPlannerViewProps['sessions'];
   todayIndex: number;
 }) {
-  const fallbackHeights = [20, 25, 12, 3, 42, 33, 27];
-
   return (
     <div className="flex flex-col items-center gap-1.5">
       {/* Bars */}
-      <div className="flex items-end gap-2.5">
+      <div className="flex items-end gap-2.5 h-[44px]">
         {WEEKDAY_SHORT.map((label, i) => {
-          const dayTss = weekDays?.[i]?.tss;
-          const h = dayTss
-            ? Math.min(Math.max(Math.round((dayTss / 120) * 42), 4), 45)
-            : (fallbackHeights[i] ?? 12);
+          const daySessions = sessions?.filter((s) => s.dayIndex === i) ?? [];
+          const sessionTss = daySessions.reduce((acc, curr) => acc + (curr.tss ?? 0), 0);
+          const dayTss = weekDays?.[i]?.tss ?? sessionTss;
+          const hasContent = dayTss > 0 || daySessions.length > 0;
+          const h = hasContent ? Math.min(Math.max(Math.round((dayTss / 120) * 38), 10), 42) : 4;
           const isToday = i === todayIndex;
+
           return (
             <div
               key={label}
-              className="w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom"
+              title={`${label}: ${dayTss} TSS`}
+              className={cn(
+                'w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom',
+                isToday
+                  ? 'bg-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary)]/40 shadow-2xs'
+                  : hasContent
+                    ? 'bg-[color:var(--color-primary)]/85'
+                    : 'bg-[color:var(--color-surface-inset)]',
+              )}
               style={{
                 height: `${h}px`,
-                backgroundColor: isToday
-                  ? 'var(--color-text-strong)'
-                  : 'var(--color-surface-inset)',
               }}
             />
           );
@@ -679,10 +686,15 @@ function DayBarsChart({
       </div>
       {/* Labels */}
       <div className="flex gap-2.5">
-        {WEEKDAY_SHORT.map((label) => (
+        {WEEKDAY_SHORT.map((label, i) => (
           <span
             key={label}
-            className="w-[22px] text-center text-xs font-black text-[color:var(--color-text-strong)] tracking-wider"
+            className={cn(
+              'w-[22px] text-center text-xs font-black tracking-wider',
+              i === todayIndex
+                ? 'text-[color:var(--color-primary-dark)]'
+                : 'text-[color:var(--color-text-strong)]',
+            )}
           >
             {label}
           </span>
@@ -711,6 +723,8 @@ export function WeeklyPlannerView({
   selectedLibrarySportId,
   onSelectLibrarySport,
   librarySportsList,
+  onPrevPeriod,
+  onNextPeriod,
 }: WeeklyPlannerViewProps) {
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
@@ -820,9 +834,29 @@ export function WeeklyPlannerView({
           </div>
         </div>
 
-        {/* CENTER: 7-day bars chart */}
-        <div className="flex items-center justify-center">
-          <DayBarsChart weekDays={weekDays} todayIndex={todayIndex} />
+        {/* CENTER: 7-day bars chart con navegación circular de semanas */}
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            variant="ghost"
+            eventId="planning.calendar.prev_week"
+            onClick={onPrevPeriod}
+            className="flex size-7 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-all shadow-2xs p-0 cursor-pointer active:scale-95 shrink-0"
+            title="Semana anterior"
+          >
+            <ChevronLeft size={15} strokeWidth={2} />
+          </Button>
+
+          <DayBarsChart weekDays={weekDays} sessions={sessions} todayIndex={todayIndex} />
+
+          <Button
+            variant="ghost"
+            eventId="planning.calendar.next_week"
+            onClick={onNextPeriod}
+            className="flex size-7 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-all shadow-2xs p-0 cursor-pointer active:scale-95 shrink-0"
+            title="Semana siguiente"
+          >
+            <ChevronRight size={15} strokeWidth={2} />
+          </Button>
         </div>
 
         {/* RIGHT: Stats */}
