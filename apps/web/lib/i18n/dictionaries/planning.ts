@@ -141,6 +141,8 @@ export type PlanningDict = {
     filter_all_athletes: string;
     filter_athlete_label: string;
     new_season: string;
+    my_seasons: string;
+    explore: string;
     // Cabeceras de columna de la tabla.
     col_season: string;
     col_athlete: string;
@@ -543,6 +545,8 @@ const es: PlanningDict = {
     filter_all_athletes: 'Todos los atletas',
     filter_athlete_label: 'Filtrar por atleta',
     new_season: 'Nueva temporada',
+    my_seasons: 'Mis temporadas',
+    explore: 'Explorar',
     col_season: 'Temporada',
     col_athlete: 'Atleta',
     col_dates: 'Fechas',
