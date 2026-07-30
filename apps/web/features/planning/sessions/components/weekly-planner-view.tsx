@@ -870,7 +870,7 @@ export function WeeklyPlannerView({
       <div className="flex shrink-0 items-center gap-3 px-2">
         {/* Phase dots */}
         <div className="flex shrink-0 items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-border)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-primary)]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-primary)]" />
           <span className="relative h-2.5 w-2.5">
             <span className="absolute inset-0 rounded-full bg-[color:var(--color-primary)]/75 animate-ping" />
