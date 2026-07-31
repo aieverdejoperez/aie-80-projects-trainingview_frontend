@@ -127,8 +127,12 @@ export function buildSportPresentationResolver(options: {
  * el catálogo no va a llegar y el calendario no se queda esperando para siempre.
  */
 export function useSportPresentationResolver(): SportPresentationResolver {
-  const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  // `historical`: este resolver no ofrece nada, INTERPRETA lo ya guardado. Una actividad
+  // de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
+  // y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
+  // los dos, porque el índice de abajo solo conoce lo que recibe.
+  const sportsQuery = useSportsQuery('historical');
+  const disciplinesQuery = useSportDisciplinesQuery('historical');
 
   const sports = sportsQuery.data;
   const disciplines = disciplinesQuery.data;

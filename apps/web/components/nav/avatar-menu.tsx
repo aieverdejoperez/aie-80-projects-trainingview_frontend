@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/ui/icon';
-import type { UserProfile } from '@/features/account/api/contracts';
+import { type UserProfile, isProfileIncomplete } from '@/features/account/api/contracts';
 import { useLogoutMutation } from '@/features/auth';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { useSeasonStore } from '@/features/planning/seasons';
@@ -35,6 +35,9 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
     authUser?.display_name?.trim() ||
     'Usuario';
   const email = authUser?.email ?? '';
+  // Cuenta recién registrada: el perfil existe pero viene vacío. El nav ya cae al
+  // email como nombre; el aviso hace VISIBLE que es un fallback y no su identidad.
+  const profileIncomplete = isProfileIncomplete(profile);
   const initials =
     displayName
       .split(/\s+/)
@@ -129,6 +132,16 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           <div className="truncate text-xs text-[color:var(--color-text-faint)]">{email}</div>
         </div>
       </div>
+      {profileIncomplete && (
+        <button
+          type="button"
+          onClick={() => go(ROUTES.app.settings.profile())}
+          className="flex w-full items-center gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-primary-soft)] px-4 py-2.5 text-left text-xs font-semibold text-[color:var(--color-text-strong)] transition hover:opacity-90"
+        >
+          <Icon name="profile" size={14} />
+          <span>Completa tu perfil</span>
+        </button>
+      )}
       <ul className="p-1.5">
         <MenuRow
           icon="profile"

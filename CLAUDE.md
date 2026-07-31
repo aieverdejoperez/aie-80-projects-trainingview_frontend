@@ -97,6 +97,36 @@ real una ruta que debía mockearse (o al revés) y produce 404 fantasma.
 500, la app se quedó con lista vacía y el layout entró en bucle infinito de redirecciones
 (React #185). Los estados de error tienen que ser estados, no excepciones.
 
+**Integrar NUNCA es restaurar un snapshot.** El 2026-07-29 la rama
+`feature/laurent-ui-integration` resolvió sus conflictos copiando versiones antiguas de
+archivos enteros — tres commits *"restore exact pristine workspace state"* — y entró en
+`beta` por **merge directo, sin PR**. Se llevó por delante trabajo ya mergeado: el botón
+*Guardar como plantilla* del plan, el aviso *Completa tu perfil* del menú de avatar, la
+reutilización de `/plan/active`, la validación de `copy_from_plan_id`. Nadie se enteró en
+dos días: lo descubrió un usuario mirando la pantalla.
+
+Por qué CI no lo vio, que es la parte que importa:
+
+- **El código borrado no tenía test donde se veía.** `isProfileIncomplete` se quedó
+  definida, exportada y con dos archivos de tests propios… y **sin un solo consumidor**.
+  Cobertura intacta, función invisible en producto. Un test de contrato no detecta que
+  nadie llama al contrato: la prueba tiene que vivir en la capa donde el usuario lo nota.
+- **`view-scope-guard` no llegó a correr.** Su patrón era `head_ref == 'laurent'` exacto y
+  la rama se llamaba `feature/laurent-ui-integration`. Además el merge no fue un PR.
+
+Qué hacer al integrar una rama de diseño (y esto es *nuestro* trabajo, no del diseñador —
+ver §"Reglas de Integración de Diseños" en el `CLAUDE.md` de la raíz):
+
+1. Parte del archivo **vigente en `beta`** y vuelve a aplicar encima solo lo del diseño.
+   Nunca al revés.
+2. Antes de abrir el PR: `npm run snapshot-revert:audit` (`SNAPSHOT_BASE=origin/beta`).
+   Te dice qué archivos son copia literal de una versión superada y **qué commits
+   concretos** te llevarías por delante. En CI corre solo en todo PR a `beta`/`main`.
+3. Si la vuelta atrás es deliberada, decláralo: `REVERT-OK` en el cuerpo del PR o en un
+   commit, **con el motivo**. Revertir a propósito está bien; revertir sin enterarse, no.
+4. Al restaurar algo perdido, añade la prueba **donde se ve** (la pantalla), no donde ya
+   estaba verde (el contrato).
+
 ---
 
 ## 4. Gates obligatorios antes de subir

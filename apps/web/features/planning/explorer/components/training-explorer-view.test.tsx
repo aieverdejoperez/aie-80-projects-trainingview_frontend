@@ -54,7 +54,9 @@ describe('TrainingExplorerView', () => {
     rerender(
       <TrainingExplorerView
         {...baseProps}
-        items={[{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never}
+        items={
+          [{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never
+        }
         hasNextPage
         onLoadMore={onLoadMore}
       />,
@@ -68,11 +70,14 @@ describe('TrainingExplorerView', () => {
     render(
       <TrainingExplorerView
         {...baseProps}
-        items={[{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never}
+        items={
+          [{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never
+        }
         onOpen={onOpen}
       />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'season-1' }));
-  });\n});
+  });
+});
