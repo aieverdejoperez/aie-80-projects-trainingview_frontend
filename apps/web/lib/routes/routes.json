@@ -27,6 +27,7 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
+    "app.relationships": "/relationships",
     "app.library": "/library",
     "app.training": "/training",
     "app.training.explore": "/training/explore",
@@ -281,6 +282,11 @@
         "feature": "messaging",
         "screen": "messaging"
       }
+    },
+    {
+      "key": "app.relationships",
+      "path": "/relationships",
+      "kind": "app-screen"
     },
     {
       "key": "app.library",

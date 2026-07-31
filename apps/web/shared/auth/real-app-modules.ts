@@ -111,6 +111,7 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // UserRelation lifecycle — AppApi/Endpoints/UserContracts/UserRelationEndpoints.cs.
   // All five endpoints have backend implementation and must bypass MSW together.
   'user-relations': [
+    'GET users/search$',
     'GET user-relations$',
     'POST user-relations$',
     'GET user-relations/:relationId$',

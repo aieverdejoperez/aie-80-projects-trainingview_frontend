@@ -9,6 +9,7 @@ import {
   listUserRelations,
   rejectUserRelation,
   requestUserRelation,
+  searchUsers,
 } from '../contracts/relationships.contract';
 
 const normalized = async <T>(action: () => Promise<T>): Promise<T> => {
@@ -54,4 +55,12 @@ export function useAcceptUserRelationMutation() {
 }
 export function useRejectUserRelationMutation() {
   return useRelationMutation(rejectUserRelation);
+}
+
+export function useRelationshipCandidatesQuery() {
+  return useQuery({
+    queryKey: ['users', 'search', 'relationships'] as const,
+    queryFn: () => normalized(() => searchUsers()),
+    staleTime: 60_000,
+  });
 }

@@ -1,41 +1,46 @@
 'use client';
+import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useAcceptUserRelationMutation,
   useRejectUserRelationMutation,
+  useRelationshipCandidatesQuery,
   useRequestUserRelationMutation,
   useUserRelationsQuery,
 } from '../api/queries';
 import { type RelationshipTab, RelationshipsView } from './relationships-view';
-const FALLBACK_USER_ID = '00000000-0000-4000-8000-000000000001';
 export function RelationshipsContainer() {
-  const currentUserId = getAccessTokenUserId(getAccessToken() ?? '') ?? FALLBACK_USER_ID;
+  const [currentUserId, setCurrentUserId] = useState(
+    () => getAccessTokenUserId(getAccessToken() ?? '') ?? '',
+  );
   const [tab, setTab] = useState<RelationshipTab>('received');
-  const [recipientId, setRecipientId] = useState('00000000-0000-4000-8000-000000000002');
+  const [recipientId, setRecipientId] = useState('');
   const query = useUserRelationsQuery();
+  const candidates = useRelationshipCandidatesQuery();
   const request = useRequestUserRelationMutation();
   const accept = useAcceptUserRelationMutation();
   const reject = useRejectUserRelationMutation();
-  const users = useMemo(
-    () =>
-      [
-        { id: '00000000-0000-4000-8000-000000000002', name: 'Núria Camps' },
-        { id: '00000000-0000-4000-8000-000000000003', name: 'Santiago Ríos' },
-        { id: '00000000-0000-4000-8000-000000000004', name: 'Mara Duarte' },
-      ].filter((user) => user.id !== currentUserId),
-    [currentUserId],
-  );
+
+  useEffect(() => {
+    if (getAccessToken()) return;
+    void refreshSession().then((refreshed) => {
+      if (refreshed) {
+        setCurrentUserId(getAccessTokenUserId(getAccessToken() ?? '') ?? '');
+      }
+    });
+  }, []);
+
   return (
     <RelationshipsView
       currentUserId={currentUserId}
       relations={query.data ?? []}
-      users={users}
+      candidateUsers={(candidates.data ?? []).filter((candidate) => candidate.id !== currentUserId)}
       tab={tab}
       onTabChange={setTab}
       recipientId={recipientId}
       onRecipientChange={setRecipientId}
-      onRequest={() => request.mutate(recipientId)}
+      onRequest={() => request.mutate(recipientId.trim())}
       requestPending={request.isPending}
       requestSuccess={request.isSuccess}
       requestError={request.error}

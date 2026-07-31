@@ -43,3 +43,19 @@ export async function rejectUserRelation(relationId: string): Promise<UserRelati
     await apiClient.post(`user-relations/${relationId}/reject`).json(),
   );
 }
+
+export const UserLookupSchema = z
+  .object({
+    id: z.string().uuid(),
+    username: z.string().min(1),
+    label: z.string().min(1),
+  })
+  .strict();
+export type UserLookup = z.infer<typeof UserLookupSchema>;
+export const UserLookupListSchema = z.array(UserLookupSchema);
+
+export async function searchUsers(query = '', take = 50): Promise<UserLookup[]> {
+  return UserLookupListSchema.parse(
+    await apiClient.get('users/search', { searchParams: { q: query, take: String(take) } }).json(),
+  );
+}

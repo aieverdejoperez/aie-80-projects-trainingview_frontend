@@ -1,5 +1,6 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
+import { RELATIONSHIP_CANDIDATES } from '../../components/relationship-candidates';
 import fixture from './fixtures/relationships.json';
 
 const API = getApiBaseUrl();
@@ -24,6 +25,7 @@ export const hasLiveRelation = (
   );
 
 export const relationshipsHandlers = [
+  http.get(`${API}/users/search`, () => HttpResponse.json(RELATIONSHIP_CANDIDATES)),
   http.get(`${API}/user-relations`, () => HttpResponse.json(relations)),
   http.post(`${API}/user-relations`, async ({ request }) => {
     const body = (await request.json()) as { recipientUserId?: string };

@@ -1,17 +1,19 @@
 'use client';
 import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { UserRelation } from '../api/contracts/relationships.contract';
+import type { RelationshipCandidate } from './relationship-candidates';
 import {
   ACTIVE_RELATION_ACCESS_LABEL,
   canRespondToRelation,
   relationsForTab,
 } from './relationships-model';
 export type RelationshipTab = 'received' | 'sent' | 'active' | 'history';
-type UserOption = { id: string; name: string };
+
 type Props = {
   currentUserId: string;
   relations: UserRelation[];
-  users: UserOption[];
+  candidateUsers: RelationshipCandidate[];
+
   tab: RelationshipTab;
   onTabChange: (tab: RelationshipTab) => void;
   recipientId: string;
@@ -33,18 +35,14 @@ const labels: Record<RelationshipTab, string> = {
   active: 'Activas',
   history: 'Historial',
 };
-const names: Record<string, string> = {
-  '00000000-0000-4000-8000-000000000001': 'Ramón',
-  '00000000-0000-4000-8000-000000000002': 'Núria Camps',
-  '00000000-0000-4000-8000-000000000003': 'Santiago Ríos',
-  '00000000-0000-4000-8000-000000000004': 'Mara Duarte',
-};
+
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'No pudimos completar la operación. Intenta nuevamente.';
 export function RelationshipsView({
   currentUserId,
   relations,
-  users,
+  candidateUsers,
+
   tab,
   onTabChange,
   recipientId,
@@ -75,7 +73,7 @@ export function RelationshipsView({
         <CardBody className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-60 flex-1 flex-col gap-1">
             <Text as="span" size="xs" weight="semibold" tone="muted">
-              Solicitar relación con
+              Usuario destinatario
             </Text>
             <select
               aria-label="Usuario destinatario"
@@ -83,9 +81,10 @@ export function RelationshipsView({
               onChange={(e) => onRecipientChange(e.target.value)}
               className="h-10 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm"
             >
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
+              <option value="">Selecciona un usuario</option>
+              {candidateUsers.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {candidate.label}
                 </option>
               ))}
             </select>
@@ -94,7 +93,7 @@ export function RelationshipsView({
             eventId="relationships.request"
             onClick={onRequest}
             loading={requestPending}
-            disabled={!users.length}
+            disabled={!recipientId.trim() || requestPending}
           >
             Solicitar
           </Button>
@@ -153,7 +152,7 @@ export function RelationshipsView({
                   <CardBody className="flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <Text as="h2" size="sm" weight="semibold" tone="strong">
-                        {names[other] ?? 'Usuario'}
+                        Usuario
                       </Text>
                       <Pill
                         tone={
@@ -176,10 +175,10 @@ export function RelationshipsView({
                     </div>
                     <Text as="p" size="xs" tone="muted">
                       {received
-                        ? `Solicitud de ${names[other] ?? 'usuario'}`
+                        ? `Solicitud de ${other}`
                         : r.status === 'active'
                           ? ACTIVE_RELATION_ACCESS_LABEL
-                          : `Solicitud enviada a ${names[other] ?? 'usuario'}`}
+                          : `Solicitud enviada a ${other}`}
                     </Text>
                     {received && (
                       <div className="flex gap-2">
@@ -188,6 +187,7 @@ export function RelationshipsView({
                           size="sm"
                           onClick={() => onAccept(r.id)}
                           loading={transitionPending}
+                          disabled={transitionPending}
                         >
                           Aceptar
                         </Button>
@@ -197,6 +197,7 @@ export function RelationshipsView({
                           size="sm"
                           onClick={() => onReject(r.id)}
                           loading={transitionPending}
+                          disabled={transitionPending}
                         >
                           Rechazar
                         </Button>
