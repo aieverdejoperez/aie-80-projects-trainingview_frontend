@@ -74,6 +74,8 @@ export function useLocaleValue(): Locale {
 }
 
 export function useDict<T>(dictionaries: Record<Locale, T>): T {
-  const { locale } = useLocale();
+  // Las vistas también se prueban de forma aislada, sin montar el provider completo.
+  // En ese caso usamos el locale por defecto, igual que useLocaleValue().
+  const locale = useContext(LocaleContext)?.locale ?? DEFAULT_LOCALE;
   return dictionaries[locale];
 }

@@ -1,4 +1,6 @@
 'use client';
+import { RELATIONSHIPS_DICTIONARIES } from '@/lib/i18n/dictionaries/relationships';
+import { useDict } from '@/lib/i18n/provider';
 import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { UserRelation } from '../api/contracts/relationships.contract';
 import type { RelationshipCandidate } from './relationship-candidates';
@@ -58,6 +60,7 @@ export function RelationshipsView({
   loading,
   error,
 }: Props) {
+  const t = useDict(RELATIONSHIPS_DICTIONARIES);
   const visible = relationsForTab(relations, currentUserId, tab);
   return (
     <main className="flex flex-col gap-6" data-page-id="PAGE-R021-Relationships">
@@ -73,15 +76,15 @@ export function RelationshipsView({
         <CardBody className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-60 flex-1 flex-col gap-1">
             <Text as="span" size="xs" weight="semibold" tone="muted">
-              Usuario destinatario
+              {t.recipientLabel}
             </Text>
             <select
-              aria-label="Usuario destinatario"
+              aria-label={t.recipientLabel}
               value={recipientId}
               onChange={(e) => onRecipientChange(e.target.value)}
               className="h-10 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm"
             >
-              <option value="">Selecciona un usuario</option>
+              <option value="">{t.selectUser}</option>
               {candidateUsers.map((candidate) => (
                 <option key={candidate.id} value={candidate.id}>
                   {candidate.label}
@@ -114,7 +117,7 @@ export function RelationshipsView({
           {errorMessage(transitionError)}
         </Text>
       )}
-      <nav aria-label="Relaciones" className="flex flex-wrap gap-2">
+      <nav aria-label={t.relationshipsLabel} className="flex flex-wrap gap-2">
         {(Object.keys(labels) as RelationshipTab[]).map((item) => (
           <Button
             key={item}

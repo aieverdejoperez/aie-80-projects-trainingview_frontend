@@ -1,12 +1,13 @@
 'use client';
 
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';
-import { useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import { useCatalogExercisesQuery, useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import { Alert, Button, Input, Text } from '@/shared/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
   type AthleteDiscipline,
+  type AthleteExerciseIntensityValue,
   type AthleteIntensityZone,
   useAthleteProfileMutations,
   useAthleteProfileQuery,
@@ -22,6 +23,7 @@ function DisciplineCard({
   onSave,
   onUpdateFromSystem,
   onKeepAsCustom,
+  onSaveExercise,
   pending,
 }: {
   discipline: AthleteDiscipline;
@@ -29,9 +31,16 @@ function DisciplineCard({
   onSave: (zones: AthleteIntensityZone[]) => void;
   onUpdateFromSystem: () => void;
   onKeepAsCustom: () => void;
+  onSaveExercise: (
+    exerciseId: string,
+    variantId: string | null,
+    values: AthleteExerciseIntensityValue[],
+  ) => void;
   pending: boolean;
 }) {
   const [zones, setZones] = useState(discipline.zones);
+  const [exerciseId, setExerciseId] = useState('');
+  const [variantId, setVariantId] = useState('');
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
@@ -215,7 +224,177 @@ function DisciplineCard({
           </Button>
         </div>
       </div>
+      {/* Exercise and variant configuration is rendered by the three-level editor below. */}
+      <div className="hidden">
+        <div className="mb-2 text-sm font-semibold">Override personal de ejercicio o variante</div>
+        <p className="mb-3 text-xs text-[color:var(--color-text-muted)]">
+          Se aplica antes que la definición de ejercicio. Introduce los identificadores del
+          catálogo.
+        </p>
+        <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+          <Input
+            aria-label="ID de ejercicio"
+            placeholder="ID ejercicio"
+            value={exerciseId}
+            onChange={(event) => setExerciseId(event.target.value)}
+            disabled={pending}
+          />
+          <Input
+            aria-label="ID de variante opcional"
+            placeholder="ID variante (opcional)"
+            value={variantId}
+            onChange={(event) => setVariantId(event.target.value)}
+            disabled={pending}
+          />
+          <Button
+            type="button"
+            eventId="settings.profile.athlete.zones.save"
+            disabled={!exerciseId || pending}
+            onClick={() =>
+              onSaveExercise(
+                exerciseId,
+                variantId || null,
+                zones.flatMap((zone) =>
+                  zone.metricRanges.map((range) => ({
+                    zoneId: zone.zoneId,
+                    metricId: range.metricId,
+                    lowerValue: range.lowerValue,
+                    upperValue: range.upperValue,
+                  })),
+                ),
+              )
+            }
+          >
+            Guardar override
+          </Button>
+        </div>
+        {discipline.exerciseOverrides.length > 0 && (
+          <div className="mt-3 space-y-1 text-xs text-[color:var(--color-text-muted)]">
+            {discipline.exerciseOverrides.map((item) => (
+              <div key={item.configurationId}>
+                {item.exerciseVariantId ? 'Variante' : 'Ejercicio'} ·{' '}
+                {item.exerciseVariantId ?? item.exerciseId} · {item.values.length} valores
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </SettingsCard>
+  );
+}
+
+function ZoneEditor({
+  zones,
+  metrics,
+  onSave,
+  pending,
+}: {
+  zones: AthleteIntensityZone[];
+  metrics: AthleteDiscipline['metrics'];
+  onSave: (values: AthleteExerciseIntensityValue[]) => void;
+  pending: boolean;
+}) {
+  const [draft, setDraft] = useState(
+    zones.flatMap((zone) =>
+      zone.metricRanges.map((range) => ({
+        zoneId: zone.zoneId,
+        metricId: range.metricId,
+        lowerValue: range.lowerValue,
+        upperValue: range.upperValue,
+      })),
+    ),
+  );
+  useEffect(
+    () =>
+      setDraft(
+        zones.flatMap((zone) =>
+          zone.metricRanges.map((range) => ({
+            zoneId: zone.zoneId,
+            metricId: range.metricId,
+            lowerValue: range.lowerValue,
+            upperValue: range.upperValue,
+          })),
+        ),
+      ),
+    [zones],
+  );
+  return (
+    <div>
+      <div className="max-h-56 overflow-auto">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr className="border-b">
+              <th className="p-1">Zona</th>
+              <th className="p-1">Métrica</th>
+              <th className="p-1">Mínimo</th>
+              <th className="p-1">Máximo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {zones.flatMap((zone) =>
+              zone.metricRanges.map((range) => {
+                const index = draft.findIndex(
+                  (item) => item.zoneId === zone.zoneId && item.metricId === range.metricId,
+                );
+                const value = draft[index] ?? range;
+                return (
+                  <tr key={`${zone.zoneId}-${range.metricId}`} className="border-b">
+                    <td className="p-1 font-medium">{zone.label}</td>
+                    <td className="p-1">
+                      {metrics.find((metric) => metric.metricId === range.metricId)?.name ??
+                        'Métrica'}
+                    </td>
+                    <td className="p-1">
+                      <Input
+                        type="number"
+                        step="any"
+                        value={value.lowerValue}
+                        disabled={pending}
+                        onChange={(event) =>
+                          setDraft((current) =>
+                            current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, lowerValue: Number(event.target.value) }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    </td>
+                    <td className="p-1">
+                      <Input
+                        type="number"
+                        step="any"
+                        value={value.upperValue}
+                        disabled={pending}
+                        onChange={(event) =>
+                          setDraft((current) =>
+                            current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, upperValue: Number(event.target.value) }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    </td>
+                  </tr>
+                );
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Button
+        type="button"
+        eventId="settings.profile.athlete.zones.save"
+        className="mt-3"
+        disabled={pending}
+        onClick={() => onSave(draft)}
+      >
+        Guardar valores
+      </Button>
+    </div>
   );
 }
 
@@ -225,9 +404,15 @@ export function AthleteProfileContainer() {
   // puede AÑADIR. Las que ya tiene configuradas se nombran desde su propio perfil, así
   // que aquí no hace falta resolver bajas.
   const catalogQuery = useSportDisciplinesQuery('selectable');
+  const exercisesQuery = useCatalogExercisesQuery();
   const mutations = useAthleteProfileMutations();
   const [selectedDisciplineId, setSelectedDisciplineId] = useState('');
   const [operationError, setOperationError] = useState<string | null>(null);
+  const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [selectedProfileDisciplineId, setSelectedProfileDisciplineId] = useState<string | null>(
+    null,
+  );
 
   const configuredIds = useMemo(
     () => new Set(profileQuery.data?.disciplines.map((item) => item.disciplineId) ?? []),
@@ -240,12 +425,39 @@ export function AthleteProfileContainer() {
       ),
     [catalogQuery.data, configuredIds],
   );
+  const selectedDisciplineIds = useMemo(
+    () => new Set(profileQuery.data?.disciplines.map((item) => item.disciplineId) ?? []),
+    [profileQuery.data],
+  );
+  const availableExercises = useMemo(
+    () =>
+      (exercisesQuery.data?.exercises ?? []).filter((exercise) =>
+        selectedDisciplineIds.has(exercise.disciplineId),
+      ),
+    [exercisesQuery.data, selectedDisciplineIds],
+  );
+  const availableVariants = useMemo(
+    () =>
+      (exercisesQuery.data?.variants ?? []).filter((variant) =>
+        variant.disciplineIds.some((id) => selectedDisciplineIds.has(id)),
+      ),
+    [exercisesQuery.data, selectedDisciplineIds],
+  );
+  const selectedDiscipline =
+    profileQuery.data?.disciplines.find(
+      (item) => item.disciplineId === selectedProfileDisciplineId,
+    ) ?? profileQuery.data?.disciplines[0];
+  const selectedExercise =
+    availableExercises.find((item) => item.id === selectedExerciseId) ?? availableExercises[0];
+  const selectedVariant =
+    availableVariants.find((item) => item.id === selectedVariantId) ?? availableVariants[0];
   const pending =
     mutations.add.isPending ||
     mutations.remove.isPending ||
     mutations.replaceZones.isPending ||
     mutations.updateFromSystem.isPending ||
-    mutations.keepAsCustom.isPending;
+    mutations.keepAsCustom.isPending ||
+    mutations.replaceExerciseConfiguration.isPending;
 
   const run = (promise: Promise<unknown>) => {
     setOperationError(null);
@@ -315,28 +527,136 @@ export function AthleteProfileContainer() {
           Selecciona una disciplina para copiar sus zonas del sistema y poder personalizarlas.
         </Alert>
       ) : (
-        profileQuery.data?.disciplines.map((discipline) => (
-          <DisciplineCard
-            key={discipline.athleteDisciplineId}
-            discipline={discipline}
-            pending={pending}
-            onRemove={() => run(mutations.remove.mutateAsync(discipline.athleteDisciplineId))}
-            onSave={(zones) =>
-              run(
-                mutations.replaceZones.mutateAsync({
-                  athleteDisciplineId: discipline.athleteDisciplineId,
-                  zones,
-                }),
-              )
-            }
-            onUpdateFromSystem={() =>
-              run(mutations.updateFromSystem.mutateAsync(discipline.athleteDisciplineId))
-            }
-            onKeepAsCustom={() =>
-              run(mutations.keepAsCustom.mutateAsync(discipline.athleteDisciplineId))
-            }
-          />
-        ))
+        <div className="grid gap-4 xl:grid-cols-3">
+          <SettingsCard
+            title="Disciplinas"
+            description="Selecciona una disciplina para editar sus zonas."
+          >
+            <div className="space-y-2">
+              {profileQuery.data?.disciplines.map((item) => (
+                <Button
+                  key={item.athleteDisciplineId}
+                  type="button"
+                  eventId="settings.profile.athlete.discipline.select"
+                  onClick={() => setSelectedProfileDisciplineId(item.disciplineId)}
+                  className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${selectedDiscipline?.disciplineId === item.disciplineId ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]' : 'border-[color:var(--color-border)]'}`}
+                >
+                  {item.disciplineName}
+                </Button>
+              ))}
+            </div>
+            {selectedDiscipline && (
+              <DisciplineCard
+                discipline={selectedDiscipline}
+                pending={pending}
+                onRemove={() =>
+                  run(mutations.remove.mutateAsync(selectedDiscipline.athleteDisciplineId))
+                }
+                onSave={(zones) =>
+                  run(
+                    mutations.replaceZones.mutateAsync({
+                      athleteDisciplineId: selectedDiscipline.athleteDisciplineId,
+                      zones,
+                    }),
+                  )
+                }
+                onUpdateFromSystem={() =>
+                  run(
+                    mutations.updateFromSystem.mutateAsync(selectedDiscipline.athleteDisciplineId),
+                  )
+                }
+                onKeepAsCustom={() =>
+                  run(mutations.keepAsCustom.mutateAsync(selectedDiscipline.athleteDisciplineId))
+                }
+                onSaveExercise={() => undefined}
+              />
+            )}
+          </SettingsCard>
+          <SettingsCard
+            title="Ejercicios"
+            description="Padres disponibles en las disciplinas seleccionadas."
+          >
+            <div className="space-y-2">
+              {availableExercises.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  eventId="settings.profile.athlete.exercise.select"
+                  onClick={() => setSelectedExerciseId(item.id)}
+                  className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${selectedExercise?.id === item.id ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]' : 'border-[color:var(--color-border)]'}`}
+                >
+                  {item.name}
+                </Button>
+              ))}
+            </div>
+            {selectedExercise && selectedDiscipline && (
+              <div className="mt-4 rounded-lg border p-3">
+                <p className="mb-2 text-xs text-[color:var(--color-text-muted)]">
+                  Valores de la disciplina seleccionada: {selectedDiscipline.disciplineName}
+                </p>
+                <ZoneEditor
+                  zones={selectedDiscipline.zones}
+                  metrics={selectedDiscipline.metrics}
+                  pending={pending}
+                  onSave={(values) =>
+                    run(
+                      mutations.replaceExerciseConfiguration.mutateAsync({
+                        athleteDisciplineId: selectedDiscipline.athleteDisciplineId,
+                        exerciseId: selectedExercise.id,
+                        exerciseVariantId: null,
+                        values,
+                      }),
+                    )
+                  }
+                />
+              </div>
+            )}
+          </SettingsCard>
+          <SettingsCard
+            title="Variantes de uso"
+            description="Variantes disponibles para las disciplinas seleccionadas."
+          >
+            <div className="space-y-2">
+              {availableVariants.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  eventId="settings.profile.athlete.variant.select"
+                  onClick={() => setSelectedVariantId(item.id)}
+                  className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${selectedVariant?.id === item.id ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]' : 'border-[color:var(--color-border)]'}`}
+                >
+                  <span className="font-medium">{item.name}</span>
+                  <span className="mt-1 block text-xs text-[color:var(--color-text-muted)]">
+                    {availableExercises.find((exercise) => exercise.id === item.exerciseId)?.name ??
+                      ''}
+                  </span>
+                </Button>
+              ))}
+            </div>
+            {selectedVariant && selectedDiscipline && (
+              <div className="mt-4 rounded-lg border p-3">
+                <p className="mb-2 text-xs text-[color:var(--color-text-muted)]">
+                  Valores de la disciplina seleccionada: {selectedDiscipline.disciplineName}
+                </p>
+                <ZoneEditor
+                  zones={selectedDiscipline.zones}
+                  metrics={selectedDiscipline.metrics}
+                  pending={pending}
+                  onSave={(values) =>
+                    run(
+                      mutations.replaceExerciseConfiguration.mutateAsync({
+                        athleteDisciplineId: selectedDiscipline.athleteDisciplineId,
+                        exerciseId: selectedVariant.exerciseId,
+                        exerciseVariantId: selectedVariant.id,
+                        values,
+                      }),
+                    )
+                  }
+                />
+              </div>
+            )}
+          </SettingsCard>
+        </div>
       )}
     </div>
   );

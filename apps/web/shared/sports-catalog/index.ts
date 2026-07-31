@@ -27,11 +27,18 @@ export {
   getSportsDisciplines,
 } from './sports-disciplines.contract';
 export type { SportDiscipline, SportsDisciplinesResponse } from './sports-disciplines.contract';
+export { getCatalogExercises } from './sports-exercises.contract';
+export type {
+  CatalogExercise,
+  CatalogExerciseVariant,
+  CatalogExercisesResponse,
+} from './sports-exercises.contract';
 
 export {
   SPORTS_CATALOG_QUERY_KEY,
   useSportDisciplinesQuery,
   useSportsQuery,
+  useCatalogExercisesQuery,
 } from './use-sports-catalog';
 
 // Presentación (icono estático del FE + color servido por el catálogo). Vive aquí y
