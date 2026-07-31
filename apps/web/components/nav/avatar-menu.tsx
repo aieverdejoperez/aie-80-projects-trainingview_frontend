@@ -135,6 +135,13 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           label="Ver mi perfil"
           onClick={() => go(ROUTES.app.settings.profile())}
         />
+        {authUser ? (
+          <MenuRow
+            icon="users"
+            label="Mis conexiones"
+            onClick={() => go(ROUTES.app.relationships())}
+          />
+        ) : null}
         <MenuRow
           icon="cog"
           label="Configuración"
