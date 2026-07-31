@@ -1,0 +1,38 @@
+# snapshot-revert guard — impide que un PR de integración devuelva un archivo a un
+# estado que la base ya superó, llevándose por delante commits ajenos.
+#
+# Por qué existe: el 2026-07-29 tres commits "restore exact pristine workspace state"
+# entraron en beta y borraron trabajo ya mergeado (el botón de plantillas de
+# planificación, el aviso de perfil incompleto, la reutilización de /plan/active…).
+# CI pasó en verde: nada de lo borrado tenía un test en la capa donde se veía, y el
+# view-scope-guard no saltó porque la rama no encajaba en sus patrones y el merge no
+# pasó por PR.
+#
+# Alcance: TODOS los PRs a beta/main. No corre en los commits de nadie ni bloquea a la
+# rama de diseño: se ejecuta en el punto de integración, que es donde CLAUDE.md dice
+# que la adaptación es responsabilidad nuestra.
+#
+# Escape hatch: `REVERT-OK` en el cuerpo del PR o en un mensaje de commit de la rama,
+# con el motivo. Revertir a propósito está bien; revertir sin enterarse, no.
+name: snapshot-revert-guard
+
+on:
+  pull_request:
+    branches: [beta, main]
+
+jobs:
+  snapshot-revert:
+    name: Sin reverts silenciosos de la base
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guard — ningún archivo vuelve a un estado ya superado
+        env:
+          SNAPSHOT_BASE: origin/${{ github.base_ref }}
+          SNAPSHOT_REVERT_DECLARATION: ${{ github.event.pull_request.body }}
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          node apps/web/scripts/audit-snapshot-revert.mjs
