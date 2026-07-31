@@ -241,4 +241,13 @@ describe('real-app-modules', () => {
     expect(isRealAppApiPath(`${API}/visibility/library`, 'PUT')).toBe(true);
     expect(isRealAppApiPath(`${API}/user-contracts`, 'GET')).toBe(true);
   });
+  it('user-relations lifecycle bypasses MSW for every backend endpoint', async () => {
+    const { isRealAppApiPath } = await loadModule(['user-relations']);
+    expect(isRealAppApiPath(`${API}/user-relations`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-relations`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-relations/abc`, 'GET')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-relations/abc/accept`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-relations/abc/reject`, 'POST')).toBe(true);
+    expect(isRealAppApiPath(`${API}/user-relations/abc/accept`, 'GET')).toBe(false);
+  });
 });

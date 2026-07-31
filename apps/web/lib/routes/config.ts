@@ -287,6 +287,11 @@ export const routesConfig = {
           // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
           query: { filter: 'string?' },
         },
+        relationships: {
+          path: 'relationships',
+          kind: 'app-screen',
+          analytics: 'app.relationships.view',
+        },
         // Biblioteca de sesiones/plantillas: TRANSVERSAL, NO pertenece a una temporada
         // (decisión Carles 2026-07-09). Ruta top-level /library, hermana de home/messages.
         // Las viejas /season/[slug]/library y /season/library redirigen aquí (abajo).
