@@ -195,18 +195,20 @@ export function calendarRangeForSeason(
   season: SeasonRef | undefined,
   visibleRange: { fromUtc: string; toUtc: string },
 ): { fromUtc: string; toUtc: string } {
-  if (
-    !season?.start_date ||
-    !season.end_date ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(season.start_date) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(season.end_date)
-  ) {
-    return visibleRange;
-  }
+  const isDay = (value: string | null | undefined): value is string =>
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
+  // Los dos bordes se resuelven POR SEPARADO: una temporada abierta (`end_date: null`, su
+  // estado por defecto desde 2026-07-31) tiene inicio pero no fin, y tratarla como "sin
+  // rango" desperdiciaría el inicio que sí conocemos.
   return {
-    fromUtc: earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc),
-    toUtc: latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc),
+    fromUtc: isDay(season?.start_date)
+      ? earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc)
+      : visibleRange.fromUtc,
+    // Sin fin no hay borde derecho que respetar; basta con cubrir lo que se está pintando.
+    toUtc: isDay(season?.end_date)
+      ? latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc)
+      : visibleRange.toUtc,
   };
 }
 

@@ -14,7 +14,18 @@ export interface TemplateSeasonOption {
   id: string;
   name: string;
   startDate: string;
-  endDate: string;
+  /** `null` = temporada ABIERTA (sin fin). Cualquier plantilla cabe en ella. */
+  endDate: string | null;
+}
+
+/**
+ * Días que dura la temporada, o `Infinity` si está abierta: una temporada sin fin no puede
+ * quedarse corta para ninguna plantilla.
+ */
+function seasonCapacityDays(season: TemplateSeasonOption): number {
+  return season.endDate === null
+    ? Number.POSITIVE_INFINITY
+    : inclusiveDays(season.startDate, season.endDate);
 }
 
 interface TemplateApplyDialogProps {
@@ -49,17 +60,17 @@ export function TemplateApplyDialog({
   const [seasonId, setSeasonId] = useState('');
   const selectedSeason = seasons.find((season) => season.id === seasonId) ?? null;
   const compatibleSeasons = useMemo(
-    () =>
-      seasons.filter(
-        (season) =>
-          inclusiveDays(season.startDate, season.endDate) >= (template?.durationDays ?? 0),
-      ),
+    () => seasons.filter((season) => seasonCapacityDays(season) >= (template?.durationDays ?? 0)),
     [seasons, template?.durationDays],
   );
   const [startDate, setStartDate] = useState('');
   const [planName, setPlanName] = useState('');
+  // Último día en que puede arrancar la plantilla sin salirse de la temporada. En una
+  // temporada ABIERTA no hay tope: la plantilla puede empezar cuando sea.
   const latestStart =
-    selectedSeason && template ? addDays(selectedSeason.endDate, -(template.durationDays - 1)) : '';
+    selectedSeason && template && selectedSeason.endDate !== null
+      ? addDays(selectedSeason.endDate, -(template.durationDays - 1))
+      : '';
 
   useEffect(() => {
     if (!open) return;
@@ -72,7 +83,7 @@ export function TemplateApplyDialog({
   useEffect(() => {
     if (!selectedSeason || !template) return;
     setStartDate((current) =>
-      current && current >= selectedSeason.startDate && current <= latestStart
+      current && current >= selectedSeason.startDate && (!latestStart || current <= latestStart)
         ? current
         : selectedSeason.startDate,
     );
@@ -102,13 +113,11 @@ export function TemplateApplyDialog({
               >
                 <option value="">Selecciona una temporada</option>
                 {seasons.map((season) => {
-                  const compatible =
-                    inclusiveDays(season.startDate, season.endDate) >=
-                    (template?.durationDays ?? 0);
+                  const compatible = seasonCapacityDays(season) >= (template?.durationDays ?? 0);
                   return (
                     <option key={season.id} value={season.id} disabled={!compatible}>
                       {compatible ? '' : 'No compatible · '}
-                      {season.name} ({season.startDate} → {season.endDate})
+                      {season.name} ({season.startDate} → {season.endDate ?? 'sin fin'})
                     </option>
                   );
                 })}
@@ -139,7 +148,9 @@ export function TemplateApplyDialog({
                   className="mt-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface)] px-3 py-2 text-sm"
                 />
                 <span className="mt-1 block text-xs font-normal text-[color:var(--color-text-muted)]">
-                  La plantilla terminará como máximo el {selectedSeason.endDate}.
+                  {selectedSeason.endDate
+                    ? `La plantilla terminará como máximo el ${selectedSeason.endDate}.`
+                    : 'La temporada no tiene fecha de fin: la plantilla cabe entera.'}
                 </span>
               </label>
             ) : null}

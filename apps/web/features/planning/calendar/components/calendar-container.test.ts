@@ -128,6 +128,25 @@ describe('calendarRangeForSeason', () => {
     });
   });
 
+  // Temporada ABIERTA (sin fin), que es el estado por defecto desde 2026-07-31: conserva
+  // el inicio, que sí se conoce, y por la derecha se queda con lo que la rejilla pinta.
+  it('en una temporada sin fin usa su inicio y el borde visible como tope', () => {
+    expect(
+      calendarRangeForSeason(
+        {
+          id: 'season-abierta',
+          name: 'Temporada abierta',
+          start_date: '2026-03-01',
+          end_date: null,
+        },
+        visibleRange,
+      ),
+    ).toEqual({
+      fromUtc: '2026-03-01T00:00:00.000Z',
+      toUtc: '2026-08-08T00:00:00.000Z',
+    });
+  });
+
   it('no inventa fechas si la temporada todavía no está hidratada', () => {
     expect(calendarRangeForSeason(undefined, visibleRange)).toEqual(visibleRange);
   });
