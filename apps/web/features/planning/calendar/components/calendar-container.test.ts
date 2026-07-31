@@ -81,8 +81,50 @@ describe('calendarRangeForSeason', () => {
         visibleRange,
       ),
     ).toEqual({
-      fromUtc: '2026-07-29T00:00:00.000Z',
+      // La temporada empieza el 29 de julio, pero la rejilla ya pinta el 1 de julio:
+      // el rango se ESTIRA hasta el borde visible en vez de recortarse a la temporada.
+      fromUtc: '2026-07-01T00:00:00.000Z',
       toUtc: '2027-01-24T23:59:59.999Z',
+    });
+  });
+
+  // Regresión del bug reportado en beta (2026-07-31): en una temporada que empieza
+  // DESPUÉS del mes que la rejilla está pintando, crear una sesión en un día visible
+  // devolvía 201 y el evento no aparecía nunca — la query pedía solo el rango de la
+  // temporada, así que el evento recién creado caía fuera de la ventana consultada.
+  // No había error: el dato existía en la BD y la pantalla no lo pedía. La misma
+  // ventana corta hacía "desaparecer" un chip arrastrado a un día fuera de temporada.
+  it('cubre el mes visible aunque quede entero fuera de la temporada', () => {
+    expect(
+      calendarRangeForSeason(
+        {
+          id: 'season-2',
+          name: 'QA repro 400',
+          start_date: '2026-08-01',
+          end_date: '2027-07-31',
+        },
+        { fromUtc: '2026-06-24T00:00:00.000Z', toUtc: '2026-08-08T00:00:00.000Z' },
+      ),
+    ).toEqual({
+      fromUtc: '2026-06-24T00:00:00.000Z',
+      toUtc: '2027-07-31T23:59:59.999Z',
+    });
+  });
+
+  it('mantiene el rango de la temporada cuando ya contiene al mes visible', () => {
+    expect(
+      calendarRangeForSeason(
+        {
+          id: 'season-3',
+          name: 'Temporada 2026',
+          start_date: '2026-01-01',
+          end_date: '2026-12-31',
+        },
+        visibleRange,
+      ),
+    ).toEqual({
+      fromUtc: '2026-01-01T00:00:00.000Z',
+      toUtc: '2026-12-31T23:59:59.999Z',
     });
   });
 
