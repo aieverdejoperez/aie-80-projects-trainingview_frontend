@@ -18,6 +18,13 @@ interface EventSpec {
 }
 
 export const Events = {
+  'relationships.request': { category: 'necessary', description: 'User requested a relationship.' },
+  'relationships.accept': { category: 'necessary', description: 'User accepted a relationship.' },
+  'relationships.reject': { category: 'necessary', description: 'User rejected a relationship.' },
+  'relationships.tab.select': {
+    category: 'analytics',
+    description: 'User selected a relationship tab.',
+  },
   // ── Auth ────────────────────────────────────────────────────────────
   'auth.login.submit': {
     category: 'necessary',

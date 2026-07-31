@@ -14,6 +14,7 @@ import { monitoringHandlers } from '@/features/monitoring/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
 import { performanceHandlers } from '@/features/performance/api/mocks';
 import { planningHandlers } from '@/features/planning/mocks';
+import { relationshipsHandlers } from '@/features/relationships/api/mocks';
 import { sikuHandlers } from '@/features/siku/api/mocks';
 import { socialTrainingHandlers } from '@/features/social-training/mocks';
 import { trainLinkHandlers } from '@/features/train-link/mocks';
@@ -30,6 +31,7 @@ const ALL_APP_HANDLERS = [
   // Va antes que las features para que cualquiera que lea deportes lo tenga servido.
   ...sportsCatalogHandlers,
   ...planningHandlers,
+  ...relationshipsHandlers,
   ...performanceHandlers,
   ...sikuHandlers,
   ...userProfileHandlers,
