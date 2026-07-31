@@ -29,6 +29,25 @@ export const AthleteIntensityMetricSchema = z
   })
   .strict();
 
+export const AthleteExerciseIntensityValueSchema = z
+  .object({
+    zoneId: z.string().uuid(),
+    metricId: z.string().uuid(),
+    lowerValue: z.number().nonnegative(),
+    upperValue: z.number().positive(),
+  })
+  .strict();
+
+export const AthleteExerciseIntensityOverrideSchema = z
+  .object({
+    configurationId: z.string().uuid(),
+    exerciseId: z.string().uuid(),
+    exerciseVariantId: z.string().uuid().nullable(),
+    updatedAtUtc: z.string().datetime(),
+    values: z.array(AthleteExerciseIntensityValueSchema).min(1),
+  })
+  .strict();
+
 export const AthleteDisciplineSchema = z
   .object({
     athleteDisciplineId: z.string().uuid(),
@@ -41,6 +60,7 @@ export const AthleteDisciplineSchema = z
     isSystemDivergent: z.boolean(),
     metrics: z.array(AthleteIntensityMetricSchema).min(1),
     zones: z.array(AthleteIntensityZoneSchema).min(1),
+    exerciseOverrides: z.array(AthleteExerciseIntensityOverrideSchema).default([]),
   })
   .strict();
 
@@ -54,6 +74,7 @@ export const AthleteProfileSchema = z
 export type AthleteProfile = z.infer<typeof AthleteProfileSchema>;
 export type AthleteDiscipline = z.infer<typeof AthleteDisciplineSchema>;
 export type AthleteIntensityZone = z.infer<typeof AthleteIntensityZoneSchema>;
+export type AthleteExerciseIntensityValue = z.infer<typeof AthleteExerciseIntensityValueSchema>;
 
 const ReplaceZonesSchema = z
   .object({
@@ -99,6 +120,31 @@ export async function replaceAthleteIntensityZones(
     apiClient.put(`users/me/athlete-profile/disciplines/${athleteDisciplineId}/zones`, {
       json: body,
     }),
+  );
+}
+
+const ReplaceExerciseConfigurationSchema = z
+  .object({
+    exerciseId: z.string().uuid(),
+    exerciseVariantId: z.string().uuid().nullable().optional(),
+    values: z.array(AthleteExerciseIntensityValueSchema).min(1),
+  })
+  .strict();
+
+export async function replaceAthleteExerciseConfiguration(
+  athleteDisciplineId: string,
+  input: {
+    exerciseId: string;
+    exerciseVariantId?: string | null;
+    values: AthleteExerciseIntensityValue[];
+  },
+): Promise<AthleteProfile> {
+  const body = ReplaceExerciseConfigurationSchema.parse(input);
+  return parseProfile(
+    apiClient.put(
+      `users/me/athlete-profile/disciplines/${athleteDisciplineId}/exercise-configurations`,
+      { json: body },
+    ),
   );
 }
 

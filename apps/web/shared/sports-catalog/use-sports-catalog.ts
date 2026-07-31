@@ -16,6 +16,7 @@ import {
   type SportsDisciplinesResponse,
   getSportsDisciplines,
 } from './sports-disciplines.contract';
+import { type CatalogExercisesResponse, getCatalogExercises } from './sports-exercises.contract';
 import { type SportsResponse, getSports } from './sports.contract';
 
 /** Raíz de las claves de query del catálogo: invalida deportes y disciplinas juntos. */
@@ -66,6 +67,15 @@ export function useSportDisciplinesQuery(scope: CatalogScope) {
   return useQuery<SportsDisciplinesResponse>({
     queryKey: [...SPORTS_CATALOG_QUERY_KEY, 'disciplines', scope],
     queryFn: () => getSportsDisciplines(scope === 'historical'),
+    staleTime: CATALOG_STALE_TIME,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useCatalogExercisesQuery() {
+  return useQuery<CatalogExercisesResponse>({
+    queryKey: [...SPORTS_CATALOG_QUERY_KEY, 'exercises'],
+    queryFn: getCatalogExercises,
     staleTime: CATALOG_STALE_TIME,
     refetchOnWindowFocus: false,
   });

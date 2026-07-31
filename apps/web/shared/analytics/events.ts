@@ -278,6 +278,26 @@ export const Events = {
     category: 'analytics',
     description: 'User saved custom athlete intensity zones.',
   },
+  'settings.profile.athlete.exercise.save': {
+    description: 'Guardar configuración personal de ejercicio',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.variant.save': {
+    description: 'Guardar configuración personal de variante',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.discipline.select': {
+    description: 'Seleccionar disciplina del perfil',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.exercise.select': {
+    description: 'Seleccionar ejercicio del perfil',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.variant.select': {
+    description: 'Seleccionar variante del perfil',
+    category: 'necessary',
+  },
   'settings.profile.athlete.zones.discard': {
     category: 'analytics',
     description: 'User discarded unsaved athlete intensity zone changes.',

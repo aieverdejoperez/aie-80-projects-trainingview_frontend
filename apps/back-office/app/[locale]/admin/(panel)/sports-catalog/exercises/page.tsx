@@ -1,7 +1,7 @@
 'use client';
 
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
-import { ExerciseEditor } from '../_components/exercise-editor';
+import { ExerciseVariantEditor } from '../_components/exercise-variant-editor';
 
 // Sub-ruta `/es/admin/sports-catalog/exercises` — editor master-detail de ejercicios.
 // A diferencia de las otras 3 sub-rutas (tabla simple + modal compartido), los
@@ -10,5 +10,5 @@ import { ExerciseEditor } from '../_components/exercise-editor';
 // (datos ya cargados) y MI contrato único (createExercise/updateExercise).
 export default function ExercisesTabPage() {
   const t = useDict(sportsCatalogDict);
-  return <ExerciseEditor t={t} />;
+  return <ExerciseVariantEditor t={t} />;
 }
