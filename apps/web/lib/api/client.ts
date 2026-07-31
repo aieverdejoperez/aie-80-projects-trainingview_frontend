@@ -5,6 +5,7 @@ import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
 import { LOCALE_COOKIE, isLocale } from '@/lib/i18n/locales';
 import { isAdminPathname, isRealModule } from '@/shared/auth/real-backoffice-modules';
+import { reportApiFailure } from '@/shared/observability';
 import ky from 'ky';
 import { getApiBaseUrl } from './base-url';
 
@@ -153,6 +154,12 @@ export const apiClient = ky.create({
     ],
     beforeError: [
       async (error) => {
+        // Deja rastro de TODA respuesta no-2xx en el log del servidor, la consuma
+        // quien la consuma. Va lo primero del hook: si el enriquecimiento del
+        // traceId de abajo fallara, el fallo original ya está reportado. El
+        // reportero dedupe y sanea por su cuenta (shared/observability).
+        reportApiFailure(error);
+
         const { response } = error;
         if (
           response &&

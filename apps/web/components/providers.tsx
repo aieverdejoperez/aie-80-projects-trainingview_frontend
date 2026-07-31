@@ -2,8 +2,9 @@
 
 import { LocaleProvider } from '@/lib/i18n/provider';
 import { installZodSpanishErrors } from '@/lib/i18n/zod-error-map';
+import { installGlobalErrorReporting, reportQueryFailure } from '@/shared/observability';
 import { Skeleton } from '@/shared/ui';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HTTPError } from 'ky';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
@@ -67,6 +68,19 @@ export function Providers({
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        // Un fallo de query o de mutación deja rastro en el log del servidor. La
+        // pantalla sigue gestionando su propio estado de error (un 500 no la tumba,
+        // §3 del CLAUDE.md): esto NO cambia lo que ve el usuario, solo garantiza que
+        // lo que ve como "no se ha podido cargar" también existe escrito en algún
+        // sitio. Se engancha en la caché y no en cada hook para que valga para las
+        // ~350 queries del repo sin tocar ninguna.
+        queryCache: new QueryCache({
+          onError: (error, query) => reportQueryFailure(error, query.queryKey, 'query'),
+        }),
+        mutationCache: new MutationCache({
+          onError: (error, _vars, _ctx, mutation) =>
+            reportQueryFailure(error, mutation.options.mutationKey, 'mutation'),
+        }),
         defaultOptions: {
           queries: {
             staleTime: 60 * 1000,
@@ -92,6 +106,13 @@ export function Providers({
 
   const [mswReady, setMswReady] = useState(!BROWSER_MSW_ENABLED && !PROXY_TRANSPORT);
   const pathname = usePathname();
+
+  // Excepciones no capturadas y promesas rechazadas sin `catch`: los dos canales
+  // que no pasan por ningún error boundary. `installGlobalErrorReporting` es
+  // idempotente, así que el doble montaje de StrictMode no duplica reportes.
+  useEffect(() => {
+    installGlobalErrorReporting();
+  }, []);
 
   useEffect(() => {
     if (!BROWSER_MSW_ENABLED) {
