@@ -31,8 +31,10 @@ vi.mock('@/features/planning/activities', () => ({
   }),
 }));
 
-vi.mock('@/features/planning/library', () => ({
-  useLibraryQuery: () => ({ data: { items: [] } }),
+// La biblioteca del modal sale del endpoint REAL de sesiones; aquí va vacía
+// porque este test mira las zonas de intensidad, no la biblioteca.
+vi.mock('@/features/planning/sessions', () => ({
+  useSessionsQuery: () => ({ data: [], isPending: false, isError: false, fetchStatus: 'idle' }),
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
