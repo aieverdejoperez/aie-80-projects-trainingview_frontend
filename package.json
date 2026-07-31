@@ -34,6 +34,7 @@
     "test:coverage": "npm --prefix apps/web run test:coverage",
     "tokens:audit": "npm --prefix apps/web run tokens:audit",
     "boundaries:audit": "npm --prefix apps/web run boundaries:audit",
+    "snapshot-revert:audit": "npm --prefix apps/web run snapshot-revert:audit",
     "sitemap:audit": "npm --prefix apps/web run sitemap:audit",
     "catalog:audit": "npm --prefix apps/web run catalog:audit",
     "routes:gen:check": "npm --prefix apps/web run routes:gen:check",

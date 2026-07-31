@@ -3,9 +3,15 @@
 # Si una de esas ramas cambia contratos, mocks, lib/data, i18n, design-system,
 # rutas o containers, este check FALLA y bloquea el merge.
 #
-# Alcance: ramas `design/*`, `view/*`, `laurent`, PRs con label `view-only`,
-# o cualquier PR ABIERTO POR Laurent-VP (su rol es solo views, sea cual sea la rama).
+# Alcance: ramas `design/*`, `view/*`, cualquier rama con `laurent` en el nombre,
+# PRs con label `view-only`, o cualquier PR ABIERTO POR Laurent-VP (su rol es solo
+# views, sea cual sea la rama).
 # El trabajo normal de Carles (task/*, push a beta) NO se ve afectado.
+#
+# 2026-07-31: el patrón era `github.head_ref == 'laurent'` exacto, así que
+# `feature/laurent-ui-integration` no encajó y el guard no llegó a correr — y esa rama
+# entró además por merge directo, sin PR. De ahí el `contains` y el guard hermano
+# `snapshot-revert-guard.yml`, que sí cubre todos los PRs a beta.
 name: view-scope-guard
 
 on:
@@ -18,7 +24,7 @@ jobs:
     if: >-
       startsWith(github.head_ref, 'design/') ||
       startsWith(github.head_ref, 'view/') ||
-      github.head_ref == 'laurent' ||
+      contains(github.head_ref, 'laurent') ||
       github.event.pull_request.user.login == 'Laurent-VP' ||
       contains(github.event.pull_request.labels.*.name, 'view-only')
     runs-on: ubuntu-latest
