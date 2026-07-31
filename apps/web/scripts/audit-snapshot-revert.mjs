@@ -79,18 +79,42 @@ for (const path of changed) {
   const baseBlob = blobAt(base, path);
   if (!headBlob || !baseBlob || headBlob === baseBlob) continue;
 
-  // Historia del archivo en la base, del más nuevo al más viejo. El primero es la
-  // versión vigente (ya descartada arriba): cualquier coincidencia posterior en la
-  // lista es una versión que la base YA superó.
-  let history;
+  // Historia del archivo en la base, del más nuevo al más viejo, con el hash del blob
+  // resultante de cada commit. `--raw --abbrev=40` lo da en UNA llamada por archivo:
+  // pedir el blob commit a commit eran hasta DEPTH invocaciones de git por archivo, y
+  // en un PR grande eso son decenas de miles.
+  //
+  //   <sha del commit>
+  //   :100644 100644 <blob antes> <blob después> M\t<path>
+  //
+  // El primero de la lista es la versión vigente (ya descartada arriba): cualquier
+  // coincidencia posterior es una versión que la base YA superó.
+  const history = [];
   try {
-    history = git('log', `-${DEPTH}`, '--format=%H', base, '--', path).split('\n').filter(Boolean);
+    let commit = null;
+    for (const line of git(
+      'log',
+      `-${DEPTH}`,
+      '--format=%H',
+      '--raw',
+      '--abbrev=40',
+      base,
+      '--',
+      path,
+    ).split('\n')) {
+      if (/^[0-9a-f]{40}$/.test(line.trim())) {
+        commit = line.trim();
+      } else if (line.startsWith(':') && commit) {
+        const blob = line.split(/\s+/)[3];
+        if (blob && !/^0+$/.test(blob)) history.push({ commit, blob });
+      }
+    }
   } catch {
     continue;
   }
 
-  for (const commit of history) {
-    if (blobAt(commit, path) !== headBlob) continue;
+  for (const { commit, blob } of history) {
+    if (blob !== headBlob) continue;
 
     // Qué se ha hecho en la base sobre este archivo DESPUÉS de esa versión: eso es
     // exactamente lo que la rama se estaría llevando por delante.
