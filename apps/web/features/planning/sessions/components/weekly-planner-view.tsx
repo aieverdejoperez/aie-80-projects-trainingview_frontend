@@ -310,10 +310,12 @@ function DayColumn({
           className={cn(
             // Figma 18869:31716 — tarjeta de descanso: borde discontinuo, 10px de radio
             // y 17px de padding vertical; antes era una caja sólida de 14px con py-5.
-            'flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed py-3 text-center',
-            isToday
-              ? 'border-[color:var(--color-primary)] bg-transparent'
-              : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
+            // Fondo transparente en los dos estados: el descanso deja ver el gris de la
+            // columna en vez de pintarse en blanco. Un día vacío no tiene que destacar por
+            // encima de los días que sí tienen entrenamiento — las tarjetas blancas son
+            // para las sesiones reales.
+            'flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed bg-transparent py-3 text-center',
+            isToday ? 'border-[color:var(--color-primary)]' : 'border-[color:var(--color-border)]',
           )}
         >
           <Moon
