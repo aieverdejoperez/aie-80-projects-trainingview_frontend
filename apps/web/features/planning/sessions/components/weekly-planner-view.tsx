@@ -369,28 +369,61 @@ function MonthPlannerGrid({
   todayIndex,
   onSelectSession,
   onCreateSession,
-  onMoveSession,
+  onMoveSessionToDate,
+  monthAnchorISO,
   onDragOverDay,
   onDragStateChange,
 }: {
   sessions: WeeklyPlannerViewProps['sessions'];
   todayIndex: number;
   onSelectSession?: (id: string) => void;
-  onCreateSession?: (item?: never, dayIndex?: number) => void;
+  onCreateSession?: (item?: never, dayIndex?: number, dateISO?: string) => void;
   onMoveSession?: (sessionId: string, targetDayIndex: number) => void;
+  /** Mover a una fecha concreta: es lo que necesita el mes. */
+  onMoveSessionToDate?: (sessionId: string, dateISO: string) => void;
+  /** Lunes ISO de la semana visible; de ahí sale el mes que se pinta. */
+  monthAnchorISO?: string;
   onDragOverDay?: () => void;
   onDragStateChange?: (
     dragging: boolean,
     session?: WeeklyPlannerViewProps['sessions'][number],
   ) => void;
 }) {
-  // 5 weeks x 7 days grid (35 cells)
-  const days = Array.from({ length: 35 }, (_, i) => {
-    const dayNum = (i % 31) + 1;
-    const dayIdx = i % 7;
-    const isToday = dayIdx === todayIndex && i < 7;
-    const daySessions = sessions.filter((s) => s.dayIndex === dayIdx);
-    return { cellIndex: i, dayNum, dayIdx, isToday, sessions: daySessions };
+  /* REJILLA DEL MES CON FECHAS REALES.
+   *
+   * Antes: 35 celdas donde `dayNum = (i % 31) + 1` y `dayIdx = i % 7`, y las sesiones se
+   * filtraban por `s.dayIndex === dayIdx`. Es decir, se casaba por DÍA DE LA SEMANA: una
+   * sesión del miércoles se pintaba en los cinco miércoles del mes, y al soltarla en una
+   * celda se movía "a los miércoles", no a esa fecha. Además "hoy" solo podía caer en la
+   * primera fila y los números de día no eran los del mes.
+   *
+   * Ahora cada celda tiene su fecha ISO: se arranca en el día 1 del mes del ancla, se
+   * rellena hacia atrás hasta el lunes anterior y se cubren semanas completas (35 o 42
+   * celdas, según el mes).
+   */
+  const anchor = monthAnchorISO ? new Date(`${monthAnchorISO}T00:00:00`) : new Date();
+  const year = anchor.getFullYear();
+  const month = anchor.getMonth();
+  const firstOfMonth = new Date(year, month, 1);
+  const leadingDays = (firstOfMonth.getDay() + 6) % 7; // 0 = lunes
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const totalCells = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+  const toISO = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayISO = toISO(new Date());
+
+  const days = Array.from({ length: totalCells }, (_, i) => {
+    const date = new Date(year, month, 1 - leadingDays + i);
+    const iso = toISO(date);
+    return {
+      cellIndex: i,
+      iso,
+      dayNum: date.getDate(),
+      inMonth: date.getMonth() === month,
+      isToday: iso === todayISO,
+      // Cada sesión cae en UNA celda: la de su fecha.
+      sessions: sessions.filter((s) => s.date === iso),
+    };
   });
 
   return (
@@ -407,11 +440,13 @@ function MonthPlannerGrid({
         ))}
       </div>
       {/* 35 Cell Calendar Grid */}
-      <div className="grid flex-1 grid-cols-7 grid-rows-5 gap-2 overflow-y-auto pr-0.5">
+      {/* Filas automáticas: un mes ocupa 5 o 6 semanas según dónde caiga el día 1. Con
+          `grid-rows-5` fijo, la sexta semana se salía de la rejilla. */}
+      <div className="grid flex-1 auto-rows-fr grid-cols-7 gap-2 overflow-y-auto pr-0.5">
         {days.map((cell) => (
           <div
             key={cell.cellIndex}
-            onClick={() => onCreateSession?.(undefined, cell.dayIdx)}
+            onClick={() => onCreateSession?.(undefined, undefined, cell.iso)}
             // Igual que en la vista semanal: la celda es zona válida (soltar aquí mueve) y
             // corta el evento para que no lo recoja el modo papelera.
             data-planner-dayzone="true"
@@ -428,27 +463,32 @@ function MonthPlannerGrid({
                 try {
                   const payload = JSON.parse(raw);
                   if (payload.type === 'move-session' && payload.session?.id) {
-                    onMoveSession?.(payload.session.id, cell.dayIdx);
+                    // A LA FECHA de la celda, no a su día de la semana.
+                    onMoveSessionToDate?.(payload.session.id, cell.iso);
                   } else if (payload.type === 'library-item' && payload.item) {
-                    onCreateSession?.(payload.item, cell.dayIdx);
+                    onCreateSession?.(payload.item, undefined, cell.iso);
                   } else {
-                    onCreateSession?.(payload, cell.dayIdx);
+                    onCreateSession?.(payload, undefined, cell.iso);
                   }
                 } catch {
-                  onCreateSession?.(undefined, cell.dayIdx);
+                  onCreateSession?.(undefined, undefined, cell.iso);
                 }
               }
             }}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') onCreateSession?.(undefined, cell.dayIdx);
+              if (e.key === 'Enter' || e.key === ' ')
+                onCreateSession?.(undefined, undefined, cell.iso);
             }}
             className={cn(
               'group relative flex flex-col gap-1.5 rounded-[12px] border p-2 text-left transition-all duration-200 cursor-pointer min-h-[72px]',
               cell.isToday
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/60 shadow-2xs'
                 : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface)]',
+              // Los días de relleno (mes anterior/siguiente) se atenúan: siguen siendo
+              // fechas válidas para soltar, pero no pertenecen al mes que se está viendo.
+              !cell.inMonth && 'opacity-45',
             )}
           >
             <div className="flex items-center justify-between">
@@ -991,6 +1031,9 @@ export function WeeklyPlannerView({
   onPrevPeriod,
   onNextPeriod,
   onDiscardSession,
+  monthSessions,
+  monthAnchorISO,
+  onMoveSessionToDate,
 }: WeeklyPlannerViewProps) {
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
@@ -1335,11 +1378,13 @@ export function WeeklyPlannerView({
           /* Full Month Grid (35 cells) — mismo hueco para el modo papelera. */
           <div ref={daysAreaRef} className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <MonthPlannerGrid
-              sessions={sessions}
+              // El mes recibe las sesiones del MES, no las de la semana visible.
+              sessions={monthSessions ?? sessions}
+              monthAnchorISO={monthAnchorISO}
               todayIndex={todayIndex}
               onSelectSession={onSelectSession}
               onCreateSession={onCreateSession}
-              onMoveSession={onMoveSession}
+              onMoveSessionToDate={onMoveSessionToDate}
               onDragOverDay={() => {
                 if (outsideDay) setOutsideDay(false);
               }}

@@ -43,11 +43,16 @@ export interface WeeklyPlannerSessionItemVM {
   detail: string;
   /** Etiqueta del estado canónico (Borrador · Confirmada · Completada · Saltada). */
   statusLabel: string;
-  /** Índice del día de la semana (0=lunes…6=domingo). */
+  /** Índice del día de la semana (0=lunes…6=domingo) dentro de la semana visible. */
   dayIndex: number;
+  /**
+   * Fecha real de la sesión (YYYY-MM-DD). La vista de MES casa por fecha: con `dayIndex`
+   * a secas, una sesión del miércoles se pintaba en los cinco miércoles del mes.
+   */
+  date?: string;
   /** Sport ID para icono y color. */
   sportId?: string;
-  /** TSS de la sesión. */
+  /** Carga del día en minutos (el contrato aún no expone TSS · docs/BACKEND_GAPS.md § G1). */
   tss?: number;
 }
 
@@ -79,7 +84,15 @@ export interface WeeklyPlannerViewProps {
   /** Abre una sesión del listado en el editor. */
   onSelectSession?: (id: string) => void;
   /** Alta de sesión (POST training-sessions) + navegación al editor, opcionalmente pasando plantilla o día destino. */
-  onCreateSession?: (item?: WeeklyPlannerLibraryItemVM, dayIndex?: number) => void;
+  /**
+   * Alta de sesión. `dayIndex` la sitúa en la semana visible; `dateISO` la sitúa en una
+   * fecha exacta y es lo que usa la vista de mes, donde el día de la semana no basta.
+   */
+  onCreateSession?: (
+    item?: WeeklyPlannerLibraryItemVM,
+    dayIndex?: number,
+    dateISO?: string,
+  ) => void;
   /** Mueve una sesión existente a otro día de la semana. */
   onMoveSession?: (sessionId: string, targetDayIndex: number) => void;
   creating?: boolean;
@@ -95,6 +108,24 @@ export interface WeeklyPlannerViewProps {
   onPrevPeriod?: () => void;
   /** Navega a la semana siguiente. */
   onNextPeriod?: () => void;
+  /**
+   * Fecha ISO (YYYY-MM-DD) del lunes de la semana visible. La vista de MES la usa para
+   * saber qué mes pintar y para dar a cada celda su fecha real: sin esto, el grid mensual
+   * solo puede razonar en días de la semana y una sesión aparece en las 5 celdas de su
+   * columna.
+   */
+  monthAnchorISO?: string;
+  /**
+   * Sesiones del MES al que pertenece la semana visible. La vista de mes no puede usar
+   * `sessions` (que son solo las de la semana) sin volver a inventarse el reparto por día
+   * de la semana.
+   */
+  monthSessions?: WeeklyPlannerSessionItemVM[];
+  /**
+   * Mueve una sesión a una FECHA concreta (vista de mes). Es distinto de `onMoveSession`,
+   * que mueve dentro de la semana visible por índice de día.
+   */
+  onMoveSessionToDate?: (sessionId: string, dateISO: string) => void;
   /**
    * Tira una sesión de la semana. Lo dispara el propio planificador cuando se arrastra
    * una tarjeta fuera de las columnas de día y se confirma en el diálogo (o directamente,

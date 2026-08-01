@@ -95,6 +95,8 @@ export function WeeklyPlannerContainer({
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
   const [sessionDayOverrides, setSessionDayOverrides] = useState<Record<string, number>>({});
+  /** Movimientos hechos en la vista de mes: id → fecha ISO destino. */
+  const [sessionDateOverrides, setSessionDateOverrides] = useState<Record<string, string>>({});
 
   const seasons = useMemo(
     () =>
@@ -125,14 +127,16 @@ export function WeeklyPlannerContainer({
   const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
 
   const handleCreateSessionInternal = useCallback(
-    (item?: WeeklyPlannerLibraryItemVM, targetDayIndex?: number) => {
+    (item?: WeeklyPlannerLibraryItemVM, targetDayIndex?: number, dateISO?: string) => {
       if (item) {
         const newSess: WeeklyPlannerSessionItemVM = {
           id: `preset-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
           title: item.title,
           detail: item.detail,
           sportId: item.sportId ?? 'swimming',
-          dayIndex: targetDayIndex ?? 0,
+          // Desde el mes llega `dateISO`; desde la semana, el índice de día.
+          dayIndex: targetDayIndex ?? (dateISO ? isoToDayIndex(dateISO) : 0),
+          date: dateISO,
           time: '09:00',
           statusLabel: 'Confirmada',
           tss: 45,
@@ -141,6 +145,10 @@ export function WeeklyPlannerContainer({
         // OJO — `docs/BACKEND_GAPS.md` § G4: la mini ventana crea con `POST /activities`
         // (dominio calendario) mientras el planificador lista `GET /training-sessions`, así
         // que lo creado aquí NO aparece en la semana hasta que se resuelva ese cruce.
+      } else if (dateISO) {
+        // Alta desde la vista de MES: la fecha viene dada por la celda.
+        setSmallModalDate(dateISO);
+        setSmallModalOpen(true);
       } else if (targetDayIndex !== undefined) {
         const dateForDay = new Date(monday);
         dateForDay.setDate(dateForDay.getDate() + targetDayIndex);
@@ -160,6 +168,21 @@ export function WeeklyPlannerContainer({
 
   const handleMoveSession = useCallback((sessionId: string, targetDayIndex: number) => {
     setSessionDayOverrides((prev) => ({ ...prev, [sessionId]: targetDayIndex }));
+  }, []);
+
+  /**
+   * Mover en la vista de MES: la sesión va a una FECHA concreta, no a un día de la semana.
+   * Se limpia el override de índice de día para que no gane al de fecha — si no, la sesión
+   * se quedaría anclada a su antiguo día dentro de la semana visible.
+   */
+  const handleMoveSessionToDate = useCallback((sessionId: string, dateISO: string) => {
+    setSessionDateOverrides((prev) => ({ ...prev, [sessionId]: dateISO }));
+    setSessionDayOverrides((prev) => {
+      if (!(sessionId in prev)) return prev;
+      const next = { ...prev };
+      delete next[sessionId];
+      return next;
+    });
   }, []);
 
   // ── Tirar una sesión (arrastrada fuera de los días) ──────────────────────────
@@ -189,137 +212,178 @@ export function WeeklyPlannerContainer({
     [sessions, deleteSession],
   );
 
-  const { nextSession, load, items, todayIndex, weekDays } = useMemo(() => {
-    const todayISO = isoToday();
-    const ordered = (sessions ?? [])
-      .slice()
-      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  const { nextSession, load, items, monthItems, monthAnchorISO, todayIndex, weekDays } =
+    useMemo(() => {
+      const todayISO = isoToday();
+      const ordered = (sessions ?? [])
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 
-    // ─── SÓLO las sesiones de ESTA semana ──────────────────────────────────────
-    // Este bloque calculaba `weekStart`, `weekEnd` y `weekISO`… y no los usaba: el filtro
-    // nunca se aplicaba. Como el día de la rejilla sale de `isoToDayIndex(s.date)` (el día
-    // de la semana de la fecha), TODAS las sesiones de la temporada caían en la semana
-    // visible: los miércoles de todo el año se sumaban en el miércoles de esta semana. De
-    // ahí que las barras salieran llenas en días donde no hay nada.
-    const formatIsoDate = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const weekEnd = new Date(monday);
-    weekEnd.setDate(weekEnd.getDate() + 6);
-    const weekStartISO = formatIsoDate(monday);
-    const weekEndISO = formatIsoDate(weekEnd);
-    const weekSessions = ordered.filter((s) => s.date >= weekStartISO && s.date <= weekEndISO);
+      // ─── SÓLO las sesiones de ESTA semana ──────────────────────────────────────
+      // Este bloque calculaba `weekStart`, `weekEnd` y `weekISO`… y no los usaba: el filtro
+      // nunca se aplicaba. Como el día de la rejilla sale de `isoToDayIndex(s.date)` (el día
+      // de la semana de la fecha), TODAS las sesiones de la temporada caían en la semana
+      // visible: los miércoles de todo el año se sumaban en el miércoles de esta semana. De
+      // ahí que las barras salieran llenas en días donde no hay nada.
+      const formatIsoDate = (d: Date) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const weekEnd = new Date(monday);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      const weekStartISO = formatIsoDate(monday);
+      const weekEndISO = formatIsoDate(weekEnd);
+      // Fecha efectiva: la del backend salvo que se haya movido en la vista de mes.
+      const effectiveDate = (s: TrainingSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
+      const weekSessions = ordered.filter((s) => {
+        const d = effectiveDate(s);
+        return d >= weekStartISO && d <= weekEndISO;
+      });
 
-    // PRÓXIMA SESIÓN — la primera que queda por hacer a partir de HOY, ordenada por fecha y
-    // hora (`ordered` ya viene ordenado). Si hoy quedan sesiones pendientes, la próxima es
-    // la de hoy; si no, la del siguiente día con sesión. Si no hay ninguna, es `null` y el
-    // hero enseña un vacío honesto: antes se inventaba "Natación · mañana · 07:00 · 45 min",
-    // que en producción habría enseñado una sesión que no existe.
-    const nowHHmm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-    const upcoming = ordered.find(
-      (s) =>
-        s.status !== 'completed' &&
-        s.status !== 'skipped' &&
-        (s.date > todayISO || (s.date === todayISO && s.time >= nowHHmm)),
-    );
-    const next: WeeklyPlannerNextSessionVM | null = upcoming
-      ? {
-          title: upcoming.title ?? 'Sesión',
-          sportId: upcoming.sportId,
-          meta: [
-            upcoming.date === todayISO
-              ? 'hoy'
-              : nextSessionDateFmt.format(new Date(`${upcoming.date}T00:00:00`)),
-            upcoming.time,
-            upcoming.durationMin ? `${upcoming.durationMin} min` : null,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        }
-      : null;
+      // Rango del MES al que pertenece la semana visible. La vista de mes necesita las
+      // sesiones del mes entero: antes recibía solo las de la semana y las repartía por día
+      // de la semana, que es lo que hacía aparecer una sesión en las cinco celdas de su
+      // columna.
+      const monthStart = new Date(monday.getFullYear(), monday.getMonth(), 1);
+      const monthEnd = new Date(monday.getFullYear(), monday.getMonth() + 1, 0);
+      const monthStartISO = formatIsoDate(monthStart);
+      const monthEndISO = formatIsoDate(monthEnd);
+      const monthSessionsRaw = ordered.filter((s) => {
+        const d = effectiveDate(s);
+        return d >= monthStartISO && d <= monthEndISO;
+      });
 
-    // CARGA DE LA SEMANA — todo calculado sobre las sesiones reales de la semana visible.
-    // Antes era literal: "12h 32m 15s", "420 Uds", 93%, 12/14 y "zona óptima". Eso en
-    // producción son datos falsos en pantalla. La unidad es el MINUTO porque es lo único
-    // que trae el contrato (`durationMin`): no hay TSS ni "Uds" que mostrar.
-    const totalMinutes = weekSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
-    const completedSessions = weekSessions.filter((s) => s.status === 'completed');
-    const completedMinutes = completedSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
-    const formatHm = (min: number) => {
-      const h = Math.floor(min / 60);
-      const m = min % 60;
-      return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
-    };
-    const loadVM: WeeklyPlannerLoadVM = {
-      label: 'Planificadas',
-      done: formatHm(completedMinutes),
-      hint: formatHm(totalMinutes),
-      percent:
-        weekSessions.length > 0
-          ? Math.round((completedSessions.length / weekSessions.length) * 100)
-          : 0,
-      completedCount: completedSessions.length,
-      totalCount: weekSessions.length,
-      // Sin `hintSubLabel`: "zona óptima" era un juicio sin ningún dato detrás.
-    };
+      // PRÓXIMA SESIÓN — la primera que queda por hacer a partir de HOY, ordenada por fecha y
+      // hora (`ordered` ya viene ordenado). Si hoy quedan sesiones pendientes, la próxima es
+      // la de hoy; si no, la del siguiente día con sesión. Si no hay ninguna, es `null` y el
+      // hero enseña un vacío honesto: antes se inventaba "Natación · mañana · 07:00 · 45 min",
+      // que en producción habría enseñado una sesión que no existe.
+      const nowHHmm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+      const upcoming = ordered.find(
+        (s) =>
+          s.status !== 'completed' &&
+          s.status !== 'skipped' &&
+          (s.date > todayISO || (s.date === todayISO && s.time >= nowHHmm)),
+      );
+      const next: WeeklyPlannerNextSessionVM | null = upcoming
+        ? {
+            title: upcoming.title ?? 'Sesión',
+            sportId: upcoming.sportId,
+            meta: [
+              upcoming.date === todayISO
+                ? 'hoy'
+                : nextSessionDateFmt.format(new Date(`${upcoming.date}T00:00:00`)),
+              upcoming.time,
+              upcoming.durationMin ? `${upcoming.durationMin} min` : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          }
+        : null;
 
-    // Map API sessions with dayIndex and override handling — sólo las de la semana visible.
-    const apiMapped: WeeklyPlannerSessionItemVM[] = weekSessions.map((s) => ({
-      id: s.id,
-      title: s.title ?? 'Sesión',
-      time: s.time,
-      detail: sessionDetail(s),
-      statusLabel: STATUS_LABELS[s.status],
-      dayIndex: sessionDayOverrides[s.id] ?? isoToDayIndex(s.date),
-      sportId: s.sportId,
-      // Carga del día = MINUTOS reales de `durationMin`. Antes aquí se inventaba un TSS
-      // (`durationMin * 0.8`) que no existe en el contrato y que acababa pintado en las
-      // barras y en las pastillas de cada día. Ver `docs/BACKEND_GAPS.md` § G1: cuando el
-      // backend exponga carga real, se cambia ESTA línea y la unidad que rotula la UI.
-      tss: s.durationMin,
-    }));
+      // CARGA DE LA SEMANA — todo calculado sobre las sesiones reales de la semana visible.
+      // Antes era literal: "12h 32m 15s", "420 Uds", 93%, 12/14 y "zona óptima". Eso en
+      // producción son datos falsos en pantalla. La unidad es el MINUTO porque es lo único
+      // que trae el contrato (`durationMin`): no hay TSS ni "Uds" que mostrar.
+      const totalMinutes = weekSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
+      const completedSessions = weekSessions.filter((s) => s.status === 'completed');
+      const completedMinutes = completedSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
+      const formatHm = (min: number) => {
+        const h = Math.floor(min / 60);
+        const m = min % 60;
+        return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+      };
+      const loadVM: WeeklyPlannerLoadVM = {
+        label: 'Planificadas',
+        done: formatHm(completedMinutes),
+        hint: formatHm(totalMinutes),
+        percent:
+          weekSessions.length > 0
+            ? Math.round((completedSessions.length / weekSessions.length) * 100)
+            : 0,
+        completedCount: completedSessions.length,
+        totalCount: weekSessions.length,
+        // Sin `hintSubLabel`: "zona óptima" era un juicio sin ningún dato detrás.
+      };
 
-    // Sin fallback de maqueta: la semana enseña lo que hay. Antes, cuando la temporada no
-    // tenía sesiones, se pintaban las 7 de demo del Figma — en producción eso es enseñar
-    // entrenamientos que el atleta no tiene, y encima al pulsarlos el editor no podía
-    // cargar nada porque `GET training-sessions/{id}` no conoce esos ids.
-    const created = createdSessions.map((s) => ({
-      ...s,
-      dayIndex: sessionDayOverrides[s.id] ?? s.dayIndex,
-    }));
-    const list: WeeklyPlannerSessionItemVM[] = [...apiMapped, ...created]
-      // Las tiradas a la papelera desaparecen de la semana en el acto; si el DELETE falla,
+      // Un único mapeo para semana y mes: dos copias de esto se acabarían separando.
+      const toItem = (s: TrainingSessionSummary): WeeklyPlannerSessionItemVM => ({
+        id: s.id,
+        title: s.title ?? 'Sesión',
+        time: s.time,
+        detail: sessionDetail(s),
+        statusLabel: STATUS_LABELS[s.status],
+        date: effectiveDate(s),
+        dayIndex: sessionDayOverrides[s.id] ?? isoToDayIndex(effectiveDate(s)),
+        sportId: s.sportId,
+        // Carga del día = MINUTOS reales de `durationMin`. Antes aquí se inventaba un TSS
+        // (`durationMin * 0.8`) que no existe en el contrato y que acababa pintado en las
+        // barras y en las pastillas de cada día. Ver `docs/BACKEND_GAPS.md` § G1: cuando el
+        // backend exponga carga real, se cambia ESTA línea y la unidad que rotula la UI.
+        tss: s.durationMin,
+      });
+      const apiMapped: WeeklyPlannerSessionItemVM[] = weekSessions.map(toItem);
+      const monthMapped: WeeklyPlannerSessionItemVM[] = monthSessionsRaw.map(toItem);
+
+      // Sin fallback de maqueta: la semana enseña lo que hay. Antes, cuando la temporada no
+      // tenía sesiones, se pintaban las 7 de demo del Figma — en producción eso es enseñar
+      // entrenamientos que el atleta no tiene, y encima al pulsarlos el editor no podía
+      // cargar nada porque `GET training-sessions/{id}` no conoce esos ids.
+      const created = createdSessions.map((s) => {
+        const dayIndex = sessionDayOverrides[s.id] ?? s.dayIndex;
+        // Las creadas en local también necesitan fecha real: sin ella no se pueden colocar
+        // en la celda que les toca del mes.
+        const d = new Date(monday);
+        d.setDate(d.getDate() + dayIndex);
+        // Prioridad: lo movido a mano > la fecha con la que se creó > la de su día en la semana.
+        return { ...s, dayIndex, date: sessionDateOverrides[s.id] ?? s.date ?? formatIsoDate(d) };
+      });
+      const notDiscarded = (s: WeeklyPlannerSessionItemVM) => !discardedIds.includes(s.id);
+      // Las tiradas a la papelera desaparecen en el acto; si el DELETE falla,
       // `handleDiscardSession` las saca de `discardedIds` y vuelven a aparecer.
-      .filter((s) => !discardedIds.includes(s.id));
+      const list: WeeklyPlannerSessionItemVM[] = [...apiMapped, ...created].filter(notDiscarded);
+      const monthList: WeeklyPlannerSessionItemVM[] = [
+        ...monthMapped,
+        // Las creadas en local solo entran en el mes si su fecha cae dentro.
+        ...created.filter((s) => s.date && s.date >= monthStartISO && s.date <= monthEndISO),
+      ].filter(notDiscarded);
 
-    // Build weekDays array with day numbers and TSS recalculated for new day positions
-    const days: WeeklyPlannerDayVM[] = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday);
-      d.setDate(d.getDate() + i);
+      // Build weekDays array with day numbers and TSS recalculated for new day positions
+      const days: WeeklyPlannerDayVM[] = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(d.getDate() + i);
 
-      const daySessions = list.filter((s) => s.dayIndex === i);
-      // `?? 0` y no `?? 45`: una sesión sin duración suma 0, no 45 minutos inventados.
-      const dayMinutes = daySessions.reduce((acc, s) => acc + (s.tss ?? 0), 0);
+        const daySessions = list.filter((s) => s.dayIndex === i);
+        // `?? 0` y no `?? 45`: una sesión sin duración suma 0, no 45 minutos inventados.
+        const dayMinutes = daySessions.reduce((acc, s) => acc + (s.tss ?? 0), 0);
+
+        return {
+          dayNumber: d.getDate(),
+          // Carga real del día en minutos. Sin sesiones no hay dato: `undefined`, y la
+          // pastilla del día enseña "—" en vez de un número de relleno.
+          tss: dayMinutes > 0 ? dayMinutes : undefined,
+        };
+      });
 
       return {
-        dayNumber: d.getDate(),
-        // Carga real del día en minutos. Sin sesiones no hay dato: `undefined`, y la
-        // pastilla del día enseña "—" en vez de un número de relleno.
-        tss: dayMinutes > 0 ? dayMinutes : undefined,
+        nextSession: next,
+        load: loadVM,
+        items: list,
+        monthItems: monthList,
+        monthAnchorISO: weekStartISO,
+        // Sólo hay "hoy" si la semana visible lo contiene: al navegar a otra semana no puede
+        // quedarse un día pintado como hoy (lima + número en círculo). -1 no casa con ningún
+        // índice, así que ninguna columna se marca.
+        todayIndex:
+          todayISO >= weekStartISO && todayISO <= weekEndISO ? (new Date().getDay() + 6) % 7 : -1,
+        weekDays: days,
       };
-    });
-
-    return {
-      nextSession: next,
-      load: loadVM,
-      items: list,
-      // Sólo hay "hoy" si la semana visible lo contiene: al navegar a otra semana no puede
-      // quedarse un día pintado como hoy (lima + número en círculo). -1 no casa con ningún
-      // índice, así que ninguna columna se marca.
-      todayIndex:
-        todayISO >= weekStartISO && todayISO <= weekEndISO ? (new Date().getDay() + 6) % 7 : -1,
-      weekDays: days,
-    };
-  }, [sessions, monday, createdSessions, sessionDayOverrides, discardedIds]);
+    }, [
+      sessions,
+      monday,
+      createdSessions,
+      sessionDayOverrides,
+      sessionDateOverrides,
+      discardedIds,
+    ]);
 
   const libraryItems = useMemo(
     () =>
@@ -345,7 +409,10 @@ export function WeeklyPlannerContainer({
         selectedSessionId={selectedSessionId}
         onSelectSession={onSelectSession}
         onCreateSession={handleCreateSessionInternal}
+        monthSessions={monthItems}
+        monthAnchorISO={monthAnchorISO}
         onMoveSession={handleMoveSession}
+        onMoveSessionToDate={handleMoveSessionToDate}
         creating={creating}
         libraryItems={libraryItems}
         selectedLibrarySportId={selectedLibrarySportId}
