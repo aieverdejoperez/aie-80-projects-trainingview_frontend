@@ -162,23 +162,53 @@ export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): C
   };
 }
 
-/** La pantalla consulta la temporada completa; mes y semana son solo proyecciones visuales. */
+/** El más temprano de dos instantes ISO. Comparación por instante, no por texto. */
+function earliest(a: string, b: string): string {
+  return Date.parse(a) <= Date.parse(b) ? a : b;
+}
+
+/** El más tardío de dos instantes ISO. */
+function latest(a: string, b: string): string {
+  return Date.parse(a) >= Date.parse(b) ? a : b;
+}
+
+/**
+ * Ventana que se pide al backend: la UNIÓN de la temporada completa y del rango que
+ * la rejilla está pintando ahora mismo.
+ *
+ * La temporada entera entra porque el resumen agrega toda la temporada, no solo el mes
+ * visible (mes y semana son proyecciones de los mismos datos).
+ *
+ * El rango visible entra porque **todo día que se dibuja tiene que consultarse**. Antes
+ * la ventana se recortaba a la temporada y la rejilla seguía anclada al mes del día
+ * seleccionado (por defecto, HOY), así que una temporada que empieza más tarde pintaba
+ * un mes entero de días clicables que la query nunca pedía. Consecuencias reales en beta
+ * (2026-07-31): una sesión creada en uno de esos días respondía 201, se guardaba con su
+ * `seasonId` correcto y no aparecía JAMÁS —sin ningún error, porque no lo había: el dato
+ * estaba y la pantalla no lo pedía—; y un chip arrastrado a uno de esos días se
+ * desvanecía al refrescar, con toda la pinta de haberse borrado.
+ *
+ * Estirar la ventana no ensucia la vista: la query filtra además por `seasonId`
+ * server-side, así que ampliar el rango de fechas no cuela eventos de otras temporadas.
+ */
 export function calendarRangeForSeason(
   season: SeasonRef | undefined,
   visibleRange: { fromUtc: string; toUtc: string },
 ): { fromUtc: string; toUtc: string } {
-  if (
-    !season?.start_date ||
-    !season.end_date ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(season.start_date) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(season.end_date)
-  ) {
-    return visibleRange;
-  }
+  const isDay = (value: string | null | undefined): value is string =>
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
+  // Los dos bordes se resuelven POR SEPARADO: una temporada abierta (`end_date: null`, su
+  // estado por defecto desde 2026-07-31) tiene inicio pero no fin, y tratarla como "sin
+  // rango" desperdiciaría el inicio que sí conocemos.
   return {
-    fromUtc: `${season.start_date}T00:00:00.000Z`,
-    toUtc: `${season.end_date}T23:59:59.999Z`,
+    fromUtc: isDay(season?.start_date)
+      ? earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc)
+      : visibleRange.fromUtc,
+    // Sin fin no hay borde derecho que respetar; basta con cubrir lo que se está pintando.
+    toUtc: isDay(season?.end_date)
+      ? latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc)
+      : visibleRange.toUtc,
   };
 }
 
