@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
 import {
@@ -39,8 +39,15 @@ interface ExerciseFormState {
 type FormMode = 'create' | 'edit';
 
 export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
-  const { exercises, sports, factors, sportNameById, categoryNameById, openTranslations } =
-    useCatalog();
+  const {
+    exercises,
+    exerciseVariants,
+    sports,
+    factors,
+    sportNameById,
+    categoryNameById,
+    openTranslations,
+  } = useCatalog();
   const e = t.exerciseEditor;
 
   const [search, setSearch] = useState('');
@@ -345,6 +352,40 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                 ) : (
                   <p className="mt-2 text-[12px] text-[color:var(--color-text-muted)]">
                     {e.noFactors}
+                  </p>
+                )}
+              </div>
+
+              {/* Sección de Variantes (TV-938) */}
+              <div className="border-t border-[color:var(--color-border-soft)] px-5 py-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-muted)]">
+                    Variantes de este Ejercicio
+                  </h3>
+                </div>
+                {exerciseVariants.rows.filter((v) => v.exerciseId === selected.id).length ? (
+                  <div className="mt-3 flex flex-col gap-2">
+                    {exerciseVariants.rows
+                      .filter((v) => v.exerciseId === selected.id)
+                      .map((variant) => (
+                        <div
+                          key={variant.id}
+                          className="flex items-center justify-between rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px]"
+                        >
+                          <div>
+                            <span className="font-semibold text-[color:var(--color-text-strong)]">
+                              {variant.name}
+                            </span>
+                            <div className="text-[10.5px] text-[color:var(--color-text-muted)]">
+                              {variant.requiredFactorIds.length} factores requeridos
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[12px] text-[color:var(--color-text-muted)]">
+                    Sin variantes registradas para este ejercicio.
                   </p>
                 )}
               </div>

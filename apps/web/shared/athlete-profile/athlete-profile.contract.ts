@@ -165,3 +165,15 @@ export async function keepAthleteDisciplineAsCustom(
     apiClient.post(`users/me/athlete-profile/disciplines/${athleteDisciplineId}/keep-as-custom`),
   );
 }
+
+export interface ReplaceExerciseConfigInput {
+  athleteDisciplineId: string;
+  exerciseId: string;
+  exerciseVariantId?: string | null;
+  values: Array<{
+    zoneId: string;
+    metricId: string;
+    lowerValue: number;
+    upperValue: number;
+  }>;
+}

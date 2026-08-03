@@ -34,7 +34,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     items: [
       {
         id: 'dashboard',
-        label: 'Dashboard',
+        label: 'Panel de control',
         route: ADMIN_ROUTES.dashboard(),
         icon: 'dashboard',
       },
@@ -68,14 +68,14 @@ export const ADMIN_NAV: AdminNavSection[] = [
     items: [
       {
         id: 'audit',
-        label: 'Audit log',
+        label: 'Registro de auditoría',
         route: ADMIN_ROUTES.audit(),
         icon: 'report',
         requires: 'audit.read',
       },
       {
         id: 'security',
-        label: 'Panel seguridad',
+        label: 'Panel de seguridad',
         route: ADMIN_ROUTES.security(),
         icon: 'privacy',
         requires: 'security.read',
@@ -96,7 +96,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     items: [
       {
         id: 'feature-flags',
-        label: 'Feature flags',
+        label: 'Banderas de función',
         route: ADMIN_ROUTES.featureFlags(),
         icon: 'sliders',
         requires: 'feature_flags.read',
@@ -123,7 +123,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       },
       {
         id: 'themes',
-        label: 'Themes',
+        label: 'Temas y apariencia',
         route: ADMIN_ROUTES.themes(),
         icon: 'palette',
         requires: 'themes.read',
@@ -151,7 +151,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       },
       {
         id: 'billing',
-        label: 'Billing',
+        label: 'Facturación',
         route: ADMIN_ROUTES.billing(),
         icon: 'pay',
         requires: 'billing.read',
@@ -172,7 +172,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       },
       {
         id: 'kb',
-        label: 'Knowledge Base',
+        label: 'Base de conocimiento',
         route: ADMIN_ROUTES.kb(),
         icon: 'bookopen',
         requires: 'kb.read',
@@ -193,7 +193,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       },
       {
         id: 'tokens-mkt',
-        label: 'Tokens · Marketplace',
+        label: 'Tokens y mercado',
         route: ADMIN_ROUTES.tokens(),
         icon: 'store',
         requires: 'tokens.read',

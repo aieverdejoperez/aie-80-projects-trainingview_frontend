@@ -218,12 +218,12 @@ export interface SportsCatalogDict {
 export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
   es: {
     tabs: {
-      sports: 'Sports',
-      disciplines: 'Disciplines',
-      exercises: 'Exercise variants',
-      metrics: 'Metrics',
-      factors: 'Factors',
-      categories: 'Factor categories',
+      sports: 'Deportes',
+      disciplines: 'Modalidades',
+      exercises: 'Ejercicios',
+      metrics: 'Métricas',
+      factors: 'Factores',
+      categories: 'Categorías de factores',
     },
     create: {
       sport: 'Nuevo deporte',
