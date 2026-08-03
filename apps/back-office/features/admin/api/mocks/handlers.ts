@@ -1,4 +1,4 @@
-﻿// MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
+// MSW handlers · Admin auth (R025) — extraídos de handlers.ts para aislar el surface admin.
 // Doctrine: lockout/2FA state vive aquí en Maps en memoria (sustituye Redis backend hasta cableo).
 
 import {
@@ -596,13 +596,9 @@ function upsertCatalogTranslation(
 }
 
 function normalizeSupportedLocaleCode(locale: string): string {
-  const trimmed = locale.trim().replace(/_/g, '-');
+  const trimmed = locale.trim().toLowerCase().replace(/_/g, '-');
   if (!trimmed) return '';
-  try {
-    return Intl.getCanonicalLocales(trimmed)[0] ?? trimmed;
-  } catch {
-    return trimmed;
-  }
+  return trimmed.split('-')[0] ?? '';
 }
 
 function csvEscape(value: unknown): string {

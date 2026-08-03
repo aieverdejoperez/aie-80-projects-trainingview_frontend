@@ -99,7 +99,7 @@ export function SupportedLocalesManager({
       return;
     }
     if (editingCode === null && !isSupportedLocaleCode(normalizedCode)) {
-      setError('Usa un código BCP 47 válido, por ejemplo `es-ES` o `en-US`.');
+      setError('Usa un código de idioma válido de 2 letras, por ejemplo `es` o `en`.');
       return;
     }
     if (!label) {
@@ -179,7 +179,7 @@ export function SupportedLocalesManager({
           </h2>
           <p className="max-w-3xl text-[12px] leading-relaxed text-[color:var(--color-text-muted)]">
             Gestiona el catálogo de locales usados por las traducciones del catálogo. El código se
-            normaliza con BCP 47 y se recomienda usar formato regional como <code>es-ES</code>.
+            normaliza a código base de dos letras (ej. <code>es</code>, <code>en</code>).
           </p>
         </div>
 
@@ -312,10 +312,10 @@ export function SupportedLocalesManager({
             <div className="grid gap-4 px-5 py-4 lg:grid-cols-2">
               <Field
                 label="Código"
-                helper="BCP 47: es-ES, en-US"
+                helper="ISO 639-1: es, en"
                 value={draft.code}
                 onChange={(value) => setDraft((current) => ({ ...current, code: value }))}
-                placeholder="es-ES"
+                placeholder="es"
                 disabled={editingCode !== null}
               />
               <Field
@@ -511,16 +511,12 @@ function StatusPill({ active, source }: { active: boolean; source: boolean }) {
 }
 
 function normalizeLocaleCode(value: string): string {
-  const trimmed = value.trim().replace(/_/g, '-');
+  const trimmed = value.trim().toLowerCase().replace(/_/g, '-');
   if (!trimmed) return '';
-  try {
-    return Intl.getCanonicalLocales(trimmed)[0] ?? trimmed;
-  } catch {
-    return trimmed;
-  }
+  return trimmed.split('-')[0] ?? '';
 }
 
 function isSupportedLocaleCode(value: string): boolean {
   if (!value) return false;
-  return /^[a-z]{2}(?:-[A-Z]{2})?$/.test(value);
+  return /^[a-z]{2}$/i.test(value);
 }
