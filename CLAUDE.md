@@ -93,6 +93,21 @@ real una ruta que debía mockearse (o al revés) y produce 404 fantasma.
 **Handlers MSW y la URL base.** Deben resolver con `getApiBaseUrl()`, nunca leyendo
 `process.env` directo; si no, MSW no intercepta en modo proxy.
 
+**El grafo de graphify NO viene en el clon.** `graphify-out/` está gitignorado desde el
+2026-08-02: es un artefacto derivado y versionarlo salía carísimo (13 commits suyos metieron
++2,8M/−0,9M líneas, ~18 veces más diff que TODO el código de producto del repo en 1265
+commits; además bloqueaba `checkout` y `rebase` con *"your local changes would be
+overwritten"*). Mismo criterio que Sourcegraph con sus índices SCIP: se generan, no se
+versionan. En un clon nuevo, genéralo una vez:
+
+```bash
+graphify update .        # solo AST, sin coste de API
+```
+
+A partir de ahí el hook post-commit lo mantiene al día solo. Si `graphify-out/graph.json`
+no existe, `graphify query` no funciona y toca volver a `grep` — no es un fallo, es que
+falta ese comando.
+
 **Un 500 del backend no debe tumbar la pantalla.** Ya pasó: la lista de temporadas devolvió
 500, la app se quedó con lista vacía y el layout entró en bucle infinito de redirecciones
 (React #185). Los estados de error tienen que ser estados, no excepciones.
