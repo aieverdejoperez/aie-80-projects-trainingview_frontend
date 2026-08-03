@@ -98,7 +98,7 @@ describe('VisibilityReviewPage', () => {
     mocks.reviewQuery.isFetching = true;
     view.rerender(<VisibilityReviewPage />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando revisión de visibilidad');
+    expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Hacer pública' })[0]).toBeDisabled();
   });
 

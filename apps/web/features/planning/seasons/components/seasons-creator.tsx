@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Icon, Spinner } from '@/shared/ui';
+import { AutoSkeleton, Icon } from '@/shared/ui';
 import { HTTPError } from 'ky';
 import {
   Check,
@@ -321,11 +321,8 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
 
   if (isQueryLoading || (plannings.length === 0 && !urlPlanId && !planDetailQuery.data)) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center gap-2" role="status">
-        <Spinner size="lg" />
-        <span className="text-xs text-[color:var(--color-text-muted)]">
-          Cargando estructura de temporada...
-        </span>
+      <div className="p-6" role="status">
+        <AutoSkeleton variant="card" lines={5} className="max-w-4xl mx-auto" />
       </div>
     );
   }

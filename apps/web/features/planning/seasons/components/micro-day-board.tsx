@@ -14,7 +14,7 @@ import {
   useAthleteProfileQuery,
 } from '@/shared/athlete-profile';
 import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
-import { Input } from '@/shared/ui';
+import { AutoSkeleton, Input } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Activity, Plus, Trash2, X } from 'lucide-react';
@@ -356,7 +356,7 @@ function SessionZonePicker({
   onChange: (zones: NonNullable<Session['zones']>) => void;
 }) {
   if (pending) {
-    return <p className="text-2xs text-[color:var(--color-text-muted)]">Cargando zonas…</p>;
+    return <AutoSkeleton variant="text" lines={1} className="h-3 w-20" />;
   }
 
   if (!availableZones?.length) {

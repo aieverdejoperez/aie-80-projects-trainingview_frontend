@@ -7,6 +7,7 @@ import {
   usePlanificationVisibilityQuery,
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
+import { AutoSkeleton } from '@/shared/ui';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -215,9 +216,7 @@ export function VisibilityReviewPage() {
           </div>
         </div>
         {reviewRequest && reviewQuery.isFetching ? (
-          <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-            Cargando revisión de visibilidad…
-          </p>
+          <AutoSkeleton variant="table" rows={4} cols={3} className="my-4" />
         ) : null}
 
         {reviewRequest?.target === 'season' && reviewQuery.data ? (

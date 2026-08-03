@@ -64,6 +64,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
+import { AutoSkeleton } from '@/shared/ui';
 import { SportGlyph, type SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Activity, Apple, ArrowLeft, Brain, Hand, Heart, Layers, Plus, X } from 'lucide-react';
@@ -887,9 +888,7 @@ function BrowseStep({
               </p>
             )}
             {!catalogUnavailable && catalogLoading && (
-              <p className="text-xs font-semibold text-[#707582]">
-                Cargando deportes del catálogo…
-              </p>
+              <AutoSkeleton variant="text" lines={1} className="h-4 w-40 mb-2" />
             )}
             <div className="grid grid-cols-4 gap-2">
               {sportOptions.map((sport) => {
@@ -1146,18 +1145,7 @@ function LibrarySection({
   }
 
   if (loading) {
-    return (
-      <div role="status" className="flex flex-col gap-2.5">
-        <span className="sr-only">Cargando sesiones de la biblioteca…</span>
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="h-[52px] animate-pulse rounded-[14px] border border-[#E2E2E7] bg-[#F3F3F5]"
-            aria-hidden
-          />
-        ))}
-      </div>
-    );
+    return <AutoSkeleton variant="list" items={3} />;
   }
 
   if (error) {
@@ -1528,7 +1516,7 @@ function FormStep({
             Zonas de intensidad
           </label>
           {zonesPending ? (
-            <p className="text-xs text-[#707582]">Cargando zonas propias…</p>
+            <AutoSkeleton variant="text" lines={1} className="h-4 w-32 mb-2" />
           ) : availableZones.length === 0 ? (
             <p className="rounded-[12px] border border-dashed border-[#E2E2E7] bg-white p-3 text-xs text-[#707582]">
               Esta disciplina no tiene zonas propias. Añádela y configúrala en Perfil → Deporte.

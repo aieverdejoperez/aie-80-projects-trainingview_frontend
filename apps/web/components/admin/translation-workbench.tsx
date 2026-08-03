@@ -1,6 +1,7 @@
 'use client';
 
 import { Alert } from '@/shared/ui/primitives/alert';
+import { AutoSkeleton } from '@/shared/ui/primitives/auto-skeleton';
 import { Button } from '@/shared/ui/primitives/button';
 import {
   Card,
@@ -108,13 +109,7 @@ export function TranslationWorkbench({
   }
 
   if (loading) {
-    return (
-      <Card data-component-id={`${componentPrefix}-Loading`} padding="lg" elevation="sm">
-        <div className="flex h-32 items-center justify-center font-mono text-2xs uppercase tracking-widest text-[var(--color-text-faint)]">
-          Cargando traducciones…
-        </div>
-      </Card>
-    );
+    return <AutoSkeleton variant="table" rows={6} cols={4} />;
   }
 
   return (

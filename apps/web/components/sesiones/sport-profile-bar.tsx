@@ -13,6 +13,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
+import { AutoSkeleton } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import * as Popover from '@radix-ui/react-popover';
 import { Activity, Check, ChevronDown } from 'lucide-react';
@@ -36,7 +37,7 @@ function SportAvatarGlyph({ code, className }: { code: string | undefined; class
 
 interface PillProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   ariaLabel: string;
   className?: string;
   children: React.ReactNode;
@@ -182,19 +183,23 @@ export function SportProfileBar({
 
   // Mientras carga no se finge una opción, y si el catálogo no está no se ofrece
   // ninguna: el valor lo dice y el selector queda deshabilitado.
-  const sportValue = sportsLoading
-    ? 'Cargando…'
-    : sportsUnavailable
-      ? 'No disponible'
-      : (sport?.name ?? 'Selecciona deporte');
+  const sportValue = sportsLoading ? (
+    <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
+  ) : sportsUnavailable ? (
+    'No disponible'
+  ) : (
+    (sport?.name ?? 'Selecciona deporte')
+  );
 
-  const specificValue = !sport
-    ? '—'
-    : specificLoading
-      ? 'Cargando…'
-      : specificUnavailable
-        ? 'No disponible'
-        : (specific?.name ?? '—');
+  const specificValue = !sport ? (
+    '—'
+  ) : specificLoading ? (
+    <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
+  ) : specificUnavailable ? (
+    'No disponible'
+  ) : (
+    (specific?.name ?? '—')
+  );
 
   return (
     <section

@@ -1,6 +1,7 @@
 'use client';
 
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
+import { AutoSkeleton } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 
 // CMP-R025.C02-UsersTable — tabla densa con bulk select. Sin columnas KYC ni Acciones
@@ -59,11 +60,8 @@ export function AdminUsersTable({
         <tbody>
           {loading && items.length === 0 && (
             <tr>
-              <td
-                colSpan={6}
-                className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
-              >
-                Cargando…
+              <td colSpan={6} className="px-3 py-4">
+                <AutoSkeleton variant="table" rows={4} cols={6} />
               </td>
             </tr>
           )}

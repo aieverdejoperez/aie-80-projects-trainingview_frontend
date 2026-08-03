@@ -2,7 +2,7 @@
 
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';
 import { useCatalogExercisesQuery, useSportDisciplinesQuery } from '@/shared/sports-catalog';
-import { Alert, Button, Input, Text } from '@/shared/ui';
+import { Alert, AutoSkeleton, Button, Input } from '@/shared/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -465,7 +465,7 @@ export function AthleteProfileContainer() {
   };
 
   if (profileQuery.isPending) {
-    return <Text tone="muted">Cargando perfil de atleta…</Text>;
+    return <AutoSkeleton variant="profile" />;
   }
   if (profileQuery.isError) {
     return (

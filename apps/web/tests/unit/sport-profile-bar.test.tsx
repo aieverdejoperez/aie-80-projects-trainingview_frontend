@@ -57,7 +57,7 @@ describe('SportProfileBar · catálogo real', () => {
   it('mientras carga no finge opciones: muestra "Cargando…" y el selector está deshabilitado', async () => {
     renderWithProviders(<SportProfileBar />);
 
-    expect(sportTrigger()).toHaveTextContent('Cargando…');
+    expect(within(sportTrigger()).getByRole('status')).toBeInTheDocument();
     expect(sportTrigger()).toBeDisabled();
 
     await waitFor(() => expect(sportTrigger()).toBeEnabled());

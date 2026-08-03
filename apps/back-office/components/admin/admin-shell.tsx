@@ -5,6 +5,7 @@ import { ADMIN_NAV } from '@/lib/admin/nav-config';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { getAccessToken, refreshSession } from '@shared/auth';
+import { AutoSkeleton } from '@shared/ui';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { AdminImpersonateBanner } from './admin-impersonate-banner';
@@ -77,16 +78,10 @@ export function AdminShell({ children, pageTitle }: AdminShellProps) {
   if (!isHydrated || isBootstrapping) {
     return (
       <div
-        className="flex h-screen items-center justify-center bg-[color:var(--color-bg)]"
-        aria-busy="true"
-        aria-live="polite"
+        className="flex h-screen w-full items-center justify-center bg-[color:var(--color-bg)] p-6"
+        role="status"
       >
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[color:var(--color-primary)] border-t-transparent" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-            Cargando backoffice…
-          </span>
-        </div>
+        <AutoSkeleton variant="card" lines={5} className="w-full max-w-xl" />
       </div>
     );
   }

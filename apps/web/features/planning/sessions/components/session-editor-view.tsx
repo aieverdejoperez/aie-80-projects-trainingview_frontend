@@ -20,6 +20,7 @@ import { SessionSummaryTab } from '@/components/sesiones/session-summary-tab';
 import { SessionTracksTab } from '@/components/sesiones/session-tracks-tab';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import type { EditorTab } from '@/lib/data/session-editor-types';
+import { AutoSkeleton } from '@/shared/ui';
 import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
 function RightPanelBody({ tab }: { tab: EditorTab }) {
@@ -104,14 +105,15 @@ function ApiSyncHint({
   apiSync,
   apiErrorMessage,
 }: { apiSync: SessionApiSync; apiErrorMessage?: string }) {
+  if (apiSync === 'loading') {
+    return <AutoSkeleton variant="text" lines={1} className="h-3 w-24 self-center inline-block" />;
+  }
   const label =
-    apiSync === 'loading'
-      ? 'Cargando la sesión…'
-      : apiSync === 'error'
-        ? (apiErrorMessage ?? 'No se pudo cargar la sesión.')
-        : apiSync === 'ready'
-          ? 'Sesión cargada'
-          : 'Editor local (sin sesión cargada)';
+    apiSync === 'error'
+      ? (apiErrorMessage ?? 'No se pudo cargar la sesión.')
+      : apiSync === 'ready'
+        ? 'Sesión cargada'
+        : 'Editor local (sin sesión cargada)';
   return (
     <span
       className={`self-center font-mono text-3xs uppercase tracking-widest ${

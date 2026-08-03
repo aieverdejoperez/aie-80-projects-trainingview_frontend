@@ -1,7 +1,7 @@
 'use client';
 import { RELATIONSHIPS_DICTIONARIES } from '@/lib/i18n/dictionaries/relationships';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { UserRelation } from '../api/contracts/relationships.contract';
 import type { RelationshipCandidate } from './relationship-candidates';
 import {
@@ -132,9 +132,7 @@ export function RelationshipsView({
         ))}
       </nav>
       {loading ? (
-        <Text as="p" size="sm" tone="muted">
-          Cargando relaciones…
-        </Text>
+        <AutoSkeleton variant="list" items={3} />
       ) : error ? (
         <Text as="p" size="sm" tone="danger" role="alert">
           {errorMessage(error)}

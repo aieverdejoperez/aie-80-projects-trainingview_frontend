@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
+import { AutoSkeleton } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -153,7 +154,9 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
           )}
           role="status"
         >
-          {persistence.status === 'loading' && 'Cargando...'}
+          {persistence.status === 'loading' && (
+            <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
+          )}
           {persistence.status === 'saving' && 'Guardando...'}
           {persistence.status === 'saved' && 'Sincronizado'}
           {persistence.status === 'warning' && (persistence.error ?? 'Revisa el rango temporal')}

@@ -30,6 +30,7 @@ import { useAdminSessionStore } from '@/lib/admin/session-store';
 import { useHasPermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
+import { AutoSkeleton } from '@shared/ui';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -1024,6 +1025,12 @@ function RolesTab({
                 </button>
               </div>
             )}
+            {selectedRoleCode && (
+              <RolePreviewCard
+                roleCode={selectedRoleCode}
+                roleInfo={availableRoles.find((r) => r.code === selectedRoleCode)}
+              />
+            )}
             {roleMutationError && (
               <p className="text-[11.5px] text-[color:var(--color-danger)]">{roleMutationError}</p>
             )}
@@ -1361,10 +1368,10 @@ function UnavailableTab({ state }: { state: LoadState<UserDetailUnavailableTabRe
   );
 }
 
-function SectionLoader({ label }: { label: string }) {
+function SectionLoader({ label }: { label?: string }) {
   return (
-    <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-      {label}
+    <div className="py-4" role="status">
+      <AutoSkeleton variant="text" lines={3} className="w-full" />
     </div>
   );
 }
@@ -1567,5 +1574,128 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       </dt>
       <dd className="text-[color:var(--color-text)]">{children}</dd>
     </>
+  );
+}
+
+function RolePreviewCard({
+  roleCode,
+  roleInfo,
+}: {
+  roleCode: string;
+  roleInfo?: RoleCatalogTextRecord;
+}) {
+  const [permissions, setPermissions] = useState<
+    import('@/features/admin/api/contracts/role-permissions.contract').RolePermissionAssignment[]
+  >([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!roleCode) {
+      setPermissions([]);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    fetchRolePermissionAssignments(roleCode)
+      .then((data) => {
+        if (!cancelled) {
+          setPermissions(data.filter((p) => p.isActive));
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPermissions([]);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [roleCode]);
+
+  const ROLE_DESCRIPTIONS: Record<string, string> = {
+    super_admin:
+      'Acceso total y sin restricciones a todas las funciones de la plataforma, logs de auditoría, operaciones sensibles y gestión super-administrativa.',
+    platform_admin:
+      'Administración del backoffice: administración de usuarios, feature flags, moderación de contenidos y diccionarios deportivos (requiere 2FA).',
+    compliance_officer:
+      'Gestión de cumplimiento RGPD/LOPDGDD, consulta de audit_log, resolución de solicitudes DSR (exportación/borrado) y registro de incidentes de seguridad.',
+    support_agent:
+      'Atención operativa de tickets de soporte técnico, notas internas y visualización de perfiles básicos de usuario.',
+    support_supervisor:
+      'Gestión del equipo de soporte, métricas de SLA, escalado y reasignación de tickets.',
+    dpo: 'Supervisión del Delegado de Protección de Datos (DPO) y auditoría de privacidad.',
+    media_ops: 'Gestión de recursos multimedia, imágenes de catálogo y assets de plataforma.',
+    partner_ops: 'Operaciones con partners institucionales, distribuidores y acuerdos comerciales.',
+    sales_internal: 'Gestión de ventas internas, licencias y cuentas corporativas.',
+  };
+
+  const description =
+    ROLE_DESCRIPTIONS[roleCode] ?? 'Rol interno de administración del backoffice.';
+
+  return (
+    <div className="mt-2.5 flex flex-col gap-2 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3 text-[12px] transition-all">
+      <div className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border-soft)] pb-2">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-[color:var(--color-text-strong)]">
+            {roleInfo?.displayName ?? roleCode}
+          </span>
+          <code className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-faint)]">
+            {roleCode}
+          </code>
+        </div>
+        <div className="flex items-center gap-1">
+          {roleInfo?.isBackofficeRole && (
+            <span className="rounded bg-[color:var(--color-primary)]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+              Backoffice
+            </span>
+          )}
+          {roleInfo?.requiresVerification && (
+            <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-amber-600">
+              KYC Requerido
+            </span>
+          )}
+        </div>
+      </div>
+
+      <p className="text-[11.5px] leading-relaxed text-[color:var(--color-text-muted)]">
+        {description}
+      </p>
+
+      <div className="mt-1">
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Permisos habilitados previa asignación ({permissions.length})
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="font-mono text-[10.5px] text-[color:var(--color-text-muted)] animate-pulse">
+            Cargando alcance de permisos...
+          </div>
+        ) : permissions.length > 0 ? (
+          <div className="flex max-h-36 flex-wrap gap-1 overflow-y-auto pr-1">
+            {permissions.map((p) => (
+              <span
+                key={p.permissionCode}
+                className="inline-flex items-center gap-1 rounded border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text)]"
+                title={`${p.module}: ${p.description}`}
+              >
+                <span className="font-bold text-[color:var(--color-primary-deep)]">•</span>
+                <span className="font-semibold">{p.permissionCode}</span>
+                <span className="text-[color:var(--color-text-faint)]">({p.module})</span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+            Sin permisos individuales específicos codificados.
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

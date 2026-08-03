@@ -91,6 +91,6 @@ describe('SeasonsContainer route resolution', () => {
 
     renderWithQueryClient(<SeasonsContainer />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando temporada…');
+    expect(screen.getByRole('status')).toBeInTheDocument();
   });
 });

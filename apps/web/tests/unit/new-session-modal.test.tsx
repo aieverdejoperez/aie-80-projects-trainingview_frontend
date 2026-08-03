@@ -566,7 +566,7 @@ describe('NewSessionModal · estados de la biblioteca', () => {
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
-    expect(screen.getByText('Cargando sesiones de la biblioteca…')).toBeDefined();
+    expect(screen.getByRole('status')).toBeDefined();
     expect(screen.queryByText(/no tiene sesiones en estado/)).toBeNull();
     expect(screen.queryByText(/No se han podido cargar/)).toBeNull();
   });
