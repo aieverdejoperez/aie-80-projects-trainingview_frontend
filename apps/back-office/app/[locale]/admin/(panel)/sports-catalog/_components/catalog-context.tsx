@@ -3,6 +3,8 @@
 import {
   type Discipline,
   type Exercise,
+  type ExerciseDefinition,
+  type ExerciseVariant,
   type Factor,
   type FactorCategory,
   type Metric,
@@ -10,6 +12,8 @@ import {
   type Sport,
   type SupportedLocale,
   fetchDisciplines,
+  fetchExerciseDefinitions,
+  fetchExerciseVariants,
   fetchExercises,
   fetchFactorCategories,
   fetchFactors,
@@ -76,6 +80,8 @@ interface CatalogContextValue {
   sports: CatalogList<Sport>;
   disciplines: CatalogList<Discipline>;
   exercises: CatalogList<Exercise>;
+  exerciseDefinitions: CatalogList<ExerciseDefinition>;
+  exerciseVariants: CatalogList<ExerciseVariant>;
   metrics: CatalogList<Metric>;
   metricUnitDefinitions: CatalogList<MetricUnitDefinition>;
   factors: CatalogList<Factor>;
@@ -151,6 +157,8 @@ export function CatalogProvider({
   const sports = useCatalogList<Sport>(fetchSports);
   const disciplines = useCatalogList<Discipline>(fetchDisciplines);
   const exercises = useCatalogList<Exercise>(fetchExercises);
+  const exerciseDefinitions = useCatalogList<ExerciseDefinition>(fetchExerciseDefinitions);
+  const exerciseVariants = useCatalogList<ExerciseVariant>(fetchExerciseVariants);
   const metrics = useCatalogList<Metric>(fetchMetrics);
   const metricUnitDefinitions = useCatalogList<MetricUnitDefinition>(fetchMetricUnitDefinitions);
   const factors = useCatalogList<Factor>(fetchFactors);
@@ -238,6 +246,8 @@ export function CatalogProvider({
       sports,
       disciplines,
       exercises,
+      exerciseDefinitions,
+      exerciseVariants,
       metrics,
       metricUnitDefinitions,
       factors,
@@ -255,6 +265,8 @@ export function CatalogProvider({
       sports,
       disciplines,
       exercises,
+      exerciseDefinitions,
+      exerciseVariants,
       metrics,
       metricUnitDefinitions,
       factors,

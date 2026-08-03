@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   type AthleteIntensityZone,
+  type ReplaceExerciseConfigInput,
   addAthleteDiscipline,
   getAthleteProfile,
   keepAthleteDisciplineAsCustom,
   removeAthleteDiscipline,
+  replaceAthleteExerciseConfiguration,
   replaceAthleteIntensityZones,
   updateAthleteDisciplineFromSystem,
 } from './athlete-profile.contract';
@@ -46,6 +48,10 @@ export function useAthleteProfileMutations() {
     }) => replaceAthleteIntensityZones(athleteDisciplineId, zones),
     onSuccess: updateCache,
   });
+  const replaceExerciseConfig = useMutation({
+    mutationFn: (input: ReplaceExerciseConfigInput) => replaceAthleteExerciseConfiguration(input),
+    onSuccess: updateCache,
+  });
   const updateFromSystem = useMutation({
     mutationFn: updateAthleteDisciplineFromSystem,
     onSuccess: updateCache,
@@ -55,5 +61,5 @@ export function useAthleteProfileMutations() {
     onSuccess: updateCache,
   });
 
-  return { add, remove, replaceZones, updateFromSystem, keepAsCustom };
+  return { add, remove, replaceZones, replaceExerciseConfig, updateFromSystem, keepAsCustom };
 }

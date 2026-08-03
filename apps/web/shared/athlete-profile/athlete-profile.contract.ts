@@ -119,3 +119,32 @@ export async function keepAthleteDisciplineAsCustom(
     apiClient.post(`users/me/athlete-profile/disciplines/${athleteDisciplineId}/keep-as-custom`),
   );
 }
+
+export interface ReplaceExerciseConfigInput {
+  athleteDisciplineId: string;
+  exerciseId: string;
+  exerciseVariantId?: string | null;
+  values: Array<{
+    zoneId: string;
+    metricId: string;
+    lowerValue: number;
+    upperValue: number;
+  }>;
+}
+
+export async function replaceAthleteExerciseConfiguration(
+  input: ReplaceExerciseConfigInput,
+): Promise<AthleteProfile> {
+  return parseProfile(
+    apiClient.put(
+      `users/me/athlete-profile/disciplines/${input.athleteDisciplineId}/exercise-configurations`,
+      {
+        json: {
+          exerciseId: input.exerciseId,
+          exerciseVariantId: input.exerciseVariantId ?? null,
+          values: input.values,
+        },
+      },
+    ),
+  );
+}
