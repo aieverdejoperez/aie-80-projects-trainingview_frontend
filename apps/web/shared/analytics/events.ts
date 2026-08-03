@@ -964,14 +964,30 @@ export const Events = {
   // nunca lleva datos personales ni tokens.
   'app.error.boundary': {
     category: 'necessary',
-    description: 'Un error boundary capturó un error de runtime y lo reportó.',
+    description:
+      'Se capturó un error de runtime y se reportó. `scope` dice por dónde entró: un ' +
+      'error boundary (root/global/segment), el propio navegador (window / ' +
+      'unhandled-rejection), react-query (query/mutation), una respuesta HTTP no-2xx ' +
+      '(api) o una respuesta que no casa con su esquema Zod (contract).',
     props: {
-      scope: ['root', 'global', 'segment'],
+      scope: [
+        'root',
+        'global',
+        'segment',
+        'window',
+        'unhandled-rejection',
+        'query',
+        'mutation',
+        'api',
+        'contract',
+      ],
       app: ['web', 'back-office'],
       name: 'string',
       message: 'string',
       digest: 'string',
       route: 'string',
+      status: 'number',
+      endpoint: 'string',
     },
   },
 } as const satisfies Record<string, EventSpec>;
