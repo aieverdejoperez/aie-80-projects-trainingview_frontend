@@ -181,8 +181,8 @@ export function CountBadge({ value }: { value: number }) {
     <span
       className="rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold"
       style={{
-        background: 'color-mix(in srgb, var(--color-primary) 12%, transparent)',
-        color: 'var(--color-primary)',
+        background: 'color-mix(in srgb, var(--color-primary) 22%, transparent)',
+        color: '#1a1c1d',
       }}
     >
       {value}

@@ -176,7 +176,7 @@ function NavItem({
         'group relative mb-0.5 flex items-center gap-2.5 rounded-lg py-1.5 transition-all duration-150',
         depth === 0 ? 'px-2.5' : 'ml-4 px-2',
         active
-          ? 'bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
+          ? 'bg-[color-mix(in_srgb,var(--color-primary)_16%,transparent)]'
           : 'hover:bg-[color:var(--color-surface-muted)]',
       )}
     >
@@ -193,9 +193,9 @@ function NavItem({
         )}
         style={{
           background: active
-            ? 'color-mix(in srgb, var(--color-primary) 16%, transparent)'
+            ? 'color-mix(in srgb, var(--color-primary) 30%, transparent)'
             : 'color-mix(in srgb, var(--color-text-muted) 10%, transparent)',
-          color: active ? 'var(--color-primary)' : 'var(--color-text-muted)',
+          color: active ? '#1a1c1d' : 'var(--color-text-muted)',
         }}
       >
         <Icon name={item.icon as IconName} size={13} strokeWidth={2} />
@@ -204,9 +204,7 @@ function NavItem({
         className={cn(
           'flex-1 truncate text-[12.5px] tracking-[-0.005em]',
           depth > 0 && 'text-[11.5px]',
-          active
-            ? 'font-semibold text-[color:var(--color-primary)]'
-            : 'font-medium text-[color:var(--color-text)]',
+          active ? 'font-bold text-[#1a1c1d]' : 'font-medium text-[color:var(--color-text)]',
         )}
       >
         {label}
