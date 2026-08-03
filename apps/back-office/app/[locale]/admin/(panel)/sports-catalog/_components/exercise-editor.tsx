@@ -6,6 +6,7 @@ import {
   type Exercise,
   type Factor,
   createExercise,
+  createExerciseVariant,
   isFactorApplicableToSport,
   updateExercise,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
@@ -17,19 +18,6 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useCatalog } from './catalog-context';
 import { RowActionButton } from './catalog-table';
 
-// Editor master-detail de ejercicios (injertado de la implementación de Ramón,
-// adaptado a MI contrato/contexto/estructura). Reusa el CatalogProvider (NO refetcha
-// ni gestiona auth: eso lo hace el contexto/middleware), MI contrato único
-// (createExercise/updateExercise + isFactorApplicableToSport) y MI diccionario.
-//
-// UX injertada:
-//   · Lista (izq) con búsqueda por nombre/deporte + selección de fila.
-//   · Detalle (der) con deporte, n° de factores y factores requeridos como chips
-//     CON NOMBRE (no GUIDs).
-//   · Form rico: selección de factores filtrada por compatibilidad con el deporte
-//     (los incompatibles se bloquean y se purgan al cambiar de deporte), buscador
-//     de factores, chips removibles y validación currada (Zod del contrato).
-
 interface ExerciseFormState {
   sportId: string;
   name: string;
@@ -38,6 +26,7 @@ interface ExerciseFormState {
 
 type FormMode = 'create' | 'edit';
 
+// Editor master-detail de ejercicios y variantes.
 export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
   const {
     exercises,
@@ -54,6 +43,8 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<FormMode>('create');
+  const [addVariantOpen, setAddVariantOpen] = useState(false);
+  const [newVariantName, setNewVariantName] = useState('');
   const [formSeed, setFormSeed] = useState<ExerciseFormState>({
     sportId: '',
     name: '',
@@ -362,7 +353,54 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                   <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-muted)]">
                     Variantes de este Ejercicio
                   </h3>
+                  <button
+                    type="button"
+                    onClick={() => setAddVariantOpen((prev) => !prev)}
+                    className="inline-flex h-6 items-center gap-1 rounded bg-[color:var(--color-surface-muted)] px-2 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-primary)] hover:text-[#1a1c1d]"
+                  >
+                    <Icon name="plus" size={10} strokeWidth={2.5} />
+                    Añadir variante
+                  </button>
                 </div>
+
+                {addVariantOpen && (
+                  <form
+                    onSubmit={async (ev) => {
+                      ev.preventDefault();
+                      if (!newVariantName.trim() || !selected) return;
+                      try {
+                        await createExerciseVariant({
+                          exerciseId: selected.id,
+                          name: newVariantName.trim(),
+                          requiredFactorIds: [],
+                          disciplineIds: [],
+                        });
+                        setNewVariantName('');
+                        setAddVariantOpen(false);
+                        exerciseVariants.reload();
+                      } catch (err) {
+                        logError('add-variant', err);
+                      }
+                    }}
+                    className="mt-3 flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={newVariantName}
+                      onChange={(ev) => setNewVariantName(ev.target.value)}
+                      placeholder="Nombre de variante (ej. Series Cortas 400m)"
+                      className="h-8 flex-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newVariantName.trim()}
+                      className="h-8 rounded bg-[color:var(--color-primary)] px-3 text-[11.5px] font-semibold text-[#1a1c1d] disabled:opacity-50"
+                    >
+                      Guardar
+                    </button>
+                  </form>
+                )}
+
                 {exerciseVariants.rows.filter((v) => v.exerciseId === selected.id).length ? (
                   <div className="mt-3 flex flex-col gap-2">
                     {exerciseVariants.rows
