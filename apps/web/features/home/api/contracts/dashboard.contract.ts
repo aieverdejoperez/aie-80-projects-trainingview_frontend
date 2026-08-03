@@ -313,7 +313,329 @@ export const HomeDashboardResponseSchema = z
   .strict();
 export type HomeDashboardResponse = z.infer<typeof HomeDashboardResponseSchema>;
 
+// ─── Esquemas para el DTO real del Backend (HomeDashboardDto / GET /api/v1/home/dashboard) ───
+
+export const BackendHomeUserSchema = z.object({
+  userId: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  initials: z.string(),
+  avatarUrl: z.string().nullable().optional(),
+  timeZone: z.string().optional(),
+});
+
+export const BackendHomeStreakSchema = z.object({
+  currentDays: z.number(),
+  bestDays: z.number(),
+});
+
+export const BackendHomePeriodSchema = z.object({
+  days: z.number(),
+  fromDate: z.string(),
+  toDate: z.string(),
+  activities: z.number(),
+  plannedActivities: z.number(),
+  completedActivities: z.number(),
+  durationMinutes: z.number(),
+  distanceMeters: z.number(),
+  adherencePct: z.number().nullable().optional(),
+  previousActivities: z.number().optional(),
+  previousCompletedActivities: z.number().optional(),
+  previousDurationMinutes: z.number().optional(),
+  previousDistanceMeters: z.number().optional(),
+});
+
+export const BackendHomeWeekDaySchema = z.object({
+  date: z.string(),
+  activities: z.number(),
+  plannedActivities: z.number(),
+  completedActivities: z.number(),
+  durationMinutes: z.number(),
+  distanceMeters: z.number(),
+  sportDisciplineIds: z.array(z.string()).optional(),
+});
+
+export const BackendHomeWeekSchema = z.object({
+  weekStart: z.string(),
+  weekEnd: z.string(),
+  activities: z.number(),
+  plannedActivities: z.number(),
+  completedActivities: z.number(),
+  durationMinutes: z.number(),
+  distanceMeters: z.number(),
+  adherencePct: z.number().nullable().optional(),
+  days: z.array(BackendHomeWeekDaySchema),
+});
+
+export const BackendHomeActivityPlanSchema = z.object({
+  type: z.string().optional(),
+  intensity: z.string().optional(),
+  category: z.string().nullable().optional(),
+  description: z.string().optional(),
+  durationMinutes: z.number().optional(),
+  distanceKm: z.number().nullable().optional(),
+  zones: z.array(z.object({
+    zone: z.string(),
+    minutes: z.number().nullable().optional(),
+    distanceKm: z.number().nullable().optional(),
+  })).optional(),
+});
+
+export const BackendHomeActivitySchema = z.object({
+  activityId: z.string(),
+  seasonId: z.string().nullable().optional(),
+  sportDisciplineId: z.string(),
+  sessionPlanId: z.string().nullable().optional(),
+  sessionId: z.string().nullable().optional(),
+  sessionResultId: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  status: z.string(),
+  scheduled: z.boolean().optional(),
+  startAtUtc: z.string().nullable().optional(),
+  endAtUtc: z.string().nullable().optional(),
+  date: z.string().nullable().optional(),
+  durationMinutes: z.number(),
+  plan: BackendHomeActivityPlanSchema.nullable().optional(),
+});
+
+export const BackendHomeSeasonSchema = z.object({
+  seasonId: z.string(),
+  name: z.string(),
+  startDate: z.string(),
+  endDateExclusive: z.string(),
+  status: z.string(),
+  sportId: z.string().nullable().optional(),
+  activePlanningId: z.string().nullable().optional(),
+});
+
+export const BackendHomeObjectiveSchema = z.object({
+  objectiveId: z.string(),
+  name: z.string(),
+  date: z.string(),
+  priority: z.string(),
+  location: z.string().nullable().optional(),
+});
+
+export const BackendHomeCoachSchema = z.object({
+  userId: z.string(),
+  firstName: z.string().nullable().optional(),
+  lastName: z.string().nullable().optional(),
+  initials: z.string().nullable().optional(),
+  avatarUrl: z.string().nullable().optional(),
+  contractId: z.string(),
+  sinceUtc: z.string(),
+  grantedAreas: z.array(z.string()).optional(),
+});
+
+export const BackendHomeDeviceSchema = z.object({
+  provider: z.string(),
+  connected: z.boolean(),
+  available: z.boolean(),
+  connectedAtUtc: z.string().nullable().optional(),
+  lastSyncAtUtc: z.string().nullable().optional(),
+  scopes: z.array(z.string()).optional(),
+});
+
+export const BackendHomeDashboardDtoSchema = z.object({
+  generatedAtUtc: z.string(),
+  referenceDate: z.string(),
+  user: BackendHomeUserSchema,
+  streak: BackendHomeStreakSchema,
+  period: BackendHomePeriodSchema,
+  todayActivities: z.array(BackendHomeActivitySchema),
+  week: BackendHomeWeekSchema,
+  trainingLoad: z.any().nullable().optional(),
+  activeSeason: BackendHomeSeasonSchema.nullable().optional(),
+  objectives: z.array(BackendHomeObjectiveSchema),
+  coach: BackendHomeCoachSchema.nullable().optional(),
+  devices: z.array(BackendHomeDeviceSchema),
+  feed: z.array(z.any()).optional(),
+  messages: z.array(z.any()).optional(),
+  achievements: z.array(z.any()).optional(),
+  challenges: z.array(z.any()).optional(),
+});
+
+export function mapBackendHomeDashboardDtoToResponse(
+  dto: z.infer<typeof BackendHomeDashboardDtoSchema>,
+): HomeDashboardResponse {
+  const userName =
+    [dto.user.firstName, dto.user.lastName].filter(Boolean).join(' ') ||
+    dto.user.firstName ||
+    'Deportista';
+
+  const todayAct = dto.todayActivities?.[0];
+  const todaySession: HomeTodaySession | null = todayAct
+    ? {
+        sport: todayAct.sportDisciplineId || 'running',
+        sportColor: 'var(--color-primary)',
+        sportIcon: 'run',
+        title: todayAct.title || 'Sesión de entrenamiento',
+        planLabel: todayAct.plan?.type || 'Planificado',
+        timeLabel: todayAct.startAtUtc
+          ? new Date(todayAct.startAtUtc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'Hoy',
+        metrics: [
+          { label: 'Duración', value: `${todayAct.durationMinutes} min` },
+          ...(todayAct.plan?.distanceKm ? [{ label: 'Distancia', value: `${todayAct.plan.distanceKm} km` }] : []),
+        ],
+        structure: todayAct.plan?.zones?.map((z) => z.minutes ?? 15) ?? [25, 50, 75, 50],
+        structureLabel: todayAct.plan?.description || 'Estructura por zonas',
+        structureSublabel: todayAct.plan?.intensity ? `Intensidad: ${todayAct.plan.intensity}` : undefined,
+      }
+    : null;
+
+  const hours = Math.floor(dto.period.durationMinutes / 60);
+  const mins = dto.period.durationMinutes % 60;
+  const km = (dto.period.distanceMeters / 1000).toFixed(1);
+  const adhPct = Math.min(100, Math.round(dto.period.adherencePct ?? 100));
+
+  const prevComp = dto.period.previousCompletedActivities ?? 0;
+  const statDelta = prevComp > 0
+    ? `${dto.period.completedActivities >= prevComp ? '↑' : '↓'} ${Math.abs(dto.period.completedActivities - prevComp)} vs ant.`
+    : null;
+
+  const stats: HomeStat[] = [
+    {
+      key: 'activities',
+      label: 'Actividades 7d',
+      icon: 'activity',
+      value: `${dto.period.completedActivities} / ${dto.period.plannedActivities}`,
+      delta: statDelta,
+      deltaTone: (dto.period.completedActivities >= prevComp) ? 'up' : 'down',
+      progressPct: Math.min(100, Math.round((dto.period.completedActivities / Math.max(1, dto.period.plannedActivities)) * 100)),
+      caption: 'Completadas sobre planificadas',
+    },
+    {
+      key: 'duration',
+      label: 'Tiempo total 7d',
+      icon: 'clock',
+      value: `${hours}h ${mins}m`,
+      delta: null,
+      deltaTone: 'neutral',
+      progressPct: Math.min(100, Math.round((dto.period.durationMinutes / 300) * 100)),
+      caption: 'Tiempo acumulado',
+    },
+    {
+      key: 'distance',
+      label: 'Distancia 7d',
+      icon: 'route',
+      value: `${km} km`,
+      delta: null,
+      deltaTone: 'neutral',
+      progressPct: Math.min(100, Math.round((dto.period.distanceMeters / 50000) * 100)),
+      caption: 'Distancia total',
+    },
+    {
+      key: 'adherence',
+      label: 'Cumplimiento',
+      icon: 'target',
+      value: `${adhPct}%`,
+      delta: null,
+      deltaTone: adhPct >= 80 ? 'up' : 'down',
+      progressPct: adhPct,
+      caption: 'Adherencia al plan',
+    },
+  ];
+
+  const weekDays = (dto.week?.days || []).map((d) => {
+    const dateObj = new Date(d.date);
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    return {
+      label: dayNames[dateObj.getDay()] || d.date,
+      num: dateObj.getDate() || 1,
+      today: d.date === dto.referenceDate,
+      done: d.completedActivities > 0,
+      sportIcon: d.sportDisciplineIds?.[0] || 'run',
+    };
+  });
+
+  const week: HomeWeek = {
+    days: weekDays,
+    nextLabel: 'Próxima semana',
+    nextTitle: dto.activeSeason?.name || 'Planificación activa',
+    volume: (dto.week?.days || []).map((d) => Math.min(100, Math.round((d.durationMinutes / 120) * 100))),
+    sessions: `${dto.week?.completedActivities ?? 0} / ${dto.week?.plannedActivities ?? 0}`,
+    time: `${Math.floor((dto.week?.durationMinutes ?? 0) / 60)}h ${(dto.week?.durationMinutes ?? 0) % 60}m`,
+    load: `${((dto.week?.distanceMeters ?? 0) / 1000).toFixed(1)} km`,
+    planPct: Math.min(100, Math.round(dto.week?.adherencePct ?? 100)),
+  };
+
+  const objectives: HomeObjective[] = (dto.objectives || []).map((o) => ({
+    id: o.objectiveId,
+    label: o.name,
+    pct: 50,
+    caption: `Fecha: ${o.date}`,
+    detail: `Prioridad: ${o.priority}${o.location ? ` · ${o.location}` : ''}`,
+  }));
+
+  const devices: HomeDevice[] = (dto.devices || []).map((d) => ({
+    id: d.provider,
+    icon: 'smartphone',
+    name: d.provider.toUpperCase(),
+    detail: d.connected ? 'Conectado' : 'Disponible para conectar',
+    connected: d.connected,
+  }));
+
+  const coach: HomeCoach | null = dto.coach
+    ? {
+        id: dto.coach.userId,
+        name: [dto.coach.firstName, dto.coach.lastName].filter(Boolean).join(' ') || 'Entrenador',
+        initials: dto.coach.initials || 'CO',
+        online: true,
+        responseTime: 'Responde en <1h',
+      }
+    : null;
+
+  return {
+    userName,
+    initials: dto.user?.initials || 'DP',
+    greeting: {
+      title: '¡Buenas tardes!',
+      dateLabel: `Hoy · ${dto.referenceDate}`,
+      streakDays: dto.streak?.currentDays ?? 0,
+      streakLabel: `${dto.streak?.currentDays ?? 0} días en racha`,
+    },
+    siku: {
+      message: 'Recomendación diaria basada en tu carga de entrenamiento actual.',
+      basis: 'Carga acumulada 7d',
+      ctaApply: 'Ver sesión de hoy',
+      ctaWhy: 'Ver análisis SIKU',
+    },
+    stats,
+    todaySession,
+    trainingLoad: null,
+    feed: [],
+    week,
+    messages: [],
+    objectives,
+    challenge: null,
+    achievements: [],
+    devices,
+    nextSession: null,
+    coach,
+    recentActivity: [],
+    groupHighlight: null,
+    challenges: [],
+  };
+}
+
 export async function getHomeDashboard(): Promise<HomeDashboardResponse> {
   const response = await apiClient.get('home/dashboard').json();
+
+  const mockResult = HomeDashboardResponseSchema.safeParse(response);
+  if (mockResult.success) {
+    return mockResult.data;
+  }
+
+  const backendResult = BackendHomeDashboardDtoSchema.safeParse(response);
+  if (backendResult.success) {
+    return mapBackendHomeDashboardDtoToResponse(backendResult.data);
+  }
+
+  if (typeof response === 'object' && response !== null && ('user' in response || 'generatedAtUtc' in response)) {
+    return mapBackendHomeDashboardDtoToResponse(response as unknown as z.infer<typeof BackendHomeDashboardDtoSchema>);
+  }
+
   return HomeDashboardResponseSchema.parse(response);
 }
+
