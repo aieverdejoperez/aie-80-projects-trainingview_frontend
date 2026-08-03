@@ -67,6 +67,7 @@ export function useAthleteProfileMutations() {
     remove,
     replaceZones,
     replaceExerciseConfig,
+    replaceExerciseConfiguration: replaceExerciseConfig,
     updateFromSystem,
     keepAsCustom,
   };
