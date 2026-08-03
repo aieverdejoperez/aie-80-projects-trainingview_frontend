@@ -58,9 +58,11 @@ export function SportsCatalogTranslationsModal({
         fetchSupportedLocales(),
         fetchTranslationsByEntity(entity, row.id),
       ]);
-      setSupportedLocales(localeItems);
-      setTranslations(translationView.items);
-      setDrafts(buildDrafts(localeItems, translationView.items));
+      const cleanLocales = deduplicateLocales(localeItems);
+      const cleanTranslations = normalizeTranslationItems(translationView.items);
+      setSupportedLocales(cleanLocales);
+      setTranslations(cleanTranslations);
+      setDrafts(buildDrafts(cleanLocales, cleanTranslations));
     } catch (err) {
       logError('sports-catalog-translations-modal', err);
       setError('No se pudieron cargar las traducciones.');
@@ -316,4 +318,32 @@ function entityLabel(entity: CatalogEntity): string {
     case 'category':
       return 'categoría';
   }
+}
+
+function deduplicateLocales(rawItems: SupportedLocale[]): SupportedLocale[] {
+  const map = new Map<string, SupportedLocale>();
+  for (const item of rawItems) {
+    const baseCode = item.code.trim().toLowerCase().split('-')[0] || item.code;
+    if (!map.has(baseCode)) {
+      map.set(baseCode, {
+        ...item,
+        code: baseCode,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+function normalizeTranslationItems(rawItems: CatalogTranslationItem[]): CatalogTranslationItem[] {
+  const map = new Map<string, CatalogTranslationItem>();
+  for (const item of rawItems) {
+    const baseCode = item.locale.trim().toLowerCase().split('-')[0] || item.locale;
+    if (!map.has(baseCode)) {
+      map.set(baseCode, {
+        ...item,
+        locale: baseCode,
+      });
+    }
+  }
+  return Array.from(map.values());
 }
