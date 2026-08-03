@@ -12,6 +12,7 @@
 import { CoachInviteEmailRequestSchema } from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 import { useProOnboardingStore } from '@/lib/onboarding/pro-onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
 import { useTrack } from '@/shared/analytics';
@@ -100,6 +101,7 @@ export function ProInviteContainer() {
       if (completed) {
         const result = await completeMutation.mutateAsync();
         track('onboarding.pro.finish');
+        useActiveRoleStore.getState().addProfile('entrenador');
         resetPro();
         router.push(`${result.redirect_to ?? ROUTES.app.home()}?onboarding_completed=1`);
       } else {

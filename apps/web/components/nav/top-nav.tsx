@@ -65,6 +65,11 @@ export function TopNav({
   const router = useRouter();
   const storedRole = useActiveRoleStore((s) => s.role);
   const setRole = useActiveRoleStore((s) => s.setRole);
+  const ensureInitialized = useActiveRoleStore((s) => s.ensureInitialized);
+
+  useEffect(() => {
+    ensureInitialized(authUser?.role);
+  }, [authUser?.role, ensureInitialized]);
 
   const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
   const sections = topNavForRole(role);
@@ -512,8 +517,10 @@ function isTrainingExploreRoute(pathname: string): boolean {
 }
 
 function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const createdProfiles = useActiveRoleStore((s) => s.createdProfiles);
 
   useEffect(() => {
     if (!open) return;
@@ -553,7 +560,7 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
         >
           <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Cambiar de modo
@@ -561,6 +568,8 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
           <ul className="p-1.5 pt-0.5">
             {ROLE_ORDER.map((r) => {
               const isActive = r === role;
+              const isCreated = Boolean(createdProfiles[r]);
+
               return (
                 <li key={r}>
                   <button
@@ -568,20 +577,36 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
                     role="menuitemradio"
                     aria-checked={isActive}
                     onClick={() => {
-                      onChange(r);
                       setOpen(false);
+                      if (isCreated) {
+                        onChange(r);
+                      } else {
+                        if (r === 'deportista') {
+                          router.push(ROUTES.onboarding.welcome());
+                        } else if (r === 'entrenador') {
+                          router.push(ROUTES.onboarding.pro());
+                        } else if (r === 'empresa') {
+                          router.push(ROUTES.onboarding.business());
+                        }
+                      }
                     }}
                     className={cn(
                       'flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition',
                       isActive
                         ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                        : isCreated
+                          ? 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]'
+                          : 'bg-[color:var(--color-surface-muted)]/40 text-[color:var(--color-text-muted)] opacity-70 hover:bg-[color:var(--color-surface-muted)] hover:opacity-100',
                     )}
                   >
-                    {NAV_ROLE_LABEL[r]}
-                    {isActive && (
+                    <span>{NAV_ROLE_LABEL[r]}</span>
+                    {isActive ? (
                       <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
-                    )}
+                    ) : !isCreated ? (
+                      <span className="rounded border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
+                        + Crear
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );

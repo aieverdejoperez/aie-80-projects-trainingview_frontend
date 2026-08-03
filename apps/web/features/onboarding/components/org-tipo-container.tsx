@@ -6,6 +6,7 @@
 // en home como placeholder hasta construirlos.
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 import { useState } from 'react';
 
 import { ROUTES } from '@/lib/routes/gen';
@@ -23,6 +24,7 @@ export function OrgTipoContainer() {
     setSubmitting(true);
     // TODO(R006.C002): cuando exista el paso "Datos de la organización", navegar
     // ahí pasando `selected` (futuro org-onboarding-store).
+    useActiveRoleStore.getState().addProfile('empresa');
     router.push(ROUTES.app.home());
     router.refresh();
   }
