@@ -14,7 +14,7 @@ import {
   Th,
 } from '../_components/catalog-table';
 
-// Sub-ruta `/es/admin/sports-catalog/exercises` — la tabla de ejercicios alineada
+// Sub-ruta `/es/admin/sports-catalog/exercise-variants` — la tabla de variantes de ejercicios alineada
 // en diseño, comportamiento y estructura con las demás pestañas del catálogo (Deportes, Modalidades, Factores, Métricas).
 export default function ExercisesTabPage() {
   const t = useDict(sportsCatalogDict);

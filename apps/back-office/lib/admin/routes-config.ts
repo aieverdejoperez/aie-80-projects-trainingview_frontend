@@ -155,7 +155,7 @@ export const adminRoutesConfig = {
           children: {
             sports: { path: 'sports', section: 'content' },
             disciplines: { path: 'disciplines', section: 'content' },
-            exercises: { path: 'exercises', section: 'content' },
+            exercises: { path: 'exercise-variants', section: 'content' },
             metrics: { path: 'metrics', section: 'content' },
             factors: { path: 'factors', section: 'content' },
             categories: { path: 'categories', section: 'content' },

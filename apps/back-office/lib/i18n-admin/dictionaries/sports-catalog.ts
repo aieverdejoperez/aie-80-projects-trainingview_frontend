@@ -220,7 +220,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
     tabs: {
       sports: 'Deportes',
       disciplines: 'Modalidades',
-      exercises: 'Ejercicios',
+      exercises: 'Variantes de ejercicios',
       metrics: 'Métricas',
       factors: 'Factores',
       categories: 'Categorías de factores',
