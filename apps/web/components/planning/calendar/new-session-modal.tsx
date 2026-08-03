@@ -40,9 +40,13 @@
 //    propia mutación de alta (useCreateActivityMutation), que es su dueña.
 
 import { useCreateActivityMutation } from '@/features/planning/activities';
-import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/planning/library';
 import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
 import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
+import {
+  type SessionStatus,
+  type TrainingSessionSummary,
+  useSessionsQuery,
+} from '@/features/planning/sessions';
 import type { ActivityType } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
@@ -190,6 +194,61 @@ const EMPTY_SELECTION: SportSelection = { sportId: null, disciplineId: null };
 
 type ModalStep = 'browse' | 'form';
 
+/** Cápsulas de estado de la biblioteca. */
+type LibraryFilterState = 'planificada' | 'programada' | 'realizada';
+
+/**
+ * Fila de la biblioteca, derivada de una sesión prescriptiva REAL del atleta
+ * (`GET /training-sessions`).
+ */
+interface LibraryRow {
+  /** Id real de la sesión. Viaja como `sessionId` al crear la actividad. */
+  id: string;
+  name: string;
+  /** Code del deporte de la sesión, en el vocabulario del editor (`running`, `swimming`…). */
+  sport: string;
+  durationMin?: number;
+  description?: string;
+  status: SessionStatus;
+}
+
+/**
+ * Estado del dominio → cápsula de la biblioteca.
+ *
+ * `skipped` no tiene cápsula a propósito: una sesión descartada no es material
+ * reutilizable, y meterla bajo "Realizada" diría que se hizo. Se queda fuera del
+ * listado en vez de mentir sobre su estado.
+ */
+const SESSION_STATE_GROUP: Record<SessionStatus, LibraryFilterState | null> = {
+  draft: 'planificada',
+  assigned: 'programada',
+  confirmed: 'programada',
+  completed: 'realizada',
+  skipped: null,
+};
+
+/** Subtítulo de la fila: la fecha de la sesión y, si los tiene, sus bloques. */
+function libraryRowDescription(session: TrainingSessionSummary): string | undefined {
+  const blocks =
+    session.blockCount > 0
+      ? `${session.blockCount} ${session.blockCount === 1 ? 'bloque' : 'bloques'}`
+      : undefined;
+  return [session.date, blocks].filter(Boolean).join(' · ') || undefined;
+}
+
+function toLibraryRow(session: TrainingSessionSummary): LibraryRow {
+  return {
+    id: session.id,
+    // Una sesión sin título se rotula por su deporte y fecha: nunca en blanco, y
+    // nunca con un título inventado que luego se grabaría en la actividad.
+    name: session.title?.trim() || `Sesión ${session.date}`,
+    sport: session.sportId,
+    durationMin: session.durationMin,
+    description: libraryRowDescription(session),
+    status: session.status,
+  };
+}
+
 interface TipoDef {
   id: string;
   label: string;
@@ -255,9 +314,6 @@ export function NewSessionModal({
   restrictToLane,
   onClose,
 }: NewSessionModalProps) {
-  const libraryQuery = useLibraryQuery();
-  const libraryData = libraryQuery.data;
-
   // Catálogo REAL (GET /sports-catalog/{disciplines,sports}): la única fuente del
   // selector. Sin catálogo no hay sportDisciplineId que enviar → el modal lo dice y no
   // deja crear (nada de GUIDs inventados). Los DEPORTES ya no son sólo la fuente del
@@ -367,6 +423,25 @@ export function NewSessionModal({
     return activeSeason?.id ?? null;
   }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
 
+  /**
+   * Biblioteca de sesiones del modal: las sesiones prescriptivas del propio atleta
+   * en esta temporada (GET /training-sessions, endpoint REAL).
+   *
+   * ANTES pegaba a `GET planning/library`, un contrato FRONTEND-FIRST que el backend
+   * nunca ha implementado: sólo existía como handler MSW. En beta los mocks están
+   * apagados (`/api/health` → `mockApi:false`), así que cada apertura del modal se
+   * comía un 404 y pintaba "no se han podido cargar las sesiones… vuelve en unos
+   * minutos" — un mensaje que prometía una recuperación que no podía llegar nunca,
+   * porque no era un fallo transitorio sino una ruta inexistente.
+   *
+   * La query se deshabilita mientras no haya temporada resuelta: sin ella el listado
+   * sería el de TODAS las temporadas del atleta, y esta biblioteca es la de esta.
+   */
+  const sessionsQuery = useSessionsQuery(
+    { seasonId: currentSeasonId ?? undefined },
+    { enabled: Boolean(currentSeasonId) },
+  );
+
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createActivityMutation.isPending;
   // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
@@ -452,8 +527,12 @@ export function NewSessionModal({
   }, [open, initialDate, initialActivity]);
 
   const filteredLibraryItems = useMemo(() => {
-    if (!libraryData) return [];
-    return libraryData.items.filter((item) => {
+    const rows = (sessionsQuery.data ?? [])
+      // `skipped` no es material reutilizable (ver SESSION_STATE_GROUP).
+      .filter((session) => SESSION_STATE_GROUP[session.status] !== null)
+      .map(toLibraryRow);
+
+    return rows.filter((item) => {
       if (selectedTipo === 'deporte') {
         // Disciplina que el editor no reconoce: no hay nada que filtrar por ella. Se
         // muestra la biblioteca vacía en vez de colar las sesiones de running como si
@@ -467,7 +546,7 @@ export function NewSessionModal({
       }
       return item.sport === selectedTipo;
     });
-  }, [libraryData, selectedTipo, selectedSport]);
+  }, [sessionsQuery.data, selectedTipo, selectedSport]);
 
   /**
    * Flujo real de creación (CA-ALTA-008): un único POST /activities con el snapshot
@@ -482,6 +561,8 @@ export function NewSessionModal({
     description?: string;
     distanceKm?: number;
     zones?: Array<{ zone: string; minutes: number }>;
+    /** Sesión prescriptiva de la biblioteca de la que nace la actividad. */
+    sessionId?: string;
   }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
@@ -515,6 +596,11 @@ export function NewSessionModal({
       await createActivityMutation.mutateAsync({
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
         seasonId: currentSeasonId,
+        // Elegir una sesión de la biblioteca ENLAZA la actividad con ella: el backend
+        // valida la pertenencia y guarda su snapshot. Antes solo se copiaban título y
+        // duración, así que la actividad nacía huérfana y nada la relacionaba con la
+        // sesión de la que salió.
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         sessionPlan: {
           // El uuid REAL de la modalidad elegida. Nunca un GUID escrito aquí ni el de
           // otra disciplina: es el dato que se persiste.
@@ -544,11 +630,12 @@ export function NewSessionModal({
     }
   };
 
-  const handlePickLibraryDirect = (item: ApiLibraryItem) => {
+  const handlePickLibraryDirect = (item: LibraryRow) => {
     void runCreateFlow({
       title: item.name.trim(),
       durationMin: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
       description: item.description,
+      sessionId: item.id,
     });
   };
 
@@ -648,8 +735,8 @@ export function NewSessionModal({
               catalogLoading={catalogPending}
               catalogUnavailable={catalogUnavailable}
               libraryItems={filteredLibraryItems}
-              libraryLoading={libraryQuery.isPending}
-              libraryError={libraryQuery.isError}
+              libraryLoading={sessionsQuery.isPending && sessionsQuery.fetchStatus !== 'idle'}
+              libraryError={sessionsQuery.isError}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
               onCreateBlank={handleCreateBlank}
@@ -715,16 +802,22 @@ function BrowseStep({
   modalityOptions: SportDiscipline[];
   catalogLoading: boolean;
   catalogUnavailable: boolean;
-  libraryItems: ApiLibraryItem[];
+  libraryItems: LibraryRow[];
   libraryLoading: boolean;
   libraryError: boolean;
-  onPickLibrary: (item: ApiLibraryItem) => void;
+  onPickLibrary: (item: LibraryRow) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>(
-    'planificada',
+  const [filterState, setFilterState] = useState<LibraryFilterState>('planificada');
+
+  // Las cápsulas FILTRAN. Hasta ahora sólo repintaban las filas: la lista era la misma
+  // en las tres, así que "Realizada" enseñaba borradores. Con el estado real de la
+  // sesión en la mano, cada cápsula enseña lo que promete.
+  const visibleLibraryItems = useMemo(
+    () => libraryItems.filter((item) => SESSION_STATE_GROUP[item.status] === filterState),
+    [libraryItems, filterState],
   );
 
   const selectedSport = sportOptions.find((s) => s.id === selectedSportId) ?? null;
@@ -887,7 +980,7 @@ function BrowseStep({
           {/* Lista de Filas de Biblioteca Ampliada (max-h-[250px] para mayor visibilidad) */}
           <div className="flex flex-col gap-2.5 max-h-[250px] overflow-y-auto pr-1">
             <LibrarySection
-              items={libraryItems}
+              items={visibleLibraryItems}
               loading={libraryLoading}
               error={libraryError}
               scopeLabel={
@@ -1037,16 +1130,16 @@ function LibrarySection({
   isSaving,
   onPickLibrary,
 }: {
-  items: ApiLibraryItem[];
+  items: LibraryRow[];
   loading: boolean;
   error: boolean;
   /** Qué se está mirando (modalidad o tipo), para que el vacío diga de QUÉ está vacío. */
   scopeLabel: string | null;
   awaitingModality: boolean;
-  filterState: 'planificada' | 'programada' | 'realizada';
+  filterState: LibraryFilterState;
   sportTheme: SportStateTheme;
   isSaving?: boolean;
-  onPickLibrary: (item: ApiLibraryItem) => void;
+  onPickLibrary: (item: LibraryRow) => void;
 }) {
   if (awaitingModality) {
     return <LibraryHint>Elige un deporte y su modalidad para ver sus sesiones.</LibraryHint>;
@@ -1077,12 +1170,12 @@ function LibrarySection({
   }
 
   if (items.length === 0) {
+    // El vacío dice de qué está vacío Y bajo qué cápsula: con el filtro de estado
+    // activo, "no hay sesiones" a secas haría pensar que no existe ninguna cuando
+    // puede haberlas de sobra en otra cápsula.
+    const scope = scopeLabel ? `${scopeLabel} no tiene` : 'No hay';
     return (
-      <LibraryHint>
-        {scopeLabel
-          ? `${scopeLabel} todavía no tiene sesiones en la biblioteca.`
-          : 'Todavía no hay sesiones en la biblioteca para esta selección.'}
-      </LibraryHint>
+      <LibraryHint>{`${scope} sesiones en estado «${filterState}» en la biblioteca.`}</LibraryHint>
     );
   }
 
@@ -1132,11 +1225,11 @@ function LibraryItemRow({
   isSaving,
   onPickLibrary,
 }: {
-  item: ApiLibraryItem;
-  filterState: 'planificada' | 'programada' | 'realizada';
+  item: LibraryRow;
+  filterState: LibraryFilterState;
   sportTheme: SportStateTheme;
   isSaving?: boolean;
-  onPickLibrary: (item: ApiLibraryItem) => void;
+  onPickLibrary: (item: LibraryRow) => void;
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
