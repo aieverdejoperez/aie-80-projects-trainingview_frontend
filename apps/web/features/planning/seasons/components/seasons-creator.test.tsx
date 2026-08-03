@@ -181,11 +181,31 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
   // Regresión: el botón lo añadió TV-778 y se perdió en el merge de la rama de UI
   // (e77b65af, "restore exact pristine workspace state"). Sin esta prueba, volver a
   // borrarlo no rompe nada y solo se detecta abriendo la pantalla en beta.
-  it('la barra del plan ofrece guardar la planificación como plantilla', () => {
+  //
+  // Ya no es un botón suelto: vive en el desplegable del botón partido de Guardar. La
+  // prueba sigue siendo la misma promesa —la acción EXISTE y se puede alcanzar—, solo
+  // cambia el camino: abrir la flecha y encontrarla dentro.
+  it('la barra del plan ofrece guardar la planificación como plantilla', async () => {
     testState.planDetail = queryStub();
 
     renderWithProviders(<SeasonsCreatorView userId="user-1" />);
 
+    await userEvent.click(screen.getByRole('button', { name: 'Más formas de guardar' }));
+
+    expect(screen.getByRole('button', { name: /Guardar como plantilla/ })).toBeEnabled();
+  });
+
+  // El plan sin cambios apaga Guardar, pero NO puede apagar la plantilla: una
+  // planificación ya guardada se plantilla igual. Es lo que justifica que cada mitad del
+  // botón partido tenga su propio `disabled` en vez de compartir uno.
+  it('sin cambios pendientes, Guardar se apaga pero la plantilla sigue alcanzable', async () => {
+    testState.planDetail = queryStub();
+
+    renderWithProviders(<SeasonsCreatorView userId="user-1" />);
+
+    expect(screen.getByRole('button', { name: /^Guardar$/ })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Más formas de guardar' }));
     expect(screen.getByRole('button', { name: /Guardar como plantilla/ })).toBeEnabled();
   });
 

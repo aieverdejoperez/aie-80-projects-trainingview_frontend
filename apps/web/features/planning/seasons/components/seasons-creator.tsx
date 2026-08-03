@@ -383,29 +383,62 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                   <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => persistence.savePlan()}
-                  disabled={!isDirty || persistence.status === 'saving'}
-                  className={cn(!isDirty && 'opacity-50 grayscale pointer-events-none')}
-                >
-                  <Save className="h-4 w-4 sm:mr-1.5" />
-                  <span className="hidden sm:inline">
-                    {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
-                  </span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={saveAsTemplate}
-                  disabled={!planning.id || createTemplate.isPending}
-                >
-                  <FileText className="h-4 w-4 sm:mr-1.5" />
-                  <span className="hidden sm:inline">
-                    {createTemplate.isPending ? 'Guardando plantilla...' : 'Guardar como plantilla'}
-                  </span>
-                </Button>
+                {/*
+                  BOTÓN PARTIDO. Guardar es la acción por defecto y se dispara pulsando el
+                  cuerpo del botón, sin preguntar nada; la flecha despliega las variantes.
+                  "Guardar como plantilla" era un segundo botón del mismo tamaño al lado, y
+                  competía por la mirada con la acción que se usa cien veces más — además de
+                  que las dos empiezan por "Guardar", que es justo lo que hace dudar.
+
+                  Las dos mitades tienen su PROPIO `disabled`, y es lo que justifica partirlo
+                  en vez de envolverlo: guardar exige cambios pendientes, y guardar como
+                  plantilla no (una planificación ya guardada se puede plantillar igual). Con
+                  un solo `disabled` compartido, el plan sin cambios apagaría también la
+                  flecha y dejaría la plantilla inalcanzable.
+                */}
+                <div className="inline-flex items-stretch">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => persistence.savePlan()}
+                    disabled={!isDirty || persistence.status === 'saving'}
+                    className={cn(
+                      'rounded-r-none',
+                      !isDirty && 'opacity-50 grayscale pointer-events-none',
+                    )}
+                  >
+                    <Save className="h-4 w-4 sm:mr-1.5" />
+                    <span className="hidden sm:inline">
+                      {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
+                    </span>
+                  </Button>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        aria-label="Más formas de guardar"
+                        disabled={!planning.id || createTemplate.isPending}
+                        className="rounded-l-none border-l border-[color:var(--color-text-strong)]/15 px-2"
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-56 p-1.5">
+                      <button
+                        type="button"
+                        onClick={saveAsTemplate}
+                        disabled={createTemplate.isPending}
+                        className="flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-50"
+                      >
+                        <FileText className="h-4 w-4 shrink-0" />
+                        {createTemplate.isPending
+                          ? 'Guardando plantilla...'
+                          : 'Guardar como plantilla'}
+                      </button>
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
             </div>
           </div>
