@@ -436,11 +436,22 @@ function DayCell({
   const chipsToRender = cell.chips;
 
   return (
+    // La CELDA ENTERA selecciona el día, no sólo el número. Antes había que acertar en un
+    // objetivo de 28×28 px dentro de una caja de 100 px de alto: el resto de la celda no
+    // hacía nada al clicarla, que es justo lo contrario de lo que promete una casilla de
+    // calendario.
+    //
+    // El `div` no lleva `role="button"` ni `tabIndex` a propósito. Ya contiene controles
+    // enfocables (el número del día, los chips, "+"), y anidar un botón dentro de otro es
+    // HTML inválido; además, 42 celdas tabulables convertirían el recorrido de teclado del
+    // mes en una travesía. El acceso por teclado sigue siendo el botón del número: esto es
+    // una ampliación del área de clic para ratón y táctil, no un control nuevo.
     <div
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
+      onClick={() => onSelectDay(cell.dateISO)}
       className={cn(
-        'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
+        'flex cursor-pointer flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
         isSelected
           ? 'border-[color:var(--color-surface-inverse)]'
           : 'border-[color:var(--color-card-border)]',
