@@ -4,7 +4,7 @@ import { fetchIntensityZones } from '@/features/admin/api/contracts/intensity-zo
 import type { SportsCatalogDict } from '@/lib/i18n-admin';
 import { apiClient } from '@shared/api';
 import { Icon } from '@shared/ui';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useCatalog } from './catalog-context';
 import {
   ActionsCell,
@@ -45,6 +45,7 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
   const [parentForm, setParentForm] = useState(emptyParent);
   const [parentFormOpen, setParentFormOpen] = useState(false);
   const [variantFormOpen, setVariantFormOpen] = useState(false);
+  const [expandedVariants, setExpandedVariants] = useState<Set<string>>(new Set());
   const [intensityOpen, setIntensityOpen] = useState(false);
   const [intensityExerciseId, setIntensityExerciseId] = useState<string | null>(null);
   const [intensityRows, setIntensityRows] = useState<
@@ -71,6 +72,15 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 
   const inheritedDisciplineId =
     definitions.find((definition) => definition.id === form.exerciseId)?.disciplineId ?? '';
+
+  function toggleVariantExpanded(id: string) {
+    setExpandedVariants((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   async function load() {
     setLoading(true);
@@ -450,51 +460,34 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
           }}
           head={
             <>
+              <Th></Th>
               <Th>Ejercicio padre</Th>
               <Th>Variante</Th>
-              <Th>Factores requeridos</Th>
-              <Th>Disciplinas de uso</Th>
+              <Th>Factores</Th>
+              <Th>Modalidades</Th>
               <Th align="right">Acciones</Th>
             </>
           }
         >
           {filteredVariants.map((item) => {
             const parentName = definitions.find((d) => d.id === item.exerciseId)?.name ?? '—';
-            const factorList =
-              item.requiredFactorIds
-                .map((id) => factors.rows.find((f) => f.id === id)?.name ?? id)
-                .join(', ') || '—';
-            const discList =
-              item.disciplineIds
-                .map((id) => disciplines.find((d) => d.id === id)?.name ?? id)
-                .join(', ') || '—';
+            const isExpanded = expandedVariants.has(item.id);
 
             return (
-              <tr
-                key={item.id}
-                className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]/30"
-              >
-                <RelationCell>{parentName}</RelationCell>
-                <NameCell
-                  onClick={() => {
-                    setSelected(item);
-                    setForm({
-                      exerciseId: item.exerciseId,
-                      name: item.name,
-                      requiredFactorIds: [...item.requiredFactorIds],
-                      disciplineIds: [...item.disciplineIds],
-                    });
-                    setFactorFilter('');
-                    setDisciplineFilter('');
-                    setVariantFormOpen(true);
-                  }}
-                >
-                  {item.name}
-                </NameCell>
-                <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{factorList}</td>
-                <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{discList}</td>
-                <ActionsCell>
-                  <RowActionButton
+              <Fragment key={item.id}>
+                <tr className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]/30">
+                  <td className="px-3 py-2 w-10">
+                    <button
+                      type="button"
+                      onClick={() => toggleVariantExpanded(item.id)}
+                      aria-label={isExpanded ? 'Contraer fila' : 'Expandir fila'}
+                      className="flex h-6 w-6 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)]"
+                    >
+                      <Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} size={14} strokeWidth={2.5} />
+                    </button>
+                  </td>
+                  <RelationCell>{parentName}</RelationCell>
+                  <NameCell
                     onClick={() => {
                       setSelected(item);
                       setForm({
@@ -507,10 +500,78 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                       setDisciplineFilter('');
                       setVariantFormOpen(true);
                     }}
-                    label={t.actions.edit}
-                  />
-                </ActionsCell>
-              </tr>
+                  >
+                    {item.name}
+                  </NameCell>
+                  <td className="px-3 py-2">
+                    <CountBadge value={item.requiredFactorIds.length} />
+                  </td>
+                  <td className="px-3 py-2">
+                    <CountBadge value={item.disciplineIds.length} />
+                  </td>
+                  <ActionsCell>
+                    <RowActionButton
+                      onClick={() => {
+                        setSelected(item);
+                        setForm({
+                          exerciseId: item.exerciseId,
+                          name: item.name,
+                          requiredFactorIds: [...item.requiredFactorIds],
+                          disciplineIds: [...item.disciplineIds],
+                        });
+                        setFactorFilter('');
+                        setDisciplineFilter('');
+                        setVariantFormOpen(true);
+                      }}
+                      label={t.actions.edit}
+                    />
+                  </ActionsCell>
+                </tr>
+                {isExpanded && (
+                  <tr className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/30 shadow-inner">
+                    <td colSpan={6} className="px-6 py-4">
+                      <div className="grid grid-cols-2 gap-8 pl-8">
+                        {/* Columna Factores */}
+                        <div className="flex flex-col gap-2">
+                          <h4 className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+                            Factores Requeridos
+                          </h4>
+                          {item.requiredFactorIds.length === 0 ? (
+                            <p className="text-[12.5px] text-[color:var(--color-text-faint)] italic">Ninguno</p>
+                          ) : (
+                            <ul className="flex flex-col gap-1.5">
+                              {item.requiredFactorIds.map((id) => (
+                                <li key={id} className="flex items-center gap-2 text-[13px] text-[color:var(--color-text-strong)]">
+                                  <div className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-border-strong)]" />
+                                  {factors.rows.find((f) => f.id === id)?.name ?? id}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                        {/* Columna Modalidades */}
+                        <div className="flex flex-col gap-2">
+                          <h4 className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[color:var(--color-text-muted)]">
+                            Modalidades
+                          </h4>
+                          {item.disciplineIds.length === 0 ? (
+                            <p className="text-[12.5px] text-[color:var(--color-text-faint)] italic">Ninguna</p>
+                          ) : (
+                            <ul className="flex flex-col gap-1.5">
+                              {item.disciplineIds.map((id) => (
+                                <li key={id} className="flex items-center gap-2 text-[13px] text-[color:var(--color-text-strong)]">
+                                  <div className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-border-strong)]" />
+                                  {disciplines.find((d) => d.id === id)?.name ?? id}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             );
           })}
         </CatalogTable>
