@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../web/app/brand-tokens.css";
 @import "../../web/app/theme.css";
 @import "./branding-v2-tokens.css";
 
