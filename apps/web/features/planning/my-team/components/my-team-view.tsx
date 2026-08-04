@@ -7,10 +7,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
-import { Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { TeamMember } from '../api/contracts/my-team.contract';
 import type { MyTeamViewProps } from './my-team-view-props';
 
@@ -57,7 +54,7 @@ export function MyTeamView({ members, teamName, loading, error, onInvite }: MyTe
       </header>
 
       {loading ? (
-        <TeamSkeleton />
+        <AutoSkeleton variant="list" items={4} />
       ) : error ? (
         <EmptyHint>{t.error}</EmptyHint>
       ) : members.length === 0 ? (

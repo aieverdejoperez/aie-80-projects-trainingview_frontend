@@ -7,10 +7,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
-import { Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { Coach } from '../api/contracts/my-coaches.contract';
 import type { MyCoachesViewProps } from './my-coaches-view-props';
 
@@ -56,7 +53,7 @@ export function MyCoachesView({ coaches, loading, error, onInvite }: MyCoachesVi
       </header>
 
       {loading ? (
-        <CoachesSkeleton />
+        <AutoSkeleton variant="list" items={4} />
       ) : error ? (
         <EmptyHint>{t.error}</EmptyHint>
       ) : coaches.length === 0 ? (
