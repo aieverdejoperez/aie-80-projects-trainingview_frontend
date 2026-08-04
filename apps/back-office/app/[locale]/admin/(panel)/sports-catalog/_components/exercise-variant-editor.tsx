@@ -460,7 +460,7 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
           }}
           head={
             <>
-              <Th></Th>
+              <Th>{' '}</Th>
               <Th>Ejercicio padre</Th>
               <Th>Variante</Th>
               <Th>Factores</Th>

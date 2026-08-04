@@ -52,14 +52,14 @@ function SessionRightPanel({ tab }: { tab: EditorTab }) {
   return (
     <section
       data-component-id="CMP-R012.C001-EDITOR-RightPanel"
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
     >
       <SessionEditorTabs />
       <div
         role="tabpanel"
         id={`panel-${tab}`}
         aria-labelledby={`tab-${tab}`}
-        className="flex min-h-0 flex-1 flex-col"
+        className="flex min-h-0 flex-1 flex-col w-full"
       >
         <RightPanelBody tab={tab} />
       </div>
@@ -75,7 +75,7 @@ export function SessionEditorView(props: SessionEditorViewProps) {
       id="page-r012-session-editor"
       data-page-id="PAGE-R012.C001-session-editor"
       data-figma-frame="R012.C001"
-      className="flex h-full min-h-[640px] flex-col gap-3"
+      className="flex h-full min-h-[640px] w-full flex-col gap-3"
     >
       <SessionEditorHeader />
       <div className="flex min-h-0 flex-1 gap-4">

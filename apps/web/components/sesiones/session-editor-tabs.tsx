@@ -80,7 +80,7 @@ export function SessionEditorTabs() {
   return (
     <div
       data-component-id="CMP-R012.C001-EDITOR-Tabs"
-      className="relative flex shrink-0 items-start gap-2"
+      className="relative flex w-full shrink-0 items-center justify-between gap-2 border-b border-[color:var(--color-border)] px-4 pt-4 pb-3 bg-[color:var(--color-surface)]"
     >
       {/* La fila ENVUELVE en vez de scrollar en horizontal: dentro de la tarjeta (que va en
           `overflow-hidden`, y a ~60% de ancho cuando el chat está abierto) un scroller
@@ -89,7 +89,7 @@ export function SessionEditorTabs() {
       <div
         role="tablist"
         aria-label="Secciones del editor de sesión"
-        className="flex flex-wrap items-center gap-2 py-0.5"
+        className="flex flex-wrap items-center gap-2 flex-1"
       >
         {TABS.map((tab, index) => {
           const isActive = tab.id === active;

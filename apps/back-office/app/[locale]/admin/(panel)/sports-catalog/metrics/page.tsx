@@ -4,6 +4,7 @@ import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-a
 import { type Metric, deleteMetric } from '@/features/admin/api/contracts/sports-catalog.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
@@ -18,6 +19,8 @@ export default function MetricsTabPage() {
   const t = useDict(sportsCatalogDict);
   const { metrics, metricUnitDisplayByCode, openCreate, openEdit, openTranslations } = useCatalog();
   const { rows, loading, error, errorMessage } = metrics;
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -35,6 +38,10 @@ export default function MetricsTabPage() {
     try {
       await deleteMetric(metric.id);
       metrics.reload();
+      if (!pathname.endsWith('/pro')) {
+        const base = pathname.split('/sports-catalog')[0];
+        router.push(base + '/sports-catalog/pro');
+      }
     } catch (err) {
       logError('sports-catalog-metrics-delete', err);
       window.alert(err instanceof Error ? err.message : 'No se pudo eliminar la métrica.');

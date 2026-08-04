@@ -44,6 +44,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 
 // CMP-SportsCatalogFormModal — modal único create/edit para las 5 entidades del
 // Catálogo de deportes (Sport · Discipline · Exercise · Factor). Patrón back-office:
@@ -111,6 +112,8 @@ export function SportsCatalogFormModal({
   exerciseDefinitions,
 }: SportsCatalogFormModalProps) {
   const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
+  const router = useRouter();
+  const pathname = usePathname();
   const titleId = useId();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -308,6 +311,11 @@ export function SportsCatalogFormModal({
 
     onOpenChange(false);
     onSaved();
+
+    if (!pathname.endsWith('/pro')) {
+      const base = pathname.split('/sports-catalog')[0];
+      router.push(base + '/sports-catalog/pro');
+    }
   }
 
   // Lanza la validación-submit dentro de un estado submitting controlado.
