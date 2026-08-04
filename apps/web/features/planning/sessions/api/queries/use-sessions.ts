@@ -7,6 +7,7 @@
 
 'use client';
 
+import { apiClient } from '@/lib/api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -67,7 +68,12 @@ export function useCreateSessionMutation(options: UseCreateSessionMutationOption
     mutationFn: (body) => createSession(body),
     onSuccess: (data) => {
       queryClient.setQueryData(sessionDetailKey(data.id), data);
-      void queryClient.invalidateQueries({ queryKey: [...SESSIONS_KEY, 'list'] });
+      void queryClient.invalidateQueries({
+        queryKey: SESSIONS_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['session-detail', data.id],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -86,8 +92,41 @@ export function useUpdateSessionMutation(options: UseUpdateSessionMutationOption
     mutationFn: ({ id, body }) => updateSession(id, body),
     onSuccess: (data) => {
       queryClient.setQueryData(sessionDetailKey(data.id), data);
-      void queryClient.invalidateQueries({ queryKey: [...SESSIONS_KEY, 'list'] });
+      void queryClient.invalidateQueries({
+        queryKey: SESSIONS_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['session-detail', data.id],
+      });
       options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export interface UseDeleteSessionMutationOptions {
+  onSuccess?: (id: string) => void;
+  onError?: (error: unknown) => void;
+}
+
+/** DELETE training-sessions/{id} → borrado de sesión. */
+export function useDeleteSessionMutation(options: UseDeleteSessionMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<void, unknown, string>({
+    mutationFn: async (id: string) => {
+      // Sin `.json()`: un DELETE responde 204 sin cuerpo y parsearlo reventaba, que es
+      // por lo que había un `.catch(() => {})` — y ese catch se tragaba TAMBIÉN los 404 y
+      // 409 reales, así que un borrado fallido llegaba a la UI como si hubiera ido bien.
+      await apiClient.delete(`training-sessions/${id}`);
+    },
+    onSuccess: (_, id) => {
+      void queryClient.invalidateQueries({
+        queryKey: SESSIONS_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['session-detail', id],
+      });
+      options.onSuccess?.(id);
     },
     onError: options.onError,
   });

@@ -34,3 +34,7 @@ export type {
   CalendarSeasonSummaryVM,
 } from './components/calendar-view-props';
 export { CalendarContainer } from './components/calendar-container';
+export { SessionDetailMaterialTab } from './components/session-detail-tabs/session-detail-material-tab';
+export { SessionDetailPerformanceTab } from './components/session-detail-tabs/session-detail-performance-tab';
+export { SessionDetailSocialTab } from './components/session-detail-tabs/session-detail-social-tab';
+

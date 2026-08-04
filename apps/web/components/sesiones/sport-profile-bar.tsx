@@ -13,7 +13,6 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { AutoSkeleton } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import * as Popover from '@radix-ui/react-popover';
 import { Activity, Check, ChevronDown } from 'lucide-react';
@@ -37,7 +36,7 @@ function SportAvatarGlyph({ code, className }: { code: string | undefined; class
 
 interface PillProps {
   label: string;
-  value: React.ReactNode;
+  value: string;
   ariaLabel: string;
   className?: string;
   children: React.ReactNode;
@@ -139,8 +138,8 @@ export function SportProfileBar({
   // Catálogo real: los dos selectores de deporte NO tienen lista propia. Mapeo
   // siempre por `code` (el GUID del catálogo de beta se cargó por CSV y no es
   // estable); el GUID solo se usa para relacionar disciplina → deporte padre.
-  const sportsQuery = useSportsQuery('selectable');
-  const disciplinesQuery = useSportDisciplinesQuery('selectable');
+  const sportsQuery = useSportsQuery('historical');
+  const disciplinesQuery = useSportDisciplinesQuery('historical');
 
   const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
   const sportsLoading = sportsQuery.isPending;
@@ -183,23 +182,19 @@ export function SportProfileBar({
 
   // Mientras carga no se finge una opción, y si el catálogo no está no se ofrece
   // ninguna: el valor lo dice y el selector queda deshabilitado.
-  const sportValue = sportsLoading ? (
-    <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
-  ) : sportsUnavailable ? (
-    'No disponible'
-  ) : (
-    (sport?.name ?? 'Selecciona deporte')
-  );
+  const sportValue = sportsLoading
+    ? 'Cargando…'
+    : sportsUnavailable
+      ? 'No disponible'
+      : (sport?.name ?? 'Selecciona deporte');
 
-  const specificValue = !sport ? (
-    '—'
-  ) : specificLoading ? (
-    <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
-  ) : specificUnavailable ? (
-    'No disponible'
-  ) : (
-    (specific?.name ?? '—')
-  );
+  const specificValue = !sport
+    ? '—'
+    : specificLoading
+      ? 'Cargando…'
+      : specificUnavailable
+        ? 'No disponible'
+        : (specific?.name ?? '—');
 
   return (
     <section

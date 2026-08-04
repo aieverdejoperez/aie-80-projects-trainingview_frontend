@@ -15,7 +15,7 @@ import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
 import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
 import { diffBlocks } from '@tv/siku/tools';
-import { ArrowUp, Loader2, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ArrowUp, Loader2, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -64,13 +64,15 @@ function MessageBubble({
       <div className="flex max-w-[78%] flex-col gap-1">
         <div
           className={cn(
-            'px-3.5 py-2.5 text-sm leading-relaxed shadow-[var(--shadow-sm)] transition-shadow duration-150',
+            'px-3.5 py-2.5 text-sm leading-relaxed',
+            // Figma 18869:31823 — burbuja del usuario en onyx con texto blanco, burbuja de
+            // SIKU en gris claro sin borde. Sin sombra ni elevación al pasar por encima:
+            // un mensaje es contenido, no un control.
             // tail asimétrica: lado del avatar más afilado, lado contrario más redondeado.
             isUser
-              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
-              : 'rounded-[var(--radius-lg)] rounded-bl-[6px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)]',
+              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+              : 'rounded-[var(--radius-lg)] rounded-bl-[6px] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]',
             msg.status === 'thinking' && 'animate-pulse',
-            'group-hover/msg:shadow-[var(--shadow-md)]',
           )}
         >
           {msg.status === 'thinking' ? (
@@ -129,9 +131,16 @@ function MessageBubble({
 
 type PendingConfirm =
   | { variant: 'diff'; diff: IRDiff[]; resolve: (confirmed: boolean) => void }
-  | { variant: 'info'; title: string; body: string; resolve: (confirmed: boolean) => void };
+  | {
+      variant: 'info';
+      title: string;
+      body: string;
+      resolve: (confirmed: boolean) => void;
+    };
 
 export function SikuChatPanel() {
+  // El panel sólo se monta cuando el chat está abierto, así que alternar aquí = cerrar.
+  const closeChat = useSessionEditorStore((s) => s.toggleChat);
   const chat = useSessionEditorStore((s) => s.draft.chat);
   const sendUser = useSessionEditorStore((s) => s.sendUserMessage);
   const receiveSiku = useSessionEditorStore((s) => s.receiveSikuMessage);
@@ -150,7 +159,10 @@ export function SikuChatPanel() {
   const getTurnIdRef = useRef<() => string | null>(() => null);
   // Snapshot post-apply de los bloques (turnId + blocks): al guardar la sesión se
   // compara con el estado actual vía diffBlocks() → evento `accepted_with_edits`.
-  const appliedSnapshotRef = useRef<{ turnId: string; blocks: SessionBlock[] } | null>(null);
+  const appliedSnapshotRef = useRef<{
+    turnId: string;
+    blocks: SessionBlock[];
+  } | null>(null);
   // turnId por mensaje de SIKU en el chat (para el rating por mensaje).
   const [msgTurnIds, setMsgTurnIds] = useState<Record<string, string>>({});
   const [msgRatings, setMsgRatings] = useState<Record<string, 1 | -1>>({});
@@ -321,7 +333,10 @@ export function SikuChatPanel() {
     <section
       data-component-id="CMP-R012.C001-CHAT-Panel"
       aria-label="Conversación con SIKU AI"
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-sm)]"
+      // Figma 18869:31823 — el chat es una tarjeta BLANCA independiente, hermana de la
+      // tarjeta de la sesión, sobre el lienzo gris de la app (antes iba en gris y se
+      // fundía con el fondo).
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
     >
       {/* Header del panel chat */}
       <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">
@@ -345,13 +360,26 @@ export function SikuChatPanel() {
             </span>
           </div>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-success)]/10 px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-success)]">
-          <span
-            className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-success)]"
-            aria-hidden
-          />
-          ONLINE
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-success)]/10 px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-success)]">
+            <span
+              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-success)]"
+              aria-hidden
+            />
+            ONLINE
+          </span>
+          {/* Cerrar: el chat no desaparece, se REPLIEGA a la barra de SIKU del pie de la
+              sesión, que es desde donde se vuelve a abrir. Nunca se pierde el hilo. */}
+          <button
+            type="button"
+            onClick={closeChat}
+            title="Cerrar el chat"
+            aria-label="Cerrar el chat"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
       </header>
 
       {/* Lista de mensajes */}
@@ -433,7 +461,7 @@ export function SikuChatPanel() {
             type="submit"
             disabled={!input.trim() || sikuStream.isStreaming}
             aria-label="Enviar mensaje"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:bg-[color:var(--color-primary-deep)] hover:shadow-[0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
           >
             <ArrowUp className="h-4 w-4" aria-hidden />
           </button>

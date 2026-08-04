@@ -19,52 +19,57 @@ import {
   MoreHorizontal,
   RotateCcw,
   Route,
-  Sparkles,
   Target,
   Trash2,
   Users,
 } from 'lucide-react';
 
+/**
+ * Id del único `role="tabpanel"` del editor. Lo comparten todas las pastillas vía
+ * `aria-controls` y lo pone el panel en `session-editor-view.tsx`.
+ */
+export const EDITOR_TABPANEL_ID = 'session-editor-tabpanel';
+
+// Figma 18869:28288 — la fila de tabs son PASTILLAS blancas con borde y radio total
+// (Social · Trayecto · Gráfica · Performance · Material), no pestañas con subrayado. En
+// el diseño la estructura de la sesión es el cuerpo por defecto y no tiene pastilla; aquí
+// se conservan `Resumen` y `Sesión` como pastillas iniciales para no dejar esas dos vistas
+// inaccesibles. El chat de SIKU se abre desde la barra de prompt inferior, no desde aquí.
 const TABS: ReadonlyArray<EditorTabDef & { icon: React.ReactNode }> = [
   {
-    id: 'summary', // "Resumen"
+    id: 'summary',
     label: 'Resumen',
-    icon: <LayoutDashboard className="h-4 w-4" aria-hidden />,
+    icon: <LayoutDashboard className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'siku', // "Siku"
-    label: 'Siku',
-    icon: <Sparkles className="h-4 w-4" aria-hidden />,
-  },
-  {
-    id: 'training', // "Sesiones" (Bloques)
+    id: 'training',
     label: 'Sesiones',
-    icon: <Target className="h-4 w-4" aria-hidden />,
+    icon: <Target className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'social', // "Social"
+    id: 'social',
     label: 'Social',
-    icon: <Users className="h-4 w-4" aria-hidden />,
+    icon: <Users className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'tracks', // "Trayecto"
+    id: 'tracks',
     label: 'Trayecto',
-    icon: <Route className="h-4 w-4" aria-hidden />,
+    icon: <Route className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'chart', // "Gráfica"
+    id: 'chart',
     label: 'Gráfica',
-    icon: <LineChart className="h-4 w-4" aria-hidden />,
+    icon: <LineChart className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'performance', // "Performance"
+    id: 'performance',
     label: 'Performance',
-    icon: <Activity className="h-4 w-4" aria-hidden />,
+    icon: <Activity className="h-[13px] w-[13px]" aria-hidden />,
   },
   {
-    id: 'material', // "Material"
+    id: 'material',
     label: 'Material',
-    icon: <Bike className="h-4 w-4" aria-hidden />,
+    icon: <Bike className="h-[13px] w-[13px]" aria-hidden />,
   },
 ];
 
@@ -75,58 +80,92 @@ export function SessionEditorTabs() {
   return (
     <div
       data-component-id="CMP-R012.C001-EDITOR-Tabs"
-      className="relative flex items-end border-b border-[color:var(--color-border)] mb-4"
+      className="relative flex shrink-0 items-start gap-2"
     >
+      {/* La fila ENVUELVE en vez de scrollar en horizontal: dentro de la tarjeta (que va en
+          `overflow-hidden`, y a ~60% de ancho cuando el chat está abierto) un scroller
+          horizontal dejaba las últimas pastillas cortadas y sin forma de verlas. El `py-0.5`
+          reserva sitio para el anillo de foco y la sombra, que antes se recortaban. */}
       <div
         role="tablist"
         aria-label="Secciones del editor de sesión"
-        className="flex items-end gap-2 overflow-x-auto no-scrollbar"
+        className="flex flex-wrap items-center gap-2 py-0.5"
       >
-        {TABS.map((tab) => {
+        {TABS.map((tab, index) => {
           const isActive = tab.id === active;
           return (
             <button
               key={tab.id}
+              // `type` explícito: sin él un <button> es `submit` y dentro de cualquier
+              // formulario ancestro un cambio de pestaña acabaría enviándolo.
+              type="button"
               role="tab"
               aria-selected={isActive}
-              aria-controls={`panel-${tab.id}`}
+              // Un único panel con id estable: antes cada tab apuntaba a `panel-<su-id>`,
+              // así que 7 de las 8 referencias `aria-controls` no existían en el DOM.
+              aria-controls={EDITOR_TABPANEL_ID}
               id={`tab-${tab.id}`}
               tabIndex={isActive ? 0 : -1}
               onClick={() => setActive(tab.id as EditorTab)}
+              // EL SALTO: al pulsar, el navegador enfoca el botón y desplaza el
+              // contenedor scrolleable (el <main> de la app) para dejarlo entero a la
+              // vista — la página daba un brinco hacia arriba. Se corta enfocando a mano
+              // con `preventScroll`, que es exactamente para esto.
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.currentTarget.focus({ preventScroll: true });
+              }}
+              // Tablist de verdad: flechas para moverse, Inicio/Fin a los extremos.
+              onKeyDown={(e) => {
+                let nextIndex: number | null = null;
+                if (e.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+                else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length;
+                else if (e.key === 'Home') nextIndex = 0;
+                else if (e.key === 'End') nextIndex = TABS.length - 1;
+                if (nextIndex === null) return;
+                e.preventDefault();
+                const next = TABS[nextIndex];
+                if (!next) return;
+                setActive(next.id as EditorTab);
+                document.getElementById(`tab-${next.id}`)?.focus({ preventScroll: true });
+              }}
               className={cn(
-                'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-3 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
+                // Misma pastilla que la fila de tabs del detalle de sesión del calendario
+                // (components/planning/calendar/session-detail-panel.tsx): h-7, radio total,
+                // activa en lima con texto onyx. OJO: allí el borde activo usa
+                // `--color-accent-strong`, que NO existe en los tokens; aquí se usa
+                // `--color-primary-deep` (#b2e000), el lima oscuro real del tema.
+                // `transition-colors` y NO `transition-all`: con `all` se animaban también
+                // ancho y alto, y como la pastilla activa cambiaba de grosor de letra, cada
+                // clic la hacía crecer y encogerse. El peso ahora es el mismo en los dos
+                // estados (lo que marca la selección es el lima), así que la pastilla no
+                // cambia de tamaño y no puede recortarse ni desplazar a las vecinas.
+                'group relative flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-extrabold outline-none transition-colors duration-150',
                 isActive
-                  ? 'text-[color:var(--color-text-strong)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]/50',
-                'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1',
+                  ? 'border-[color:var(--color-primary-deep)] bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs'
+                  : // Hover neutro: gris, nunca lima.
+                    'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]',
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  'inline-flex transition-[opacity,transform] duration-200',
-                  isActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-80',
+                  'inline-flex shrink-0',
+                  isActive
+                    ? 'text-[color:var(--color-text-strong)]'
+                    : 'text-[color:var(--color-text-faint)]',
                 )}
               >
                 {tab.icon}
               </span>
               <span>{tab.label}</span>
-              {/* Underline animado · slide horizontal entre tabs */}
-              <span
-                aria-hidden
-                className={cn(
-                  'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] origin-center rounded-full bg-[color:var(--color-text-strong)] transition-[transform,opacity] duration-300 ease-out',
-                  isActive
-                    ? 'scale-x-100 opacity-100'
-                    : 'scale-x-0 opacity-0 group-hover:scale-x-60 group-hover:opacity-40',
-                )}
-              />
             </button>
           );
         })}
       </div>
 
-      <div className="ml-auto flex items-center gap-1 px-1.5 pb-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1 py-0.5">
         <SessionActionsMenu />
       </div>
     </div>

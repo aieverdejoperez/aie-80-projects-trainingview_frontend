@@ -401,7 +401,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
                   : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
               )}
             >
-              {planningText.my_seasons}
+              {(planningText as unknown as Record<string, string>).my_seasons ?? 'Mis temporadas'}
             </Link>
             <Link
               href={ROUTES.app.training.explore()}
@@ -414,7 +414,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
                   : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
               )}
             >
-              {planningText.explore}
+              {(planningText as unknown as Record<string, string>).explore ?? 'Explorar'}
             </Link>
           </nav>
           <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
