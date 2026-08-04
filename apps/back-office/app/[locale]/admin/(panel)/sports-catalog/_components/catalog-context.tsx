@@ -92,7 +92,7 @@ interface CatalogContextValue {
   metricUnitDisplayByCode: Map<string, string>;
   // Editor: abrir creación / edición desde cualquier tabla.
   openCreate: (entity: CatalogEntity, initialData?: Partial<CatalogRow>) => void;
-  openEdit: (entity: CatalogEntity, row: CatalogRow) => void;
+  openEdit: (entity: CatalogEntity, row: CatalogRow, actionContext?: string) => void;
   openTranslations: (entity: CatalogEntity, row: CatalogRow) => void;
   openIntensityMetrics: (discipline: Discipline) => void;
   openIntensityZones: (discipline: Discipline) => void;
@@ -104,6 +104,7 @@ interface CatalogModalState {
   entity: CatalogEntity | null;
   editing: CatalogRow | null;
   initialData?: Partial<CatalogRow> | null;
+  actionContext?: string;
 }
 
 interface CatalogTranslationModalState {
@@ -133,6 +134,7 @@ export function CatalogProvider({
     entity: CatalogEntity | null;
     editing: CatalogRow | null;
     initialData?: Partial<CatalogRow> | null;
+    actionContext?: string;
     open: boolean;
     close: () => void;
     onSaved: () => void;
@@ -202,9 +204,9 @@ export function CatalogProvider({
     setTranslationModal({ entity: null, row: null });
     setModal({ entity, editing: null, initialData });
   }, []);
-  const openEdit = useCallback((entity: CatalogEntity, row: CatalogRow) => {
+  const openEdit = useCallback((entity: CatalogEntity, row: CatalogRow, actionContext?: string) => {
     setTranslationModal({ entity: null, row: null });
-    setModal({ entity, editing: row });
+    setModal({ entity, editing: row, actionContext });
   }, []);
   const openTranslations = useCallback((entity: CatalogEntity, row: CatalogRow) => {
     setModal({ entity: null, editing: null });
@@ -295,6 +297,7 @@ export function CatalogProvider({
         entity: modal.entity,
         editing: modal.editing,
         initialData: modal.initialData,
+        actionContext: modal.actionContext,
         open: modal.entity !== null,
         close,
         onSaved: handleSaved,

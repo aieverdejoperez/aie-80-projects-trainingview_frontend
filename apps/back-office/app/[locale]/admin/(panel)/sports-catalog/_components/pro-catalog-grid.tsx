@@ -324,7 +324,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (discipline) openEdit('discipline', discipline);
+                              if (discipline) openEdit('discipline', discipline, 'assign_exercises');
                             }}
                             className="inline-flex h-6 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[10px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] shadow-2xs"
                           >
@@ -338,7 +338,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (discipline) openEdit('discipline', discipline);
+                                if (discipline) openEdit('discipline', discipline, 'assign_exercises');
                               }}
                               className="inline-flex h-5 items-center gap-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-1.5 text-[9px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
                             >
@@ -373,7 +373,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (discipline) openEdit('discipline', discipline);
+                              if (discipline) openEdit('discipline', discipline, 'assign_metrics');
                             }}
                             className="inline-flex h-6 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[10px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] shadow-2xs"
                           >
@@ -387,7 +387,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (discipline) openEdit('discipline', discipline);
+                                if (discipline) openEdit('discipline', discipline, 'assign_metrics');
                               }}
                               className="inline-flex h-5 items-center gap-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-1.5 text-[9px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
                             >
@@ -436,7 +436,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (variant) openEdit('exerciseVariant', variant);
+                              if (variant) openEdit('exerciseVariant', variant, 'assign_factors');
                               else openCreate('factor');
                             }}
                             className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"
@@ -474,7 +474,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (variant) openEdit('exerciseVariant', variant);
+                              if (variant) openEdit('exerciseVariant', variant, 'assign_disciplines');
                               else openCreate('discipline');
                             }}
                             className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"

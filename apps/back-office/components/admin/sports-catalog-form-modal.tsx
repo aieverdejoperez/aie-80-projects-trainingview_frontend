@@ -76,6 +76,8 @@ interface SportsCatalogFormModalProps {
   editing: Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant | null;
   /** Datos iniciales (ej. parent ID preseleccionado al crear). */
   initialData?: Partial<Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant> | null;
+  /** Contexto de acción para mostrar solo los campos relevantes. */
+  actionContext?: string;
   /** Refetch de la lista tras crear/editar. */
   onSaved: () => void;
   /** Opciones para selects (deportes/ejercicios/factores/categorías). */
@@ -105,6 +107,7 @@ export function SportsCatalogFormModal({
   onOpenChange,
   editing,
   initialData,
+  actionContext,
   onSaved,
   sports,
   exercises,
@@ -180,12 +183,18 @@ export function SportsCatalogFormModal({
   }, [open, editing, initialData, entity]);
 
   const multiOptions: Option[] = useMemo(() => {
-    if (entity === 'discipline') return exercises.map((e) => ({ value: e.id, label: e.name }));
+    if (entity === 'discipline') return exercises.filter(e => !sportId || e.sportId === sportId).map((e) => ({ value: e.id, label: e.name }));
     if (entity === 'exercise') return factors.map((f) => ({ value: f.id, label: f.name }));
     if (entity === 'factor') return sports.map((s) => ({ value: s.id, label: s.name }));
-    if (entity === 'exerciseVariant') return factors.map((f) => ({ value: f.id, label: f.name }));
+    if (entity === 'exerciseVariant') {
+      const exercise = exercises.find(e => e.id === exerciseId);
+      const eSportId = exercise?.sportId;
+      return factors
+        .filter(f => !eSportId || f.appliesToAllSports || f.applicableSportIds.includes(eSportId))
+        .map((f) => ({ value: f.id, label: f.name }));
+    }
     return [];
-  }, [entity, exercises, factors, sports]);
+  }, [entity, exercises, factors, sports, sportId, exerciseId]);
 
   const multiLabel =
     entity === 'discipline'
@@ -333,7 +342,16 @@ export function SportsCatalogFormModal({
   }
 
   const label = ENTITY_LABEL[entity];
-  const heading = editing ? `Editar ${label}` : `Crear ${label}`;
+  const heading = actionContext === 'assign_exercises' ? 'Asignar ejercicios' 
+    : actionContext === 'assign_metrics' ? 'Asignar métricas' 
+    : actionContext === 'assign_factors' ? 'Asignar factores' 
+    : actionContext === 'assign_disciplines' ? 'Asignar modalidades'
+    : editing ? `Editar ${label}` : `Crear ${label}`;
+  
+  const showNameAndCode = !actionContext;
+  const showSport = !actionContext;
+  const showParentSelectors = !actionContext;
+  const showColor = !actionContext;
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -365,18 +383,20 @@ export function SportsCatalogFormModal({
 
           <div className="flex flex-col gap-4 overflow-y-auto px-5 py-4">
             {/* Nombre (todas) */}
-            <Field label="Nombre">
-              <input
-                type="text"
-                value={name}
-                disabled={submitting}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={`Nombre…`}
-                className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
-                data-component-id="CMP-SportsCatalogFormModal-Name"
-              />
-            </Field>
-            {(entity === 'sport' || entity === 'discipline') && (
+            {showNameAndCode && (
+              <Field label="Nombre">
+                <input
+                  type="text"
+                  value={name}
+                  disabled={submitting}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={`Nombre…`}
+                  className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+                  data-component-id="CMP-SportsCatalogFormModal-Name"
+                />
+              </Field>
+            )}
+            {(entity === 'sport' || entity === 'discipline') && showNameAndCode && (
               <Field label="Código">
                 <input
                   type="text"
@@ -398,7 +418,7 @@ export function SportsCatalogFormModal({
             {/* Color (solo sport) — tiñe el pictograma del deporte en toda la app.
                 Picker + campo hex: el picker es para elegir a ojo y el campo para
                 pegar el código exacto que manda diseño. */}
-            {entity === 'sport' && (
+            {entity === 'sport' && showColor && (
               <Field label="Color">
                 <div className="flex items-center gap-2">
                   <input
@@ -457,7 +477,7 @@ export function SportsCatalogFormModal({
             )}
 
             {/* Deporte (discipline · exercise) */}
-            {(entity === 'discipline' || entity === 'exercise') && (
+            {(entity === 'discipline' || entity === 'exercise') && showSport && (
               <SelectField
                 label="Deporte"
                 value={sportId}
@@ -469,7 +489,7 @@ export function SportsCatalogFormModal({
             )}
             
             {/* Modalidad (exerciseDefinition) */}
-            {entity === 'exerciseDefinition' && (
+            {entity === 'exerciseDefinition' && showParentSelectors && (
               <SelectField
                 label="Modalidad"
                 value={disciplineId}
@@ -481,7 +501,7 @@ export function SportsCatalogFormModal({
             )}
 
             {/* Ejercicio Base (exerciseVariant) */}
-            {entity === 'exerciseVariant' && (
+            {entity === 'exerciseVariant' && showParentSelectors && (
               <SelectField
                 label="Ejercicio Base"
                 value={exerciseId}
@@ -492,7 +512,7 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {entity === 'metric' && (
+            {entity === 'metric' && showParentSelectors && (
               <SelectField
                 label="Unidad"
                 value={metricUnitValue}
@@ -514,7 +534,7 @@ export function SportsCatalogFormModal({
             )}
 
             {/* Categoría (factor) */}
-            {entity === 'factor' && (
+            {entity === 'factor' && showParentSelectors && (
               <SelectField
                 label="Categoría"
                 value={categoryId}
@@ -529,7 +549,7 @@ export function SportsCatalogFormModal({
             )}
 
             {/* Multi-select (discipline · factor · exerciseVariant) */}
-            {(entity === 'discipline' || entity === 'factor' || entity === 'exerciseVariant') && (
+            {(entity === 'discipline' || entity === 'factor' || entity === 'exerciseVariant') && (!actionContext || actionContext === 'assign_exercises' || actionContext === 'assign_factors') && (
               <MultiSelectField
                 label={multiLabel}
                 options={multiOptions}
@@ -539,7 +559,7 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {entity === 'exerciseVariant' && (
+            {entity === 'exerciseVariant' && (!actionContext || actionContext === 'assign_disciplines') && (
               <MultiSelectField
                 label="Modalidades requeridas (opcional)"
                 options={disciplines.map(d => ({ value: d.id, label: d.name }))}
@@ -553,7 +573,7 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {entity === 'discipline' && (
+            {entity === 'discipline' && (!actionContext || actionContext === 'assign_metrics') && (
               <MultiSelectField
                 label="Métricas asignadas (opcional)"
                 options={disciplineMetricOptions}
