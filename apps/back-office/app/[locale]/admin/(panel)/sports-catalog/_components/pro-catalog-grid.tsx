@@ -30,6 +30,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
     metrics,
     factors,
     categories,
+    openCreate,
     openEdit,
     openTranslations,
   } = catalog;
@@ -289,24 +290,90 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                   {row.type === 'factor' && row.meta?.appliesToAllSports && <span>Todos los deportes</span>}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  {row.entityType && row.entity && (
-                    <div className="flex justify-end gap-2">
+                  <div className="flex items-center justify-end gap-2">
+                    {/* Botones de "Añadir" */}
+                    {row.type === 'root' && row.id === 'root_sports' && (
                       <button
                         type="button"
-                        onClick={() => openEdit(row.entityType!, row.entity!)}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        onClick={(e) => { e.stopPropagation(); openCreate('sport'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
                       >
-                        {t.actions.edit}
+                        <Icon name="plus" size={12} /> Añadir deporte
                       </button>
+                    )}
+                    {row.type === 'root' && row.id === 'root_metrics' && (
                       <button
                         type="button"
-                        onClick={() => openTranslations(row.entityType!, row.entity!)}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        onClick={(e) => { e.stopPropagation(); openCreate('metric'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
                       >
-                        {t.actions.translations}
+                        <Icon name="plus" size={12} /> Añadir métrica
                       </button>
-                    </div>
-                  )}
+                    )}
+                    {row.type === 'root' && row.id === 'root_categories' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('category'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
+                      >
+                        <Icon name="plus" size={12} /> Añadir categoría
+                      </button>
+                    )}
+                    {row.type === 'sport' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                      >
+                        <Icon name="plus" size={12} /> Añadir modalidad
+                      </button>
+                    )}
+                    {row.type === 'discipline' && (
+                      <button
+                        type="button"
+                        // Nota: Actualmente el modal de creación solo soporta los legacy 'exercise' 
+                        // y no los 'exerciseDefinition', por lo que abrimos 'exercise' temporalmente.
+                        onClick={(e) => { e.stopPropagation(); openCreate('exercise'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                      >
+                        <Icon name="plus" size={12} /> Añadir ejercicio
+                      </button>
+                    )}
+                    {row.type === 'category' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('factor'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                      >
+                        <Icon name="plus" size={12} /> Añadir factor
+                      </button>
+                    )}
+
+                    {/* Separador si hay botones de edición */}
+                    {row.entityType && row.entity && (row.type === 'sport' || row.type === 'discipline' || row.type === 'category') && (
+                      <div className="mx-1 h-4 w-px bg-[color:var(--color-border-soft)]" />
+                    )}
+
+                    {/* Botones de edición existentes */}
+                    {row.entityType && row.entity && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openEdit(row.entityType!, row.entity!); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        >
+                          {t.actions.edit}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openTranslations(row.entityType!, row.entity!); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                        >
+                          {t.actions.translations}
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </td>
               </tr>
             );
