@@ -332,7 +332,19 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           </button>
                         </div>
                         {dExercises.length === 0 ? (
-                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin ejercicios asignados</span>
+                          <div className="flex items-center gap-2 py-1">
+                            <span className="text-2xs italic text-[color:var(--color-text-muted)]">Sin ejercicios asignados</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (discipline) openEdit('discipline', discipline);
+                              }}
+                              className="inline-flex h-5 items-center gap-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-1.5 text-[9px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                            >
+                              <Icon name="plus" size={10} strokeWidth={2.5} /> Asignar
+                            </button>
+                          </div>
                         ) : (
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {dExercises.map((e) => (
@@ -369,7 +381,19 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           </button>
                         </div>
                         {dMetrics.length === 0 ? (
-                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin métricas asignadas</span>
+                          <div className="flex items-center gap-2 py-1">
+                            <span className="text-2xs italic text-[color:var(--color-text-muted)]">Sin métricas asignadas</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (discipline) openEdit('discipline', discipline);
+                              }}
+                              className="inline-flex h-5 items-center gap-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-1.5 text-[9px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                            >
+                              <Icon name="plus" size={10} strokeWidth={2.5} /> Asignar
+                            </button>
+                          </div>
                         ) : (
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {dMetrics.map((m) => (
