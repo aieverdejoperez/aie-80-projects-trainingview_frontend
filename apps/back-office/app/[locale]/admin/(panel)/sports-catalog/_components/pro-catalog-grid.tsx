@@ -310,7 +310,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('sport'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
                       >
                         <Icon name="plus" size={12} /> Añadir deporte
                       </button>
@@ -319,7 +319,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('metric'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
                       >
                         <Icon name="plus" size={12} /> Añadir métrica
                       </button>
@@ -328,7 +328,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('category'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)]/10 px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)]/20"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
                       >
                         <Icon name="plus" size={12} /> Añadir categoría
                       </button>
@@ -337,7 +337,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
                       >
                         <Icon name="plus" size={12} /> Añadir modalidad
                       </button>
@@ -348,7 +348,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         // Nota: Actualmente el modal de creación solo soporta los legacy 'exercise' 
                         // y no los 'exerciseDefinition', por lo que abrimos 'exercise' temporalmente.
                         onClick={(e) => { e.stopPropagation(); openCreate('exercise'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
                       >
                         <Icon name="plus" size={12} /> Añadir ejercicio
                       </button>
@@ -357,7 +357,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('factor'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)]/30 bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)]/5"
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
                       >
                         <Icon name="plus" size={12} /> Añadir factor
                       </button>
