@@ -27,6 +27,7 @@ export default function SportsCatalogLayout({ children }: { children: ReactNode 
                 if (!o) modal.close();
               }}
               editing={modal.editing}
+              initialData={modal.initialData}
               onSaved={modal.onSaved}
               sports={modal.sports}
               exercises={modal.exercises}

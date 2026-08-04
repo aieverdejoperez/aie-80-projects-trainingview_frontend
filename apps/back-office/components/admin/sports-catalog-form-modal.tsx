@@ -74,6 +74,8 @@ interface SportsCatalogFormModalProps {
   onOpenChange: (open: boolean) => void;
   /** Entidad a editar; null → modo creación. */
   editing: Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant | null;
+  /** Datos iniciales (ej. parent ID preseleccionado al crear). */
+  initialData?: Partial<Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant> | null;
   /** Refetch de la lista tras crear/editar. */
   onSaved: () => void;
   /** Opciones para selects (deportes/ejercicios/factores/categorías). */
@@ -102,6 +104,7 @@ export function SportsCatalogFormModal({
   open,
   onOpenChange,
   editing,
+  initialData,
   onSaved,
   sports,
   exercises,
@@ -162,19 +165,19 @@ export function SportsCatalogFormModal({
       
       if (entity !== 'discipline' && entity !== 'exercise' && entity !== 'factor' && entity !== 'exerciseVariant') setMulti([]);
     } else {
-      setName('');
-      setCode('');
-      setColorHex(null);
-      setSportId('');
-      setCategoryId('');
-      setDisciplineId('');
-      setExerciseId('');
-      setMeasure('');
-      setMulti([]);
+      setName(initialData && 'name' in initialData && typeof initialData.name === 'string' ? initialData.name : '');
+      setCode(initialData && 'code' in initialData && typeof initialData.code === 'string' ? initialData.code : '');
+      setColorHex(initialData && 'colorHex' in initialData && typeof initialData.colorHex === 'string' ? initialData.colorHex : null);
+      setSportId(initialData && 'sportId' in initialData && typeof initialData.sportId === 'string' ? initialData.sportId : '');
+      setCategoryId(initialData && 'categoryId' in initialData && typeof initialData.categoryId === 'string' ? initialData.categoryId : '');
+      setDisciplineId(initialData && 'disciplineId' in initialData && typeof initialData.disciplineId === 'string' ? initialData.disciplineId : '');
+      setExerciseId(initialData && 'exerciseId' in initialData && typeof initialData.exerciseId === 'string' ? initialData.exerciseId : '');
+      setMeasure(initialData && 'measure' in initialData && typeof initialData.measure === 'string' ? initialData.measure : '');
+      setMulti(initialData && 'applicableSportIds' in initialData && Array.isArray(initialData.applicableSportIds) ? initialData.applicableSportIds : []);
       setMetricIds([]);
-      setDisciplineIds([]);
+      setDisciplineIds(initialData && 'disciplineIds' in initialData && Array.isArray(initialData.disciplineIds) ? initialData.disciplineIds : []);
     }
-  }, [open, editing, entity]);
+  }, [open, editing, initialData, entity]);
 
   const multiOptions: Option[] = useMemo(() => {
     if (entity === 'discipline') return exercises.map((e) => ({ value: e.id, label: e.name }));
