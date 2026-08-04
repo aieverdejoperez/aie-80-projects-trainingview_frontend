@@ -174,7 +174,8 @@ export function VisibilityReviewPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6" data-testid="visibility-review-page">
+    <main className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6" data-testid="visibility-review-page">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
           Privacidad de temporada
@@ -311,6 +312,7 @@ export function VisibilityReviewPage() {
           </div>
         </section>
       ) : null}
+      </div>
     </main>
   );
 }

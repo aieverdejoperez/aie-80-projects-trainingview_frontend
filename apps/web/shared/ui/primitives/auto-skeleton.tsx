@@ -42,11 +42,11 @@ export function AutoSkeleton({
         role="status"
         aria-label="Cargando calendario..."
         className={cn(
-          'w-full space-y-4 rounded-[var(--radius-xl)] border border-[var(--color-card-border)] bg-[var(--color-surface)] p-6 shadow-xs',
+          'w-full space-y-4 rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface)] p-6 shadow-xs',
           className,
         )}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-card-border)]">
+        <div className="flex items-center justify-between pb-3 border-b border-[color:var(--color-border-soft)]">
           <div className="flex items-center gap-3">
             <Skeleton className="h-7 w-44 rounded-lg" />
             <Skeleton className="h-6 w-24 rounded-full" />
@@ -66,7 +66,7 @@ export function AutoSkeleton({
           {Array.from({ length: 14 }).map((_, i) => (
             <div
               key={`cc-${i}`}
-              className="space-y-2 p-3 rounded-xl border border-[var(--color-card-border)]/60 bg-[var(--color-surface-card)]"
+              className="space-y-2 p-3 rounded-xl border border-[color:var(--color-border-soft)]/60 bg-[var(--color-surface-card)]"
             >
               <Skeleton className="h-4 w-8 rounded" />
               <Skeleton className="h-10 w-full rounded-lg" />
@@ -84,7 +84,7 @@ export function AutoSkeleton({
         role="status"
         aria-label="Cargando perfil..."
         className={cn(
-          'flex flex-col items-center gap-4 p-6 rounded-[var(--radius-xl)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]',
+          'flex flex-col items-center gap-4 p-6 rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface-card)]',
           className,
         )}
       >
@@ -105,7 +105,7 @@ export function AutoSkeleton({
         role="status"
         aria-label="Cargando contenido..."
         className={cn(
-          'p-5 rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] space-y-3.5',
+          'p-5 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface-card)] space-y-3.5',
           className,
         )}
       >
@@ -123,11 +123,11 @@ export function AutoSkeleton({
         role="status"
         aria-label="Cargando tabla..."
         className={cn(
-          'w-full space-y-2.5 border border-[var(--color-border-subtle)] rounded-[var(--radius-lg)] p-4 bg-[var(--color-surface-card)]',
+          'w-full space-y-2.5 border border-[color:var(--color-border-soft)] rounded-[var(--radius-lg)] p-4 bg-[var(--color-surface-card)]',
           className,
         )}
       >
-        <div className="flex gap-4 pb-3 border-b border-[var(--color-border-subtle)]">
+        <div className="flex gap-4 pb-3 border-b border-[color:var(--color-border-soft)]">
           {Array.from({ length: cols }).map((_, c) => (
             <Skeleton key={`h-${c}`} className="h-4 flex-1" />
           ))}
@@ -135,7 +135,7 @@ export function AutoSkeleton({
         {Array.from({ length: rows }).map((_, r) => (
           <div
             key={`r-${r}`}
-            className="flex gap-4 py-2 border-b border-[var(--color-border-subtle)]/50 last:border-b-0"
+            className="flex gap-4 py-2 border-b border-[color:var(--color-border-soft)]/50 last:border-b-0"
           >
             {Array.from({ length: cols }).map((_, c) => (
               <Skeleton key={`c-${r}-${c}`} className="h-3.5 flex-1" />
@@ -152,7 +152,7 @@ export function AutoSkeleton({
         {Array.from({ length: items }).map((_, i) => (
           <div
             key={`item-${i}`}
-            className="flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]"
+            className="flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface-card)]"
           >
             <Skeleton className="size-10 rounded-full shrink-0" />
             <div className="flex-1 space-y-2">

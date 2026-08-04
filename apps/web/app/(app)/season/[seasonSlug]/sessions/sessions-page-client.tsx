@@ -79,7 +79,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   if (isError || (sessions && sessions.length > 0)) {
     return (
-      <div className="flex min-h-full w-full flex-col gap-3.5">
+      <div className="-mx-4 -my-5 flex min-h-screen w-full flex-col gap-3.5 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
         {createError && (
           <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
             {createError}

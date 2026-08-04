@@ -98,7 +98,7 @@ export function PerformanceView(props: PerformanceViewProps) {
 
   return (
     <div
-      className="tv-fade-up flex flex-col gap-4"
+      className="tv-fade-up -mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
       data-page-id="PAGE-R016.C001-performance-overview"
       data-figma-frame="R016.C001"
     >
