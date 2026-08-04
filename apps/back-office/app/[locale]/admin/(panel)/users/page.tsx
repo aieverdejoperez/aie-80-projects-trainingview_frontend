@@ -628,18 +628,16 @@ export default function AdminUsersPage() {
         onOpenChange={setBroadcastDialogOpen}
         onPrepare={handleBroadcastPrepared}
         submitting={broadcastSending}
-      />
-
       <AdminConfirmDestructiveModal
         open={anonymizeDialogOpen}
         onOpenChange={setAnonymizeDialogOpen}
-        title={`Anonimizar ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'}`}
-        description={`Esta acción RGPD es irreversible y sustituirá los datos personales de ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'} seleccionados.`}
-        confirmWord="ANONIMIZAR"
-        confirmLabel="Confirmar anonimización"
+        title={`Borrar ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'}`}
+        description={`Esta acción es irreversible y sustituirá los datos personales de ${selectedIds.size} ${selectedIds.size === 1 ? 'usuario' : 'usuarios'} seleccionados, manteniendo un registro anónimo para métricas (RGPD).`}
+        confirmWord="BORRAR"
+        confirmLabel="Confirmar borrado"
         requireReason
         minReasonLength={10}
-        reasonLabel="Motivo RGPD (mínimo 10 caracteres)"
+        reasonLabel="Motivo (mín. 10 caracteres)"
         onConfirm={(reason) => handleAnonymizeConfirmed(reason ?? '')}
       />
       <AdminUserDrawer

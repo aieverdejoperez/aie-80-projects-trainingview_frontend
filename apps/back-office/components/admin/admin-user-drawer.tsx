@@ -774,11 +774,15 @@ function ProfileTab({
             </Field>
             <Field label="Username">{access.username}</Field>
             <Field label="Alta en sistema">
-              {new Date(access.createdAt ?? '').toLocaleDateString('es-ES', {
-                year: 'numeric',
-                month: 'short',
-                day: '2-digit',
-              })}
+              {summaryUser?.createdAt ? (
+                new Date(summaryUser.createdAt).toLocaleDateString('es-ES', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: '2-digit',
+                })
+              ) : (
+                <Unavailable />
+              )}
             </Field>
           </dl>
         </div>
