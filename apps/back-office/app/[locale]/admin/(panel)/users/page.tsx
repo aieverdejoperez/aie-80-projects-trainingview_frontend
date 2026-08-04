@@ -628,6 +628,7 @@ export default function AdminUsersPage() {
         onOpenChange={setBroadcastDialogOpen}
         onPrepare={handleBroadcastPrepared}
         submitting={broadcastSending}
+      />
       <AdminConfirmDestructiveModal
         open={anonymizeDialogOpen}
         onOpenChange={setAnonymizeDialogOpen}
