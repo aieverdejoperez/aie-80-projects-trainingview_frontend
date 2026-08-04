@@ -4,8 +4,10 @@
 // útil en pantallas grandes (users, moderation, audit, billing, kyc) que cargan
 // tablas o gráficos.
 
-import { AutoSkeleton } from '@shared/ui';
+import { AutoSkeleton } from "@shared/ui";
 
 export default function RootLoading() {
-  return <AutoSkeleton variant="table" rows={6} cols={4} className="min-h-[300px]" />;
+	return (
+		<AutoSkeleton variant="table" rows={6} cols={4} className="min-h-[300px]" />
+	);
 }

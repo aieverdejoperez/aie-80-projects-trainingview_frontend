@@ -4,68 +4,68 @@
 // los GUIDs de los deportes y categorías declarados aquí.
 
 import type {
-  IntensityZone,
-  IntensityZonesMetric,
-  IntensityZonesView,
-} from '@/features/admin/api/contracts/intensity-zones.contract';
+	IntensityZone,
+	IntensityZonesMetric,
+	IntensityZonesView,
+} from "@/features/admin/api/contracts/intensity-zones.contract";
 import type {
-  Discipline,
-  Exercise,
-  Factor,
-  FactorCategory,
-  Metric,
-  MetricUnitDefinition,
-  Sport,
-  SupportedLocale,
-} from '@/features/admin/api/contracts/sports-catalog.contract';
+	Discipline,
+	Exercise,
+	Factor,
+	FactorCategory,
+	Metric,
+	MetricUnitDefinition,
+	Sport,
+	SupportedLocale,
+} from "@/features/admin/api/contracts/sports-catalog.contract";
 
 // ── Sport GUIDs (estables · referenciados por el resto del catálogo) ──────────
-const SPORT_RUNNING = '11111111-1111-1111-1111-111111111101';
-const SPORT_CYCLING = '11111111-1111-1111-1111-111111111102';
-const SPORT_SWIMMING = '11111111-1111-1111-1111-111111111103';
-const SPORT_TRIATHLON = '11111111-1111-1111-1111-111111111104';
-const SPORT_STRENGTH = '11111111-1111-1111-1111-111111111105';
+const SPORT_RUNNING = "11111111-1111-1111-1111-111111111101";
+const SPORT_CYCLING = "11111111-1111-1111-1111-111111111102";
+const SPORT_SWIMMING = "11111111-1111-1111-1111-111111111103";
+const SPORT_TRIATHLON = "11111111-1111-1111-1111-111111111104";
+const SPORT_STRENGTH = "11111111-1111-1111-1111-111111111105";
 
-const DISC_ROAD_RUNNING = '55555555-5555-5555-5555-555555555501';
-const DISC_TRAIL_RUNNING = '55555555-5555-5555-5555-555555555502';
-const DISC_ROAD_CYCLING = '55555555-5555-5555-5555-555555555503';
-const DISC_POOL_SWIMMING = '55555555-5555-5555-5555-555555555504';
-const DISC_POWERLIFTING = '55555555-5555-5555-5555-555555555505';
+const DISC_ROAD_RUNNING = "55555555-5555-5555-5555-555555555501";
+const DISC_TRAIL_RUNNING = "55555555-5555-5555-5555-555555555502";
+const DISC_ROAD_CYCLING = "55555555-5555-5555-5555-555555555503";
+const DISC_POOL_SWIMMING = "55555555-5555-5555-5555-555555555504";
+const DISC_POWERLIFTING = "55555555-5555-5555-5555-555555555505";
 
 // ── Factor category GUIDs ─────────────────────────────────────────────────────
-const CAT_PHYSIO = '22222222-2222-2222-2222-222222222201';
-const CAT_TECHNIQUE = '22222222-2222-2222-2222-222222222202';
-const CAT_ENVIRONMENT = '22222222-2222-2222-2222-222222222203';
+const CAT_PHYSIO = "22222222-2222-2222-2222-222222222201";
+const CAT_TECHNIQUE = "22222222-2222-2222-2222-222222222202";
+const CAT_ENVIRONMENT = "22222222-2222-2222-2222-222222222203";
 
 // ── Exercise GUIDs ────────────────────────────────────────────────────────────
-const EX_EASY_RUN = '33333333-3333-3333-3333-333333333301';
-const EX_INTERVALS = '33333333-3333-3333-3333-333333333302';
-const EX_LONG_RIDE = '33333333-3333-3333-3333-333333333303';
-const EX_FTP_TEST = '33333333-3333-3333-3333-333333333304';
-const EX_FREESTYLE = '33333333-3333-3333-3333-333333333305';
-const EX_SQUAT = '33333333-3333-3333-3333-333333333306';
-const EX_DEADLIFT = '33333333-3333-3333-3333-333333333307';
+const EX_EASY_RUN = "33333333-3333-3333-3333-333333333301";
+const EX_INTERVALS = "33333333-3333-3333-3333-333333333302";
+const EX_LONG_RIDE = "33333333-3333-3333-3333-333333333303";
+const EX_FTP_TEST = "33333333-3333-3333-3333-333333333304";
+const EX_FREESTYLE = "33333333-3333-3333-3333-333333333305";
+const EX_SQUAT = "33333333-3333-3333-3333-333333333306";
+const EX_DEADLIFT = "33333333-3333-3333-3333-333333333307";
 
 // ── Factor GUIDs ──────────────────────────────────────────────────────────────
-const FACTOR_HR = '44444444-4444-4444-4444-444444444401';
-const FACTOR_POWER = '44444444-4444-4444-4444-444444444402';
-const FACTOR_PACE = '44444444-4444-4444-4444-444444444403';
-const FACTOR_ALTITUDE = '44444444-4444-4444-4444-444444444404';
-const FACTOR_TECHNIQUE = '44444444-4444-4444-4444-444444444405';
+const FACTOR_HR = "44444444-4444-4444-4444-444444444401";
+const FACTOR_POWER = "44444444-4444-4444-4444-444444444402";
+const FACTOR_PACE = "44444444-4444-4444-4444-444444444403";
+const FACTOR_ALTITUDE = "44444444-4444-4444-4444-444444444404";
+const FACTOR_TECHNIQUE = "44444444-4444-4444-4444-444444444405";
 
-const METRIC_HR_RUNNING = '66666666-6666-6666-6666-666666666601';
-const METRIC_PACE_RUNNING = '66666666-6666-6666-6666-666666666602';
-const METRIC_POWER_CYCLING = '66666666-6666-6666-6666-666666666603';
-const METRIC_HR_CYCLING = '66666666-6666-6666-6666-666666666604';
-const METRIC_PACE_SWIMMING = '66666666-6666-6666-6666-666666666605';
-const METRIC_TECHNIQUE_STRENGTH = '66666666-6666-6666-6666-666666666606';
+const METRIC_HR_RUNNING = "66666666-6666-6666-6666-666666666601";
+const METRIC_PACE_RUNNING = "66666666-6666-6666-6666-666666666602";
+const METRIC_POWER_CYCLING = "66666666-6666-6666-6666-666666666603";
+const METRIC_HR_CYCLING = "66666666-6666-6666-6666-666666666604";
+const METRIC_PACE_SWIMMING = "66666666-6666-6666-6666-666666666605";
+const METRIC_TECHNIQUE_STRENGTH = "66666666-6666-6666-6666-666666666606";
 
 // ── Factor categories (read · pobla el select de categoría del form Factor) ──
 // GUIDs == los categoryId referenciados por MOCK_FACTORS para coherencia.
 export const MOCK_FACTOR_CATEGORIES: FactorCategory[] = [
-  { id: CAT_PHYSIO, name: 'Fisiología' },
-  { id: CAT_TECHNIQUE, name: 'Técnica' },
-  { id: CAT_ENVIRONMENT, name: 'Entorno' },
+	{ id: CAT_PHYSIO, name: "Fisiología" },
+	{ id: CAT_TECHNIQUE, name: "Técnica" },
+	{ id: CAT_ENVIRONMENT, name: "Entorno" },
 ];
 
 // `colorHex: null` a proposito. El color canonico del deporte es dato del backend
@@ -76,202 +76,232 @@ export const MOCK_FACTOR_CATEGORIES: FactorCategory[] = [
 // `isActive: false` en Triathlon a propósito: deja una entrada DE BAJA en el mock
 // para poder ver el estado y la reactivación sin tener que dar de baja nada antes.
 export const MOCK_SPORTS: Sport[] = [
-  { id: SPORT_RUNNING, name: 'Running', code: 'running', colorHex: null, isActive: true },
-  { id: SPORT_CYCLING, name: 'Cycling', code: 'cycling', colorHex: null, isActive: true },
-  { id: SPORT_SWIMMING, name: 'Swimming', code: 'swimming', colorHex: null, isActive: true },
-  { id: SPORT_TRIATHLON, name: 'Triathlon', code: 'triathlon', colorHex: null, isActive: false },
-  { id: SPORT_STRENGTH, name: 'Strength', code: 'strength', colorHex: null, isActive: true },
+	{
+		id: SPORT_RUNNING,
+		name: "Running",
+		code: "running",
+		colorHex: null,
+		isActive: true,
+	},
+	{
+		id: SPORT_CYCLING,
+		name: "Cycling",
+		code: "cycling",
+		colorHex: null,
+		isActive: true,
+	},
+	{
+		id: SPORT_SWIMMING,
+		name: "Swimming",
+		code: "swimming",
+		colorHex: null,
+		isActive: true,
+	},
+	{
+		id: SPORT_TRIATHLON,
+		name: "Triathlon",
+		code: "triathlon",
+		colorHex: null,
+		isActive: false,
+	},
+	{
+		id: SPORT_STRENGTH,
+		name: "Strength",
+		code: "strength",
+		colorHex: null,
+		isActive: true,
+	},
 ];
 
 export const MOCK_DISCIPLINES: Discipline[] = [
-  {
-    id: DISC_ROAD_RUNNING,
-    sportId: SPORT_RUNNING,
-    name: 'Road Running',
-    code: 'road-running',
-    exerciseIds: [EX_EASY_RUN, EX_INTERVALS],
-    metricIds: [METRIC_HR_RUNNING, METRIC_PACE_RUNNING],
-    isActive: true,
-  },
-  {
-    id: DISC_TRAIL_RUNNING,
-    sportId: SPORT_RUNNING,
-    name: 'Trail Running',
-    code: 'trail-running',
-    exerciseIds: [EX_EASY_RUN],
-    metricIds: [METRIC_HR_RUNNING],
-    isActive: false,
-  },
-  {
-    id: DISC_ROAD_CYCLING,
-    sportId: SPORT_CYCLING,
-    name: 'Road Cycling',
-    code: 'road-cycling',
-    exerciseIds: [EX_LONG_RIDE, EX_FTP_TEST],
-    metricIds: [METRIC_POWER_CYCLING, METRIC_HR_CYCLING],
-    isActive: true,
-  },
-  {
-    id: DISC_POOL_SWIMMING,
-    sportId: SPORT_SWIMMING,
-    name: 'Pool Swimming',
-    code: 'pool-swimming',
-    exerciseIds: [EX_FREESTYLE],
-    metricIds: [METRIC_PACE_SWIMMING],
-    isActive: true,
-  },
-  {
-    id: DISC_POWERLIFTING,
-    sportId: SPORT_STRENGTH,
-    name: 'Powerlifting',
-    code: 'powerlifting',
-    exerciseIds: [EX_SQUAT, EX_DEADLIFT],
-    metricIds: [METRIC_TECHNIQUE_STRENGTH],
-    isActive: true,
-  },
+	{
+		id: DISC_ROAD_RUNNING,
+		sportId: SPORT_RUNNING,
+		name: "Road Running",
+		code: "road-running",
+		exerciseIds: [EX_EASY_RUN, EX_INTERVALS],
+		metricIds: [METRIC_HR_RUNNING, METRIC_PACE_RUNNING],
+		isActive: true,
+	},
+	{
+		id: DISC_TRAIL_RUNNING,
+		sportId: SPORT_RUNNING,
+		name: "Trail Running",
+		code: "trail-running",
+		exerciseIds: [EX_EASY_RUN],
+		metricIds: [METRIC_HR_RUNNING],
+		isActive: false,
+	},
+	{
+		id: DISC_ROAD_CYCLING,
+		sportId: SPORT_CYCLING,
+		name: "Road Cycling",
+		code: "road-cycling",
+		exerciseIds: [EX_LONG_RIDE, EX_FTP_TEST],
+		metricIds: [METRIC_POWER_CYCLING, METRIC_HR_CYCLING],
+		isActive: true,
+	},
+	{
+		id: DISC_POOL_SWIMMING,
+		sportId: SPORT_SWIMMING,
+		name: "Pool Swimming",
+		code: "pool-swimming",
+		exerciseIds: [EX_FREESTYLE],
+		metricIds: [METRIC_PACE_SWIMMING],
+		isActive: true,
+	},
+	{
+		id: DISC_POWERLIFTING,
+		sportId: SPORT_STRENGTH,
+		name: "Powerlifting",
+		code: "powerlifting",
+		exerciseIds: [EX_SQUAT, EX_DEADLIFT],
+		metricIds: [METRIC_TECHNIQUE_STRENGTH],
+		isActive: true,
+	},
 ];
 
 export const MOCK_EXERCISES: Exercise[] = [
-  {
-    id: EX_EASY_RUN,
-    sportId: SPORT_RUNNING,
-    name: 'Easy Run',
-    requiredFactorIds: [FACTOR_HR, FACTOR_PACE],
-  },
-  {
-    id: EX_INTERVALS,
-    sportId: SPORT_RUNNING,
-    name: 'Track Intervals',
-    requiredFactorIds: [FACTOR_HR, FACTOR_PACE],
-  },
-  {
-    id: EX_LONG_RIDE,
-    sportId: SPORT_CYCLING,
-    name: 'Long Ride',
-    requiredFactorIds: [FACTOR_POWER, FACTOR_HR],
-  },
-  {
-    id: EX_FTP_TEST,
-    sportId: SPORT_CYCLING,
-    name: 'FTP Test',
-    requiredFactorIds: [FACTOR_POWER],
-  },
-  {
-    id: EX_FREESTYLE,
-    sportId: SPORT_SWIMMING,
-    name: 'Freestyle Drills',
-    requiredFactorIds: [FACTOR_TECHNIQUE, FACTOR_HR],
-  },
-  {
-    id: EX_SQUAT,
-    sportId: SPORT_STRENGTH,
-    name: 'Back Squat',
-    requiredFactorIds: [FACTOR_TECHNIQUE],
-  },
-  {
-    id: EX_DEADLIFT,
-    sportId: SPORT_STRENGTH,
-    name: 'Deadlift',
-    requiredFactorIds: [FACTOR_TECHNIQUE],
-  },
+	{
+		id: EX_EASY_RUN,
+		sportId: SPORT_RUNNING,
+		name: "Easy Run",
+		requiredFactorIds: [FACTOR_HR, FACTOR_PACE],
+	},
+	{
+		id: EX_INTERVALS,
+		sportId: SPORT_RUNNING,
+		name: "Track Intervals",
+		requiredFactorIds: [FACTOR_HR, FACTOR_PACE],
+	},
+	{
+		id: EX_LONG_RIDE,
+		sportId: SPORT_CYCLING,
+		name: "Long Ride",
+		requiredFactorIds: [FACTOR_POWER, FACTOR_HR],
+	},
+	{
+		id: EX_FTP_TEST,
+		sportId: SPORT_CYCLING,
+		name: "FTP Test",
+		requiredFactorIds: [FACTOR_POWER],
+	},
+	{
+		id: EX_FREESTYLE,
+		sportId: SPORT_SWIMMING,
+		name: "Freestyle Drills",
+		requiredFactorIds: [FACTOR_TECHNIQUE, FACTOR_HR],
+	},
+	{
+		id: EX_SQUAT,
+		sportId: SPORT_STRENGTH,
+		name: "Back Squat",
+		requiredFactorIds: [FACTOR_TECHNIQUE],
+	},
+	{
+		id: EX_DEADLIFT,
+		sportId: SPORT_STRENGTH,
+		name: "Deadlift",
+		requiredFactorIds: [FACTOR_TECHNIQUE],
+	},
 ];
 
 export const MOCK_FACTORS: Factor[] = [
-  {
-    id: FACTOR_HR,
-    categoryId: CAT_PHYSIO,
-    name: 'Heart Rate',
-    applicableSportIds: [],
-    appliesToAllSports: true,
-  },
-  {
-    id: FACTOR_POWER,
-    categoryId: CAT_PHYSIO,
-    name: 'Power (W)',
-    applicableSportIds: [SPORT_CYCLING, SPORT_TRIATHLON],
-    appliesToAllSports: false,
-  },
-  {
-    id: FACTOR_PACE,
-    categoryId: CAT_PHYSIO,
-    name: 'Pace',
-    applicableSportIds: [SPORT_RUNNING, SPORT_SWIMMING, SPORT_TRIATHLON],
-    appliesToAllSports: false,
-  },
-  {
-    id: FACTOR_ALTITUDE,
-    categoryId: CAT_ENVIRONMENT,
-    name: 'Altitude',
-    applicableSportIds: [SPORT_RUNNING, SPORT_CYCLING],
-    appliesToAllSports: false,
-  },
-  {
-    id: FACTOR_TECHNIQUE,
-    categoryId: CAT_TECHNIQUE,
-    name: 'Technique',
-    applicableSportIds: [],
-    appliesToAllSports: true,
-  },
+	{
+		id: FACTOR_HR,
+		categoryId: CAT_PHYSIO,
+		name: "Heart Rate",
+		applicableSportIds: [],
+		appliesToAllSports: true,
+	},
+	{
+		id: FACTOR_POWER,
+		categoryId: CAT_PHYSIO,
+		name: "Power (W)",
+		applicableSportIds: [SPORT_CYCLING, SPORT_TRIATHLON],
+		appliesToAllSports: false,
+	},
+	{
+		id: FACTOR_PACE,
+		categoryId: CAT_PHYSIO,
+		name: "Pace",
+		applicableSportIds: [SPORT_RUNNING, SPORT_SWIMMING, SPORT_TRIATHLON],
+		appliesToAllSports: false,
+	},
+	{
+		id: FACTOR_ALTITUDE,
+		categoryId: CAT_ENVIRONMENT,
+		name: "Altitude",
+		applicableSportIds: [SPORT_RUNNING, SPORT_CYCLING],
+		appliesToAllSports: false,
+	},
+	{
+		id: FACTOR_TECHNIQUE,
+		categoryId: CAT_TECHNIQUE,
+		name: "Technique",
+		applicableSportIds: [],
+		appliesToAllSports: true,
+	},
 ];
 
 export const MOCK_INTENSITY_METRICS: Metric[] = [
-  {
-    id: METRIC_HR_RUNNING,
-    name: 'Heart rate',
-    measure: 'bpm',
-  },
-  {
-    id: METRIC_PACE_RUNNING,
-    name: 'Pace',
-    measure: 'min/km',
-  },
-  {
-    id: METRIC_POWER_CYCLING,
-    name: 'Power',
-    measure: 'W',
-  },
-  {
-    id: METRIC_HR_CYCLING,
-    name: 'Cadence',
-    measure: 'rpm',
-  },
-  {
-    id: METRIC_PACE_SWIMMING,
-    name: 'Split pace',
-    measure: 'min/100m',
-  },
-  {
-    id: METRIC_TECHNIQUE_STRENGTH,
-    name: 'Load',
-    measure: 'kg',
-  },
+	{
+		id: METRIC_HR_RUNNING,
+		name: "Heart rate",
+		measure: "bpm",
+	},
+	{
+		id: METRIC_PACE_RUNNING,
+		name: "Pace",
+		measure: "min/km",
+	},
+	{
+		id: METRIC_POWER_CYCLING,
+		name: "Power",
+		measure: "W",
+	},
+	{
+		id: METRIC_HR_CYCLING,
+		name: "Cadence",
+		measure: "rpm",
+	},
+	{
+		id: METRIC_PACE_SWIMMING,
+		name: "Split pace",
+		measure: "min/100m",
+	},
+	{
+		id: METRIC_TECHNIQUE_STRENGTH,
+		name: "Load",
+		measure: "kg",
+	},
 ];
 
 export const MOCK_METRIC_UNIT_DEFINITIONS: MetricUnitDefinition[] = [
-  {
-    unitCode: 'm_per_s',
-    displayUnit: 'm/s',
-    quantityKind: 'speed',
-    hasVolume: true,
-  },
-  {
-    unitCode: 'km_per_h',
-    displayUnit: 'km/h',
-    quantityKind: 'speed',
-    hasVolume: true,
-  },
-  {
-    unitCode: 'min_per_100m',
-    displayUnit: 'min/100m',
-    quantityKind: 'pace',
-    hasVolume: true,
-  },
-  {
-    unitCode: 'rpm',
-    displayUnit: 'rpm',
-    quantityKind: 'cadence',
-    hasVolume: false,
-  },
+	{
+		unitCode: "m_per_s",
+		displayUnit: "m/s",
+		quantityKind: "speed",
+		hasVolume: true,
+	},
+	{
+		unitCode: "km_per_h",
+		displayUnit: "km/h",
+		quantityKind: "speed",
+		hasVolume: true,
+	},
+	{
+		unitCode: "min_per_100m",
+		displayUnit: "min/100m",
+		quantityKind: "pace",
+		hasVolume: true,
+	},
+	{
+		unitCode: "rpm",
+		displayUnit: "rpm",
+		quantityKind: "cadence",
+		hasVolume: false,
+	},
 ];
 
 const RUNNING_METRIC_IDS = [METRIC_HR_RUNNING, METRIC_PACE_RUNNING] as const;
@@ -279,108 +309,114 @@ const CYCLING_METRIC_IDS = [METRIC_POWER_CYCLING, METRIC_HR_CYCLING] as const;
 const SWIMMING_METRIC_IDS = [METRIC_PACE_SWIMMING] as const;
 const STRENGTH_METRIC_IDS = [METRIC_TECHNIQUE_STRENGTH] as const;
 
-function buildMetricViews(metricIds: readonly string[]): IntensityZonesMetric[] {
-  return metricIds
-    .map((metricId) => {
-      const metric = MOCK_INTENSITY_METRICS.find((item) => item.id === metricId);
-      return metric ? { id: metric.id, name: metric.name, measureType: metric.measure } : null;
-    })
-    .filter((metric): metric is IntensityZonesMetric => metric !== null);
+function buildMetricViews(
+	metricIds: readonly string[],
+): IntensityZonesMetric[] {
+	return metricIds
+		.map((metricId) => {
+			const metric = MOCK_INTENSITY_METRICS.find(
+				(item) => item.id === metricId,
+			);
+			return metric
+				? { id: metric.id, name: metric.name, measureType: metric.measure }
+				: null;
+		})
+		.filter((metric): metric is IntensityZonesMetric => metric !== null);
 }
 
 const ROAD_RUNNING_ZONES: IntensityZone[] = [
-  {
-    id: '77777777-7777-7777-7777-777777777701',
-    sequenceOrder: 0,
-    zoneNumber: 0,
-    subzoneCode: 'A',
-    label: 'Z0A',
-    metricValues: [
-      { metricId: METRIC_HR_RUNNING, lowerValue: 0, upperValue: 120 },
-      { metricId: METRIC_PACE_RUNNING, lowerValue: 0, upperValue: 6 },
-    ],
-  },
-  {
-    id: '77777777-7777-7777-7777-777777777702',
-    sequenceOrder: 1,
-    zoneNumber: 0,
-    subzoneCode: 'B',
-    label: 'Z0B',
-    metricValues: [
-      { metricId: METRIC_HR_RUNNING, lowerValue: 120, upperValue: 140 },
-      { metricId: METRIC_PACE_RUNNING, lowerValue: 6, upperValue: 5.5 },
-    ],
-  },
+	{
+		id: "77777777-7777-7777-7777-777777777701",
+		sequenceOrder: 0,
+		zoneNumber: 0,
+		subzoneCode: "A",
+		label: "Z0A",
+		metricValues: [
+			{ metricId: METRIC_HR_RUNNING, lowerValue: 0, upperValue: 120 },
+			{ metricId: METRIC_PACE_RUNNING, lowerValue: 0, upperValue: 6 },
+		],
+	},
+	{
+		id: "77777777-7777-7777-7777-777777777702",
+		sequenceOrder: 1,
+		zoneNumber: 0,
+		subzoneCode: "B",
+		label: "Z0B",
+		metricValues: [
+			{ metricId: METRIC_HR_RUNNING, lowerValue: 120, upperValue: 140 },
+			{ metricId: METRIC_PACE_RUNNING, lowerValue: 6, upperValue: 5.5 },
+		],
+	},
 ];
 
 const ROAD_CYCLING_ZONES: IntensityZone[] = [
-  {
-    id: '77777777-7777-7777-7777-777777777703',
-    sequenceOrder: 0,
-    zoneNumber: 0,
-    subzoneCode: null,
-    label: 'Z0',
-    metricValues: [
-      { metricId: METRIC_POWER_CYCLING, lowerValue: 0, upperValue: 180 },
-      { metricId: METRIC_HR_CYCLING, lowerValue: 0, upperValue: 120 },
-    ],
-  },
+	{
+		id: "77777777-7777-7777-7777-777777777703",
+		sequenceOrder: 0,
+		zoneNumber: 0,
+		subzoneCode: null,
+		label: "Z0",
+		metricValues: [
+			{ metricId: METRIC_POWER_CYCLING, lowerValue: 0, upperValue: 180 },
+			{ metricId: METRIC_HR_CYCLING, lowerValue: 0, upperValue: 120 },
+		],
+	},
 ];
 
 export const MOCK_INTENSITY_ZONES: IntensityZonesView[] = [
-  {
-    disciplineId: DISC_ROAD_RUNNING,
-    metrics: buildMetricViews(RUNNING_METRIC_IDS),
-    zones: ROAD_RUNNING_ZONES,
-  },
-  {
-    disciplineId: DISC_ROAD_CYCLING,
-    metrics: buildMetricViews(CYCLING_METRIC_IDS),
-    zones: ROAD_CYCLING_ZONES,
-  },
-  {
-    disciplineId: DISC_POOL_SWIMMING,
-    metrics: buildMetricViews(SWIMMING_METRIC_IDS),
-    zones: [],
-  },
-  {
-    disciplineId: DISC_POWERLIFTING,
-    metrics: buildMetricViews(STRENGTH_METRIC_IDS),
-    zones: [],
-  },
+	{
+		disciplineId: DISC_ROAD_RUNNING,
+		metrics: buildMetricViews(RUNNING_METRIC_IDS),
+		zones: ROAD_RUNNING_ZONES,
+	},
+	{
+		disciplineId: DISC_ROAD_CYCLING,
+		metrics: buildMetricViews(CYCLING_METRIC_IDS),
+		zones: ROAD_CYCLING_ZONES,
+	},
+	{
+		disciplineId: DISC_POOL_SWIMMING,
+		metrics: buildMetricViews(SWIMMING_METRIC_IDS),
+		zones: [],
+	},
+	{
+		disciplineId: DISC_POWERLIFTING,
+		metrics: buildMetricViews(STRENGTH_METRIC_IDS),
+		zones: [],
+	},
 ];
 
 export const MOCK_SUPPORTED_LOCALES: SupportedLocale[] = [
-  {
-    code: 'en',
-    label: 'English',
-    fallbackLocale: null,
-    isActive: true,
-    isSource: true,
-    sortOrder: 0,
-  },
-  {
-    code: 'es',
-    label: 'Español',
-    fallbackLocale: 'en',
-    isActive: true,
-    isSource: false,
-    sortOrder: 1,
-  },
-  {
-    code: 'ca',
-    label: 'Català',
-    fallbackLocale: 'es',
-    isActive: true,
-    isSource: false,
-    sortOrder: 2,
-  },
-  {
-    code: 'fr',
-    label: 'Français',
-    fallbackLocale: 'en',
-    isActive: true,
-    isSource: false,
-    sortOrder: 3,
-  },
+	{
+		code: "en",
+		label: "English",
+		fallbackLocale: null,
+		isActive: true,
+		isSource: true,
+		sortOrder: 0,
+	},
+	{
+		code: "es",
+		label: "Español",
+		fallbackLocale: "en",
+		isActive: true,
+		isSource: false,
+		sortOrder: 1,
+	},
+	{
+		code: "ca",
+		label: "Català",
+		fallbackLocale: "es",
+		isActive: true,
+		isSource: false,
+		sortOrder: 2,
+	},
+	{
+		code: "fr",
+		label: "Français",
+		fallbackLocale: "en",
+		isActive: true,
+		isSource: false,
+		sortOrder: 3,
+	},
 ];
