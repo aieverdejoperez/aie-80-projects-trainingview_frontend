@@ -44,7 +44,14 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Icon } from "@shared/ui";
 import { cn } from "@shared/utils/cn";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import {
+	MultiSelectField,
+	Option,
+	SelectField,
+} from "./sports-catalog-form/fields";
+import { useCatalogFormOptions } from "./sports-catalog-form/use-catalog-form-options";
+import { submitCatalogForm } from "./sports-catalog-form/use-catalog-submit";
 
 // CMP-SportsCatalogFormModal — modal único create/edit para las 5 entidades del
 // Catálogo de deportes (Sport · Discipline · Exercise · Factor). Patrón back-office:
@@ -62,11 +69,6 @@ type Entity = CatalogEntity;
 // guard de fronteras (B7) prohíbe hexadecimales literales fuera del sistema de diseño,
 // y esto no es un color de marca ni un token.
 const COLOR_PICKER_START = `#${"9".repeat(6)}`;
-
-interface Option {
-	value: string;
-	label: string;
-}
 
 interface SportsCatalogFormModalProps {
 	entity: Entity;
@@ -159,9 +161,30 @@ export function SportsCatalogFormModal({
 	const [nestedCreateEntity, setNestedCreateEntity] = useState<Entity | null>(
 		null,
 	);
-	const [nestedInitialData, setNestedInitialData] = useState<any>(null);
+	const [nestedInitialData, setNestedInitialData] = useState<Partial<
+		| Sport
+		| Discipline
+		| Exercise
+		| Metric
+		| Factor
+		| FactorCategory
+		| ExerciseDefinition
+		| ExerciseVariant
+	> | null>(null);
 
-	const handleCreateNested = (entity: Entity, data?: any) => {
+	const handleCreateNested = (
+		entity: Entity,
+		data?: Partial<
+			| Sport
+			| Discipline
+			| Exercise
+			| Metric
+			| Factor
+			| FactorCategory
+			| ExerciseDefinition
+			| ExerciseVariant
+		>,
+	) => {
 		setNestedCreateEntity(entity);
 		setNestedInitialData(data);
 	};
@@ -279,29 +302,18 @@ export function SportsCatalogFormModal({
 		}
 	}, [open, editing, initialData, entity]);
 
-	const multiOptions: Option[] = useMemo(() => {
-		if (entity === "discipline")
-			return exercises
-				.filter((e) => !sportId || e.sportId === sportId)
-				.map((e) => ({ value: e.id, label: e.name }));
-		if (entity === "exercise")
-			return factors.map((f) => ({ value: f.id, label: f.name }));
-		if (entity === "factor")
-			return sports.map((s) => ({ value: s.id, label: s.name }));
-		if (entity === "exerciseVariant") {
-			const exercise = exercises.find((e) => e.id === exerciseId);
-			const eSportId = exercise?.sportId;
-			return factors
-				.filter(
-					(f) =>
-						!eSportId ||
-						f.appliesToAllSports ||
-						f.applicableSportIds.includes(eSportId),
-				)
-				.map((f) => ({ value: f.id, label: f.name }));
-		}
-		return [];
-	}, [entity, exercises, factors, sports, sportId, exerciseId]);
+	const { multiOptions, disciplineMetricOptions, metricUnitOptions } =
+		useCatalogFormOptions({
+			entity,
+			sportId,
+			exerciseId,
+			exercises,
+			factors,
+			sports,
+			metrics,
+			metricUnitDefinitions,
+			metricUnitDisplayByCode,
+		});
 
 	const multiLabel =
 		entity === "discipline"
@@ -309,23 +321,6 @@ export function SportsCatalogFormModal({
 			: entity === "exerciseVariant"
 				? "Factores requeridos (opcional)"
 				: "Deportes aplicables (opcional · vacío = todos)";
-
-	const disciplineMetricOptions: Option[] = useMemo(() => {
-		if (entity !== "discipline") return [];
-		return metrics.map((metric) => ({
-			value: metric.id,
-			label: `${metric.name} · ${metricUnitDisplayByCode.get(metric.measure) ?? metric.measure}`,
-		}));
-	}, [entity, metricUnitDisplayByCode, metrics]);
-
-	const metricUnitOptions: Option[] = useMemo(
-		() =>
-			metricUnitDefinitions.rows.map((unit) => ({
-				value: unit.unitCode,
-				label: `${unit.displayUnit}`,
-			})),
-		[metricUnitDefinitions.rows],
-	);
 
 	const metricUnitValue = measure;
 
@@ -345,80 +340,22 @@ export function SportsCatalogFormModal({
 	}
 
 	async function handleSubmit() {
-		setError(null);
-		setFieldError(null);
-
-		// Construye + valida el payload con el schema Zod del contrato.
 		try {
-			if (entity === "sport") {
-				// Alta: "sin color" es `null` — el deporte NO tiene color, que no es lo
-				// mismo que pedir que se lo quiten.
-				const input = CreateSportRequestSchema.parse({ name, code, colorHex });
-				if (editing) {
-					// Edición: `null` significa "no toques el color" y dejaría el que ya
-					// tenía. Quitarlo se pide con cadena vacía, a propósito y explícito.
-					// Ver las tres lecturas de `colorHex` en el contrato.
-					await updateSport({
-						...input,
-						id: editing.id,
-						colorHex: input.colorHex ?? SPORT_COLOR_CLEAR,
-					});
-				} else await createSport(input);
-			} else if (entity === "discipline") {
-				const input = CreateDisciplineRequestSchema.parse({
-					sportId,
-					name,
-					code,
-					exerciseIds: multi,
-					metricIds,
-				});
-				if (editing) await updateDiscipline({ ...input, id: editing.id });
-				else await createDiscipline(input);
-			} else if (entity === "exercise") {
-				const input = CreateExerciseRequestSchema.parse({
-					sportId,
-					name,
-					requiredFactorIds: [], // ADR: Los factores van en la variante, no en el ejercicio
-				});
-				if (editing) await updateExercise({ ...input, id: editing.id });
-				else await createExercise(input);
-			} else if (entity === "factor") {
-				const input = CreateFactorRequestSchema.parse({
-					categoryId,
-					name,
-					applicableSportIds: multi,
-				});
-				if (editing) await updateFactor({ ...input, id: editing.id });
-				else await createFactor(input);
-			} else if (entity === "metric") {
-				const input = CreateMetricRequestSchema.parse({
-					name,
-					measure,
-				});
-				if (editing) await updateMetric({ ...input, id: editing.id });
-				else await createMetric(input);
-			} else if (entity === "exerciseDefinition") {
-				const input = CreateExerciseDefinitionRequestSchema.parse({
-					disciplineId,
-					name,
-				});
-				if (editing)
-					await updateExerciseDefinition({ ...input, id: editing.id });
-				else await createExerciseDefinition(input);
-			} else if (entity === "exerciseVariant") {
-				const input = CreateExerciseVariantRequestSchema.parse({
-					exerciseId,
-					name,
-					requiredFactorIds: multi,
-					disciplineIds,
-				});
-				if (editing) await updateExerciseVariant({ ...input, id: editing.id });
-				else await createExerciseVariant(input);
-			} else {
-				const input = CreateFactorCategoryRequestSchema.parse({ name });
-				if (editing) await updateFactorCategory({ ...input, id: editing.id });
-				else await createFactorCategory(input);
-			}
+			await submitCatalogForm({
+				entity,
+				editing,
+				name,
+				code,
+				colorHex,
+				sportId,
+				categoryId,
+				disciplineId,
+				exerciseId,
+				measure,
+				multi,
+				disciplineIds,
+				metricIds,
+			});
 		} catch (err) {
 			// ZodError → mensaje de campo; resto → error genérico de red.
 			if (err && typeof err === "object" && "issues" in err) {
@@ -850,163 +787,5 @@ export function SportsCatalogFormModal({
 				/>
 			)}
 		</Dialog.Root>
-	);
-}
-
-// ── Sub-componentes de campo (tokens · sin primitivas nuevas) ────────────────
-
-function Field({
-	label,
-	children,
-	action,
-}: {
-	label: string;
-	children: ReactNode;
-	action?: ReactNode;
-}) {
-	return (
-		<div className="flex flex-col gap-1.5">
-			<div className="flex items-center justify-between">
-				<span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-					{label}
-				</span>
-				{action}
-			</div>
-			{children}
-		</div>
-	);
-}
-
-function SelectField({
-	label,
-	value,
-	onChange,
-	options,
-	placeholder,
-	disabled,
-	action,
-}: {
-	label: string;
-	value: string;
-	onChange: (v: string) => void;
-	options: Option[];
-	placeholder: string;
-	disabled?: boolean;
-	action?: ReactNode;
-}) {
-	return (
-		<Field label={label} action={action}>
-			<select
-				value={value}
-				disabled={disabled}
-				onChange={(e) => onChange(e.target.value)}
-				className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
-			>
-				<option value="">{placeholder}</option>
-				{options.map((o) => (
-					<option key={o.value} value={o.value}>
-						{o.label}
-					</option>
-				))}
-			</select>
-		</Field>
-	);
-}
-
-function MultiSelectField({
-	label,
-	options,
-	selected,
-	onToggle,
-	disabled,
-	action,
-}: {
-	label: string;
-	options: Option[];
-	selected: string[];
-	onToggle: (v: string) => void;
-	disabled?: boolean;
-	action?: ReactNode;
-}) {
-	const [search, setSearch] = useState("");
-
-	const filteredOptions = useMemo(() => {
-		if (!search.trim()) return options;
-		const lowerSearch = search.toLowerCase();
-		return options.filter((o) => o.label.toLowerCase().includes(lowerSearch));
-	}, [options, search]);
-
-	return (
-		<Field label={label} action={action}>
-			{options.length === 0 ? (
-				<p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[11.5px] text-[color:var(--color-text-muted)]">
-					Sin opciones disponibles.
-				</p>
-			) : (
-				<div className="flex flex-col gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-2">
-					{options.length > 5 && (
-						<div className="relative">
-							<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[color:var(--color-text-muted)]">
-								<Icon name="search" size={12} strokeWidth={2} />
-							</div>
-							<input
-								type="text"
-								value={search}
-								onChange={(e) => setSearch(e.target.value)}
-								disabled={disabled}
-								placeholder="Buscar..."
-								className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-8 pr-3 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
-							/>
-						</div>
-					)}
-					<div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
-						{filteredOptions.length === 0 ? (
-							<p className="px-2 py-1.5 text-[11.5px] text-[color:var(--color-text-muted)]">
-								No hay resultados para "{search}"
-							</p>
-						) : (
-							filteredOptions.map((o) => {
-								const checked = selected.includes(o.value);
-								return (
-									<button
-										key={o.value}
-										type="button"
-										disabled={disabled}
-										onClick={() => onToggle(o.value)}
-										aria-pressed={checked}
-										className={cn(
-											"flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] transition-colors disabled:opacity-60",
-											checked
-												? "bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]"
-												: "text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)]",
-										)}
-									>
-										<span
-											aria-hidden="true"
-											className={cn(
-												"flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border",
-												checked
-													? "border-[color:var(--color-primary)] bg-[color:var(--color-primary)]"
-													: "border-[color:var(--color-border)]",
-											)}
-											style={
-												checked
-													? { color: "var(--color-on-primary)" }
-													: undefined
-											}
-										>
-											{checked && (
-												<Icon name="check" size={11} strokeWidth={3} />
-											)}
-										</span>
-										{o.label}
-									</button>
-								);
-							})
-						)}
-					</div>
-				</div>
-			)}
-		</Field>
 	);
 }
