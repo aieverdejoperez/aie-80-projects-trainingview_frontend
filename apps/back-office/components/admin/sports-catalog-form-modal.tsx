@@ -187,7 +187,7 @@ export function SportsCatalogFormModal({
   const multiLabel =
     entity === 'discipline'
       ? 'Ejercicios (opcional)'
-      : (entity === 'exercise' || entity === 'exerciseVariant')
+      : entity === 'exerciseVariant'
         ? 'Factores requeridos (opcional)'
         : 'Deportes aplicables (opcional · vacío = todos)';
 
@@ -257,7 +257,7 @@ export function SportsCatalogFormModal({
         const input = CreateExerciseRequestSchema.parse({
           sportId,
           name,
-          requiredFactorIds: multi,
+          requiredFactorIds: [], // ADR: Los factores van en la variante, no en el ejercicio
         });
         if (editing) await updateExercise({ ...input, id: editing.id });
         else await createExercise(input);
@@ -477,7 +477,7 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {/* Ejercicio Definition (exerciseVariant) */}
+            {/* Ejercicio Base (exerciseVariant) */}
             {entity === 'exerciseVariant' && (
               <SelectField
                 label="Ejercicio Base"
@@ -485,7 +485,7 @@ export function SportsCatalogFormModal({
                 onChange={setExerciseId}
                 disabled={submitting}
                 placeholder="Selecciona un ejercicio base…"
-                options={exerciseDefinitions.map((d) => ({ value: d.id, label: d.name }))}
+                options={exercises.map((e) => ({ value: e.id, label: e.name }))}
               />
             )}
 
@@ -525,8 +525,8 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {/* Multi-select (discipline · exercise · factor · exerciseVariant) */}
-            {(entity === 'discipline' || entity === 'exercise' || entity === 'factor' || entity === 'exerciseVariant') && (
+            {/* Multi-select (discipline · factor · exerciseVariant) */}
+            {(entity === 'discipline' || entity === 'factor' || entity === 'exerciseVariant') && (
               <MultiSelectField
                 label={multiLabel}
                 options={multiOptions}

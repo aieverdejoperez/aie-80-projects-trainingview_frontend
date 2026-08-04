@@ -6,7 +6,7 @@ import { cn } from '@shared/utils/cn';
 import { useCatalog, type CatalogRow, type CatalogEntity } from './catalog-context';
 import type { SportsCatalogDict } from '@/lib/i18n-admin';
 
-type NodeType = 'root' | 'sport' | 'group' | 'discipline' | 'exercise' | 'exerciseVariant' | 'variantDetail' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
+type NodeType = 'root' | 'sport' | 'group' | 'discipline' | 'disciplineDetail' | 'exercise' | 'exerciseVariant' | 'variantDetail' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
 
 interface ProNode {
   id: string;
@@ -59,7 +59,23 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
           depth: 3,
           entity: d,
           entityType: 'discipline' as CatalogEntity,
-          children: [],
+          children: [
+            {
+              id: `disc_detail_${d.id}`,
+              type: 'disciplineDetail' as NodeType,
+              name: `Detalle ${d.name}`,
+              depth: 4,
+              entity: d,
+              entityType: null,
+              children: [],
+              meta: {
+                discipline: d,
+                exercises: exercises.rows.filter(e => d.exerciseIds?.includes(e.id)),
+                metrics: metrics.rows.filter(m => d.metricIds?.includes(m.id)),
+                sportColor,
+              },
+            }
+          ],
           meta: { ...d, sportColor },
         };
       });
@@ -245,6 +261,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
       case 'sport': return t.tabs.sports;
       case 'group': return 'Agrupación';
       case 'discipline': return t.tabs.disciplines;
+      case 'disciplineDetail': return 'Detalle';
       case 'exercise': return 'Ejercicio';
       case 'exerciseVariant': return 'Variante de ejercicio';
       case 'variantDetail': return 'Detalle';
@@ -283,6 +300,94 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
               if (opacity > 0) {
                 rowBgColor = `color-mix(in srgb, ${row.meta.sportColor} ${opacity}%, transparent)`;
               }
+            }
+
+            if (row.type === 'disciplineDetail') {
+              const discipline = row.meta?.discipline as CatalogRow & { id: string };
+              const dExercises = (row.meta?.exercises ?? []) as CatalogRow[];
+              const dMetrics = (row.meta?.metrics ?? []) as CatalogRow[];
+
+              return (
+                <tr key={row.id} className="border-t border-[color:var(--color-border-soft)]/60 bg-[color:var(--color-surface-muted)]/30" style={{ backgroundColor: rowBgColor }}>
+                  <td colSpan={4} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-6" style={{ paddingLeft: `${row.depth * 1.25}rem` }}>
+                      {/* Izquierda: Ejercicios (Filtro Grueso) */}
+                      <div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
+                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
+                          <div className="flex items-center gap-2">
+                            <Icon name="list" size={14} className="text-[color:var(--color-primary-deep)]" />
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+                              Ejercicios ({dExercises.length})
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (discipline) openEdit('discipline', discipline);
+                            }}
+                            className="inline-flex h-6 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[10px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] shadow-2xs"
+                          >
+                            <Icon name="pencil" size={10} strokeWidth={2.5} /> Editar
+                          </button>
+                        </div>
+                        {dExercises.length === 0 ? (
+                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin ejercicios asignados</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {dExercises.map((e) => (
+                              <span
+                                key={e.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
+                                {e.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Derecha: Métricas */}
+                      <div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
+                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
+                          <div className="flex items-center gap-2">
+                            <Icon name="activity" size={14} className="text-[color:var(--color-primary-deep)]" />
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+                              Métricas ({dMetrics.length})
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (discipline) openEdit('discipline', discipline);
+                            }}
+                            className="inline-flex h-6 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[10px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] shadow-2xs"
+                          >
+                            <Icon name="pencil" size={10} strokeWidth={2.5} /> Editar
+                          </button>
+                        </div>
+                        {dMetrics.length === 0 ? (
+                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin métricas asignadas</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {dMetrics.map((m) => (
+                              <span
+                                key={m.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
+                                {m.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              );
             }
 
             if (row.type === 'variantDetail') {
