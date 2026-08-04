@@ -6,7 +6,7 @@ import { cn } from '@shared/utils/cn';
 import { useCatalog, type CatalogRow, type CatalogEntity } from './catalog-context';
 import type { SportsCatalogDict } from '@/lib/i18n-admin';
 
-type NodeType = 'root' | 'sport' | 'discipline' | 'exercise' | 'exerciseVariant' | 'variantDetail' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
+type NodeType = 'root' | 'sport' | 'group' | 'discipline' | 'exercise' | 'exerciseVariant' | 'variantDetail' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
 
 interface ProNode {
   id: string;
@@ -51,62 +51,89 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
       const sportDisciplines = disciplines.rows.filter((d) => d.sportId === sport.id);
       const sportExercises = exercises.rows.filter((e) => e.sportId === sport.id);
 
-      const children: ProNode[] = [
-        ...sportDisciplines.map((d) => {
-          return {
-            id: `disc_${d.id}`,
-            type: 'discipline' as NodeType,
-            name: d.name,
-            depth: 2,
-            entity: d,
-            entityType: 'discipline' as CatalogEntity,
-            children: [],
-            meta: { ...d, sportColor },
-          };
-        }),
-        ...sportExercises.map((e) => {
-          const eVariants = exerciseVariants.rows.filter(v => v.exerciseId === e.id);
-          return {
-            id: `exec_${e.id}`,
-            type: 'exercise' as NodeType,
-            name: e.name,
-            depth: 2,
-            entity: e,
-            entityType: 'exercise' as CatalogEntity,
-            children: eVariants.map(v => {
-              const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
-              const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
-              return {
-                id: `var_${v.id}`,
-                type: 'exerciseVariant' as NodeType,
-                name: v.name,
-                depth: 3,
-                entity: v,
-                entityType: 'exerciseVariant' as CatalogEntity,
-                meta: { ...v, sportColor },
-                children: [
-                  {
-                    id: `var_detail_${v.id}`,
-                    type: 'variantDetail' as NodeType,
-                    name: `Detalle ${v.name}`,
-                    depth: 4,
-                    entity: v,
-                    entityType: null,
-                    children: [],
-                    meta: {
-                      variant: v,
-                      factors: vFactors,
-                      disciplines: vDisciplines,
-                      sportColor,
-                    },
+      const disciplineChildren: ProNode[] = sportDisciplines.map((d) => {
+        return {
+          id: `disc_${d.id}`,
+          type: 'discipline' as NodeType,
+          name: d.name,
+          depth: 3,
+          entity: d,
+          entityType: 'discipline' as CatalogEntity,
+          children: [],
+          meta: { ...d, sportColor },
+        };
+      });
+
+      const exerciseChildren: ProNode[] = sportExercises.map((e) => {
+        const eVariants = exerciseVariants.rows.filter(v => v.exerciseId === e.id);
+        return {
+          id: `exec_${e.id}`,
+          type: 'exercise' as NodeType,
+          name: e.name,
+          depth: 3,
+          entity: e,
+          entityType: 'exercise' as CatalogEntity,
+          children: eVariants.map(v => {
+            const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
+            const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
+            return {
+              id: `var_${v.id}`,
+              type: 'exerciseVariant' as NodeType,
+              name: v.name,
+              depth: 4,
+              entity: v,
+              entityType: 'exerciseVariant' as CatalogEntity,
+              meta: { ...v, sportColor },
+              children: [
+                {
+                  id: `var_detail_${v.id}`,
+                  type: 'variantDetail' as NodeType,
+                  name: `Detalle ${v.name}`,
+                  depth: 5,
+                  entity: v,
+                  entityType: null,
+                  children: [],
+                  meta: {
+                    variant: v,
+                    factors: vFactors,
+                    disciplines: vDisciplines,
+                    sportColor,
                   },
-                ],
-              };
-            }),
-            meta: { ...e, sportColor },
-          };
-        }),
-      ];
+                },
+              ],
+            };
+          }),
+          meta: { ...e, sportColor },
+        };
+      });
+
+      const children: ProNode[] = [];
+      
+      if (disciplineChildren.length > 0) {
+        children.push({
+          id: `sport_${sport.id}_disc_group`,
+          type: 'group' as NodeType,
+          name: 'Modalidades',
+          depth: 2,
+          entity: null,
+          entityType: null,
+          children: disciplineChildren,
+          meta: { sportColor, isGroup: true },
+        });
+      }
+      
+      if (exerciseChildren.length > 0) {
+        children.push({
+          id: `sport_${sport.id}_exec_group`,
+          type: 'group' as NodeType,
+          name: 'Ejercicios',
+          depth: 2,
+          entity: null,
+          entityType: null,
+          children: exerciseChildren,
+          meta: { sportColor, isGroup: true },
+        });
+      }
 
       return {
         id: `sport_${sport.id}`,
@@ -216,6 +243,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
   const getTypeName = (type: NodeType) => {
     switch (type) {
       case 'sport': return t.tabs.sports;
+      case 'group': return 'Agrupación';
       case 'discipline': return t.tabs.disciplines;
       case 'exercise': return 'Ejercicio';
       case 'exerciseVariant': return 'Variante de ejercicio';
@@ -247,9 +275,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             if (row.meta && 'sportColor' in row.meta && row.meta.sportColor) {
               let opacity = 0;
               if (row.depth === 1) opacity = 15;
-              else if (row.depth === 2) opacity = 8;
-              else if (row.depth === 3) opacity = 4;
-              else if (row.depth === 4) opacity = 2;
+              else if (row.depth === 2) opacity = 10;
+              else if (row.depth === 3) opacity = 7;
+              else if (row.depth === 4) opacity = 4;
+              else if (row.depth === 5) opacity = 2;
               
               if (opacity > 0) {
                 rowBgColor = `color-mix(in srgb, ${row.meta.sportColor} ${opacity}%, transparent)`;
@@ -384,7 +413,8 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       </button>
                     ) : (
                       <span className={cn(
-                        "flex items-center gap-1.5 text-[color:var(--color-text-strong)] font-bold",
+                        "flex items-center gap-1.5 text-[color:var(--color-text-strong)]",
+                        row.type === 'group' ? "font-bold text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]" : "font-bold",
                         row.meta && 'isActive' in row.meta && !row.meta.isActive && "text-[color:var(--color-text-muted)] line-through decoration-[1.5px]"
                       )}
                       style={{ color: row.type === 'sport' && row.meta?.colorHex ? (row.meta.colorHex as string) : undefined }}
