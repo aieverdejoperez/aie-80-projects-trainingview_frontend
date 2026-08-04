@@ -156,6 +156,16 @@ export function SportsCatalogFormModal({
 	const [error, setError] = useState<string | null>(null);
 	const [fieldError, setFieldError] = useState<string | null>(null);
 
+	const [nestedCreateEntity, setNestedCreateEntity] = useState<Entity | null>(
+		null,
+	);
+	const [nestedInitialData, setNestedInitialData] = useState<any>(null);
+
+	const handleCreateNested = (entity: Entity, data?: any) => {
+		setNestedCreateEntity(entity);
+		setNestedInitialData(data);
+	};
+
 	// Hidrata el form al abrir (edición → valores actuales · creación → vacío).
 	useEffect(() => {
 		if (!open) return;
@@ -625,6 +635,15 @@ export function SportsCatalogFormModal({
 								disabled={submitting}
 								placeholder="Selecciona un ejercicio base…"
 								options={exercises.map((e) => ({ value: e.id, label: e.name }))}
+								action={
+									<button
+										type="button"
+										onClick={() => handleCreateNested("exercise")}
+										className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+									>
+										Crear nuevo
+									</button>
+								}
 							/>
 						)}
 
@@ -678,6 +697,29 @@ export function SportsCatalogFormModal({
 									selected={multi}
 									onToggle={toggleMulti}
 									disabled={submitting}
+									action={
+										actionContext === "assign_exercises" ? (
+											<button
+												type="button"
+												onClick={() =>
+													handleCreateNested("exercise", { sportId })
+												}
+												className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+											>
+												Crear nuevo
+											</button>
+										) : actionContext === "assign_factors" ? (
+											<button
+												type="button"
+												onClick={() =>
+													handleCreateNested("factor", { sportId })
+												}
+												className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+											>
+												Crear nuevo
+											</button>
+										) : undefined
+									}
 								/>
 							)}
 
@@ -698,6 +740,19 @@ export function SportsCatalogFormModal({
 										)
 									}
 									disabled={submitting}
+									action={
+										actionContext === "assign_disciplines" ? (
+											<button
+												type="button"
+												onClick={() =>
+													handleCreateNested("discipline", { sportId })
+												}
+												className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+											>
+												Crear nueva
+											</button>
+										) : undefined
+									}
 								/>
 							)}
 
@@ -715,6 +770,17 @@ export function SportsCatalogFormModal({
 										)
 									}
 									disabled={submitting}
+									action={
+										actionContext === "assign_metrics" ? (
+											<button
+												type="button"
+												onClick={() => handleCreateNested("metric")}
+												className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+											>
+												Crear nueva
+											</button>
+										) : undefined
+									}
 								/>
 							)}
 
@@ -763,18 +829,49 @@ export function SportsCatalogFormModal({
 					</footer>
 				</Dialog.Content>
 			</Dialog.Portal>
+
+			{nestedCreateEntity && (
+				<SportsCatalogFormModal
+					entity={nestedCreateEntity}
+					open={true}
+					onOpenChange={(open) => {
+						if (!open) setNestedCreateEntity(null);
+					}}
+					editing={null}
+					initialData={nestedInitialData}
+					onSaved={onSaved}
+					sports={sports}
+					exercises={exercises}
+					metrics={metrics}
+					factors={factors}
+					categories={categories}
+					disciplines={disciplines}
+					exerciseDefinitions={exerciseDefinitions}
+				/>
+			)}
 		</Dialog.Root>
 	);
 }
 
 // ── Sub-componentes de campo (tokens · sin primitivas nuevas) ────────────────
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+	label,
+	children,
+	action,
+}: {
+	label: string;
+	children: ReactNode;
+	action?: ReactNode;
+}) {
 	return (
 		<div className="flex flex-col gap-1.5">
-			<span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-				{label}
-			</span>
+			<div className="flex items-center justify-between">
+				<span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
+					{label}
+				</span>
+				{action}
+			</div>
 			{children}
 		</div>
 	);
@@ -787,6 +884,7 @@ function SelectField({
 	options,
 	placeholder,
 	disabled,
+	action,
 }: {
 	label: string;
 	value: string;
@@ -794,9 +892,10 @@ function SelectField({
 	options: Option[];
 	placeholder: string;
 	disabled?: boolean;
+	action?: ReactNode;
 }) {
 	return (
-		<Field label={label}>
+		<Field label={label} action={action}>
 			<select
 				value={value}
 				disabled={disabled}
@@ -820,12 +919,14 @@ function MultiSelectField({
 	selected,
 	onToggle,
 	disabled,
+	action,
 }: {
 	label: string;
 	options: Option[];
 	selected: string[];
 	onToggle: (v: string) => void;
 	disabled?: boolean;
+	action?: ReactNode;
 }) {
 	const [search, setSearch] = useState("");
 
@@ -836,7 +937,7 @@ function MultiSelectField({
 	}, [options, search]);
 
 	return (
-		<Field label={label}>
+		<Field label={label} action={action}>
 			{options.length === 0 ? (
 				<p className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[11.5px] text-[color:var(--color-text-muted)]">
 					Sin opciones disponibles.
