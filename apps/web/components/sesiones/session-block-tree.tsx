@@ -123,7 +123,17 @@ function splitStyleAndMaterial(raw: string): {
   return { strokes, embeddedMaterial };
 }
 
-const INFO_ICON: Record<V6InfoPrefix, React.ComponentType<{ className?: string }>> = {
+/**
+ * Icono por prefijo de info-line.
+ *
+ * El tipo es `Partial<Record<…>>` A PROPÓSITO: aunque `V6InfoPrefix` sea una unión cerrada,
+ * los nodos llegan de datos (fixtures, store, bloques generados por SIKU) y ahí puede venir
+ * cualquier cadena. Tipándolo como `Record` completo, TypeScript daba por hecho que el
+ * acceso siempre devuelve un componente, y un prefijo inesperado devolvía `undefined`:
+ * React recibía `<undefined />` y tiraba la pantalla entera con "Element type is invalid".
+ * Con `Partial`, el compilador obliga a resolver el caso ausente en cada uso.
+ */
+const INFO_ICON: Partial<Record<V6InfoPrefix, React.ComponentType<{ className?: string }>>> = {
   Variación: Layers,
   Patrón: Repeat,
   'Patrón progresivo': Repeat,
@@ -834,7 +844,9 @@ function ExerciseRowCells({
   const totalChip = totalMeters != null && totalMeters > 0 ? formatMeters(totalMeters) : null;
 
   if (node.kind === 'info') {
-    const Icon = node.prefix ? INFO_ICON[node.prefix] : Sparkles;
+    // `??` sobre el resultado del mapa, no sobre `node.prefix`: el fallback tiene que
+    // cubrir también el prefijo que existe pero no está en el catálogo.
+    const Icon = (node.prefix ? INFO_ICON[node.prefix] : undefined) ?? Sparkles;
     return (
       <div
         role="treeitem"
@@ -1012,7 +1024,9 @@ export function BlockHeaderRow({
   const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
 
   if (node.kind === 'info') {
-    const Icon = node.prefix ? INFO_ICON[node.prefix] : Sparkles;
+    // `??` sobre el resultado del mapa, no sobre `node.prefix`: el fallback tiene que
+    // cubrir también el prefijo que existe pero no está en el catálogo.
+    const Icon = (node.prefix ? INFO_ICON[node.prefix] : undefined) ?? Sparkles;
     return (
       <div className="flex flex-1 items-center gap-1.5 text-xs text-[color:var(--color-text-strong)]">
         <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-faint)]" aria-hidden />
