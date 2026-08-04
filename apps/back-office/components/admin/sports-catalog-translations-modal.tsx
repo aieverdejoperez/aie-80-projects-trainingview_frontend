@@ -296,7 +296,6 @@ async function fetchTranslationsByEntity(entity: CatalogEntity, id: string) {
 			return fetchFactorTranslations(id);
 		case "category":
 			return fetchFactorCategoryTranslations(id);
-		case "exerciseDefinition":
 		case "exerciseVariant":
 			throw new Error(
 				"Traducciones no soportadas para esta entidad en este modal.",
@@ -322,7 +321,6 @@ async function upsertTranslationForEntity(
 			return upsertFactorTranslation(id, input);
 		case "category":
 			return upsertFactorCategoryTranslation(id, input);
-		case "exerciseDefinition":
 		case "exerciseVariant":
 			throw new Error(
 				"Traducciones no soportadas para esta entidad en este modal.",
@@ -344,8 +342,6 @@ function entityLabel(entity: CatalogEntity): string {
 			return "factor";
 		case "category":
 			return "categoría";
-		case "exerciseDefinition":
-			return "ejercicio base";
 		case "exerciseVariant":
 			return "variante de ejercicio";
 	}

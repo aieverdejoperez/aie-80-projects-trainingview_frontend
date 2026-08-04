@@ -1,7 +1,6 @@
 import type { CatalogEntity } from "@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context";
 import {
 	CreateDisciplineRequestSchema,
-	CreateExerciseDefinitionRequestSchema,
 	CreateExerciseRequestSchema,
 	CreateExerciseVariantRequestSchema,
 	CreateFactorRequestSchema,
@@ -9,7 +8,6 @@ import {
 	CreateSportRequestSchema,
 	type Discipline,
 	type Exercise,
-	type ExerciseDefinition,
 	type ExerciseVariant,
 	type Factor,
 	type FactorCategory,
@@ -18,14 +16,12 @@ import {
 	type Sport,
 	createDiscipline,
 	createExercise,
-	createExerciseDefinition,
 	createExerciseVariant,
 	createFactor,
 	createMetric,
 	createSport,
 	updateDiscipline,
 	updateExercise,
-	updateExerciseDefinition,
 	updateExerciseVariant,
 	updateFactor,
 	updateMetric,
@@ -60,7 +56,6 @@ export async function submitCatalogForm({
 		| Metric
 		| Factor
 		| FactorCategory
-		| ExerciseDefinition
 		| ExerciseVariant
 		| null;
 	name: string;
@@ -117,13 +112,7 @@ export async function submitCatalogForm({
 		});
 		if (editing) await updateMetric({ ...input, id: editing.id });
 		else await createMetric(input);
-	} else if (entity === "exerciseDefinition") {
-		const input = CreateExerciseDefinitionRequestSchema.parse({
-			disciplineId,
-			name,
-		});
-		if (editing) await updateExerciseDefinition({ ...input, id: editing.id });
-		else await createExerciseDefinition(input);
+
 	} else if (entity === "exerciseVariant") {
 		const input = CreateExerciseVariantRequestSchema.parse({
 			exerciseId,

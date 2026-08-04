@@ -11,7 +11,6 @@ import {
 	CreateSportRequestSchema,
 	type Discipline,
 	type Exercise,
-	type ExerciseDefinition,
 	type ExerciseVariant,
 	type Factor,
 	type FactorCategory,
@@ -20,7 +19,6 @@ import {
 	type Sport,
 	createDiscipline,
 	createExercise,
-	createExerciseDefinition,
 	createExerciseVariant,
 	createFactor,
 	createMetric,
@@ -28,7 +26,6 @@ import {
 	isSportColorHex,
 	updateDiscipline,
 	updateExercise,
-	updateExerciseDefinition,
 	updateExerciseVariant,
 	updateFactor,
 	updateMetric,
@@ -82,7 +79,6 @@ interface SportsCatalogFormModalProps {
 		| Metric
 		| Factor
 		| FactorCategory
-		| ExerciseDefinition
 		| ExerciseVariant
 		| null;
 	/** Datos iniciales (ej. parent ID preseleccionado al crear). */
@@ -93,7 +89,6 @@ interface SportsCatalogFormModalProps {
 		| Metric
 		| Factor
 		| FactorCategory
-		| ExerciseDefinition
 		| ExerciseVariant
 	> | null;
 	/** Contexto de acción para mostrar solo los campos relevantes. */
@@ -107,7 +102,6 @@ interface SportsCatalogFormModalProps {
 	factors: Factor[];
 	categories: FactorCategory[];
 	disciplines: Discipline[];
-	exerciseDefinitions: ExerciseDefinition[];
 }
 
 const ENTITY_LABEL: Record<Entity, string> = {
@@ -117,7 +111,6 @@ const ENTITY_LABEL: Record<Entity, string> = {
 	metric: "métrica",
 	factor: "factor",
 	category: "categoría",
-	exerciseDefinition: "ejercicio",
 	exerciseVariant: "variante",
 };
 
@@ -135,7 +128,6 @@ export function SportsCatalogFormModal({
 	factors,
 	categories,
 	disciplines,
-	exerciseDefinitions,
 }: SportsCatalogFormModalProps) {
 	const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
 	const router = useRouter();
@@ -168,7 +160,6 @@ export function SportsCatalogFormModal({
 		| Metric
 		| Factor
 		| FactorCategory
-		| ExerciseDefinition
 		| ExerciseVariant
 	> | null>(null);
 
@@ -181,7 +172,6 @@ export function SportsCatalogFormModal({
 			| Metric
 			| Factor
 			| FactorCategory
-			| ExerciseDefinition
 			| ExerciseVariant
 		>,
 	) => {
@@ -213,8 +203,6 @@ export function SportsCatalogFormModal({
 			else if (entity === "exerciseVariant" && "requiredFactorIds" in editing)
 				setMulti(editing.requiredFactorIds);
 
-			if (entity === "exerciseDefinition" && "disciplineId" in editing)
-				setDisciplineId(editing.disciplineId);
 			if (entity === "exerciseVariant" && "exerciseId" in editing) {
 				setExerciseId(editing.exerciseId);
 				setDisciplineIds(editing.disciplineIds);
@@ -261,13 +249,6 @@ export function SportsCatalogFormModal({
 					"categoryId" in initialData &&
 					typeof initialData.categoryId === "string"
 					? initialData.categoryId
-					: "",
-			);
-			setDisciplineId(
-				initialData &&
-					"disciplineId" in initialData &&
-					typeof initialData.disciplineId === "string"
-					? initialData.disciplineId
 					: "",
 			);
 			setExerciseId(
@@ -548,21 +529,6 @@ export function SportsCatalogFormModal({
 								/>
 							)}
 
-						{/* Modalidad (exerciseDefinition) */}
-						{entity === "exerciseDefinition" && showParentSelectors && (
-							<SelectField
-								label="Modalidad"
-								value={disciplineId}
-								onChange={setDisciplineId}
-								disabled={submitting}
-								placeholder="Selecciona una modalidad…"
-								options={disciplines.map((d) => ({
-									value: d.id,
-									label: d.name,
-								}))}
-							/>
-						)}
-
 						{/* Ejercicio Base (exerciseVariant) */}
 						{entity === "exerciseVariant" && showParentSelectors && (
 							<SelectField
@@ -783,7 +749,6 @@ export function SportsCatalogFormModal({
 					factors={factors}
 					categories={categories}
 					disciplines={disciplines}
-					exerciseDefinitions={exerciseDefinitions}
 				/>
 			)}
 		</Dialog.Root>

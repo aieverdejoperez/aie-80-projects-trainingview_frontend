@@ -3,7 +3,6 @@
 import {
 	type Discipline,
 	type Exercise,
-	type ExerciseDefinition,
 	type ExerciseVariant,
 	type Factor,
 	type FactorCategory,
@@ -11,7 +10,6 @@ import {
 	type MetricUnitDefinition,
 	type Sport,
 	fetchDisciplines,
-	fetchExerciseDefinitions,
 	fetchExerciseVariants,
 	fetchExercises,
 	fetchFactorCategories,
@@ -43,7 +41,6 @@ export type CatalogEntity =
 	| "metric"
 	| "factor"
 	| "category"
-	| "exerciseDefinition"
 	| "exerciseVariant";
 
 export type CatalogRow =
@@ -53,14 +50,12 @@ export type CatalogRow =
 	| Metric
 	| Factor
 	| FactorCategory
-	| ExerciseDefinition
 	| ExerciseVariant;
 
 interface CatalogContextValue {
 	sports: CatalogList<Sport>;
 	disciplines: CatalogList<Discipline>;
 	exercises: CatalogList<Exercise>;
-	exerciseDefinitions: CatalogList<ExerciseDefinition>;
 	exerciseVariants: CatalogList<ExerciseVariant>;
 	metrics: CatalogList<Metric>;
 	metricUnitDefinitions: CatalogList<MetricUnitDefinition>;
@@ -103,9 +98,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 	const sports = useCatalogList<Sport>(fetchSports);
 	const disciplines = useCatalogList<Discipline>(fetchDisciplines);
 	const exercises = useCatalogList<Exercise>(fetchExercises);
-	const exerciseDefinitions = useCatalogList<ExerciseDefinition>(
-		fetchExerciseDefinitions,
-	);
 	const exerciseVariants = useCatalogList<ExerciseVariant>(
 		fetchExerciseVariants,
 	);
@@ -141,7 +133,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 		sports.reload();
 		disciplines.reload();
 		exercises.reload();
-		exerciseDefinitions.reload();
 		exerciseVariants.reload();
 		metrics.reload();
 		factors.reload();
@@ -150,7 +141,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 		sports,
 		disciplines,
 		exercises,
-		exerciseDefinitions,
 		exerciseVariants,
 		metrics,
 		factors,
@@ -162,7 +152,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 			sports,
 			disciplines,
 			exercises,
-			exerciseDefinitions,
 			exerciseVariants,
 			metrics,
 			metricUnitDefinitions,
@@ -190,7 +179,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 			sports,
 			disciplines,
 			exercises,
-			exerciseDefinitions,
 			exerciseVariants,
 			metrics,
 			metricUnitDefinitions,

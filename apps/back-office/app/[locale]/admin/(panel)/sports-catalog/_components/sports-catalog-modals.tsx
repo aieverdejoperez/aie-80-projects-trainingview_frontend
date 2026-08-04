@@ -28,7 +28,6 @@ export function SportsCatalogModals() {
 					factors={catalog.factors.rows}
 					categories={catalog.categories.rows}
 					disciplines={catalog.disciplines.rows}
-					exerciseDefinitions={catalog.exerciseDefinitions.rows}
 				/>
 			)}
 			{catalog.translationModalState.entity &&
