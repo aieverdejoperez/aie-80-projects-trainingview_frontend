@@ -6,7 +6,7 @@ import { cn } from '@shared/utils/cn';
 import { useCatalog, type CatalogRow, type CatalogEntity } from './catalog-context';
 import type { SportsCatalogDict } from '@/lib/i18n-admin';
 
-type NodeType = 'root' | 'sport' | 'discipline' | 'exercise' | 'exerciseVariant' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
+type NodeType = 'root' | 'sport' | 'discipline' | 'exercise' | 'exerciseVariant' | 'variantDetail' | 'metric_root' | 'metric' | 'category_root' | 'category' | 'factor';
 
 interface ProNode {
   id: string;
@@ -72,16 +72,35 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                 entity: e,
                 entityType: 'exerciseDefinition' as CatalogEntity,
                 meta: e,
-                children: eVariants.map((v) => ({
-                  id: `var_${v.id}`,
-                  type: 'exerciseVariant' as NodeType,
-                  name: v.name,
-                  depth: 4,
-                  entity: v,
-                  entityType: 'exerciseVariant' as CatalogEntity,
-                  meta: v,
-                  children: [],
-                })),
+                children: eVariants.map((v) => {
+                  const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
+                  const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
+                  return {
+                    id: `var_${v.id}`,
+                    type: 'exerciseVariant' as NodeType,
+                    name: v.name,
+                    depth: 4,
+                    entity: v,
+                    entityType: 'exerciseVariant' as CatalogEntity,
+                    meta: v,
+                    children: [
+                      {
+                        id: `var_detail_${v.id}`,
+                        type: 'variantDetail' as NodeType,
+                        name: `Detalle ${v.name}`,
+                        depth: 5,
+                        entity: v,
+                        entityType: null,
+                        children: [],
+                        meta: {
+                          variant: v,
+                          factors: vFactors,
+                          disciplines: vDisciplines,
+                        },
+                      },
+                    ],
+                  };
+                }),
               };
             }),
             meta: d,
@@ -96,16 +115,35 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             depth: 2,
             entity: e,
             entityType: 'exercise' as CatalogEntity,
-            children: eVariants.map(v => ({
-              id: `var_legacy_${v.id}`,
-              type: 'exerciseVariant' as NodeType,
-              name: v.name,
-              depth: 3,
-              entity: v,
-              entityType: 'exerciseVariant' as CatalogEntity,
-              children: [],
-              meta: v,
-            })),
+            children: eVariants.map(v => {
+              const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
+              const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
+              return {
+                id: `var_legacy_${v.id}`,
+                type: 'exerciseVariant' as NodeType,
+                name: v.name,
+                depth: 3,
+                entity: v,
+                entityType: 'exerciseVariant' as CatalogEntity,
+                meta: v,
+                children: [
+                  {
+                    id: `var_detail_legacy_${v.id}`,
+                    type: 'variantDetail' as NodeType,
+                    name: `Detalle ${v.name}`,
+                    depth: 4,
+                    entity: v,
+                    entityType: null,
+                    children: [],
+                    meta: {
+                      variant: v,
+                      factors: vFactors,
+                      disciplines: vDisciplines,
+                    },
+                  },
+                ],
+              };
+            }),
             meta: e,
           };
         }),
@@ -223,6 +261,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
       case 'discipline': return t.tabs.disciplines;
       case 'exercise': return t.tabs.exercises;
       case 'exerciseVariant': return 'Variante';
+      case 'variantDetail': return 'Detalle';
       case 'metric': return t.tabs.metrics;
       case 'category': return t.tabs.categories;
       case 'factor': return t.tabs.factors;
@@ -245,6 +284,96 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
           {flatRows.map((row) => {
             const hasChildren = row.children.length > 0;
             const isRoot = row.type === 'root';
+
+            if (row.type === 'variantDetail') {
+              const variant = row.meta?.variant as CatalogRow & { id: string };
+              const vFactors = (row.meta?.factors ?? []) as CatalogRow[];
+              const vDisciplines = (row.meta?.disciplines ?? []) as CatalogRow[];
+
+              return (
+                <tr key={row.id} className="border-t border-[color:var(--color-border-soft)]/60 bg-[color:var(--color-surface-muted)]/30">
+                  <td colSpan={4} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-6" style={{ paddingLeft: `${row.depth * 1.25}rem` }}>
+                      {/* Izquierda: Factores */}
+                      <div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
+                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
+                          <div className="flex items-center gap-2">
+                            <Icon name="sliders" size={14} className="text-[color:var(--color-primary-deep)]" />
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+                              Factores ({vFactors.length})
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (variant) openEdit('exerciseVariant', variant);
+                              else openCreate('factor');
+                            }}
+                            className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"
+                          >
+                            <Icon name="plus" size={10} strokeWidth={2.5} /> Añadir factor
+                          </button>
+                        </div>
+                        {vFactors.length === 0 ? (
+                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin factores asignados a esta variante</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {vFactors.map((f) => (
+                              <span
+                                key={f.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
+                                {f.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Derecha: Modalidades */}
+                      <div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
+                        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
+                          <div className="flex items-center gap-2">
+                            <Icon name="layers" size={14} className="text-[color:var(--color-primary-deep)]" />
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
+                              Modalidades ({vDisciplines.length})
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (variant) openEdit('exerciseVariant', variant);
+                              else openCreate('discipline');
+                            }}
+                            className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"
+                          >
+                            <Icon name="plus" size={10} strokeWidth={2.5} /> Añadir modalidad
+                          </button>
+                        </div>
+                        {vDisciplines.length === 0 ? (
+                          <span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">Sin modalidades asociadas a esta variante</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {vDisciplines.map((d) => (
+                              <span
+                                key={d.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
+                                {d.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              );
+            }
             
             return (
               <tr key={row.id} className={cn('border-t border-[color:var(--color-border-soft)]', isRoot && 'bg-[color:var(--color-surface-muted)]/50')}>
