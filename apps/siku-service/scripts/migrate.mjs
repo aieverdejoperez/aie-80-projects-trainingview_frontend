@@ -81,7 +81,7 @@ async function main() {
 
 main()
   .catch((err) => {
-    console.error('[migrate:siku] error:', err.message);
+    console.error('[migrate:siku] error:', err);
     process.exitCode = 1;
   })
   .finally(() => client.end());
