@@ -43,6 +43,7 @@ export function CatalogTabs() {
               active
                 ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+              tab.id === 'pro' && 'ml-auto',
             )}
             style={active ? { color: 'var(--color-on-primary)' } : undefined}
           >
