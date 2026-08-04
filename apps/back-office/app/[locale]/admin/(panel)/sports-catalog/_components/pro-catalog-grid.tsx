@@ -267,16 +267,30 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         type="button"
                         onClick={() => openEdit(row.entityType!, row.entity!)}
                         className={cn(
-                          'text-left transition-colors hover:text-[color:var(--color-primary)] hover:underline cursor-pointer',
+                          'flex items-center gap-1.5 text-left transition-colors hover:text-[color:var(--color-primary)] hover:underline cursor-pointer',
                           row.meta && 'isActive' in row.meta && !row.meta.isActive 
                             ? 'text-[color:var(--color-text-muted)] line-through decoration-[1.5px]'
                             : 'text-[color:var(--color-text-strong)]'
                         )}
                       >
-                        {row.name}
+                        {row.type === 'sport' && row.meta?.colorHex && (
+                          <span 
+                            className="block h-2 w-2 flex-shrink-0 rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.1)]" 
+                            style={{ backgroundColor: row.meta.colorHex as string }} 
+                          />
+                        )}
+                        <span>{row.name}</span>
                       </button>
                     ) : (
-                      <span className="text-[color:var(--color-text-strong)] font-bold">{row.name}</span>
+                      <span className="flex items-center gap-1.5 text-[color:var(--color-text-strong)] font-bold">
+                        {row.type === 'sport' && row.meta?.colorHex && (
+                          <span 
+                            className="block h-2 w-2 flex-shrink-0 rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.1)]" 
+                            style={{ backgroundColor: row.meta.colorHex as string }} 
+                          />
+                        )}
+                        <span>{row.name}</span>
+                      </span>
                     )}
                   </div>
                 </td>
