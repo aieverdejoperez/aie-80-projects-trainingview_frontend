@@ -238,10 +238,12 @@ export function CatalogProvider({
     sports.reload();
     disciplines.reload();
     exercises.reload();
+    exerciseDefinitions.reload();
+    exerciseVariants.reload();
     metrics.reload();
     factors.reload();
     categories.reload();
-  }, [sports, disciplines, exercises, metrics, factors, categories]);
+  }, [sports, disciplines, exercises, exerciseDefinitions, exerciseVariants, metrics, factors, categories]);
 
   const value = useMemo<CatalogContextValue>(
     () => ({

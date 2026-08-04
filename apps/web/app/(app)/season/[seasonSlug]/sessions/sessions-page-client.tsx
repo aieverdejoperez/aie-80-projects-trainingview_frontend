@@ -79,26 +79,27 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   if (isError || (sessions && sessions.length > 0)) {
     return (
-      <div className="flex h-full w-full flex-col gap-2 overflow-hidden">
+      <div className="flex min-h-full w-full flex-col gap-3.5">
         {createError && (
           <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
             {createError}
           </Text>
         )}
-        <div className="flex h-full w-full flex-row gap-4 overflow-hidden">
-          <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-            <WeeklyPlannerContainer
-              sessions={sessions ?? []}
-              seasonSlug={seasonSlug}
-              selectedSessionId={editorSessionId ?? null}
-              onSelectSession={setSelectedSessionId}
-              onCreateSession={seasonId ? onCreateSession : undefined}
-              creating={createSession.isPending}
-            />
-          </div>
-          <div className="flex w-1/2 min-w-[400px] h-full overflow-hidden">
-            <SessionEditorContainer sessionId={editorSessionId} />
-          </div>
+        {/* TOP: Planificador semanal / mensual 100% ancho (1:1 Figma Laurent) */}
+        <div className="h-auto w-full shrink-0">
+          <WeeklyPlannerContainer
+            sessions={sessions ?? []}
+            seasonSlug={seasonSlug}
+            selectedSessionId={editorSessionId ?? null}
+            onSelectSession={setSelectedSessionId}
+            onCreateSession={seasonId ? onCreateSession : undefined}
+            creating={createSession.isPending}
+          />
+        </div>
+
+        {/* BOTTOM: Editor de sesión detallado 100% ancho */}
+        <div className="flex min-h-[420px] flex-1 flex-col">
+          <SessionEditorContainer sessionId={editorSessionId} />
         </div>
       </div>
     );
