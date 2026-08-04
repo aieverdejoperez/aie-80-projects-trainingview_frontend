@@ -3253,14 +3253,14 @@ function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
         severity: 'CRITICAL' as const,
         title: 'Brecha de seguridad abierta · Bloque 18.6',
         countdownSeconds: 64 * 3600, // 64h restantes de plazo 72h AEPD
-        href: `${ADMIN_ROUTES.security()}/breaches`,
+        href: `${ADMIN_ROUTES.audit()}/breaches`,
       },
       {
         id: 'alert-002',
         severity: 'HIGH' as const,
         title: '3 DSR (Art.15) próximos a vencer SLA 30d',
         countdownSeconds: 48 * 3600,
-        href: `${ADMIN_ROUTES.security()}/dsr`,
+        href: `${ADMIN_ROUTES.audit()}/dsr`,
       },
       {
         id: 'alert-003',
@@ -3281,7 +3281,7 @@ function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
         severity: 'MEDIUM' as const,
         title: 'DPAs próximos a vencer (<60d): Veriff, Stripe',
         countdownSeconds: null,
-        href: `${ADMIN_ROUTES.security()}/dpa-providers`,
+        href: `${ADMIN_ROUTES.audit()}/dpa-providers`,
       },
     ],
     topAdvertisers: [
