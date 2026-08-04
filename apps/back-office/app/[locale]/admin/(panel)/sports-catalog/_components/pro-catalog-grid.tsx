@@ -348,6 +348,24 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir variante
                       </button>
                     )}
+                    {row.type === 'exerciseVariant' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openCreate('factor'); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        >
+                          <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir factor
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        >
+                          <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir modalidad
+                        </button>
+                      </>
+                    )}
                     {row.type === 'root' && row.id === 'root_metrics' && (
                       <button
                         type="button"
@@ -377,7 +395,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                     )}
 
                     {/* Separador si hay botones de edición */}
-                    {row.entityType && row.entity && (row.type === 'sport' || row.type === 'discipline' || row.type === 'category') && (
+                    {row.entityType && row.entity && (row.type === 'sport' || row.type === 'discipline' || row.type === 'exercise' || row.type === 'category' || row.type === 'exerciseVariant') && (
                       <div className="mx-1 h-4 w-px bg-[color:var(--color-border-soft)]" />
                     )}
 
