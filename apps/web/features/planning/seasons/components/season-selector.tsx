@@ -55,7 +55,9 @@ export function SeasonSelector({ currentSeasonName, seasons }: SeasonSelectorPro
         >
           <Link href={ROUTES.app.season.seasons()}>
             <span className="mr-2 text-base font-bold">+</span>
-            <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">Nueva temporada</Text>
+            <Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
+              Nueva temporada
+            </Text>
           </Link>
         </Button>
       </PopoverContent>

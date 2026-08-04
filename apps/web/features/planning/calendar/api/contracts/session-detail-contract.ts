@@ -213,6 +213,8 @@ export type SikuIntervalBlockDto = z.infer<typeof SikuIntervalBlockSchema>;
 export type SaveLibrarySessionDto = z.infer<typeof SaveLibrarySessionSchema>;
 export type ApplyLibrarySessionDto = z.infer<typeof ApplyLibrarySessionSchema>;
 export type TelemetryRangeAnalysisRequestDto = z.infer<typeof TelemetryRangeAnalysisRequestSchema>;
-export type TelemetryRangeAnalysisResponseDto = z.infer<typeof TelemetryRangeAnalysisResponseSchema>;
+export type TelemetryRangeAnalysisResponseDto = z.infer<
+  typeof TelemetryRangeAnalysisResponseSchema
+>;
 export type UpdateSessionBlocksRequestDto = z.infer<typeof UpdateSessionBlocksRequestSchema>;
 export type UpdateSessionBlocksResponseDto = z.infer<typeof UpdateSessionBlocksResponseSchema>;

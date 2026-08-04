@@ -68,7 +68,9 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       selectMacro(null);
     } else if (!selectedMacroId && macrocycles.length > 0) {
       const todayISO = format(new Date(), 'yyyy-MM-dd');
-      const todayMacro = macrocycles.find((m) => m.start_date <= todayISO && m.end_date >= todayISO);
+      const todayMacro = macrocycles.find(
+        (m) => m.start_date <= todayISO && m.end_date >= todayISO,
+      );
       selectMacro(todayMacro ? todayMacro.id : macrocycles[0]!.id);
     }
   }, [macrocycles, selectedMacroId, selectMacro]);
@@ -88,7 +90,9 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       selectMeso(selectedMacro.id, null);
     } else if (!selectedMesoId && selectedMacro.mesocycles.length > 0) {
       const todayISO = format(new Date(), 'yyyy-MM-dd');
-      const todayMeso = selectedMacro.mesocycles.find((m) => m.start_date <= todayISO && m.end_date >= todayISO);
+      const todayMeso = selectedMacro.mesocycles.find(
+        (m) => m.start_date <= todayISO && m.end_date >= todayISO,
+      );
       selectMeso(selectedMacro.id, todayMeso ? todayMeso.id : selectedMacro.mesocycles[0]!.id);
     }
   }, [selectedMacro, selectedMesoId, selectMeso]);

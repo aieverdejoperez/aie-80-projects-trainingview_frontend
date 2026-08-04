@@ -7,6 +7,7 @@
 //
 // TV-129 — Landing pública post-logout.
 
+import { clearAuthSession } from '@/lib/auth/session';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { CheckCircle2, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -23,6 +24,7 @@ export function LogoutToast() {
 
   useEffect(() => {
     if (!fromLogout) return;
+    clearAuthSession();
     const timer = window.setTimeout(() => setVisible(false), AUTO_DISMISS_MS);
     // Limpia el query param sin recargar para que F5 no re-muestre el banner.
     router.replace('/', { scroll: false });

@@ -6,116 +6,117 @@ import { Flame, Trophy } from 'lucide-react';
 export function SessionDetailPerformanceTab() {
   return (
     <div
-      className="flex flex-col gap-6 rounded-2xl border border-[#26282a] bg-[#141617] p-6 sm:p-8 text-white shadow-2xl select-none"
+      className="flex flex-col gap-6 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] p-6 sm:p-8 text-[color:var(--color-text-strong)] shadow-xs"
       data-component-id="CMP-SessionDetailPerformanceTab"
     >
-      {/* 1. TOP HEADER KPIS (Explicit Solid Inline Color Styles to prevent Tailwind JIT Purging) */}
-      <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-[#26282a] pb-6 pt-1 w-full flex-wrap">
+      {/* 1. TOP HEADER KPIS */}
+      <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-[color:var(--color-border)] pb-6 pt-1 w-full flex-wrap">
         {/* Col 1: FTP ESTIMADO */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
             FTP ESTIMADO
           </span>
-          <span className="text-3xl font-black tracking-tight leading-none mt-1" style={{ color: '#CCFF00' }}>
-            245 <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>W</span>
+          <span className="text-3xl font-black tracking-tight leading-none mt-1 text-[color:var(--color-text-strong)]">
+            245{' '}
+            <span className="text-xs font-bold ml-0.5 text-[color:var(--color-text-faint)]">W</span>
           </span>
         </div>
 
         {/* Divider 1 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[#26282a]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
 
         {/* Col 2: POTENCIA RELATIVA */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
             POTENCIA RELATIVA
           </span>
-          <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
-            3,4 <span className="text-xs font-bold ml-0.5" style={{ color: '#9CA1A8' }}>W/kg</span>
+          <span className="text-3xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-none mt-1">
+            3,4{' '}
+            <span className="text-xs font-bold ml-0.5 text-[color:var(--color-text-faint)]">
+              W/kg
+            </span>
           </span>
         </div>
 
         {/* Divider 2 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[#26282a]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
 
         {/* Col 3: CARGA · TSS */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
             CARGA · TSS
           </span>
-          <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
+          <span className="text-3xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-none mt-1">
             158
           </span>
         </div>
 
         {/* Divider 3 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[#26282a]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
 
         {/* Col 4: INTENSIDAD · IF */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
             INTENSIDAD · IF
           </span>
-          <span className="text-3xl font-black text-white tracking-tight leading-none mt-1">
+          <span className="text-3xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-none mt-1">
             0,77
           </span>
         </div>
 
         {/* Divider 4 */}
-        <div className="hidden sm:block h-9 w-[1px] bg-[#26282a]" />
+        <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
 
         {/* Col 5: DESACOPLE PW:FC */}
         <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: '#9CA1A8' }}>
+          <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
             DESACOPLE PW:FC
           </span>
-          <span className="text-3xl font-black tracking-tight leading-none mt-1" style={{ color: '#FBBF24' }}>
+          <span className="text-3xl font-black tracking-tight leading-none mt-1 text-[color:var(--color-text-strong)]">
             +4,2
           </span>
         </div>
       </div>
 
-      {/* 2. RECORD BADGES ROW (Centered green outline capsules with icons) */}
+      {/* 2. RECORD BADGES ROW */}
       <div className="flex items-center justify-center gap-3 flex-wrap text-center">
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Trophy size={14} className="text-[#FBBF24] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs">
+          <Trophy size={14} className="text-amber-500 shrink-0" />
           Nuevo récord de 20 min · 262 W · +8 W vs. tu mejor marca
         </span>
-        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CCFF00]/35 bg-[#CCFF00]/12 px-4 py-1.5 text-xs font-bold text-white shadow-xs">
-          <Flame size={14} className="text-[#FBBF24] shrink-0" />
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs">
+          <Flame size={14} className="text-amber-500 shrink-0" />
           Mejor 5 min del mes · 305 W
         </span>
       </div>
 
-      {/* 3. POWER CURVE CHART (Emerald Green #10b981 Stroke & Gradient Bounded to Baseline) */}
+      {/* 3. POWER CURVE CHART */}
       <div className="flex flex-col gap-3 pt-2">
-        <div className="relative flex items-center justify-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
-          <span className="text-center">CURVA DE POTENCIA · MEDIA MÁXIMA</span>
-          <div className="absolute right-0 top-0 hidden sm:flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#10b981' }}>
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#10b981' }} /> esta sesión · mejora
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+          <span>CURVA DE POTENCIA · MEDIA MÁXIMA</span>
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5 font-bold text-xs text-[color:var(--color-olive)]">
+              <span className="size-2 rounded-full bg-[color:var(--color-olive)]" /> esta sesión ·
+              mejora
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-xs" style={{ color: '#9CA1A8' }}>
-              <span className="size-2 rounded-full" style={{ backgroundColor: '#9CA1A8' }} /> --- histórico 90 días
+            <span className="flex items-center gap-1.5 font-bold text-xs text-[color:var(--color-text-faint)]">
+              <span className="size-2 rounded-full bg-[color:var(--color-text-faint)]" /> ---
+              histórico 90 días
             </span>
           </div>
         </div>
 
         {/* Seamless SVG Chart */}
         <div className="relative h-64 w-full pt-2">
-          <svg
-            className="h-full w-full overflow-visible"
-            viewBox="0 0 800 170"
-            fill="none"
-            preserveAspectRatio="none"
-          >
+          <svg className="h-full w-full overflow-visible" viewBox="0 0 800 170" fill="none">
             <defs>
               <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="var(--color-olive)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--color-olive)" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
-            {/* Filled Emerald Area bounded STRICTLY between active emerald line and dashed baseline line */}
+            {/* Filled Emerald Area */}
             <path
               d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102 L 760 125 L 670 121 L 540 115 L 410 109 L 280 103 L 150 97 L 40 90 Z"
               fill="url(#emeraldGrad)"
@@ -124,15 +125,15 @@ export function SessionDetailPerformanceTab() {
             {/* Dashed 90-day baseline stroke line */}
             <path
               d="M 40 90 L 150 97 L 280 103 L 410 109 L 540 115 L 670 121 L 760 125"
-              stroke="#9CA1A8"
+              stroke="var(--color-text-faint)"
               strokeWidth="2"
               strokeDasharray="4 4"
             />
 
-            {/* Active session improvement line (Emerald #10b981) */}
+            {/* Active session improvement line */}
             <path
               d="M 40 30 L 150 45 L 280 58 L 410 75 L 540 88 L 670 98 L 760 102"
-              stroke="#10b981"
+              stroke="var(--color-olive)"
               strokeWidth="3"
             />
 
@@ -148,12 +149,12 @@ export function SessionDetailPerformanceTab() {
             ].map((pt, idx) => (
               <g key={idx}>
                 {/* Baseline dot & text */}
-                <circle cx={pt.x} cy={pt.baseY} r="3" fill="#9CA1A8" />
+                <circle cx={pt.x} cy={pt.baseY} r="3" fill="var(--color-text-faint)" />
                 <text
                   x={pt.x}
                   y={pt.baseY + 14}
                   textAnchor="middle"
-                  fill="#9CA1A8"
+                  fill="var(--color-text-faint)"
                   fontSize="9"
                   fontWeight="bold"
                 >
@@ -161,12 +162,19 @@ export function SessionDetailPerformanceTab() {
                 </text>
 
                 {/* Active line dot & text */}
-                <circle cx={pt.x} cy={pt.y} r="4" fill="#10b981" stroke="#141617" strokeWidth="2" />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="4"
+                  fill="var(--color-olive)"
+                  stroke="var(--color-surface-inset)"
+                  strokeWidth="2"
+                />
                 <text
                   x={pt.x}
                   y={pt.y - 8}
                   textAnchor="middle"
-                  fill="#10b981"
+                  fill="var(--color-text-strong)"
                   fontSize="10"
                   fontWeight="black"
                 >
@@ -178,7 +186,7 @@ export function SessionDetailPerformanceTab() {
                   x={pt.x}
                   y={162}
                   textAnchor="middle"
-                  fill="#9CA1A8"
+                  fill="var(--color-text-faint)"
                   fontSize="9.5"
                   fontWeight="bold"
                 >
@@ -190,13 +198,13 @@ export function SessionDetailPerformanceTab() {
         </div>
       </div>
 
-      {/* 4. POWER TABLE CARD (With 1:1 Duration Column) */}
-      <div className="flex flex-col gap-2 rounded-xl bg-[#111314] p-5 border border-[#26282a]">
-        <div className="grid grid-cols-[110px_150px_130px_1fr] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[#26282a]" style={{ color: '#9CA1A8' }}>
+      {/* 4. POWER TABLE CARD */}
+      <div className="flex flex-col gap-2 rounded-xl bg-[color:var(--color-surface)] p-5 border border-[color:var(--color-border)] overflow-x-auto">
+        <div className="grid grid-cols-[minmax(64px,auto)_1fr_1fr_minmax(120px,2fr)] text-[11px] font-extrabold uppercase tracking-wider pb-3 border-b border-[color:var(--color-border)] text-[color:var(--color-text-faint)]">
           <span>DURACIÓN</span>
           <span>HISTÓRICO 90 DÍAS</span>
-          <span style={{ color: '#10b981' }}>ESTA SESIÓN</span>
-          <span style={{ color: '#10b981' }}>MEJORA</span>
+          <span className="text-[color:var(--color-text-strong)]">ESTA SESIÓN</span>
+          <span className="text-[color:var(--color-text-strong)]">MEJORA</span>
         </div>
 
         {[
@@ -210,27 +218,29 @@ export function SessionDetailPerformanceTab() {
         ].map((row, idx) => (
           <div
             key={idx}
-            className="grid grid-cols-[110px_150px_130px_1fr] items-center text-xs font-bold py-2 border-b border-[#26282a]/40 last:border-b-0"
+            className="grid grid-cols-[minmax(64px,auto)_1fr_1fr_minmax(120px,2fr)] items-center text-xs font-bold py-2 border-b border-[color:var(--color-border)]/40 last:border-b-0"
           >
-            <span className="text-white font-black">{row.dur}</span>
-            <span className="font-bold" style={{ color: '#9CA1A8' }}>{row.hist}</span>
-            <span className="font-black" style={{ color: '#10b981' }}>{row.sess}</span>
+            <span className="text-[color:var(--color-text-strong)] font-black">{row.dur}</span>
+            <span className="font-bold text-[color:var(--color-text-faint)]">{row.hist}</span>
+            <span className="font-black text-[color:var(--color-text-strong)]">{row.sess}</span>
             <div className="flex items-center gap-3">
-              <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[#1e2227]">
+              <div className="h-2.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
                 <div
-                  className="h-full rounded-full"
-                  style={{ width: `${row.pct}%`, backgroundColor: '#10b981' }}
+                  className="h-full rounded-full bg-[color:var(--color-olive)]"
+                  style={{ width: `${row.pct}%` }}
                 />
               </div>
-              <span className="text-xs font-black shrink-0" style={{ color: '#10b981' }}>{row.diff}</span>
+              <span className="text-xs font-black shrink-0 text-[color:var(--color-text-strong)]">
+                {row.diff}
+              </span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* 5. TIEMPO EN ZONAS DE POTENCIA (Official Canonical App Tokens getZoneColorInfo(zone)) */}
+      {/* 5. TIEMPO EN ZONAS DE POTENCIA */}
       <div className="flex flex-col gap-3 pt-2">
-        <span className="text-center text-[11px] font-extrabold uppercase tracking-widest" style={{ color: '#9CA1A8' }}>
+        <span className="text-center text-[11px] font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]">
           TIEMPO EN ZONAS DE POTENCIA
         </span>
 
@@ -251,19 +261,19 @@ export function SessionDetailPerformanceTab() {
                 >
                   {z.zone}
                 </span>
-                <span className="w-20 text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
+                <span className="w-20 text-3xs font-bold shrink-0 text-[color:var(--color-text-faint)]">
                   {z.title}
                 </span>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[#1e2227]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${z.pct}%`, backgroundColor: zInfo.token }}
                   />
                 </div>
-                <span className="w-12 text-right text-xs font-extrabold text-white shrink-0">
+                <span className="w-12 text-right text-xs font-extrabold text-[color:var(--color-text-strong)] shrink-0">
                   {z.time}
                 </span>
-                <span className="w-12 text-right text-3xs font-bold shrink-0" style={{ color: '#9CA1A8' }}>
+                <span className="w-12 text-right text-3xs font-bold shrink-0 text-[color:var(--color-text-faint)]">
                   {z.pct} %
                 </span>
               </div>
@@ -273,8 +283,9 @@ export function SessionDetailPerformanceTab() {
       </div>
 
       {/* FOOTER SUBTEXT */}
-      <span className="text-center text-[11px] font-semibold pt-2" style={{ color: '#9CA1A8' }}>
-        FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con Garmin Edge 530
+      <span className="text-center text-[11px] font-semibold pt-2 text-[color:var(--color-text-faint)]">
+        FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
+        Garmin Edge 530
       </span>
     </div>
   );

@@ -24,18 +24,8 @@ import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-
 import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
+import { Activity, Apple, ArrowLeft, Brain, Hand, Heart, Layers, Plus, X } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import {
-  Activity,
-  Apple,
-  ArrowLeft,
-  Brain,
-  Hand,
-  Heart,
-  Layers,
-  Plus,
-  X,
-} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type LaneRestriction = 0 | 1 | 2;
@@ -154,7 +144,7 @@ const ZONES: IntensityZone[] = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
 interface TipoDef {
   id: string;
   label: string;
-  icon: any;
+  icon: React.ElementType;
   color?: string;
   block?: string;
 }
@@ -202,9 +192,13 @@ const START_HOUR_UTC = '09:00';
 function formatHeaderDate(dateStr: string): string {
   if (!dateStr) return 'Sábado · 25 May';
   const dateObj = new Date(`${dateStr}T00:00:00Z`);
-  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(dateObj);
+  const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(
+    dateObj,
+  );
   const day = dateObj.getUTCDate();
-  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(dateObj);
+  const month = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(
+    dateObj,
+  );
   const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
   const cleanMonth = month.replace('.', '');
   const capMonth = cleanMonth.charAt(0).toUpperCase() + cleanMonth.slice(1);
@@ -331,7 +325,9 @@ export function NewSessionModal({
       setDescription('');
       setSelectedTipo('deporte');
       const targetType = initialActivity?.type ?? 'running';
-      const initialMatch = disciplines.find((d: SportDiscipline) => disciplineActivityType(d.code) === targetType);
+      const initialMatch = disciplines.find(
+        (d: SportDiscipline) => disciplineActivityType(d.code) === targetType,
+      );
       setSelectedDisciplineId(initialMatch?.id ?? disciplines[0]?.id ?? null);
       setSubmitError(null);
     }
@@ -340,21 +336,63 @@ export function NewSessionModal({
   useEffect(() => {
     if (open && !selectedDisciplineId && disciplines.length > 0) {
       const targetType = initialActivity?.type ?? 'running';
-      const match = disciplines.find((d: SportDiscipline) => disciplineActivityType(d.code) === targetType);
+      const match = disciplines.find(
+        (d: SportDiscipline) => disciplineActivityType(d.code) === targetType,
+      );
       setSelectedDisciplineId(match?.id ?? disciplines[0]?.id ?? null);
     }
   }, [open, selectedDisciplineId, disciplines, initialActivity]);
 
   const sportsList = useMemo(() => {
     const knownSports = [
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01', label: 'Natación', mapsTo: 'swimming' as ActivityType, color: '#1565C0' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02', label: 'Ciclismo', mapsTo: 'cycling-road' as ActivityType, color: '#E65100' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03', label: 'Carrera', mapsTo: 'running' as ActivityType, color: '#2E7D32' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04', label: 'Fuerza', mapsTo: 'strength' as ActivityType, color: '#6D4C41' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05', label: 'Triatlón', mapsTo: 'brick' as ActivityType, color: '#7B1FA2' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06', label: 'Trail', mapsTo: 'trail' as ActivityType, color: '#37474F' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07', label: 'Kayak', mapsTo: 'swimming' as ActivityType, color: '#0288D1' },
-      { id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08', label: 'Senderismo', mapsTo: 'running' as ActivityType, color: '#388E3C' },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01',
+        label: 'Natación',
+        mapsTo: 'swimming' as ActivityType,
+        color: '#1565C0',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
+        label: 'Ciclismo',
+        mapsTo: 'cycling-road' as ActivityType,
+        color: '#E65100',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
+        label: 'Carrera',
+        mapsTo: 'running' as ActivityType,
+        color: '#2E7D32',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04',
+        label: 'Fuerza',
+        mapsTo: 'strength' as ActivityType,
+        color: '#6D4C41',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+        label: 'Triatlón',
+        mapsTo: 'brick' as ActivityType,
+        color: '#7B1FA2',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
+        label: 'Trail',
+        mapsTo: 'trail' as ActivityType,
+        color: '#37474F',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07',
+        label: 'Kayak',
+        mapsTo: 'swimming' as ActivityType,
+        color: '#0288D1',
+      },
+      {
+        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
+        label: 'Senderismo',
+        mapsTo: 'running' as ActivityType,
+        color: '#388E3C',
+      },
     ];
 
     if (disciplines.length === 0) return knownSports;
@@ -405,7 +443,9 @@ export function NewSessionModal({
   }) => {
     if (submittingRef.current || isSaving) return;
     if (selectedTipo !== 'deporte') {
-      setSubmitError('Las sesiones de salud y nutrición aún no se pueden programar en el calendario real.');
+      setSubmitError(
+        'Las sesiones de salud y nutrición aún no se pueden programar en el calendario real.',
+      );
       return;
     }
 
@@ -436,7 +476,7 @@ export function NewSessionModal({
         date,
         time: START_HOUR_UTC,
         seasonId,
-        sportId: (disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running'),
+        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running',
         title: input.title,
       });
 
@@ -472,7 +512,9 @@ export function NewSessionModal({
 
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error && err.message ? err.message : 'No se pudo crear la sesión.');
+      setSubmitError(
+        err instanceof Error && err.message ? err.message : 'No se pudo crear la sesión.',
+      );
     } finally {
       submittingRef.current = false;
     }
@@ -628,7 +670,9 @@ function BrowseStep({
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>('planificada');
+  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>(
+    'planificada',
+  );
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -658,11 +702,7 @@ function BrowseStep({
                         : 'bg-[#F3F3F5] hover:bg-[#E2E2E7]',
                     )}
                   >
-                    <IconComp
-                      size={20}
-                      className="text-[#1A1C1D]"
-                      strokeWidth={2}
-                    />
+                    <IconComp size={20} className="text-[#1A1C1D]" strokeWidth={2} />
                   </div>
                   <span
                     className={cn(
@@ -715,9 +755,7 @@ function BrowseStep({
                         className="text-white"
                       />
                     </span>
-                    <span className="text-xs font-bold text-[#1A1C1D] truncate">
-                      {sport.label}
-                    </span>
+                    <span className="text-xs font-bold text-[#1A1C1D] truncate">{sport.label}</span>
                   </button>
                 );
               })}
@@ -753,7 +791,9 @@ function BrowseStep({
                   <button
                     key={chip.id}
                     type="button"
-                    onClick={() => setFilterState(chip.id as any)}
+                    onClick={() =>
+                      setFilterState(chip.id as 'planificada' | 'programada' | 'realizada')
+                    }
                     className={cn(
                       'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
                       filterState === chip.id
@@ -842,11 +882,7 @@ function LibraryItemRow({
         : sportTheme.softBg
     : '#FFFFFF';
 
-  const rowBorder = isActive
-    ? isProgramada
-      ? 'transparent'
-      : sportTheme.mainColor
-    : '#E2E2E7';
+  const rowBorder = isActive ? (isProgramada ? 'transparent' : sportTheme.mainColor) : '#E2E2E7';
 
   const borderStyleClass = isActive && isPlanificada ? 'border-dashed' : 'border-solid';
 
@@ -890,11 +926,7 @@ function LibraryItemRow({
         : sportTheme.mainColor
     : '#F3F3F5';
 
-  const btnColor = isActive
-    ? isProgramada || isPlanificada
-      ? '#FFFFFF'
-      : '#1A1C1D'
-    : '#1A1C1D';
+  const btnColor = isActive ? (isProgramada || isPlanificada ? '#FFFFFF' : '#1A1C1D') : '#1A1C1D';
 
   return (
     <div
@@ -926,9 +958,18 @@ function LibraryItemRow({
             : '#707582',
         }}
       >
-        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
-        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
-        <div className="flex gap-0.5"><span className="w-1 h-1 rounded-full bg-current" /><span className="w-1 h-1 rounded-full bg-current" /></div>
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
+        <div className="flex gap-0.5">
+          <span className="w-1 h-1 rounded-full bg-current" />
+          <span className="w-1 h-1 rounded-full bg-current" />
+        </div>
       </span>
 
       {/* Icono de deporte canónico */}
@@ -939,11 +980,7 @@ function LibraryItemRow({
           color: iconColor,
         }}
       >
-        <SportGlyph
-          name={getSportGlyphName(item.sport)}
-          size={15}
-          className="currentColor"
-        />
+        <SportGlyph name={getSportGlyphName(item.sport)} size={15} className="currentColor" />
       </div>
 
       {/* Título y metadatos */}
@@ -958,7 +995,8 @@ function LibraryItemRow({
           className="truncate text-3xs font-semibold leading-tight mt-0.5 transition-colors duration-150"
           style={{ color: subtextColor, opacity: isActive && isPlanificada ? 0.85 : 1 }}
         >
-          {item.durationMin ? `${item.durationMin} min` : ''} {item.description ? `· ${item.description}` : ''}
+          {item.durationMin ? `${item.durationMin} min` : ''}{' '}
+          {item.description ? `· ${item.description}` : ''}
         </span>
       </div>
 
@@ -974,9 +1012,7 @@ function LibraryItemRow({
         aria-label={`Añadir ${item.name}`}
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 ease-out',
-          isActive
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none',
+          isActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
         )}
         style={{
           backgroundColor: btnBg,

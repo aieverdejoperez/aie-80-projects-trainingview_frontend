@@ -64,25 +64,33 @@ export const calendarHandlers = [
     // `planificationId` no viaja en el DTO de evento: el backend real filtra server-side por
     // la planificación de la temporada. El mock no puede resolverlo, así que lo ignora.
 
-    const hasDirectSeasonMatch = Boolean(seasonId && calendarEvents.some((ev) => ev.seasonId === seasonId));
+    const hasDirectSeasonMatch = Boolean(
+      seasonId && calendarEvents.some((ev) => ev.seasonId === seasonId),
+    );
 
-    const events = calendarEvents.map((event) => {
-      if (seasonId && !hasDirectSeasonMatch && (event.seasonId === '2d580000-0000-4000-8000-000000000001' || !event.seasonId)) {
-        return { ...event, seasonId };
-      }
-      return event;
-    }).filter((event) => {
-      const instant = eventInstant(event);
-      if (instant === null) return false;
-      if (!Number.isNaN(fromUtc) && instant < fromUtc) return false;
-      if (!Number.isNaN(toUtc) && instant > toUtc) return false;
-      if (seasonId && event.seasonId !== seasonId) return false;
-      if (hasSessionPlanRaw !== null) {
-        const wants = hasSessionPlanRaw === 'true';
-        if (wants !== (event.sessionPlanId !== null)) return false;
-      }
-      return true;
-    });
+    const events = calendarEvents
+      .map((event) => {
+        if (
+          seasonId &&
+          !hasDirectSeasonMatch &&
+          (event.seasonId === '2d580000-0000-4000-8000-000000000001' || !event.seasonId)
+        ) {
+          return { ...event, seasonId };
+        }
+        return event;
+      })
+      .filter((event) => {
+        const instant = eventInstant(event);
+        if (instant === null) return false;
+        if (!Number.isNaN(fromUtc) && instant < fromUtc) return false;
+        if (!Number.isNaN(toUtc) && instant > toUtc) return false;
+        if (seasonId && event.seasonId !== seasonId) return false;
+        if (hasSessionPlanRaw !== null) {
+          const wants = hasSessionPlanRaw === 'true';
+          if (wants !== (event.sessionPlanId !== null)) return false;
+        }
+        return true;
+      });
 
     return HttpResponse.json(cloneFixture(events));
   }),

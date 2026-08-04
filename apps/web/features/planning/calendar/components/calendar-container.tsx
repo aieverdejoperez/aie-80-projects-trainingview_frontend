@@ -10,6 +10,7 @@
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { useTrack } from '@/shared/analytics';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -33,10 +34,9 @@ import {
   groupEventsByDay,
   toChipStatus,
 } from '../lib/calendar-derive';
-import { defaultSportColor } from '@/shared/sports-catalog';
 import {
-  presentationOf,
   type SportPresentationResolver,
+  presentationOf,
   useSportPresentationResolver,
 } from '../lib/sport-presentation';
 import { CalendarMonthView } from './calendar-month-view';
@@ -49,7 +49,6 @@ import type {
   CalendarMonthGrid,
   CalendarSeasonSummaryVM,
   CalendarSport,
-  CalendarSportGlyph,
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
@@ -123,10 +122,17 @@ function sportOf(event: CalendarEvent): CalendarSport | null {
 
   const title = (event.title || '').toLowerCase();
   if (title.includes('brick') || title.includes('triat')) return 'triathlon';
-  if (title.includes('rodaje') || title.includes('carrera') || title.includes('series') || title.includes('run')) return 'running';
+  if (
+    title.includes('rodaje') ||
+    title.includes('carrera') ||
+    title.includes('series') ||
+    title.includes('run')
+  )
+    return 'running';
   if (title.includes('cicl') || title.includes('bici') || title.includes('bike')) return 'cycling';
   if (title.includes('nata') || title.includes('swim')) return 'swimming';
-  if (title.includes('fuerza') || title.includes('gimnasio') || title.includes('core')) return 'strength';
+  if (title.includes('fuerza') || title.includes('gimnasio') || title.includes('core'))
+    return 'strength';
   if (title.includes('trail')) return 'trail';
   if (title.includes('climb') || title.includes('escalada')) return 'climbing';
   if (title.includes('yoga')) return 'yoga';
@@ -187,16 +193,19 @@ export function toChip(ev: CalendarEvent, resolve?: SportPresentationResolver): 
 
   let computedDist = distanceKm;
   if (computedDist === undefined && sport) {
-    if (sport === 'running') computedDist = Math.round((ev.durationMin * 10.2 / 52) * 10) / 10;
-    else if (sport === 'cycling') computedDist = Math.round((ev.durationMin * 30 / 60) * 10) / 10;
-    else if (sport === 'swimming') computedDist = Math.round((ev.durationMin * 2.5 / 45) * 10) / 10;
+    if (sport === 'running') computedDist = Math.round(((ev.durationMin * 10.2) / 52) * 10) / 10;
+    else if (sport === 'cycling') computedDist = Math.round(((ev.durationMin * 30) / 60) * 10) / 10;
+    else if (sport === 'swimming')
+      computedDist = Math.round(((ev.durationMin * 2.5) / 45) * 10) / 10;
     else if (sport === 'strength') computedDist = 6;
-    else if (sport === 'triathlon') computedDist = Math.round((ev.durationMin * 28 / 60) * 10) / 10;
+    else if (sport === 'triathlon')
+      computedDist = Math.round(((ev.durationMin * 28) / 60) * 10) / 10;
   }
 
-  const primaryLabel = computedDist && computedDist > 0
-    ? `${durationLabel} · ${computedDist.toLocaleString('es-ES')} km`
-    : durationLabel;
+  const primaryLabel =
+    computedDist && computedDist > 0
+      ? `${durationLabel} · ${computedDist.toLocaleString('es-ES')} km`
+      : durationLabel;
 
   let secondaryLabel = '';
   if (pace) {
@@ -368,7 +377,10 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
   const ownedSeasons = useOwnedSeasons();
   const seasonId = useMemo(
-    () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) ?? (ownedSeasons[0]?.id || seasonSlug) : (ownedSeasons[0]?.id || null)),
+    () =>
+      seasonSlug
+        ? (resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) ?? (ownedSeasons[0]?.id || seasonSlug))
+        : ownedSeasons[0]?.id || null,
     [seasonSlug, ownedSeasons],
   );
   const selectedSeason = useMemo(

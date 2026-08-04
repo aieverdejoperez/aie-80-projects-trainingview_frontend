@@ -23,10 +23,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
   const [activeFilter, setActiveFilter] = useState<'siku' | 'comunidad' | 'manual'>('siku');
 
   return (
-    <div
-      className="flex flex-col gap-6"
-      data-component-id="CMP-SessionDetailTrayectoTab"
-    >
+    <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailTrayectoTab">
       {/* Route Map Header Card */}
       <div className="relative flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs overflow-hidden">
         {/* Top Info Bar */}
@@ -47,17 +44,19 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
           <div className="flex items-center gap-2">
             <Button
-              eventId="planning.calendar.session_detail.complete"
+              eventId="planning.calendar.session_detail.copy_route_link"
               variant="ghost"
               size="sm"
+              disabled
               className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
             >
               Exportar GPX
             </Button>
             <Button
-              eventId="planning.calendar.session_detail.complete"
+              eventId="planning.calendar.session_detail.invite_route"
               variant="ghost"
               size="sm"
+              disabled
               className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
             >
               Enviar a Garmin
@@ -67,21 +66,40 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
         {/* Map Visualization SVG Box */}
         <div className="relative h-64 w-full rounded-2xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] overflow-hidden">
-          <svg
-            className="h-full w-full"
-            viewBox="0 0 900 240"
-            fill="none"
-            preserveAspectRatio="none"
-          >
+          <svg className="h-full w-full" viewBox="0 0 900 240" fill="none">
             {/* Background Grid Lines */}
-            <line x1="0" y1="60" x2="900" y2="60" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="0" y1="120" x2="900" y2="120" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="0" y1="180" x2="900" y2="180" stroke="var(--color-border-soft)" strokeWidth="1" strokeDasharray="4 4" />
+            <line
+              x1="0"
+              y1="60"
+              x2="900"
+              y2="60"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="0"
+              y1="120"
+              x2="900"
+              y2="120"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="0"
+              y1="180"
+              x2="900"
+              y2="180"
+              stroke="var(--color-border-soft)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
 
             {/* Circuit Vector Polyline */}
             <path
               d="M 60 180 C 180 140, 240 200, 340 100 C 440 40, 520 80, 600 130 C 680 170, 780 110, 840 70"
-              stroke="var(--color-primary)"
+              stroke="var(--color-olive)"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -89,20 +107,34 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             {/* Segment Pin 1 (Binissalem) */}
             <g transform="translate(340, 100)">
-              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle
+                cx="0"
+                cy="0"
+                r="10"
+                fill="var(--color-surface)"
+                stroke="var(--color-text-strong)"
+                strokeWidth="2"
+              />
               <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
             </g>
 
             {/* Segment Pin 2 (Badia de Palma) */}
             <g transform="translate(600, 130)">
-              <circle cx="0" cy="0" r="10" fill="var(--color-surface)" stroke="var(--color-text-strong)" strokeWidth="2" />
+              <circle
+                cx="0"
+                cy="0"
+                r="10"
+                fill="var(--color-surface)"
+                stroke="var(--color-text-strong)"
+                strokeWidth="2"
+              />
               <circle cx="0" cy="0" r="4" fill="var(--color-accent)" />
             </g>
 
             {/* Start Pin */}
             <circle cx="60" cy="180" r="6" fill="var(--color-text-strong)" />
             {/* Finish Pin */}
-            <circle cx="840" cy="70" r="6" style={{ fill: 'var(--color-sport-cycling)' }} />
+            <circle cx="840" cy="70" r="6" fill="var(--color-olive)" />
           </svg>
 
           {/* Floating Elevation Marker */}
@@ -119,7 +151,12 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
           </div>
 
           <div className="h-10 w-full rounded-xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] p-1">
-            <svg className="h-full w-full" viewBox="0 0 800 30" fill="none" preserveAspectRatio="none">
+            <svg
+              className="h-full w-full"
+              viewBox="0 0 800 30"
+              fill="none"
+              preserveAspectRatio="none"
+            >
               <path
                 d="M 0 25 L 120 20 L 250 12 L 380 5 L 500 15 L 650 22 L 800 10 L 800 30 L 0 30 Z"
                 fill="var(--color-accent)"
@@ -282,17 +319,19 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             <div className="flex items-center gap-2">
               <Button
-                eventId="planning.calendar.session_detail.complete"
+                eventId="planning.calendar.session_detail.create_session"
                 variant="ghost"
                 size="sm"
+                disabled
                 className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface)] h-auto"
               >
                 <RefreshCw size={12} /> Generar otra
               </Button>
               <Button
-                eventId="planning.calendar.session_detail.complete"
+                eventId="planning.calendar.session_detail.use_session"
                 variant="ghost"
                 size="sm"
+                disabled
                 className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 <Plus size={12} /> Crear ruta

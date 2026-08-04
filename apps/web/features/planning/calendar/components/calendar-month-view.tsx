@@ -256,10 +256,22 @@ function DayCell({
             className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
             title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
           >
-            <span className="truncate">+ {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}</span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5">
-              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)"/>
-              <path d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z" fill="white"/>
+            <span className="truncate">
+              + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
+            </span>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
+            >
+              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
+              <path
+                d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
+                fill="white"
+              />
             </svg>
           </button>
         )}

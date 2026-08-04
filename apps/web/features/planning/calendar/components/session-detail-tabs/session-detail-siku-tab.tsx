@@ -8,6 +8,10 @@ import {
 } from '@/features/planning/calendar/api/contracts/session-detail-contract';
 import { useSaveLibrarySession } from '@/features/planning/calendar/api/use-save-library-session';
 import { useUpdateSessionBlocks } from '@/features/planning/calendar/api/use-update-session-blocks';
+import {
+  calculateBlocksTotalDistanceKm,
+  calculateBlocksTotalDurationMin,
+} from '@/features/planning/calendar/lib/session-block-metrics';
 import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
 import {
   Bookmark,
@@ -315,9 +319,10 @@ export function SessionDetailSikuTab({
       badgeText: targetZone,
       badgeColor,
       zonesList: [{ code: targetZone, color: badgeColor }],
-      title: editForm.title.startsWith('Nuevo Bloque') || editForm.title.startsWith('Bloque')
-        ? `Bloque ${targetZone}`
-        : editForm.title,
+      title:
+        editForm.title.startsWith('Nuevo Bloque') || editForm.title.startsWith('Bloque')
+          ? `Bloque ${targetZone}`
+          : editForm.title,
     });
   };
 
@@ -336,7 +341,7 @@ export function SessionDetailSikuTab({
         if (mz.reps) {
           const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
           if (match && match[1] && match[2]) {
-            const count = parseInt(match[1], 10);
+            const count = Number.parseInt(match[1], 10);
             const dist = match[2].trim();
             totalReps += count;
             if (!repDist) repDist = dist;
@@ -353,28 +358,28 @@ export function SessionDetailSikuTab({
         if (mz.dist) {
           const distMatch = mz.dist.match(/(\d+)\s*m/i);
           if (distMatch && distMatch[1]) {
-            totalMeters += parseInt(distMatch[1], 10);
+            totalMeters += Number.parseInt(distMatch[1], 10);
           }
         }
 
         if (mz.hr) {
           const hrMatches = mz.hr.match(/\d+/g);
           if (hrMatches) {
-            hrMatches.forEach((num) => hrNums.push(parseInt(num, 10)));
+            hrMatches.forEach((num) => hrNums.push(Number.parseInt(num, 10)));
           }
         }
 
         if (mz.rest) {
           const restMatches = mz.rest.match(/\d+/g);
           if (restMatches) {
-            restMatches.forEach((num) => restNums.push(parseInt(num, 10)));
+            restMatches.forEach((num) => restNums.push(Number.parseInt(num, 10)));
           }
         }
 
         if (mz.rpe) {
           const rpeMatches = mz.rpe.match(/\d+/g);
           if (rpeMatches) {
-            rpeMatches.forEach((num) => rpeNums.push(parseInt(num, 10)));
+            rpeMatches.forEach((num) => rpeNums.push(Number.parseInt(num, 10)));
           }
         }
       });
@@ -485,9 +490,18 @@ export function SessionDetailSikuTab({
       ...editForm,
       badgeText: editForm.zonaObjetivo || editForm.badgeText || 'Z1',
       badgeColor: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]',
-      zonesList: editForm.isMultiZone && editForm.multiZones
-        ? editForm.multiZones.map((z) => ({ code: z.zone, color: z.zoneColor.includes('text-') ? z.zoneColor : `${z.zoneColor} text-white` }))
-        : [{ code: editForm.zonaObjetivo || 'Z1', color: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]' }],
+      zonesList:
+        editForm.isMultiZone && editForm.multiZones
+          ? editForm.multiZones.map((z) => ({
+              code: z.zone,
+              color: z.zoneColor.includes('text-') ? z.zoneColor : `${z.zoneColor} text-white`,
+            }))
+          : [
+              {
+                code: editForm.zonaObjetivo || 'Z1',
+                color: badgeColor || 'bg-[#9FE88D] text-[#1A1C1D]',
+              },
+            ],
     };
 
     const nextBlocks = blocks.map((b) => (b.id === editForm.id ? savedForm : b));
@@ -611,32 +625,9 @@ export function SessionDetailSikuTab({
   };
 
   // Calculate dynamic totals from blocks state
-  const totalBlocksDistanceKm = useMemo(() => {
-    let sum = 0;
-    blocks.forEach((b) => {
-      const match = b.distance?.match(/([\d.]+)/);
-      if (match && match[1]) {
-        sum += parseFloat(match[1]);
-      }
-    });
-    return Math.round(sum * 10) / 10;
-  }, [blocks]);
+  const totalBlocksDistanceKm = useMemo(() => calculateBlocksTotalDistanceKm(blocks), [blocks]);
 
-  const totalBlocksDurationMin = useMemo(() => {
-    let totalMinutes = 0;
-    blocks.forEach((b) => {
-      if (b.duration?.includes(':')) {
-        const parts = b.duration.split(':').map(Number);
-        const p0 = parts[0] ?? 0;
-        const p1 = parts[1] ?? 0;
-        totalMinutes += p0 + p1 / 60;
-      } else {
-        const match = b.duration?.match(/(\d+)/);
-        if (match && match[1]) totalMinutes += parseInt(match[1], 10);
-      }
-    });
-    return Math.round(totalMinutes);
-  }, [blocks]);
+  const totalBlocksDurationMin = useMemo(() => calculateBlocksTotalDurationMin(blocks), [blocks]);
 
   const fullSessionDistStr = `${totalBlocksDistanceKm > 0 ? totalBlocksDistanceKm : '5.2'} km`;
   const fullSessionDurationStr = `${Math.floor(totalBlocksDurationMin / 60) > 0 ? `${Math.floor(totalBlocksDurationMin / 60)}h ` : ''}${totalBlocksDurationMin % 60 || 25}m`;
@@ -648,7 +639,8 @@ export function SessionDetailSikuTab({
       : `${activeBlock.title} — ${activeBlock.subtitle} (Ejercicio individual)`;
 
   const displayDist = isFullSession || !activeBlock ? fullSessionDistStr : activeBlock.distance;
-  const displayDuration = isFullSession || !activeBlock ? fullSessionDurationStr : activeBlock.duration;
+  const displayDuration =
+    isFullSession || !activeBlock ? fullSessionDurationStr : activeBlock.duration;
   const potVal = activeBlock?.multiZones?.[0]?.pace
     ? `${activeBlock.multiZones[0].pace} / 235-250 W`
     : '235-250 W';
@@ -856,14 +848,52 @@ export function SessionDetailSikuTab({
           expanded: true,
           isMultiZone: true,
           multiZones: [
-            { zone: 'Z5', zoneColor: 'bg-[#FF3B30]', label: 'VO2max', pct: '50%', time: '10m', hr: 'FC >180', pace: '320 W', rpe: 'RPE 9', rest: '45 s', reps: '6', dist: '1.5km' },
-            { zone: 'Z4', zoneColor: 'bg-[#FF8A00]', label: 'Umbral High', pct: '30%', time: '6m', hr: 'FC 170-180', pace: '280 W', rpe: 'RPE 8', rest: '30 s', reps: '3', dist: '0.8km' },
-            { zone: 'Z2', zoneColor: 'bg-[#50E3C2]', label: 'Recuperación', pct: '20%', time: '4m', hr: 'FC 135-145', pace: '160 W', rpe: 'RPE 4', rest: 'desc 1m', reps: '1', dist: '0.5km' },
+            {
+              zone: 'Z5',
+              zoneColor: 'bg-[#FF3B30]',
+              label: 'VO2max',
+              pct: '50%',
+              time: '10m',
+              hr: 'FC >180',
+              pace: '320 W',
+              rpe: 'RPE 9',
+              rest: '45 s',
+              reps: '6',
+              dist: '1.5km',
+            },
+            {
+              zone: 'Z4',
+              zoneColor: 'bg-[#FF8A00]',
+              label: 'Umbral High',
+              pct: '30%',
+              time: '6m',
+              hr: 'FC 170-180',
+              pace: '280 W',
+              rpe: 'RPE 8',
+              rest: '30 s',
+              reps: '3',
+              dist: '0.8km',
+            },
+            {
+              zone: 'Z2',
+              zoneColor: 'bg-[#50E3C2]',
+              label: 'Recuperación',
+              pct: '20%',
+              time: '4m',
+              hr: 'FC 135-145',
+              pace: '160 W',
+              rpe: 'RPE 4',
+              rest: 'desc 1m',
+              reps: '1',
+              dist: '0.5km',
+            },
           ],
         },
       ];
       setBlocks(newBlocks);
-      setSikuMessage('"¡Sesión ajustada a MÁXIMA INTENSIDAD! Se han incrementado las series a Z5 (VO2max) a 320W con descansos reducidos."');
+      setSikuMessage(
+        '"¡Sesión ajustada a MÁXIMA INTENSIDAD! Se han incrementado las series a Z5 (VO2max) a 320W con descansos reducidos."',
+      );
       persistBlocksToBackend(newBlocks);
     } else if (query.includes('Acortar') || query.includes('45 min')) {
       const newBlocks: IntervalBlock[] = [
@@ -903,16 +933,44 @@ export function SessionDetailSikuTab({
           expanded: true,
           isMultiZone: true,
           multiZones: [
-            { zone: 'Z3', zoneColor: 'bg-[#FFD000]', label: 'Umbral', pct: '60%', time: '15m', hr: 'FC 155-165', pace: '250 W', rpe: 'RPE 7', rest: '1 min', reps: '3', dist: '2.0km' },
-            { zone: 'Z2', zoneColor: 'bg-[#50E3C2]', label: 'Aeróbico', pct: '40%', time: '10m', hr: 'FC 140-150', pace: '210 W', rpe: 'RPE 5', rest: 'desc 30s', reps: '1', dist: '1.0km' },
+            {
+              zone: 'Z3',
+              zoneColor: 'bg-[#FFD000]',
+              label: 'Umbral',
+              pct: '60%',
+              time: '15m',
+              hr: 'FC 155-165',
+              pace: '250 W',
+              rpe: 'RPE 7',
+              rest: '1 min',
+              reps: '3',
+              dist: '2.0km',
+            },
+            {
+              zone: 'Z2',
+              zoneColor: 'bg-[#50E3C2]',
+              label: 'Aeróbico',
+              pct: '40%',
+              time: '10m',
+              hr: 'FC 140-150',
+              pace: '210 W',
+              rpe: 'RPE 5',
+              rest: 'desc 30s',
+              reps: '1',
+              dist: '1.0km',
+            },
           ],
         },
       ];
       setBlocks(newBlocks);
-      setSikuMessage('"¡Sesión comprimida a 45 MINUTOS en total! Se optimizaron los tiempos de calentamiento y series principales."');
+      setSikuMessage(
+        '"¡Sesión comprimida a 45 MINUTOS en total! Se optimizaron los tiempos de calentamiento y series principales."',
+      );
       persistBlocksToBackend(newBlocks);
     } else {
-      setSikuMessage(`"SIKU procesó: '${query}'. Se ha recalculado la estructura de bloques y métricas globales."`);
+      setSikuMessage(
+        `"SIKU procesó: '${query}'. Se ha recalculado la estructura de bloques y métricas globales."`,
+      );
     }
 
     setSikuInput('');
@@ -1041,10 +1099,14 @@ export function SessionDetailSikuTab({
                   {/* LEVEL 1: Top Bar Parameters (Badge, Distancia, Duración, Ritmo, FC, %TSS, Series, Desc, RPE) */}
                   <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <GripVertical size={16} className="text-[color:var(--color-text-faint)] cursor-grab shrink-0" />
+                      <GripVertical
+                        size={16}
+                        className="text-[color:var(--color-text-faint)] cursor-grab shrink-0"
+                      />
                       <span
                         className={`rounded-xl ${
-                          editForm.badgeColor || getZoneColorInfo(editForm.zonaObjetivo || 'Z2').bgClass
+                          editForm.badgeColor ||
+                          getZoneColorInfo(editForm.zonaObjetivo || 'Z2').bgClass
                         } px-3 py-1 text-xs font-black shadow-2xs`}
                       >
                         {editForm.zonaObjetivo || editForm.badgeText || 'Z2'}
@@ -1053,35 +1115,63 @@ export function SessionDetailSikuTab({
 
                     <div className="flex items-center gap-3 text-xs flex-wrap">
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.distance || '2.0 km'}</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DISTANCIA
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          {editForm.distance || '2.0 km'}
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DURACIÓN</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.duration || '25:00'}</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DURACIÓN
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          {editForm.duration || '25:00'}
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.pace || '1:38/100m'}</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          RITMO
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          {editForm.pace || '1:38/100m'}
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">FC</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">150–160</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          FC
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          150–160
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">%TSS</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          %TSS
+                        </span>
                         <span className="font-black text-[color:var(--color-text-strong)]">50</span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">SERIES</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">5×400</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          SERIES
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          5×400
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESC</span>
-                        <span className="font-black text-[color:var(--color-text-strong)]">{editForm.recuperacion || '30 s'}</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          DESC
+                        </span>
+                        <span className="font-black text-[color:var(--color-text-strong)]">
+                          {editForm.recuperacion || '30 s'}
+                        </span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RPE</span>
+                        <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                          RPE
+                        </span>
                         <span className="font-black text-[color:var(--color-text-strong)]">6</span>
                       </div>
 
@@ -1117,7 +1207,9 @@ export function SessionDetailSikuTab({
                   {/* LEVEL 1: Sub-Header Level Controls Grid (TIPO, ZONA OBJETIVO, RECUPERACIÓN, REPETICIONES) */}
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
-                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TIPO</span>
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        TIPO
+                      </span>
                       <select
                         value={editForm.tipo || 'Principal'}
                         onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
@@ -1131,7 +1223,9 @@ export function SessionDetailSikuTab({
                     </div>
 
                     <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
-                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA OBJETIVO</span>
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        ZONA OBJETIVO
+                      </span>
                       <select
                         value={editForm.zonaObjetivo || 'Z3'}
                         onChange={(e) => updateZoneInEditForm(e.target.value)}
@@ -1146,7 +1240,9 @@ export function SessionDetailSikuTab({
                     </div>
 
                     <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3 shadow-2xs">
-                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
+                      <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                        RECUPERACIÓN
+                      </span>
                       <input
                         type="text"
                         value={editForm.recuperacion || ''}
@@ -1171,11 +1267,15 @@ export function SessionDetailSikuTab({
                   </div>
 
                   {/* MULTI-ZONE SUB-ZONE SELECTOR BAR IN EDIT MODE */}
-                  {((editForm.isMultiZone && editForm.multiZones && editForm.multiZones.length > 0) || (editForm.zonesList && editForm.zonesList.length > 1)) && (
+                  {((editForm.isMultiZone &&
+                    editForm.multiZones &&
+                    editForm.multiZones.length > 0) ||
+                    (editForm.zonesList && editForm.zonesList.length > 1)) && (
                     <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/70 p-3.5 shadow-2xs mt-2">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase tracking-wider">
-                          TRAMOS / ZONAS INDIVIDUALES DEL BLOQUE ({editForm.multiZones?.length || editForm.zonesList?.length || 1})
+                          TRAMOS / ZONAS INDIVIDUALES DEL BLOQUE (
+                          {editForm.multiZones?.length || editForm.zonesList?.length || 1})
                         </span>
                         <button
                           type="button"
@@ -1193,23 +1293,28 @@ export function SessionDetailSikuTab({
                               rpe: 'RPE 6',
                               pct: '25%',
                             };
-                            const currentMulti: MultiZoneItem[] = editForm.multiZones && editForm.multiZones.length > 0
-                              ? [...editForm.multiZones, newZoneItem]
-                              : editForm.zonesList!.map((z) => ({
-                                  zone: z.code,
-                                  zoneColor: z.color,
-                                  label: `Tramo ${z.code}`,
-                                  reps: editForm.repsPorSerie || '4×100m',
-                                  dist: editForm.distance || '400 m',
-                                  time: editForm.duration || '6:20',
-                                  pace: editForm.pace || "1'35/100m",
-                                  hr: 'FC 140-175',
-                                  rest: editForm.recuperacion || 'desc 30 s',
-                                  rpe: 'RPE 6',
-                                  pct: '25%',
-                                })).concat(newZoneItem);
+                            const currentMulti: MultiZoneItem[] =
+                              editForm.multiZones && editForm.multiZones.length > 0
+                                ? [...editForm.multiZones, newZoneItem]
+                                : editForm
+                                    .zonesList!.map((z) => ({
+                                      zone: z.code,
+                                      zoneColor: z.color,
+                                      label: `Tramo ${z.code}`,
+                                      reps: editForm.repsPorSerie || '4×100m',
+                                      dist: editForm.distance || '400 m',
+                                      time: editForm.duration || '6:20',
+                                      pace: editForm.pace || "1'35/100m",
+                                      hr: 'FC 140-175',
+                                      rest: editForm.recuperacion || 'desc 30 s',
+                                      rpe: 'RPE 6',
+                                      pct: '25%',
+                                    }))
+                                    .concat(newZoneItem);
 
-                            const newZonesList = Array.from(new Set(currentMulti.map((m) => m.zone))).map((zCode) => ({
+                            const newZonesList = Array.from(
+                              new Set(currentMulti.map((m) => m.zone)),
+                            ).map((zCode) => ({
                               code: zCode,
                               color: getZoneColorInfo(zCode).bgClass,
                             }));
@@ -1229,22 +1334,21 @@ export function SessionDetailSikuTab({
 
                       {/* Sub-zone Tab Capsules */}
                       <div className="flex items-center gap-2 flex-wrap pt-1">
-                        {(
-                          editForm.multiZones && editForm.multiZones.length > 0
-                            ? editForm.multiZones
-                            : editForm.zonesList!.map((z) => ({
-                                zone: z.code,
-                                zoneColor: z.color,
-                                label: `Tramo ${z.code}`,
-                                reps: editForm.repsPorSerie || '4×100m',
-                                dist: editForm.distance || '400 m',
-                                time: editForm.duration || '6:20',
-                                pace: editForm.pace || "1'35/100m",
-                                hr: 'FC 140-175',
-                                rest: editForm.recuperacion || 'desc 30 s',
-                                rpe: 'RPE 6',
-                                pct: '25%',
-                              }))
+                        {(editForm.multiZones && editForm.multiZones.length > 0
+                          ? editForm.multiZones
+                          : editForm.zonesList!.map((z) => ({
+                              zone: z.code,
+                              zoneColor: z.color,
+                              label: `Tramo ${z.code}`,
+                              reps: editForm.repsPorSerie || '4×100m',
+                              dist: editForm.distance || '400 m',
+                              time: editForm.duration || '6:20',
+                              pace: editForm.pace || "1'35/100m",
+                              hr: 'FC 140-175',
+                              rest: editForm.recuperacion || 'desc 30 s',
+                              rpe: 'RPE 6',
+                              pct: '25%',
+                            }))
                         ).map((mz, idx) => {
                           const zInfo = getZoneColorInfo(mz.zone);
                           const isActive = editingSubZoneIdx === idx;
@@ -1263,14 +1367,20 @@ export function SessionDetailSikuTab({
                               >
                                 {mz.zone}
                               </span>
-                              <span className="font-bold text-[color:var(--color-text-strong)]">{mz.reps || `Tramo ${idx + 1}`}</span>
+                              <span className="font-bold text-[color:var(--color-text-strong)]">
+                                {mz.reps || `Tramo ${idx + 1}`}
+                              </span>
                               {editForm.multiZones && editForm.multiZones.length > 1 && (
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    const updatedMulti = editForm.multiZones!.filter((_, i) => i !== idx);
-                                    const newZonesList = Array.from(new Set(updatedMulti.map((m) => m.zone))).map((zCode) => ({
+                                    const updatedMulti = editForm.multiZones!.filter(
+                                      (_, i) => i !== idx,
+                                    );
+                                    const newZonesList = Array.from(
+                                      new Set(updatedMulti.map((m) => m.zone)),
+                                    ).map((zCode) => ({
                                       code: zCode,
                                       color: getZoneColorInfo(zCode).bgClass,
                                     }));
@@ -1294,21 +1404,22 @@ export function SessionDetailSikuTab({
 
                       {/* Active Sub-Zone Controls Grid */}
                       {(() => {
-                        const activeMultiList: MultiZoneItem[] = editForm.multiZones && editForm.multiZones.length > 0
-                          ? editForm.multiZones
-                          : editForm.zonesList!.map((z) => ({
-                              zone: z.code,
-                              zoneColor: z.color,
-                              label: `Tramo ${z.code}`,
-                              reps: editForm.repsPorSerie || '4×100m',
-                              dist: editForm.distance || '400 m',
-                              time: editForm.duration || '6:20',
-                              pace: editForm.pace || "1'35/100m",
-                              hr: 'FC 140-175',
-                              rest: editForm.recuperacion || 'desc 30 s',
-                              rpe: 'RPE 6',
-                              pct: '25%',
-                            }));
+                        const activeMultiList: MultiZoneItem[] =
+                          editForm.multiZones && editForm.multiZones.length > 0
+                            ? editForm.multiZones
+                            : editForm.zonesList!.map((z) => ({
+                                zone: z.code,
+                                zoneColor: z.color,
+                                label: `Tramo ${z.code}`,
+                                reps: editForm.repsPorSerie || '4×100m',
+                                dist: editForm.distance || '400 m',
+                                time: editForm.duration || '6:20',
+                                pace: editForm.pace || "1'35/100m",
+                                hr: 'FC 140-175',
+                                rest: editForm.recuperacion || 'desc 30 s',
+                                rpe: 'RPE 6',
+                                pct: '25%',
+                              }));
 
                         const activeSub = activeMultiList[editingSubZoneIdx] || activeMultiList[0];
                         if (!activeSub) return null;
@@ -1316,7 +1427,9 @@ export function SessionDetailSikuTab({
                         return (
                           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5 border-t border-[color:var(--color-border-soft)]/60 mt-1">
                             <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">CAMBIAR ZONA DE ESTE TRAMO</span>
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                CAMBIAR ZONA DE ESTE TRAMO
+                              </span>
                               <select
                                 value={activeSub.zone}
                                 onChange={(e) => {
@@ -1331,7 +1444,9 @@ export function SessionDetailSikuTab({
                                       label: item.label || `Tramo ${newZone}`,
                                     };
                                   });
-                                  const newZonesList = Array.from(new Set(updatedMulti.map((m) => m.zone))).map((zCode) => ({
+                                  const newZonesList = Array.from(
+                                    new Set(updatedMulti.map((m) => m.zone)),
+                                  ).map((zCode) => ({
                                     code: zCode,
                                     color: getZoneColorInfo(zCode).bgClass,
                                   }));
@@ -1353,7 +1468,9 @@ export function SessionDetailSikuTab({
                             </div>
 
                             <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES DE ESTE TRAMO</span>
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                REPETICIONES DE ESTE TRAMO
+                              </span>
                               <input
                                 type="text"
                                 value={activeSub.reps || ''}
@@ -1365,7 +1482,11 @@ export function SessionDetailSikuTab({
                                       reps: e.target.value,
                                     };
                                   });
-                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                  setEditForm({
+                                    ...editForm,
+                                    isMultiZone: true,
+                                    multiZones: updatedMulti,
+                                  });
                                 }}
                                 placeholder="4×100m"
                                 className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1373,7 +1494,9 @@ export function SessionDetailSikuTab({
                             </div>
 
                             <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO DE ESTE TRAMO</span>
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                RITMO DE ESTE TRAMO
+                              </span>
                               <input
                                 type="text"
                                 value={activeSub.pace || ''}
@@ -1385,7 +1508,11 @@ export function SessionDetailSikuTab({
                                       pace: e.target.value,
                                     };
                                   });
-                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                  setEditForm({
+                                    ...editForm,
+                                    isMultiZone: true,
+                                    multiZones: updatedMulti,
+                                  });
                                 }}
                                 placeholder="1:35/100m"
                                 className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1393,7 +1520,9 @@ export function SessionDetailSikuTab({
                             </div>
 
                             <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2.5 px-3">
-                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO DE ESTE TRAMO</span>
+                              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                                DESCANSO DE ESTE TRAMO
+                              </span>
                               <input
                                 type="text"
                                 value={activeSub.rest || ''}
@@ -1405,7 +1534,11 @@ export function SessionDetailSikuTab({
                                       rest: e.target.value,
                                     };
                                   });
-                                  setEditForm({ ...editForm, isMultiZone: true, multiZones: updatedMulti });
+                                  setEditForm({
+                                    ...editForm,
+                                    isMultiZone: true,
+                                    multiZones: updatedMulti,
+                                  });
                                 }}
                                 placeholder="desc 30 s"
                                 className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1419,7 +1552,6 @@ export function SessionDetailSikuTab({
 
                   {/* 5-LEVEL TREE CONTAINER WITH L-SHAPED CONNECTORS (FIGMA 1:1) */}
                   <div className="flex flex-col gap-4 mt-1">
-
                     {/* LEVEL 2: Series */}
                     <div className="relative ml-5 sm:ml-6 rounded-2xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-xs">
                       {/* L-shaped branch connector */}
@@ -1430,28 +1562,42 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             2
                           </span>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Series</span>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                            Series
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                          <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          <Minus
+                            size={15}
+                            className="text-[color:var(--color-text-faint)] cursor-pointer"
+                          />
+                          <ChevronUp
+                            size={15}
+                            className="text-[color:var(--color-text-faint)] cursor-pointer"
+                          />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº SERIES</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            Nº SERIES
+                          </span>
                           <input
                             type="text"
                             value={editForm.numSeries || ''}
-                            onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, numSeries: e.target.value })
+                            }
                             placeholder="5"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            DISTANCIA
+                          </span>
                           <input
                             type="text"
                             value={editForm.distance || ''}
@@ -1462,7 +1608,9 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO OBJETIVO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            RITMO OBJETIVO
+                          </span>
                           <input
                             type="text"
                             value={editForm.pace || ''}
@@ -1473,11 +1621,15 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RECUPERACIÓN</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            RECUPERACIÓN
+                          </span>
                           <input
                             type="text"
                             value={editForm.recuperacion || ''}
-                            onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, recuperacion: e.target.value })
+                            }
                             placeholder="30 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
@@ -1495,42 +1647,62 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             3
                           </span>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Intervalos</span>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                            Intervalos
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Minus size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
-                          <ChevronUp size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                          <Minus
+                            size={15}
+                            className="text-[color:var(--color-text-faint)] cursor-pointer"
+                          />
+                          <ChevronUp
+                            size={15}
+                            className="text-[color:var(--color-text-faint)] cursor-pointer"
+                          />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">TRABAJO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            TRABAJO
+                          </span>
                           <input
                             type="text"
                             value={editForm.trabajoDist || ''}
-                            onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, trabajoDist: e.target.value })
+                            }
                             placeholder="400 m"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            DESCANSO
+                          </span>
                           <input
                             type="text"
                             value={editForm.trabajoDesc || ''}
-                            onChange={(e) => setEditForm({ ...editForm, trabajoDesc: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, trabajoDesc: e.target.value })
+                            }
                             placeholder="30 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            ZONA
+                          </span>
                           <select
                             value={editForm.zonaObjetivo || 'Z3'}
-                            onChange={(e) => setEditForm({ ...editForm, zonaObjetivo: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, zonaObjetivo: e.target.value })
+                            }
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
                             <option value="Z1">Z1</option>
@@ -1542,11 +1714,15 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Nº INTERVALOS</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            Nº INTERVALOS
+                          </span>
                           <input
                             type="text"
                             value={editForm.numSeries || ''}
-                            onChange={(e) => setEditForm({ ...editForm, numSeries: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, numSeries: e.target.value })
+                            }
                             placeholder="6"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
@@ -1564,25 +1740,36 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             4
                           </span>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Repeticiones</span>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                            Repeticiones
+                          </span>
                         </div>
-                        <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                        <ChevronDown
+                          size={15}
+                          className="text-[color:var(--color-text-faint)] cursor-pointer"
+                        />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">REPETICIONES</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            REPETICIONES
+                          </span>
                           <input
                             type="text"
                             value={editForm.repsPorSerie || ''}
-                            onChange={(e) => setEditForm({ ...editForm, repsPorSerie: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, repsPorSerie: e.target.value })
+                            }
                             placeholder="× 5"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            MATERIAL
+                          </span>
                           <select
                             value={editForm.material || 'Pull / Tabla'}
                             onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
@@ -1597,11 +1784,15 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DESCANSO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            DESCANSO
+                          </span>
                           <input
                             type="text"
                             value={editForm.recuperacion || ''}
-                            onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, recuperacion: e.target.value })
+                            }
                             placeholder="15 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
@@ -1619,25 +1810,36 @@ export function SessionDetailSikuTab({
                           <span className="flex size-6 items-center justify-center rounded-full bg-slate-600 text-white text-xs font-black shadow-2xs">
                             5
                           </span>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">Ejercicio</span>
+                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase tracking-wide">
+                            Ejercicio
+                          </span>
                         </div>
-                        <ChevronDown size={15} className="text-[color:var(--color-text-faint)] cursor-pointer" />
+                        <ChevronDown
+                          size={15}
+                          className="text-[color:var(--color-text-faint)] cursor-pointer"
+                        />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">DISTANCIA</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            DISTANCIA
+                          </span>
                           <input
                             type="text"
                             value={editForm.trabajoDist || ''}
-                            onChange={(e) => setEditForm({ ...editForm, trabajoDist: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, trabajoDist: e.target.value })
+                            }
                             placeholder="400 m"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ESTILO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            ESTILO
+                          </span>
                           <select
                             value={editForm.estilo || 'Crol'}
                             onChange={(e) => setEditForm({ ...editForm, estilo: e.target.value })}
@@ -1652,7 +1854,9 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">MATERIAL</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            MATERIAL
+                          </span>
                           <select
                             value={editForm.material || '100 PB'}
                             onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
@@ -1668,7 +1872,9 @@ export function SessionDetailSikuTab({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5">
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">RITMO</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            RITMO
+                          </span>
                           <input
                             type="text"
                             value={editForm.pace || ''}
@@ -1679,7 +1885,9 @@ export function SessionDetailSikuTab({
                         </div>
 
                         <div className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2.5 px-3">
-                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">ZONA</span>
+                          <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
+                            ZONA
+                          </span>
                           <select
                             value={editForm.zonaObjetivo || 'Z3'}
                             onChange={(e) => updateZoneInEditForm(e.target.value)}
@@ -1694,7 +1902,6 @@ export function SessionDetailSikuTab({
                         </div>
                       </div>
                     </div>
-
                   </div>
                 </div>
               );
@@ -1749,11 +1956,7 @@ export function SessionDetailSikuTab({
                       let mainRepsStr = block.details;
                       let targetDetailsStr = '';
 
-                      if (
-                        block.isMultiZone &&
-                        block.multiZones &&
-                        block.multiZones.length > 0
-                      ) {
+                      if (block.isMultiZone && block.multiZones && block.multiZones.length > 0) {
                         let totalReps = 0;
                         let repDist = '';
                         let hasValidReps = true;
@@ -1767,13 +1970,11 @@ export function SessionDetailSikuTab({
                           if (mz.reps) {
                             const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
                             if (match && match[1] && match[2]) {
-                              const count = parseInt(match[1], 10);
+                              const count = Number.parseInt(match[1], 10);
                               const dist = match[2].trim();
                               totalReps += count;
                               if (!repDist) repDist = dist;
-                              else if (
-                                repDist.replace(/m$/i, '') !== dist.replace(/m$/i, '')
-                              ) {
+                              else if (repDist.replace(/m$/i, '') !== dist.replace(/m$/i, '')) {
                                 hasValidReps = false;
                               }
                             } else {
@@ -1786,28 +1987,28 @@ export function SessionDetailSikuTab({
                           if (mz.dist) {
                             const distMatch = mz.dist.match(/(\d+)\s*m/i);
                             if (distMatch && distMatch[1]) {
-                              totalMeters += parseInt(distMatch[1], 10);
+                              totalMeters += Number.parseInt(distMatch[1], 10);
                             }
                           }
 
                           if (mz.hr) {
                             const hrMatches = mz.hr.match(/\d+/g);
                             if (hrMatches) {
-                              hrMatches.forEach((num) => hrNums.push(parseInt(num, 10)));
+                              hrMatches.forEach((num) => hrNums.push(Number.parseInt(num, 10)));
                             }
                           }
 
                           if (mz.rest) {
                             const restMatches = mz.rest.match(/\d+/g);
                             if (restMatches) {
-                              restMatches.forEach((num) => restNums.push(parseInt(num, 10)));
+                              restMatches.forEach((num) => restNums.push(Number.parseInt(num, 10)));
                             }
                           }
 
                           if (mz.rpe) {
                             const rpeMatches = mz.rpe.match(/\d+/g);
                             if (rpeMatches) {
-                              rpeMatches.forEach((num) => rpeNums.push(parseInt(num, 10)));
+                              rpeMatches.forEach((num) => rpeNums.push(Number.parseInt(num, 10)));
                             }
                           }
                         });
@@ -1823,7 +2024,9 @@ export function SessionDetailSikuTab({
                         if (hrNums.length > 0) {
                           const minHr = Math.min(...hrNums);
                           const maxHr = Math.max(...hrNums);
-                          targetParts.push(minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`);
+                          targetParts.push(
+                            minHr === maxHr ? `FC ${minHr}` : `FC ${minHr}-${maxHr}`,
+                          );
                         }
                         if (restNums.length > 0) {
                           const minRest = Math.min(...restNums);
@@ -1831,20 +2034,24 @@ export function SessionDetailSikuTab({
                           targetParts.push(
                             minRest === maxRest
                               ? `desc ${minRest} s`
-                              : `desc ${minRest}-${maxRest} s`
+                              : `desc ${minRest}-${maxRest} s`,
                           );
                         }
                         if (rpeNums.length > 0) {
                           const minRpe = Math.min(...rpeNums);
                           const maxRpe = Math.max(...rpeNums);
-                          targetParts.push(minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`);
+                          targetParts.push(
+                            minRpe === maxRpe ? `RPE ${minRpe}` : `RPE ${minRpe}-${maxRpe}`,
+                          );
                         }
                         targetDetailsStr = targetParts.join(' · ');
                       }
 
                       return (
                         <div className="flex items-center gap-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] flex-wrap">
-                          {block.title ? <span className="font-extrabold">{block.title}</span> : null}
+                          {block.title ? (
+                            <span className="font-extrabold">{block.title}</span>
+                          ) : null}
                           <span className="font-black text-[color:var(--color-text-strong)]">
                             {mainRepsStr}
                           </span>
@@ -1901,28 +2108,27 @@ export function SessionDetailSikuTab({
 
                 {/* Expanded Detailed Breakdown Box (Figma 1:1 Node 18895-25882) */}
                 <div className="mx-4 mb-3.5 flex flex-col gap-2 rounded-2xl bg-[color:var(--color-surface-muted)]/70 p-3.5 px-4 border border-[color:var(--color-border-soft)] text-xs font-medium text-[color:var(--color-text-strong)]">
-                  {((block.isMultiZone && block.multiZones && block.multiZones.length > 0) || (block.zonesList && block.zonesList.length > 1)) ? (
+                  {(block.isMultiZone && block.multiZones && block.multiZones.length > 0) ||
+                  (block.zonesList && block.zonesList.length > 1) ? (
                     <div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
-                      {(
-                        block.multiZones && block.multiZones.length > 0
-                          ? block.multiZones
-                          : block.zonesList!.map((z, i) => ({
-                              zone: z.code,
-                              zoneColor: z.color,
-                              label: `Tramo ${z.code}`,
-                              reps: block.repsPorSerie || `${block.numSeries || '1'}×`,
-                              dist: block.distance,
-                              time: block.duration,
-                              pace: block.pace,
-                              hr: 'FC 140-176',
-                              rest: block.recuperacion || 'desc 30 s',
-                              rpe: `RPE ${5 + i}`,
-                              pct: `${Math.round(100 / block.zonesList!.length)}%`,
-                            }))
+                      {(block.multiZones && block.multiZones.length > 0
+                        ? block.multiZones
+                        : block.zonesList!.map((z, i) => ({
+                            zone: z.code,
+                            zoneColor: z.color,
+                            label: `Tramo ${z.code}`,
+                            reps: block.repsPorSerie || `${block.numSeries || '1'}×`,
+                            dist: block.distance,
+                            time: block.duration,
+                            pace: block.pace,
+                            hr: 'FC 140-176',
+                            rest: block.recuperacion || 'desc 30 s',
+                            rpe: `RPE ${5 + i}`,
+                            pct: `${Math.round(100 / block.zonesList!.length)}%`,
+                          }))
                       ).map((mz, idx) => {
                         const zInfo = getZoneColorInfo(mz.zone);
-                        const isOnyxText =
-                          mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
+                        const isOnyxText = mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
 
                         return (
                           <div
@@ -2002,7 +2208,10 @@ export function SessionDetailSikuTab({
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <Pencil size={12} className="opacity-0 group-hover/row:opacity-100 text-slate-400 hover:text-slate-700 transition" />
+                              <Pencil
+                                size={12}
+                                className="opacity-0 group-hover/row:opacity-100 text-slate-400 hover:text-slate-700 transition"
+                              />
                               <span className="text-right text-xs font-black text-[color:var(--color-text-strong)] shrink-0">
                                 {mz.pct}
                               </span>
@@ -2219,50 +2428,57 @@ export function SessionDetailSikuTab({
         <div className="flex flex-col gap-2 pt-0.5">
           <div className="flex items-center gap-3">
             <div className="flex h-2.5 w-64 overflow-hidden rounded-full bg-slate-100 shrink-0">
-              {activeZonesList.map((z: any, i: number) => {
-                const isSelected = selectedZoneIndex === i;
-                return (
-                  <div
-                    key={`${z.zone}-${i}`}
-                    className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition ${
-                      isSelected ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] z-10' : ''
-                    }`}
-                    style={{
-                      width: z.pct && z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
-                    }}
-                    title={`${z.zone}: Clic para ver información detallada`}
-                    onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
-                  />
-                );
-              })}
+              {activeZonesList.map(
+                (z: { zone: string; zoneColor: string; pct?: string }, i: number) => {
+                  const isSelected = selectedZoneIndex === i;
+                  return (
+                    <div
+                      key={`${z.zone}-${i}`}
+                      className={`h-full ${z.zoneColor} cursor-pointer hover:opacity-80 transition ${
+                        isSelected
+                          ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] z-10'
+                          : ''
+                      }`}
+                      style={{
+                        width:
+                          z.pct && z.pct.includes('%') ? z.pct : `${100 / activeZonesList.length}%`,
+                      }}
+                      title={`${z.zone}: Clic para ver información detallada`}
+                      onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
+                    />
+                  );
+                },
+              )}
             </div>
 
             {/* CLICKABLE INTERACTIVE ZONE BADGES */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              {activeZonesList.map((z: any, i: number) => {
-                const isSelected = selectedZoneIndex === i;
-                const textColorClass = z.zoneColor.includes('text-')
-                  ? ''
-                  : z.zone === 'Z1' || z.zone === 'Z2' || z.zone === 'Z3'
-                    ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
-                    : 'text-white';
+              {activeZonesList.map(
+                (z: { zone: string; zoneColor: string; pct?: string }, i: number) => {
+                  const isSelected = selectedZoneIndex === i;
+                  const textColorClass = z.zoneColor.includes('text-')
+                    ? ''
+                    : z.zone === 'Z1' || z.zone === 'Z2' || z.zone === 'Z3'
+                      ? 'text-[color:var(--color-text-strong,#1a1c1d)]'
+                      : 'text-white';
 
-                return (
-                  <button
-                    key={`${z.zone}-${i}`}
-                    type="button"
-                    onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
-                    title={`Haz clic para inspeccionar detalles de la zona ${z.zone}`}
-                    className={`rounded-md ${z.zoneColor} ${textColorClass} px-2.5 py-0.5 text-xs font-black uppercase shadow-2xs cursor-pointer transition hover:scale-105 ${
-                      isSelected
-                        ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] scale-105 z-10'
-                        : 'opacity-90 hover:opacity-100'
-                    }`}
-                  >
-                    {z.zone}
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={`${z.zone}-${i}`}
+                      type="button"
+                      onClick={() => setSelectedZoneIndex((prev) => (prev === i ? null : i))}
+                      title={`Haz clic para inspeccionar detalles de la zona ${z.zone}`}
+                      className={`rounded-md ${z.zoneColor} ${textColorClass} px-2.5 py-0.5 text-xs font-black uppercase shadow-2xs cursor-pointer transition hover:scale-105 ${
+                        isSelected
+                          ? 'ring-2 ring-offset-1 ring-[color:var(--color-text-strong)] scale-105 z-10'
+                          : 'opacity-90 hover:opacity-100'
+                      }`}
+                    >
+                      {z.zone}
+                    </button>
+                  );
+                },
+              )}
             </div>
           </div>
 

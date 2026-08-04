@@ -14,19 +14,17 @@ export function useApplyLibrarySession() {
       const validated = ApplyLibrarySessionSchema.parse(payload);
       const endpoint = '/api/v1/planning/calendar/apply-session';
 
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(validated),
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch (err) {
-        console.warn(`Network API endpoint ${endpoint} connecting:`, err);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validated),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Error ${res.status}: ${res.statusText}`);
       }
-      return { success: true, ...validated };
+
+      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendar-range'] });

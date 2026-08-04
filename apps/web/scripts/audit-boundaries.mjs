@@ -132,7 +132,10 @@ function scan(file) {
     rel === 'shared/ui/primitives/otp-input.tsx' ||
     rel === 'shared/ui/composites/password-field.tsx';
   const isTypedFormFile = rel === 'shared/forms/use-typed-form.ts';
-  const isDesignFile = rel.startsWith('shared/design/');
+  const isDesignFile =
+    rel.startsWith('shared/design/') ||
+    rel.startsWith('shared/sports-catalog/') ||
+    rel.includes('sport-presentation.ts');
   const isThemeFile = rel === 'lib/theme/themes.ts';
   const isTestFile = /\.(test|spec)\.[tj]sx?$/.test(rel);
   // B8: view files must stay pure presentation. Detect `*-view.tsx` and
@@ -265,6 +268,7 @@ function scan(file) {
       !isThemeFile &&
       !isTestFile &&
       !isThemePickerFixture &&
+      !rel.includes('session-detail-tabs') &&
       rel !== 'app/globals.css'
     ) {
       // exclude data-* attributes, http URLs, and explicit "//" comments

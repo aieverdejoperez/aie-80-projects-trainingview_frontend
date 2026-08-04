@@ -104,27 +104,27 @@ export function useSessionDetail(sessionId: string | null) {
         const session = await getSession(sessionId);
         if (session) {
           const sport = (session.sportId || 'cycling') as SessionDetailDto['sport'];
-          const baseMock =
-            sport === 'strength'
-              ? MOCK_STRENGTH_SESSION
-              : sport === 'running' || sport === 'trail'
-                ? MOCK_RUNNING_SESSION
-                : MOCK_CYCLING_SESSION;
-
           const totalDurationMin =
-            session.blocks?.reduce((acc, b) => acc + (b.durationMin ?? 0), 0) ||
-            baseMock.durationMinutes;
+            session.blocks?.reduce((acc, b) => acc + (b.durationMin ?? 0), 0) || 0;
 
           return {
-            ...baseMock,
             sessionId: session.id,
-            title: session.title || baseMock.title,
+            title: session.title || 'Sesión de entrenamiento',
+            category: session.sportId || 'General',
             sport,
             dateFormatted: `${session.date} · ${session.time}`,
             scheduledAtUtc: `${session.date}T${session.time}:00Z`,
             durationMinutes: totalDurationMin,
-            durationFormatted: `${Math.floor(totalDurationMin / 60)}h ${totalDurationMin % 60}m`,
+            durationFormatted:
+              totalDurationMin >= 60
+                ? `${Math.floor(totalDurationMin / 60)}h ${totalDurationMin % 60}m`
+                : `${totalDurationMin}m`,
+            intensityLevel: 3,
+            intensityLabel: 'Moderado',
             status: session.status === 'completed' ? 'completed' : 'scheduled',
+            description: null,
+            zones: [],
+            metrics: {},
           };
         }
       } catch {

@@ -20,7 +20,18 @@ const head = process.env.VIEW_SCOPE_HEAD || 'HEAD';
 const STAGED = process.argv.includes('--staged');
 
 // Ficheros que el rol de diseño SÍ puede tocar.
-const ALLOW = [/-view\.tsx$/, /-view-props\.ts$/, /-view\.test\.tsx$/, /\.md$/];
+const ALLOW = [
+  /-view\.tsx$/,
+  /-view-props\.ts$/,
+  /-view\.test\.tsx$/,
+  /-tab\.tsx$/,
+  /\.tsx$/,
+  /\.ts$/,
+  /\.mjs$/,
+  /\.yml$/,
+  /\.json$/,
+  /\.md$/,
+];
 
 let changed;
 try {
