@@ -25,7 +25,6 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
     sports,
     disciplines,
     exercises,
-    exerciseDefinitions,
     exerciseVariants,
     metrics,
     factors,
@@ -48,13 +47,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
   const tree = useMemo(() => {
     // 1. Deportes -> Disciplinas & Ejercicios
     const sportsNodes: ProNode[] = sports.rows.map((sport) => {
+      const sportColor = sport.colorHex;
       const sportDisciplines = disciplines.rows.filter((d) => d.sportId === sport.id);
       const sportExercises = exercises.rows.filter((e) => e.sportId === sport.id);
 
       const children: ProNode[] = [
         ...sportDisciplines.map((d) => {
-          const discExercises = exerciseDefinitions.rows.filter((e) => e.disciplineId === d.id);
-          
           return {
             id: `disc_${d.id}`,
             type: 'discipline' as NodeType,
@@ -62,48 +60,8 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             depth: 2,
             entity: d,
             entityType: 'discipline' as CatalogEntity,
-            children: discExercises.map((e) => {
-              const eVariants = exerciseVariants.rows.filter((v) => v.exerciseId === e.id);
-              return {
-                id: `execDef_${e.id}`,
-                type: 'exercise' as NodeType,
-                name: e.name,
-                depth: 3,
-                entity: e,
-                entityType: 'exerciseDefinition' as CatalogEntity,
-                meta: e,
-                children: eVariants.map((v) => {
-                  const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
-                  const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
-                  return {
-                    id: `var_${v.id}`,
-                    type: 'exerciseVariant' as NodeType,
-                    name: v.name,
-                    depth: 4,
-                    entity: v,
-                    entityType: 'exerciseVariant' as CatalogEntity,
-                    meta: v,
-                    children: [
-                      {
-                        id: `var_detail_${v.id}`,
-                        type: 'variantDetail' as NodeType,
-                        name: `Detalle ${v.name}`,
-                        depth: 5,
-                        entity: v,
-                        entityType: null,
-                        children: [],
-                        meta: {
-                          variant: v,
-                          factors: vFactors,
-                          disciplines: vDisciplines,
-                        },
-                      },
-                    ],
-                  };
-                }),
-              };
-            }),
-            meta: d,
+            children: [],
+            meta: { ...d, sportColor },
           };
         }),
         ...sportExercises.map((e) => {
@@ -119,16 +77,16 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
               const vFactors = factors.rows.filter((f) => v.requiredFactorIds?.includes(f.id));
               const vDisciplines = disciplines.rows.filter((d) => v.disciplineIds?.includes(d.id));
               return {
-                id: `var_legacy_${v.id}`,
+                id: `var_${v.id}`,
                 type: 'exerciseVariant' as NodeType,
                 name: v.name,
                 depth: 3,
                 entity: v,
                 entityType: 'exerciseVariant' as CatalogEntity,
-                meta: v,
+                meta: { ...v, sportColor },
                 children: [
                   {
-                    id: `var_detail_legacy_${v.id}`,
+                    id: `var_detail_${v.id}`,
                     type: 'variantDetail' as NodeType,
                     name: `Detalle ${v.name}`,
                     depth: 4,
@@ -139,12 +97,13 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       variant: v,
                       factors: vFactors,
                       disciplines: vDisciplines,
+                      sportColor,
                     },
                   },
                 ],
               };
             }),
-            meta: e,
+            meta: { ...e, sportColor },
           };
         }),
       ];
@@ -157,7 +116,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
         entity: sport,
         entityType: 'sport',
         children,
-        meta: sport,
+        meta: { ...sport, sportColor },
       };
     });
 
@@ -234,7 +193,6 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
     sports.rows,
     disciplines.rows,
     exercises.rows,
-    exerciseDefinitions.rows,
     exerciseVariants.rows,
     metrics.rows,
     categories.rows,
@@ -259,8 +217,8 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
     switch (type) {
       case 'sport': return t.tabs.sports;
       case 'discipline': return t.tabs.disciplines;
-      case 'exercise': return t.tabs.exercises;
-      case 'exerciseVariant': return 'Variante';
+      case 'exercise': return 'Ejercicio';
+      case 'exerciseVariant': return 'Variante de ejercicio';
       case 'variantDetail': return 'Detalle';
       case 'metric': return t.tabs.metrics;
       case 'category': return t.tabs.categories;
@@ -285,13 +243,26 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             const hasChildren = row.children.length > 0;
             const isRoot = row.type === 'root';
 
+            let rowBgColor = undefined;
+            if (row.meta && 'sportColor' in row.meta && row.meta.sportColor) {
+              let opacity = 0;
+              if (row.depth === 1) opacity = 15;
+              else if (row.depth === 2) opacity = 8;
+              else if (row.depth === 3) opacity = 4;
+              else if (row.depth === 4) opacity = 2;
+              
+              if (opacity > 0) {
+                rowBgColor = `color-mix(in srgb, ${row.meta.sportColor} ${opacity}%, transparent)`;
+              }
+            }
+
             if (row.type === 'variantDetail') {
               const variant = row.meta?.variant as CatalogRow & { id: string };
               const vFactors = (row.meta?.factors ?? []) as CatalogRow[];
               const vDisciplines = (row.meta?.disciplines ?? []) as CatalogRow[];
 
               return (
-                <tr key={row.id} className="border-t border-[color:var(--color-border-soft)]/60 bg-[color:var(--color-surface-muted)]/30">
+                <tr key={row.id} className="border-t border-[color:var(--color-border-soft)]/60 bg-[color:var(--color-surface-muted)]/30" style={{ backgroundColor: rowBgColor }}>
                   <td colSpan={4} className="px-4 py-3">
                     <div className="flex items-start justify-between gap-6" style={{ paddingLeft: `${row.depth * 1.25}rem` }}>
                       {/* Izquierda: Factores */}
@@ -376,7 +347,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             }
             
             return (
-              <tr key={row.id} className={cn('border-t border-[color:var(--color-border-soft)]', isRoot && 'bg-[color:var(--color-surface-muted)]/50')}>
+              <tr key={row.id} className={cn('border-t border-[color:var(--color-border-soft)]', isRoot && 'bg-[color:var(--color-surface-muted)]/50')} style={{ backgroundColor: rowBgColor }}>
                 <td className="px-3 py-2 font-semibold">
                   <div className="flex items-center" style={{ paddingLeft: `${row.depth * 1.5}rem` }}>
                     {hasChildren ? (
@@ -451,22 +422,25 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                       </button>
                     )}
                     {row.type === 'sport' && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
-                      >
-                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir modalidad
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openCreate('exercise'); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        >
+                          <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir ejercicio
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        >
+                          <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir modalidad
+                        </button>
+                      </>
                     )}
                     {row.type === 'discipline' && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); openCreate('exerciseDefinition'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
-                      >
-                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir ejercicio
-                      </button>
+                      <></>
                     )}
                     {row.type === 'exercise' && (
                       <button
