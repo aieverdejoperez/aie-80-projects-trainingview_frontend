@@ -69,16 +69,16 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                 type: 'exercise' as NodeType,
                 name: e.name,
                 depth: 3,
-                entity: null,
-                entityType: null,
+                entity: e,
+                entityType: 'exerciseDefinition' as CatalogEntity,
                 meta: e,
                 children: eVariants.map((v) => ({
                   id: `var_${v.id}`,
                   type: 'exerciseVariant' as NodeType,
                   name: v.name,
                   depth: 4,
-                  entity: null,
-                  entityType: null,
+                  entity: v,
+                  entityType: 'exerciseVariant' as CatalogEntity,
                   meta: v,
                   children: [],
                 })),
@@ -101,8 +101,8 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
               type: 'exerciseVariant' as NodeType,
               name: v.name,
               depth: 3,
-              entity: null,
-              entityType: null,
+              entity: v,
+              entityType: 'exerciseVariant' as CatalogEntity,
               children: [],
               meta: v,
             })),
@@ -272,6 +272,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             ? 'text-[color:var(--color-text-muted)] line-through decoration-[1.5px]'
                             : 'text-[color:var(--color-text-strong)]'
                         )}
+                        style={{ color: row.type === 'sport' && row.meta?.colorHex ? (row.meta.colorHex as string) : undefined }}
                       >
                         {row.type === 'sport' && row.meta?.colorHex && (
                           <span 
@@ -282,7 +283,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         <span>{row.name}</span>
                       </button>
                     ) : (
-                      <span className="flex items-center gap-1.5 text-[color:var(--color-text-strong)] font-bold">
+                      <span className={cn(
+                        "flex items-center gap-1.5 text-[color:var(--color-text-strong)] font-bold",
+                        row.meta && 'isActive' in row.meta && !row.meta.isActive && "text-[color:var(--color-text-muted)] line-through decoration-[1.5px]"
+                      )}
+                      style={{ color: row.type === 'sport' && row.meta?.colorHex ? (row.meta.colorHex as string) : undefined }}
+                      >
                         {row.type === 'sport' && row.meta?.colorHex && (
                           <span 
                             className="block h-2 w-2 flex-shrink-0 rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.1)]" 
@@ -305,61 +311,68 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                 </td>
                 <td className="px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {/* Botones de "Añadir" */}
+                    {/* Botones de "Añadir" en las cabeceras */}
                     {row.type === 'root' && row.id === 'root_sports' && (
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('sport'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
-                        <Icon name="plus" size={12} /> Añadir deporte
-                      </button>
-                    )}
-                    {row.type === 'root' && row.id === 'root_metrics' && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); openCreate('metric'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
-                      >
-                        <Icon name="plus" size={12} /> Añadir métrica
-                      </button>
-                    )}
-                    {row.type === 'root' && row.id === 'root_categories' && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); openCreate('category'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
-                      >
-                        <Icon name="plus" size={12} /> Añadir categoría
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir deporte
                       </button>
                     )}
                     {row.type === 'sport' && (
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('discipline'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
-                        <Icon name="plus" size={12} /> Añadir modalidad
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir modalidad
                       </button>
                     )}
                     {row.type === 'discipline' && (
                       <button
                         type="button"
-                        // Nota: Actualmente el modal de creación solo soporta los legacy 'exercise' 
-                        // y no los 'exerciseDefinition', por lo que abrimos 'exercise' temporalmente.
-                        onClick={(e) => { e.stopPropagation(); openCreate('exercise'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
+                        onClick={(e) => { e.stopPropagation(); openCreate('exerciseDefinition'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
-                        <Icon name="plus" size={12} /> Añadir ejercicio
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir ejercicio
+                      </button>
+                    )}
+                    {row.type === 'exercise' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('exerciseVariant'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                      >
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir variante
+                      </button>
+                    )}
+                    {row.type === 'root' && row.id === 'root_metrics' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('metric'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                      >
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir métrica
+                      </button>
+                    )}
+                    {row.type === 'root' && row.id === 'root_categories' && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openCreate('category'); }}
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                      >
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir categoría
                       </button>
                     )}
                     {row.type === 'category' && (
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); openCreate('factor'); }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-black"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
-                        <Icon name="plus" size={12} /> Añadir factor
+                        <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir factor
                       </button>
                     )}
 

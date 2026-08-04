@@ -33,6 +33,8 @@ export default function SportsCatalogLayout({ children }: { children: ReactNode 
               metrics={modal.metrics}
               factors={modal.factors}
               categories={modal.categories}
+              disciplines={modal.disciplines}
+              exerciseDefinitions={modal.exerciseDefinitions}
             />
           )}
           {modal.translationEntity && modal.translationRow && (

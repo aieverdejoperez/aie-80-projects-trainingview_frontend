@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
 import {
@@ -7,8 +7,12 @@ import {
   CreateFactorRequestSchema,
   CreateMetricRequestSchema,
   CreateSportRequestSchema,
+  CreateExerciseDefinitionRequestSchema,
+  CreateExerciseVariantRequestSchema,
   type Discipline,
   type Exercise,
+  type ExerciseDefinition,
+  type ExerciseVariant,
   type Factor,
   type FactorCategory,
   type Metric,
@@ -19,12 +23,16 @@ import {
   createFactor,
   createMetric,
   createSport,
+  createExerciseDefinition,
+  createExerciseVariant,
   isSportColorHex,
   updateDiscipline,
   updateExercise,
   updateFactor,
   updateMetric,
   updateSport,
+  updateExerciseDefinition,
+  updateExerciseVariant,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import {
   CreateFactorCategoryRequestSchema,
@@ -42,7 +50,9 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 // Radix Dialog + inputs controlados + tokens. Validación Zod (request schemas del
 // contrato). Tras éxito → cierra + dispara onSaved() para refetch.
 
-type Entity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'category';
+import type { CatalogEntity } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
+
+type Entity = CatalogEntity;
 
 // `<input type="color">` exige SIEMPRE un valor `#rrggbb` válido, también cuando el
 // deporte no tiene color. Este es el punto de partida del picker, NO un color por
@@ -62,7 +72,7 @@ interface SportsCatalogFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Entidad a editar; null → modo creación. */
-  editing: Sport | Discipline | Exercise | Metric | Factor | FactorCategory | null;
+  editing: Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant | null;
   /** Refetch de la lista tras crear/editar. */
   onSaved: () => void;
   /** Opciones para selects (deportes/ejercicios/factores/categorías). */
@@ -71,15 +81,19 @@ interface SportsCatalogFormModalProps {
   metrics: Metric[];
   factors: Factor[];
   categories: FactorCategory[];
+  disciplines: Discipline[];
+  exerciseDefinitions: ExerciseDefinition[];
 }
 
 const ENTITY_LABEL: Record<Entity, string> = {
   sport: 'deporte',
-  discipline: 'disciplina',
+  discipline: 'modalidad',
   exercise: 'ejercicio',
   metric: 'métrica',
   factor: 'factor',
   category: 'categoría',
+  exerciseDefinition: 'ejercicio',
+  exerciseVariant: 'variante',
 };
 
 export function SportsCatalogFormModal({
@@ -93,6 +107,8 @@ export function SportsCatalogFormModal({
   metrics,
   factors,
   categories,
+  disciplines,
+  exerciseDefinitions,
 }: SportsCatalogFormModalProps) {
   const { metricUnitDefinitions, metricUnitDisplayByCode } = useCatalog();
   const titleId = useId();
@@ -103,7 +119,10 @@ export function SportsCatalogFormModal({
   const [colorHex, setColorHex] = useState<string | null>(null);
   const [sportId, setSportId] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [disciplineId, setDisciplineId] = useState('');
+  const [exerciseId, setExerciseId] = useState('');
   const [multi, setMulti] = useState<string[]>([]);
+  const [disciplineIds, setDisciplineIds] = useState<string[]>([]);
   const [metricIds, setMetricIds] = useState<string[]>([]);
   const [measure, setMeasure] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -129,16 +148,28 @@ export function SportsCatalogFormModal({
         setMulti(editing.requiredFactorIds);
       else if (entity === 'factor' && 'applicableSportIds' in editing)
         setMulti(editing.applicableSportIds);
-      else setMulti([]);
+      else if (entity === 'exerciseVariant' && 'requiredFactorIds' in editing)
+        setMulti(editing.requiredFactorIds);
+      
+      if (entity === 'exerciseDefinition' && 'disciplineId' in editing) setDisciplineId(editing.disciplineId);
+      if (entity === 'exerciseVariant' && 'exerciseId' in editing) {
+        setExerciseId(editing.exerciseId);
+        setDisciplineIds(editing.disciplineIds);
+      }
+      
+      if (entity !== 'discipline' && entity !== 'exercise' && entity !== 'factor' && entity !== 'exerciseVariant') setMulti([]);
     } else {
       setName('');
       setCode('');
       setColorHex(null);
       setSportId('');
       setCategoryId('');
+      setDisciplineId('');
+      setExerciseId('');
       setMeasure('');
       setMulti([]);
       setMetricIds([]);
+      setDisciplineIds([]);
     }
   }, [open, editing, entity]);
 
@@ -146,13 +177,14 @@ export function SportsCatalogFormModal({
     if (entity === 'discipline') return exercises.map((e) => ({ value: e.id, label: e.name }));
     if (entity === 'exercise') return factors.map((f) => ({ value: f.id, label: f.name }));
     if (entity === 'factor') return sports.map((s) => ({ value: s.id, label: s.name }));
+    if (entity === 'exerciseVariant') return factors.map((f) => ({ value: f.id, label: f.name }));
     return [];
   }, [entity, exercises, factors, sports]);
 
   const multiLabel =
     entity === 'discipline'
       ? 'Ejercicios (opcional)'
-      : entity === 'exercise'
+      : (entity === 'exercise' || entity === 'exerciseVariant')
         ? 'Factores requeridos (opcional)'
         : 'Deportes aplicables (opcional · vacío = todos)';
 
@@ -241,6 +273,22 @@ export function SportsCatalogFormModal({
         });
         if (editing) await updateMetric({ ...input, id: editing.id });
         else await createMetric(input);
+      } else if (entity === 'exerciseDefinition') {
+        const input = CreateExerciseDefinitionRequestSchema.parse({
+          disciplineId,
+          name,
+        });
+        if (editing) await updateExerciseDefinition({ ...input, id: editing.id });
+        else await createExerciseDefinition(input);
+      } else if (entity === 'exerciseVariant') {
+        const input = CreateExerciseVariantRequestSchema.parse({
+          exerciseId,
+          name,
+          requiredFactorIds: multi,
+          disciplineIds,
+        });
+        if (editing) await updateExerciseVariant({ ...input, id: editing.id });
+        else await createExerciseVariant(input);
       } else {
         const input = CreateFactorCategoryRequestSchema.parse({ name });
         if (editing) await updateFactorCategory({ ...input, id: editing.id });
@@ -408,6 +456,30 @@ export function SportsCatalogFormModal({
                 options={sports.map((s) => ({ value: s.id, label: s.name }))}
               />
             )}
+            
+            {/* Modalidad (exerciseDefinition) */}
+            {entity === 'exerciseDefinition' && (
+              <SelectField
+                label="Modalidad"
+                value={disciplineId}
+                onChange={setDisciplineId}
+                disabled={submitting}
+                placeholder="Selecciona una modalidad…"
+                options={disciplines.map((d) => ({ value: d.id, label: d.name }))}
+              />
+            )}
+
+            {/* Ejercicio Definition (exerciseVariant) */}
+            {entity === 'exerciseVariant' && (
+              <SelectField
+                label="Ejercicio Base"
+                value={exerciseId}
+                onChange={setExerciseId}
+                disabled={submitting}
+                placeholder="Selecciona un ejercicio base…"
+                options={exerciseDefinitions.map((d) => ({ value: d.id, label: d.name }))}
+              />
+            )}
 
             {entity === 'metric' && (
               <SelectField
@@ -445,13 +517,27 @@ export function SportsCatalogFormModal({
               />
             )}
 
-            {/* Multi-select (discipline · exercise · factor) */}
-            {(entity === 'discipline' || entity === 'exercise' || entity === 'factor') && (
+            {/* Multi-select (discipline · exercise · factor · exerciseVariant) */}
+            {(entity === 'discipline' || entity === 'exercise' || entity === 'factor' || entity === 'exerciseVariant') && (
               <MultiSelectField
                 label={multiLabel}
                 options={multiOptions}
                 selected={multi}
                 onToggle={toggleMulti}
+                disabled={submitting}
+              />
+            )}
+
+            {entity === 'exerciseVariant' && (
+              <MultiSelectField
+                label="Modalidades requeridas (opcional)"
+                options={disciplines.map(d => ({ value: d.id, label: d.name }))}
+                selected={disciplineIds}
+                onToggle={(value) =>
+                  setDisciplineIds((prev) =>
+                    prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
+                  )
+                }
                 disabled={submitting}
               />
             )}

@@ -394,6 +394,7 @@ export const ExerciseVariantSchema = z
   .strict();
 export type ExerciseVariant = z.infer<typeof ExerciseVariantSchema>;
 
+
 export const ExerciseIntensityValueSchema = z
   .object({
     zoneId: z.string().uuid(),
@@ -421,6 +422,16 @@ export const CreateExerciseVariantRequestSchema = z
   })
   .strict();
 export type CreateExerciseVariantRequest = z.infer<typeof CreateExerciseVariantRequestSchema>;
+
+export const UpdateExerciseDefinitionRequestSchema = CreateExerciseDefinitionRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateExerciseDefinitionRequest = z.infer<typeof UpdateExerciseDefinitionRequestSchema>;
+
+export const UpdateExerciseVariantRequestSchema = CreateExerciseVariantRequestSchema.extend({
+  id: z.string().uuid(),
+}).strict();
+export type UpdateExerciseVariantRequest = z.infer<typeof UpdateExerciseVariantRequestSchema>;
 
 export async function fetchExerciseDefinitions(): Promise<ExerciseDefinition[]> {
   const response = await apiClient.get(`${GROUP}/exercise-definitions`, { throwHttpErrors: false });
@@ -469,6 +480,38 @@ export async function createExerciseVariant(
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudo crear la variante de ejercicio.',
+    'No tienes permisos.',
+  );
+  return ExerciseVariantSchema.parse(payload);
+}
+
+export async function updateExerciseDefinition(
+  input: UpdateExerciseDefinitionRequest,
+): Promise<ExerciseDefinition> {
+  const body = UpdateExerciseDefinitionRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/exercise-definitions/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la definición de ejercicio.',
+    'No tienes permisos.',
+  );
+  return ExerciseDefinitionSchema.parse(payload);
+}
+
+export async function updateExerciseVariant(
+  input: UpdateExerciseVariantRequest,
+): Promise<ExerciseVariant> {
+  const body = UpdateExerciseVariantRequestSchema.parse(input);
+  const response = await apiClient.put(`${GROUP}/exercise-variants/${body.id}`, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo actualizar la variante de ejercicio.',
     'No tienes permisos.',
   );
   return ExerciseVariantSchema.parse(payload);

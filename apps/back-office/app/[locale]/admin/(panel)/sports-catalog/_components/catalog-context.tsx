@@ -38,8 +38,8 @@ import {
 // factors) lo consume para renderizar SOLO su tabla sin re-fetchear. El modal
 // (controlado por este context) lo monta el layout, no las páginas.
 
-export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'category';
-export type CatalogRow = Sport | Discipline | Exercise | Metric | Factor | FactorCategory;
+export type CatalogEntity = 'sport' | 'discipline' | 'exercise' | 'metric' | 'factor' | 'category' | 'exerciseDefinition' | 'exerciseVariant';
+export type CatalogRow = Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseDefinition | ExerciseVariant;
 
 export interface CatalogList<T> {
   rows: T[];
@@ -139,6 +139,8 @@ export function CatalogProvider({
     metrics: Metric[];
     factors: Factor[];
     categories: FactorCategory[];
+    disciplines: Discipline[];
+    exerciseDefinitions: ExerciseDefinition[];
     supportedLocales: SupportedLocale[];
     translationEntity: CatalogEntity | null;
     translationRow: CatalogRow | null;
@@ -296,6 +298,8 @@ export function CatalogProvider({
         metrics: metrics.rows,
         factors: factors.rows,
         categories: categories.rows,
+        disciplines: disciplines.rows,
+        exerciseDefinitions: exerciseDefinitions.rows,
         supportedLocales: supportedLocales.rows,
         translationEntity: translationModal.entity,
         translationRow: translationModal.row,

@@ -70,6 +70,8 @@ function renderModal(editing: Sport | null) {
       metrics={[]}
       factors={[]}
       categories={[]}
+      disciplines={[]}
+      exerciseDefinitions={[]}
     />,
   );
 }
@@ -177,6 +179,8 @@ describe('SportsCatalogFormModal · código de disciplina', () => {
         metrics={[]}
         factors={[]}
         categories={[]}
+        disciplines={[]}
+        exerciseDefinitions={[]}
       />,
     );
 
