@@ -21,12 +21,23 @@ interface ProNode {
 
 export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
   const catalog = useCatalog();
-  const { sports, disciplines, exercises, metrics, factors, categories, openEdit, openTranslations } = catalog;
+  const {
+    sports,
+    disciplines,
+    exercises,
+    exerciseDefinitions,
+    exerciseVariants,
+    metrics,
+    factors,
+    categories,
+    openEdit,
+    openTranslations,
+  } = catalog;
 
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({
     root_sports: true,
-    root_metrics: false,
-    root_categories: false,
+    root_metrics: true,
+    root_categories: true,
   });
 
   const toggleExpand = (id: string) => {
@@ -40,18 +51,43 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
       const sportExercises = exercises.rows.filter((e) => e.sportId === sport.id);
 
       const children: ProNode[] = [
-        ...sportDisciplines.map((d) => ({
-          id: `disc_${d.id}`,
-          type: 'discipline' as NodeType,
-          name: d.name,
-          depth: 2,
-          entity: d,
-          entityType: 'discipline' as CatalogEntity,
-          children: [],
-          meta: d,
-        })),
+        ...sportDisciplines.map((d) => {
+          const discExercises = exerciseDefinitions.rows.filter((e) => e.disciplineId === d.id);
+          
+          return {
+            id: `disc_${d.id}`,
+            type: 'discipline' as NodeType,
+            name: d.name,
+            depth: 2,
+            entity: d,
+            entityType: 'discipline' as CatalogEntity,
+            children: discExercises.map((e) => {
+              const eVariants = exerciseVariants.rows.filter((v) => v.exerciseId === e.id);
+              return {
+                id: `execDef_${e.id}`,
+                type: 'exercise' as NodeType,
+                name: e.name,
+                depth: 3,
+                entity: null,
+                entityType: null,
+                meta: e,
+                children: eVariants.map((v) => ({
+                  id: `var_${v.id}`,
+                  type: 'exerciseVariant' as NodeType,
+                  name: v.name,
+                  depth: 4,
+                  entity: null,
+                  entityType: null,
+                  meta: v,
+                  children: [],
+                })),
+              };
+            }),
+            meta: d,
+          };
+        }),
         ...sportExercises.map((e) => {
-          const eVariants = catalog.exerciseVariants.rows.filter(v => v.exerciseId === e.id);
+          const eVariants = exerciseVariants.rows.filter(v => v.exerciseId === e.id);
           return {
             id: `exec_${e.id}`,
             type: 'exercise' as NodeType,
@@ -60,12 +96,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
             entity: e,
             entityType: 'exercise' as CatalogEntity,
             children: eVariants.map(v => ({
-              id: `var_${v.id}`,
+              id: `var_legacy_${v.id}`,
               type: 'exerciseVariant' as NodeType,
               name: v.name,
               depth: 3,
-              entity: v,
-              entityType: 'exerciseVariant' as CatalogEntity,
+              entity: null,
+              entityType: null,
               children: [],
               meta: v,
             })),
@@ -155,7 +191,17 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
     };
 
     return [sportsRoot, metricsRoot, categoriesRoot];
-  }, [sports.rows, disciplines.rows, exercises.rows, metrics.rows, categories.rows, factors.rows, t]);
+  }, [
+    sports.rows,
+    disciplines.rows,
+    exercises.rows,
+    exerciseDefinitions.rows,
+    exerciseVariants.rows,
+    metrics.rows,
+    categories.rows,
+    factors.rows,
+    t,
+  ]);
 
   const flattenTree = (nodes: ProNode[]): ProNode[] => {
     let flat: ProNode[] = [];
