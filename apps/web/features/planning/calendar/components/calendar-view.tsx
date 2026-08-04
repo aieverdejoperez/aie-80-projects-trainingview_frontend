@@ -15,7 +15,7 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
 import { getChipStyle } from './calendar-view-props';
 import type {
   CalendarDayCell,
@@ -92,9 +92,7 @@ export function CalendarView(props: CalendarViewProps) {
             {/* Columna izquierda: Grid de mes */}
             <div className="flex flex-col gap-6 w-full">
               {apiSync === 'loading' ? (
-                <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
-                  {t.sync_loading}
-                </div>
+                <AutoSkeleton variant="calendar" />
               ) : (
                 <MonthGrid
                   grid={monthGrid}
@@ -642,9 +640,13 @@ export function DayDetail({
   if (loading || !detail) {
     return (
       <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
-        <Text tone="muted" className="text-sm">
-          {loading ? t.day_loading : t.day_empty}
-        </Text>
+        {loading ? (
+          <AutoSkeleton variant="card" lines={4} />
+        ) : (
+          <Text tone="muted" className="text-sm">
+            {t.day_empty}
+          </Text>
+        )}
       </Card>
     );
   }

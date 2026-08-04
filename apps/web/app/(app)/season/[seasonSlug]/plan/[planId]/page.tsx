@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
 
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 
 // La pantalla seasons (timeline + drag&drop + editor + gráfica) es pesada.
 // Dynamic import del container lo separa del bundle compartido del route group.
@@ -12,15 +12,7 @@ const SeasonsContainer = dynamic(
       default: m.SeasonsContainer,
     })),
   {
-    loading: () => (
-      <div
-        className="flex min-h-[60vh] items-center justify-center"
-        role="status"
-        aria-label="Cargando planificación"
-      >
-        <Spinner size="lg" />
-      </div>
-    ),
+    loading: () => <AutoSkeleton variant="calendar" className="min-h-[60vh]" />,
   },
 );
 
@@ -32,17 +24,7 @@ export default function Page() {
   // Suspense boundary: el container raíz lee `params` o `useSearchParams` para ramificar
   // listado ↔ detalle; Next 15 lo exige envuelto en Suspense para el prerender.
   return (
-    <Suspense
-      fallback={
-        <div
-          className="flex min-h-[60vh] items-center justify-center"
-          role="status"
-          aria-label="Cargando planificación"
-        >
-          <Spinner size="lg" />
-        </div>
-      }
-    >
+    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
       <SeasonsContainer />
     </Suspense>
   );

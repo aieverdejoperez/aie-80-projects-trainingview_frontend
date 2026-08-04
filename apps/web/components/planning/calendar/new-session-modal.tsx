@@ -196,7 +196,7 @@ const EMPTY_SELECTION: SportSelection = { sportId: null, disciplineId: null };
 type ModalStep = 'browse' | 'form';
 
 /** Cápsulas de estado de la biblioteca. */
-type LibraryFilterState = 'planificada' | 'programada' | 'realizada';
+type LibraryFilterState = 'todos' | 'planificada' | 'programada' | 'realizada';
 
 /**
  * Fila de la biblioteca, derivada de una sesión prescriptiva REAL del atleta
@@ -811,13 +811,16 @@ function BrowseStep({
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<LibraryFilterState>('planificada');
+  const [filterState, setFilterState] = useState<LibraryFilterState>('todos');
 
   // Las cápsulas FILTRAN. Hasta ahora sólo repintaban las filas: la lista era la misma
   // en las tres, así que "Realizada" enseñaba borradores. Con el estado real de la
   // sesión en la mano, cada cápsula enseña lo que promete.
   const visibleLibraryItems = useMemo(
-    () => libraryItems.filter((item) => SESSION_STATE_GROUP[item.status] === filterState),
+    () =>
+      filterState === 'todos'
+        ? libraryItems.filter((item) => SESSION_STATE_GROUP[item.status] !== null)
+        : libraryItems.filter((item) => SESSION_STATE_GROUP[item.status] === filterState),
     [libraryItems, filterState],
   );
 
@@ -832,47 +835,6 @@ function BrowseStep({
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6 pt-4">
-        {/* SECCIÓN 1: TIPO (5 opciones circulares 50x50) */}
-        <section>
-          <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
-            TIPO
-          </span>
-          <div className="flex items-center justify-between">
-            {TIPOS.map((t) => {
-              const isSelected = selectedTipo === t.id;
-              const IconComp = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSelectedTipo(t.id)}
-                  disabled={isSaving}
-                  className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
-                >
-                  <div
-                    className={cn(
-                      'w-12 h-12 rounded-full flex items-center justify-center transition-all',
-                      isSelected
-                        ? 'bg-[#F8FFD6] border-2 border-[#CCFF00]'
-                        : 'bg-[#F3F3F5] hover:bg-[#E2E2E7]',
-                    )}
-                  >
-                    <IconComp size={20} className="text-[#1A1C1D]" strokeWidth={2} />
-                  </div>
-                  <span
-                    className={cn(
-                      'text-xs transition-colors',
-                      isSelected ? 'font-bold text-[#1A1C1D]' : 'font-medium text-[#707582]',
-                    )}
-                  >
-                    {t.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         {/* SECCIÓN 2: DEPORTE → MODALIDAD (cascada sobre el catálogo real) */}
         {selectedTipo === 'deporte' && (
           <section>
@@ -953,9 +915,10 @@ function BrowseStep({
             </h3>
           </div>
 
-          {/* Cápsulas de Filtro Centradas (Planificada #CCFF00 / Programada / Realizada) */}
+          {/* Cápsulas de Filtro Centradas (Todos #CCFF00 / Planificada / Programada / Realizada) */}
           <div className="mb-3 flex items-center justify-center gap-2.5 w-full">
             {[
+              { id: 'todos', label: 'Todos' },
               { id: 'planificada', label: 'Planificada' },
               { id: 'programada', label: 'Programada' },
               { id: 'realizada', label: 'Realizada' },
@@ -963,7 +926,7 @@ function BrowseStep({
               <button
                 key={chip.id}
                 type="button"
-                onClick={() => setFilterState(chip.id as Parameters<typeof setFilterState>[0])}
+                onClick={() => setFilterState(chip.id as LibraryFilterState)}
                 className={cn(
                   'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
                   filterState === chip.id
@@ -1162,9 +1125,11 @@ function LibrarySection({
     // activo, "no hay sesiones" a secas haría pensar que no existe ninguna cuando
     // puede haberlas de sobra en otra cápsula.
     const scope = scopeLabel ? `${scopeLabel} no tiene` : 'No hay';
-    return (
-      <LibraryHint>{`${scope} sesiones en estado «${filterState}» en la biblioteca.`}</LibraryHint>
-    );
+    const stateText =
+      filterState === 'todos'
+        ? 'en la biblioteca.'
+        : `en estado «${filterState}» en la biblioteca.`;
+    return <LibraryHint>{`${scope} sesiones ${stateText}`}</LibraryHint>;
   }
 
   return (

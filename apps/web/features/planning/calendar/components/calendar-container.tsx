@@ -64,6 +64,7 @@ export function applyOptimisticMove(
   queryClient: QueryClient,
   eventId: string,
   targetDateISO: string,
+  targetTimeUtc = '09:00:00Z',
 ): void {
   queryClient.setQueriesData(
     {
@@ -85,7 +86,7 @@ export function applyOptimisticMove(
         ev.eventId === eventId
           ? {
               ...ev,
-              startAtUtc: `${targetDateISO}T09:00:00Z`,
+              startAtUtc: `${targetDateISO}T${targetTimeUtc}`,
               date: targetDateISO,
               scheduled: true,
             }
@@ -564,7 +565,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   );
 
   // Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas
-  const pendingMovesRef = useRef(new Map<string, string>());
+  const pendingMovesRef = useRef(
+    new Map<string, { targetDateISO: string; targetTimeUtc: string }>(),
+  );
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flushPendingMoves = useCallback(
@@ -572,18 +575,18 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       if (pendingMovesRef.current.size === 0) return;
       // Snapshot: el buffer NO se vacía por adelantado; cada movimiento se retira solo
       // tras confirmarse, así un fallo no pierde el cambio (queda para el próximo flush).
-      const moves: Array<[string, string]> = Array.from(pendingMovesRef.current.entries());
+      const moves = Array.from(pendingMovesRef.current.entries());
 
       let hadErrors = false;
-      for (const [eventId, targetDateISO] of moves) {
+      for (const [eventId, moveInfo] of moves) {
         try {
           await scheduleActivityRequest(
             eventId,
-            { startAtUtc: `${targetDateISO}T09:00:00Z` },
+            { startAtUtc: `${moveInfo.targetDateISO}T${moveInfo.targetTimeUtc}` },
             { keepalive: init?.keepalive },
           );
           // Retirar del buffer solo si no llegó un movimiento más nuevo del mismo evento.
-          if (pendingMovesRef.current.get(eventId) === targetDateISO) {
+          if (pendingMovesRef.current.get(eventId) === moveInfo) {
             pendingMovesRef.current.delete(eventId);
           }
         } catch (err) {
@@ -621,12 +624,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   }, [flushPendingMoves]);
 
   const onMoveEvent = useCallback(
-    (eventId: string, targetDateISO: string) => {
+    (eventId: string, targetDateISO: string, targetTimeUtc = '09:00:00Z') => {
       // 1. Actualización optimista inmediata en la UI (0ms latencia)
-      applyOptimisticMove(queryClient, eventId, targetDateISO);
+      applyOptimisticMove(queryClient, eventId, targetDateISO, targetTimeUtc);
 
       // 2. Acumular en memoria local y sincronizar con debounce de 2s para ahorrar BD
-      pendingMovesRef.current.set(eventId, targetDateISO);
+      pendingMovesRef.current.set(eventId, { targetDateISO, targetTimeUtc });
 
       if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
       flushTimerRef.current = setTimeout(() => {

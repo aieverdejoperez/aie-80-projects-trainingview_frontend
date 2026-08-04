@@ -318,6 +318,7 @@ export function ExerciseVariantEditor({ t: _t }: { t: SportsCatalogDict }) {
               <tr className="border-b">
                 <th className="p-2">Ejercicio padre</th>
                 <th className="p-2">Variante</th>
+                <th className="p-2">Factores requeridos</th>
                 <th className="p-2">Disciplinas de uso</th>
                 <th className="p-2" />
               </tr>
@@ -329,6 +330,11 @@ export function ExerciseVariantEditor({ t: _t }: { t: SportsCatalogDict }) {
                     {definitions.find((d) => d.id === item.exerciseId)?.name ?? '—'}
                   </td>
                   <td className="p-2 font-semibold">{item.name}</td>
+                  <td className="p-2">
+                    {item.requiredFactorIds
+                      .map((id) => factors.rows.find((f) => f.id === id)?.name ?? id)
+                      .join(', ') || '—'}
+                  </td>
                   <td className="p-2">
                     {item.disciplineIds
                       .map((id) => disciplines.find((d) => d.id === id)?.name ?? id)

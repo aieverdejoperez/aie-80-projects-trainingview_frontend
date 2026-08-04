@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html className="font-sans" lang="es" suppressHydrationWarning>
+    <html className="font-sans" lang="es" data-theme-dark="false" suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>

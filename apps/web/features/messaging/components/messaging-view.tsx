@@ -8,12 +8,12 @@
 
 import { MESSAGING_DICTIONARIES } from '@/lib/i18n/dictionaries/messaging';
 import { useDict } from '@/lib/i18n/provider';
+import { AutoSkeleton } from '@/shared/ui';
 import { Button } from '@/shared/ui';
 import { Card } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
 import { Input } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
-import { Spinner } from '@/shared/ui';
 import { Text } from '@/shared/ui';
 import type { MessagingViewProps } from './messaging-view-props';
 
@@ -235,11 +235,7 @@ function MessagePanel({ hasSelection, messages, loading, error }: MessagePanelPr
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-1 items-center justify-center px-6 py-12 text-[color:var(--color-text-faint)]">
-        <Spinner size="md" aria-label={t.loading_aria} />
-      </div>
-    );
+    return <AutoSkeleton variant="list" items={5} className="p-6" />;
   }
 
   if (error) {

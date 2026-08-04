@@ -41,7 +41,6 @@ describe('home · dashboard.contract', () => {
   describe('BackendHomeDashboardDtoSchema (real backend endpoint)', () => {
     it('mapea correctamente una respuesta real del backend DTO a HomeDashboardResponse', () => {
       const mockBackendDto = {
-
         generatedAtUtc: '2026-08-03T10:00:00Z',
         referenceDate: '2026-08-03',
         user: {
@@ -128,4 +127,3 @@ describe('home · dashboard.contract', () => {
     });
   });
 });
-

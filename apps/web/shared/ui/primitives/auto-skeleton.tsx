@@ -4,7 +4,7 @@ import { Skeleton } from './skeleton';
 
 export interface AutoSkeletonProps {
   /** Variante del esqueleto visual */
-  variant?: 'auto' | 'card' | 'table' | 'list' | 'text' | 'profile' | 'form';
+  variant?: 'auto' | 'card' | 'table' | 'list' | 'text' | 'profile' | 'form' | 'calendar';
   /** Número de líneas de texto para variantes text/card */
   lines?: number;
   /** Número de elementos para variantes list/form */
@@ -33,6 +33,49 @@ export function AutoSkeleton({
 }: AutoSkeletonProps) {
   if (!loading && children) {
     return <>{children}</>;
+  }
+
+  if (variant === 'calendar') {
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: role="status" en div es idiomático para loading skeleton
+      <div
+        role="status"
+        aria-label="Cargando calendario..."
+        className={cn(
+          'w-full space-y-4 rounded-[var(--radius-xl)] border border-[var(--color-card-border)] bg-[var(--color-surface)] p-6 shadow-xs',
+          className,
+        )}
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-card-border)]">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-7 w-44 rounded-lg" />
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-8 w-20 rounded-full" />
+            <Skeleton className="h-8 w-20 rounded-full" />
+            <Skeleton className="h-8 w-20 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-7 gap-3">
+          {Array.from({ length: 7 }).map((_, c) => (
+            <Skeleton key={`ch-${c}`} className="h-4 w-full rounded" />
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-3 pt-2">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <div
+              key={`cc-${i}`}
+              className="space-y-2 p-3 rounded-xl border border-[var(--color-card-border)]/60 bg-[var(--color-surface-card)]"
+            >
+              <Skeleton className="h-4 w-8 rounded" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              {i % 2 === 0 && <Skeleton className="h-8 w-3/4 rounded-lg" />}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   if (variant === 'profile') {
@@ -108,7 +151,7 @@ export function AutoSkeleton({
       <div role="status" aria-label="Cargando lista..." className={cn('space-y-3', className)}>
         {Array.from({ length: items }).map((_, i) => (
           <div
-            key={i}
+            key={`item-${i}`}
             className="flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]"
           >
             <Skeleton className="size-10 rounded-full shrink-0" />
@@ -126,7 +169,7 @@ export function AutoSkeleton({
     return (
       <div role="status" aria-label="Cargando formulario..." className={cn('space-y-4', className)}>
         {Array.from({ length: items }).map((_, i) => (
-          <div key={i} className="space-y-2">
+          <div key={`field-${i}`} className="space-y-2">
             <Skeleton className="h-3.5 w-28" />
             <Skeleton className="h-10 w-full rounded-[var(--radius-md)]" />
           </div>
@@ -140,7 +183,7 @@ export function AutoSkeleton({
     <div role="status" aria-label="Cargando datos..." className={cn('space-y-2', className)}>
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
-          key={i}
+          key={`line-${i}`}
           className={cn('h-4', i === lines - 1 && lines > 1 ? 'w-3/4' : 'w-full')}
         />
       ))}
@@ -165,4 +208,7 @@ AutoSkeleton.Profile = (props: Omit<AutoSkeletonProps, 'variant'>) => (
 );
 AutoSkeleton.Form = (props: Omit<AutoSkeletonProps, 'variant'>) => (
   <AutoSkeleton variant="form" {...props} />
+);
+AutoSkeleton.Calendar = (props: Omit<AutoSkeletonProps, 'variant'>) => (
+  <AutoSkeleton variant="calendar" {...props} />
 );

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div
-      className="min-h-screen bg-[color:var(--color-surface-muted)]"
+      className="min-h-screen bg-[color:var(--color-bg)]"
       data-component-id="CMP-R002-AUTH-Shell"
     >
       {children}

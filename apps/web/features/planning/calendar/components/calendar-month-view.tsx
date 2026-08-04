@@ -3,7 +3,7 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Icon, SportGlyph, Text } from '@/shared/ui';
 import { useState } from 'react';
 import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
@@ -110,9 +110,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
             </div>
 
             {apiSync === 'loading' ? (
-              <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
-                {t.sync_loading}
-              </div>
+              <AutoSkeleton variant="calendar" />
             ) : (
               <div className="grid grid-cols-7 gap-4">
                 {monthGrid.weeks.flatMap((week) =>

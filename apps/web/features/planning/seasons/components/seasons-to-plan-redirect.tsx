@@ -7,7 +7,7 @@
 // (a diferencia de SeasonPathRedirect, que salta a la temporada ACTIVA, aquí
 // se respeta la temporada del enlace original).
 
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -21,13 +21,5 @@ export function SeasonsToPlanRedirect() {
     router.replace(`${pathname.replace(/\/seasons\/?$/, '/plan')}${search}`);
   }, [router, pathname]);
 
-  return (
-    <div
-      className="flex min-h-[60vh] items-center justify-center"
-      role="status"
-      aria-label="Redirigiendo a la planificación"
-    >
-      <Spinner size="lg" />
-    </div>
-  );
+  return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
 }

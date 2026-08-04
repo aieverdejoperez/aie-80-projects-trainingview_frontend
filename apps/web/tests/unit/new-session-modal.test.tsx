@@ -556,9 +556,7 @@ describe('NewSessionModal · estados de la biblioteca', () => {
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
-    expect(
-      screen.getByText(/Carrera no tiene sesiones en estado «planificada» en la biblioteca/),
-    ).toBeDefined();
+    expect(screen.getByText(/Carrera no tiene sesiones en la biblioteca/)).toBeDefined();
   });
 
   it('cargando: NO se enseña el mensaje de vacío', () => {
@@ -567,7 +565,7 @@ describe('NewSessionModal · estados de la biblioteca', () => {
     pickSportAndModality('Running', 'Carrera');
 
     expect(screen.getByRole('status')).toBeDefined();
-    expect(screen.queryByText(/no tiene sesiones en estado/)).toBeNull();
+    expect(screen.queryByText(/no tiene sesiones/)).toBeNull();
     expect(screen.queryByText(/No se han podido cargar/)).toBeNull();
   });
 
@@ -577,7 +575,7 @@ describe('NewSessionModal · estados de la biblioteca', () => {
     pickSportAndModality('Running', 'Carrera');
 
     expect(screen.getByText(/No se han podido cargar las sesiones de la biblioteca/)).toBeDefined();
-    expect(screen.queryByText(/no tiene sesiones en estado/)).toBeNull();
+    expect(screen.queryByText(/no tiene sesiones/)).toBeNull();
   });
 });
 

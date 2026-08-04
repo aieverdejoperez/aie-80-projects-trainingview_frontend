@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { ActivitiesCatalogContainer } from '@/features/planning/activities';
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 
 export const metadata = {
   title: 'Catálogo de actividades · TrainingView',
@@ -11,15 +11,7 @@ export default function Page() {
   // Suspense boundary: el container lee `useSearchParams` (date/from).
   return (
     <Suspense
-      fallback={
-        <div
-          className="flex min-h-[60vh] items-center justify-center"
-          role="status"
-          aria-label="Cargando actividades"
-        >
-          <Spinner size="lg" />
-        </div>
-      }
+      fallback={<AutoSkeleton variant="table" rows={6} cols={4} className="min-h-[60vh]" />}
     >
       <ActivitiesCatalogContainer />
     </Suspense>

@@ -374,11 +374,15 @@ export const BackendHomeActivityPlanSchema = z.object({
   description: z.string().optional(),
   durationMinutes: z.number().optional(),
   distanceKm: z.number().nullable().optional(),
-  zones: z.array(z.object({
-    zone: z.string(),
-    minutes: z.number().nullable().optional(),
-    distanceKm: z.number().nullable().optional(),
-  })).optional(),
+  zones: z
+    .array(
+      z.object({
+        zone: z.string(),
+        minutes: z.number().nullable().optional(),
+        distanceKm: z.number().nullable().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export const BackendHomeActivitySchema = z.object({
@@ -472,15 +476,22 @@ export function mapBackendHomeDashboardDtoToResponse(
         title: todayAct.title || 'Sesión de entrenamiento',
         planLabel: todayAct.plan?.type || 'Planificado',
         timeLabel: todayAct.startAtUtc
-          ? new Date(todayAct.startAtUtc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          ? new Date(todayAct.startAtUtc).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })
           : 'Hoy',
         metrics: [
           { label: 'Duración', value: `${todayAct.durationMinutes} min` },
-          ...(todayAct.plan?.distanceKm ? [{ label: 'Distancia', value: `${todayAct.plan.distanceKm} km` }] : []),
+          ...(todayAct.plan?.distanceKm
+            ? [{ label: 'Distancia', value: `${todayAct.plan.distanceKm} km` }]
+            : []),
         ],
         structure: todayAct.plan?.zones?.map((z) => z.minutes ?? 15) ?? [25, 50, 75, 50],
         structureLabel: todayAct.plan?.description || 'Estructura por zonas',
-        structureSublabel: todayAct.plan?.intensity ? `Intensidad: ${todayAct.plan.intensity}` : undefined,
+        structureSublabel: todayAct.plan?.intensity
+          ? `Intensidad: ${todayAct.plan.intensity}`
+          : undefined,
       }
     : null;
 
@@ -490,9 +501,10 @@ export function mapBackendHomeDashboardDtoToResponse(
   const adhPct = Math.min(100, Math.round(dto.period.adherencePct ?? 100));
 
   const prevComp = dto.period.previousCompletedActivities ?? 0;
-  const statDelta = prevComp > 0
-    ? `${dto.period.completedActivities >= prevComp ? '↑' : '↓'} ${Math.abs(dto.period.completedActivities - prevComp)} vs ant.`
-    : null;
+  const statDelta =
+    prevComp > 0
+      ? `${dto.period.completedActivities >= prevComp ? '↑' : '↓'} ${Math.abs(dto.period.completedActivities - prevComp)} vs ant.`
+      : null;
 
   const stats: HomeStat[] = [
     {
@@ -501,8 +513,13 @@ export function mapBackendHomeDashboardDtoToResponse(
       icon: 'activity',
       value: `${dto.period.completedActivities} / ${dto.period.plannedActivities}`,
       delta: statDelta,
-      deltaTone: (dto.period.completedActivities >= prevComp) ? 'up' : 'down',
-      progressPct: Math.min(100, Math.round((dto.period.completedActivities / Math.max(1, dto.period.plannedActivities)) * 100)),
+      deltaTone: dto.period.completedActivities >= prevComp ? 'up' : 'down',
+      progressPct: Math.min(
+        100,
+        Math.round(
+          (dto.period.completedActivities / Math.max(1, dto.period.plannedActivities)) * 100,
+        ),
+      ),
       caption: 'Completadas sobre planificadas',
     },
     {
@@ -553,7 +570,9 @@ export function mapBackendHomeDashboardDtoToResponse(
     days: weekDays,
     nextLabel: 'Próxima semana',
     nextTitle: dto.activeSeason?.name || 'Planificación activa',
-    volume: (dto.week?.days || []).map((d) => Math.min(100, Math.round((d.durationMinutes / 120) * 100))),
+    volume: (dto.week?.days || []).map((d) =>
+      Math.min(100, Math.round((d.durationMinutes / 120) * 100)),
+    ),
     sessions: `${dto.week?.completedActivities ?? 0} / ${dto.week?.plannedActivities ?? 0}`,
     time: `${Math.floor((dto.week?.durationMinutes ?? 0) / 60)}h ${(dto.week?.durationMinutes ?? 0) % 60}m`,
     load: `${((dto.week?.distanceMeters ?? 0) / 1000).toFixed(1)} km`,
@@ -632,10 +651,15 @@ export async function getHomeDashboard(): Promise<HomeDashboardResponse> {
     return mapBackendHomeDashboardDtoToResponse(backendResult.data);
   }
 
-  if (typeof response === 'object' && response !== null && ('user' in response || 'generatedAtUtc' in response)) {
-    return mapBackendHomeDashboardDtoToResponse(response as unknown as z.infer<typeof BackendHomeDashboardDtoSchema>);
+  if (
+    typeof response === 'object' &&
+    response !== null &&
+    ('user' in response || 'generatedAtUtc' in response)
+  ) {
+    return mapBackendHomeDashboardDtoToResponse(
+      response as unknown as z.infer<typeof BackendHomeDashboardDtoSchema>,
+    );
   }
 
   return HomeDashboardResponseSchema.parse(response);
 }
-

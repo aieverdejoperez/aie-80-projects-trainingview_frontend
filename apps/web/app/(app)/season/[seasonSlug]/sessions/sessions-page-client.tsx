@@ -24,7 +24,7 @@ import {
   useSessionsQuery,
 } from '@/features/planning/sessions';
 import { ROUTES } from '@/lib/routes/gen';
-import { Spinner, Text } from '@/shared/ui';
+import { AutoSkeleton, Text } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -74,11 +74,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   }, [sessions, selectedSessionId]);
 
   if (seasonList.isPending || (Boolean(seasonId) && isLoading)) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Spinner size="lg" className="text-primary" />
-      </div>
-    );
+    return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
   }
 
   if (isError || (sessions && sessions.length > 0)) {

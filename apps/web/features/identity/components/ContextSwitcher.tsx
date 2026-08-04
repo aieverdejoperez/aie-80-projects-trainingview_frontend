@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { ROUTES } from '@/lib/routes/gen';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export type UserRoleContext = 'athlete' | 'coach' | 'org_admin';
 
@@ -20,7 +21,7 @@ const ROLE_OPTIONS: RoleContextOption[] = [
     label: 'Deportista',
     sublabel: 'Calendario personal y métricas',
     iconName: 'User',
-    href: '/season/month',
+    href: ROUTES.app.home(),
     color: 'from-blue-500 to-indigo-600',
   },
   {
@@ -28,7 +29,7 @@ const ROLE_OPTIONS: RoleContextOption[] = [
     label: 'Entrenador',
     sublabel: 'Roster de deportistas y plantillas',
     iconName: 'Briefcase',
-    href: '/coach/dashboard',
+    href: ROUTES.app.home(),
     color: 'from-emerald-500 to-teal-600',
   },
 ];
@@ -66,7 +67,9 @@ export function ContextSwitcher() {
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${currentOption?.color ?? 'from-emerald-500 to-teal-500'} animate-pulse`} />
+        <span
+          className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${currentOption?.color ?? 'from-emerald-500 to-teal-500'} animate-pulse`}
+        />
         <span className="font-semibold text-slate-100">{currentOption?.label ?? 'Atleta'}</span>
         <svg
           className={`ml-1 h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
@@ -108,12 +111,32 @@ export function ContextSwitcher() {
                       className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-r ${option.color} text-white shadow-sm`}
                     >
                       {option.id === 'coach' ? (
-                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        <svg
+                          className="h-3.5 w-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                          />
                         </svg>
                       ) : (
-                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        <svg
+                          className="h-3.5 w-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                       )}
                     </span>

@@ -8,7 +8,7 @@
 import { SettingsSectionHeader } from '@/components/settings/settings-shell';
 import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, CardBody, Pill, Spinner, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import type { Invoice, Subscription } from '../api/contracts/subscription.contract';
 import type { SubscriptionViewProps } from './subscription-view-props';
 
@@ -101,9 +101,7 @@ export function SubscriptionView({
       />
 
       {loading ? (
-        <div className="flex items-center justify-center py-16">
-          <Spinner size="lg" aria-label={t.loading} />
-        </div>
+        <AutoSkeleton variant="card" lines={4} />
       ) : error || !subscription ? (
         <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
           {t.load_error}
