@@ -5,6 +5,7 @@ import {
   fetchAuditLog,
 } from '@/features/admin/api/contracts/audit-log.contract';
 import { fetchAdminUserList } from '@/features/admin/api/contracts/users.contract';
+import { AdminUserDrawer } from '@/components/admin/admin-user-drawer';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { logError } from '@/lib/log-error';
 import { Button, Icon } from '@shared/ui';
@@ -32,6 +33,7 @@ export default function AdminAuditPage() {
   // (mismos IDs de IdentityAccess). Best-effort: si falla (p.ej. sin permiso
   // users.read), se cae al UUID corto sin romper.
   const [actorMap, setActorMap] = useState<Record<string, { name: string; email: string }>>({});
+  const [drawerUserId, setDrawerUserId] = useState<string | null>(null);
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -354,7 +356,7 @@ export default function AdminAuditPage() {
                     </code>
                   </Td>
                   <Td>
-                    <ActorCell entry={e} actorMap={actorMap} />
+                    <ActorCell entry={e} actorMap={actorMap} onClick={setDrawerUserId} />
                   </Td>
                   <Td>
                     <span className="text-[11.5px] text-[color:var(--color-text)]">
@@ -411,6 +413,13 @@ export default function AdminAuditPage() {
           </div>
         </div>
       )}
+
+      <AdminUserDrawer
+        userId={drawerUserId}
+        summaryUser={null}
+        open={drawerUserId !== null}
+        onOpenChange={(open) => !open && setDrawerUserId(null)}
+      />
     </div>
   );
 }
@@ -423,9 +432,11 @@ export default function AdminAuditPage() {
 function ActorCell({
   entry,
   actorMap,
+  onClick,
 }: {
   entry: AuditLogView;
   actorMap: Record<string, { name: string; email: string }>;
+  onClick?: (id: string) => void;
 }) {
   const resolved = entry.actorUserId ? actorMap[entry.actorUserId] : undefined;
 
@@ -433,8 +444,10 @@ function ActorCell({
   const displayName = entry.actorName ?? resolved?.name;
   const displayEmail = entry.actorEmail ?? resolved?.email;
 
+  let content: React.ReactNode = null;
+
   if (displayName) {
-    return (
+    content = (
       <span
         title={
           displayEmail && displayEmail !== displayName
@@ -446,9 +459,8 @@ function ActorCell({
         {displayName}
       </span>
     );
-  }
-  if (displayEmail) {
-    return (
+  } else if (displayEmail) {
+    content = (
       <span
         title={entry.actorUserId ?? undefined}
         className="text-[11px] text-[color:var(--color-text)]"
@@ -456,9 +468,8 @@ function ActorCell({
         {displayEmail}
       </span>
     );
-  }
-  if (entry.actorUserId) {
-    return (
+  } else if (entry.actorUserId) {
+    content = (
       <span
         title={entry.actorUserId}
         className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]"
@@ -466,8 +477,23 @@ function ActorCell({
         {shortenId(entry.actorUserId)}
       </span>
     );
+  } else {
+    content = <span className="text-[color:var(--color-text-faint)]">sistema</span>;
   }
-  return <span className="text-[color:var(--color-text-faint)]">sistema</span>;
+
+  if (entry.actorUserId && onClick) {
+    return (
+      <button
+        type="button"
+        onClick={() => onClick(entry.actorUserId!)}
+        className="text-left hover:text-[color:var(--color-primary)] underline decoration-dotted underline-offset-4 transition-colors"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return content;
 }
 
 function FilterSelect({
