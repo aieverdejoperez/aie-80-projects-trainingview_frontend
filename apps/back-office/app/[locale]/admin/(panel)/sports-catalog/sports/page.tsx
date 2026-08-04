@@ -63,7 +63,9 @@ export default function SportsTabPage() {
       {filtered.map((s) => (
         <tr key={s.id} className="border-t border-[color:var(--color-border-soft)]">
           <CodeCell>{s.code}</CodeCell>
-          <NameCell inactive={!s.isActive}>{s.name}</NameCell>
+          <NameCell inactive={!s.isActive} onClick={() => openEdit('sport', s)}>
+            {s.name}
+          </NameCell>
           <td className="px-3 py-2">
             <SportColorCell colorHex={s.colorHex} t={t} />
           </td>

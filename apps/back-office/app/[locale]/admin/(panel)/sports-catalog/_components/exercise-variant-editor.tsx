@@ -363,7 +363,15 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                 className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]/30"
               >
                 <RelationCell>{discName}</RelationCell>
-                <NameCell>{d.name}</NameCell>
+                <NameCell
+                  onClick={() => {
+                    setSelectedParent(d);
+                    setParentForm({ disciplineId: d.disciplineId, name: d.name });
+                    setParentFormOpen(true);
+                  }}
+                >
+                  {d.name}
+                </NameCell>
                 <td className="px-3 py-2">
                   <CountBadge value={varCount} />
                 </td>
@@ -447,7 +455,22 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                 className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]/30"
               >
                 <RelationCell>{parentName}</RelationCell>
-                <NameCell>{item.name}</NameCell>
+                <NameCell
+                  onClick={() => {
+                    setSelected(item);
+                    setForm({
+                      exerciseId: item.exerciseId,
+                      name: item.name,
+                      requiredFactorIds: [...item.requiredFactorIds],
+                      disciplineIds: [...item.disciplineIds],
+                    });
+                    setFactorFilter('');
+                    setDisciplineFilter('');
+                    setVariantFormOpen(true);
+                  }}
+                >
+                  {item.name}
+                </NameCell>
                 <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{factorList}</td>
                 <td className="px-3 py-2 text-[color:var(--color-text-muted)]">{discList}</td>
                 <ActionsCell>

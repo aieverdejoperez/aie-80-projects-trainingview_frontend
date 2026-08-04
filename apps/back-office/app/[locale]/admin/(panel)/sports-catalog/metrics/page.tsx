@@ -73,7 +73,7 @@ export default function MetricsTabPage() {
     >
       {filtered.map((metric) => (
         <tr key={metric.id} className="border-t border-[color:var(--color-border-soft)]">
-          <NameCell>{metric.name}</NameCell>
+          <NameCell onClick={() => openEdit('metric', metric)}>{metric.name}</NameCell>
           <td className="px-3 py-2 text-[color:var(--color-text-muted)]">
             {metricUnitDisplayByCode.get(metric.measure) ?? metric.measure}
           </td>

@@ -147,7 +147,26 @@ export function CatalogTable({
 export function NameCell({
   children,
   inactive = false,
-}: { children: ReactNode; inactive?: boolean }) {
+  onClick,
+}: { children: ReactNode; inactive?: boolean; onClick?: () => void }) {
+  if (onClick) {
+    return (
+      <td className="px-3 py-2 font-semibold">
+        <button
+          type="button"
+          onClick={onClick}
+          className={cn(
+            'text-left transition-colors hover:text-[color:var(--color-primary)] hover:underline cursor-pointer',
+            inactive
+              ? 'text-[color:var(--color-text-muted)] line-through decoration-[1.5px]'
+              : 'text-[color:var(--color-text-strong)]',
+          )}
+        >
+          {children}
+        </button>
+      </td>
+    );
+  }
   return (
     <td
       className={cn(

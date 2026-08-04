@@ -82,7 +82,9 @@ export default function DisciplinesTabPage() {
       {filtered.map((d) => (
         <tr key={d.id} className="border-t border-[color:var(--color-border-soft)]">
           <CodeCell>{d.code}</CodeCell>
-          <NameCell inactive={!d.isActive}>{d.name}</NameCell>
+          <NameCell inactive={!d.isActive} onClick={() => openEdit('discipline', d)}>
+            {d.name}
+          </NameCell>
           <RelationCell>{sportNameById.get(d.sportId) ?? '—'}</RelationCell>
           <td className="px-3 py-2 text-right">
             <CountBadge value={d.exerciseIds.length} />

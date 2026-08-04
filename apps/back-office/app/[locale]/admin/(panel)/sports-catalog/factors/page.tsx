@@ -76,7 +76,7 @@ export default function FactorsTabPage() {
 
         return (
           <tr key={f.id} className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]/30">
-            <NameCell>{f.name}</NameCell>
+            <NameCell onClick={() => openEdit('factor', f)}>{f.name}</NameCell>
             <RelationCell>{categoryNameById.get(f.categoryId) ?? '—'}</RelationCell>
             <td className="px-3 py-2">
               {f.appliesToAllSports ? (
