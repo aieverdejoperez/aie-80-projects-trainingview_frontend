@@ -21,6 +21,7 @@ import {
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 import {
   adminUserAssignRole,
+  adminUserBulkAnonymize,
   adminUserForce2FAReset,
   adminUserRevokeRole,
 } from '@/features/admin/api/contracts/users.contract';
@@ -99,6 +100,9 @@ export function AdminUserDrawer({
   const [roleMutationError, setRoleMutationError] = useState<string | null>(null);
   const [roleMutationBusy, setRoleMutationBusy] = useState(false);
   const [force2FAResetOpen, setForce2FAResetOpen] = useState(false);
+  const [anonymizeOpen, setAnonymizeOpen] = useState(false);
+  const [anonymizeBusy, setAnonymizeBusy] = useState(false);
+  const [anonymizeError, setAnonymizeError] = useState<string | null>(null);
   const canForce2FAReset = useHasPermission('users.write');
   const canManageRoles = useHasPermission('users.manage');
   const currentRole = useAdminPermissionStore((s) => s.role);
@@ -120,6 +124,9 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setAnonymizeOpen(false);
+      setAnonymizeBusy(false);
+      setAnonymizeError(null);
       return;
     }
 
@@ -137,6 +144,9 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setAnonymizeOpen(false);
+      setAnonymizeBusy(false);
+      setAnonymizeError(null);
     }
   }, [open, userId]);
 
@@ -370,6 +380,31 @@ export function AdminUserDrawer({
     setProfileReloadKey((value) => value + 1);
   }
 
+  async function handleAnonymize(reason: string) {
+    if (!userId) return;
+
+    setAnonymizeBusy(true);
+    setAnonymizeError(null);
+
+    try {
+      await adminUserBulkAnonymize([userId], reason);
+      await emitAudit({
+        action: 'admin.users.anonymize',
+        entity: { type: 'user', id: userId },
+        severity: 'WARN',
+        reason: `Borrado usuario ${summaryUser?.email ?? userId}: ${reason}`,
+      });
+      setAnonymizeOpen(false);
+      onUserChanged?.();
+      onOpenChange(false);
+    } catch (err) {
+      logError('admin-user-anonymize', err);
+      setAnonymizeError(err instanceof Error ? err.message : 'No se pudo borrar el usuario.');
+    } finally {
+      setAnonymizeBusy(false);
+    }
+  }
+
   async function handleAssignRole() {
     if (!userId || !selectedRoleCode) return;
 
@@ -525,7 +560,9 @@ export function AdminUserDrawer({
                   roleMutationBusy={roleMutationBusy}
                   roleMutationError={roleMutationError}
                   isSelfTarget={isSelfTarget}
+                  anonymizeError={anonymizeError}
                   onForce2FAReset={() => setForce2FAResetOpen(true)}
+                  onDeleteUser={() => setAnonymizeOpen(true)}
                   onAssignRole={handleAssignRole}
                   onRevokeRole={handleRevokeRole}
                   onSelectedRoleCodeChange={setSelectedRoleCode}
@@ -578,6 +615,19 @@ export function AdminUserDrawer({
         tone="danger"
         onConfirm={handleForce2FAReset}
       />
+      <AdminConfirmDestructiveModal
+        open={anonymizeOpen}
+        onOpenChange={setAnonymizeOpen}
+        title="Borrar usuario"
+        description="Esta acción es irreversible. Se eliminará el acceso del usuario y sus datos personales serán ofuscados, manteniendo un registro anónimo para métricas (RGPD)."
+        confirmWord="BORRAR"
+        confirmLabel={anonymizeBusy ? 'Borrando...' : 'Borrar usuario'}
+        tone="danger"
+        requireReason
+        minReasonLength={10}
+        reasonLabel="Motivo del borrado (mín. 10 caracteres)"
+        onConfirm={(reason) => handleAnonymize(reason ?? '')}
+      />
     </>
   );
 }
@@ -602,7 +652,9 @@ function ProfileTab({
   roleMutationBusy,
   roleMutationError,
   isSelfTarget,
+  anonymizeError,
   onForce2FAReset,
+  onDeleteUser,
   onAssignRole,
   onRevokeRole,
   onSelectedRoleCodeChange,
@@ -618,7 +670,9 @@ function ProfileTab({
   roleMutationBusy: boolean;
   roleMutationError: string | null;
   isSelfTarget: boolean;
+  anonymizeError: string | null;
   onForce2FAReset: () => void;
+  onDeleteUser: () => void;
   onAssignRole: () => void;
   onRevokeRole: (roleCode: string) => void;
   onSelectedRoleCodeChange: (roleCode: string) => void;
@@ -644,95 +698,122 @@ function ProfileTab({
     : (access.username ?? summaryUser?.name ?? '—');
   const avatarUrl = summaryUser?.avatarUrl ?? profile?.avatarUrl ?? null;
   const lastLoginAt = summaryUser?.lastLoginAt ?? null;
-  const activeAssignments = Array.from(
-    new Map(
-      roleAssignments
-        .filter((assignment) => assignment.isActive)
-        .map((assignment) => [assignment.roleCode, assignment] as const),
-    ).values(),
-  ).sort((a, b) => a.roleCode.localeCompare(b.roleCode));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt={fullName} className="h-10 w-10 rounded-full object-cover" />
-        ) : (
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[11px] font-semibold uppercase text-[color:var(--color-primary)]">
-            {getUserInitials(fullName)}
-          </div>
-        )}
-        <div className="min-w-0">
-          <div className="truncate font-semibold text-[color:var(--color-text-strong)]">
-            {fullName}
-          </div>
-          <div className="truncate font-mono text-[11px] text-[color:var(--color-text-muted)]">
-            {access.email}
-          </div>
-        </div>
-      </div>
-
-      {canForce2FAReset && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onForce2FAReset}
-            className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:bg-[color:var(--color-surface-muted)]"
-          >
-            Resetear 2FA forzado
-          </button>
+    <div className="flex flex-col gap-6">
+      {anonymizeError && (
+        <div
+          role="alert"
+          className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+        >
+          {anonymizeError}
         </div>
       )}
 
-      <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-[12.5px]">
-        <Field label="ID">
-          <code className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-            {access.userId}
-          </code>
-        </Field>
-        <Field label="Usuario">{access.username}</Field>
-        <Field label="Email">{access.email}</Field>
-        <Field label="Email verificado">{access.emailVerified ? 'Sí' : 'No'}</Field>
-        <Field label="Estado">{access.accountStatus}</Field>
-        <Field label="Nombre">{fullName}</Field>
-        <Field label="Último login">
-          {lastLoginAt ? (
-            <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
-              {new Date(lastLoginAt).toLocaleString('es-ES', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-              })}
-            </span>
+      {/* Header card */}
+      <div className="flex items-center justify-between rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-4 shadow-[var(--shadow-xs)]">
+        <div className="flex items-center gap-4">
+          {avatarUrl ? (
+            <img src={avatarUrl} alt={fullName} className="h-12 w-12 rounded-full object-cover shadow-sm" />
           ) : (
-            <Unavailable />
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[13px] font-semibold uppercase text-[color:var(--color-primary)] shadow-sm">
+              {getUserInitials(fullName)}
+            </div>
           )}
-        </Field>
-        {profile ? (
-          <>
-            <Field label="Nacimiento">{profile.birthDate}</Field>
-            <Field label="Teléfono">{profile.phone || <Unavailable />}</Field>
-            <Field label="Timezone">{profile.timeZone}</Field>
-            <Field label="Sports">{profile.sports.length}</Field>
-          </>
-        ) : (
-          <>
-            <Field label="Nacimiento">
-              <Unavailable />
+          <div className="flex flex-col">
+            <h2 className="text-[15px] font-bold tracking-tight text-[color:var(--color-text-strong)]">
+              {fullName}
+            </h2>
+            <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[color:var(--color-text-muted)]">
+              <span>{access.email}</span>
+              {access.emailVerified && (
+                <span className="flex items-center gap-1 rounded-sm bg-green-500/10 px-1.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-widest text-green-700">
+                  <Icon name="check" size={10} strokeWidth={3} />
+                  Verificado
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {canForce2FAReset && (
+            <button
+              type="button"
+              onClick={onForce2FAReset}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            >
+              <Icon name="shield" size={12} strokeWidth={2.5} />
+              Reset 2FA
+            </button>
+          )}
+          {canForce2FAReset && !isSelfTarget && (
+            <button
+              type="button"
+              onClick={onDeleteUser}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-red-500/30 bg-red-50/50 px-2.5 text-[11px] font-semibold text-red-600 transition-colors hover:border-red-500 hover:bg-red-50"
+            >
+              <Icon name="trash" size={12} strokeWidth={2.5} />
+              Borrar
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Info grid */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-xs)]">
+          <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+            Identidad
+          </h3>
+          <dl className="flex flex-col gap-2 text-[12px]">
+            <Field label="ID usuario">
+              <code className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                {access.userId}
+              </code>
             </Field>
-            <Field label="Teléfono">
-              <Unavailable />
+            <Field label="Username">{access.username}</Field>
+            <Field label="Alta en sistema">
+              {new Date(access.createdAt ?? '').toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit',
+              })}
             </Field>
-            <Field label="Timezone">
-              <Unavailable />
+          </dl>
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-xs)]">
+          <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
+            Acceso
+          </h3>
+          <dl className="flex flex-col gap-2 text-[12px]">
+            <Field label="Estado cuenta">
+              <span className={cn(
+                "inline-flex font-medium",
+                access.accountStatus.toLowerCase() === 'active' ? "text-[color:var(--color-success)]" : "text-[color:var(--color-warning)]"
+              )}>
+                {access.accountStatus}
+              </span>
             </Field>
-            <Field label="Sports">0</Field>
-          </>
-        )}
-      </dl>
+            <Field label="Último login">
+              {lastLoginAt ? (
+                <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                  {new Date(lastLoginAt).toLocaleString('es-ES', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              ) : (
+                <Unavailable />
+              )}
+            </Field>
+          </dl>
+        </div>
+      </div>
 
       {false && (
         <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">

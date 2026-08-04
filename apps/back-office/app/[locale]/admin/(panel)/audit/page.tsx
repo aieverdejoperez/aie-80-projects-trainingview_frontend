@@ -173,6 +173,37 @@ export default function AdminAuditPage() {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Menu superior de categorias */}
+      <div className="mb-1 flex items-center gap-2 overflow-x-auto pb-1" data-component-id="CMP-R025.C05-CategoryTabs">
+        <button
+          type="button"
+          onClick={() => setCategoryFilter('')}
+          className={cn(
+            'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
+            !categoryFilter
+              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-black shadow-sm'
+              : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]'
+          )}
+        >
+          Todos los logs
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setCategoryFilter(c)}
+            className={cn(
+              'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors',
+              categoryFilter === c
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-black shadow-sm'
+                : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]'
+            )}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
       <div
         className="flex flex-wrap items-center gap-2"
         data-component-id="CMP-R025.C05-AuditToolbar"
@@ -183,7 +214,7 @@ export default function AdminAuditPage() {
           </span>
           <input
             type="search"
-            placeholder="Buscar por evento, categoría, mensaje, actor o IP…"
+            placeholder="Buscar por evento, mensaje, actor o IP…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-7 pr-2 text-[12px] text-[color:var(--color-text)]"
@@ -221,12 +252,6 @@ export default function AdminAuditPage() {
         className="flex flex-wrap items-center gap-2"
         data-component-id="CMP-R025.C05-AuditFilters"
       >
-        <FilterSelect
-          label="Categoría"
-          value={categoryFilter}
-          onChange={setCategoryFilter}
-          options={categories}
-        />
         <FilterSelect
           label="Evento"
           value={eventTypeFilter}

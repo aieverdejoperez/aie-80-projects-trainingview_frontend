@@ -11,6 +11,7 @@ export interface SportsCatalogDict {
     metrics: string;
     factors: string;
     categories: string;
+    pro: string;
   };
   create: {
     sport: string;
@@ -224,6 +225,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
       metrics: 'Métricas',
       factors: 'Factores',
       categories: 'Categorías de factores',
+      pro: 'PRO',
     },
     create: {
       sport: 'Nuevo deporte',

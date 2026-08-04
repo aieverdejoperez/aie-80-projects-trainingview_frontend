@@ -68,17 +68,10 @@ export const ADMIN_NAV: AdminNavSection[] = [
     items: [
       {
         id: 'audit',
-        label: 'Registro de auditoría',
+        label: 'Logs',
         route: ADMIN_ROUTES.audit(),
         icon: 'report',
         requires: 'audit.read',
-      },
-      {
-        id: 'security',
-        label: 'Panel de seguridad',
-        route: ADMIN_ROUTES.security(),
-        icon: 'privacy',
-        requires: 'security.read',
       },
       {
         id: 'identity-access',
@@ -94,13 +87,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
     section: 'PRODUCTO',
     color: 'product',
     items: [
-      {
-        id: 'feature-flags',
-        label: 'Banderas de función',
-        route: ADMIN_ROUTES.featureFlags(),
-        icon: 'sliders',
-        requires: 'feature_flags.read',
-      },
       {
         id: 'dictionaries',
         label: 'Diccionarios',
