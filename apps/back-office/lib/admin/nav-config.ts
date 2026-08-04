@@ -88,13 +88,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
     color: 'product',
     items: [
       {
-        id: 'dictionaries',
-        label: 'Diccionarios',
-        route: ADMIN_ROUTES.dictionaries(),
-        icon: 'library',
-        requires: 'dictionaries.read',
-      },
-      {
         id: 'sports-catalog',
         label: 'Catálogo de deportes',
         route: ADMIN_ROUTES.sportsCatalog(),
