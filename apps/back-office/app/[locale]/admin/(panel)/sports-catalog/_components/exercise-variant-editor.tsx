@@ -61,9 +61,13 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Search queries
+  // Search queries for main tables
   const [parentQuery, setParentQuery] = useState('');
   const [variantQuery, setVariantQuery] = useState('');
+
+  // Search queries for checkbox fieldsets in variant form
+  const [factorFilter, setFactorFilter] = useState('');
+  const [disciplineFilter, setDisciplineFilter] = useState('');
 
   const inheritedDisciplineId =
     definitions.find((definition) => definition.id === form.exerciseId)?.disciplineId ?? '';
@@ -134,6 +138,8 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
       setSelected(null);
       setVariantFormOpen(false);
       setForm(emptyVariant);
+      setFactorFilter('');
+      setDisciplineFilter('');
       await load();
     } catch {
       setError('No se pudo guardar la variante de ejercicio.');
@@ -233,6 +239,17 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
         );
       })
     : variants;
+
+  // Form fieldset filters
+  const ffq = factorFilter.trim().toLowerCase();
+  const filteredFormFactors = ffq
+    ? factors.rows.filter((f) => f.name.toLowerCase().includes(ffq))
+    : factors.rows;
+
+  const dfq = disciplineFilter.trim().toLowerCase();
+  const filteredFormDisciplines = dfq
+    ? disciplines.filter((d) => d.name.toLowerCase().includes(dfq))
+    : disciplines;
 
   return (
     <div
@@ -399,6 +416,8 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
             )?.disciplineId;
             setSelected(null);
             setForm({ ...emptyVariant, exerciseId, disciplineIds: origin ? [origin] : [] });
+            setFactorFilter('');
+            setDisciplineFilter('');
             setVariantFormOpen(true);
           }}
           head={
@@ -441,6 +460,8 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                         requiredFactorIds: [...item.requiredFactorIds],
                         disciplineIds: [...item.disciplineIds],
                       });
+                      setFactorFilter('');
+                      setDisciplineFilter('');
                       setVariantFormOpen(true);
                     }}
                     label={t.actions.edit}
@@ -465,6 +486,8 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                 setSelected(null);
                 setVariantFormOpen(false);
                 setForm(emptyVariant);
+                setFactorFilter('');
+                setDisciplineFilter('');
               }}
               aria-label="Cerrar"
               className="text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]"
@@ -512,13 +535,27 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
           </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <fieldset className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-3">
+            {/* Fieldset Factores Requeridos con Buscador */}
+            <fieldset className="flex flex-col gap-2.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-3">
               <legend className="px-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
                 Factores requeridos
               </legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {factors.rows.map((factor) => (
-                  <label key={factor.id} className="flex items-center gap-2 text-xs text-[color:var(--color-text)]">
+              <div className="relative w-full">
+                <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 text-[color:var(--color-text-faint)]">
+                  <Icon name="search" size={13} strokeWidth={2} />
+                </span>
+                <input
+                  type="search"
+                  value={factorFilter}
+                  onChange={(e) => setFactorFilter(e.target.value)}
+                  placeholder="Filtrar factores..."
+                  aria-label="Filtrar factores requeridos"
+                  className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pr-2.5 pl-8 text-[11.5px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
+                />
+              </div>
+              <div className="grid max-h-52 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                {filteredFormFactors.map((factor) => (
+                  <label key={factor.id} className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer">
                     <input
                       type="checkbox"
                       className="accent-[color:var(--color-primary)]"
@@ -535,18 +572,37 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                     {factor.name}
                   </label>
                 ))}
+                {filteredFormFactors.length === 0 && (
+                  <p className="col-span-full py-2 text-center text-xs italic text-[color:var(--color-text-faint)]">
+                    No se encontraron factores
+                  </p>
+                )}
               </div>
             </fieldset>
 
-            <fieldset className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-3">
+            {/* Fieldset Disciplinas de Uso con Buscador */}
+            <fieldset className="flex flex-col gap-2.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-3">
               <legend className="px-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
                 Disciplinas de uso
               </legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {disciplines.map((discipline) => {
+              <div className="relative w-full">
+                <span className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 text-[color:var(--color-text-faint)]">
+                  <Icon name="search" size={13} strokeWidth={2} />
+                </span>
+                <input
+                  type="search"
+                  value={disciplineFilter}
+                  onChange={(e) => setDisciplineFilter(e.target.value)}
+                  placeholder="Filtrar disciplinas..."
+                  aria-label="Filtrar disciplinas de uso"
+                  className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pr-2.5 pl-8 text-[11.5px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
+                />
+              </div>
+              <div className="grid max-h-52 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                {filteredFormDisciplines.map((discipline) => {
                   const inherited = discipline.id === inheritedDisciplineId;
                   return (
-                    <label key={discipline.id} className="flex items-center gap-2 text-xs text-[color:var(--color-text)]">
+                    <label key={discipline.id} className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer">
                       <input
                         type="checkbox"
                         className="accent-[color:var(--color-primary)]"
@@ -568,6 +624,11 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                     </label>
                   );
                 })}
+                {filteredFormDisciplines.length === 0 && (
+                  <p className="col-span-full py-2 text-center text-xs italic text-[color:var(--color-text-faint)]">
+                    No se encontraron disciplinas
+                  </p>
+                )}
               </div>
             </fieldset>
           </div>
@@ -579,6 +640,8 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                 setSelected(null);
                 setVariantFormOpen(false);
                 setForm(emptyVariant);
+                setFactorFilter('');
+                setDisciplineFilter('');
               }}
               className="flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]"
             >
