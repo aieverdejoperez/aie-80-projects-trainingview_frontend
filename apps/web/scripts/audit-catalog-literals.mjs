@@ -59,7 +59,8 @@ const EXCEPCIONES_HEREDADAS = [
   // `CalendarSport`: unión de presentación con las 8 disciplinas que el calendario sabe
   // colorear, mientras el DTO real ya viaja con `sportDisciplineId`.
   'features/planning/calendar/components/calendar-view-props.ts',
-  'features/planning/calendar/api/contracts/session-detail-contract.ts',
+  // `session-detail-contract.ts` ya NO replica el catálogo: excepción retirada el
+  // 2026-08-04. La lista solo puede encoger.
   'components/planning/calendar/new-session-modal.tsx',
   // `EventSportSchema`: enum zod de los 5 deportes admitidos en eventos de social training.
   'features/social-training/events/api/contracts/events.contract.ts',
