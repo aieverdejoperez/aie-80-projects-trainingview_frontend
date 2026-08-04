@@ -658,6 +658,14 @@ function MultiSelectField({
   onToggle: (v: string) => void;
   disabled?: boolean;
 }) {
+  const [search, setSearch] = useState('');
+  
+  const filteredOptions = useMemo(() => {
+    if (!search.trim()) return options;
+    const lowerSearch = search.toLowerCase();
+    return options.filter((o) => o.label.toLowerCase().includes(lowerSearch));
+  }, [options, search]);
+
   return (
     <Field label={label}>
       {options.length === 0 ? (
@@ -665,39 +673,60 @@ function MultiSelectField({
           Sin opciones disponibles.
         </p>
       ) : (
-        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-2">
-          {options.map((o) => {
-            const checked = selected.includes(o.value);
-            return (
-              <button
-                key={o.value}
-                type="button"
+        <div className="flex flex-col gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-2">
+          {options.length > 5 && (
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[color:var(--color-text-muted)]">
+                <Icon name="search" size={12} strokeWidth={2} />
+              </div>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 disabled={disabled}
-                onClick={() => onToggle(o.value)}
-                aria-pressed={checked}
-                className={cn(
-                  'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] transition-colors disabled:opacity-60',
-                  checked
-                    ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]'
-                    : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)]',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border',
-                    checked
-                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)]'
-                      : 'border-[color:var(--color-border)]',
-                  )}
-                  style={checked ? { color: 'var(--color-on-primary)' } : undefined}
-                >
-                  {checked && <Icon name="check" size={11} strokeWidth={3} />}
-                </span>
-                {o.label}
-              </button>
-            );
-          })}
+                placeholder="Buscar..."
+                className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-8 pr-3 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
+              />
+            </div>
+          )}
+          <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
+            {filteredOptions.length === 0 ? (
+              <p className="px-2 py-1.5 text-[11.5px] text-[color:var(--color-text-muted)]">No hay resultados para "{search}"</p>
+            ) : (
+              filteredOptions.map((o) => {
+                const checked = selected.includes(o.value);
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onToggle(o.value)}
+                    aria-pressed={checked}
+                    className={cn(
+                      'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] transition-colors disabled:opacity-60',
+                      checked
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)]',
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border',
+                        checked
+                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)]'
+                          : 'border-[color:var(--color-border)]',
+                      )}
+                      style={checked ? { color: 'var(--color-on-primary)' } : undefined}
+                    >
+                      {checked && <Icon name="check" size={11} strokeWidth={3} />}
+                    </span>
+                    {o.label}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       )}
     </Field>
