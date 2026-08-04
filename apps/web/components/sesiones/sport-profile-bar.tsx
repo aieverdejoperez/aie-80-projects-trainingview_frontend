@@ -183,7 +183,7 @@ export function SportProfileBar({
   // Mientras carga no se finge una opción, y si el catálogo no está no se ofrece
   // ninguna: el valor lo dice y el selector queda deshabilitado.
   const sportValue = sportsLoading
-    ? 'Cargando…'
+    ? '…'
     : sportsUnavailable
       ? 'No disponible'
       : (sport?.name ?? 'Selecciona deporte');
@@ -191,7 +191,7 @@ export function SportProfileBar({
   const specificValue = !sport
     ? '—'
     : specificLoading
-      ? 'Cargando…'
+      ? '…'
       : specificUnavailable
         ? 'No disponible'
         : (specific?.name ?? '—');

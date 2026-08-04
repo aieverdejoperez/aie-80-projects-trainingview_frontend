@@ -106,7 +106,7 @@ function ApiSyncHint({
   apiErrorMessage,
 }: { apiSync: SessionApiSync; apiErrorMessage?: string }) {
   if (apiSync === 'loading') {
-    return <span className="self-center font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">Cargando…</span>;
+    return null;
   }
   const label =
     apiSync === 'error'
