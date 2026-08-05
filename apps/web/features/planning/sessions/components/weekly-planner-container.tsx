@@ -8,6 +8,7 @@ import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
 } from '@/features/planning/seasons';
+import { useSportsQuery } from '@/shared/sports-catalog';
 import { useCallback, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
@@ -25,10 +26,7 @@ import type {
   WeeklyPlannerSessionItemVM,
 } from './weekly-planner-view-props';
 
-// Sólo se importan los fixtures de la BIBLIOTECA de plantillas (catálogo de sesiones tipo,
-// que es contenido editorial, no datos del atleta). `DEFAULT_FIGMA_SESSIONS` y
-// `DEFAULT_DAY_TSS` ya no se usan: la semana no se rellena con maqueta.
-import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
+import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: TrainingSessionSummary[];
@@ -92,7 +90,22 @@ export function WeeklyPlannerContainer({
   creating,
 }: WeeklyPlannerContainerProps) {
   const seasonList = useSeasonListQuery();
-  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
+  const sportsQuery = useSportsQuery('selectable');
+  const librarySportsList = useMemo(() => {
+    return (sportsQuery.data ?? []).map((s) => ({
+      id: s.id,
+      label: s.name,
+      sportId: s.code,
+    }));
+  }, [sportsQuery.data]);
+
+  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('');
+
+  useEffect(() => {
+    if (!selectedLibrarySportId && librarySportsList.length > 0) {
+      setSelectedLibrarySportId(librarySportsList[0].id);
+    }
+  }, [librarySportsList, selectedLibrarySportId]);
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
   const [sessionDayOverrides, setSessionDayOverrides] = useState<Record<string, number>>({});
   /** Movimientos hechos en la vista de mes: id → fecha ISO destino. */
@@ -388,10 +401,9 @@ export function WeeklyPlannerContainer({
   const libraryItems = useMemo(
     () =>
       LIBRARY_ITEMS_BY_SPORT[
-        LIBRARY_SPORTS.find((s: { id: string; sportId: string }) => s.id === selectedLibrarySportId)
-          ?.sportId ?? 'swimming'
+        librarySportsList.find((s) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
       ] ?? [],
-    [selectedLibrarySportId],
+    [selectedLibrarySportId, librarySportsList],
   );
 
   const handlePrevPeriod = useCallback(() => setWeekOffset((prev) => prev - 1), []);
@@ -418,7 +430,7 @@ export function WeeklyPlannerContainer({
         libraryItems={libraryItems}
         selectedLibrarySportId={selectedLibrarySportId}
         onSelectLibrarySport={setSelectedLibrarySportId}
-        librarySportsList={LIBRARY_SPORTS}
+        librarySportsList={librarySportsList}
         onPrevPeriod={handlePrevPeriod}
         onNextPeriod={handleNextPeriod}
         onDiscardSession={handleDiscardSession}

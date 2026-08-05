@@ -88,7 +88,7 @@ export function LibraryPanel({
                 aria-pressed={isActive}
                 style={isActive ? { backgroundColor: sportColor } : undefined}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-0.5 rounded-[18px] py-2 px-1 transition-all duration-200 active:scale-95 text-center h-[84px] w-full border-0',
+                  'flex flex-col items-center justify-center gap-0.5 rounded-[18px] py-1.5 px-1 transition-all duration-200 active:scale-95 text-center h-[68px] w-full border-0',
                   isActive
                     ? 'text-white shadow-sm'
                     : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/50 hover:text-[color:var(--color-text-strong)]',
