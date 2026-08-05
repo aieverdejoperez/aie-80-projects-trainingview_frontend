@@ -593,29 +593,30 @@ function LibraryPanel({
   };
 
   return (
-    // Panel COMPRIMIDO: la biblioteca es un carril de apoyo, no la pantalla. Antes ocupaba
-    // 340 px con tarjetas de 84 y 66 px de alto y radios de 18-24 — se comía el ancho de la
-    // semana y sólo cabían tres sesiones. Ahora entra el doble de contenido en menos sitio.
-    <aside className="flex w-[268px] shrink-0 flex-col gap-2 overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5 shadow-xs transition-all duration-300">
+    // La biblioteca es un carril de apoyo, no la pantalla: va comprimida, pero a media
+    // altura entre la versión original (340 px, tarjetas de 84 y 66) y la muy apretada
+    // (268 px, tarjetas de 44 y 42). Con estas medidas siguen entrando el doble de sesiones
+    // que al principio sin que nada quede diminuto.
+    <aside className="flex w-[300px] shrink-0 flex-col gap-2.5 overflow-hidden rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 shadow-sm transition-all duration-300">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <Layers size={15} className="text-[color:var(--color-text-strong)]" />
-          <span className="text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-text-strong)]">
-            Biblioteca
+        <div className="flex items-center gap-2">
+          <Layers size={18} className="text-[color:var(--color-text-strong)]" />
+          <span className="text-sm font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
+            Biblioteca Sesiones
           </span>
         </div>
         <Button
           variant="ghost"
           eventId="planning.session.create"
           onClick={onClose}
-          className="flex size-[24px] items-center justify-center rounded-[7px] bg-[color:var(--color-surface-inset)] p-0 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-border)]"
+          className="flex size-[30px] items-center justify-center rounded-[9px] bg-[color:var(--color-surface-inset)] p-0 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-border)]"
         >
-          <X size={13} strokeWidth={2.25} />
+          <X size={15} strokeWidth={2.25} />
         </Button>
       </div>
 
-      {/* Filtro de deporte: tiras de 44 px con el icono y la etiqueta debajo (antes 84 px). */}
+      {/* Filtro de deporte: tarjetas de 64 px con icono y etiqueta debajo (antes 84). */}
       <div className="flex w-full items-center gap-1">
         <Button
           variant="ghost"
@@ -623,10 +624,10 @@ function LibraryPanel({
           onClick={handlePrevSport}
           className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={16} />
         </Button>
 
-        <div className="grid flex-1 grid-cols-4 gap-1">
+        <div className="grid flex-1 grid-cols-4 gap-1.5">
           {sportsList.map((sport) => {
             const isActive =
               sport.id === selectedSportId ||
@@ -643,20 +644,20 @@ function LibraryPanel({
                 aria-pressed={isActive}
                 style={isActive ? { backgroundColor: sportColor } : undefined}
                 className={cn(
-                  'flex h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[9px] border-0 px-0.5 py-1 text-center transition-all duration-200 active:scale-95',
+                  'flex h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-0 px-1 py-2 text-center transition-all duration-200 active:scale-95',
                   isActive
-                    ? 'text-white shadow-2xs'
+                    ? 'text-white shadow-xs'
                     : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/50 hover:text-[color:var(--color-text-strong)]',
                 )}
               >
                 <SportGlyph
                   name={getSportGlyph(sport.sportId) as never}
-                  size={17}
+                  size={21}
                   className={isActive ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
                 />
                 <span
                   className={cn(
-                    'w-full truncate text-center text-2xs font-bold leading-none',
+                    'w-full truncate text-center text-xs font-bold leading-none',
                     isActive ? 'text-white' : 'text-[color:var(--color-text-muted)]',
                   )}
                 >
@@ -673,7 +674,7 @@ function LibraryPanel({
           onClick={handleNextSport}
           className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={16} />
         </Button>
       </div>
 
@@ -682,7 +683,7 @@ function LibraryPanel({
 
       {/* Listado: sin tope de alto propio — crece con la tarjeta del planificador y scrollea
           dentro. Con `max-h-[225px]` sólo cabían tres sesiones aunque sobrara sitio. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
         {(libraryItems ?? []).length === 0 ? (
           <div className="flex flex-1 items-center justify-center px-3 py-6 text-center text-2xs text-[color:var(--color-text-muted)]">
             No hay sesiones en la biblioteca para este deporte.
@@ -708,19 +709,21 @@ function LibraryPanel({
                   onCreateSession?.(item);
                 }
               }}
-              className="group flex h-[42px] shrink-0 cursor-grab items-center gap-1.5 rounded-[9px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 transition-colors duration-150 hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] active:cursor-grabbing active:scale-[0.99]"
+              className="group flex h-[54px] shrink-0 cursor-grab items-center gap-2 rounded-[13px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 shadow-2xs transition-all duration-150 hover:border-[color:var(--color-label)] hover:shadow-xs active:cursor-grabbing active:scale-[0.99]"
             >
               <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
 
-              <SportGlyph
-                name={getSportGlyph(item.sportId ?? 'swimming') as never}
-                size={16}
-                className="shrink-0 text-[color:var(--color-text-strong)]"
-              />
+              <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-inset)]">
+                <SportGlyph
+                  name={getSportGlyph(item.sportId ?? 'swimming') as never}
+                  size={17}
+                  className="text-[color:var(--color-text-strong)]"
+                />
+              </span>
 
               {/* Título y detalle */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold leading-tight text-[color:var(--color-text-strong)]">
+                <p className="truncate text-sm font-bold leading-tight text-[color:var(--color-text-strong)]">
                   {item.title}
                 </p>
                 <p className="truncate text-2xs font-medium leading-tight text-[color:var(--color-text-muted)]">
@@ -736,10 +739,10 @@ function LibraryPanel({
                   e.stopPropagation();
                   onCreateSession?.(item);
                 }}
-                className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] border border-transparent bg-[color:var(--color-surface-inset)] p-0 transition-colors hover:bg-[color:var(--color-border)]"
+                className="flex size-[28px] shrink-0 items-center justify-center rounded-[8px] border border-transparent bg-[color:var(--color-surface-inset)] p-0 transition-colors hover:bg-[color:var(--color-border)]"
               >
                 <Plus
-                  size={13}
+                  size={15}
                   strokeWidth={2.25}
                   className="text-[color:var(--color-text-strong)]"
                 />
