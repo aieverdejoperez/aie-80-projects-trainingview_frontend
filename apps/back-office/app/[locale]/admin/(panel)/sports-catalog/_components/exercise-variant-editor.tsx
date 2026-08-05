@@ -330,14 +330,35 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 		if (ungrouped.length > 0) {
 			groups.push({ id: "ungrouped", label: "Sin categoría", options: ungrouped });
 		}
+		groups.forEach(g => {
+			g.options.sort((a, b) => {
+				const aSel = form.requiredFactorIds.includes(a.id);
+				const bSel = form.requiredFactorIds.includes(b.id);
+				if (aSel && !bSel) return -1;
+				if (!aSel && bSel) return 1;
+				return a.name.localeCompare(b.name);
+			});
+		});
 		
-		return groups.sort((a, b) => a.label.localeCompare(b.label));
-	}, [filteredFormFactors, categories.rows]);
+		return groups.sort((a, b) => {
+			const aSel = a.options.some((f) => form.requiredFactorIds.includes(f.id));
+			const bSel = b.options.some((f) => form.requiredFactorIds.includes(f.id));
+			if (aSel && !bSel) return -1;
+			if (!aSel && bSel) return 1;
+			return a.label.localeCompare(b.label);
+		});
+	}, [filteredFormFactors, categories.rows, form.requiredFactorIds]);
 
 	const dfq = disciplineFilter.trim().toLowerCase();
-	const filteredFormDisciplines = dfq
+	const filteredFormDisciplines = [...(dfq
 		? disciplines.filter((d) => d.name.toLowerCase().includes(dfq))
-		: disciplines;
+		: disciplines)].sort((a, b) => {
+			const aSel = form.disciplineIds.includes(a.id);
+			const bSel = form.disciplineIds.includes(b.id);
+			if (aSel && !bSel) return -1;
+			if (!aSel && bSel) return 1;
+			return a.name.localeCompare(b.name);
+		});
 
 	return (
 		<div
