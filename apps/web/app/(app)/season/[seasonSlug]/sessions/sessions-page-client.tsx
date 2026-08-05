@@ -106,11 +106,34 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   }
 
   return (
-    <SessionsEmptyState
-      seasonSlug={seasonSlug}
-      onCreateSession={seasonId ? onCreateSession : undefined}
-      creating={createSession.isPending}
-      error={createError}
-    />
+    // `min-h-full` sin `overflow-hidden`: con `h-full` + recorte, en cuanto planificador y
+    // editor pedían más alto que la ventana el contenido se cortaba y NO había forma de
+    // llegar a él (el <main> del shell no scrolleaba porque este div medía justo la ventana).
+    // Ahora crece y es el <main> —que ya es `overflow-y-auto`— el que scrollea cuando toca.
+    <div className="flex min-h-full w-full flex-col gap-3.5">
+      {createError && (
+        <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+          {createError}
+        </Text>
+      )}
+      {/* TOP: Planificador semanal / mensual (adaptable) */}
+      {/* Sin `overflow-hidden`: la tarjeta del planificador ya se dimensiona a su contenido
+          y el recorte solo servía para esconder lo que no cupiera. */}
+      <div className="h-auto w-full shrink-0">
+        <WeeklyPlannerContainer
+          sessions={sessions ?? []}
+          selectedSessionId={editorSessionId ?? null}
+          onSelectSession={setSelectedSessionId}
+          onCreateSession={onCreateSession}
+          creating={createSession.isPending}
+        />
+      </div>
+      {/* BOTTOM: Editor de sesión detallado */}
+      {/* El editor pide 420px como mínimo y crece con el hueco disponible. Sin recorte: lo
+          que sobresalga se alcanza scrolleando la página, no se esconde. */}
+      <div className="flex min-h-[420px] flex-1 flex-col">
+        <SessionEditorContainer sessionId={editorSessionId} />
+      </div>
+    </div>
   );
 }

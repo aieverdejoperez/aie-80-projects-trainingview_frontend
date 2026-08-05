@@ -13,6 +13,10 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
+<<<<<<< HEAD
+=======
+import { NEUTRAL_SPORT_COLOR, defaultSportColor } from '@/shared/sports-catalog';
+>>>>>>> 5173aa21 (Abrir el catálogo de deportes y afinar el asistente de sesión)
 import type { SportGlyphName } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
@@ -117,7 +121,7 @@ export function getChipStyle(chip: CalendarDayChip) {
         'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] flex items-center gap-3 transition-colors hover:bg-[color:var(--color-surface-muted)]/80 focus:outline-none',
       style: {},
       useTileBadge: true,
-      tileBg: 'var(--color-surface)',
+      tileBg: chip.sportColor || NEUTRAL_SPORT_COLOR,
       iconClassName: 'text-[color:var(--color-text-strong)]',
       titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
       labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
@@ -146,7 +150,7 @@ export function getChipStyle(chip: CalendarDayChip) {
       className:
         'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border-[1.5px] border-dashed flex items-center gap-3 transition-all hover:opacity-90 focus:outline-none shadow-xs',
       style: {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 10%, transparent)`,
+        backgroundColor: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
         borderColor: sportColor,
       },
       useTileBadge: false,
@@ -293,6 +297,22 @@ export interface CalendarDayDetailVM {
   weekStats: CalendarWeekStatVM[];
 }
 
+<<<<<<< HEAD
+=======
+export interface CalendarSeasonSummaryVM {
+  volumeHours: number;
+  volumeMinutes: number;
+  totalDistanceKm: number;
+  totalSessions: number;
+  averageLoad: number;
+  sports: {
+    sport: CalendarSportGlyph;
+    label?: string;
+    color?: string;
+    percent: number;
+  }[];
+}
+>>>>>>> 5173aa21 (Abrir el catálogo de deportes y afinar el asistente de sesión)
 
 export interface CalendarViewProps {
   /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */

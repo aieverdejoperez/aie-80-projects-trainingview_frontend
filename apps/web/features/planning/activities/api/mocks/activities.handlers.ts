@@ -50,8 +50,17 @@ function resultError(status: number, errorCode: string, errorMessage: string) {
 }
 
 function isoDay(instant: string): string {
+  if (/^\d{4}-\d{2}-\d{2}/.test(instant)) {
+    return instant.slice(0, 10);
+  }
   const parsed = new Date(instant);
-  return Number.isNaN(parsed.getTime()) ? instant.slice(0, 10) : parsed.toISOString().slice(0, 10);
+  if (Number.isNaN(parsed.getTime())) {
+    return instant.slice(0, 10);
+  }
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /** ¿La disciplina existe en el catálogo (fixture espejo de sports_catalog)? */
@@ -86,6 +95,16 @@ export const activitiesHandlers = [
       return resultError(404, 'session_not_found', 'La sesión no existe.');
     }
 
+    const statusRaw = ((body as { status?: string }).status ?? 'planned').trim().toLowerCase();
+    const mappedStatus =
+      statusRaw === 'draft' || statusRaw === 'planificada' || statusRaw === 'borrador'
+        ? 'draft'
+        : statusRaw === 'completed' || statusRaw === 'realizada'
+          ? 'completed'
+          : statusRaw === 'planned'
+            ? 'planned'
+            : 'scheduled';
+
     const event: CalendarEvent = {
       eventId: crypto.randomUUID(),
       userId: MOCK_USER_ID,
@@ -97,13 +116,13 @@ export const activitiesHandlers = [
       sessionResultId: null,
       sourceModule: 'TrainingSession',
       eventType: 'ActivityScheduled',
-      scheduled: true,
+      scheduled: mappedStatus !== 'draft',
       startAtUtc,
       endAtUtc: new Date(new Date(startAtUtc).getTime() + durationMinutes * 60_000).toISOString(),
       date: isoDay(startAtUtc),
       durationMin: durationMinutes,
       title: sessionPlan.name ?? session?.title ?? null,
-      status: 'planned',
+      status: mappedStatus,
       sessionPlan: {
         ...sessionPlan,
         category: sessionPlan.category ?? null,
@@ -176,7 +195,11 @@ export const activitiesHandlers = [
     addMockEvent(newEvent);
 
     return HttpResponse.json(
-      { eventId: newEvent.eventId, startAtUtc: newEvent.startAtUtc, durationMin },
+      {
+        eventId: newEvent.eventId,
+        startAtUtc: newEvent.startAtUtc,
+        durationMin,
+      },
       { status: 201 },
     );
   }),

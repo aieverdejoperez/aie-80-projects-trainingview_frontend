@@ -13,10 +13,10 @@
 // Se mockean los barrels de features (no los contratos): este test cubre la capa
 // de composición, los contratos y handlers tienen los suyos propios.
 
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 
 const SPORT_RUNNING = 'a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b';
 const SPORT_SWIMMING = 'a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b';
@@ -157,19 +157,29 @@ vi.mock('@/features/planning/sessions', () => ({
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
-  useActiveSeason: () => ({
-    id: 'season-real-1',
-    name: 'Temporada 2026',
-    sport: 'running',
-  }),
-  // El modal resuelve la temporada del slug de la URL antes de caer a la activa. Aquí se
-  // renderiza sin slug, así que la lista va vacía y manda la activa: por eso las
-  // aserciones de `seasonId` siguen esperando 'season-real-1' sin tocarse.
-  useOwnedSeasons: () => [],
+  useActiveSeason: () => ({ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }),
+  useOwnedSeasons: () => [{ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }],
 }));
 
-function renderModal(onClose = vi.fn(), props: { initialSportDisciplineId?: string } = {}) {
-  render(<NewSessionModal open initialDate="2026-07-27" onClose={onClose} {...props} />);
+vi.mock('@/features/planning/library', () => ({
+  useLibraryQuery: () => ({ data: [], isLoading: false, isError: false }),
+}));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+});
+
+function renderModal(
+  onClose = vi.fn(),
+  props: { initialSportDisciplineId?: string; sessionId?: string } = {},
+) {
+  render(
+    <QueryClientProvider client={queryClient}>
+      <NewSessionModal open initialDate="2026-07-27" onClose={onClose} {...props} />
+    </QueryClientProvider>,
+  );
   return onClose;
 }
 

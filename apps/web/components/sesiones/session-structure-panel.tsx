@@ -267,7 +267,7 @@ function Stat({ label, value, accent }: StatProps) {
         className={cn(
           'font-mono text-base font-bold tracking-tight',
           accent === 'primary' && 'text-[color:var(--color-text-strong)]',
-          accent === 'accent' && 'text-[color:var(--color-accent)]',
+          accent === 'accent' && 'text-[color:var(--color-olive)]',
           accent === 'training' && 'text-[color:var(--color-training)]',
         )}
       >

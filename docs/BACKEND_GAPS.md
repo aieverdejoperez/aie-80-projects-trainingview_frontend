@@ -153,6 +153,60 @@ notas, alta/baja), y su relación opcional con la sesión.
 
 ---
 
+## G10 · Biblioteca de Sesiones del planificador — MAQUETA ⚠️
+
+**Estado: NO tocar hasta que haya backend.** Decisión de Laurent (2026-08-05): se deja como
+está, anotada, y se arregla cuando Carles cierre el endpoint o al implementarla en beta.
+
+**Qué pide la UI.** El panel lateral del planificador (320px, colapsable a 28px) lista
+sesiones reutilizables por deporte y se arrastran a un día para programarlas.
+
+**Qué hay hoy — todo inventado.** `LIBRARY_ITEMS_BY_SPORT` y `LIBRARY_SPORTS` en
+`apps/web/features/planning/sessions/api/mocks/weekly-planner-fixtures.ts`: **12 sesiones
+escritas a mano** ("Umbral en natación", "Rodaje de base", "Fuerza máxima"…) y **4 deportes
+clavados** (natación, carrera, ciclismo, fuerza). No sale nada del backend, es igual para
+todos los atletas y no se puede añadir ni quitar nada.
+
+Y al soltar una en un día **no se crea ninguna sesión de verdad**: `handleCreateSessionInternal`
+mete una tarjeta en `createdSessions` (estado local) que muere al recargar. Es el mismo
+agujero que G4 por otro camino.
+
+**Qué existe ya en el front y no se está usando.** El contrato front-first `GET
+planning/library` (`features/planning/library/api/contracts/library.contract.ts`, TV-699),
+su mock MSW, el hook `useLibraryQuery` y la página de Biblioteca completa
+(`features/planning/library/`). El panel del planificador los ignora.
+
+**Qué hace falta para que sea real.**
+1. Origen de datos: un listado de sesiones reutilizables del atleta/entrenador.
+2. Que cada ítem traiga su **estructura** (bloques), no solo la cabecera: sin ella,
+   arrastrarla a un día crea una sesión vacía y la biblioteca no sirve de nada.
+3. Un alta que persista: soltar en un día tiene que acabar en `POST training-sessions`.
+4. Que el carrusel de deportes salga del catálogo real (`shared/sports-catalog`), no de
+   una lista de cuatro.
+
+**Preguntas para Carles (backend) — hay que cerrarlas antes de tocar el panel.**
+1. ¿La biblioteca de sesiones reutilizables va a ser un **endpoint propio**
+   (`GET planning/library`, ya especificado front-first en TV-699), o se resuelve como
+   "sesiones plantilla" dentro de `training-sessions` (p. ej. un flag `isTemplate`)?
+2. ¿Un ítem de biblioteca devuelve la **estructura completa** (bloques V6) o solo la
+   cabecera (nombre, deporte, duración)? Sin bloques el arrastre no puede crear nada útil.
+3. Al programar desde la biblioteca: ¿`POST training-sessions` con un `templateId` y el
+   backend copia el contenido, o el front manda los bloques ya copiados?
+4. El campo `sport` de un ítem, ¿es el `code` del catálogo de deportes
+   (`sports.contract.ts`) para poder filtrar sin traducir nada por el camino?
+5. ¿Y el sentido contrario — **guardar** una sesión existente en la biblioteca? Hoy hay un
+   `useSaveLibrarySession` (`features/planning/calendar/api/use-save-library-session.ts`)
+   que hace `POST /api/v1/planning/sessions/library` con `fetch` pelado, fuera del
+   `apiClient` y del contrato, y que **se traga los fallos**: si el endpoint no existe
+   devuelve el propio payload como si hubiera ido bien. O ese endpoint existe y se
+   contrata en condiciones, o se retira.
+
+**Dónde se enchufa cuando llegue.** `weekly-planner-container.tsx`: sustituir el `useMemo`
+de `libraryItems` (hoy lee `LIBRARY_ITEMS_BY_SPORT`) y `librarySportsList` por la query
+real, y borrar los dos fixtures. El view no cambia: ya recibe los ítems por props.
+
+---
+
 ## G9 · Semana ISO (consistencia, no hueco)
 
 El planificador calcula su semana con helpers propios (`getWeekMonday`, `isoToDayIndex`) y
