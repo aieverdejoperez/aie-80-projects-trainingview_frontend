@@ -29,13 +29,17 @@ const mocks = vi.hoisted(() => ({
   resetMutation: { mutate: vi.fn(), isPending: false },
 }));
 
-vi.mock('next/navigation', () => ({ useParams: () => ({ seasonSlug: 'sample-1' }) }));
+vi.mock('next/navigation', () => ({
+  useParams: () => ({ seasonSlug: 'sample-1' }),
+}));
 vi.mock('@/features/planning/seasons', () => ({
   resolveSeasonIdFromSlug: () => 'sample-1',
   useOwnedSeasons: () => [{ id: 'sample-1', name: 'Temporada demo', active_planning_id: 'plan-1' }],
   useActivePlanQuery: () => ({ data: { id: 'plan-1' } }),
   useSeasonVisibilityQuery: () => ({ data: { isPublic: false } }),
-  usePlanificationVisibilityQuery: () => ({ data: { effectiveIsPublic: false } }),
+  usePlanificationVisibilityQuery: () => ({
+    data: { effectiveIsPublic: false },
+  }),
 }));
 vi.mock('../api/queries/use-visibility-review', () => ({
   useVisibilityReviewQuery: () => mocks.reviewQuery,
@@ -137,7 +141,7 @@ describe('VisibilityReviewPage', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Hacer pública' })[0]!);
     mocks.resetMutation.isPending = true;
     view.rerender(<VisibilityReviewPage />);
-    expect(screen.getByRole('button', { name: 'Cambiar conservando' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Cambiar conservando/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cambiar y volver a heredar' })).toBeDisabled();
   });
 });

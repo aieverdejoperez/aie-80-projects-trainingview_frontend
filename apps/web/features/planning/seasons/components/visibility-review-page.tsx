@@ -7,6 +7,7 @@ import {
   usePlanificationVisibilityQuery,
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
+import { cn } from '@/lib/utils/cn';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -19,84 +20,207 @@ import {
 type Target = 'season' | 'planification';
 type ReviewRequest = { target: Target; id: string; isPublic: boolean };
 
-function isConflict(error: unknown) {
-  return Boolean(
-    error &&
-      typeof error === 'object' &&
-      'response' in error &&
-      (error.response as Response | undefined)?.status === 409,
+function StatCard({
+  count,
+  label,
+  variant = 'default',
+}: {
+  count: number;
+  label: string;
+  variant?: 'default' | 'warning';
+}) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-1 rounded-2xl border-2 p-4',
+        variant === 'warning'
+          ? 'border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)]'
+          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
+      )}
+    >
+      <strong
+        className={cn(
+          'text-2xl font-black',
+          variant === 'warning'
+            ? 'text-[color:var(--color-text-strong)]'
+            : 'text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {count}
+      </strong>
+      <span
+        className={cn(
+          'text-xs font-semibold',
+          variant === 'warning'
+            ? 'text-[color:var(--color-text-strong)]'
+            : 'text-[color:var(--color-text-muted)]',
+        )}
+      >
+        {label}
+      </span>
+    </div>
   );
 }
 
 function CountSummary({ review }: { review: VisibilityReview }) {
   const { public_count, private_count, unresolved_count } = review.counts;
   return (
-    <div className="space-y-4" data-testid="visibility-review-counts">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-[color:var(--color-border)] p-3">
-          <strong className="block text-lg">{public_count}</strong>
-          <span className="text-xs text-[color:var(--color-text-muted)]">
-            Públicas por excepción
-          </span>
-        </div>
-        <div className="rounded-lg border border-[color:var(--color-border)] p-3">
-          <strong className="block text-lg">{private_count}</strong>
-          <span className="text-xs text-[color:var(--color-text-muted)]">
-            Privadas por excepción
-          </span>
-        </div>
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
-          <strong className="block text-lg text-amber-900">{unresolved_count}</strong>
-          <span className="text-xs text-amber-900">Sin resolver (solo revisar)</span>
-        </div>
+    <div className="space-y-5" data-testid="visibility-review-counts">
+      <div className="grid grid-cols-3 gap-3">
+        <StatCard count={public_count} label="Públicas por excepción" />
+        <StatCard count={private_count} label="Privadas por excepción" />
+        <StatCard count={unresolved_count} label="Sin resolver" variant="warning" />
       </div>
 
-      <div className="space-y-3" data-testid="visibility-review-breakdown">
-        {review.planifications.map((planification) => (
-          <article
-            key={planification.planification_id}
-            className="rounded-lg border border-[color:var(--color-border)] p-3"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-medium">{planification.name}</h3>
-              <span className="text-xs text-[color:var(--color-text-muted)]">
-                {planification.activities.length} actividades
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-[color:var(--color-text-muted)]">
-              Públicas: {planification.counts.public_count} · Privadas:{' '}
-              {planification.counts.private_count} · Sin resolver:{' '}
-              {planification.counts.unresolved_count}
-            </p>
-            {planification.activities.length > 0 ? (
-              <ul
-                className="mt-2 space-y-1 text-xs"
-                aria-label={`Excepciones de ${planification.name}`}
-              >
-                {planification.activities.map((activity) => (
-                  <li key={activity.activity_id} className="flex justify-between gap-3">
-                    <span>{activity.name}</span>
-                    <span
-                      className={
-                        activity.state === 'unresolved'
-                          ? 'font-medium text-amber-800'
-                          : 'text-[color:var(--color-text-muted)]'
-                      }
-                    >
-                      {activity.state === 'unresolved'
-                        ? 'Sin resolver'
-                        : activity.state === 'public'
-                          ? 'Pública'
-                          : 'Privada'}
+      {review.planifications.length > 0 && (
+        <div className="space-y-3" data-testid="visibility-review-breakdown">
+          <p className="text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+            Desglose por planificación
+          </p>
+          {review.planifications.map((planification) => (
+            <article
+              key={planification.planification_id}
+              className="rounded-2xl border-2 border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                    {planification.name}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
+                    {planification.activities.length} actividades con excepción
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2 text-xs">
+                  <span className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
+                    {planification.counts.public_count} púb.
+                  </span>
+                  <span className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
+                    {planification.counts.private_count} priv.
+                  </span>
+                  {planification.counts.unresolved_count > 0 && (
+                    <span className="rounded-full border border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
+                      {planification.counts.unresolved_count} sin res.
                     </span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </article>
-        ))}
-      </div>
+                  )}
+                </div>
+              </div>
+              {planification.activities.length > 0 && (
+                <ul
+                  className="mt-3 divide-y divide-[color:var(--color-border)]"
+                  aria-label={`Excepciones de ${planification.name}`}
+                >
+                  {planification.activities.map((activity) => (
+                    <li
+                      key={activity.activity_id}
+                      className="flex items-center justify-between gap-3 py-2"
+                    >
+                      <span className="text-xs font-medium text-[color:var(--color-text-strong)]">
+                        {activity.name}
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide',
+                          activity.state === 'unresolved'
+                            ? 'bg-[color:var(--color-warning-soft)] text-[color:var(--color-text-strong)]'
+                            : activity.state === 'public'
+                              ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]'
+                              : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+                        )}
+                      >
+                        {activity.state === 'unresolved'
+                          ? 'Sin resolver'
+                          : activity.state === 'public'
+                            ? 'Pública'
+                            : 'Privada'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
     </div>
+  );
+}
+
+function VisibilityCard({
+  title,
+  subtitle,
+  currentLabel,
+  isPublic,
+  isBusy,
+  onMakePrivate,
+  onMakePublic,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  currentLabel: string;
+  isPublic: boolean;
+  isBusy: boolean;
+  onMakePrivate: () => void;
+  onMakePublic: () => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-4 rounded-2xl border-2 border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-0.5">
+          <h2 className="text-base font-bold text-[color:var(--color-text-strong)]">{title}</h2>
+          {subtitle && <p className="text-xs text-[color:var(--color-text-muted)]">{subtitle}</p>}
+          <div className="flex items-center gap-1.5 pt-1">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold',
+                isPublic
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]'
+                  : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+              )}
+            >
+              <span
+                className={cn(
+                  'size-1.5 rounded-full',
+                  isPublic ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-border)]',
+                )}
+              />
+              {currentLabel}
+            </span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className={cn(
+              'h-9 rounded-full border-2 px-4 text-xs font-bold transition-all',
+              isPublic && !isBusy
+                ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]'
+                : 'cursor-not-allowed border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] opacity-50',
+            )}
+            disabled={isBusy || !isPublic}
+            onClick={onMakePrivate}
+          >
+            Hacer privada
+          </button>
+          <button
+            type="button"
+            className={cn(
+              'h-9 rounded-full px-4 text-xs font-bold transition-all',
+              !isPublic && !isBusy
+                ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] hover:opacity-90 shadow-sm'
+                : 'cursor-not-allowed bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] opacity-40',
+            )}
+            disabled={isBusy || isPublic}
+            onClick={onMakePublic}
+          >
+            Hacer pública
+          </button>
+        </div>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -145,7 +269,15 @@ export function VisibilityReviewPage() {
       setError('No se pudo aplicar el cambio. No se ha aplicado ningún estado parcial.'),
   });
 
-  if (!seasonId || !season) return <p className="p-6">No encontramos esta temporada.</p>;
+  if (!seasonId || !season) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center p-6">
+        <p className="text-sm text-[color:var(--color-text-muted)]">
+          No encontramos esta temporada.
+        </p>
+      </div>
+    );
+  }
 
   const currentSeasonVisibility = seasonVisibility.data?.isPublic ?? false;
   const currentPlanVisibility = planVisibility.data?.effectiveIsPublic ?? currentSeasonVisibility;
@@ -173,110 +305,89 @@ export function VisibilityReviewPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6" data-testid="visibility-review-page">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-6" data-testid="visibility-review-page">
+      {/* Header */}
+      <header className="space-y-1 pb-2">
+        <p className="text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
           Privacidad de temporada
         </p>
-        <h1 className="mt-1 text-2xl font-semibold text-[color:var(--color-text-strong)]">
-          Excepciones de visibilidad
-        </h1>
-        <p className="mt-2 text-sm text-[color:var(--color-text-muted)]">
+        <h1 className="text-2xl font-black text-[color:var(--color-text-strong)]">Visibilidad</h1>
+        <p className="text-sm text-[color:var(--color-text-muted)]">
           {season.name}. Revisa qué contenido conservará una excepción antes de cambiar el valor
           heredado.
         </p>
       </header>
 
-      <section className="space-y-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">Temporada</h2>
-            <p className="text-sm text-[color:var(--color-text-muted)]">
-              Actual: {currentSeasonVisibility ? 'Pública' : 'Privada'}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="rounded-md border px-3 py-2 text-sm"
-              disabled={isBusy || !currentSeasonVisibility}
-              onClick={() => requestReview('season', false)}
-            >
-              Hacer privada
-            </button>
-            <button
-              type="button"
-              className="rounded-md bg-[color:var(--color-primary)] px-3 py-2 text-sm text-white"
-              disabled={isBusy || currentSeasonVisibility}
-              onClick={() => requestReview('season', true)}
-            >
-              Hacer pública
-            </button>
-          </div>
-        </div>
-        {reviewRequest && reviewQuery.isFetching ? (
-          <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+      {/* Spinner de carga de revisión */}
+      {reviewRequest && reviewQuery.isFetching && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl bg-[color:var(--color-surface-muted)] px-4 py-3"
+        >
+          <span className="size-4 animate-spin rounded-full border-2 border-[color:var(--color-primary)] border-t-transparent" />
+          <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">
             Cargando revisión de visibilidad…
           </p>
-        ) : null}
+        </div>
+      )}
 
-        {reviewRequest?.target === 'season' && reviewQuery.data ? (
+      {/* Error global */}
+      {visibleError && (
+        <div className="rounded-2xl border-2 border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3">
+          <p className="text-xs font-semibold text-[color:var(--color-danger-strong)]" role="alert">
+            {visibleError}
+          </p>
+        </div>
+      )}
+
+      {/* Sección: Temporada */}
+      <VisibilityCard
+        title="Temporada"
+        subtitle={`Configuración de privacidad para "${season.name}"`}
+        currentLabel={currentSeasonVisibility ? 'Pública' : 'Privada'}
+        isPublic={currentSeasonVisibility}
+        isBusy={isBusy}
+        onMakePrivate={() => requestReview('season', false)}
+        onMakePublic={() => requestReview('season', true)}
+      >
+        {reviewRequest?.target === 'season' && reviewQuery.data && (
           <CountSummary review={reviewQuery.data} />
-        ) : null}
-      </section>
+        )}
+      </VisibilityCard>
 
+      {/* Sección: Planificación activa */}
       {planificationId ? (
-        <section className="space-y-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-semibold">Planificación activa</h2>
-              <p className="text-sm text-[color:var(--color-text-muted)]">
-                Actual: {currentPlanVisibility ? 'Pública' : 'Privada'}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="rounded-md border px-3 py-2 text-sm"
-                disabled={isBusy || !currentPlanVisibility}
-                onClick={() => requestReview('planification', false)}
-              >
-                Hacer privada
-              </button>
-              <button
-                type="button"
-                className="rounded-md bg-[color:var(--color-primary)] px-3 py-2 text-sm text-white"
-                disabled={isBusy || currentPlanVisibility}
-                onClick={() => requestReview('planification', true)}
-              >
-                Hacer pública
-              </button>
-            </div>
-          </div>
-          {reviewRequest?.target === 'planification' && reviewQuery.data ? (
+        <VisibilityCard
+          title="Planificación activa"
+          subtitle="Hereda el valor de la temporada salvo excepción explícita"
+          currentLabel={currentPlanVisibility ? 'Pública' : 'Privada'}
+          isPublic={currentPlanVisibility}
+          isBusy={isBusy}
+          onMakePrivate={() => requestReview('planification', false)}
+          onMakePublic={() => requestReview('planification', true)}
+        >
+          {reviewRequest?.target === 'planification' && reviewQuery.data && (
             <CountSummary review={reviewQuery.data} />
-          ) : null}
-        </section>
+          )}
+        </VisibilityCard>
       ) : null}
 
-      {visibleError ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-          {visibleError}
-        </p>
-      ) : null}
-
-      {reviewRequest && reviewQuery.data && confirmationOpen ? (
+      {/* Diálogo de confirmación */}
+      {reviewRequest && reviewQuery.data && confirmationOpen && (
         <section
           role="dialog"
           aria-modal="true"
           aria-labelledby="visibility-confirm-title"
-          className="space-y-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-5"
+          className="space-y-4 rounded-2xl border-2 border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)] p-5"
         >
           <div>
-            <h2 id="visibility-confirm-title" className="font-semibold text-amber-950">
+            <h2
+              id="visibility-confirm-title"
+              className="text-sm font-bold text-[color:var(--color-text-strong)]"
+            >
               Confirma el cambio de visibilidad
             </h2>
-            <p className="mt-1 text-sm text-amber-900">
+            <p className="mt-1 text-xs text-[color:var(--color-text-strong)]">
               Las excepciones mostradas se conservarán salvo que elijas volver a heredar. Las
               entradas sin resolver no se pueden reiniciar desde aquí.
             </p>
@@ -284,15 +395,15 @@ export function VisibilityReviewPage() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded-md border border-amber-700 px-3 py-2 text-sm text-amber-950"
+              className="h-9 rounded-full border-2 border-[color:var(--color-warn)] px-4 text-xs font-bold text-[color:var(--color-text-strong)] transition-all hover:bg-[color:var(--color-warning-soft)] disabled:opacity-50"
               disabled={isBusy}
               onClick={() => confirm(false)}
             >
-              Cambiar conservando
+              Cambiar conservando excepciones
             </button>
             <button
               type="button"
-              className="rounded-md bg-amber-800 px-3 py-2 text-sm text-white"
+              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
               disabled={isBusy}
               onClick={() => confirm(true)}
             >
@@ -300,7 +411,7 @@ export function VisibilityReviewPage() {
             </button>
             <button
               type="button"
-              className="rounded-md px-3 py-2 text-sm text-amber-950 underline"
+              className="h-9 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] underline underline-offset-2 disabled:opacity-50"
               disabled={isBusy}
               onClick={() => {
                 setConfirmationOpen(false);
@@ -311,7 +422,7 @@ export function VisibilityReviewPage() {
             </button>
           </div>
         </section>
-      ) : null}
+      )}
     </main>
   );
 }
