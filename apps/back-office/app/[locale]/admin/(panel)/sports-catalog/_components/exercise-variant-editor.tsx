@@ -4,7 +4,7 @@ import { fetchIntensityZones } from "@/features/admin/api/contracts/intensity-zo
 import type { SportsCatalogDict } from "@/lib/i18n-admin";
 import { apiClient } from "@shared/api";
 import { Icon } from "@shared/ui";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useCatalog } from "./catalog-context";
 import {
 	ActionsCell,
@@ -35,7 +35,7 @@ const emptyVariant = {
 const emptyParent = { disciplineId: "", name: "" };
 
 export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
-	const { factors, openCreate } = useCatalog();
+	const { factors, categories, openCreate } = useCatalog();
 	const [definitions, setDefinitions] = useState<Definition[]>([]);
 	const [variants, setVariants] = useState<Variant[]>([]);
 	const [disciplines, setDisciplines] = useState<Discipline[]>([]);
@@ -48,6 +48,11 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 	const [expandedVariants, setExpandedVariants] = useState<Set<string>>(
 		new Set(),
 	);
+	const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+
+	const toggleCategory = (id: string) => {
+		setExpandedCategories((prev) => ({ ...prev, [id]: !prev[id] }));
+	};
 	const [intensityOpen, setIntensityOpen] = useState(false);
 	const [intensityExerciseId, setIntensityExerciseId] = useState<string | null>(
 		null,
@@ -301,6 +306,33 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 	const filteredFormFactors = ffq
 		? factors.rows.filter((f) => f.name.toLowerCase().includes(ffq))
 		: factors.rows;
+
+	const groupedFactors = useMemo(() => {
+		const groups: { id: string; label: string; options: typeof factors.rows }[] = [];
+		const categoryMap = new Map<string, typeof factors.rows>();
+		const ungrouped: typeof factors.rows = [];
+
+		for (const f of filteredFormFactors) {
+			if (f.categoryId) {
+				let list = categoryMap.get(f.categoryId);
+				if (!list) {
+					list = [];
+					categoryMap.set(f.categoryId, list);
+					const catName = categories.rows.find((c) => c.id === f.categoryId)?.name || "Categoría";
+					groups.push({ id: f.categoryId, label: catName, options: list });
+				}
+				list.push(f);
+			} else {
+				ungrouped.push(f);
+			}
+		}
+
+		if (ungrouped.length > 0) {
+			groups.push({ id: "ungrouped", label: "Sin categoría", options: ungrouped });
+		}
+		
+		return groups.sort((a, b) => a.label.localeCompare(b.label));
+	}, [filteredFormFactors, categories.rows]);
 
 	const dfq = disciplineFilter.trim().toLowerCase();
 	const filteredFormDisciplines = dfq
@@ -747,39 +779,70 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 									className="h-8 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pr-2.5 pl-8 text-[11.5px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
 								/>
 							</div>
-							<div className="grid max-h-52 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-								{filteredFormFactors.map((factor) => (
-									<label
-										key={factor.id}
-										className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer"
-									>
-										<input
-											type="checkbox"
-											className="accent-[color:var(--color-primary)]"
-											checked={form.requiredFactorIds.includes(factor.id)}
-											onChange={(e) =>
-												setForm((current) => ({
-													...current,
-													requiredFactorIds: e.target.checked
-														? [
-																...new Set([
-																	...current.requiredFactorIds,
-																	factor.id,
-																]),
-															]
-														: current.requiredFactorIds.filter(
-																(id) => id !== factor.id,
-															),
-												}))
-											}
-										/>
-										{factor.name}
-									</label>
-								))}
-								{filteredFormFactors.length === 0 && (
-									<p className="col-span-full py-2 text-center text-xs italic text-[color:var(--color-text-faint)]">
+							<div className="flex max-h-52 flex-col gap-1 overflow-y-auto pr-1">
+								{groupedFactors.length === 0 ? (
+									<p className="py-2 text-center text-xs italic text-[color:var(--color-text-faint)]">
 										No se encontraron factores
 									</p>
+								) : (
+									groupedFactors.map((group) => {
+										const isExpanded = ffq.length > 0 || expandedCategories[group.id] || false;
+										const hasSelected = group.options.some((f) => form.requiredFactorIds.includes(f.id));
+										return (
+											<div key={group.id} className="flex flex-col gap-0.5">
+												<button
+													type="button"
+													onClick={() => toggleCategory(group.id)}
+													className="flex items-center gap-1.5 rounded-md px-1 py-1 text-left text-[11.5px] font-semibold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-border-soft)]"
+												>
+													<Icon
+														name="chevron-right"
+														size={12}
+														strokeWidth={2.5}
+														className={`text-[color:var(--color-text-muted)] transition-transform ${
+															isExpanded ? "rotate-90" : ""
+														}`}
+													/>
+													{group.label}
+													{hasSelected && !isExpanded && (
+														<span className="ml-auto flex h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary)]" />
+													)}
+												</button>
+												{isExpanded && (
+													<div className="flex flex-col gap-1 pl-4 pt-1 pb-1">
+														{group.options.map((factor) => (
+															<label
+																key={factor.id}
+																className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer py-0.5"
+															>
+																<input
+																	type="checkbox"
+																	className="accent-[color:var(--color-primary)]"
+																	checked={form.requiredFactorIds.includes(factor.id)}
+																	onChange={(e) =>
+																		setForm((current) => ({
+																			...current,
+																			requiredFactorIds: e.target.checked
+																				? [
+																						...new Set([
+																							...current.requiredFactorIds,
+																							factor.id,
+																						]),
+																					]
+																				: current.requiredFactorIds.filter(
+																						(id) => id !== factor.id,
+																					),
+																		}))
+																	}
+																/>
+																{factor.name}
+															</label>
+														))}
+													</div>
+												)}
+											</div>
+										);
+									})
 								)}
 							</div>
 						</fieldset>

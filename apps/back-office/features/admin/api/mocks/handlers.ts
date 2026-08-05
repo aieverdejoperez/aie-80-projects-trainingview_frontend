@@ -1417,6 +1417,17 @@ export const adminAuthHandlers = [
 		return HttpResponse.json(detail);
 	}),
 
+	http.get(`${API}/backoffice/users/:id/subscriptions`, ({ params }) => {
+		const userId = params.id as string;
+		const subscriptions = MOCK_BILLING_ADMIN.subscriptions.filter(
+			(s) => s.userId === userId,
+		);
+		return HttpResponse.json({
+			userId,
+			subscriptions,
+		});
+	}),
+
 	// ─── API-POST-admin-users-:id-suspend ─────────────────────────
 	http.post(`${API}/backoffice/users/:id/suspend`, async ({ request }) => {
 		const body = (await request.json().catch(() => null)) as {

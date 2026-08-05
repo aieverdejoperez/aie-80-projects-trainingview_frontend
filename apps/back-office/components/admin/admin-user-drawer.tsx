@@ -12,6 +12,7 @@ import {
 	type UserProfileTabResponse,
 	type UserRoleAssignment,
 	type UserRoleAssignmentsTabResponse,
+	type UserSubscriptionsTabResponse,
 	fetchAdminUserAuditLogPage,
 	fetchAdminUserNotesTab,
 	fetchAdminUserProfileTab,
@@ -80,8 +81,8 @@ export function AdminUserDrawer({
 		LoadState<UserRoleAssignmentsTabResponse>
 	>(() => createLoadState<UserRoleAssignmentsTabResponse>());
 	const [subscriptionsState, setSubscriptionsState] = useState<
-		LoadState<UserDetailUnavailableTabResponse>
-	>(() => createLoadState<UserDetailUnavailableTabResponse>());
+		LoadState<UserSubscriptionsTabResponse>
+	>(() => createLoadState<UserSubscriptionsTabResponse>());
 	const [auditState, setAuditState] = useState<
 		LoadState<UserAuditLogPageResponse>
 	>(() => createLoadState<UserAuditLogPageResponse>());
@@ -118,7 +119,7 @@ export function AdminUserDrawer({
 				createLoadState<UserRoleAssignmentsTabResponse>(),
 			);
 			setSubscriptionsState(
-				createLoadState<UserDetailUnavailableTabResponse>(),
+				createLoadState<UserSubscriptionsTabResponse>(),
 			);
 			setAuditState(createLoadState<UserAuditLogPageResponse>());
 			setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
@@ -142,7 +143,7 @@ export function AdminUserDrawer({
 				createLoadState<UserRoleAssignmentsTabResponse>(),
 			);
 			setSubscriptionsState(
-				createLoadState<UserDetailUnavailableTabResponse>(),
+				createLoadState<UserSubscriptionsTabResponse>(),
 			);
 			setAuditState(createLoadState<UserAuditLogPageResponse>());
 			setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
@@ -636,7 +637,7 @@ export function AdminUserDrawer({
 							)}
 
 							{userId && tab === "subscriptions" && (
-								<UnavailableTab state={subscriptionsState} />
+								<SubscriptionsTab state={subscriptionsState} />
 							)}
 
 							{userId && tab === "audit" && (
@@ -1771,6 +1772,113 @@ function RolePreviewCard({
 						Sin permisos individuales específicos codificados.
 					</div>
 				)}
+			</div>
+		</div>
+	);
+}
+
+function SubscriptionsTab({
+	state,
+}: { state: LoadState<UserSubscriptionsTabResponse> }) {
+	if (state.status === "loading" || state.status === "idle") {
+		return <SectionLoader label="Cargando suscripciones..." />;
+	}
+
+	if (state.status === "error") {
+		return (
+			<SectionError
+				message={state.error ?? "No se pudieron cargar las suscripciones."}
+			/>
+		);
+	}
+
+	const subscriptions = state.data?.subscriptions ?? [];
+
+	if (subscriptions.length === 0) {
+		return <EmptyState>No hay suscripciones para este usuario.</EmptyState>;
+	}
+
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-xs)]">
+				<div className="overflow-x-auto">
+					<table className="w-full text-left text-[13px]">
+						<thead>
+							<tr className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]">
+								<th className="px-4 py-2.5 font-semibold text-[color:var(--color-text-strong)]">
+									Plan
+								</th>
+								<th className="px-4 py-2.5 font-semibold text-[color:var(--color-text-strong)]">
+									Estado
+								</th>
+								<th className="px-4 py-2.5 font-semibold text-[color:var(--color-text-strong)]">
+									MRR
+								</th>
+								<th className="px-4 py-2.5 font-semibold text-[color:var(--color-text-strong)]">
+									Inicio
+								</th>
+								<th className="px-4 py-2.5 font-semibold text-[color:var(--color-text-strong)]">
+									Renovación / Fin
+								</th>
+							</tr>
+						</thead>
+						<tbody className="divide-y divide-[color:var(--color-border-soft)]">
+							{subscriptions.map((sub) => {
+								const isCancelled = sub.status === "cancelled";
+								const isPastDue = sub.status === "past_due";
+								const statusColor = isCancelled
+									? "bg-[color:var(--color-danger)]/10 text-[color:var(--color-danger)]"
+									: isPastDue
+										? "bg-amber-500/10 text-amber-700"
+										: sub.status === "active" || sub.status === "trial"
+											? "bg-green-500/10 text-green-700"
+											: "bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]";
+
+								return (
+									<tr
+										key={sub.id}
+										className="transition-colors hover:bg-[color:var(--color-surface-muted)]/50"
+									>
+										<td className="px-4 py-3 align-top">
+											<div className="font-semibold text-[color:var(--color-text-strong)]">
+												{sub.plan.replace("_", " ")}
+											</div>
+											<div className="mt-0.5 font-mono text-[10px] text-[color:var(--color-text-muted)]">
+												ID: {sub.id.split("-")[0]}
+											</div>
+										</td>
+										<td className="px-4 py-3 align-top">
+											<span
+												className={cn(
+													"inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
+													statusColor,
+												)}
+											>
+												{sub.status}
+											</span>
+										</td>
+										<td className="px-4 py-3 align-top font-mono text-[12px]">
+											{new Intl.NumberFormat("es-ES", {
+												style: "currency",
+												currency: "EUR",
+											}).format(sub.mrrEur)}
+										</td>
+										<td className="px-4 py-3 align-top font-mono text-[11px] text-[color:var(--color-text-muted)]">
+											{new Date(sub.startedAt).toLocaleDateString("es-ES")}
+										</td>
+										<td className="px-4 py-3 align-top font-mono text-[11px] text-[color:var(--color-text-muted)]">
+											{sub.renewsAt
+												? new Date(sub.renewsAt).toLocaleDateString("es-ES")
+												: sub.cancelledAt
+													? new Date(sub.cancelledAt).toLocaleDateString("es-ES")
+													: "—"}
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
 			</div>
 		</div>
 	);

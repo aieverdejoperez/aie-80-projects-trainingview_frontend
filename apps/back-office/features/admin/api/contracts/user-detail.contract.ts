@@ -3,6 +3,10 @@ import { z } from "zod";
 import { readBackofficeJson } from "./api-error";
 import { AuditLogViewSchema } from "./audit-log.contract";
 import { BackofficeMeResponseSchema } from "./backoffice-auth.contract";
+import {
+	type SubscriptionRow,
+	SubscriptionRowSchema,
+} from "./comm-billing.contract";
 
 export const UserProfileSportSchema = z
 	.object({
@@ -85,10 +89,20 @@ export type UserAuditLogPageResponse = z.infer<
 		});
 export const UserDetailUnavailableTabResponseSchema =
 	UserDetailUnavailableTabBaseSchema.extend({
-		tab: z.enum(["subscriptions", "notes"]),
+		tab: z.enum(["notes"]),
 	});
 export type UserDetailUnavailableTabResponse = z.infer<
 	typeof UserDetailUnavailableTabResponseSchema
+>;
+
+export const UserSubscriptionsTabResponseSchema = z
+	.object({
+		userId: z.string().uuid(),
+		subscriptions: z.array(SubscriptionRowSchema),
+	})
+	.strict();
+export type UserSubscriptionsTabResponse = z.infer<
+	typeof UserSubscriptionsTabResponseSchema
 >;
 
 export async function fetchAdminUserProfileTab(
@@ -145,7 +159,7 @@ export async function fetchAdminUserAuditLogPage(
 
 export async function fetchAdminUserSubscriptionsTab(
 	id: string,
-): Promise<UserDetailUnavailableTabResponse> {
+): Promise<UserSubscriptionsTabResponse> {
 	const response = await apiClient.get(`backoffice/users/${id}/subscriptions`, {
 		throwHttpErrors: false,
 	});
@@ -154,11 +168,7 @@ export async function fetchAdminUserSubscriptionsTab(
 		"No se pudo cargar la pestaña Suscripciones.",
 		"No tienes permisos para ver las suscripciones de este usuario.",
 	);
-	const base = UserDetailUnavailableTabBaseSchema.parse(payload);
-	return UserDetailUnavailableTabResponseSchema.parse({
-		...base,
-		tab: "subscriptions",
-	});
+	return UserSubscriptionsTabResponseSchema.parse(payload);
 }
 
 export async function fetchAdminUserNotesTab(
