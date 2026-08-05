@@ -39,8 +39,10 @@ import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
 import { VolumeTimeSheet } from './volume-time-sheet';
 
-type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet'];
+import { MicroDayBoard } from './micro-day-board';
+
+type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet' | 'microcycles';
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'microcycles', 'chart', 'sheet'];
 
 export interface SeasonsCreatorViewProps {
   /**
@@ -507,6 +509,12 @@ function ReorderablePanelsStack({
             <PlanningEditor persistence={persistence} />
           </ReorderablePanel>
         );
+      case 'microcycles':
+        return (
+          <ReorderablePanel key={id} id={id} api={api} label="Microciclos">
+            <PlanningMicrocyclesPanel persistence={persistence} />
+          </ReorderablePanel>
+        );
       case 'sheet':
         return (
           <ReorderablePanel key={id} id={id} api={api} label="Volumen / Tiempo (hoja)">
@@ -679,5 +687,54 @@ function PlanningSelector({
         </button>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// ─── PlanningMicrocyclesPanel ──────────────────────────────────────────────────
+
+function PlanningMicrocyclesPanel({
+  persistence,
+}: {
+  persistence: ReturnType<typeof usePlanningPersistence>;
+}) {
+  const macrocycles = usePlanningCreatorStore((s) => s.active.macrocycles);
+  const selectedMacroId = usePlanningCreatorStore((s) => s.selectedMacroId);
+  const selectedMesoId = usePlanningCreatorStore((s) => s.selectedMesoId);
+  const selectedMicroId = usePlanningCreatorStore((s) => s.selectedMicroId);
+
+  const selectedMacro = useMemo(
+    () => macrocycles.find((m) => m.id === selectedMacroId) ?? null,
+    [macrocycles, selectedMacroId],
+  );
+
+  const selectedMeso = useMemo(
+    () => selectedMacro?.mesocycles.find((m) => m.id === selectedMesoId) ?? null,
+    [selectedMacro, selectedMesoId],
+  );
+
+  const selectedMicro = useMemo(
+    () => selectedMeso?.microcycles.find((m) => m.id === selectedMicroId) ?? null,
+    [selectedMeso, selectedMicroId],
+  );
+
+  if (!selectedMacro || !selectedMeso || !selectedMicro) {
+    return (
+      <div className="flex h-32 items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-6 text-center">
+        <p className="text-sm font-semibold text-[color:var(--color-text-muted)]">
+          Selecciona un microciclo en el editor de periodización para ver sus detalles.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]">
+      <MicroDayBoard
+        macro={selectedMacro}
+        meso={selectedMeso}
+        micro={selectedMicro}
+        persistence={persistence}
+      />
+    </div>
   );
 }

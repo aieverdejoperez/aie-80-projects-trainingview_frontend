@@ -108,9 +108,16 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
   );
 
   useEffect(() => {
-    if (!selectedMicroId || !selectedMacro || !selectedMeso) return;
-    const stillExists = selectedMeso.microcycles.find((m) => m.id === selectedMicroId);
-    if (!stillExists) selectMicro(selectedMacro.id, selectedMeso.id, null);
+    if (!selectedMeso) return;
+    if (selectedMicroId && !selectedMeso.microcycles.find((m) => m.id === selectedMicroId)) {
+      selectMicro(selectedMacro!.id, selectedMeso.id, null);
+    } else if (!selectedMicroId && selectedMeso.microcycles.length > 0) {
+      const todayISO = format(new Date(), 'yyyy-MM-dd');
+      const todayMicro = selectedMeso.microcycles.find(
+        (m) => m.start_date <= todayISO && m.end_date >= todayISO,
+      );
+      selectMicro(selectedMacro!.id, selectedMeso.id, todayMicro ? todayMicro.id : selectedMeso.microcycles[0]!.id);
+    }
   }, [selectedMacro, selectedMeso, selectedMicroId, selectMicro]);
 
   const selectedMicro = useMemo(
@@ -363,7 +370,7 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                     selectMicro(
                       selectedMacro!.id,
                       selectedMeso!.id,
-                      selectedMicroId === micro.id ? null : micro.id,
+                      micro.id,
                     )
                   }
                   onRename={(name) =>
@@ -455,18 +462,6 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
           )}
         </div>
 
-        {/* Micro day board — objectives/name/type/dates now edit inline on the macro/meso rows above */}
-        {selectedMacro && selectedMeso && selectedMicro && (
-          <div className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5">
-            <MicroDayBoard
-              macro={selectedMacro}
-              meso={selectedMeso}
-              micro={selectedMicro}
-              persistence={persistence}
-              onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
-            />
-          </div>
-        )}
       </div>
     </div>
   );

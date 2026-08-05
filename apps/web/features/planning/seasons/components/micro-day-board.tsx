@@ -64,7 +64,7 @@ export function MicroDayBoard({
   meso: Mesocycle;
   micro: Microcycle;
   persistence: PlanningPersistence;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
   const { createSession: addSession, updateSession, deleteSession: removeSession } = persistence;
   const sportsQuery = useSportsQuery('selectable');
@@ -112,14 +112,16 @@ export function MicroDayBoard({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar tablero"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar tablero"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </header>
 
       <div className="grid grid-cols-1 gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
