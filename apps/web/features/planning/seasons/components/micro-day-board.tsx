@@ -1,6 +1,11 @@
 'use client';
 
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -18,8 +23,8 @@ import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalo
 import { AutoSkeleton, Input } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Activity, Plus, Trash2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Activity, Plus, Search, Trash2, X } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
 import type {
   MacrocycleCreator as Macrocycle,
   MesocycleCreator as Mesocycle,
@@ -47,13 +52,18 @@ export function MicroDayBoard({
   const sportsQuery = useSportsQuery('selectable');
   const disciplinesQuery = useSportDisciplinesQuery('selectable');
   const athleteProfileQuery = useAthleteProfileQuery();
-  const sportNames = new Map((sportsQuery.data ?? []).map((sport) => [sport.id, sport.name]));
+  const sportById = new Map((sportsQuery.data ?? []).map((sport) => [sport.id, sport]));
   const disciplineOptions = (disciplinesQuery.data ?? [])
     .filter((discipline) => discipline.isActive)
-    .map((discipline) => ({
-      id: discipline.id,
-      label: `${sportNames.get(discipline.sportId) ?? 'Deporte'} · ${discipline.name}`,
-    }));
+    .map((discipline) => {
+      const sport = sportById.get(discipline.sportId);
+      return {
+        id: discipline.id,
+        label: discipline.name,
+        sportName: sport?.name ?? 'Deporte',
+        color: sport?.colorHex ?? '#888888',
+      };
+    });
 
   const totalSessions = micro.days.reduce((acc, d) => acc + d.sessions.length, 0);
   const totalMin = micro.days.reduce(
@@ -169,7 +179,7 @@ function SessionCard({
   onRemove,
 }: {
   session: Session;
-  disciplineOptions: Array<{ id: string; label: string }>;
+  disciplineOptions: Array<{ id: string; label: string; sportName: string; color: string }>;
   athleteDiscipline: import('@/shared/athlete-profile').AthleteDiscipline | undefined;
   zonesPending: boolean;
   onUpdate: (patch: Partial<Session>) => void;
@@ -177,6 +187,9 @@ function SessionCard({
 }) {
   const [nameDraft, setNameDraft] = useState(session.name);
   const [selectedMetricId, setSelectedMetricId] = useState<string>('');
+  const [modalityOpen, setModalityOpen] = useState(false);
+  const [modalitySearch, setModalitySearch] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setNameDraft(session.name), [session.name]);
   useEffect(() => {
@@ -212,30 +225,103 @@ function SessionCard({
         </button>
       </div>
 
-      <Select
-        value={session.sport_discipline_id}
-        onValueChange={(value: string) => {
-          onUpdate({ sport_discipline_id: value, zones: [] });
-          setSelectedMetricId('');
-        }}
-      >
-        <SelectTrigger
-          aria-label="Disciplina"
-          className={cn(
-            'h-7 w-full bg-[color:var(--color-surface-muted)] px-2 text-xs',
-            !session.sport_discipline_id && 'border-[color:var(--color-danger)]',
-          )}
+      <Popover open={modalityOpen} onOpenChange={setModalityOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label="Modalidad"
+            className={cn(
+              'flex h-7 w-full items-center justify-between rounded-md border border-transparent bg-[color:var(--color-surface-muted)] px-2 text-xs hover:bg-[color:var(--color-surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+              !session.sport_discipline_id && 'border-[color:var(--color-danger)]',
+            )}
+          >
+            {(() => {
+              const selectedModality = disciplineOptions.find(
+                (d) => d.id === session.sport_discipline_id,
+              );
+              if (selectedModality) {
+                return (
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <span
+                      className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                      style={{ backgroundColor: selectedModality.color }}
+                    />
+                    <span className="truncate">{selectedModality.label}</span>
+                  </div>
+                );
+              }
+              return (
+                <span className="text-[color:var(--color-text-faint)]">Selecciona modalidad</span>
+              );
+            })()}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          className="w-[var(--radix-popover-trigger-width)] min-w-[200px] p-0"
+          align="start"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            searchInputRef.current?.focus();
+          }}
         >
-          <SelectValue placeholder="Selecciona disciplina" />
-        </SelectTrigger>
-        <SelectContent>
-          {disciplineOptions.map((discipline) => (
-            <SelectItem key={discipline.id} value={discipline.id}>
-              {discipline.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+          <div className="flex items-center gap-1.5 border-b border-[color:var(--color-border)] px-2 py-1.5">
+            <Search className="h-3.5 w-3.5 text-[color:var(--color-text-faint)]" />
+            <Input
+              ref={searchInputRef}
+              value={modalitySearch}
+              onChange={(e) => setModalitySearch(e.target.value)}
+              placeholder="Buscar modalidad..."
+              className="h-6 flex-1 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
+            />
+          </div>
+          <div className="max-h-60 overflow-auto py-1">
+            {(() => {
+              const filtered = disciplineOptions.filter(
+                (d) =>
+                  d.label.toLowerCase().includes(modalitySearch.toLowerCase()) ||
+                  d.sportName.toLowerCase().includes(modalitySearch.toLowerCase()),
+              );
+
+              if (filtered.length === 0) {
+                return (
+                  <p className="p-2 text-center text-xs text-[color:var(--color-text-faint)]">
+                    No se encontraron resultados.
+                  </p>
+                );
+              }
+
+              return filtered.map((discipline) => (
+                <button
+                  key={discipline.id}
+                  type="button"
+                  onClick={() => {
+                    onUpdate({ sport_discipline_id: discipline.id, zones: [] });
+                    setSelectedMetricId('');
+                    setModalityOpen(false);
+                    setModalitySearch('');
+                  }}
+                  className={cn(
+                    'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--color-surface-muted)]',
+                    session.sport_discipline_id === discipline.id &&
+                      'bg-[color:var(--color-surface-muted)] font-medium',
+                  )}
+                >
+                  <span
+                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                    style={{ backgroundColor: discipline.color }}
+                  />
+                  <div className="flex flex-col overflow-hidden">
+                    <span className="truncate">{discipline.label}</span>
+                    <span className="truncate text-[10px] leading-tight text-[color:var(--color-text-faint)]">
+                      {discipline.sportName}
+                    </span>
+                  </div>
+                </button>
+              ));
+            })()}
+          </div>
+        </PopoverContent>
+      </Popover>
 
       {session.sport_discipline_id && athleteDiscipline && athleteDiscipline.metrics.length > 0 && (
         <Select

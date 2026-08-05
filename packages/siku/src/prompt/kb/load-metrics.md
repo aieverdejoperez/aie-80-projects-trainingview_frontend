@@ -24,5 +24,14 @@ El atleta empuja su carga a SIKU (no la calcula SIKU). Modelo PMC (Performance M
 <!-- [CARLES] Metodología real de interpretación (B2/B3 del SIKU_PRODUCT_SPEC.md):
      umbrales concretos de TSB para "fresco/óptimo/fatigado/muy fatigado" por nivel y
      deporte, límites de ramp_rate saludables, cómo cruzar CTL/ATL con la fase del plan,
-     y las rúbricas del LLM-judge para esta superficie. Un placeholder vacío es preferible
-     a contenido inventado — este bloque lo rellena Carles, los ingenieros no. -->
+     y las rúbricas del LLM-judge para esta superficie. 
+
+     Fórmula base de UDs/Carga (aplica a `target_tss` y estimaciones):
+     Tiempo (minutos) x (Coeficiente de Zona x Factor de Carga) / 10 = UDs
+     
+     Ejemplo (20 min en Z4, Factor Carga Disciplina 0.90):
+     20min x (1.25 x 0.90) / 10 = 2.25 UDs
+
+     Coeficientes de Zona (por defecto):
+     Z1: 0.70 | Z2: 0.85 | Z3: 1.00 | Z4: 1.25 | Z5: 1.50
+-->
