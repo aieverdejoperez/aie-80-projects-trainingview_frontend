@@ -131,23 +131,52 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 							entity: v,
 							entityType: "exerciseVariant" as CatalogEntity,
 							meta: { ...v, sportColor },
-							children: [
-								{
-									id: `var_detail_${v.id}`,
-									type: "variantDetail" as NodeType,
-									name: `Detalle ${v.name}`,
-									depth: 5,
-									entity: v,
-									entityType: null,
-									children: [],
-									meta: {
-										variant: v,
-										factors: vFactors,
-										disciplines: vDisciplines,
-										sportColor,
-									},
-								},
-							],
+							children: (() => {
+								const varChildren: ProNode[] = [];
+								if (vFactors.length > 0) {
+									varChildren.push({
+										id: `var_${v.id}_fact_group`,
+										type: "group" as NodeType,
+										name: "Factores requeridos",
+										depth: 5,
+										entity: null,
+										entityType: null,
+										children: vFactors.map((f) => ({
+											id: `var_${v.id}_fact_${f.id}`,
+											type: "factor" as NodeType,
+											name: f.name,
+											depth: 6,
+											entity: f,
+											entityType: "factor" as CatalogEntity,
+											children: [],
+											meta: f,
+										})),
+										meta: { sportColor, isGroup: true, parentVariant: v },
+									});
+								}
+								if (vDisciplines.length > 0) {
+									varChildren.push({
+										id: `var_${v.id}_disc_group`,
+										type: "group" as NodeType,
+										name: "Modalidades requeridas",
+										depth: 5,
+										entity: null,
+										entityType: null,
+										children: vDisciplines.map((d) => ({
+											id: `var_${v.id}_disc_${d.id}`,
+											type: "discipline" as NodeType,
+											name: d.name,
+											depth: 6,
+											entity: d,
+											entityType: "discipline" as CatalogEntity,
+											children: [],
+											meta: { ...d, sportColor },
+										})),
+										meta: { sportColor, isGroup: true, parentVariant: v },
+									});
+								}
+								return varChildren;
+							})(),
 						};
 					}),
 					meta: { ...e, sportColor },
@@ -537,127 +566,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 							);
 						}
 
-						if (row.type === "variantDetail") {
-							const variant = row.meta?.variant as CatalogRow & { id: string };
-							const vFactors = (row.meta?.factors ?? []) as CatalogRow[];
-							const vDisciplines = (row.meta?.disciplines ??
-								[]) as CatalogRow[];
 
-							return (
-								<tr
-									key={row.id}
-									className="border-t border-[color:var(--color-border-soft)]/60 bg-[color:var(--color-surface-muted)]/30"
-									style={{ backgroundColor: rowBgColor }}
-								>
-									<td colSpan={4} className="px-4 py-3">
-										<div
-											className="flex items-start justify-between gap-6"
-											style={{ paddingLeft: `${row.depth * 1.25}rem` }}
-										>
-											{/* Izquierda: Factores */}
-											<div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
-												<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
-													<div className="flex items-center gap-2">
-														<Icon
-															name="sliders"
-															size={14}
-															className="text-[color:var(--color-primary-deep)]"
-														/>
-														<span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
-															Factores ({vFactors.length})
-														</span>
-													</div>
-													<button
-														type="button"
-														onClick={(e) => {
-															e.stopPropagation();
-															if (variant)
-																openEdit(
-																	"exerciseVariant",
-																	variant,
-																	"assign_factors",
-																);
-															else openCreate("factor");
-														}}
-														className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"
-													>
-														<Icon name="plus" size={10} strokeWidth={2.5} />{" "}
-														Añadir factor
-													</button>
-												</div>
-												{vFactors.length === 0 ? (
-													<span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">
-														Sin factores asignados a esta variante
-													</span>
-												) : (
-													<div className="flex flex-wrap gap-1.5 pt-1">
-														{vFactors.map((f) => (
-															<span
-																key={f.id}
-																className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
-															>
-																<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
-																{f.name}
-															</span>
-														))}
-													</div>
-												)}
-											</div>
-
-											{/* Derecha: Modalidades */}
-											<div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
-												<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
-													<div className="flex items-center gap-2">
-														<Icon
-															name="layers"
-															size={14}
-															className="text-[color:var(--color-primary-deep)]"
-														/>
-														<span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
-															Modalidades ({vDisciplines.length})
-														</span>
-													</div>
-													<button
-														type="button"
-														onClick={(e) => {
-															e.stopPropagation();
-															if (variant)
-																openEdit(
-																	"exerciseVariant",
-																	variant,
-																	"assign_disciplines",
-																);
-															else openCreate("discipline");
-														}}
-														className="inline-flex h-6 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2 text-[10px] font-bold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-2xs"
-													>
-														<Icon name="plus" size={10} strokeWidth={2.5} />{" "}
-														Añadir modalidad
-													</button>
-												</div>
-												{vDisciplines.length === 0 ? (
-													<span className="text-2xs italic text-[color:var(--color-text-muted)] py-1">
-														Sin modalidades asociadas a esta variante
-													</span>
-												) : (
-													<div className="flex flex-wrap gap-1.5 pt-1">
-														{vDisciplines.map((d) => (
-															<span
-																key={d.id}
-																className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
-															>
-																<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
-																{d.name}
-															</span>
-														))}
-													</div>
-												)}
-											</div>
-										</div>
-									</td>
-								</tr>
-							);
-						}
 
 						return (
 							<tr
@@ -841,25 +750,51 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 													type="button"
 													onClick={(e) => {
 														e.stopPropagation();
-														openCreate("factor");
+														openEdit("exerciseVariant", row.entity!, "assign_factors");
 													}}
 													className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
 												>
-													<Icon name="plus" size={12} strokeWidth={2.5} />{" "}
-													Añadir factor
+													<Icon name="sliders" size={12} strokeWidth={2.5} />{" "}
+													Asignar factor
 												</button>
 												<button
 													type="button"
 													onClick={(e) => {
 														e.stopPropagation();
-														openCreate("discipline");
+														openEdit("exerciseVariant", row.entity!, "assign_disciplines");
 													}}
 													className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
 												>
-													<Icon name="plus" size={12} strokeWidth={2.5} />{" "}
-													Añadir modalidad
+													<Icon name="layers" size={12} strokeWidth={2.5} />{" "}
+													Asignar modalidad
 												</button>
 											</>
+										)}
+										{row.type === "group" && row.name === "Factores requeridos" && row.meta?.parentVariant && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													openEdit("exerciseVariant", row.meta!.parentVariant, "assign_factors");
+												}}
+												className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+											>
+												<Icon name="sliders" size={12} strokeWidth={2.5} />{" "}
+												Asignar factor
+											</button>
+										)}
+										{row.type === "group" && row.name === "Modalidades requeridas" && row.meta?.parentVariant && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													openEdit("exerciseVariant", row.meta!.parentVariant, "assign_disciplines");
+												}}
+												className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+											>
+												<Icon name="layers" size={12} strokeWidth={2.5} />{" "}
+												Asignar modalidad
+											</button>
 										)}
 										{row.type === "root" && row.id === "root_metrics" && (
 											<button
