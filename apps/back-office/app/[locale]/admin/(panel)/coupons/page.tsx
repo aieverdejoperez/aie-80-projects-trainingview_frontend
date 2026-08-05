@@ -8,6 +8,7 @@ import {
 	fetchCoupons,
 	setCouponActive,
 } from "@/features/admin/api/contracts/promo-kyc.contract";
+import { ALL_BILLING_PLANS, type BillingPlan } from "@/features/admin/api/contracts/comm-billing.contract";
 import { emitAudit } from "@/lib/admin/audit-client";
 import { useRequirePermission } from "@/lib/admin/use-require-permission";
 import { useEffect, useMemo, useState } from "react";
@@ -109,6 +110,7 @@ export default function AdminCouponsPage() {
 		maxRedemptions: number;
 		startsOn: string;
 		expiresOn: string;
+		validForPlans: BillingPlan[];
 	}) {
 		await createCoupon({
 			code: form.code.toUpperCase(),
@@ -118,6 +120,7 @@ export default function AdminCouponsPage() {
 			startsOn: form.startsOn || null,
 			expiresOn: form.expiresOn || null,
 			isActive: true,
+			validForPlans: form.validForPlans.length > 0 ? form.validForPlans : null,
 		});
 		await emitAudit({
 			action: "admin.coupons.create",
@@ -203,6 +206,7 @@ export default function AdminCouponsPage() {
 								<Th>Valor</Th>
 								<Th>Vigencia</Th>
 								<Th>Usos</Th>
+								<Th>Planes</Th>
 								<Th>Estado</Th>
 								<Th>Acciones</Th>
 							</tr>
@@ -238,6 +242,22 @@ export default function AdminCouponsPage() {
 										<td className="px-3 py-2 font-mono tabular-nums">
 											{c.redemptionCount}
 											{c.maxRedemptions ? ` / ${c.maxRedemptions}` : ""}
+										</td>
+										<td className="px-3 py-2">
+											<div className="flex flex-wrap gap-1">
+												{c.validForPlans && c.validForPlans.length > 0 ? (
+													c.validForPlans.map((plan) => (
+														<span
+															key={plan}
+															className="rounded bg-[color:var(--color-surface-muted)] px-1 py-0.5 font-mono text-[9px] font-medium text-[color:var(--color-text-strong)] border border-[color:var(--color-border)]"
+														>
+															{plan.replace("athlete_", "ATH_").replace("coach_", "COACH_").replace("club_", "CLUB_").replace("center_", "CENTER_").toUpperCase()}
+														</span>
+													))
+												) : (
+													<span className="font-mono text-[9px] text-[color:var(--color-text-faint)]">TODOS</span>
+												)}
+											</div>
 										</td>
 										<td className="px-3 py-2">
 											<StatusBadge
@@ -312,6 +332,7 @@ function CreateCouponModal({
 		maxRedemptions: number;
 		startsOn: string;
 		expiresOn: string;
+		validForPlans: BillingPlan[];
 	}) => Promise<void>;
 }) {
 	const [form, setForm] = useState({
@@ -321,6 +342,7 @@ function CreateCouponModal({
 		maxRedemptions: 1000,
 		startsOn: "",
 		expiresOn: "",
+		validForPlans: [] as BillingPlan[],
 	});
 	const [submitting, setSubmitting] = useState(false);
 
@@ -414,6 +436,24 @@ function CreateCouponModal({
 							onChange={(e) => setForm({ ...form, expiresOn: e.target.value })}
 							className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
 						/>
+					</Field>
+					<Field label="Planes válidos (vacío = todos)">
+						<select
+							multiple
+							size={4}
+							value={form.validForPlans}
+							onChange={(e) => {
+								const values = Array.from(e.target.selectedOptions).map((o) => o.value as BillingPlan);
+								setForm({ ...form, validForPlans: values });
+							}}
+							className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1 text-[11px] outline-none focus-visible:border-[color:var(--color-primary)] font-mono"
+						>
+							{ALL_BILLING_PLANS.map((plan) => (
+								<option key={plan} value={plan}>
+									{plan}
+								</option>
+							))}
+						</select>
 					</Field>
 				</div>
 				<div className="flex justify-end gap-2 pt-2">

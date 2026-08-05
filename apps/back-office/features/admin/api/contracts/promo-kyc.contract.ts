@@ -1,4 +1,4 @@
-﻿// API contract: Coupons + KYC/KYB admin (R025.C14 + R025.C15 EJ-13).
+// API contract: Coupons + KYC/KYB admin (R025.C14 + R025.C15 EJ-13).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/web/features/account/api/contracts/profile.contract.ts).
@@ -29,6 +29,7 @@
 import { apiClient } from "@shared/api";
 import { z } from "zod";
 import { readBackofficeJson } from "./api-error";
+import { BillingPlanSchema } from "./comm-billing.contract";
 
 // ─── Coupons (BillingSales) ─────────────────────────────────────
 
@@ -64,6 +65,7 @@ export const CouponSchema = z
 		maxRedemptions: z.number().int().positive().nullable(),
 		redemptionCount: z.number().int().nonnegative(),
 		isActive: z.boolean(),
+		validForPlans: z.array(BillingPlanSchema).nullable(),
 	})
 	.strict();
 export type Coupon = z.infer<typeof CouponSchema>;
@@ -93,6 +95,7 @@ export const CreateCouponRequestSchema = z
 		expiresOn: DateOnlySchema.nullable().optional(),
 		maxRedemptions: z.number().int().positive().nullable().optional(),
 		isActive: z.boolean().optional(),
+		validForPlans: z.array(BillingPlanSchema).nullable().optional(),
 	})
 	.strict();
 export type CreateCouponRequest = z.infer<typeof CreateCouponRequestSchema>;
@@ -123,6 +126,7 @@ export const UpdateCouponRequestSchema = z
 		expiresOn: DateOnlySchema.nullable().optional(),
 		maxRedemptions: z.number().int().positive().nullable().optional(),
 		isActive: z.boolean().optional(),
+		validForPlans: z.array(BillingPlanSchema).nullable().optional(),
 	})
 	.strict();
 export type UpdateCouponRequest = z.infer<typeof UpdateCouponRequestSchema>;

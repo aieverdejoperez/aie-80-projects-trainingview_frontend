@@ -1,4 +1,4 @@
-﻿// API contract: Notifications + Billing admin (R025.C12 + R025.C13 EJ-12).
+// API contract: Notifications + Billing admin (R025.C12 + R025.C13 EJ-12).
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/web/features/account/api/contracts/profile.contract.ts).
@@ -139,7 +139,7 @@ export async function postBroadcastSend(
 
 // ─── Billing ────────────────────────────────────────────────────
 
-export const BillingPlanSchema = z.enum([
+export const ALL_BILLING_PLANS = [
 	"free",
 	"athlete_basic",
 	"athlete_premium",
@@ -152,7 +152,9 @@ export const BillingPlanSchema = z.enum([
 	"club_elite",
 	"center_basic",
 	"center_premium",
-]);
+] as const;
+
+export const BillingPlanSchema = z.enum(ALL_BILLING_PLANS);
 export type BillingPlan = z.infer<typeof BillingPlanSchema>;
 
 export const SubscriptionStatusSchema = z.enum([
@@ -260,7 +262,7 @@ export async function postRefundDecide(
 
 export async function postSubscriptionOverride(
 	id: string,
-	body: { newPlan: BillingPlan; reason: string },
+	body: { newPlan: BillingPlan; reason: string; couponCode?: string },
 ): Promise<void> {
 	await apiClient.post(`backoffice/billing/subscriptions/${id}/override`, {
 		json: body,

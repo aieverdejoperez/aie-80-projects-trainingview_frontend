@@ -133,9 +133,9 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				requires: "notifications.read",
 			},
 			{
-				id: "billing",
-				label: "Facturación",
-				route: ADMIN_ROUTES.billing(),
+				id: "suscripciones",
+				label: "Suscripciones",
+				route: ADMIN_ROUTES.suscripciones(),
 				icon: "pay",
 				requires: "billing.read",
 			},

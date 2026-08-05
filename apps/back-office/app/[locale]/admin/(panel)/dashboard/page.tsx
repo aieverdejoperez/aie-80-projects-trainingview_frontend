@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
 										format="currency"
 										deltaPct={metrics.kpis.mrr.deltaPct}
 										sparkline={metrics.kpis.mrr.sparkline}
-										href={ADMIN_ROUTES.billing()}
+										href={ADMIN_ROUTES.suscripciones()}
 									/>
 									<AdminKpiCard
 										label="Churn mensual"
@@ -168,7 +168,7 @@ export default function AdminDashboardPage() {
 										deltaPct={metrics.kpis.churnMonthly.deltaPct}
 										invertDeltaTone
 										sparkline={metrics.kpis.churnMonthly.sparkline}
-										href={ADMIN_ROUTES.billing()}
+										href={ADMIN_ROUTES.suscripciones()}
 									/>
 									<AdminKpiCard
 										label="Fill rate"

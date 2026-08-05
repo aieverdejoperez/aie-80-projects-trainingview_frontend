@@ -1,11 +1,14 @@
 "use client";
 
 import { AdminMakerCheckerModal } from "@/components/admin/admin-maker-checker-modal";
+import { AdminSubscriptionOverrideModal } from "@/components/admin/admin-subscription-override-modal";
 import {
 	type BillingAdmin,
+	type BillingPlan,
 	type RefundRequest,
 	fetchBillingAdmin,
 	postRefundDecide,
+	postSubscriptionOverride,
 } from "@/features/admin/api/contracts/comm-billing.contract";
 import { emitAudit } from "@/lib/admin/audit-client";
 import { useRequirePermission } from "@/lib/admin/use-require-permission";
@@ -30,6 +33,11 @@ export default function AdminBillingPage() {
 	const [loading, setLoading] = useState(true);
 	const [filterStatus, setFilterStatus] = useState<string>("all");
 	const [refundModal, setRefundModal] = useState<RefundRequest | null>(null);
+	const [overrideModal, setOverrideModal] = useState<{
+		id: string;
+		userEmail: string;
+		plan: BillingPlan;
+	} | null>(null);
 
 	async function reload() {
 		setLoading(true);
@@ -79,6 +87,26 @@ export default function AdminBillingPage() {
 			entity: { type: "refund", id: refundModal.id },
 			severity: "CRITICAL",
 			reason: `Maker-checker refund €${refundModal.amountEur}: ${params.reason}`,
+		});
+		void reload();
+	}
+
+	async function handleSubscriptionOverride(params: {
+		newPlan: BillingPlan;
+		reason: string;
+		couponCode?: string;
+	}) {
+		if (!overrideModal) return;
+		await postSubscriptionOverride(overrideModal.id, {
+			newPlan: params.newPlan,
+			reason: params.reason,
+			couponCode: params.couponCode,
+		});
+		await emitAudit({
+			action: "admin.billing.subscription_override",
+			entity: { type: "subscription", id: overrideModal.id },
+			severity: "CRITICAL",
+			reason: `Cambio manual de plan (${overrideModal.plan} → ${params.newPlan}) para ${overrideModal.userEmail}: ${params.reason}`,
 		});
 		void reload();
 	}
@@ -250,6 +278,7 @@ export default function AdminBillingPage() {
 								<Th>Status</Th>
 								<Th>MRR</Th>
 								<Th>Renews</Th>
+								<Th>Acciones</Th>
 							</tr>
 						</thead>
 						<tbody>
@@ -287,6 +316,21 @@ export default function AdminBillingPage() {
 										{s.renewsAt
 											? new Date(s.renewsAt).toLocaleDateString("es-ES")
 											: "—"}
+									</td>
+									<td className="px-3 py-2">
+										<button
+											type="button"
+											onClick={() =>
+												setOverrideModal({
+													id: s.id,
+													userEmail: s.userEmail,
+													plan: s.plan,
+												})
+											}
+											className="rounded-md border border-[color:var(--color-border)] px-2.5 py-1 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+										>
+											Gestionar
+										</button>
 									</td>
 								</tr>
 							))}
@@ -362,6 +406,19 @@ export default function AdminBillingPage() {
 				confirmLabel="Lanzar 4-eyes approval"
 				destructive
 				onConfirm={handleMakerCheckerRefund}
+			/>
+
+			<AdminSubscriptionOverrideModal
+				open={overrideModal !== null}
+				onOpenChange={(o) => !o && setOverrideModal(null)}
+				title={
+					overrideModal
+						? `Gestionar suscripción · ${overrideModal.userEmail}`
+						: ""
+				}
+				description="Forzar un cambio manual de plan ignora el checkout de Stripe y el estado de trial. Utilizar sólo para resolver incidencias."
+				currentPlan={overrideModal?.plan}
+				onConfirm={handleSubscriptionOverride}
 			/>
 		</>
 	);

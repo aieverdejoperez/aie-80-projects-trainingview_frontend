@@ -1765,6 +1765,7 @@ export const adminAuthHandlers = [
 			const body = (await request.json().catch(() => null)) as {
 				newPlan?: string;
 				reason?: string;
+				couponCode?: string;
 			} | null;
 			const sub = MOCK_BILLING_ADMIN.subscriptions.find(
 				(s) => s.id === params.id,
@@ -1799,6 +1800,7 @@ export const adminAuthHandlers = [
 			expiresOn?: string | null;
 			maxRedemptions?: number | null;
 			isActive?: boolean;
+			validForPlans?: string[] | null;
 		} | null;
 		if (
 			!body?.code?.trim() ||
@@ -1817,6 +1819,7 @@ export const adminAuthHandlers = [
 			maxRedemptions: body.maxRedemptions ?? null,
 			redemptionCount: 0,
 			isActive: body.isActive ?? true,
+			validForPlans: (body.validForPlans as any) ?? null,
 		};
 		MOCK_COUPONS.push(created);
 		return HttpResponse.json(created, { status: 201 });
@@ -1832,6 +1835,7 @@ export const adminAuthHandlers = [
 				expiresOn?: string | null;
 				maxRedemptions?: number | null;
 				isActive?: boolean;
+				validForPlans?: string[] | null;
 			} | null;
 			const idx = MOCK_COUPONS.findIndex((c) => c.id === params.id);
 			const current = MOCK_COUPONS[idx];
@@ -1859,6 +1863,7 @@ export const adminAuthHandlers = [
 					? { maxRedemptions: body.maxRedemptions }
 					: {}),
 				...(body?.isActive !== undefined ? { isActive: body.isActive } : {}),
+				...(body?.validForPlans !== undefined ? { validForPlans: body.validForPlans as any } : {}),
 			};
 			MOCK_COUPONS[idx] = updated;
 			return HttpResponse.json(updated);
@@ -3686,7 +3691,7 @@ function buildDashboardFixture(range: "7d" | "30d" | "90d" | "custom") {
 				severity: "HIGH" as const,
 				title: "Payouts >30d pendientes liquidación",
 				countdownSeconds: null,
-				href: ADMIN_ROUTES.billing(),
+				href: ADMIN_ROUTES.suscripciones(),
 			},
 			{
 				id: "alert-004",

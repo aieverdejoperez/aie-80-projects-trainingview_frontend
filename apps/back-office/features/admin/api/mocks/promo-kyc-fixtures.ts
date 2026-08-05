@@ -27,6 +27,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: 5000,
 		redemptionCount: 1240,
 		isActive: true,
+		validForPlans: null,
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000002",
@@ -38,6 +39,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: null,
 		redemptionCount: 8420,
 		isActive: true,
+		validForPlans: ["athlete_premium"],
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000003",
@@ -49,6 +51,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: 200,
 		redemptionCount: 67,
 		isActive: true,
+		validForPlans: ["club_premium", "club_elite"],
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000004",
@@ -60,6 +63,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: 1000,
 		redemptionCount: 84,
 		isActive: true,
+		validForPlans: ["coach_pro"],
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000005",
@@ -71,6 +75,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: null,
 		redemptionCount: 312,
 		isActive: true,
+		validForPlans: null,
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000006",
@@ -82,6 +87,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: 500,
 		redemptionCount: 500,
 		isActive: false,
+		validForPlans: null,
 	},
 	{
 		id: "0a000001-0000-4000-8000-000000000007",
@@ -93,6 +99,7 @@ export const MOCK_COUPONS: Coupon[] = [
 		maxRedemptions: 2000,
 		redemptionCount: 0,
 		isActive: false,
+		validForPlans: null,
 	},
 ];
 
