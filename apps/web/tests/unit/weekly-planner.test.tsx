@@ -100,7 +100,7 @@ describe('WeeklyPlanner · Carrusel de deportes y Biblioteca', () => {
   });
 });
 
-describe('WeeklyPlanner · Biblioteca colapsable (340px ↔ rail de 28px)', () => {
+describe('WeeklyPlanner · Biblioteca colapsable', () => {
   it('la biblioteca arranca ABIERTA y puede colapsarse al rail', () => {
     renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
 
@@ -109,8 +109,11 @@ describe('WeeklyPlanner · Biblioteca colapsable (340px ↔ rail de 28px)', () =
     const asideHeading = screen.getByText('Biblioteca Sesiones');
     expect(asideHeading).toBeDefined();
 
+    // A propósito NO se fija el ancho del panel: está en ajuste continuo (340 → 268 →
+    // 300 px) y clavar el número aquí convierte el test en un freno al diseño. Lo que
+    // importa es que el panel exista abierto y que colapse.
     const aside = asideHeading.closest('aside');
-    expect(aside?.className).toContain('w-[340px]');
+    expect(aside).not.toBeNull();
 
     // Botón de cierre en la biblioteca
     const closeButtons = screen.getAllByRole('button');
