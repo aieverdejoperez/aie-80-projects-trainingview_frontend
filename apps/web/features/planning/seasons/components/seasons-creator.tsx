@@ -20,7 +20,7 @@ import {
   Undo,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
