@@ -23,7 +23,6 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
   CalendarViewProps,
   CalendarViewTab,
 } from './calendar-view-props';
