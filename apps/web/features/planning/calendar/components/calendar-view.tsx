@@ -586,7 +586,7 @@ function SessionLegend() {
   return (
     <div className="mt-4 flex flex-col gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
       <div className="flex items-center gap-3">
-        <div className="w-[140px] shrink-0 pointer-events-none">
+        <div className="w-[90px] shrink-0 pointer-events-none">
           <SessionChip chip={chipProgramada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
@@ -595,7 +595,7 @@ function SessionLegend() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="w-[140px] shrink-0 pointer-events-none">
+        <div className="w-[90px] shrink-0 pointer-events-none">
           <SessionChip chip={chipRealizada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
@@ -604,7 +604,7 @@ function SessionLegend() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="w-[140px] shrink-0 pointer-events-none">
+        <div className="w-[90px] shrink-0 pointer-events-none">
           <SessionChip chip={chipPlanificada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
