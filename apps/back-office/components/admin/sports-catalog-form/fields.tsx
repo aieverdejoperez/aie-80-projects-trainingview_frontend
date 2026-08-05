@@ -1,5 +1,5 @@
-import { Icon } from "@shared/components/icon";
-import { cn } from "@shared/utils";
+import { Icon } from "@shared/ui";
+import { cn } from "@shared/utils/cn";
 import { type ReactNode, useMemo, useState } from "react";
 
 export interface Option {
