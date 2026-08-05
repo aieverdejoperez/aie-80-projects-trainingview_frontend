@@ -6,6 +6,7 @@ import type {
 	Metric,
 	MetricUnitDefinition,
 	Sport,
+	FactorCategory,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
 import type { Option } from "./fields";
 
@@ -19,6 +20,7 @@ export function useCatalogFormOptions({
 	metrics,
 	metricUnitDefinitions,
 	metricUnitDisplayByCode,
+	categories,
 }: {
 	entity: CatalogEntity;
 	sportId: string;
@@ -27,6 +29,7 @@ export function useCatalogFormOptions({
 	factors: Factor[];
 	sports: Sport[];
 	metrics: Metric[];
+	categories: FactorCategory[];
 	metricUnitDefinitions: { rows: MetricUnitDefinition[] };
 	metricUnitDisplayByCode: Map<string, string>;
 }) {
@@ -42,6 +45,7 @@ export function useCatalogFormOptions({
 		if (entity === "exerciseVariant") {
 			const exercise = exercises.find((e) => e.id === exerciseId);
 			const eSportId = exercise?.sportId;
+			const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
 			return factors
 				.filter(
 					(f) =>
@@ -49,10 +53,15 @@ export function useCatalogFormOptions({
 						f.appliesToAllSports ||
 						f.applicableSportIds.includes(eSportId),
 				)
-				.map((f) => ({ value: f.id, label: f.name }));
+				.map((f) => ({
+					value: f.id,
+					label: f.name,
+					categoryId: f.categoryId,
+					categoryName: categoryMap.get(f.categoryId) || "Sin categoría",
+				}));
 		}
 		return [];
-	}, [entity, exercises, factors, sports, sportId, exerciseId]);
+	}, [entity, exercises, factors, sports, sportId, exerciseId, categories]);
 
 	const disciplineMetricOptions: Option[] = useMemo(() => {
 		if (entity !== "discipline") return [];

@@ -294,6 +294,7 @@ export function SportsCatalogFormModal({
 			metrics,
 			metricUnitDefinitions,
 			metricUnitDisplayByCode,
+			categories,
 		});
 
 	const multiLabel =
