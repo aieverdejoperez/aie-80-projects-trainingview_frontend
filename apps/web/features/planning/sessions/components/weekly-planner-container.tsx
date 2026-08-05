@@ -388,7 +388,8 @@ export function WeeklyPlannerContainer({
   const libraryItems = useMemo(
     () =>
       LIBRARY_ITEMS_BY_SPORT[
-        LIBRARY_SPORTS.find((s: { id: string; sportId: string }) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
+        LIBRARY_SPORTS.find((s: { id: string; sportId: string }) => s.id === selectedLibrarySportId)
+          ?.sportId ?? 'swimming'
       ] ?? [],
     [selectedLibrarySportId],
   );

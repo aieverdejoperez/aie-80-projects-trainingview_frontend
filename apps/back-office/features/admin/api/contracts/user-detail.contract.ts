@@ -76,14 +76,13 @@ export type UserAuditLogPageResponse = z.infer<
 	typeof UserAuditLogPageResponseSchema
 >;
 
-const UserDetailUnavailableTabBaseSchema = z
-	.object({
-		userId: z.string().uuid(),
-		status: z.string().min(1),
-		supported: z.boolean(),
-		message: z.string().min(1),
-	})
-	.strict();
+	const UserDetailUnavailableTabBaseSchema = z
+		.object({
+			userId: z.string().uuid(),
+			status: z.string().min(1),
+			supported: z.boolean(),
+			message: z.string().min(1),
+		});
 export const UserDetailUnavailableTabResponseSchema =
 	UserDetailUnavailableTabBaseSchema.extend({
 		tab: z.enum(["subscriptions", "notes"]),

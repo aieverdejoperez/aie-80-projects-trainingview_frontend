@@ -43,22 +43,13 @@ export function useCatalogFormOptions({
 		if (entity === "factor")
 			return sports.map((s) => ({ value: s.id, label: s.name }));
 		if (entity === "exerciseVariant") {
-			const exercise = exercises.find((e) => e.id === exerciseId);
-			const eSportId = exercise?.sportId;
 			const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
-			return factors
-				.filter(
-					(f) =>
-						!eSportId ||
-						f.appliesToAllSports ||
-						f.applicableSportIds.includes(eSportId),
-				)
-				.map((f) => ({
-					value: f.id,
-					label: f.name,
-					categoryId: f.categoryId,
-					categoryName: categoryMap.get(f.categoryId) || "Sin categoría",
-				}));
+			return factors.map((f) => ({
+				value: f.id,
+				label: f.name,
+				categoryId: f.categoryId,
+				categoryName: categoryMap.get(f.categoryId) || "Sin categoría",
+			}));
 		}
 		return [];
 	}, [entity, exercises, factors, sports, sportId, exerciseId, categories]);

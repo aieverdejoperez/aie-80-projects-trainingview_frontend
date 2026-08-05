@@ -20,7 +20,6 @@ import { SessionSummaryTab } from '@/components/sesiones/session-summary-tab';
 import { SessionTracksTab } from '@/components/sesiones/session-tracks-tab';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import type { EditorTab } from '@/lib/data/session-editor-types';
-import { AutoSkeleton } from '@/shared/ui';
 import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
 function RightPanelBody({ tab }: { tab: EditorTab }) {
