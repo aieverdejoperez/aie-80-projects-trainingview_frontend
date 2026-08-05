@@ -184,7 +184,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
     });
   };
 
@@ -717,24 +716,53 @@ function PlanningMicrocyclesPanel({
     [selectedMeso, selectedMicroId],
   );
 
-  if (!selectedMacro || !selectedMeso || !selectedMicro) {
+  if (selectedMacro && selectedMeso && selectedMicro) {
+    return (
+      <div className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]">
+        <MicroDayBoard
+          macro={selectedMacro}
+          meso={selectedMeso}
+          micro={selectedMicro}
+          persistence={persistence}
+        />
+      </div>
+    );
+  }
+
+  const allMicrocycles: Array<{
+    macro: typeof macrocycles[number];
+    meso: typeof macrocycles[number]['mesocycles'][number];
+    micro: typeof macrocycles[number]['mesocycles'][number]['microcycles'][number];
+  }> = [];
+
+  for (const macro of macrocycles) {
+    for (const meso of macro.mesocycles) {
+      for (const micro of meso.microcycles) {
+        allMicrocycles.push({ macro, meso, micro });
+      }
+    }
+  }
+
+  if (allMicrocycles.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-6 text-center">
         <p className="text-sm font-semibold text-[color:var(--color-text-muted)]">
-          Selecciona un microciclo en el editor de periodización para ver sus detalles.
+          Crea la estructura de ciclos para añadir sesiones.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]">
-      <MicroDayBoard
-        macro={selectedMacro}
-        meso={selectedMeso}
-        micro={selectedMicro}
-        persistence={persistence}
-      />
+    <div className="flex flex-col gap-4">
+      {allMicrocycles.map(({ macro, meso, micro }) => (
+        <div
+          key={micro.id}
+          className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]"
+        >
+          <MicroDayBoard macro={macro} meso={meso} micro={micro} persistence={persistence} />
+        </div>
+      ))}
     </div>
   );
 }
