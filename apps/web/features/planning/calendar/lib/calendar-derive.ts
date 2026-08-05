@@ -17,7 +17,6 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
 } from '../components/calendar-view-props';
 
 /** Clave de agrupación de los eventos sin temporada asignada. */

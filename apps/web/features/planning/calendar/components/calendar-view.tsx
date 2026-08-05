@@ -33,6 +33,21 @@ const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   baja: 'neutral',
 };
 
+function getSportName(sport: string | null): string {
+  if (!sport) return '';
+  const names: Record<string, string> = {
+    running: 'Running',
+    cycling: 'Ciclismo',
+    swimming: 'Natación',
+    strength: 'Fuerza',
+    trail: 'Trail',
+    triathlon: 'Triatlón',
+    yoga: 'Yoga',
+    climbing: 'Escalada',
+  };
+  return names[sport] || sport;
+}
+
 export function CalendarView(props: CalendarViewProps) {
   const {
     dateRangeLabel,
@@ -42,7 +57,6 @@ export function CalendarView(props: CalendarViewProps) {
     dayLoading,
     apiSync,
     apiEventCount,
-    seasonSummary,
     onChangeTab,
     onSelectDay,
     onOpenSession,
