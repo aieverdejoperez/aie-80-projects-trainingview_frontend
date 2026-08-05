@@ -94,7 +94,6 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
       <div className="h-auto w-full shrink-0">
         <WeeklyPlannerContainer
           sessions={sessions ?? []}
-          seasonSlug={seasonSlug}
           selectedSessionId={editorSessionId ?? null}
           onSelectSession={setSelectedSessionId}
           onCreateSession={onCreateSession}

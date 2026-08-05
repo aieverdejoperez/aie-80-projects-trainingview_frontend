@@ -53,9 +53,11 @@ export type PlanningDict = {
     day_no_sessions: string;
     day_zones: string;
     drop_here: string;
-    /** Flechas de navegación de semana del planificador. */
+    /** Flechas de navegación del planificador: rotulan la unidad que mueven. */
     week_prev: string;
     week_next: string;
+    month_prev: string;
+    month_next: string;
     /** Hover de la zona de soltar: la acción real es crear una sesión ese día. */
     add_activity: string;
     /** Hero del planificador cuando NO hay próxima sesión (no se inventa ninguna). */
@@ -477,6 +479,8 @@ const es: PlanningDict = {
     drop_here: 'Soltar',
     week_prev: 'Semana anterior',
     week_next: 'Semana siguiente',
+    month_prev: 'Mes anterior',
+    month_next: 'Mes siguiente',
     add_activity: 'Añadir actividad',
     no_next_session: 'Sin sesiones',
     no_next_session_hint: 'Añade una actividad a la semana',

@@ -62,6 +62,7 @@ export const CreateActivityRequestSchema = z
     /** Sesión prescriptiva propia; adjunta snapshot y aporta el título del evento. */
     sessionId: z.string().uuid().optional(),
     seasonId: z.string().optional(),
+    status: z.string().optional(),
     sessionPlan: z
       .object({
         sportDisciplineId: z.string().uuid(),

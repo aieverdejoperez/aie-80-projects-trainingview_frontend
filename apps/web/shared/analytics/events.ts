@@ -521,6 +521,18 @@ export const Events = {
     category: 'analytics',
     description: 'User clicked continue to finalize programming of session.',
   },
+  'planning.session.assistant.select_sport': {
+    category: 'analytics',
+    description: 'User selected a sport in step 1 of session assistant wizard.',
+  },
+  'planning.session.assistant.skip': {
+    category: 'analytics',
+    description: 'User skipped the assistant wizard to open prescriptive editor.',
+  },
+  'planning.session.assistant.continue': {
+    category: 'analytics',
+    description: 'User clicked continue in step 1 of session assistant wizard.',
+  },
   'planning.calendar.expand_day': {
     category: 'analytics',
     description: 'User expanded the overflow sessions of a day cell.',

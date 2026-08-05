@@ -208,7 +208,10 @@ export function SessionDetailSesionesTab({
       <div className="flex items-center gap-2">
         <div
           className="flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black shadow-2xs border border-[color:var(--color-accent-strong)]"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-strong)' }}
+          style={{
+            backgroundColor: 'var(--color-accent)',
+            color: 'var(--color-text-strong)',
+          }}
         >
           <SportGlyph name={sportName} size={16} />
           <span className="capitalize">{sportName === 'cycling' ? 'Ciclismo' : sportName}</span>
@@ -238,7 +241,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -294,7 +299,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -345,7 +352,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -416,7 +425,9 @@ export function SessionDetailSesionesTab({
                 />
                 <div
                   className="flex size-11 items-center justify-center rounded-2xl text-white shadow-2xs shrink-0"
-                  style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+                  style={{
+                    backgroundColor: sportColor || 'var(--color-primary)',
+                  }}
                 >
                   <SportGlyph name={sportName} size={22} />
                 </div>

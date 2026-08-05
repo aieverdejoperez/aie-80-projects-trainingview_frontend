@@ -95,16 +95,8 @@ export const SessionDetailSchema = z.object({
   sessionId: z.string(),
   title: z.string(),
   category: z.string(),
-  sport: z.enum([
-    'running',
-    'cycling',
-    'swimming',
-    'strength',
-    'trail',
-    'triathlon',
-    'yoga',
-    'climbing',
-  ]),
+  sport: z.string(),
+
   scheduledAtUtc: z.string(),
   dateFormatted: z.string(),
   durationMinutes: z.number(),

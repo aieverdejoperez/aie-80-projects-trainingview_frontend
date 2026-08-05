@@ -13,7 +13,7 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
-import { defaultSportColor } from '@/shared/sports-catalog';
+import { NEUTRAL_SPORT_COLOR, defaultSportColor } from '@/shared/sports-catalog';
 import type { SportGlyphName } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
@@ -71,7 +71,7 @@ export interface CalendarDayChip {
 
 /** Resuelve las clases CSS y estilos dinámicos para los tres diseños de cajitas (caja de sesión). */
 export function getChipStyle(chip: CalendarDayChip) {
-  const isSport = chip.sport !== null || Boolean(chip.sportColor);
+  const isSport = chip.sport !== null;
   const status = chip.status ?? 'planned';
 
   if (!isSport) {
@@ -81,7 +81,7 @@ export function getChipStyle(chip: CalendarDayChip) {
         'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] flex items-center gap-3 transition-colors hover:bg-[color:var(--color-surface-muted)]/80 focus:outline-none',
       style: {},
       useTileBadge: true,
-      tileBg: 'var(--color-surface)',
+      tileBg: chip.sportColor || NEUTRAL_SPORT_COLOR,
       iconClassName: 'text-[color:var(--color-text-strong)]',
       titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
       labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
@@ -112,7 +112,7 @@ export function getChipStyle(chip: CalendarDayChip) {
       className:
         'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border-[1.5px] border-dashed flex items-center gap-3 transition-all hover:opacity-90 focus:outline-none shadow-xs',
       style: {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 10%, transparent)`,
+        backgroundColor: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
         borderColor: sportColor,
       },
       useTileBadge: false,
@@ -261,7 +261,12 @@ export interface CalendarSeasonSummaryVM {
   totalDistanceKm: number;
   totalSessions: number;
   averageLoad: number;
-  sports: { sport: CalendarSportGlyph; label?: string; color?: string; percent: number }[];
+  sports: {
+    sport: CalendarSportGlyph;
+    label?: string;
+    color?: string;
+    percent: number;
+  }[];
 }
 
 export interface CalendarViewProps {
