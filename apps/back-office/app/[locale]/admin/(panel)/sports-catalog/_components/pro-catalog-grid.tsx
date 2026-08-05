@@ -423,16 +423,44 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 														</button>
 													</div>
 												) : (
-													<div className="flex flex-wrap gap-1.5 pt-1">
-														{dExercises.map((e) => (
-															<span
-																key={e.id}
-																className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
-															>
-																<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
-																{e.name}
-															</span>
-														))}
+													<div className="flex flex-col gap-2 pt-1">
+														{dExercises.map((e) => {
+															const allVForE = exerciseVariants.rows.filter((v) => v.exerciseId === e.id);
+															return (
+																<div key={e.id} className="flex flex-col gap-1.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2">
+																	<div className="flex items-center justify-between">
+																		<div className="flex items-center gap-1.5">
+																			<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
+																			<button type="button" onClick={(ev) => { ev.stopPropagation(); openEdit("exercise", e); }} className="text-xs font-semibold text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)] hover:underline text-left">
+																				{e.name}
+																			</button>
+																		</div>
+																		<button type="button" onClick={(ev) => { ev.stopPropagation(); openCreate("exerciseVariant", { exerciseId: e.id }); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
+																			+ Variante
+																		</button>
+																	</div>
+																	{allVForE.length > 0 ? (
+																		<div className="flex flex-wrap gap-1.5 pl-3">
+																			{allVForE.map(v => {
+																				const isActive = v.disciplineIds?.includes(discipline.id);
+																				return (
+																				<button
+																					key={v.id}
+																					type="button"
+																					onClick={(ev) => { ev.stopPropagation(); openEdit("exerciseVariant", v); }}
+																					className={cn("inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium transition-colors hover:border-[color:var(--color-primary)]", isActive ? "border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs" : "border-dashed border-[color:var(--color-border-soft)] bg-transparent text-[color:var(--color-text-faint)]")}
+																					title={isActive ? "Asignada a esta modalidad" : "No asignada a esta modalidad"}
+																				>
+																					{v.name}
+																				</button>
+																			)})}
+																		</div>
+																	) : (
+																		<div className="pl-3 text-[10px] italic text-[color:var(--color-text-faint)]">Sin variantes</div>
+																	)}
+																</div>
+															);
+														})}
 													</div>
 												)}
 											</div>
@@ -694,12 +722,14 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 												<span>{row.name}</span>
 											</button>
 										) : (
-											<span
+											<button
+												type="button"
+												onClick={() => toggleExpand(row.id)}
 												className={cn(
-													"flex items-center gap-1.5 text-[color:var(--color-text-strong)]",
-													row.type === "group"
-														? "font-bold text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
-														: "font-bold",
+													"flex items-center gap-1.5 text-left cursor-pointer transition-colors hover:text-[color:var(--color-text-strong)]",
+													row.type === "group" || isRoot
+														? "font-bold text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-strong)]"
+														: "font-bold text-[color:var(--color-text-strong)]",
 													row.meta &&
 														"isActive" in row.meta &&
 														!row.meta.isActive &&
@@ -721,7 +751,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 													/>
 												)}
 												<span>{row.name}</span>
-											</span>
+											</button>
 										)}
 									</div>
 								</td>
