@@ -6,7 +6,10 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR as defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
+import {
+  NEUTRAL_SPORT_COLOR as defaultSportColor,
+  sportGlyphForCode,
+} from '@/shared/sports-catalog';
 import { Button, SportGlyph } from '@/shared/ui';
 import {
   Bell,
@@ -1037,7 +1040,7 @@ export function WeeklyPlannerView({
 }: WeeklyPlannerViewProps) {
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
-  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(true);
 
   // ── Tirar arrastrando fuera de los días ─────────────────────────────────────
   /** Sesión que se está arrastrando ahora mismo (null = no hay arrastre). */

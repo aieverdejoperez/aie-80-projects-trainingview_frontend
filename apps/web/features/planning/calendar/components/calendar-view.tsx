@@ -96,59 +96,59 @@ export function CalendarView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
-            {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
-            {/* Columna izquierda: Grid de mes */}
-            <div className="flex flex-col gap-6 w-full">
-              {apiSync === 'loading' ? (
-                <AutoSkeleton variant="calendar" />
-              ) : (
-                <MonthGrid
-                  grid={monthGrid}
-                  dayDetail={dayDetail}
-                  onSelectDay={onSelectDay}
-                  onExpandDay={onExpandDay}
-                  onCreate={onCreate}
-                  onOpenSession={onOpenSession}
-                  onMoveEvent={onMoveEvent}
-                  onSelectActivity={onSelectActivity}
-                />
-              )}
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
+          {/* Columna izquierda: Grid de mes */}
+          <div className="flex flex-col gap-6 w-full">
+            {apiSync === 'loading' ? (
+              <AutoSkeleton variant="calendar" />
+            ) : (
+              <MonthGrid
+                grid={monthGrid}
+                dayDetail={dayDetail}
+                onSelectDay={onSelectDay}
+                onExpandDay={onExpandDay}
+                onCreate={onCreate}
+                onOpenSession={onOpenSession}
+                onMoveEvent={onMoveEvent}
+                onSelectActivity={onSelectActivity}
+              />
+            )}
+          </div>
 
-            {/* Columna derecha: Sidebar de detalle del día */}
-            <div className="flex flex-col gap-4 w-full">
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-              {selectedActivityId && onChangeActivityVisibility ? (
-                <ActivityVisibilityControl
-                  visibility={activityVisibility}
-                  loading={activityVisibilityLoading ?? false}
-                  changing={activityVisibilityChanging ?? false}
-                  error={activityVisibilityError ?? false}
-                  labels={{
-                    inherit: t.visibility_inherit,
-                    public: t.visibility_public,
-                    private: t.visibility_private,
-                    loading: t.visibility_loading,
-                    saving: t.visibility_saving,
-                    error: t.visibility_error,
-                    label: t.visibility_activity_label,
-                    origin: {
-                      activity: t.visibility_origin_activity,
-                      planification: t.visibility_origin_planification,
-                      season: t.visibility_origin_season,
-                      safe_default: t.visibility_origin_safe_default,
-                    },
-                    safeDefault: t.visibility_safe_default,
-                  }}
-                  onChange={onChangeActivityVisibility}
-                />
-              ) : null}
-              <div className="text-right px-1">
-                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
-              </div>
+          {/* Columna derecha: Sidebar de detalle del día */}
+          <div className="flex flex-col gap-4 w-full">
+            <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+            {selectedActivityId && onChangeActivityVisibility ? (
+              <ActivityVisibilityControl
+                visibility={activityVisibility}
+                loading={activityVisibilityLoading ?? false}
+                changing={activityVisibilityChanging ?? false}
+                error={activityVisibilityError ?? false}
+                labels={{
+                  inherit: t.visibility_inherit,
+                  public: t.visibility_public,
+                  private: t.visibility_private,
+                  loading: t.visibility_loading,
+                  saving: t.visibility_saving,
+                  error: t.visibility_error,
+                  label: t.visibility_activity_label,
+                  origin: {
+                    activity: t.visibility_origin_activity,
+                    planification: t.visibility_origin_planification,
+                    season: t.visibility_origin_season,
+                    safe_default: t.visibility_origin_safe_default,
+                  },
+                  safeDefault: t.visibility_safe_default,
+                }}
+                onChange={onChangeActivityVisibility}
+              />
+            ) : null}
+            <div className="text-right px-1">
+              <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
             </div>
           </div>
+        </div>
       )}
     </div>
   );
@@ -544,6 +544,77 @@ function SessionChip({
   );
 }
 
+function SessionLegend() {
+  const sportColor = '#7e5335'; // Color from screenshot
+
+  const chipProgramada: CalendarDayChip = {
+    eventId: 'legend-1',
+    sport: 'strength',
+    sportColor,
+    primaryLabel: '50 min',
+    secondaryLabel: '',
+    title: 'Fuerza',
+    startAtUtc: '',
+    durationMin: 50,
+    status: 'planned',
+  };
+
+  const chipRealizada: CalendarDayChip = {
+    eventId: 'legend-2',
+    sport: 'strength',
+    sportColor,
+    primaryLabel: '50 min',
+    secondaryLabel: '',
+    title: 'Fuerza',
+    startAtUtc: '',
+    durationMin: 50,
+    status: 'completed',
+  };
+
+  const chipPlanificada: CalendarDayChip = {
+    eventId: 'legend-3',
+    sport: 'strength',
+    sportColor,
+    primaryLabel: '50 min',
+    secondaryLabel: '',
+    title: 'Fuerza',
+    startAtUtc: '',
+    durationMin: 50,
+    status: 'draft',
+  };
+
+  return (
+    <div className="mt-4 flex flex-col gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
+      <div className="flex items-center gap-3">
+        <div className="w-[140px] shrink-0 pointer-events-none">
+          <SessionChip chip={chipProgramada} onClick={() => {}} />
+        </div>
+        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
+          Programada (normal, sin cambios)
+        </Text>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="w-[140px] shrink-0 pointer-events-none">
+          <SessionChip chip={chipRealizada} onClick={() => {}} />
+        </div>
+        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
+          Realizada (gris + borde + texto oscuro)
+        </Text>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="w-[140px] shrink-0 pointer-events-none">
+          <SessionChip chip={chipPlanificada} onClick={() => {}} />
+        </div>
+        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
+          Planificada (tinte + punteado + texto de color)
+        </Text>
+      </div>
+    </div>
+  );
+}
+
 // ── Sidebar de detalle del día ───────────────────────────────────────────────────
 
 export function DayDetail({
@@ -608,6 +679,8 @@ export function DayDetail({
             {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
           </span>
         </div>
+
+        <SessionLegend />
 
         {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">

@@ -194,35 +194,59 @@ export function TopNav({
               Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
           {isSeasonSection && <SeasonSelector userId={currentUserId} />}
           <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {active.sub.map((item) => {
-              const isActive = isRouteActive(pathname, item.route);
-              return (
-                <li key={item.id} className="flex items-center">
-                  {item.dividerBefore && (
-                    <span
-                      className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Link
-                    href={resolveNavRoute(item.route)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-                      isActive
-                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                        : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+            {active.sub
+              .filter((item) => item.id !== 'privacidad')
+              .map((item) => {
+                const isActive = isRouteActive(pathname, item.route);
+                return (
+                  <li key={item.id} className="flex items-center">
+                    {item.dividerBefore && (
+                      <span
+                        className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
+                        aria-hidden="true"
+                      />
                     )}
-                  >
-                    <Icon name={item.icon} size={15} strokeWidth={1.75} />
-                    {/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
-                    <span className="hidden sm:inline">{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
+                    <Link
+                      href={resolveNavRoute(item.route)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                        isActive
+                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                          : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                      )}
+                    >
+                      <Icon name={item.icon} size={15} strokeWidth={1.75} />
+                      <span className="hidden sm:inline">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
+          {(() => {
+            const privacyItem = active.sub.find((item) => item.id === 'privacidad');
+            if (!privacyItem) return null;
+            const isActive = isRouteActive(pathname, privacyItem.route);
+            return (
+              <div className="absolute right-4 hidden md:flex lg:right-6">
+                <Link
+                  href={resolveNavRoute(privacyItem.route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                    isActive
+                      ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                      : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  <Icon name={privacyItem.icon} size={15} strokeWidth={1.75} />
+                  <span className="hidden sm:inline">{privacyItem.label}</span>
+                </Link>
+              </div>
+            );
+          })()}
         </div>
       )}
     </header>
