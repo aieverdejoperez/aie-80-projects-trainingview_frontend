@@ -20,7 +20,10 @@ vi.mock('../api/queries/use-two-fa', () => ({
 }));
 
 function makeMutation<T>(
-  overrides: Partial<{ mutateAsync: () => Promise<T>; isPending: boolean }> = {},
+  overrides: Partial<{
+    mutateAsync: () => Promise<T>;
+    isPending: boolean;
+  }> = {},
 ) {
   return {
     mutateAsync: vi.fn().mockResolvedValue({}),
@@ -59,11 +62,12 @@ describe('TwoFactorPanel', () => {
     );
     mockUseTwoFaEnrollVerify.mockReturnValue(
       makeMutation({
-        mutateAsync: vi
-          .fn()
-          .mockRejectedValue(
-            Object.assign(new Error('invalid code'), { code: 'invalid_code', kind: 'business' }),
-          ),
+        mutateAsync: vi.fn().mockRejectedValue(
+          Object.assign(new Error('invalid code'), {
+            code: 'invalid_code',
+            kind: 'business',
+          }),
+        ),
       }),
     );
 

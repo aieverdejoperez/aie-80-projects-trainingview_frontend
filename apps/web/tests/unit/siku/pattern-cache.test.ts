@@ -56,7 +56,16 @@ const GREEN_BLOCKS: SessionBlock[] = [
     id: 'b2',
     kind: 'mainset',
     label: 'Serie principal',
-    nodes: [{ id: 'n2', level: 1, kind: 'exercise', multiplier: '8x', volume: '50m', zone: 'Z3' }],
+    nodes: [
+      {
+        id: 'n2',
+        level: 1,
+        kind: 'exercise',
+        multiplier: '8x',
+        volume: '50m',
+        zone: 'Z3',
+      },
+    ],
   },
 ];
 
@@ -347,7 +356,11 @@ describe('evaluatePatternFeedback — promoción §3.2', () => {
         'GROUP BY fe.kind': [{ kind: 'accepted', n: 2 }],
       }),
     );
-    const custom: PatternCacheConfig = { ...config, minDistinctUsers: 2, minWindowDays: 1 };
+    const custom: PatternCacheConfig = {
+      ...config,
+      minDistinctUsers: 2,
+      minWindowDays: 1,
+    };
     await evaluatePatternFeedback('u1', acceptedEvent(randomUUID()), pool, custom);
     const promote = callsMatching(pool, "SET status = 'active'");
     expect(promote).toHaveLength(1);
@@ -511,7 +524,10 @@ describe('findServablePattern + emitPatternCacheHit — servido sin LLM §3.3', 
 
     const apply = events[5] as Extract<SSEEvent, { type: 'tool_frontend' }>;
     expect(apply.name).toBe('session.apply_blocks');
-    expect(apply.input).toMatchObject({ blocks: GREEN_BLOCKS, requires_confirmation: true });
+    expect(apply.input).toMatchObject({
+      blocks: GREEN_BLOCKS,
+      requires_confirmation: true,
+    });
   });
 
   it('kb_version desfasado → demote a candidate y camino LLM (null)', async () => {

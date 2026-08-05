@@ -149,7 +149,10 @@ export function toSessionDraft(session: TrainingSession): SessionDraft {
     materialProfileId: session.materialProfileId,
     title: session.title,
     blocks: session.blocks.map(toDraftBlock),
-    chat: session.chat.map((m) => ({ ...m, attachments: m.attachments?.map((a) => ({ ...a })) })),
+    chat: session.chat.map((m) => ({
+      ...m,
+      attachments: m.attachments?.map((a) => ({ ...a })),
+    })),
     status: session.status,
     dirty: false,
   };

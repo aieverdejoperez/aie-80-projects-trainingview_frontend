@@ -33,7 +33,9 @@ export async function setPlanificationVisibility(
   planificationId: string,
   isPublic: boolean | null,
 ): Promise<PlanificationVisibilityResponse> {
-  const body = SetPlanificationVisibilityRequestSchema.parse({ is_public: isPublic });
+  const body = SetPlanificationVisibilityRequestSchema.parse({
+    is_public: isPublic,
+  });
   const response = await apiClient
     .put(`planification/${planificationId}/visibility`, { json: body })
     .json();

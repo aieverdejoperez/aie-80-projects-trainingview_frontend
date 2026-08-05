@@ -560,7 +560,10 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
         set((s) => ({
           ...pushHistory(s, s.active.id === planningId ? { ...s.active, name } : s.active),
           planningsById: s.planningsById[planningId]
-            ? { ...s.planningsById, [planningId]: { ...s.planningsById[planningId]!, name } }
+            ? {
+                ...s.planningsById,
+                [planningId]: { ...s.planningsById[planningId]!, name },
+              }
             : s.planningsById,
         })),
 
@@ -721,7 +724,11 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                 days: buildDays(microStart, microEnd),
               };
               const mesoEnd = microEnd > meso.end_date ? microEnd : meso.end_date;
-              return { ...meso, end_date: mesoEnd, microcycles: [...meso.microcycles, newMicro] };
+              return {
+                ...meso,
+                end_date: mesoEnd,
+                microcycles: [...meso.microcycles, newMicro],
+              };
             });
             return { ...macro, mesocycles: newMesos };
           });
@@ -922,7 +929,10 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                               intensity: 'moderate',
                               description: '',
                             };
-                            return { ...day, sessions: [...day.sessions, newSession] };
+                            return {
+                              ...day,
+                              sessions: [...day.sessions, newSession],
+                            };
                           }),
                         };
                       }),

@@ -16,7 +16,11 @@ import {
 vi.mock('../contracts/planification-visibility.contract', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('../contracts/planification-visibility.contract')>();
-  return { ...actual, getPlanificationVisibility: vi.fn(), setPlanificationVisibility: vi.fn() };
+  return {
+    ...actual,
+    getPlanificationVisibility: vi.fn(),
+    setPlanificationVisibility: vi.fn(),
+  };
 });
 
 const mockedGet = vi.mocked(getPlanificationVisibility);
@@ -38,7 +42,9 @@ afterEach(() => vi.clearAllMocks());
 
 describe('planification visibility queries', () => {
   it('does not query before the active plan resolves', () => {
-    renderHook(() => usePlanificationVisibilityQuery(''), { wrapper: wrapperFor(makeClient()) });
+    renderHook(() => usePlanificationVisibilityQuery(''), {
+      wrapper: wrapperFor(makeClient()),
+    });
     expect(mockedGet).not.toHaveBeenCalled();
   });
 
@@ -63,7 +69,9 @@ describe('planification visibility queries', () => {
     expect(
       queryClient.getQueryData([...TRAINING_VISIBILITY_KEY, 'planification', 'plan-1']),
     ).toEqual(response);
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: TRAINING_VISIBILITY_KEY });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: TRAINING_VISIBILITY_KEY,
+    });
   });
 
   it('keeps the last confirmed response when the mutation fails', async () => {

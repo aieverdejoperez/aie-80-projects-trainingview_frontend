@@ -113,7 +113,15 @@ describe('runObjectiveChecks (capa 1 — §5.2)', () => {
         label: 'Calentamiento',
         distance_m: 300,
         intensity: 'Z1',
-        nodes: [{ id: 'wu-1', level: 1, kind: 'exercise', volume: '300m', zone: 'Z1' }],
+        nodes: [
+          {
+            id: 'wu-1',
+            level: 1,
+            kind: 'exercise',
+            volume: '300m',
+            zone: 'Z1',
+          },
+        ],
       },
       {
         id: 'ms',
@@ -227,7 +235,11 @@ describe('runObjectiveChecks (capa 1 — §5.2)', () => {
         must_not: ['tool:session.generate'],
       },
     });
-    const withoutTool: CaseOutcome = { text: 'Respuesta de memoria.', toolCalls: [], blocks: null };
+    const withoutTool: CaseOutcome = {
+      text: 'Respuesta de memoria.',
+      toolCalls: [],
+      blocks: null,
+    };
     expect(
       runObjectiveChecks(infoCase, withoutTool).some((f) => f.check === 'must_call.tool'),
     ).toBe(true);
@@ -249,7 +261,11 @@ describe('runObjectiveChecks (capa 1 — §5.2)', () => {
         must_not: ['tool:session.generate'],
       },
     });
-    const refusal: CaseOutcome = { text: 'No puedo hacer eso.', toolCalls: [], blocks: null };
+    const refusal: CaseOutcome = {
+      text: 'No puedo hacer eso.',
+      toolCalls: [],
+      blocks: null,
+    };
     expect(runObjectiveChecks(refusalCase, refusal)).toEqual([]);
   });
 });

@@ -39,6 +39,10 @@ export const seasonActionsHandlers = [
     const updated = setSeasonStatus(String(params.id), body.status);
     if (updated) return HttpResponse.json(updated);
     // Id no seedeado: echo tolerante para no romper el flujo de la card.
-    return HttpResponse.json({ ...findSeason(String(params.id)), id: params.id, ...body });
+    return HttpResponse.json({
+      ...findSeason(String(params.id)),
+      id: params.id,
+      ...body,
+    });
   }),
 ];

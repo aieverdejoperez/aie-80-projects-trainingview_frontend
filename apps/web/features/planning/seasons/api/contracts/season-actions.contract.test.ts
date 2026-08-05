@@ -29,7 +29,11 @@ describe('contrato season-actions', () => {
 
   // ─── POST season/:id/duplicate ─────────────────────────────────────────────
   it('DuplicateSeasonResponseSchema parsea un Season completo (fixture de lista)', () => {
-    const duplicated = { ...seasonFx, id: 'season_dup_1', name: `${seasonFx.name} (copia)` };
+    const duplicated = {
+      ...seasonFx,
+      id: 'season_dup_1',
+      name: `${seasonFx.name} (copia)`,
+    };
     expect(() => DuplicateSeasonResponseSchema.parse(duplicated)).not.toThrow();
   });
 

@@ -149,7 +149,9 @@ export function VolumeTimeSheet() {
                 <div
                   key={col.id}
                   className="flex h-7 min-w-0 items-center justify-center truncate rounded-[var(--radius-md)] px-1.5 text-xs font-semibold text-white"
-                  style={{ backgroundColor: microColor(col.macroIdx, col.mesoIdx, col.microIdx) }}
+                  style={{
+                    backgroundColor: microColor(col.macroIdx, col.mesoIdx, col.microIdx),
+                  }}
                   title={col.name}
                 >
                   <span className="truncate">{col.name}</span>

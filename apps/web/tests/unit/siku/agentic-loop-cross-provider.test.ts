@@ -157,7 +157,9 @@ async function runLoop(options: {
   const { anthropic, modelsUsed: anthropicModels } = mockAnthropic(options.anthropicScript);
   const { provider, modelsUsed: openModels } = scriptedOpenProvider(options.openScript ?? []);
   const events: SSEEvent[] = [];
-  const writer = { send: (event: SSEEvent) => events.push(event) } as unknown as SSEWriter;
+  const writer = {
+    send: (event: SSEEvent) => events.push(event),
+  } as unknown as SSEWriter;
   let summary: SikuTurnSummary | null = null;
 
   await runSikuLoop({
@@ -189,7 +191,11 @@ describe('agentic loop — adapter multi-proveedor (Nivel 1 §6.3)', () => {
     expect(run.anthropicModels).toEqual([]);
     expect(run.events.at(-1)).toEqual({ type: 'done' });
     // siku_turns.model registra el modelo REAL usado (proveedor deducible del id).
-    expect(run.summary).toMatchObject({ tier: 'T1', model: OPEN_MODEL, escalated: false });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: OPEN_MODEL,
+      escalated: false,
+    });
     const metadata = run.events.filter((e) => e.type === 'metadata');
     expect(metadata[0]).toMatchObject({ model: OPEN_MODEL, tier: 'T1' });
   });
@@ -203,11 +209,19 @@ describe('agentic loop — adapter multi-proveedor (Nivel 1 §6.3)', () => {
     expect(run.openModels).toEqual([OPEN_MODEL, OPEN_MODEL]);
     expect(run.anthropicModels).toEqual([T2_MODEL, T2_MODEL]);
     expect(run.events.at(-1)).toEqual({ type: 'done' });
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T2_MODEL, escalated: true });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T2_MODEL,
+      escalated: true,
+    });
     // metadata.escalated solo aparece tras el cruce (cambio aditivo intacto).
     const metadata = run.events.filter((e) => e.type === 'metadata');
     expect(metadata[0]).not.toHaveProperty('escalated');
-    expect(metadata.at(-1)).toMatchObject({ escalated: true, tier: 'T2', model: T2_MODEL });
+    expect(metadata.at(-1)).toMatchObject({
+      escalated: true,
+      tier: 'T2',
+      model: T2_MODEL,
+    });
   });
 
   it('caída dura del proveedor abierto (overloaded) → escala a Anthropic en vez de matar el turno', async () => {
@@ -220,7 +234,11 @@ describe('agentic loop — adapter multi-proveedor (Nivel 1 §6.3)', () => {
     expect(run.anthropicModels).toEqual([T2_MODEL, T2_MODEL]);
     expect(run.events.some((e) => e.type === 'error')).toBe(false);
     expect(run.events.at(-1)).toEqual({ type: 'done' });
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T2_MODEL, escalated: true });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T2_MODEL,
+      escalated: true,
+    });
   });
 
   it('error no tipado del proveedor abierto (vLLM caído) → también escala, no INTERNAL', async () => {
@@ -243,7 +261,11 @@ describe('agentic loop — adapter multi-proveedor (Nivel 1 §6.3)', () => {
 
     expect(run.openModels).toEqual([]);
     expect(run.anthropicModels).toEqual([T1_MODEL]);
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T1_MODEL, escalated: false });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T1_MODEL,
+      escalated: false,
+    });
   });
 
   it('policy v1 (default) ignora el modelo abierto aunque las envs estén configuradas', async () => {
@@ -255,6 +277,10 @@ describe('agentic loop — adapter multi-proveedor (Nivel 1 §6.3)', () => {
 
     expect(run.openModels).toEqual([]);
     expect(run.anthropicModels).toEqual([T1_MODEL]);
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T1_MODEL, escalated: false });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T1_MODEL,
+      escalated: false,
+    });
   });
 });

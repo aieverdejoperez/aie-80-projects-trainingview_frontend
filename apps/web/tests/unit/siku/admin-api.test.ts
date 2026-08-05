@@ -37,7 +37,10 @@ function fakePool(...responses: Array<{ rows: Row[]; rowCount?: number | null }>
     query: vi.fn(async () => {
       const response = responses[Math.min(call, responses.length - 1)];
       call += 1;
-      return { rows: response?.rows ?? [], rowCount: response?.rowCount ?? null };
+      return {
+        rows: response?.rows ?? [],
+        rowCount: response?.rowCount ?? null,
+      };
     }),
   };
 }
@@ -52,9 +55,18 @@ describe('admin · auth service-to-service (fail-closed)', () => {
   });
 
   it('bearer ausente o incorrecto → 401', () => {
-    expect(checkAdminAuth(null, 'secreto')).toMatchObject({ ok: false, status: 401 });
-    expect(checkAdminAuth('Bearer malo', 'secreto')).toMatchObject({ ok: false, status: 401 });
-    expect(checkAdminAuth('Basic secreto', 'secreto')).toMatchObject({ ok: false, status: 401 });
+    expect(checkAdminAuth(null, 'secreto')).toMatchObject({
+      ok: false,
+      status: 401,
+    });
+    expect(checkAdminAuth('Bearer malo', 'secreto')).toMatchObject({
+      ok: false,
+      status: 401,
+    });
+    expect(checkAdminAuth('Basic secreto', 'secreto')).toMatchObject({
+      ok: false,
+      status: 401,
+    });
   });
 
   it('bearer correcto → ok', () => {
@@ -82,7 +94,10 @@ describe('admin · validación Zod de params', () => {
       TurnsParamsSchema,
       new URLSearchParams('surface=plan_mutator&limit=200'),
     );
-    expect(ok).toMatchObject({ ok: true, data: { surface: 'plan_mutator', limit: 200 } });
+    expect(ok).toMatchObject({
+      ok: true,
+      data: { surface: 'plan_mutator', limit: 200 },
+    });
   });
 
   it('settings: kill_switch booleano + reason con mínimo de 5 chars', () => {
@@ -91,14 +106,20 @@ describe('admin · validación Zod de params', () => {
       false,
     );
     expect(
-      SettingsBodySchema.safeParse({ kill_switch: true, reason: 'coste desbocado' }).success,
+      SettingsBodySchema.safeParse({
+        kill_switch: true,
+        reason: 'coste desbocado',
+      }).success,
     ).toBe(true);
   });
 
   it('retire: pattern_key y reason obligatorios', () => {
     expect(RetirePatternBodySchema.safeParse({ pattern_key: 'k' }).success).toBe(false);
     expect(
-      RetirePatternBodySchema.safeParse({ pattern_key: 'k', reason: 'contenido malo' }).success,
+      RetirePatternBodySchema.safeParse({
+        pattern_key: 'k',
+        reason: 'contenido malo',
+      }).success,
     ).toBe(true);
   });
 });
@@ -124,13 +145,19 @@ describe('admin · kill switch (caché + fail-open)', () => {
   it('fail-open: sin pool o con la query fallando → false', async () => {
     __resetKillSwitchCacheForTests();
     expect(await isKillSwitchOn(null)).toBe(false);
-    const broken = { query: vi.fn(async () => Promise.reject(new Error('pg caído'))) };
+    const broken = {
+      query: vi.fn(async () => Promise.reject(new Error('pg caído'))),
+    };
     expect(await isKillSwitchOn(broken)).toBe(false);
   });
 
   it('readKillSwitch sin fila → off/null (estado virgen)', async () => {
     const pool = fakePool({ rows: [] });
-    expect(await readKillSwitch(pool)).toEqual({ on: false, updatedAt: null, updatedReason: null });
+    expect(await readKillSwitch(pool)).toEqual({
+      on: false,
+      updatedAt: null,
+      updatedReason: null,
+    });
   });
 });
 
@@ -180,7 +207,11 @@ describe('admin · queries de lectura (pool mockeado)', () => {
     const result = await listTurns(pool, { days: 7, limit: 50, offset: 0 });
     expect(result.total).toBe(1);
     expect(result.items[0]).not.toHaveProperty('raw_request');
-    expect(result.items[0]).toMatchObject({ id: 'a1', validator_warnings: 1, latency_ms: 900 });
+    expect(result.items[0]).toMatchObject({
+      id: 'a1',
+      validator_warnings: 1,
+      latency_ms: 900,
+    });
   });
 
   it('getTurnDetail: incluye raw_request + feedback; null si no existe', async () => {
@@ -212,7 +243,16 @@ describe('admin · queries de lectura (pool mockeado)', () => {
           },
         ],
       },
-      { rows: [{ kind: 'accepted', rating: null, edit_diff: null, created_at: new Date() }] },
+      {
+        rows: [
+          {
+            kind: 'accepted',
+            rating: null,
+            edit_diff: null,
+            created_at: new Date(),
+          },
+        ],
+      },
     );
     const detail = await getTurnDetail(pool, 'a1');
     expect(detail).toMatchObject({
@@ -245,6 +285,10 @@ describe('admin · queries de lectura (pool mockeado)', () => {
     const athletes = await listMemoryAthletes(pool);
     expect(athletes[0]).toMatchObject({ user_id: 'u1', fact_count: 7 });
     expect(athletes[0]?.consent_at).toBe('2026-07-01T00:00:00.000Z');
-    expect(athletes[1]).toMatchObject({ user_id: 'u2', consent_at: null, fact_count: 0 });
+    expect(athletes[1]).toMatchObject({
+      user_id: 'u2',
+      consent_at: null,
+      fact_count: 0,
+    });
   });
 });

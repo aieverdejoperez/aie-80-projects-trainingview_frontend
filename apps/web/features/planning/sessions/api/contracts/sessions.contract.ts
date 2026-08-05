@@ -311,7 +311,9 @@ async function throwSessionError(error: unknown): Promise<never> {
 export async function createSession(body: CreateSessionRequest): Promise<TrainingSession> {
   try {
     const response = await apiClient
-      .post('training-sessions', { json: CreateSessionRequestSchema.parse(body) })
+      .post('training-sessions', {
+        json: CreateSessionRequestSchema.parse(body),
+      })
       .json();
     return TrainingSessionSchema.parse(response);
   } catch (error) {

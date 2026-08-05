@@ -177,7 +177,11 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body: JSON.stringify({ surface, messages: history, context: buildContext() }),
+          body: JSON.stringify({
+            surface,
+            messages: history,
+            context: buildContext(),
+          }),
           signal,
         });
       };
@@ -232,7 +236,11 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               assistantText = event.text;
               break;
             case 'tool_call':
-              toolCalls.push({ id: event.id, name: event.name, input: event.input });
+              toolCalls.push({
+                id: event.id,
+                name: event.name,
+                input: event.input,
+              });
               break;
             case 'tool_result':
               serverResolvedResults.set(event.tool_call_id, {
@@ -241,7 +249,11 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               });
               break;
             case 'tool_frontend':
-              pendingFrontendCall = { id: event.id, name: event.name, input: event.input };
+              pendingFrontendCall = {
+                id: event.id,
+                name: event.name,
+                input: event.input,
+              };
               // Propuesta de bloques en vuelo: si el usuario no la aplica y pide otra
               // generación, el próximo sendMessage emitirá `regenerated` (F1 §2.1).
               // El `metadata` del round llega ANTES que los eventos de tools, así que
@@ -337,7 +349,10 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
           isError: false,
         });
 
-        const toolResultMessage: SikuMessage = { role: 'tool', content: buildToolResultBlocks() };
+        const toolResultMessage: SikuMessage = {
+          role: 'tool',
+          content: buildToolResultBlocks(),
+        };
         nextHistory = [...nextHistory, toolResultMessage];
         setMessages(nextHistory);
 
@@ -386,5 +401,12 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
   /** turnId del último evento `metadata` — estable entre renders (lee un ref). */
   const getLastTurnId = useCallback(() => lastTurnIdRef.current, []);
 
-  return { messages, streamingText, isStreaming, error, sendMessage, getLastTurnId };
+  return {
+    messages,
+    streamingText,
+    isStreaming,
+    error,
+    sendMessage,
+    getLastTurnId,
+  };
 }

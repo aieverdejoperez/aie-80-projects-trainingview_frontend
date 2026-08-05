@@ -129,7 +129,11 @@ describe('resolución del color de una actividad del calendario', () => {
   });
 
   it('un catálogo caído (sin datos, ya no pendiente) resuelve a neutro, no se queda esperando', () => {
-    const failed = buildSportPresentationResolver({ sports: [], disciplines: [], ready: true });
+    const failed = buildSportPresentationResolver({
+      sports: [],
+      disciplines: [],
+      ready: true,
+    });
     expect(failed('5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04').sportColor).toBe(NEUTRAL_SPORT_COLOR);
   });
 });

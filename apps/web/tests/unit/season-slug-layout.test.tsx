@@ -28,7 +28,13 @@ let currentSlug = 'temporada-2026-2db800';
 const currentPathname = '/es/season/temporada-2026-2db800/calendar/programming';
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace, push, prefetch: vi.fn(), back: vi.fn(), forward: vi.fn() }),
+  useRouter: () => ({
+    replace,
+    push,
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+  }),
   usePathname: () => currentPathname,
   useParams: () => ({ seasonSlug: currentSlug }),
   useSearchParams: () => new URLSearchParams(''),
@@ -48,14 +54,24 @@ import SeasonSlugLayout from '@/app/(app)/season/[seasonSlug]/layout';
 const SEASON_A: SeasonRef = { id: 'plan_aaaaaa_1a2b3c', name: 'Temporada A' };
 
 function seed(seasons: SeasonRef[], activeSeasonId: string) {
-  useSeasonStore.setState({ seasons, activeSeasonId, hydrated: true, ownerUserId: 'user-1' });
+  useSeasonStore.setState({
+    seasons,
+    activeSeasonId,
+    hydrated: true,
+    ownerUserId: 'user-1',
+  });
 }
 
 beforeEach(() => {
   replace.mockClear();
   push.mockClear();
   currentSlug = 'temporada-2026-2db800';
-  useSeasonStore.setState({ seasons: [], activeSeasonId: '', hydrated: false, ownerUserId: null });
+  useSeasonStore.setState({
+    seasons: [],
+    activeSeasonId: '',
+    hydrated: false,
+    ownerUserId: null,
+  });
 });
 
 describe('SeasonSlugLayout — no puede entrar en bucle de redirects', () => {

@@ -34,7 +34,10 @@ export const useActiveRoleStore = create<ActiveRoleState>()(
       // que safeMigrate proteja con backup + fail-open. NO subirla sin añadir
       // su paso en `migrations`.
       version: 0,
-      migrate: safeMigrate<Partial<ActiveRoleState>>({ name: STORAGE_KEY, version: 0 }),
+      migrate: safeMigrate<Partial<ActiveRoleState>>({
+        name: STORAGE_KEY,
+        version: 0,
+      }),
     },
   ),
 );

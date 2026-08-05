@@ -73,8 +73,20 @@ function editEvent(): FeedbackEvent {
       {
         node_id: 'n1',
         action: 'modified',
-        before: { id: 'n1', level: 1, kind: 'exercise', material: ['PB'], zone: 'Z4' },
-        after: { id: 'n1', level: 1, kind: 'exercise', material: [], zone: 'Z3' },
+        before: {
+          id: 'n1',
+          level: 1,
+          kind: 'exercise',
+          material: ['PB'],
+          zone: 'Z4',
+        },
+        after: {
+          id: 'n1',
+          level: 1,
+          kind: 'exercise',
+          material: [],
+          zone: 'Z3',
+        },
         description: 'material: ["PB"] → [], zone: "Z4" → "Z3"',
       },
     ],
@@ -99,10 +111,18 @@ describe('AthleteMemoryFactsSchema — shape estricto, sin texto libre sin acota
       preferences: [{ fact: 'Prefiere aletas', confidence: 1, seen: 5, last_seen: NOW_ISO }],
       equipment: [{ fact: 'no usa: PB', seen: 4, last_seen: NOW_ISO }],
       load_response: [
-        { fact: 'suele rebajar la intensidad propuesta', seen: 3, last_seen: NOW_ISO },
+        {
+          fact: 'suele rebajar la intensidad propuesta',
+          seen: 3,
+          last_seen: NOW_ISO,
+        },
       ],
       restrictions: [
-        { fact: 'molestia en hombro derecho', declared_by_user: true, declared_at: NOW_ISO },
+        {
+          fact: 'molestia en hombro derecho',
+          declared_by_user: true,
+          declared_at: NOW_ISO,
+        },
       ],
     });
     expect(AthleteMemoryFactsSchema.safeParse(facts).success).toBe(true);
@@ -118,7 +138,13 @@ describe('AthleteMemoryFactsSchema — shape estricto, sin texto libre sin acota
     expect(AthleteMemoryFactsSchema.safeParse(overlong).success).toBe(false);
 
     const inferred = factsWith({
-      restrictions: [{ fact: 'hombro', declared_by_user: false, declared_at: NOW_ISO } as never],
+      restrictions: [
+        {
+          fact: 'hombro',
+          declared_by_user: false,
+          declared_at: NOW_ISO,
+        } as never,
+      ],
     });
     expect(AthleteMemoryFactsSchema.safeParse(inferred).success).toBe(false);
   });
@@ -132,7 +158,12 @@ describe('buildMemoryBlock — umbral seen>=3, prioridad y presupuesto <=300 tok
     const block = buildMemoryBlock(
       factsWith({
         preferences: [
-          { fact: 'Prefiere aletas', confidence: 1, seen: 5, last_seen: NOW_ISO },
+          {
+            fact: 'Prefiere aletas',
+            confidence: 1,
+            seen: 5,
+            last_seen: NOW_ISO,
+          },
           {
             fact: 'prefiere incluir material: palas',
             confidence: 0.4,
@@ -158,7 +189,11 @@ describe('buildMemoryBlock — umbral seen>=3, prioridad y presupuesto <=300 tok
     const onlyRestriction = buildMemoryBlock(
       factsWith({
         restrictions: [
-          { fact: 'molestia en hombro derecho', declared_by_user: true, declared_at: NOW_ISO },
+          {
+            fact: 'molestia en hombro derecho',
+            declared_by_user: true,
+            declared_at: NOW_ISO,
+          },
         ],
       }),
       NOW,
@@ -187,10 +222,20 @@ describe('buildMemoryBlock — umbral seen>=3, prioridad y presupuesto <=300 tok
     }));
     const facts = factsWith({
       restrictions: [
-        { fact: 'molestia en hombro derecho', declared_by_user: true, declared_at: NOW_ISO },
+        {
+          fact: 'molestia en hombro derecho',
+          declared_by_user: true,
+          declared_at: NOW_ISO,
+        },
       ],
       preferences: manyPreferences,
-      load_response: [{ fact: 'suele recortar el volumen propuesto', seen: 9, last_seen: NOW_ISO }],
+      load_response: [
+        {
+          fact: 'suele recortar el volumen propuesto',
+          seen: 9,
+          last_seen: NOW_ISO,
+        },
+      ],
     });
 
     const block = buildMemoryBlock(facts, NOW);
@@ -205,8 +250,18 @@ describe('buildMemoryBlock — umbral seen>=3, prioridad y presupuesto <=300 tok
   it('ordena preferencias por confidence·recencia antes de truncar', () => {
     const facts = factsWith({
       preferences: [
-        { fact: 'vieja y dudosa', confidence: 0.4, seen: 3, last_seen: '2025-09-01T00:00:00.000Z' },
-        { fact: 'reciente y firme', confidence: 1, seen: 8, last_seen: NOW_ISO },
+        {
+          fact: 'vieja y dudosa',
+          confidence: 0.4,
+          seen: 3,
+          last_seen: '2025-09-01T00:00:00.000Z',
+        },
+        {
+          fact: 'reciente y firme',
+          confidence: 1,
+          seen: 8,
+          last_seen: NOW_ISO,
+        },
       ],
     });
     const block = buildMemoryBlock(facts, NOW) as string;
@@ -219,7 +274,10 @@ describe('buildMemoryBlock — umbral seen>=3, prioridad y presupuesto <=300 tok
 describe('extractFactCandidates — solo campos estructurados, dedupe, nunca restrictions', () => {
   it('deriva material quitado y bajada de zona de un accepted_with_edits', () => {
     const candidates = extractFactCandidates(editEvent());
-    expect(candidates).toContainEqual({ category: 'equipment', fact: 'no usa: PB' });
+    expect(candidates).toContainEqual({
+      category: 'equipment',
+      fact: 'no usa: PB',
+    });
     expect(candidates).toContainEqual({
       category: 'load_response',
       fact: 'suele rebajar la intensidad propuesta',
@@ -314,7 +372,11 @@ describe('gate SIKU_ATHLETE_MEMORY_ENABLED (D5) — default OFF', () => {
 
   it('sin BD (pool null): read devuelve memoria vacía y delete resuelve sin lanzar', async () => {
     const memory = await readAthleteMemory('user-1', null);
-    expect(memory).toEqual({ facts: emptyAthleteMemoryFacts(), consentAt: null, updatedAt: null });
+    expect(memory).toEqual({
+      facts: emptyAthleteMemoryFacts(),
+      consentAt: null,
+      updatedAt: null,
+    });
     await expect(deleteAthleteMemory('user-1', null)).resolves.toBeUndefined();
     await expect(learnFromFeedback('user-1', editEvent(), null, NOW)).resolves.toBeUndefined();
     expect(await loadMemoryBlockForPrompt('user-1', null, NOW)).toBeNull();
@@ -391,7 +453,9 @@ describe('learnFromFeedback — gate encendido', () => {
         'SELECT facts, consent_at',
         [
           {
-            facts: factsWith({ equipment: [{ fact: 'no usa: PB', seen: 5, last_seen: NOW_ISO }] }),
+            facts: factsWith({
+              equipment: [{ fact: 'no usa: PB', seen: 5, last_seen: NOW_ISO }],
+            }),
             consent_at: null,
           },
         ],
@@ -410,7 +474,11 @@ describe('mergeFactCandidates — retención §4.3 y topes §4.1', () => {
       factsWith({
         equipment: [{ fact: 'no usa: snorkel', seen: 5, last_seen: stale }],
         restrictions: [
-          { fact: 'molestia en hombro derecho', declared_by_user: true, declared_at: stale },
+          {
+            fact: 'molestia en hombro derecho',
+            declared_by_user: true,
+            declared_at: stale,
+          },
         ],
       }),
       [],
@@ -430,7 +498,12 @@ describe('mergeFactCandidates — retención §4.3 y topes §4.1', () => {
     });
     const merged = mergeFactCandidates(
       existing,
-      [{ category: 'load_response', fact: 'suele rebajar la intensidad propuesta' }],
+      [
+        {
+          category: 'load_response',
+          fact: 'suele rebajar la intensidad propuesta',
+        },
+      ],
       NOW,
     );
     expect(merged.load_response).toHaveLength(10); // tope del schema, nunca 11

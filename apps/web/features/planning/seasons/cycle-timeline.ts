@@ -532,7 +532,12 @@ export function proposeCycleUpdate(
     );
   }
 
-  let updatedCurrent = { ...current, ...patch, start_date: start, end_date: end } as Cycle;
+  let updatedCurrent = {
+    ...current,
+    ...patch,
+    start_date: start,
+    end_date: end,
+  } as Cycle;
   if ('days' in updatedCurrent) {
     updatedCurrent = {
       ...updatedCurrent,

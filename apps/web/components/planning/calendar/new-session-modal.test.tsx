@@ -35,7 +35,11 @@ const EVENT_ID = 'e1e2e3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f';
 const createSessionMock = vi.fn();
 const createActivityMock = vi.fn();
 
-let disciplinesState: { data?: typeof DISCIPLINES; isPending: boolean; isError: boolean };
+let disciplinesState: {
+  data?: typeof DISCIPLINES;
+  isPending: boolean;
+  isError: boolean;
+};
 let sessionPending = false;
 let activityPending = false;
 
@@ -55,7 +59,11 @@ vi.mock('@/features/planning/sessions', () => ({
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
-  useActiveSeason: () => ({ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }),
+  useActiveSeason: () => ({
+    id: 'season-real-1',
+    name: 'Temporada 2026',
+    sport: 'running',
+  }),
 }));
 
 vi.mock('@/features/planning/library', () => ({
@@ -115,7 +123,9 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
 
   it('CREAR una pieza de biblioteca: UNA sesión + UNA actividad, sin duplicados, y cierra', async () => {
     const onClose = renderModal();
-    const addButton = screen.getByRole('button', { name: 'Añadir Serie 6×400 a CV' });
+    const addButton = screen.getByRole('button', {
+      name: 'Añadir Serie 6×400 a CV',
+    });
 
     // Doble click en el mismo tick: el bug reproducido en beta disparaba DOS POST.
     fireEvent.click(addButton);

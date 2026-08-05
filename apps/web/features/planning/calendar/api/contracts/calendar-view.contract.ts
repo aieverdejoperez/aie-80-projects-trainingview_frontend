@@ -139,7 +139,9 @@ export function toCalendarSearchParams(params: CalendarViewRequest): Record<stri
 
 export async function getCalendarView(params: CalendarViewRequest): Promise<CalendarViewResponse> {
   const response = await apiClient
-    .get('activities/calendar', { searchParams: toCalendarSearchParams(params) })
+    .get('activities/calendar', {
+      searchParams: toCalendarSearchParams(params),
+    })
     .json();
   return CalendarViewResponseSchema.parse(response);
 }

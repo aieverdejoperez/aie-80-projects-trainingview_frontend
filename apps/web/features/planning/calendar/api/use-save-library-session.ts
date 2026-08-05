@@ -31,9 +31,13 @@ export function useSaveLibrarySession() {
     },
     onSuccess: (data) => {
       if (data?.type === 'exercise') {
-        queryClient.invalidateQueries({ queryKey: ['planning', 'library-exercises'] });
+        queryClient.invalidateQueries({
+          queryKey: ['planning', 'library-exercises'],
+        });
       } else {
-        queryClient.invalidateQueries({ queryKey: ['planning', 'library-sessions'] });
+        queryClient.invalidateQueries({
+          queryKey: ['planning', 'library-sessions'],
+        });
       }
     },
   });

@@ -6,7 +6,10 @@ import {
 } from '../contracts/planning-templates.contract';
 export const PLANNING_TEMPLATES_KEY = ['planning', 'templates'] as const;
 export function usePlanningTemplatesQuery() {
-  return useQuery({ queryKey: PLANNING_TEMPLATES_KEY, queryFn: getPlanningTemplates });
+  return useQuery({
+    queryKey: PLANNING_TEMPLATES_KEY,
+    queryFn: getPlanningTemplates,
+  });
 }
 export function useCreatePlanningTemplateMutation() {
   const client = useQueryClient();
@@ -23,7 +26,11 @@ export function useApplyPlanningTemplateMutation() {
       seasonId,
       startDate,
       name,
-    }: { templateId: string; seasonId: string; startDate: string; name?: string }) =>
-      applyPlanningTemplate(templateId, seasonId, startDate, name),
+    }: {
+      templateId: string;
+      seasonId: string;
+      startDate: string;
+      name?: string;
+    }) => applyPlanningTemplate(templateId, seasonId, startDate, name),
   });
 }

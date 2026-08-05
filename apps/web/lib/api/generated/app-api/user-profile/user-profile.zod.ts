@@ -4,53 +4,73 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const PostApiV1OnboardingCompleteResponse = zod.object({
-  "currentStep": zod.number().optional(),
-  "isCompleted": zod.boolean().optional(),
-  "isSkipped": zod.boolean().optional(),
-  "onboardingType": zod.string().nullish(),
-  "responses": zod.record(zod.string(), zod.object({
-  "options": zod.object({
-  "propertyNameCaseInsensitive": zod.boolean().optional()
-}).optional(),
-  "parent": zod.unknown().optional(),
-  "root": zod.unknown().optional()
-})).nullish(),
-  "totalSteps": zod.number().optional()
-})
+	currentStep: zod.number().optional(),
+	isCompleted: zod.boolean().optional(),
+	isSkipped: zod.boolean().optional(),
+	onboardingType: zod.string().nullish(),
+	responses: zod
+		.record(
+			zod.string(),
+			zod.object({
+				options: zod
+					.object({
+						propertyNameCaseInsensitive: zod.boolean().optional(),
+					})
+					.optional(),
+				parent: zod.unknown().optional(),
+				root: zod.unknown().optional(),
+			}),
+		)
+		.nullish(),
+	totalSteps: zod.number().optional(),
+});
 
 export const GetApiV1OnboardingProgressResponse = zod.object({
-  "currentStep": zod.number().optional(),
-  "isCompleted": zod.boolean().optional(),
-  "isSkipped": zod.boolean().optional(),
-  "onboardingType": zod.string().nullish(),
-  "responses": zod.record(zod.string(), zod.object({
-  "options": zod.object({
-  "propertyNameCaseInsensitive": zod.boolean().optional()
-}).optional(),
-  "parent": zod.unknown().optional(),
-  "root": zod.unknown().optional()
-})).nullish(),
-  "totalSteps": zod.number().optional()
-})
+	currentStep: zod.number().optional(),
+	isCompleted: zod.boolean().optional(),
+	isSkipped: zod.boolean().optional(),
+	onboardingType: zod.string().nullish(),
+	responses: zod
+		.record(
+			zod.string(),
+			zod.object({
+				options: zod
+					.object({
+						propertyNameCaseInsensitive: zod.boolean().optional(),
+					})
+					.optional(),
+				parent: zod.unknown().optional(),
+				root: zod.unknown().optional(),
+			}),
+		)
+		.nullish(),
+	totalSteps: zod.number().optional(),
+});
 
 export const PostApiV1OnboardingSkipResponse = zod.object({
-  "currentStep": zod.number().optional(),
-  "isCompleted": zod.boolean().optional(),
-  "isSkipped": zod.boolean().optional(),
-  "onboardingType": zod.string().nullish(),
-  "responses": zod.record(zod.string(), zod.object({
-  "options": zod.object({
-  "propertyNameCaseInsensitive": zod.boolean().optional()
-}).optional(),
-  "parent": zod.unknown().optional(),
-  "root": zod.unknown().optional()
-})).nullish(),
-  "totalSteps": zod.number().optional()
-})
+	currentStep: zod.number().optional(),
+	isCompleted: zod.boolean().optional(),
+	isSkipped: zod.boolean().optional(),
+	onboardingType: zod.string().nullish(),
+	responses: zod
+		.record(
+			zod.string(),
+			zod.object({
+				options: zod
+					.object({
+						propertyNameCaseInsensitive: zod.boolean().optional(),
+					})
+					.optional(),
+				parent: zod.unknown().optional(),
+				root: zod.unknown().optional(),
+			}),
+		)
+		.nullish(),
+	totalSteps: zod.number().optional(),
+});
 
 export const putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMin = 0;
 export const putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMax = 100;
@@ -70,126 +90,195 @@ export const putApiV1OnboardingSportQuestionnaireBodySportsItemSportCodeMax = 50
 export const putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMin = 0;
 export const putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMax = 14;
 
-
-
-
 export const PutApiV1OnboardingSportQuestionnaireBody = zod.object({
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().min(putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMax).nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().min(putApiV1OnboardingSportQuestionnaireBodySportsItemLevelMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemLevelMax).nullish(),
-  "preferredSessionDurationMin": zod.number().min(putApiV1OnboardingSportQuestionnaireBodySportsItemPreferredSessionDurationMinMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemPreferredSessionDurationMinMax).nullish(),
-  "primaryGoal": zod.string().min(putApiV1OnboardingSportQuestionnaireBodySportsItemPrimaryGoalMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemPrimaryGoalMax).nullish(),
-  "sportCode": zod.string().min(putApiV1OnboardingSportQuestionnaireBodySportsItemSportCodeMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemSportCodeMax),
-  "weeklySessionsTarget": zod.number().min(putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMin).max(putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMax).nullish()
-})).min(1).nullish()
-})
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod
+					.number()
+					.min(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMin,
+					)
+					.max(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemExperienceYearsMax,
+					)
+					.nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod
+					.string()
+					.min(putApiV1OnboardingSportQuestionnaireBodySportsItemLevelMin)
+					.max(putApiV1OnboardingSportQuestionnaireBodySportsItemLevelMax)
+					.nullish(),
+				preferredSessionDurationMin: zod
+					.number()
+					.min(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemPreferredSessionDurationMinMin,
+					)
+					.max(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemPreferredSessionDurationMinMax,
+					)
+					.nullish(),
+				primaryGoal: zod
+					.string()
+					.min(putApiV1OnboardingSportQuestionnaireBodySportsItemPrimaryGoalMin)
+					.max(putApiV1OnboardingSportQuestionnaireBodySportsItemPrimaryGoalMax)
+					.nullish(),
+				sportCode: zod
+					.string()
+					.min(putApiV1OnboardingSportQuestionnaireBodySportsItemSportCodeMin)
+					.max(putApiV1OnboardingSportQuestionnaireBodySportsItemSportCodeMax),
+				weeklySessionsTarget: zod
+					.number()
+					.min(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMin,
+					)
+					.max(
+						putApiV1OnboardingSportQuestionnaireBodySportsItemWeeklySessionsTargetMax,
+					)
+					.nullish(),
+			}),
+		)
+		.min(1)
+		.nullish(),
+});
 
 export const PutApiV1OnboardingSportQuestionnaireResponse = zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	avatarUrl: zod.string().nullish(),
+	birthDate: zod.string().date().optional(),
+	firstName: zod.string().nullish(),
+	lastName: zod.string().nullish(),
+	phone: zod.string().nullish(),
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod.number().nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod.string().nullish(),
+				preferredSessionDurationMin: zod.number().nullish(),
+				primaryGoal: zod.string().nullish(),
+				sportCode: zod.string().nullish(),
+				sportId: zod.number().optional(),
+				sportProfileId: zod.string().uuid().optional(),
+				weeklySessionsTarget: zod.number().nullish(),
+			}),
+		)
+		.nullish(),
+	timeZone: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const PutApiV1OnboardingStepStepParams = zod.object({
-  "step": zod.string()
-})
+	step: zod.string(),
+});
 
-export const PutApiV1OnboardingStepStepBody = zod.record(zod.string(), zod.object({
-  "options": zod.object({
-  "propertyNameCaseInsensitive": zod.boolean().optional()
-}).optional(),
-  "parent": zod.unknown().optional(),
-  "root": zod.unknown().optional()
-}))
+export const PutApiV1OnboardingStepStepBody = zod.record(
+	zod.string(),
+	zod.object({
+		options: zod
+			.object({
+				propertyNameCaseInsensitive: zod.boolean().optional(),
+			})
+			.optional(),
+		parent: zod.unknown().optional(),
+		root: zod.unknown().optional(),
+	}),
+);
 
 export const PutApiV1OnboardingStepStepResponse = zod.object({
-  "currentStep": zod.number().optional(),
-  "isCompleted": zod.boolean().optional(),
-  "isSkipped": zod.boolean().optional(),
-  "onboardingType": zod.string().nullish(),
-  "responses": zod.record(zod.string(), zod.object({
-  "options": zod.object({
-  "propertyNameCaseInsensitive": zod.boolean().optional()
-}).optional(),
-  "parent": zod.unknown().optional(),
-  "root": zod.unknown().optional()
-})).nullish(),
-  "totalSteps": zod.number().optional()
-})
+	currentStep: zod.number().optional(),
+	isCompleted: zod.boolean().optional(),
+	isSkipped: zod.boolean().optional(),
+	onboardingType: zod.string().nullish(),
+	responses: zod
+		.record(
+			zod.string(),
+			zod.object({
+				options: zod
+					.object({
+						propertyNameCaseInsensitive: zod.boolean().optional(),
+					})
+					.optional(),
+				parent: zod.unknown().optional(),
+				root: zod.unknown().optional(),
+			}),
+		)
+		.nullish(),
+	totalSteps: zod.number().optional(),
+});
 
 export const GetApiV1UsersMeResponse = zod.object({
-  "access": zod.object({
-  "accountStatus": zod.string().nullish(),
-  "assignments": zod.array(zod.object({
-  "isActive": zod.boolean().optional(),
-  "isVerified": zod.boolean().optional(),
-  "roleCode": zod.string().nullish()
-})).nullish(),
-  "email": zod.string().nullish(),
-  "emailVerified": zod.boolean().optional(),
-  "hasBackofficeAccess": zod.boolean().optional(),
-  "isSuperAdmin": zod.boolean().optional(),
-  "userId": zod.string().uuid().optional(),
-  "username": zod.string().nullish()
-}).optional(),
-  "profile": zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-}).optional()
-})
+	access: zod
+		.object({
+			accountStatus: zod.string().nullish(),
+			assignments: zod
+				.array(
+					zod.object({
+						isActive: zod.boolean().optional(),
+						isVerified: zod.boolean().optional(),
+						roleCode: zod.string().nullish(),
+					}),
+				)
+				.nullish(),
+			email: zod.string().nullish(),
+			emailVerified: zod.boolean().optional(),
+			hasBackofficeAccess: zod.boolean().optional(),
+			isSuperAdmin: zod.boolean().optional(),
+			userId: zod.string().uuid().optional(),
+			username: zod.string().nullish(),
+		})
+		.optional(),
+	profile: zod
+		.object({
+			avatarUrl: zod.string().nullish(),
+			birthDate: zod.string().date().optional(),
+			firstName: zod.string().nullish(),
+			lastName: zod.string().nullish(),
+			phone: zod.string().nullish(),
+			sports: zod
+				.array(
+					zod.object({
+						experienceYears: zod.number().nullish(),
+						isPrimary: zod.boolean().optional(),
+						level: zod.string().nullish(),
+						preferredSessionDurationMin: zod.number().nullish(),
+						primaryGoal: zod.string().nullish(),
+						sportCode: zod.string().nullish(),
+						sportId: zod.number().optional(),
+						sportProfileId: zod.string().uuid().optional(),
+						weeklySessionsTarget: zod.number().nullish(),
+					}),
+				)
+				.nullish(),
+			timeZone: zod.string().nullish(),
+			userId: zod.string().uuid().optional(),
+		})
+		.optional(),
+});
 
 export const GetApiV1UsersMeProfileResponse = zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	avatarUrl: zod.string().nullish(),
+	birthDate: zod.string().date().optional(),
+	firstName: zod.string().nullish(),
+	lastName: zod.string().nullish(),
+	phone: zod.string().nullish(),
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod.number().nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod.string().nullish(),
+				preferredSessionDurationMin: zod.number().nullish(),
+				primaryGoal: zod.string().nullish(),
+				sportCode: zod.string().nullish(),
+				sportId: zod.number().optional(),
+				sportProfileId: zod.string().uuid().optional(),
+				weeklySessionsTarget: zod.number().nullish(),
+			}),
+		)
+		.nullish(),
+	timeZone: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const putApiV1UsersMeProfileBodyFirstNameMin = 0;
 export const putApiV1UsersMeProfileBodyFirstNameMax = 80;
@@ -200,140 +289,167 @@ export const putApiV1UsersMeProfileBodyLastNameMax = 80;
 export const putApiV1UsersMeProfileBodyTimeZoneMin = 0;
 export const putApiV1UsersMeProfileBodyTimeZoneMax = 80;
 
-
-
 export const PutApiV1UsersMeProfileBody = zod.object({
-  "avatar_url": zod.string().url().nullish(),
-  "birthdate": zod.string().date().optional(),
-  "first_name": zod.string().min(putApiV1UsersMeProfileBodyFirstNameMin).max(putApiV1UsersMeProfileBodyFirstNameMax),
-  "last_name": zod.string().min(putApiV1UsersMeProfileBodyLastNameMin).max(putApiV1UsersMeProfileBodyLastNameMax),
-  "phone": zod.string().nullish(),
-  "time_zone": zod.string().min(putApiV1UsersMeProfileBodyTimeZoneMin).max(putApiV1UsersMeProfileBodyTimeZoneMax)
-})
+	avatar_url: zod.string().url().nullish(),
+	birthdate: zod.string().date().optional(),
+	first_name: zod
+		.string()
+		.min(putApiV1UsersMeProfileBodyFirstNameMin)
+		.max(putApiV1UsersMeProfileBodyFirstNameMax),
+	last_name: zod
+		.string()
+		.min(putApiV1UsersMeProfileBodyLastNameMin)
+		.max(putApiV1UsersMeProfileBodyLastNameMax),
+	phone: zod.string().nullish(),
+	time_zone: zod
+		.string()
+		.min(putApiV1UsersMeProfileBodyTimeZoneMin)
+		.max(putApiV1UsersMeProfileBodyTimeZoneMax),
+});
 
 export const PutApiV1UsersMeProfileResponse = zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	avatarUrl: zod.string().nullish(),
+	birthDate: zod.string().date().optional(),
+	firstName: zod.string().nullish(),
+	lastName: zod.string().nullish(),
+	phone: zod.string().nullish(),
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod.number().nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod.string().nullish(),
+				preferredSessionDurationMin: zod.number().nullish(),
+				primaryGoal: zod.string().nullish(),
+				sportCode: zod.string().nullish(),
+				sportId: zod.number().optional(),
+				sportProfileId: zod.string().uuid().optional(),
+				weeklySessionsTarget: zod.number().nullish(),
+			}),
+		)
+		.nullish(),
+	timeZone: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const postApiV1UsersMeSportsBodySportCodeMin = 0;
 export const postApiV1UsersMeSportsBodySportCodeMax = 50;
 
-
-
 export const PostApiV1UsersMeSportsBody = zod.object({
-  "isPrimary": zod.boolean().optional(),
-  "sportCode": zod.string().min(postApiV1UsersMeSportsBodySportCodeMin).max(postApiV1UsersMeSportsBodySportCodeMax)
-})
+	isPrimary: zod.boolean().optional(),
+	sportCode: zod
+		.string()
+		.min(postApiV1UsersMeSportsBodySportCodeMin)
+		.max(postApiV1UsersMeSportsBodySportCodeMax),
+});
 
 export const PostApiV1UsersMeSportsResponse = zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	avatarUrl: zod.string().nullish(),
+	birthDate: zod.string().date().optional(),
+	firstName: zod.string().nullish(),
+	lastName: zod.string().nullish(),
+	phone: zod.string().nullish(),
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod.number().nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod.string().nullish(),
+				preferredSessionDurationMin: zod.number().nullish(),
+				primaryGoal: zod.string().nullish(),
+				sportCode: zod.string().nullish(),
+				sportId: zod.number().optional(),
+				sportProfileId: zod.string().uuid().optional(),
+				weeklySessionsTarget: zod.number().nullish(),
+			}),
+		)
+		.nullish(),
+	timeZone: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const PutApiV1UsersMeSportsSportProfileIdPrimaryParams = zod.object({
-  "sportProfileId": zod.string().uuid()
-})
+	sportProfileId: zod.string().uuid(),
+});
 
 export const PutApiV1UsersMeSportsSportProfileIdPrimaryResponse = zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "birthDate": zod.string().date().optional(),
-  "firstName": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "phone": zod.string().nullish(),
-  "sports": zod.array(zod.object({
-  "experienceYears": zod.number().nullish(),
-  "isPrimary": zod.boolean().optional(),
-  "level": zod.string().nullish(),
-  "preferredSessionDurationMin": zod.number().nullish(),
-  "primaryGoal": zod.string().nullish(),
-  "sportCode": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "sportProfileId": zod.string().uuid().optional(),
-  "weeklySessionsTarget": zod.number().nullish()
-})).nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	avatarUrl: zod.string().nullish(),
+	birthDate: zod.string().date().optional(),
+	firstName: zod.string().nullish(),
+	lastName: zod.string().nullish(),
+	phone: zod.string().nullish(),
+	sports: zod
+		.array(
+			zod.object({
+				experienceYears: zod.number().nullish(),
+				isPrimary: zod.boolean().optional(),
+				level: zod.string().nullish(),
+				preferredSessionDurationMin: zod.number().nullish(),
+				primaryGoal: zod.string().nullish(),
+				sportCode: zod.string().nullish(),
+				sportId: zod.number().optional(),
+				sportProfileId: zod.string().uuid().optional(),
+				weeklySessionsTarget: zod.number().nullish(),
+			}),
+		)
+		.nullish(),
+	timeZone: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const GetApiV1UsersMeSportsSportProfileIdZonesParams = zod.object({
-  "sportProfileId": zod.string().uuid()
-})
+	sportProfileId: zod.string().uuid(),
+});
 
 export const GetApiV1UsersMeSportsSportProfileIdZonesResponseItem = zod.object({
-  "lowerValue": zod.number().nullish(),
-  "metricCode": zod.string().nullish(),
-  "source": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "upperValue": zod.number().nullish(),
-  "zoneColorHex": zod.string().nullish(),
-  "zoneId": zod.string().uuid().optional(),
-  "zoneName": zod.string().nullish(),
-  "zoneNumber": zod.number().optional()
-})
-export const GetApiV1UsersMeSportsSportProfileIdZonesResponse = zod.array(GetApiV1UsersMeSportsSportProfileIdZonesResponseItem)
+	lowerValue: zod.number().nullish(),
+	metricCode: zod.string().nullish(),
+	source: zod.string().nullish(),
+	sportId: zod.number().optional(),
+	upperValue: zod.number().nullish(),
+	zoneColorHex: zod.string().nullish(),
+	zoneId: zod.string().uuid().optional(),
+	zoneName: zod.string().nullish(),
+	zoneNumber: zod.number().optional(),
+});
+export const GetApiV1UsersMeSportsSportProfileIdZonesResponse = zod.array(
+	GetApiV1UsersMeSportsSportProfileIdZonesResponseItem,
+);
 
 export const PutApiV1UsersMeSportsSportProfileIdZonesZoneIdParams = zod.object({
-  "sportProfileId": zod.string().uuid(),
-  "zoneId": zod.string().uuid()
-})
+	sportProfileId: zod.string().uuid(),
+	zoneId: zod.string().uuid(),
+});
 
-
-
-export const putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneColorHexRegExp = new RegExp('^#(?:[0-9a-fA-F]{3}){1,2}$');
+export const putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneColorHexRegExp =
+	new RegExp("^#(?:[0-9a-fA-F]{3}){1,2}$");
 export const putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMin = 0;
 export const putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMax = 80;
 
-
-
 export const PutApiV1UsersMeSportsSportProfileIdZonesZoneIdBody = zod.object({
-  "lowerValue": zod.number().nullish(),
-  "upperValue": zod.number().nullish(),
-  "zoneColorHex": zod.string().min(1).regex(putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneColorHexRegExp),
-  "zoneName": zod.string().min(putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMin).max(putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMax)
-})
+	lowerValue: zod.number().nullish(),
+	upperValue: zod.number().nullish(),
+	zoneColorHex: zod
+		.string()
+		.min(1)
+		.regex(
+			putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneColorHexRegExp,
+		),
+	zoneName: zod
+		.string()
+		.min(putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMin)
+		.max(putApiV1UsersMeSportsSportProfileIdZonesZoneIdBodyZoneNameMax),
+});
 
-export const PutApiV1UsersMeSportsSportProfileIdZonesZoneIdResponse = zod.object({
-  "lowerValue": zod.number().nullish(),
-  "metricCode": zod.string().nullish(),
-  "source": zod.string().nullish(),
-  "sportId": zod.number().optional(),
-  "upperValue": zod.number().nullish(),
-  "zoneColorHex": zod.string().nullish(),
-  "zoneId": zod.string().uuid().optional(),
-  "zoneName": zod.string().nullish(),
-  "zoneNumber": zod.number().optional()
-})
-
+export const PutApiV1UsersMeSportsSportProfileIdZonesZoneIdResponse =
+	zod.object({
+		lowerValue: zod.number().nullish(),
+		metricCode: zod.string().nullish(),
+		source: zod.string().nullish(),
+		sportId: zod.number().optional(),
+		upperValue: zod.number().nullish(),
+		zoneColorHex: zod.string().nullish(),
+		zoneId: zod.string().uuid().optional(),
+		zoneName: zod.string().nullish(),
+		zoneNumber: zod.number().optional(),
+	});

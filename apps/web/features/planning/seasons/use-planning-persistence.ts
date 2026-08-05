@@ -172,7 +172,9 @@ export function usePlanningPersistence(): PlanningPersistence {
       // preserveHistory: el guardado sincroniza ids/casacadas del servidor pero
       // NO borra los stacks de undo/redo (bug: tras el autosave ya no se podía
       // volver atrás).
-      hydratePlanning(PlanningCreatorSchema.parse(response), { preserveHistory: true });
+      hydratePlanning(PlanningCreatorSchema.parse(response), {
+        preserveHistory: true,
+      });
       setClean();
     } catch (error) {
       fail(error);
@@ -253,7 +255,9 @@ export function usePlanningPersistence(): PlanningPersistence {
       begin();
       const planning = usePlanningCreatorStore.getState().active;
       if (patch.start_date || patch.end_date) {
-        const result = proposeCycleUpdate(planning, 'meso', mesoId, patch, { macroId });
+        const result = proposeCycleUpdate(planning, 'meso', mesoId, patch, {
+          macroId,
+        });
         applyLocalCascades(result);
       }
       updateLocalMesocycle(macroId, mesoId, patch);
@@ -267,7 +271,10 @@ export function usePlanningPersistence(): PlanningPersistence {
     createMicrocycle: (macroId, mesoId) => {
       begin();
       const planning = usePlanningCreatorStore.getState().active;
-      const result = proposeCycleCreation(planning, 'micro', { macroId, mesoId });
+      const result = proposeCycleCreation(planning, 'micro', {
+        macroId,
+        mesoId,
+      });
       if (applyLocalCascades(result)) {
         addLocalMicrocycle(macroId, mesoId);
       }
@@ -277,7 +284,10 @@ export function usePlanningPersistence(): PlanningPersistence {
       begin();
       const planning = usePlanningCreatorStore.getState().active;
       if (patch.start_date || patch.end_date) {
-        const result = proposeCycleUpdate(planning, 'micro', microId, patch, { macroId, mesoId });
+        const result = proposeCycleUpdate(planning, 'micro', microId, patch, {
+          macroId,
+          mesoId,
+        });
         applyLocalCascades(result);
       }
       updateLocalMicrocycle(macroId, mesoId, microId, patch);

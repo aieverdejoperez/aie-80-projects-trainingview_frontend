@@ -99,7 +99,12 @@ describe('AnthropicProvider (adapter §6.3 — envoltorio bit-a-bit del camino a
     const message = anthropicMessage({
       content: [
         { type: 'text', text: 'Voy a generar la sesión.' },
-        { type: 'tool_use', id: 'tu_1', name: 'session.generate', input: { sport: 'swimming' } },
+        {
+          type: 'tool_use',
+          id: 'tu_1',
+          name: 'session.generate',
+          input: { sport: 'swimming' },
+        },
       ] as Anthropic.ContentBlock[],
       stop_reason: 'tool_use',
     });
@@ -211,7 +216,10 @@ describe('OpenAiCompatibleProvider (adapter §6.3 — chat.completions streaming
                 {
                   index: 0,
                   id: 'call_abc',
-                  function: { name: 'session__generate', arguments: '{"sport":"swi' },
+                  function: {
+                    name: 'session__generate',
+                    arguments: '{"sport":"swi',
+                  },
                 },
               ],
             },
@@ -221,7 +229,9 @@ describe('OpenAiCompatibleProvider (adapter §6.3 — chat.completions streaming
       {
         choices: [
           {
-            delta: { tool_calls: [{ index: 0, function: { arguments: 'mming","blocks":[]}' } }] },
+            delta: {
+              tool_calls: [{ index: 0, function: { arguments: 'mming","blocks":[]}' } }],
+            },
             finish_reason: 'tool_calls',
           },
         ],
@@ -232,14 +242,21 @@ describe('OpenAiCompatibleProvider (adapter §6.3 — chat.completions streaming
     const provider = new OpenAiCompatibleProvider(client);
 
     const turn = await provider.streamTurn(
-      baseParams({ model: 'llama-3.3-70b', onTextDelta: (d) => deltas.push(d) }),
+      baseParams({
+        model: 'llama-3.3-70b',
+        onTextDelta: (d) => deltas.push(d),
+      }),
     );
 
     expect(deltas).toEqual(['Voy a ', 'generarla.']);
     expect(turn.text).toBe('Voy a generarla.');
     expect(turn.stopReason).toBe('tool_use');
     expect(turn.toolCalls).toEqual([
-      { id: 'call_abc', name: 'session.generate', input: { sport: 'swimming', blocks: [] } },
+      {
+        id: 'call_abc',
+        name: 'session.generate',
+        input: { sport: 'swimming', blocks: [] },
+      },
     ]);
     expect(turn.usage).toEqual({ inputTokens: 42, outputTokens: 17 });
     // assistantContent reconstruido en shape neutro (text + tool_use).

@@ -144,10 +144,30 @@ const WEEK_DAYS = [
   { d: 'DOM', n: '18' },
 ];
 
-const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: string }[] = [
-  { glyph: 'swimming', title: 'Natación', detail: '1.500 m · técnica Z2', time: '07:00' },
-  { glyph: 'strength', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
-  { glyph: 'running', title: 'Tirada larga', detail: '18 km · FC 145 ppm', time: '09:00' },
+const EVENTS: {
+  glyph: SportGlyphName;
+  title: string;
+  detail: string;
+  time: string;
+}[] = [
+  {
+    glyph: 'swimming',
+    title: 'Natación',
+    detail: '1.500 m · técnica Z2',
+    time: '07:00',
+  },
+  {
+    glyph: 'strength',
+    title: 'Fuerza',
+    detail: '5 series · 45 min',
+    time: '18:00',
+  },
+  {
+    glyph: 'running',
+    title: 'Tirada larga',
+    detail: '18 km · FC 145 ppm',
+    time: '09:00',
+  },
 ];
 
 function HeroMock() {

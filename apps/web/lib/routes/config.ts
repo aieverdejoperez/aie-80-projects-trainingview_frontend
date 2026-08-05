@@ -446,7 +446,10 @@ export const routesConfig = {
                 myCoaches: {
                   path: 'my-coaches',
                   kind: 'app-screen',
-                  slice: { feature: 'planning/my-coaches', screen: 'my-coaches' },
+                  slice: {
+                    feature: 'planning/my-coaches',
+                    screen: 'my-coaches',
+                  },
                   analytics: 'app.planning.my-coaches.view',
                 },
               },

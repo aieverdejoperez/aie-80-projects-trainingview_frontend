@@ -269,10 +269,19 @@ export function buildDayDetail(
     zones: [],
     zonesTotalLabel: formatDurationLong(0),
     // Estado de forma (CTL/ATL/TSB): tampoco existe en backend todavía.
-    form: { fitness: 0, fatigue: 0, freshness: 0, statusLabel: 'Sin datos de forma' },
+    form: {
+      fitness: 0,
+      fatigue: 0,
+      freshness: 0,
+      statusLabel: 'Sin datos de forma',
+    },
     weekTitle: `RESUMEN · SEMANA ${weekNumber}`,
     weekStats: [
-      { icon: 'calendar', label: 'DURACIÓN', value: formatDurationLong(weekDurationMin) },
+      {
+        icon: 'calendar',
+        label: 'DURACIÓN',
+        value: formatDurationLong(weekDurationMin),
+      },
       { icon: 'line', label: 'SESIONES', value: String(weekSessions) },
     ],
   };

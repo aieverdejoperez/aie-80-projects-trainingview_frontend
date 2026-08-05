@@ -4,146 +4,164 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const PostApiV1ActivitiesBody = zod.object({
-  "seasonId": zod.string().uuid().nullish(),
-  "sessionId": zod.string().uuid().nullish(),
-  "sessionPlan": zod.object({
-  "category": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "distanceKm": zod.number().nullish(),
-  "durationMinutes": zod.number().nullish(),
-  "intensity": zod.string().nullish(),
-  "name": zod.string().nullish(),
-  "sportDisciplineId": zod.string().uuid().nullish(),
-  "type": zod.string().nullish(),
-  "zones": zod.array(zod.object({
-  "distanceKm": zod.number().nullish(),
-  "minutes": zod.number().nullish(),
-  "zone": zod.string().nullish()
-})).nullish()
-}).optional(),
-  "startAtUtc": zod.string().nullish()
-})
+	seasonId: zod.string().uuid().nullish(),
+	sessionId: zod.string().uuid().nullish(),
+	sessionPlan: zod
+		.object({
+			category: zod.string().nullish(),
+			description: zod.string().nullish(),
+			distanceKm: zod.number().nullish(),
+			durationMinutes: zod.number().nullish(),
+			intensity: zod.string().nullish(),
+			name: zod.string().nullish(),
+			sportDisciplineId: zod.string().uuid().nullish(),
+			type: zod.string().nullish(),
+			zones: zod
+				.array(
+					zod.object({
+						distanceKm: zod.number().nullish(),
+						minutes: zod.number().nullish(),
+						zone: zod.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.optional(),
+	startAtUtc: zod.string().nullish(),
+});
 
 export const PostApiV1ActivitiesResponse = zod.object({
-  "date": zod.string().nullish(),
-  "durationMin": zod.number().optional(),
-  "endAtUtc": zod.string().nullish(),
-  "eventId": zod.string().uuid().optional(),
-  "eventType": zod.string().nullish(),
-  "scheduled": zod.boolean().optional(),
-  "seasonId": zod.string().uuid().nullish(),
-  "sessionId": zod.string().uuid().nullish(),
-  "sessionPlan": zod.object({
-  "category": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "distanceKm": zod.number().nullish(),
-  "durationMinutes": zod.number().optional(),
-  "intensity": zod.string().nullish(),
-  "name": zod.string().nullish(),
-  "sportDisciplineId": zod.string().uuid().optional(),
-  "type": zod.string().nullish(),
-  "zones": zod.array(zod.object({
-  "distanceKm": zod.number().nullish(),
-  "minutes": zod.number().nullish(),
-  "zone": zod.string().nullish()
-})).nullish()
-}).optional(),
-  "sessionPlanId": zod.string().uuid().nullish(),
-  "sessionResultId": zod.string().uuid().nullish(),
-  "sourceModule": zod.string().nullish(),
-  "sportDisciplineId": zod.string().uuid().optional(),
-  "startAtUtc": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "title": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	date: zod.string().nullish(),
+	durationMin: zod.number().optional(),
+	endAtUtc: zod.string().nullish(),
+	eventId: zod.string().uuid().optional(),
+	eventType: zod.string().nullish(),
+	scheduled: zod.boolean().optional(),
+	seasonId: zod.string().uuid().nullish(),
+	sessionId: zod.string().uuid().nullish(),
+	sessionPlan: zod
+		.object({
+			category: zod.string().nullish(),
+			description: zod.string().nullish(),
+			distanceKm: zod.number().nullish(),
+			durationMinutes: zod.number().optional(),
+			intensity: zod.string().nullish(),
+			name: zod.string().nullish(),
+			sportDisciplineId: zod.string().uuid().optional(),
+			type: zod.string().nullish(),
+			zones: zod
+				.array(
+					zod.object({
+						distanceKm: zod.number().nullish(),
+						minutes: zod.number().nullish(),
+						zone: zod.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.optional(),
+	sessionPlanId: zod.string().uuid().nullish(),
+	sessionResultId: zod.string().uuid().nullish(),
+	sourceModule: zod.string().nullish(),
+	sportDisciplineId: zod.string().uuid().optional(),
+	startAtUtc: zod.string().nullish(),
+	status: zod.string().nullish(),
+	title: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const GetApiV1ActivitiesCalendarQueryParams = zod.object({
-  "fromUtc": zod.string().optional(),
-  "toUtc": zod.string().optional(),
-  "seasonId": zod.string().uuid().optional(),
-  "planificationId": zod.string().uuid().optional(),
-  "hasSessionPlan": zod.boolean().optional()
-})
+	fromUtc: zod.string().optional(),
+	toUtc: zod.string().optional(),
+	seasonId: zod.string().uuid().optional(),
+	planificationId: zod.string().uuid().optional(),
+	hasSessionPlan: zod.boolean().optional(),
+});
 
 export const GetApiV1ActivitiesCalendarResponseItem = zod.object({
-  "date": zod.string().nullish(),
-  "durationMin": zod.number().optional(),
-  "endAtUtc": zod.string().nullish(),
-  "eventId": zod.string().uuid().optional(),
-  "eventType": zod.string().nullish(),
-  "scheduled": zod.boolean().optional(),
-  "seasonId": zod.string().uuid().nullish(),
-  "sessionId": zod.string().uuid().nullish(),
-  "sessionPlan": zod.object({
-  "category": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "distanceKm": zod.number().nullish(),
-  "durationMinutes": zod.number().optional(),
-  "intensity": zod.string().nullish(),
-  "name": zod.string().nullish(),
-  "sportDisciplineId": zod.string().uuid().optional(),
-  "type": zod.string().nullish(),
-  "zones": zod.array(zod.object({
-  "distanceKm": zod.number().nullish(),
-  "minutes": zod.number().nullish(),
-  "zone": zod.string().nullish()
-})).nullish()
-}).optional(),
-  "sessionPlanId": zod.string().uuid().nullish(),
-  "sessionResultId": zod.string().uuid().nullish(),
-  "sourceModule": zod.string().nullish(),
-  "sportDisciplineId": zod.string().uuid().optional(),
-  "startAtUtc": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "title": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
-export const GetApiV1ActivitiesCalendarResponse = zod.array(GetApiV1ActivitiesCalendarResponseItem)
+	date: zod.string().nullish(),
+	durationMin: zod.number().optional(),
+	endAtUtc: zod.string().nullish(),
+	eventId: zod.string().uuid().optional(),
+	eventType: zod.string().nullish(),
+	scheduled: zod.boolean().optional(),
+	seasonId: zod.string().uuid().nullish(),
+	sessionId: zod.string().uuid().nullish(),
+	sessionPlan: zod
+		.object({
+			category: zod.string().nullish(),
+			description: zod.string().nullish(),
+			distanceKm: zod.number().nullish(),
+			durationMinutes: zod.number().optional(),
+			intensity: zod.string().nullish(),
+			name: zod.string().nullish(),
+			sportDisciplineId: zod.string().uuid().optional(),
+			type: zod.string().nullish(),
+			zones: zod
+				.array(
+					zod.object({
+						distanceKm: zod.number().nullish(),
+						minutes: zod.number().nullish(),
+						zone: zod.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.optional(),
+	sessionPlanId: zod.string().uuid().nullish(),
+	sessionResultId: zod.string().uuid().nullish(),
+	sourceModule: zod.string().nullish(),
+	sportDisciplineId: zod.string().uuid().optional(),
+	startAtUtc: zod.string().nullish(),
+	status: zod.string().nullish(),
+	title: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
+export const GetApiV1ActivitiesCalendarResponse = zod.array(
+	GetApiV1ActivitiesCalendarResponseItem,
+);
 
 export const DeleteApiV1ActivitiesActivityIdResultParams = zod.object({
-  "activityId": zod.string().uuid()
-})
+	activityId: zod.string().uuid(),
+});
 
-export const DeleteApiV1ActivitiesActivityIdResultResponse = zod.void()
+export const DeleteApiV1ActivitiesActivityIdResultResponse = zod.void();
 
 export const PostApiV1ActivitiesActivityIdResultParams = zod.object({
-  "activityId": zod.string().uuid()
-})
+	activityId: zod.string().uuid(),
+});
 
 export const PostApiV1ActivitiesActivityIdResultBody = zod.object({
-  "distanceM": zod.number().nullish(),
-  "durationMin": zod.number().nullish(),
-  "notes": zod.string().nullish(),
-  "rpe": zod.number().nullish()
-})
+	distanceM: zod.number().nullish(),
+	durationMin: zod.number().nullish(),
+	notes: zod.string().nullish(),
+	rpe: zod.number().nullish(),
+});
 
 export const PostApiV1ActivitiesActivityIdResultResponse = zod.object({
-  "activityId": zod.string().nullish(),
-  "distanceM": zod.number().nullish(),
-  "durationMin": zod.number().nullish(),
-  "notes": zod.string().nullish(),
-  "recordedAtUtc": zod.string().nullish(),
-  "rpe": zod.number().nullish(),
-  "status": zod.string().nullish()
-})
+	activityId: zod.string().nullish(),
+	distanceM: zod.number().nullish(),
+	durationMin: zod.number().nullish(),
+	notes: zod.string().nullish(),
+	recordedAtUtc: zod.string().nullish(),
+	rpe: zod.number().nullish(),
+	status: zod.string().nullish(),
+});
 
 export const PostApiV1ActivitiesActivityIdScheduleParams = zod.object({
-  "activityId": zod.string().uuid()
-})
+	activityId: zod.string().uuid(),
+});
 
 export const PostApiV1ActivitiesActivityIdScheduleBody = zod.object({
-  "durationMin": zod.number().nullish(),
-  "startAtUtc": zod.string().nullish()
-})
+	durationMin: zod.number().nullish(),
+	startAtUtc: zod.string().nullish(),
+});
 
 export const PostApiV1ActivitiesActivityIdScheduleResponse = zod.object({
-  "durationMin": zod.number().optional(),
-  "eventId": zod.string().uuid().optional(),
-  "startAtUtc": zod.string().nullish()
-})
-
+	durationMin: zod.number().optional(),
+	eventId: zod.string().uuid().optional(),
+	startAtUtc: zod.string().nullish(),
+});

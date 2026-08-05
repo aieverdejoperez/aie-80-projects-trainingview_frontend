@@ -44,7 +44,11 @@ describe('PlanificationVisibilityControl', () => {
     'muestra el valor confirmado y el efectivo',
     (configuredIsPublic, effectiveIsPublic, value) => {
       renderControl({
-        visibility: { planificationId: 'plan-1', configuredIsPublic, effectiveIsPublic },
+        visibility: {
+          planificationId: 'plan-1',
+          configuredIsPublic,
+          effectiveIsPublic,
+        },
       });
       expect(screen.getByRole('combobox')).toHaveValue(value);
       if (configuredIsPublic === null) {
@@ -76,7 +80,11 @@ describe('PlanificationVisibilityControl', () => {
 
   it('conserva el último valor confirmado y muestra el error', () => {
     renderControl({
-      visibility: { planificationId: 'plan-1', configuredIsPublic: true, effectiveIsPublic: true },
+      visibility: {
+        planificationId: 'plan-1',
+        configuredIsPublic: true,
+        effectiveIsPublic: true,
+      },
       error: true,
     });
     expect(screen.getByRole('combobox')).toHaveValue('public');

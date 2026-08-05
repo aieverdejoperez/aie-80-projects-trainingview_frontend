@@ -42,7 +42,12 @@ const VALID_LOAD: AthleteLoad = {
   ramp_rate: 4.2,
   sessions_7d: 5,
   tss_7d: 420,
-  last_session: { date: '2026-07-04', sport: 'swimming', tss: 80, duration_min: 60 },
+  last_session: {
+    date: '2026-07-04',
+    sport: 'swimming',
+    tss: 80,
+    duration_min: 60,
+  },
 };
 
 function ingestRequest(body: unknown, token?: string): Request {

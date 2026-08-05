@@ -720,7 +720,10 @@ export const usePlanningStore = create<PlanningState>()(
       version: 1,
       // Backup + fail-open ante versión desconocida o downgrade (sin pasos:
       // v1 es la única versión con shape conocido; NO subir sin migración).
-      migrate: safeMigrate<Partial<PlanningState>>({ name: STORAGE_KEY, version: 1 }),
+      migrate: safeMigrate<Partial<PlanningState>>({
+        name: STORAGE_KEY,
+        version: 1,
+      }),
       // La selección NO se persiste — al recargar arranca limpia y los
       // useEffect del editor auto-seleccionan el primer item disponible.
       partialize: (s) => ({

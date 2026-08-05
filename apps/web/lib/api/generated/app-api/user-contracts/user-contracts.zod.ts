@@ -4,50 +4,57 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const GetApiV1MetricsOwnerUserIdParams = zod.object({
-  "ownerUserId": zod.string().uuid()
-})
+	ownerUserId: zod.string().uuid(),
+});
 
 export const GetApiV1MetricsOwnerUserIdResponseItem = zod.object({
-  "capturedDate": zod.string().date().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "entryId": zod.string().uuid().optional(),
-  "metricCode": zod.string().nullish(),
-  "metricValue": zod.number().optional(),
-  "ownerUserId": zod.string().uuid().optional()
-})
-export const GetApiV1MetricsOwnerUserIdResponse = zod.array(GetApiV1MetricsOwnerUserIdResponseItem)
+	capturedDate: zod.string().date().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	entryId: zod.string().uuid().optional(),
+	metricCode: zod.string().nullish(),
+	metricValue: zod.number().optional(),
+	ownerUserId: zod.string().uuid().optional(),
+});
+export const GetApiV1MetricsOwnerUserIdResponse = zod.array(
+	GetApiV1MetricsOwnerUserIdResponseItem,
+);
 
 export const GetApiV1UserContractsResponseItem = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
-export const GetApiV1UserContractsResponse = zod.array(GetApiV1UserContractsResponseItem)
+	contractId: zod.string().uuid().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	notes: zod.string().nullish(),
+	partyAUserId: zod.string().uuid().optional(),
+	partyBUserId: zod.string().uuid().optional(),
+	revokedAt: zod.string().datetime({ offset: true }).nullish(),
+	rules: zod
+		.array(
+			zod.object({
+				actionCode: zod.string().nullish(),
+				areaCode: zod.string().nullish(),
+				createdAt: zod.string().datetime({ offset: true }).optional(),
+				grantedAt: zod.string().datetime({ offset: true }).nullish(),
+				grantedByUserId: zod.string().uuid().nullish(),
+				granteeUserId: zod.string().uuid().optional(),
+				grantorUserId: zod.string().uuid().optional(),
+				policyCode: zod.string().nullish(),
+				resourceScope: zod.string().nullish(),
+				revokedAt: zod.string().datetime({ offset: true }).nullish(),
+				ruleId: zod.string().uuid().optional(),
+				status: zod.string().nullish(),
+				visibilityLevel: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	source: zod.string().nullish(),
+	status: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).nullish(),
+});
+export const GetApiV1UserContractsResponse = zod.array(
+	GetApiV1UserContractsResponseItem,
+);
 
 export const postApiV1UserContractsBodyNotesMin = 0;
 export const postApiV1UserContractsBodyNotesMax = 2000;
@@ -55,137 +62,160 @@ export const postApiV1UserContractsBodyNotesMax = 2000;
 export const postApiV1UserContractsBodySourceMin = 0;
 export const postApiV1UserContractsBodySourceMax = 80;
 
-
-
 export const PostApiV1UserContractsBody = zod.object({
-  "counterpartyUserId": zod.string().uuid().optional(),
-  "notes": zod.string().min(postApiV1UserContractsBodyNotesMin).max(postApiV1UserContractsBodyNotesMax).nullish(),
-  "source": zod.string().min(postApiV1UserContractsBodySourceMin).max(postApiV1UserContractsBodySourceMax).nullish()
-})
+	counterpartyUserId: zod.string().uuid().optional(),
+	notes: zod
+		.string()
+		.min(postApiV1UserContractsBodyNotesMin)
+		.max(postApiV1UserContractsBodyNotesMax)
+		.nullish(),
+	source: zod
+		.string()
+		.min(postApiV1UserContractsBodySourceMin)
+		.max(postApiV1UserContractsBodySourceMax)
+		.nullish(),
+});
 
 export const PostApiV1UserContractsResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+	contractId: zod.string().uuid().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	notes: zod.string().nullish(),
+	partyAUserId: zod.string().uuid().optional(),
+	partyBUserId: zod.string().uuid().optional(),
+	revokedAt: zod.string().datetime({ offset: true }).nullish(),
+	rules: zod
+		.array(
+			zod.object({
+				actionCode: zod.string().nullish(),
+				areaCode: zod.string().nullish(),
+				createdAt: zod.string().datetime({ offset: true }).optional(),
+				grantedAt: zod.string().datetime({ offset: true }).nullish(),
+				grantedByUserId: zod.string().uuid().nullish(),
+				granteeUserId: zod.string().uuid().optional(),
+				grantorUserId: zod.string().uuid().optional(),
+				policyCode: zod.string().nullish(),
+				resourceScope: zod.string().nullish(),
+				revokedAt: zod.string().datetime({ offset: true }).nullish(),
+				ruleId: zod.string().uuid().optional(),
+				status: zod.string().nullish(),
+				visibilityLevel: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	source: zod.string().nullish(),
+	status: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).nullish(),
+});
 
 export const GetApiV1UserContractsContractIdParams = zod.object({
-  "contractId": zod.string().uuid()
-})
+	contractId: zod.string().uuid(),
+});
 
 export const GetApiV1UserContractsContractIdResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+	contractId: zod.string().uuid().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	notes: zod.string().nullish(),
+	partyAUserId: zod.string().uuid().optional(),
+	partyBUserId: zod.string().uuid().optional(),
+	revokedAt: zod.string().datetime({ offset: true }).nullish(),
+	rules: zod
+		.array(
+			zod.object({
+				actionCode: zod.string().nullish(),
+				areaCode: zod.string().nullish(),
+				createdAt: zod.string().datetime({ offset: true }).optional(),
+				grantedAt: zod.string().datetime({ offset: true }).nullish(),
+				grantedByUserId: zod.string().uuid().nullish(),
+				granteeUserId: zod.string().uuid().optional(),
+				grantorUserId: zod.string().uuid().optional(),
+				policyCode: zod.string().nullish(),
+				resourceScope: zod.string().nullish(),
+				revokedAt: zod.string().datetime({ offset: true }).nullish(),
+				ruleId: zod.string().uuid().optional(),
+				status: zod.string().nullish(),
+				visibilityLevel: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	source: zod.string().nullish(),
+	status: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).nullish(),
+});
 
 export const PostApiV1UserContractsContractIdConfirmMyRulesParams = zod.object({
-  "contractId": zod.string().uuid()
-})
+	contractId: zod.string().uuid(),
+});
 
-export const PostApiV1UserContractsContractIdConfirmMyRulesResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+export const PostApiV1UserContractsContractIdConfirmMyRulesResponse =
+	zod.object({
+		contractId: zod.string().uuid().optional(),
+		createdAt: zod.string().datetime({ offset: true }).optional(),
+		notes: zod.string().nullish(),
+		partyAUserId: zod.string().uuid().optional(),
+		partyBUserId: zod.string().uuid().optional(),
+		revokedAt: zod.string().datetime({ offset: true }).nullish(),
+		rules: zod
+			.array(
+				zod.object({
+					actionCode: zod.string().nullish(),
+					areaCode: zod.string().nullish(),
+					createdAt: zod.string().datetime({ offset: true }).optional(),
+					grantedAt: zod.string().datetime({ offset: true }).nullish(),
+					grantedByUserId: zod.string().uuid().nullish(),
+					granteeUserId: zod.string().uuid().optional(),
+					grantorUserId: zod.string().uuid().optional(),
+					policyCode: zod.string().nullish(),
+					resourceScope: zod.string().nullish(),
+					revokedAt: zod.string().datetime({ offset: true }).nullish(),
+					ruleId: zod.string().uuid().optional(),
+					status: zod.string().nullish(),
+					visibilityLevel: zod.string().nullish(),
+				}),
+			)
+			.nullish(),
+		source: zod.string().nullish(),
+		status: zod.string().nullish(),
+		updatedAt: zod.string().datetime({ offset: true }).nullish(),
+	});
 
 export const PostApiV1UserContractsContractIdRevokeParams = zod.object({
-  "contractId": zod.string().uuid()
-})
+	contractId: zod.string().uuid(),
+});
 
 export const PostApiV1UserContractsContractIdRevokeResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+	contractId: zod.string().uuid().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	notes: zod.string().nullish(),
+	partyAUserId: zod.string().uuid().optional(),
+	partyBUserId: zod.string().uuid().optional(),
+	revokedAt: zod.string().datetime({ offset: true }).nullish(),
+	rules: zod
+		.array(
+			zod.object({
+				actionCode: zod.string().nullish(),
+				areaCode: zod.string().nullish(),
+				createdAt: zod.string().datetime({ offset: true }).optional(),
+				grantedAt: zod.string().datetime({ offset: true }).nullish(),
+				grantedByUserId: zod.string().uuid().nullish(),
+				granteeUserId: zod.string().uuid().optional(),
+				grantorUserId: zod.string().uuid().optional(),
+				policyCode: zod.string().nullish(),
+				resourceScope: zod.string().nullish(),
+				revokedAt: zod.string().datetime({ offset: true }).nullish(),
+				ruleId: zod.string().uuid().optional(),
+				status: zod.string().nullish(),
+				visibilityLevel: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	source: zod.string().nullish(),
+	status: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).nullish(),
+});
 
 export const PostApiV1UserContractsContractIdRulesParams = zod.object({
-  "contractId": zod.string().uuid()
-})
+	contractId: zod.string().uuid(),
+});
 
 export const postApiV1UserContractsContractIdRulesBodyActionCodeMin = 0;
 export const postApiV1UserContractsContractIdRulesBodyActionCodeMax = 80;
@@ -202,124 +232,153 @@ export const postApiV1UserContractsContractIdRulesBodyResourceScopeMax = 40;
 export const postApiV1UserContractsContractIdRulesBodyVisibilityLevelMin = 0;
 export const postApiV1UserContractsContractIdRulesBodyVisibilityLevelMax = 30;
 
-
-
 export const PostApiV1UserContractsContractIdRulesBody = zod.object({
-  "actionCode": zod.string().min(postApiV1UserContractsContractIdRulesBodyActionCodeMin).max(postApiV1UserContractsContractIdRulesBodyActionCodeMax),
-  "areaCode": zod.string().min(postApiV1UserContractsContractIdRulesBodyAreaCodeMin).max(postApiV1UserContractsContractIdRulesBodyAreaCodeMax),
-  "granteeUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().min(postApiV1UserContractsContractIdRulesBodyPolicyCodeMin).max(postApiV1UserContractsContractIdRulesBodyPolicyCodeMax).nullish(),
-  "resourceScope": zod.string().min(postApiV1UserContractsContractIdRulesBodyResourceScopeMin).max(postApiV1UserContractsContractIdRulesBodyResourceScopeMax),
-  "visibilityLevel": zod.string().min(postApiV1UserContractsContractIdRulesBodyVisibilityLevelMin).max(postApiV1UserContractsContractIdRulesBodyVisibilityLevelMax)
-})
+	actionCode: zod
+		.string()
+		.min(postApiV1UserContractsContractIdRulesBodyActionCodeMin)
+		.max(postApiV1UserContractsContractIdRulesBodyActionCodeMax),
+	areaCode: zod
+		.string()
+		.min(postApiV1UserContractsContractIdRulesBodyAreaCodeMin)
+		.max(postApiV1UserContractsContractIdRulesBodyAreaCodeMax),
+	granteeUserId: zod.string().uuid().optional(),
+	policyCode: zod
+		.string()
+		.min(postApiV1UserContractsContractIdRulesBodyPolicyCodeMin)
+		.max(postApiV1UserContractsContractIdRulesBodyPolicyCodeMax)
+		.nullish(),
+	resourceScope: zod
+		.string()
+		.min(postApiV1UserContractsContractIdRulesBodyResourceScopeMin)
+		.max(postApiV1UserContractsContractIdRulesBodyResourceScopeMax),
+	visibilityLevel: zod
+		.string()
+		.min(postApiV1UserContractsContractIdRulesBodyVisibilityLevelMin)
+		.max(postApiV1UserContractsContractIdRulesBodyVisibilityLevelMax),
+});
 
 export const PostApiV1UserContractsContractIdRulesResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+	contractId: zod.string().uuid().optional(),
+	createdAt: zod.string().datetime({ offset: true }).optional(),
+	notes: zod.string().nullish(),
+	partyAUserId: zod.string().uuid().optional(),
+	partyBUserId: zod.string().uuid().optional(),
+	revokedAt: zod.string().datetime({ offset: true }).nullish(),
+	rules: zod
+		.array(
+			zod.object({
+				actionCode: zod.string().nullish(),
+				areaCode: zod.string().nullish(),
+				createdAt: zod.string().datetime({ offset: true }).optional(),
+				grantedAt: zod.string().datetime({ offset: true }).nullish(),
+				grantedByUserId: zod.string().uuid().nullish(),
+				granteeUserId: zod.string().uuid().optional(),
+				grantorUserId: zod.string().uuid().optional(),
+				policyCode: zod.string().nullish(),
+				resourceScope: zod.string().nullish(),
+				revokedAt: zod.string().datetime({ offset: true }).nullish(),
+				ruleId: zod.string().uuid().optional(),
+				status: zod.string().nullish(),
+				visibilityLevel: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	source: zod.string().nullish(),
+	status: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).nullish(),
+});
 
-export const PostApiV1UserContractsContractIdRulesRuleIdRevokeParams = zod.object({
-  "contractId": zod.string().uuid(),
-  "ruleId": zod.string().uuid()
-})
+export const PostApiV1UserContractsContractIdRulesRuleIdRevokeParams =
+	zod.object({
+		contractId: zod.string().uuid(),
+		ruleId: zod.string().uuid(),
+	});
 
-export const PostApiV1UserContractsContractIdRulesRuleIdRevokeResponse = zod.object({
-  "contractId": zod.string().uuid().optional(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "notes": zod.string().nullish(),
-  "partyAUserId": zod.string().uuid().optional(),
-  "partyBUserId": zod.string().uuid().optional(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "rules": zod.array(zod.object({
-  "actionCode": zod.string().nullish(),
-  "areaCode": zod.string().nullish(),
-  "createdAt": zod.string().datetime({"offset":true}).optional(),
-  "grantedAt": zod.string().datetime({"offset":true}).nullish(),
-  "grantedByUserId": zod.string().uuid().nullish(),
-  "granteeUserId": zod.string().uuid().optional(),
-  "grantorUserId": zod.string().uuid().optional(),
-  "policyCode": zod.string().nullish(),
-  "resourceScope": zod.string().nullish(),
-  "revokedAt": zod.string().datetime({"offset":true}).nullish(),
-  "ruleId": zod.string().uuid().optional(),
-  "status": zod.string().nullish(),
-  "visibilityLevel": zod.string().nullish()
-})).nullish(),
-  "source": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).nullish()
-})
+export const PostApiV1UserContractsContractIdRulesRuleIdRevokeResponse =
+	zod.object({
+		contractId: zod.string().uuid().optional(),
+		createdAt: zod.string().datetime({ offset: true }).optional(),
+		notes: zod.string().nullish(),
+		partyAUserId: zod.string().uuid().optional(),
+		partyBUserId: zod.string().uuid().optional(),
+		revokedAt: zod.string().datetime({ offset: true }).nullish(),
+		rules: zod
+			.array(
+				zod.object({
+					actionCode: zod.string().nullish(),
+					areaCode: zod.string().nullish(),
+					createdAt: zod.string().datetime({ offset: true }).optional(),
+					grantedAt: zod.string().datetime({ offset: true }).nullish(),
+					grantedByUserId: zod.string().uuid().nullish(),
+					granteeUserId: zod.string().uuid().optional(),
+					grantorUserId: zod.string().uuid().optional(),
+					policyCode: zod.string().nullish(),
+					resourceScope: zod.string().nullish(),
+					revokedAt: zod.string().datetime({ offset: true }).nullish(),
+					ruleId: zod.string().uuid().optional(),
+					status: zod.string().nullish(),
+					visibilityLevel: zod.string().nullish(),
+				}),
+			)
+			.nullish(),
+		source: zod.string().nullish(),
+		status: zod.string().nullish(),
+		updatedAt: zod.string().datetime({ offset: true }).nullish(),
+	});
 
 export const GetApiV1VisibilityResponseItem = zod.object({
-  "areaCode": zod.string().nullish(),
-  "updatedAt": zod.string().datetime({"offset":true}).optional(),
-  "visibilityLevel": zod.string().nullish()
-})
-export const GetApiV1VisibilityResponse = zod.array(GetApiV1VisibilityResponseItem)
+	areaCode: zod.string().nullish(),
+	updatedAt: zod.string().datetime({ offset: true }).optional(),
+	visibilityLevel: zod.string().nullish(),
+});
+export const GetApiV1VisibilityResponse = zod.array(
+	GetApiV1VisibilityResponseItem,
+);
 
 export const putApiV1VisibilityLibraryBodyVisibilityLevelMin = 0;
 export const putApiV1VisibilityLibraryBodyVisibilityLevelMax = 30;
 
-
-
 export const PutApiV1VisibilityLibraryBody = zod.object({
-  "visibilityLevel": zod.string().min(putApiV1VisibilityLibraryBodyVisibilityLevelMin).max(putApiV1VisibilityLibraryBodyVisibilityLevelMax)
-})
+	visibilityLevel: zod
+		.string()
+		.min(putApiV1VisibilityLibraryBodyVisibilityLevelMin)
+		.max(putApiV1VisibilityLibraryBodyVisibilityLevelMax),
+});
 
-export const PutApiV1VisibilityLibraryResponse = zod.unknown()
+export const PutApiV1VisibilityLibraryResponse = zod.unknown();
 
 export const putApiV1VisibilityMetricsBodyVisibilityLevelMin = 0;
 export const putApiV1VisibilityMetricsBodyVisibilityLevelMax = 30;
 
-
-
 export const PutApiV1VisibilityMetricsBody = zod.object({
-  "visibilityLevel": zod.string().min(putApiV1VisibilityMetricsBodyVisibilityLevelMin).max(putApiV1VisibilityMetricsBodyVisibilityLevelMax)
-})
+	visibilityLevel: zod
+		.string()
+		.min(putApiV1VisibilityMetricsBodyVisibilityLevelMin)
+		.max(putApiV1VisibilityMetricsBodyVisibilityLevelMax),
+});
 
-export const PutApiV1VisibilityMetricsResponse = zod.unknown()
+export const PutApiV1VisibilityMetricsResponse = zod.unknown();
 
 export const putApiV1VisibilityPlanningBodyVisibilityLevelMin = 0;
 export const putApiV1VisibilityPlanningBodyVisibilityLevelMax = 30;
 
-
-
 export const PutApiV1VisibilityPlanningBody = zod.object({
-  "visibilityLevel": zod.string().min(putApiV1VisibilityPlanningBodyVisibilityLevelMin).max(putApiV1VisibilityPlanningBodyVisibilityLevelMax)
-})
+	visibilityLevel: zod
+		.string()
+		.min(putApiV1VisibilityPlanningBodyVisibilityLevelMin)
+		.max(putApiV1VisibilityPlanningBodyVisibilityLevelMax),
+});
 
-export const PutApiV1VisibilityPlanningResponse = zod.unknown()
+export const PutApiV1VisibilityPlanningResponse = zod.unknown();
 
 export const putApiV1VisibilityProfileBodyVisibilityLevelMin = 0;
 export const putApiV1VisibilityProfileBodyVisibilityLevelMax = 30;
 
-
-
 export const PutApiV1VisibilityProfileBody = zod.object({
-  "visibilityLevel": zod.string().min(putApiV1VisibilityProfileBodyVisibilityLevelMin).max(putApiV1VisibilityProfileBodyVisibilityLevelMax)
-})
+	visibilityLevel: zod
+		.string()
+		.min(putApiV1VisibilityProfileBodyVisibilityLevelMin)
+		.max(putApiV1VisibilityProfileBodyVisibilityLevelMax),
+});
 
-export const PutApiV1VisibilityProfileResponse = zod.unknown()
-
+export const PutApiV1VisibilityProfileResponse = zod.unknown();

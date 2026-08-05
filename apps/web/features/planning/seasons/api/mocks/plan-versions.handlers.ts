@@ -35,7 +35,9 @@ export const planVersionsHandlers = [
   // POST season/:seasonId/plan/create → nueva versión (inactiva hasta activarla).
   http.post(`${API}/season/:seasonId/plan/create`, async ({ params, request }) => {
     const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json(addPlan(String(params.seasonId), body), { status: 201 });
+    return HttpResponse.json(addPlan(String(params.seasonId), body), {
+      status: 201,
+    });
   }),
 
   // POST plan/:planId/activate → activa esta versión y desactiva sus hermanas.

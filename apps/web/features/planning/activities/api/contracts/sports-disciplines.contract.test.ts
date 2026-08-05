@@ -35,7 +35,10 @@ describe('contrato sports-catalog · disciplines (GET sports-catalog/disciplines
 
   it('rechaza un id que no es uuid (los GUID del catálogo real son la referencia)', () => {
     expect(() =>
-      SportDisciplineSchema.parse({ ...sportsDisciplinesFx[0], id: 'discipline-1' }),
+      SportDisciplineSchema.parse({
+        ...sportsDisciplinesFx[0],
+        id: 'discipline-1',
+      }),
     ).toThrow();
   });
 });

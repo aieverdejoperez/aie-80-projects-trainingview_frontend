@@ -227,7 +227,13 @@
               "target_tss": 480,
               "sessions_count": 6,
               "total_minutes": 425,
-              "zone_minutes": { "Z1": 120, "Z2": 200, "Z3": 80, "Z4": 20, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 200,
+                "Z3": 80,
+                "Z4": 20,
+                "Z5": 5
+              },
               "days": [
                 {
                   "id": "day_0101",
@@ -348,7 +354,13 @@
               "target_tss": 560,
               "sessions_count": 7,
               "total_minutes": 510,
-              "zone_minutes": { "Z1": 110, "Z2": 240, "Z3": 110, "Z4": 40, "Z5": 10 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 240,
+                "Z3": 110,
+                "Z4": 40,
+                "Z5": 10
+              },
               "days": []
             },
             {
@@ -361,7 +373,13 @@
               "target_tss": 620,
               "sessions_count": 7,
               "total_minutes": 565,
-              "zone_minutes": { "Z1": 100, "Z2": 260, "Z3": 130, "Z4": 60, "Z5": 15 },
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 260,
+                "Z3": 130,
+                "Z4": 60,
+                "Z5": 15
+              },
               "days": []
             },
             {
@@ -374,7 +392,13 @@
               "target_tss": 280,
               "sessions_count": 4,
               "total_minutes": 360,
-              "zone_minutes": { "Z1": 160, "Z2": 140, "Z3": 50, "Z4": 10, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 160,
+                "Z2": 140,
+                "Z3": 50,
+                "Z4": 10,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -398,7 +422,13 @@
               "target_tss": 580,
               "sessions_count": 7,
               "total_minutes": 560,
-              "zone_minutes": { "Z1": 90, "Z2": 240, "Z3": 140, "Z4": 70, "Z5": 20 },
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 240,
+                "Z3": 140,
+                "Z4": 70,
+                "Z5": 20
+              },
               "days": []
             },
             {
@@ -411,7 +441,13 @@
               "target_tss": 650,
               "sessions_count": 8,
               "total_minutes": 570,
-              "zone_minutes": { "Z1": 85, "Z2": 230, "Z3": 150, "Z4": 80, "Z5": 25 },
+              "zone_minutes": {
+                "Z1": 85,
+                "Z2": 230,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 25
+              },
               "days": []
             },
             {
@@ -424,7 +460,13 @@
               "target_tss": 680,
               "sessions_count": 8,
               "total_minutes": 580,
-              "zone_minutes": { "Z1": 80, "Z2": 220, "Z3": 160, "Z4": 90, "Z5": 30 },
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 220,
+                "Z3": 160,
+                "Z4": 90,
+                "Z5": 30
+              },
               "days": []
             },
             {
@@ -437,7 +479,13 @@
               "target_tss": 260,
               "sessions_count": 4,
               "total_minutes": 318,
-              "zone_minutes": { "Z1": 140, "Z2": 130, "Z3": 40, "Z4": 8, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 140,
+                "Z2": 130,
+                "Z3": 40,
+                "Z4": 8,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -471,7 +519,13 @@
               "target_tss": 480,
               "sessions_count": 5,
               "total_minutes": 420,
-              "zone_minutes": { "Z1": 95, "Z2": 185, "Z3": 90, "Z4": 25, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 185,
+                "Z3": 90,
+                "Z4": 25,
+                "Z5": 5
+              },
               "days": []
             },
             {
@@ -484,7 +538,13 @@
               "target_tss": 560,
               "sessions_count": 6,
               "total_minutes": 500,
-              "zone_minutes": { "Z1": 85, "Z2": 195, "Z3": 110, "Z4": 40, "Z5": 10 },
+              "zone_minutes": {
+                "Z1": 85,
+                "Z2": 195,
+                "Z3": 110,
+                "Z4": 40,
+                "Z5": 10
+              },
               "days": []
             },
             {
@@ -497,7 +557,13 @@
               "target_tss": 620,
               "sessions_count": 7,
               "total_minutes": 555,
-              "zone_minutes": { "Z1": 75, "Z2": 210, "Z3": 145, "Z4": 70, "Z5": 20 },
+              "zone_minutes": {
+                "Z1": 75,
+                "Z2": 210,
+                "Z3": 145,
+                "Z4": 70,
+                "Z5": 20
+              },
               "days": []
             },
             {
@@ -510,7 +576,13 @@
               "target_tss": 280,
               "sessions_count": 4,
               "total_minutes": 320,
-              "zone_minutes": { "Z1": 155, "Z2": 120, "Z3": 35, "Z4": 8, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 155,
+                "Z2": 120,
+                "Z3": 35,
+                "Z4": 8,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -534,7 +606,13 @@
               "target_tss": 580,
               "sessions_count": 7,
               "total_minutes": 550,
-              "zone_minutes": { "Z1": 80, "Z2": 215, "Z3": 150, "Z4": 80, "Z5": 25 },
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 215,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 25
+              },
               "days": []
             },
             {
@@ -547,7 +625,13 @@
               "target_tss": 650,
               "sessions_count": 8,
               "total_minutes": 575,
-              "zone_minutes": { "Z1": 70, "Z2": 205, "Z3": 165, "Z4": 95, "Z5": 30 },
+              "zone_minutes": {
+                "Z1": 70,
+                "Z2": 205,
+                "Z3": 165,
+                "Z4": 95,
+                "Z5": 30
+              },
               "days": []
             },
             {
@@ -560,7 +644,13 @@
               "target_tss": 680,
               "sessions_count": 8,
               "total_minutes": 590,
-              "zone_minutes": { "Z1": 60, "Z2": 195, "Z3": 175, "Z4": 110, "Z5": 35 },
+              "zone_minutes": {
+                "Z1": 60,
+                "Z2": 195,
+                "Z3": 175,
+                "Z4": 110,
+                "Z5": 35
+              },
               "days": []
             },
             {
@@ -573,7 +663,13 @@
               "target_tss": 260,
               "sessions_count": 4,
               "total_minutes": 325,
-              "zone_minutes": { "Z1": 145, "Z2": 115, "Z3": 38, "Z4": 8, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 145,
+                "Z2": 115,
+                "Z3": 38,
+                "Z4": 8,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -597,7 +693,13 @@
               "target_tss": 600,
               "sessions_count": 6,
               "total_minutes": 540,
-              "zone_minutes": { "Z1": 75, "Z2": 200, "Z3": 155, "Z4": 90, "Z5": 25 },
+              "zone_minutes": {
+                "Z1": 75,
+                "Z2": 200,
+                "Z3": 155,
+                "Z4": 90,
+                "Z5": 25
+              },
               "days": []
             },
             {
@@ -610,7 +712,13 @@
               "target_tss": 650,
               "sessions_count": 7,
               "total_minutes": 570,
-              "zone_minutes": { "Z1": 65, "Z2": 185, "Z3": 175, "Z4": 110, "Z5": 35 },
+              "zone_minutes": {
+                "Z1": 65,
+                "Z2": 185,
+                "Z3": 175,
+                "Z4": 110,
+                "Z5": 35
+              },
               "days": []
             },
             {
@@ -623,7 +731,13 @@
               "target_tss": 240,
               "sessions_count": 3,
               "total_minutes": 230,
-              "zone_minutes": { "Z1": 120, "Z2": 75, "Z3": 20, "Z4": 5, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 75,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -636,7 +750,13 @@
               "target_tss": 300,
               "sessions_count": 4,
               "total_minutes": 270,
-              "zone_minutes": { "Z1": 105, "Z2": 100, "Z3": 40, "Z4": 15, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 105,
+                "Z2": 100,
+                "Z3": 40,
+                "Z4": 15,
+                "Z5": 5
+              },
               "days": []
             }
           ]
@@ -660,7 +780,13 @@
               "target_tss": 380,
               "sessions_count": 4,
               "total_minutes": 340,
-              "zone_minutes": { "Z1": 110, "Z2": 145, "Z3": 55, "Z4": 18, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 145,
+                "Z3": 55,
+                "Z4": 18,
+                "Z5": 5
+              },
               "days": []
             },
             {
@@ -673,7 +799,13 @@
               "target_tss": 320,
               "sessions_count": 4,
               "total_minutes": 290,
-              "zone_minutes": { "Z1": 115, "Z2": 110, "Z3": 40, "Z4": 12, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 110,
+                "Z3": 40,
+                "Z4": 12,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -686,7 +818,13 @@
               "target_tss": 260,
               "sessions_count": 3,
               "total_minutes": 250,
-              "zone_minutes": { "Z1": 120, "Z2": 90, "Z3": 25, "Z4": 8, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 90,
+                "Z3": 25,
+                "Z4": 8,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -699,7 +837,13 @@
               "target_tss": 300,
               "sessions_count": 4,
               "total_minutes": 270,
-              "zone_minutes": { "Z1": 115, "Z2": 100, "Z3": 35, "Z4": 10, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 100,
+                "Z3": 35,
+                "Z4": 10,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -734,7 +878,13 @@
               "target_tss": 480,
               "sessions_count": 5,
               "total_minutes": 420,
-              "zone_minutes": { "Z1": 90, "Z2": 180, "Z3": 80, "Z4": 20, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 180,
+                "Z3": 80,
+                "Z4": 20,
+                "Z5": 5
+              },
               "days": []
             },
             {
@@ -747,7 +897,13 @@
               "target_tss": 620,
               "sessions_count": 6,
               "total_minutes": 520,
-              "zone_minutes": { "Z1": 80, "Z2": 200, "Z3": 120, "Z4": 50, "Z5": 10 },
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 200,
+                "Z3": 120,
+                "Z4": 50,
+                "Z5": 10
+              },
               "days": []
             },
             {
@@ -760,7 +916,13 @@
               "target_tss": 240,
               "sessions_count": 3,
               "total_minutes": 240,
-              "zone_minutes": { "Z1": 120, "Z2": 80, "Z3": 20, "Z4": 5, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 80,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -773,7 +935,13 @@
               "target_tss": 310,
               "sessions_count": 4,
               "total_minutes": 300,
-              "zone_minutes": { "Z1": 100, "Z2": 140, "Z3": 40, "Z4": 10, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 140,
+                "Z3": 40,
+                "Z4": 10,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -797,7 +965,13 @@
               "target_tss": 480,
               "sessions_count": 5,
               "total_minutes": 460,
-              "zone_minutes": { "Z1": 95, "Z2": 200, "Z3": 90, "Z4": 25, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 200,
+                "Z3": 90,
+                "Z4": 25,
+                "Z5": 5
+              },
               "days": [
                 {
                   "id": "day_0907",
@@ -935,7 +1109,13 @@
               "target_tss": 620,
               "sessions_count": 6,
               "total_minutes": 530,
-              "zone_minutes": { "Z1": 80, "Z2": 210, "Z3": 140, "Z4": 65, "Z5": 15 },
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 210,
+                "Z3": 140,
+                "Z4": 65,
+                "Z5": 15
+              },
               "days": []
             },
             {
@@ -948,7 +1128,13 @@
               "target_tss": 240,
               "sessions_count": 3,
               "total_minutes": 230,
-              "zone_minutes": { "Z1": 110, "Z2": 75, "Z3": 20, "Z4": 5, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 75,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -961,7 +1147,13 @@
               "target_tss": 310,
               "sessions_count": 4,
               "total_minutes": 300,
-              "zone_minutes": { "Z1": 95, "Z2": 140, "Z3": 40, "Z4": 10, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 140,
+                "Z3": 40,
+                "Z4": 10,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -985,7 +1177,13 @@
               "target_tss": 500,
               "sessions_count": 5,
               "total_minutes": 440,
-              "zone_minutes": { "Z1": 80, "Z2": 190, "Z3": 110, "Z4": 45, "Z5": 12 },
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 190,
+                "Z3": 110,
+                "Z4": 45,
+                "Z5": 12
+              },
               "days": []
             },
             {
@@ -998,7 +1196,13 @@
               "target_tss": 640,
               "sessions_count": 6,
               "total_minutes": 550,
-              "zone_minutes": { "Z1": 70, "Z2": 200, "Z3": 150, "Z4": 80, "Z5": 20 },
+              "zone_minutes": {
+                "Z1": 70,
+                "Z2": 200,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 20
+              },
               "days": []
             },
             {
@@ -1011,7 +1215,13 @@
               "target_tss": 220,
               "sessions_count": 3,
               "total_minutes": 220,
-              "zone_minutes": { "Z1": 100, "Z2": 70, "Z3": 15, "Z4": 4, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 70,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1024,7 +1234,13 @@
               "target_tss": 290,
               "sessions_count": 4,
               "total_minutes": 260,
-              "zone_minutes": { "Z1": 90, "Z2": 100, "Z3": 40, "Z4": 20, "Z5": 5 },
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 100,
+                "Z3": 40,
+                "Z4": 20,
+                "Z5": 5
+              },
               "days": []
             }
           ]
@@ -1048,7 +1264,13 @@
               "target_tss": 350,
               "sessions_count": 4,
               "total_minutes": 320,
-              "zone_minutes": { "Z1": 95, "Z2": 140, "Z3": 45, "Z4": 12, "Z5": 3 },
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 140,
+                "Z3": 45,
+                "Z4": 12,
+                "Z5": 3
+              },
               "days": []
             },
             {
@@ -1061,7 +1283,13 @@
               "target_tss": 280,
               "sessions_count": 4,
               "total_minutes": 270,
-              "zone_minutes": { "Z1": 100, "Z2": 110, "Z3": 30, "Z4": 8, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 110,
+                "Z3": 30,
+                "Z4": 8,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1074,7 +1302,13 @@
               "target_tss": 200,
               "sessions_count": 3,
               "total_minutes": 200,
-              "zone_minutes": { "Z1": 110, "Z2": 65, "Z3": 15, "Z4": 3, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 65,
+                "Z3": 15,
+                "Z4": 3,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1087,7 +1321,13 @@
               "target_tss": 250,
               "sessions_count": 4,
               "total_minutes": 240,
-              "zone_minutes": { "Z1": 105, "Z2": 90, "Z3": 25, "Z4": 5, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 105,
+                "Z2": 90,
+                "Z3": 25,
+                "Z4": 5,
+                "Z5": 0
+              },
               "days": []
             }
           ]
@@ -1121,7 +1361,13 @@
               "target_tss": 200,
               "sessions_count": 3,
               "total_minutes": 200,
-              "zone_minutes": { "Z1": 120, "Z2": 60, "Z3": 15, "Z4": 3, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 60,
+                "Z3": 15,
+                "Z4": 3,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1134,7 +1380,13 @@
               "target_tss": 220,
               "sessions_count": 3,
               "total_minutes": 210,
-              "zone_minutes": { "Z1": 115, "Z2": 65, "Z3": 18, "Z4": 4, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 65,
+                "Z3": 18,
+                "Z4": 4,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1147,7 +1399,13 @@
               "target_tss": 180,
               "sessions_count": 3,
               "total_minutes": 180,
-              "zone_minutes": { "Z1": 110, "Z2": 50, "Z3": 12, "Z4": 3, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 50,
+                "Z3": 12,
+                "Z4": 3,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1160,7 +1418,13 @@
               "target_tss": 200,
               "sessions_count": 3,
               "total_minutes": 195,
-              "zone_minutes": { "Z1": 115, "Z2": 55, "Z3": 15, "Z4": 4, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 55,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1173,7 +1437,13 @@
               "target_tss": 200,
               "sessions_count": 3,
               "total_minutes": 200,
-              "zone_minutes": { "Z1": 115, "Z2": 60, "Z3": 15, "Z4": 4, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 60,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1186,7 +1456,13 @@
               "target_tss": 180,
               "sessions_count": 3,
               "total_minutes": 185,
-              "zone_minutes": { "Z1": 110, "Z2": 50, "Z3": 12, "Z4": 3, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 50,
+                "Z3": 12,
+                "Z4": 3,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1199,7 +1475,13 @@
               "target_tss": 200,
               "sessions_count": 3,
               "total_minutes": 195,
-              "zone_minutes": { "Z1": 112, "Z2": 55, "Z3": 15, "Z4": 4, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 112,
+                "Z2": 55,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
               "days": []
             },
             {
@@ -1212,7 +1494,13 @@
               "target_tss": 160,
               "sessions_count": 3,
               "total_minutes": 175,
-              "zone_minutes": { "Z1": 100, "Z2": 45, "Z3": 10, "Z4": 2, "Z5": 0 },
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 45,
+                "Z3": 10,
+                "Z4": 2,
+                "Z5": 0
+              },
               "days": []
             }
           ]

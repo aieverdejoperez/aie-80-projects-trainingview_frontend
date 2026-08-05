@@ -28,7 +28,12 @@ const PROFILE = {
   age: 35,
   time_zone: 'Europe/Madrid',
   sports: [
-    { sport_profile_id: 'sp2', sport: 'running', main: false, level: 'Beginner' },
+    {
+      sport_profile_id: 'sp2',
+      sport: 'running',
+      main: false,
+      level: 'Beginner',
+    },
     {
       sport_profile_id: 'sp1',
       sport: 'swimming',
@@ -71,7 +76,10 @@ function scriptedDb(script: Array<{ match: string; rows: Array<Record<string, un
 
 describe('dailyContextSignature — firma discreta del snapshot (F5, dsig2 con carga)', () => {
   it('bucketiza deporte, nivel, objetivo, carga semanal, edad, calendario y TSB', () => {
-    const signature = dailyContextSignature({ profile: PROFILE, upcoming: UPCOMING });
+    const signature = dailyContextSignature({
+      profile: PROFILE,
+      upcoming: UPCOMING,
+    });
     // Sin `load` en el snapshot → tsb:unknown (el cache agrupa solo por demografía/plan).
     expect(signature).toBe(
       'dsig2|sport:swimming|level:intermediate|goal:endurance-base|weekly:3-4|age:30s|upcoming:1-3|tsb:unknown',
@@ -126,7 +134,10 @@ describe('dailyContextSignature — firma discreta del snapshot (F5, dsig2 con c
   });
 
   it('calendario vacío vs cargado cambian el bucket (0 / 1-3 / 4+)', () => {
-    const empty = dailyContextSignature({ profile: PROFILE, upcoming: { events: [] } });
+    const empty = dailyContextSignature({
+      profile: PROFILE,
+      upcoming: { events: [] },
+    });
     const heavy = dailyContextSignature({
       profile: PROFILE,
       upcoming: { events: [{}, {}, {}, {}, {}] },

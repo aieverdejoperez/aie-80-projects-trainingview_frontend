@@ -3,7 +3,13 @@
 
 import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
-const STEPS: { number: string; icon: IconName; title: string; desc: string; time: string }[] = [
+const STEPS: {
+  number: string;
+  icon: IconName;
+  title: string;
+  desc: string;
+  time: string;
+}[] = [
   {
     number: '01',
     icon: 'link',

@@ -68,7 +68,9 @@ describe('useRecordActivityResultMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockedRecord).toHaveBeenCalledWith(ACTIVITY_ID, {});
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: CALENDAR_QUERY_KEY });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: CALENDAR_QUERY_KEY,
+    });
     expect(onSuccess).toHaveBeenCalledWith(RESULT_VIEW);
   });
 
@@ -79,10 +81,16 @@ describe('useRecordActivityResultMutation', () => {
       wrapper: wrapperFor(queryClient),
     });
 
-    result.current.mutate({ activityId: ACTIVITY_ID, body: { rpe: 7, durationMin: 55 } });
+    result.current.mutate({
+      activityId: ACTIVITY_ID,
+      body: { rpe: 7, durationMin: 55 },
+    });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(mockedRecord).toHaveBeenCalledWith(ACTIVITY_ID, { rpe: 7, durationMin: 55 });
+    expect(mockedRecord).toHaveBeenCalledWith(ACTIVITY_ID, {
+      rpe: 7,
+      durationMin: 55,
+    });
   });
 
   it('propaga el error (409 result_already_exists) sin invalidar el calendario', async () => {
@@ -116,7 +124,9 @@ describe('useRemoveActivityResultMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockedRemove).toHaveBeenCalledWith(ACTIVITY_ID);
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: CALENDAR_QUERY_KEY });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: CALENDAR_QUERY_KEY,
+    });
     expect(onSuccess).toHaveBeenCalled();
   });
 

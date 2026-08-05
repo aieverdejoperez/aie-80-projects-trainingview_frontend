@@ -20,7 +20,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function fakePool(row: { hits: number; oldest: Date | null; allowed: boolean }): {
+function fakePool(row: {
+  hits: number;
+  oldest: Date | null;
+  allowed: boolean;
+}): {
   pool: RateLimitDb;
   queries: unknown[][];
 } {
@@ -65,9 +69,17 @@ describe('checkRateLimit — respaldo Postgres (multi-réplica §11/OQ-SIKU-03)'
   });
 
   it('con pool → un solo statement con key, ventana en segundos y límite', async () => {
-    const { pool, queries } = fakePool({ hits: 0, oldest: null, allowed: true });
+    const { pool, queries } = fakePool({
+      hits: 0,
+      oldest: null,
+      allowed: true,
+    });
     const result = await checkRateLimit('siku:stream:u1', 30, 60_000, pool);
-    expect(result).toEqual({ allowed: true, remaining: 29, retryAfterSeconds: 0 });
+    expect(result).toEqual({
+      allowed: true,
+      remaining: 29,
+      retryAfterSeconds: 0,
+    });
     expect(queries).toHaveLength(1);
     const [text, values] = queries[0] as [string, unknown[]];
     expect(text).toContain('siku_rate_limit_hits');

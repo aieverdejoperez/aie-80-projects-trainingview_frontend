@@ -43,7 +43,16 @@ const GREEN_BLOCKS: SessionBlock[] = [
     id: 'b2',
     kind: 'mainset',
     label: 'Serie principal',
-    nodes: [{ id: 'n2', level: 1, kind: 'exercise', multiplier: '8x', volume: '50m', zone: 'Z3' }],
+    nodes: [
+      {
+        id: 'n2',
+        level: 1,
+        kind: 'exercise',
+        multiplier: '8x',
+        volume: '50m',
+        zone: 'Z3',
+      },
+    ],
   },
 ];
 
@@ -54,7 +63,14 @@ const RED_BLOCKS: SessionBlock[] = [
     kind: 'mainset',
     label: 'Serie',
     nodes: [
-      { id: 'n1', level: 1, kind: 'exercise', volume: '50m', style: 'Mariposa', material: ['PB'] },
+      {
+        id: 'n1',
+        level: 1,
+        kind: 'exercise',
+        volume: '50m',
+        style: 'Mariposa',
+        material: ['PB'],
+      },
     ],
   },
 ];

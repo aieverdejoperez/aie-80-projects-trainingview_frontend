@@ -290,10 +290,14 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                         endDate={meso.end_date}
                         planningRange={`Macro: ${selectedMacro.start_date} → ${selectedMacro.end_date}`}
                         onChangeStart={(v) =>
-                          updateMesocycle(selectedMacro.id, meso.id, { start_date: v })
+                          updateMesocycle(selectedMacro.id, meso.id, {
+                            start_date: v,
+                          })
                         }
                         onChangeEnd={(v) =>
-                          updateMesocycle(selectedMacro.id, meso.id, { end_date: v })
+                          updateMesocycle(selectedMacro.id, meso.id, {
+                            end_date: v,
+                          })
                         }
                       />
                     ) : undefined
@@ -604,7 +608,11 @@ function CycleRow({
         {/* Colored vertical bar */}
         <div
           className="shrink-0 rounded-sm"
-          style={{ width: selected ? 6 : 4, height: 28, backgroundColor: barColor }}
+          style={{
+            width: selected ? 6 : 4,
+            height: 28,
+            backgroundColor: barColor,
+          }}
         />
 
         <button

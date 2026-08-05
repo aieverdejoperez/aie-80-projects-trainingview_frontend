@@ -109,7 +109,9 @@ export async function updateSportZone({
   const parsed = UpdateIntensityZoneRequestSchema.parse(body);
   try {
     const response = await apiClient
-      .put(`${zonesPath(sportProfileId)}/${encodeURIComponent(zoneId)}`, { json: parsed })
+      .put(`${zonesPath(sportProfileId)}/${encodeURIComponent(zoneId)}`, {
+        json: parsed,
+      })
       .json();
     return UserIntensityZoneListSchema.parse(response);
   } catch (error) {

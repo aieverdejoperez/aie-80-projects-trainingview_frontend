@@ -26,7 +26,10 @@ export {
   SportsDisciplinesResponseSchema,
   getSportsDisciplines,
 } from './sports-disciplines.contract';
-export type { SportDiscipline, SportsDisciplinesResponse } from './sports-disciplines.contract';
+export type {
+  SportDiscipline,
+  SportsDisciplinesResponse,
+} from './sports-disciplines.contract';
 
 export {
   SPORTS_CATALOG_QUERY_KEY,

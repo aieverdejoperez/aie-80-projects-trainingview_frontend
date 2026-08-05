@@ -10,5 +10,14 @@ export {
   resetClientErrorThrottle,
 } from './report-client-error';
 export type { ReportClientErrorInput } from './report-client-error';
-export type { ClientErrorReport, ErrorApp, ErrorScope } from './client-error-payload';
-export { redact, sanitizeMessage, sanitizeRoute, sanitizeStack } from './redact';
+export type {
+  ClientErrorReport,
+  ErrorApp,
+  ErrorScope,
+} from './client-error-payload';
+export {
+  redact,
+  sanitizeMessage,
+  sanitizeRoute,
+  sanitizeStack,
+} from './redact';

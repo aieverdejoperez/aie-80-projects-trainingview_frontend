@@ -39,11 +39,17 @@ describe('safeMigrate', () => {
       version: 3,
       migrations: {
         2: (s) => ({ ...(s as Persisted), label: 'v2' }),
-        3: (s) => ({ ...(s as Persisted), items: [...((s as Persisted).items ?? []), 'v3'] }),
+        3: (s) => ({
+          ...(s as Persisted),
+          items: [...((s as Persisted).items ?? []), 'v3'],
+        }),
       },
     });
 
-    expect(migrate({ items: ['a'] }, 1)).toEqual({ items: ['a', 'v3'], label: 'v2' });
+    expect(migrate({ items: ['a'] }, 1)).toEqual({
+      items: ['a', 'v3'],
+      label: 'v2',
+    });
   });
 
   it('hace backup del payload crudo antes de migrar', () => {
@@ -85,7 +91,11 @@ describe('safeMigrate', () => {
     const boom: PersistMigration = () => {
       throw new Error('boom');
     };
-    const migrate = safeMigrate<Persisted>({ name: KEY, version: 2, migrations: { 2: boom } });
+    const migrate = safeMigrate<Persisted>({
+      name: KEY,
+      version: 2,
+      migrations: { 2: boom },
+    });
 
     expect(() => migrate({ items: ['a'] }, 1)).not.toThrow();
     expect(migrate({ items: ['a'] }, 1)).toEqual({});

@@ -19,8 +19,14 @@ const h = vi.hoisted(() => ({
 }));
 
 // Dos temporadas reales del usuario. Los sufijos de id son lo que el slug lleva al final.
-const SEASON_A = { id: '11111111-1111-4111-8111-aaaaaaaa07afe9', name: 'QA repro 400' };
-const SEASON_B = { id: '22222222-2222-4222-8222-bbbbbbbb133450', name: 'Temporada 2026' };
+const SEASON_A = {
+  id: '11111111-1111-4111-8111-aaaaaaaa07afe9',
+  name: 'QA repro 400',
+};
+const SEASON_B = {
+  id: '22222222-2222-4222-8222-bbbbbbbb133450',
+  name: 'Temporada 2026',
+};
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

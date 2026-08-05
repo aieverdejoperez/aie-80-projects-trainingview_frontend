@@ -4,14 +4,12 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
+import * as zod from "zod";
 
+export const GetApiV1IntegrationsGarminAuthUrlResponse = zod.unknown();
 
-export const GetApiV1IntegrationsGarminAuthUrlResponse = zod.unknown()
+export const GetApiV1IntegrationsGarminCallbackResponse = zod.unknown();
 
-export const GetApiV1IntegrationsGarminCallbackResponse = zod.unknown()
+export const DeleteApiV1IntegrationsGarminDisconnectResponse = zod.void();
 
-export const DeleteApiV1IntegrationsGarminDisconnectResponse = zod.void()
-
-export const PostApiV1IntegrationsGarminWebhookResponse = zod.unknown()
-
+export const PostApiV1IntegrationsGarminWebhookResponse = zod.unknown();

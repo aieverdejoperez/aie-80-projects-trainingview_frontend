@@ -51,7 +51,10 @@ function fakeProvider(rounds: Array<ProviderTurn | Error>): SikuModelProvider & 
   return provider;
 }
 
-const ATHLETE = { profile: { sports: [{ sport: 'swimming', main: true }] }, upcoming: null };
+const ATHLETE = {
+  profile: { sports: [{ sport: 'swimming', main: true }] },
+  upcoming: null,
+};
 
 function slots(t1: SikuModelProvider, t2: SikuModelProvider) {
   return {

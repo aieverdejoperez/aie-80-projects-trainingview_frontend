@@ -20,13 +20,24 @@ const LOAD: AthleteLoad = {
   ramp_rate: 4,
   sessions_7d: 4,
   tss_7d: 420,
-  last_session: { date: '2026-07-04', sport: 'swimming', tss: 85, duration_min: 45 },
+  last_session: {
+    date: '2026-07-04',
+    sport: 'swimming',
+    tss: 85,
+    duration_min: 45,
+  },
 };
 
 describe('handleAthleteGetLoad', () => {
   it('devuelve la carga podada cuando el lector la trae', async () => {
     const out = await handleAthleteGetLoad({ getLoad: async () => LOAD });
-    expect(out).toMatchObject({ tsb: -13, ctl: 82, atl: 95, sessions_7d: 4, tss_7d: 420 });
+    expect(out).toMatchObject({
+      tsb: -13,
+      ctl: 82,
+      atl: 95,
+      sessions_7d: 4,
+      tss_7d: 420,
+    });
     expect(out.last_session).toMatchObject({ sport: 'swimming', tss: 85 });
   });
 
@@ -75,7 +86,10 @@ interface Captured {
   tools: Array<{ name: string }>;
 }
 
-function mockAnthropic(msg: Anthropic.Message): { anthropic: Anthropic; calls: Captured[] } {
+function mockAnthropic(msg: Anthropic.Message): {
+  anthropic: Anthropic;
+  calls: Captured[];
+} {
   const calls: Captured[] = [];
   const anthropic = {
     messages: {
@@ -88,10 +102,14 @@ function mockAnthropic(msg: Anthropic.Message): { anthropic: Anthropic; calls: C
   return { anthropic, calls };
 }
 
-async function offeredTools(sikuData?: { getLoad: () => Promise<AthleteLoad | null> }) {
+async function offeredTools(sikuData?: {
+  getLoad: () => Promise<AthleteLoad | null>;
+}) {
   const { anthropic, calls } = mockAnthropic(textMessage('Hola.'));
   const events: SSEEvent[] = [];
-  const writer = { send: (e: SSEEvent) => events.push(e) } as unknown as SSEWriter;
+  const writer = {
+    send: (e: SSEEvent) => events.push(e),
+  } as unknown as SSEWriter;
   await runSikuLoop({
     anthropic,
     systemPrompt: 'p',

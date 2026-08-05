@@ -38,7 +38,9 @@ const post = (id: string, body?: unknown) =>
   });
 
 const del = (id: string) =>
-  fetch(`http://localhost/api/v1/activities/${id}/result`, { method: 'DELETE' });
+  fetch(`http://localhost/api/v1/activities/${id}/result`, {
+    method: 'DELETE',
+  });
 
 describe('MSW resultado de actividad · POST /activities/{activityId}/result', () => {
   // ─── CA-R12-001: cuerpo vacío → 201 sin métricas en el eco ─────────────────
