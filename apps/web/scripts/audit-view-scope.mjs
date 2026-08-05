@@ -19,6 +19,11 @@ const head = process.env.VIEW_SCOPE_HEAD || 'HEAD';
 // de diseño), en vez del diff base...head.
 const STAGED = process.argv.includes('--staged');
 
+// Fuera del alcance del guard: `.agents/` es utillaje de agentes (hooks, skills,
+// configuración de MCP), no una capa de la app. No hay contrato ni mock que proteger
+// ahí, y sus scripts `.ps1` no encajan en una lista blanca pensada por extensión.
+const OUT_OF_SCOPE = [/^\.agents\//];
+
 // Ficheros que el rol de diseño SÍ puede tocar.
 const ALLOW = [
   /-view\.tsx$/,
@@ -50,7 +55,9 @@ try {
   process.exit(2);
 }
 
-const violations = changed.filter((f) => !ALLOW.some((re) => re.test(f)));
+const violations = changed
+  .filter((f) => !OUT_OF_SCOPE.some((re) => re.test(f)))
+  .filter((f) => !ALLOW.some((re) => re.test(f)));
 
 if (violations.length === 0) {
   console.log(
