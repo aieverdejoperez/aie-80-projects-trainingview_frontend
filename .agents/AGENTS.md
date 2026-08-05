@@ -1,110 +1,210 @@
-# Reglas Permanentes de Conducta e Ingeniería — TrainingView (Workspace .agents/AGENTS.md)
+# Reglas de trabajo — frontend TrainingView
 
-Cualquier asistente de IA que opere en este workspace DEBE cumplir strictly con las siguientes reglas para garantizar la máxima calidad, prevenir regresiones y evitar destrozos visuales o de código:
+Para **cualquier agente de IA** que opere en este repo (Antigravity, agy CLI, Claude Code,
+Codex, Cursor…). Léelo entero antes de tocar código.
 
----
-
-## 1. Protocolo Obligatorio de Análisis Previo (Cero Ceguera de Código)
-- **Inspección Previa Innegociable**: Antes de modificar o importar cualquier pantalla de Figma, la IA DEBE leer e inspeccionar minuciosamente los archivos originales del codebase (`features/<modulo>/`, `lib/routes/`, contratos Zod, DTOs C# y vistas existentes). Está PROHIBIDO asumir estructuras o inventar código sin entender primero la arquitectura actual.
-
----
-
-## 2. Fidelidad 1:1 Pixel-Perfect Fiel a Figma (Cero Aproximaciones)
-- **Réplica 1:1 Absoluta**: Al recibir una URL, nodo o captura de Figma, la IA DEBE replicar con exactitud pixel-perfect cada detalle visual (tarjetas verticales, cápsulas `rounded-[18px]`, iconografía deportiva exacta `SportGlyph`, letras de días `L, M, X, J, V, S, D`, círculos activos `bg-[var(--color-primary)]` y paddings). Está ESTRICTAMENTE PROHIBIDO simplificar, omitir elementos o hacer aproximaciones genéricas que difieran de la captura de Figma.
-- **Regla Estricta de Contraste (Cero Verde sobre Verde)**: Texto e iconos sobre fondos suaves (`bg-[var(--color-primary-soft)]`, `bg-[var(--color-accent)]` o color-mix) van SIEMPRE en negro onyx (`--color-text-strong` / `#1a1c1d`). Prohibido usar texto o iconos verdes sobre fondo verde suave.
-- **Estandarización Absoluta de Tamaños de Texto y Jerarquía Tipográfica**:
-  - Encabezados de Sección / Eyebrows: `text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider` en todos los apartados y pestañas sin excepción.
-  - Textos de Cuerpo, Comentarios y Tarjetas SIKU: `text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed`.
+> **Por qué este archivo es autocontenido.** La resolución de reglas camina desde el
+> directorio actual **hasta la raíz del repo git**. `frontend/` es su propio repo, así que
+> al trabajar aquí **nunca se lee** el `.agents/` del workspace padre. Todo lo que necesitas
+> está en este archivo y en `.agents/skills/`.
 
 ---
 
-## 3. Estructura de Trabajo Multi-Especialista por Fases (Equipo de Ingeniería Virtual)
+## 0. Precedencia — qué manda sobre qué
 
-Toda tarea o refactorización DEBE ejecutarse con la coordinación de 5 roles virtuales especializados trabajando en fases secuenciales sin fallo:
+1. `handbook/` (repo hermano) — doctrina de equipo, SDD, Jira, boundaries.
+2. `frontend/CLAUDE.md` — trampas operativas concretas de este repo. **Manda sobre este archivo.**
+3. Este archivo + `.agents/skills/`.
+4. Memoria local del agente. **Nunca** sobrescribe lo anterior.
 
-### 👤 Rol 1: UI/UX & Figma Specialist
-- Extrae y maqueta pixel-perfect cada elemento visual de Figma.
-- Garantiza la coherencia total de botones, iconos, tarjetas, badges, micro-interacciones y tokens semánticos.
-
-### 👤 Rol 2: Frontend Architect
-- Mantiene la arquitectura modular dividiendo modales/vistas complejas en sub-componentes dedicados (<300 líneas por archivo).
-- Enfuerza la regla **View / Container Split (Regla B8)** y el uso de primitivas canónicas (`ZoneBadge`, `SportGlyph`, `Button`, `Input`).
-- Elimina cualquier redundancia de código o estilos inline prohibidos.
-
-### 👤 Rol 3: Backend & API Contract Lead
-- Valida y sincroniza 1:1 los contratos Zod (`features/<feature>/api/contracts/`) con los DTOs C# en .NET Core (`src/Modules/<Modulo>/Application/`).
-- Cablea los hooks de TanStack Query (`useMutation`/`useQuery`) con los endpoints `/api/v1/...` reales o MSW cuando corresponda.
-- PROHIBIDO dejar botones "mantequilla" o formularios desconectados.
-
-### 👤 Rol 4: QA & Boundary Auditor
-- Ejecuta la verificación técnica rigurosa (`npm run typecheck`, `npm run verify:all`, `npm run boundaries:audit`).
-- Comprueba que no existan errores de compilación TypeScript, importaciones cruzadas prohibidas o violaciones de arquitectura.
-
-### 👤 Rol 5: Supervisor de Calidad Final (Gatekeeper Inflexible)
-- **Inspección Inflexible Anti-Fallos**: Antes de dar por finalizada cualquier tarea o entregar la respuesta, el Supervisor realiza un barrido integral para certificar:
-  1. Que NADA esté roto, incompleto o con comportamiento estúpido/incoherente.
-  2. Que los formularios y bloques manuales funcionen, validen y persistan la información correctamente.
-  3. Que la tipografía, tamaños de texto y paleta cromática sean 100% homogéneos en todos los apartados.
-  4. Que todo el trabajo esté commiteado y pusheado a la rama remota autorizada (`origin/laurent`).
+⚠️ **Arquitectura real vs objetivo.** La arquitectura de este repo es **Feature-Sliced
+Design tal y como está en el código**: `features/<dominio>/{api,components}` con pares
+`*-view.tsx` / `*-container.tsx`, lectura con `useQuery` y mutación con `useMutation`.
+**No hay Server Actions** (existe un único `actions.ts` en todo el repo, y es la excepción).
+Cualquier documento que describa una arquitectura *server-first* es un objetivo
+**NO ADOPTADO** (`handbook/decisions/2026-07-001-arquitectura-frontend-real-vs-objetivo.md`).
+**Prohibido usarlo para justificar refactors.**
 
 ---
 
-## 4. Reglas Innegociables de UI / Figma (Evitar Destrozos de Diseño)
-- **Cero Hex Literales**: Prohibido hardcodear colores hex (`#FFFFFF`, `#000000`, etc.) fuera de `shared/design/` y colecciones inmutables (`Sport Colors`, `Zone Colors`). Todo color debe usar tokens semánticos del tema (`Color/Surface/*`, `Color/Text/*`, etc.).
-- **Trazabilidad 1:1 con Figma**: Frames `R[NNN].C[NNN]-<slug>` y componentes `CMP-R[NNN].C[NNN]-<area>-<nombre>`.
-- **Reuso Obligatorio de Componentes Canónicos**: Consultar siempre `CANONICAL_COMPONENTS.md`. PROHIBIDO duplicar botones, logos, headers o selectores existentes.
-- **Cumplimiento de Primitivas (Guards B4, B5, B6)**:
-  - B4: Prohibido `<button>` JSX crudo fuera de `shared/ui/primitives/button.tsx`.
-  - B5: Prohibido `<input>` JSX crudo fuera de `shared/ui/primitives/`.
-  - B6: Prohibido `useForm()` crudo de RHF; obligatorio usar `use-typed-form.ts`.
-- **View / Container Split (Regla B8)**: Los componentes `*-view.tsx` son exclusivamente de presentación (props in, events out). PROHIBIDO importar `api/` o hacer fetching de datos dentro de un `*-view.tsx`. La orquestación va en `*-container.tsx`.
+## 1. Análisis previo obligatorio (cero ceguera de código)
+
+Antes de modificar o importar cualquier pantalla: leer los archivos reales
+(`features/<modulo>/`, `lib/routes/`, contratos Zod, vistas existentes). **Prohibido asumir
+estructuras o inventar código sin entender antes la arquitectura actual.**
 
 ---
 
-## 5. Integración Real FE ↔ BE (Cero Mocks Superficiales en UI)
-- **Cero Botones/Acciones Mantequilla**: Todo botón o elemento interactivo nuevo DEBE tener su contrato de API Zod y wiring de TanStack Query (`useMutation`/`useQuery`) completamente integrado.
-- **Conexión Directa con Backend**:
-  - Si el endpoint existe en .NET (`AppApi` o `BackofficeApi`), se conecta directamente a `/api/v1/...`.
-  - Si no existe aún, se declara el contrato Zod idéntico al DTO C# esperado, se implementa la slice vertical real en el backend (`src/Modules/<Modulo>/Application/...`) y se usa MSW como capa de red temporal únicamente mientras se despliega la API.
-- **Coincidencia de Contratos Zod ↔ DTO C#**: Cualquier divergencia campo por campo entre el schema Zod de frontend y el DTO C# del backend es un bug.
+## 2. Figma — el protocolo está en un skill, no aquí
+
+Cualquier trabajo de maquetación se rige por **`.agents/skills/figma-implementation/`**.
+Es obligatorio y tiene prioridad sobre la intuición visual.
+
+**La regla de oro:** el diseño se **lee** con la herramienta MCP `get_figma_data`. **Nunca**
+se maqueta "a ojo" desde un screenshot. Si el MCP de Figma no está disponible, **hay que
+decirlo y parar** — no se improvisa el diseño ni se deduce de una captura.
+
+> Histórico: el 100% de los bugs de fidelidad detectados en QA venían de implementar desde
+> una captura en vez de leer las medidas reales.
+
+**Completitud:** al recibir una URL o nodo, se implementa **el frame entero**. Prohibido
+maquetar una sección suelta y dejar el resto sin revisar.
 
 ---
 
-## 6. Gobernanza de Git y Flujo de Aprobación por Roles
-- **PROHIBIDO hacer merge directo a `main`**: Todo el trabajo se realiza en la rama de la User Story (`TV-NNN_feature/<slug>`) y se integra en **`beta`**.
-- **Supervisión Backend (Carles Siles - CTO)**: Revisa y valida la arquitectura backend, bounded contexts, contratos de API y migraciones EF Core.
-- **Revisión Funcional y UI/UX (Martí)**: Inspecciona la rama en vivo para comprobar la fidelidad visual con Figma, experiencia de usuario y correcto funcionamiento interactivo de botones y flujos.
-- **Aprobación Final y Release (Pedro - Release Manager)**: Solo cuando Carles y Martí hayan otorgado el OK explícito, Pedro autoriza y ejecuta el merge `beta` → `main`.
-- **Protección Multiagente**: PROHIBIDO ejecutar `git reset --hard`, `git clean -fd`, `git restore .` ni `git push --force`.
+## 3. Color — tokens, no hexadecimales
+
+Se lee el color exacto de Figma y **se mapea al token semántico** de
+`app/theme.css` / `app/brand-tokens.css`:
+
+```
+Figma #CCFF00  →  var(--color-primary)          ✅
+Figma #CCFF00  →  bg-[#CCFF00]                   ❌ lo bloquea tokens:audit
+Figma #CCFF00  →  text-lime-400                  ❌ aproximación genérica
+```
+
+- **Prohibido el hex literal** fuera de `shared/design/` y las colecciones inmutables
+  (Sport Colors, Zone Colors). El guard `tokens:audit` de CI lo bloquea: un commit con hex
+  no pasa.
+- **Prohibida la aproximación genérica de Tailwind** (`text-emerald-400`, `text-slate-400`).
+  Si no existe token equivalente **se añade el token** — no se aproxima.
+- Zonas Z1–Z5: siempre `getZoneColorInfo(zone)` o la primitiva `ZoneBadge`.
+- **Contraste (cero verde sobre verde):** texto e iconos sobre fondos suaves
+  (`--color-primary-soft`, `--color-accent`, color-mix) van en negro onyx
+  (`var(--color-text-strong)`). Nunca verde sobre verde suave.
+
+**Jerarquía tipográfica** (sin excepciones, en todos los apartados y pestañas):
+- Eyebrows / encabezados de sección:
+  `text-xs font-bold text-[color:var(--color-text-faint)] uppercase tracking-wider`
+- Cuerpo, comentarios y tarjetas SIKU:
+  `text-xs font-semibold text-[color:var(--color-text-strong)] leading-relaxed`
 
 ---
 
-## 7. Arquitectura Modular y Cero Archivos Monolito
-- **Prohibición de Monolitos**: Está ESTRICTAMENTE PROHIBIDO crear componentes gigantes o monolíticos (>300 líneas) que contengan múltiples pestañas o sub-vistas inline.
-- **División Obligatoria por Pestañas / Sub-componentes**: Cualquier modal o vista compleja con múltiples pestañas o secciones (ej. `SessionDetailModal`) DEBE modularizarse en una carpeta dedicada (`components/<nombre>-tabs/` o similar) con un archivo independiente por cada sub-pestaña (ej. `session-detail-resumen-tab.tsx`, `session-detail-siku-tab.tsx`, etc.).
-- **Orquestadores Limpios**: El componente principal debe ser un orquestador ligero (<150 líneas) que componga las sub-pestañas modulares.
+## 4. Guards que CI hace cumplir
+
+`npm run verify:all` audita esto. Si lo incumples no pasa ni el pre-push ni CI.
+
+| Guard | Regla |
+|---|---|
+| **B1** | Una feature **no** importa de otra feature. El cableado va en `components/`. |
+| **B4** | Prohibido `<button>` JSX crudo fuera de `shared/ui/primitives/button.tsx`. |
+| **B5** | Prohibido `<input>` JSX crudo fuera de `shared/ui/primitives/`. |
+| **B6** | Prohibido `useForm()` crudo de RHF; usar `use-typed-form.ts`. |
+| **B8** | `*-view.tsx` es **solo presentación** (props in, events out). Prohibido importar `api/` o hacer fetching dentro de una view. La orquestación va en `*-container.tsx`. |
+| **B9** | Nada de rutas literales (`/season/...`). Usar los builders de `lib/routes/`. El guard también las detecta dentro de comentarios. |
+| tokens | Cero hex literales, cero clases de color estáticas (§3). |
+| route-slice | Ruta `app-screen` **con `slice`** exige el trío view/container/contract. |
+| view-authoring | Nada de copy ni rutas hardcodeadas: `useDict` y `ROUTES.*`. |
+
+**Reuso obligatorio de componentes canónicos**: consultar `CANONICAL_COMPONENTS.md`.
+Prohibido duplicar botones, logos, headers o selectores ya existentes.
+
+Trampas operativas que cuestan horas (Biome, MSW service worker, `real-app-modules.ts`,
+500 como estado): **`.agents/skills/frontend-guards/`**.
 
 ---
 
-## 8. Gobernanza de CI/CD, Control de Versiones y Pipeline de Calidad
+## 5. Nada de botones mantequilla
 
-### 🛡️ 8.1 Control de Versiones y Convención de Commits
-- **Rama de Trabajo Activa**: Todo desarrollo o asistencia de la IA debe registrarse y sincronizarse en la rama remota autorizada (`laurent` ➔ `origin/laurent`).
-- **Nomenclatura de Commits (Conventional Commits)**:
-  - `feat(<modulo>): ...` — Nueva funcionalidad visual o lógica.
-  - `fix(<modulo>): ...` — Corrección de un fallo visual, contrato Zod o comportamiento.
-  - `style(<modulo>): ...` — Ajustes pixel-perfect, refinamiento de tokens o estandarización tipográfica.
-  - `refactor(<modulo>): ...` — Reestructuración modular o división de archivos monolito.
-  - `test(<modulo>): ...` — Añadir o actualizar pruebas de frontend o contratos.
-- **Protección Antidestrucción de Historial**: Está PROHIBIDO usar `git push --force`, `git reset --hard` o alterar ramas compartidas (`beta`, `main`).
+Todo elemento interactivo nuevo (botón, filtro, pill, modal, guardar) **debe** tener su
+contrato Zod y su wiring de TanStack Query (`useMutation`/`useQuery`) conectado a
+`/api/v1/...` real o a MSW.
 
-### 🚀 8.2 Pipeline Automático de CI/CD (Continuous Integration / Deployment)
-- **Cero Integración con Errores**: Ningún commit se considerará apto para integración si no supera de forma limpia los siguientes pasaportes de CI/CD:
-  1. `npm run typecheck` ➔ **0 errores de TypeScript**.
-  2. `npm run verify:all` / `npm run boundaries:audit` ➔ **0 violaciones de boundaries entre bounded contexts**.
-  3. `npm run build` ➔ **Compilación limpia de producción Next.js sin advertencias críticas**.
-- **Manejo de Hooks de Pre-commit / Pre-push**: Si existen bloqueos por scripts locales de linter en el entorno de desarrollo, la IA debe certificar manualmente la sanidad del código con `npm run typecheck` antes de ejecutar `git commit --no-verify` y `git push --no-verify origin laurent`.
+- Si el endpoint existe en .NET (`AppApi`/`BackofficeApi`) → se conecta directo.
+- Si no existe → se declara el contrato Zod idéntico al DTO C# esperado y se usa MSW como
+  capa de red temporal. Cualquier divergencia campo a campo Zod ↔ DTO C# **es un bug**.
+- **Fixtures con contexto real**: arrays con ≥1 elemento, `sport` y colores rellenos. Un
+  fixture con arrays vacíos no vale como verificación de una pantalla Figma compleja.
 
-### 🚦 8.3 Despliegue en Entornos de Staging y Producción (Release Gatekeeping)
-- **Despliegue a Staging (`beta`)**: Todo código probado y verificado se integra en `beta` tras la validación de Martí (UI/UX) y Carles Siles (CTO).
-- **Despliegue a Producción (`main`)**: Exclusivo para Pedro (Release Manager). Se ejecuta mediante pipeline automatizado solo después del paso limpio por Staging y la verificación completa de CI/CD.
+---
+
+## 6. Modularidad — cero monolitos
+
+- **Prohibidos** los componentes >300 líneas con varias pestañas o sub-vistas inline.
+- Toda vista o modal complejo (ej. `SessionDetailModal`) se divide en carpeta dedicada
+  (`components/<nombre>-tabs/`) con un archivo por sub-pestaña.
+- El componente principal es un **orquestador ligero (<150 líneas)** que compone.
+
+---
+
+## 7. Git
+
+- Rama de integración: **`beta`**. Una rama por User Story (`TV-NNN_feature/<slug>`); las
+  subtareas son commits. Nunca se pushea directo a `main` (solo Pedro mergea `beta`→`main`).
+  Prohibidas las ramas con prefijo de agente (`claude/`, `codex/`, `ai/`, `bot/`).
+- **Prohibido**, sin permiso explícito del usuario — el working tree es **compartido** con
+  otros agentes y con la persona editando en su IDE:
+  ```
+  git reset --hard    git clean -f/-fd    git checkout -- .    git restore .
+  git stash drop      git stash clear     git branch -D        git push --force
+  ```
+  Alternativas: `git reset --soft`, `git revert`, `git checkout -- <ruta exacta>`,
+  o `git worktree add ../tv-<tarea> <rama>`.
+- Antes de cualquier operación amplia: `git status` y confirmar que lo modificado es tuyo.
+- Commits en español, imperativos, atómicos: `feat(<modulo>): (TV-NNN) ...`.
+  Tipos: `feat` · `fix` · `style` (pixel-perfect/tokens) · `refactor` · `test`.
+- **Nunca** añadir `Co-Authored-By`.
+- **PROHIBIDO `--no-verify`** en cualquier forma (`git commit --no-verify`,
+  `git push --no-verify`). Si un hook falla, **se arregla la causa**. Saltarse el gate no es
+  una opción disponible: un hook `PreToolUse` bloquea estos comandos automáticamente.
+
+---
+
+## 8. Equipo virtual de 5 roles
+
+Toda tarea no trivial se ejecuta recorriendo estos 5 roles en orden:
+
+1. **UI/UX & Figma** — extrae medidas reales con `get_figma_data` y maqueta. Garantiza
+   coherencia de botones, iconos, tarjetas, badges y tokens.
+2. **Frontend Architect** — modulariza (<300 líneas), impone B8 y las primitivas canónicas
+   (`ZoneBadge`, `SportGlyph`, `Button`, `Input`). Elimina redundancias.
+3. **Backend & API Contract** — sincroniza Zod ↔ DTO C#, cablea TanStack Query.
+4. **QA & Boundary Auditor** — ejecuta `typecheck`, `verify:all`, `lint`.
+5. **Gatekeeper** — rellena la Definition of Done de §9. No delega en los anteriores:
+   **verifica** que nada quede roto, incompleto o incoherente.
+
+---
+
+## 9. Definition of Done — obligatoria en la respuesta final
+
+> Esta checklist **se copia y se rellena** al cerrar cualquier tarea. Una casilla no marcada
+> significa **tarea no terminada**, y hay que decirlo en vez de dar el trabajo por hecho.
+> Está prohibido reportar "hecho" con casillas sin marcar o sin salida real pegada.
+
+```
+- [ ] Alcance: TODAS las secciones del frame/tarea, listadas una a una
+- [ ] Diseño leído con get_figma_data (no desde captura)   → nodeId: ______
+- [ ] npm run typecheck   → 0 errores        (pegar salida real)
+- [ ] npm run verify:all  → 0 violaciones    (pegar salida real)
+- [ ] npm run lint        → limpio           (desde apps/web, NO desde la raíz)
+- [ ] Cada control interactivo con handler real / useMutation (cero mantequilla)
+- [ ] Pantalla navegada en :3100 con datos MSW NO vacíos
+- [ ] Sin hex literales; colores vía var(--color-*)
+- [ ] Archivos <300 líneas; orquestadores <150
+- [ ] PENDIENTE / NO HECHO (declararlo explícitamente con motivo): ______
+```
+
+**Reglas de honestidad:**
+- Si algo no se ha podido verificar, **se dice** — no se marca la casilla.
+- Si una sección quedó sin implementar, se nombra y se explica por qué.
+- **No se inventa la salida de un comando.** Si no se ejecutó, se declara.
+
+---
+
+## 10. Gates antes de subir
+
+Desde `frontend/`:
+
+```bash
+npm run typecheck
+npm run lint          # Biome desde el subproyecto, NUNCA desde la raíz (§ frontend-guards)
+npm run verify:all
+npx vitest run        # desde apps/web
+```
+
+Si el pre-push falla por trabajo ajeno en curso: **no lo borres ni lo apartes** — dilo, o
+trabaja en un worktree.
+
+CI ejecuta esos mismos comandos **desde la raíz**: si añades un script en `apps/web`, añade
+también su passthrough en el `package.json` raíz o CI morirá con *"Missing script"*.
