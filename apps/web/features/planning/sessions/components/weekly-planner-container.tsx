@@ -9,7 +9,7 @@ import {
   useSeasonListQuery,
 } from '@/features/planning/seasons';
 import { useSportsQuery } from '@/shared/sports-catalog';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import {
@@ -102,7 +102,7 @@ export function WeeklyPlannerContainer({
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('');
 
   useEffect(() => {
-    if (!selectedLibrarySportId && librarySportsList.length > 0) {
+    if (!selectedLibrarySportId && librarySportsList.length > 0 && librarySportsList[0]) {
       setSelectedLibrarySportId(librarySportsList[0].id);
     }
   }, [librarySportsList, selectedLibrarySportId]);
