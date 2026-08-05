@@ -16,6 +16,7 @@
 // sin identidad visual es un defecto menor; un deporte disfrazado de otro es una
 // mentira que el usuario no puede detectar.
 
+import { DEFAULT_SPORT_COLORS } from '@/shared/design/tokens';
 import type { SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import type { Sport } from './sports.contract';
 
@@ -128,18 +129,7 @@ export function sportColor(sport: Pick<Sport, 'colorHex'> | null | undefined): s
   return sportColorFromHex(sport?.colorHex);
 }
 
-export const DEFAULT_SPORT_COLORS: Record<string, string> = {
-  running: '#1E824C',
-  cycling: '#CF5F13',
-  swimming: '#1D62B8',
-  trail: '#7C3AED',
-  strength: '#7C4F35',
-  triathlon: '#06B6D4',
-  kayak: '#14B8A6',
-  canoe: '#0284C7',
-  yoga: '#EC4899',
-  climbing: '#8B5CF6',
-};
+export { DEFAULT_SPORT_COLORS };
 
 export function defaultSportColor(sport: string | null | undefined): string {
   if (!sport) return NEUTRAL_SPORT_COLOR;
