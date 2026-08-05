@@ -695,9 +695,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 										{row.entityType && row.entity ? (
 											<button
 												type="button"
-												onClick={() => openEdit(row.entityType!, row.entity!)}
+												onClick={() => {
+													if (hasChildren) toggleExpand(row.id);
+													else openEdit(row.entityType!, row.entity!);
+												}}
 												className={cn(
-													"flex items-center gap-1.5 text-left transition-colors hover:text-[color:var(--color-primary)] hover:underline cursor-pointer",
+													"flex items-center gap-1.5 text-left transition-colors hover:text-[color:var(--color-text-strong)] cursor-pointer font-medium",
 													row.meta &&
 														"isActive" in row.meta &&
 														!row.meta.isActive
