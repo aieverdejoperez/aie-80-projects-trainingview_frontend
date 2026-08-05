@@ -3,7 +3,6 @@
 import { useCatalog } from "@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context";
 import {
 	CreateDisciplineRequestSchema,
-	CreateExerciseDefinitionRequestSchema,
 	CreateExerciseRequestSchema,
 	CreateExerciseVariantRequestSchema,
 	CreateFactorRequestSchema,
@@ -38,13 +37,14 @@ import {
 } from "@/features/admin/api/contracts/training-factor-categories.contract";
 import { logError } from "@/lib/log-error";
 import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useId, useState } from "react";
 import { Icon } from "@shared/ui";
 import { cn } from "@shared/utils/cn";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
 import {
+	Field,
 	MultiSelectField,
-	Option,
+	type Option,
 	SelectField,
 } from "./sports-catalog-form/fields";
 import { useCatalogFormOptions } from "./sports-catalog-form/use-catalog-form-options";
@@ -176,7 +176,7 @@ export function SportsCatalogFormModal({
 		>,
 	) => {
 		setNestedCreateEntity(entity);
-		setNestedInitialData(data);
+		setNestedInitialData(data ?? null);
 	};
 
 	// Hidrata el form al abrir (edición → valores actuales · creación → vacío).

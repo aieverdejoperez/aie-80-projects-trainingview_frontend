@@ -5,7 +5,7 @@ import {
 	type RoleCatalogTextRecord,
 	fetchRoleCatalog,
 } from "@/features/admin/api/contracts/identity-catalog.contract";
-import { fetchRolePermissionAssignments } from "@/features/admin/api/contracts/role-permissions.contract";
+import { type RolePermissionAssignment, fetchRolePermissionAssignments } from "@/features/admin/api/contracts/role-permissions.contract";
 import {
 	type UserAuditLogPageResponse,
 	type UserDetailUnavailableTabResponse,
@@ -1654,11 +1654,7 @@ function RolePreviewCard({
 	roleCode: string;
 	roleInfo?: RoleCatalogTextRecord;
 }) {
-	const [permissions, setPermissions] = useState<
-		import(
-			"@/features/admin/api/contracts/role-permissions.contract",
-		).RolePermissionAssignment[]
-	>([]);
+	const [permissions, setPermissions] = useState<RolePermissionAssignment[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {

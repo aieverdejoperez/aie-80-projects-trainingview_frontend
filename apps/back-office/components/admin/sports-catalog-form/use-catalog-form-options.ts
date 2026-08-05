@@ -1,12 +1,12 @@
 import { useMemo } from "react";
+import type { CatalogEntity } from "@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context";
 import type {
-	Entity,
 	Exercise,
 	Factor,
 	Metric,
 	MetricUnitDefinition,
 	Sport,
-} from "../../api/contracts/sports-catalog";
+} from "@/features/admin/api/contracts/sports-catalog.contract";
 import type { Option } from "./fields";
 
 export function useCatalogFormOptions({
@@ -20,7 +20,7 @@ export function useCatalogFormOptions({
 	metricUnitDefinitions,
 	metricUnitDisplayByCode,
 }: {
-	entity: Entity;
+	entity: CatalogEntity;
 	sportId: string;
 	exerciseId: string;
 	exercises: Exercise[];

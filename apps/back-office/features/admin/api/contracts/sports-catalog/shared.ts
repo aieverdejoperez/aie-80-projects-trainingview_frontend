@@ -39,7 +39,7 @@
 
 import { apiClient } from "@shared/api";
 import { z } from "zod";
-import { readBackofficeJson } from "./api-error";
+import { readBackofficeJson } from "../api-error";
 
 export const GROUP = "backoffice/sports-catalog";
 export const CatalogCodeSchema = z
