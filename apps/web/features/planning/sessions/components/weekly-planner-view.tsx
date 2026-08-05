@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SeasonSelector } from '../../seasons/components/season-selector';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
 
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -594,37 +593,40 @@ function LibraryPanel({
   };
 
   return (
-    <aside className="flex w-[340px] shrink-0 flex-col rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 gap-3.5 overflow-hidden shadow-md transition-all duration-300">
-      {/* Header — 1:1 Figma Screenshot */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2.5">
-          <Layers size={22} className="text-[color:var(--color-text-strong)]" />
-          <span className="text-base font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
-            Biblioteca Sesiones
+    // Panel COMPRIMIDO: la biblioteca es un carril de apoyo, no la pantalla. Antes ocupaba
+    // 340 px con tarjetas de 84 y 66 px de alto y radios de 18-24 — se comía el ancho de la
+    // semana y sólo cabían tres sesiones. Ahora entra el doble de contenido en menos sitio.
+    <aside className="flex w-[268px] shrink-0 flex-col gap-2 overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5 shadow-xs transition-all duration-300">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Layers size={15} className="text-[color:var(--color-text-strong)]" />
+          <span className="text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-text-strong)]">
+            Biblioteca
           </span>
         </div>
         <Button
           variant="ghost"
           eventId="planning.session.create"
           onClick={onClose}
-          className="flex size-[36px] items-center justify-center rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-border)] p-0 transition-all hover:rotate-90 duration-200"
+          className="flex size-[24px] items-center justify-center rounded-[7px] bg-[color:var(--color-surface-inset)] p-0 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-border)]"
         >
-          <X size={18} strokeWidth={2} />
+          <X size={13} strokeWidth={2.25} />
         </Button>
       </div>
 
-      {/* 4 Sport Filter Cards — 1:1 Match with user image */}
-      <div className="flex items-center gap-1.5 w-full">
+      {/* Filtro de deporte: tiras de 44 px con el icono y la etiqueta debajo (antes 84 px). */}
+      <div className="flex w-full items-center gap-1">
         <Button
           variant="ghost"
           eventId="planning.session.create"
           onClick={handlePrevSport}
-          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90"
+          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={14} />
         </Button>
 
-        <div className="grid grid-cols-4 gap-2 flex-1">
+        <div className="grid flex-1 grid-cols-4 gap-1">
           {sportsList.map((sport) => {
             const isActive =
               sport.id === selectedSportId ||
@@ -641,20 +643,20 @@ function LibraryPanel({
                 aria-pressed={isActive}
                 style={isActive ? { backgroundColor: sportColor } : undefined}
                 className={cn(
-                  'flex flex-col items-center justify-between gap-1.5 rounded-[18px] py-3.5 px-1 transition-all duration-200 active:scale-95 text-center h-[84px] w-full border-0',
+                  'flex h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[9px] border-0 px-0.5 py-1 text-center transition-all duration-200 active:scale-95',
                   isActive
-                    ? 'text-white shadow-sm'
+                    ? 'text-white shadow-2xs'
                     : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/50 hover:text-[color:var(--color-text-strong)]',
                 )}
               >
                 <SportGlyph
                   name={getSportGlyph(sport.sportId) as never}
-                  size={26}
+                  size={17}
                   className={isActive ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
                 />
                 <span
                   className={cn(
-                    'text-xs font-bold leading-none truncate w-full text-center',
+                    'w-full truncate text-center text-2xs font-bold leading-none',
                     isActive ? 'text-white' : 'text-[color:var(--color-text-muted)]',
                   )}
                 >
@@ -669,19 +671,20 @@ function LibraryPanel({
           variant="ghost"
           eventId="planning.session.create"
           onClick={handleNextSport}
-          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90"
+          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
-          <ChevronRight size={18} />
+          <ChevronRight size={14} />
         </Button>
       </div>
 
       {/* Divider */}
-      <div className="h-px w-full bg-[color:var(--color-border)]/60 my-0.5" />
+      <div className="h-px w-full bg-[color:var(--color-border)]/60" />
 
-      {/* Library items list — Exactly 3 items 1:1 screenshot */}
-      <div className="flex flex-1 flex-col gap-2.5 max-h-[225px] overflow-y-auto pr-0.5 py-1">
+      {/* Listado: sin tope de alto propio — crece con la tarjeta del planificador y scrollea
+          dentro. Con `max-h-[225px]` sólo cabían tres sesiones aunque sobrara sitio. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
         {(libraryItems ?? []).length === 0 ? (
-          <div className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-[color:var(--color-text-muted)]">
+          <div className="flex flex-1 items-center justify-center px-3 py-6 text-center text-2xs text-[color:var(--color-text-muted)]">
             No hay sesiones en la biblioteca para este deporte.
           </div>
         ) : (
@@ -705,30 +708,27 @@ function LibraryPanel({
                   onCreateSession?.(item);
                 }
               }}
-              className="group flex cursor-grab active:cursor-grabbing items-center gap-3 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs hover:border-[color:var(--color-label)] active:translate-y-0 active:scale-[0.98] shadow-2xs h-[66px] shrink-0"
+              className="group flex h-[42px] shrink-0 cursor-grab items-center gap-1.5 rounded-[9px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 transition-colors duration-150 hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] active:cursor-grabbing active:scale-[0.99]"
             >
               <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
 
-              {/* Light gray rounded square for sport icon */}
-              <span className="flex size-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[color:var(--color-surface-inset)] transition-transform group-hover:scale-105">
-                <SportGlyph
-                  name={getSportGlyph(item.sportId ?? 'swimming') as never}
-                  size={22}
-                  className="text-[color:var(--color-text-strong)]"
-                />
-              </span>
+              <SportGlyph
+                name={getSportGlyph(item.sportId ?? 'swimming') as never}
+                size={16}
+                className="shrink-0 text-[color:var(--color-text-strong)]"
+              />
 
-              {/* Title & Detail */}
+              {/* Título y detalle */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-[color:var(--color-text-strong)] leading-tight">
+                <p className="truncate text-xs font-bold leading-tight text-[color:var(--color-text-strong)]">
                   {item.title}
                 </p>
-                <p className="truncate text-xs font-medium text-[color:var(--color-text-muted)] mt-0.5">
+                <p className="truncate text-2xs font-medium leading-tight text-[color:var(--color-text-muted)]">
                   {item.detail}
                 </p>
               </div>
 
-              {/* Plus button inside light gray rounded square */}
+              {/* Añadir al día */}
               <Button
                 variant="ghost"
                 eventId="planning.session.create"
@@ -736,9 +736,13 @@ function LibraryPanel({
                   e.stopPropagation();
                   onCreateSession?.(item);
                 }}
-                className="flex size-[36px] shrink-0 items-center justify-center rounded-[12px] bg-[color:var(--color-surface-inset)] border border-transparent p-0 hover:bg-[color:var(--color-border)] hover:scale-105 transition-all"
+                className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] border border-transparent bg-[color:var(--color-surface-inset)] p-0 transition-colors hover:bg-[color:var(--color-border)]"
               >
-                <Plus size={18} strokeWidth={2} className="text-[color:var(--color-text-strong)]" />
+                <Plus
+                  size={13}
+                  strokeWidth={2.25}
+                  className="text-[color:var(--color-text-strong)]"
+                />
               </Button>
             </div>
           ))
@@ -1012,8 +1016,6 @@ function DiscardSessionDialog({
 // ─── Main View ─────────────────────────────────────────────────────────────────
 
 export function WeeklyPlannerView({
-  currentSeasonName,
-  seasons,
   nextSession,
   load,
   sessions,
@@ -1037,7 +1039,9 @@ export function WeeklyPlannerView({
 }: WeeklyPlannerViewProps) {
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
-  const [libraryOpen, setLibraryOpen] = useState(false);
+  // La Biblioteca de Sesiones arranca ABIERTA: es de donde se arrastran las sesiones a la
+  // semana, así que el flujo principal del planificador no puede empezar detrás de un clic.
+  const [libraryOpen, setLibraryOpen] = useState(true);
 
   // ── Tirar arrastrando fuera de los días ─────────────────────────────────────
   /** Sesión que se está arrastrando ahora mismo (null = no hay arrastre). */
@@ -1151,68 +1155,70 @@ export function WeeklyPlannerView({
       {/* ══════════════════════════════════════════════════════════════════
           HEADER — Figma SVG2 (Idéntica posición en Programación, Semana y Mes)
       ═══════════════════════════════════════════════════════════════════ */}
-      <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
+      {/* Rejilla de 3 columnas con laterales `minmax(0,1fr)`: el hueco sobrante se reparte
+          EXACTO entre izquierda y derecha, así que la columna central cae en el eje de la
+          tarjeta pase lo que pase con el título o el botón.
+          `1fr` a secas NO vale: su mínimo implícito es `min-content`, y como el título mide
+          más que "Nueva sesión", su columna se comía de más y empujaba las pestañas a la
+          derecha. Tampoco vale `absolute left-1/2` sobre `justify-between`. */}
+      <header className="grid grid-cols-1 items-center gap-3 py-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-4">
         {/* Left */}
-        <div className="flex items-center gap-4 w-full md:w-auto">
-          <h1 className="text-xl font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
+        <div className="flex min-w-0 items-center justify-center gap-4 md:justify-start">
+          <h1 className="truncate text-xl font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
             {plannerViewMode === 'month' ? 'Planificador mensual' : 'Planificador semanal'}
           </h1>
         </div>
 
-        {/* Center: SeasonSelector + View mode tabs (Semana | Mes) perfectamente centrados */}
-        <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
-          <div className="flex items-center gap-2">
-            <SeasonSelector
-              currentSeasonName={currentSeasonName ?? 'TRIATLON 2026'}
-              seasons={seasons}
-            />
-
-            <div
-              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-              role="tablist"
-              aria-label={dict.calendar.view_tabs_label}
+        {/* Center: pestañas de vista (Semana | Mes).
+            El selector de temporada NO va aquí: vive una sola vez en la sub-nav del
+            top-nav (components/nav/top-nav.tsx), que es quien manda sobre la temporada
+            activa. Tenerlo duplicado aquí era un segundo mando para el mismo estado. */}
+        <div className="flex justify-center">
+          <div
+            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
+            role="tablist"
+            aria-label={dict.calendar.view_tabs_label}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              eventId="planning.calendar.change_tab"
+              onClick={() => setPlannerViewMode('week')}
+              role="tab"
+              aria-selected={plannerViewMode === 'week'}
+              className={cn(
+                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                plannerViewMode === 'week'
+                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+              )}
             >
-              <Button
-                type="button"
-                variant="ghost"
-                eventId="planning.calendar.change_tab"
-                onClick={() => setPlannerViewMode('week')}
-                role="tab"
-                aria-selected={plannerViewMode === 'week'}
-                className={cn(
-                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  plannerViewMode === 'week'
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-                )}
-              >
-                <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
-                Semana
-              </Button>
+              <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
+              Semana
+            </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                eventId="planning.calendar.change_tab"
-                onClick={() => setPlannerViewMode('month')}
-                role="tab"
-                aria-selected={plannerViewMode === 'month'}
-                className={cn(
-                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  plannerViewMode === 'month'
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-                )}
-              >
-                <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
-                Mes
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              eventId="planning.calendar.change_tab"
+              onClick={() => setPlannerViewMode('month')}
+              role="tab"
+              aria-selected={plannerViewMode === 'month'}
+              className={cn(
+                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                plannerViewMode === 'month'
+                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+              )}
+            >
+              <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
+              Mes
+            </Button>
           </div>
         </div>
 
         {/* Right: Nueva sesión */}
-        <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+        <div className="flex items-center justify-center gap-3 md:justify-end">
           <Button
             variant="primary"
             eventId="planning.session.create"
@@ -1230,10 +1236,17 @@ export function WeeklyPlannerView({
           HERO BAR (84px) — Figma 18869:31557. Va DENTRO de la tarjeta del
           planificador: sin fondo ni sombra propios (era blanco sobre blanco).
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex h-[84px] shrink-0 items-center justify-between px-6 py-3">
+      {/* MISMA rejilla que el header, y por la misma razón: con `justify-between` el grupo
+          central se centraba en el hueco que dejaban los laterales, no en el eje de la
+          tarjeta — y como "próxima sesión" y las stats no miden lo mismo, el navegador de
+          semana quedaba desplazado respecto a las pestañas Semana/Mes de arriba.
+          Los laterales `minmax(0,1fr)` reparten el sobrante EXACTO a izquierda y derecha, así
+          que la columna `auto` del centro cae en el mismo eje que las pestañas. El `px-6` es
+          simétrico y no mueve ese eje. */}
+      <div className="grid h-[84px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 py-3">
         {/* LEFT: próxima sesión REAL — el chip lleva el icono y el color de su deporte.
             Si no hay ninguna pendiente no se inventa: se dice que no hay. */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {nextSession ? (
             <span
               className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
@@ -1264,16 +1277,25 @@ export function WeeklyPlannerView({
         </div>
 
         {/* CENTER: flecha ← · gráfico de los 7 días · flecha →. Las flechas cambian de
-            semana de verdad: mueven el lunes visible en el container, y con él el filtro de
-            sesiones, los números de día y el día de hoy. */}
+            periodo de verdad: mueven el lunes visible en el container, y con él el filtro de
+            sesiones, los números de día y el día de hoy. En la vista de MES saltan un mes
+            entero, no una semana. */}
         <div className="flex items-center justify-center gap-3">
-          <WeekNavButton direction="prev" label={dict.calendar.week_prev} onClick={onPrevPeriod} />
+          <WeekNavButton
+            direction="prev"
+            label={plannerViewMode === 'month' ? dict.calendar.month_prev : dict.calendar.week_prev}
+            onClick={onPrevPeriod ? () => onPrevPeriod(plannerViewMode) : undefined}
+          />
           <DayBarsChart weekDays={weekDays} sessions={sessions} todayIndex={todayIndex} />
-          <WeekNavButton direction="next" label={dict.calendar.week_next} onClick={onNextPeriod} />
+          <WeekNavButton
+            direction="next"
+            label={plannerViewMode === 'month' ? dict.calendar.month_next : dict.calendar.week_next}
+            onClick={onNextPeriod ? () => onNextPeriod(plannerViewMode) : undefined}
+          />
         </div>
 
         {/* RIGHT: Stats */}
-        <div className="flex shrink-0 items-center gap-6">
+        <div className="flex min-w-0 items-center justify-end gap-6">
           {/* Completadas */}
           <div className="flex items-center gap-2.5">
             <Clock

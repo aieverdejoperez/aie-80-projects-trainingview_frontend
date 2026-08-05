@@ -1,3 +1,14 @@
+// ⚠️ MAQUETA — NO es un mock de contrato, son datos escritos a mano.
+//
+// `LIBRARY_SPORTS` y `LIBRARY_ITEMS_BY_SPORT` alimentan HOY el panel "Biblioteca de
+// Sesiones" del planificador: 4 deportes clavados y 12 sesiones inventadas, iguales para
+// todos los atletas. No sale nada del backend y al arrastrar una a un día no se crea nada
+// que sobreviva a un F5.
+//
+// Se queda así A PROPÓSITO hasta que exista el endpoint (decisión de Laurent, 2026-08-05).
+// Qué tiene que ser, qué falta y las preguntas abiertas para backend (Carles):
+// `docs/BACKEND_GAPS.md` § G10. Cuando llegue el dato, estas dos constantes SE BORRAN.
+
 import type {
   WeeklyPlannerLibraryItemVM,
   WeeklyPlannerLibrarySportVM,

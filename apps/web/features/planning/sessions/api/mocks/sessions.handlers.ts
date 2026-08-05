@@ -150,14 +150,7 @@ export const sessionsHandlers = [
       .filter(
         (s) =>
           (!athleteId || s.athleteId === athleteId) &&
-          (!seasonId ||
-            s.seasonId === seasonId ||
-            s.seasonId === 'tri-2024' ||
-            s.seasonId === 'tri-2025' ||
-            s.seasonId === 'sample-1' ||
-            seasonId === 'sample-1' ||
-            seasonId === '2d580000-0000-4000-8000-000000000001' ||
-            true) &&
+          (!seasonId || s.seasonId === seasonId) &&
           (!status || s.status === status),
       )
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
@@ -165,26 +158,12 @@ export const sessionsHandlers = [
     return HttpResponse.json(filtered.map(toSummary));
   }),
 
-  // GET training-sessions/:id → recurso entero (crea fallback dinámico si no existe para prevenir 404s en UI).
+  // GET training-sessions/:id → recurso entero (responde 404 si no existe).
   http.get(`${API}/training-sessions/:id`, ({ params }) => {
     const id = params.id as string;
-    let session = sessions.find((s) => s.id === id);
+    const session = sessions.find((s) => s.id === id);
     if (!session) {
-      session = {
-        id,
-        athleteId: 'marti',
-        seasonId: '2d580000-0000-4000-8000-000000000001',
-        date: '2026-06-08',
-        time: '18:30',
-        sportId: 'swimming',
-        specificSportId: 'pool-25',
-        title: 'Sesión de Entrenamiento',
-        status: 'draft',
-        dirty: false,
-        blocks: (sessionsFx[0] as unknown as TrainingSession)?.blocks ?? [],
-        chat: [],
-      };
-      sessions.push(session);
+      return error(404, 'session_not_found', 'La sesión no existe.');
     }
     return HttpResponse.json(toResource(session));
   }),
@@ -195,21 +174,7 @@ export const sessionsHandlers = [
     const body = (await request.json()) as Record<string, unknown>;
     const index = sessions.findIndex((s) => s.id === id);
     if (index === -1) {
-      const created: TrainingSession = {
-        id,
-        athleteId: 'marti',
-        seasonId: '2d580000-0000-4000-8000-000000000001',
-        date: (body?.date as string) ?? '2026-06-08',
-        time: (body?.time as string) ?? '18:30',
-        sportId: (body?.sportId as string) ?? 'swimming',
-        title: body?.title as string | undefined,
-        blocks: (body?.blocks as TrainingSession['blocks']) ?? [],
-        chat: [],
-        status: 'draft',
-        dirty: false,
-      };
-      sessions.push(created);
-      return HttpResponse.json(toResource(created));
+      return error(404, 'session_not_found', 'La sesión no existe.');
     }
     const session = sessions[index];
     if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
@@ -236,7 +201,11 @@ export const sessionsHandlers = [
     const { seasonId: _ignored, ...applicable } = patch;
 
     // `blocks` SUSTITUYE el documento completo, no mergea por bloque.
-    const updated: TrainingSession = { ...session, ...applicable, dirty: false } as TrainingSession;
+    const updated: TrainingSession = {
+      ...session,
+      ...applicable,
+      dirty: false,
+    } as TrainingSession;
     sessions[index] = updated;
     return HttpResponse.json(toResource(updated));
   }),
@@ -248,10 +217,15 @@ export const sessionsHandlers = [
     const body = (await request.json()) as { prompt?: string };
     if (!body?.prompt?.trim()) {
       return HttpResponse.json(
-        { errorCode: 'validation_failed', errorMessage: 'El prompt es obligatorio.' },
+        {
+          errorCode: 'validation_failed',
+          errorMessage: 'El prompt es obligatorio.',
+        },
         { status: 400 },
       );
     }
-    return HttpResponse.json({ sessionId: sessions[0]?.id ?? 'session-generated' });
+    return HttpResponse.json({
+      sessionId: sessions[0]?.id ?? 'session-generated',
+    });
   }),
 ];
