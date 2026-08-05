@@ -1423,8 +1423,7 @@ function UnavailableTab({
 	return (
 		<div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-4 text-center">
 			<p className="text-[12.5px] text-[color:var(--color-text-muted)]">
-				{state.data.tab === "subscriptions" ? "Suscripciones" : "Notas"}:{" "}
-				{state.data.message}
+				Notas: {state.data.message}
 			</p>
 		</div>
 	);
