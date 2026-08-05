@@ -16,6 +16,7 @@
 // sin identidad visual es un defecto menor; un deporte disfrazado de otro es una
 // mentira que el usuario no puede detectar.
 
+import { DEFAULT_SPORT_COLORS } from '@/shared/design/tokens';
 import type { SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import type { Sport } from './sports.contract';
 
@@ -128,6 +129,12 @@ export function sportColor(sport: Pick<Sport, 'colorHex'> | null | undefined): s
   return sportColorFromHex(sport?.colorHex);
 }
 
+export { DEFAULT_SPORT_COLORS };
+
+export function defaultSportColor(sport: string | null | undefined): string {
+  if (!sport) return NEUTRAL_SPORT_COLOR;
+  return DEFAULT_SPORT_COLORS[sport.toLowerCase()] ?? NEUTRAL_SPORT_COLOR;
+}
 /** `true` si el color efectivo es el neutro (el deporte se pinta sin identidad propia). */
 export function isNeutralSportColor(color: string): boolean {
   return color === NEUTRAL_SPORT_COLOR;
