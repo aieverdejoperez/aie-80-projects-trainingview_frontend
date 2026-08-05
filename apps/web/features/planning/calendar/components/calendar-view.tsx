@@ -83,12 +83,8 @@ export function CalendarView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="flex flex-col gap-6 w-full">
-          {/* Barra de Resumen de Temporada */}
-          <SeasonSummaryBar seasonSummary={seasonSummary} />
-
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+            {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
             {/* Columna izquierda: Grid de mes */}
             <div className="flex flex-col gap-6 w-full">
               {apiSync === 'loading' ? (
@@ -140,7 +136,6 @@ export function CalendarView(props: CalendarViewProps) {
               </div>
             </div>
           </div>
-        </div>
       )}
     </div>
   );
@@ -262,93 +257,6 @@ const TAB_ICON: Record<CalendarViewTab, string> = {
   week: 'columns',
   month: 'calendar-check',
 };
-
-// ── Resumen de temporada ─────────────────────────────────────────────────────────
-
-function getSportName(sport: string | null): string {
-  if (!sport) return '';
-  const names: Record<string, string> = {
-    running: 'Running',
-    cycling: 'Ciclismo',
-    swimming: 'Natación',
-    strength: 'Fuerza',
-    trail: 'Trail',
-    triathlon: 'Triatlón',
-    yoga: 'Yoga',
-    climbing: 'Escalada',
-  };
-  return names[sport] || sport;
-}
-
-function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
-      {/* Column 1: Title (Left) */}
-      <div className="flex flex-col gap-0.5 justify-center">
-        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
-          Resumen de temporada
-        </span>
-        <span className="text-2xs font-semibold text-slate-400">
-          {seasonSummary.totalSessions > 0
-            ? '4 semanas · bloque de carga'
-            : 'Sin sesiones en este periodo'}
-        </span>
-      </div>
-
-      {/* Column 2: Metrics (Center) */}
-      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Volumen
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Distancia
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Sesiones
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalSessions}
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Carga Media
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.averageLoad}
-          </span>
-        </div>
-      </div>
-
-      {/* Column 3: Sport Distribution (Right) */}
-      <div className="flex flex-col justify-center gap-1.5">
-        <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-          Distribución por deporte
-        </span>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          {seasonSummary.sports.map(({ label, color, percent }) => (
-            <span key={label} className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-              <span className="capitalize">{label}</span>
-              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 

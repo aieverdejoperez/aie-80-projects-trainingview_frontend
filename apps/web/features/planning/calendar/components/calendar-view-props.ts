@@ -293,23 +293,6 @@ export interface CalendarDayDetailVM {
   weekStats: CalendarWeekStatVM[];
 }
 
-export interface CalendarSeasonSummaryVM {
-  volumeHours: number;
-  volumeMinutes: number;
-  totalDistanceKm: number;
-  totalSessions: number;
-  averageLoad: number;
-  /**
-   * Reparto de volumen por deporte. Agrupa por `sportId` del catálogo, así que un deporte
-   * SIN pictograma sigue contando y apareciendo — solo va sin icono (`sport: null`).
-   *
-   * `label` y `color` son DATO DEL CATÁLOGO (`name` y `colorHex`), no una tabla del FE:
-   * `buildSeasonSummary` ya los resolvía y sólo llegaban hasta aquí para perderse, de
-   * modo que la vista se inventaba el nombre con un mapa escrito a mano y el color con un
-   * token de la paleta retirada. Un deporte sin `colorHex` no entra en el reparto.
-   */
-  sports: { sport: SportGlyphName | null; label: string; color: string; percent: number }[];
-}
 
 export interface CalendarViewProps {
   /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
@@ -319,8 +302,6 @@ export interface CalendarViewProps {
   /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
   sportFilterLabel: string;
 
-  /** Resumen de temporada. */
-  seasonSummary: CalendarSeasonSummaryVM;
 
   /** Grid de mes lista para render. */
   monthGrid: CalendarMonthGrid;

@@ -114,19 +114,6 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     dateRangeLabel: '15 jun – 21 jun 2026',
     activeTab: 'month',
     sportFilterLabel: 'Deporte',
-    seasonSummary: {
-      volumeHours: 15,
-      volumeMinutes: 30,
-      totalDistanceKm: 145,
-      totalSessions: 12,
-      averageLoad: 80,
-      // `label` y `color` vienen del catálogo: el reparto por deporte los pinta tal cual,
-      // sin traducir el pictograma a un nombre ni componer un token de color.
-      sports: [
-        { sport: 'running', label: 'Running', color: 'var(--color-text-strong)', percent: 60 },
-        { sport: 'cycling', label: 'Ciclismo', color: 'var(--color-text-strong)', percent: 40 },
-      ],
-    },
     monthGrid: makeGrid(),
     dayDetail: makeDayDetail(),
     apiSync: 'ready',

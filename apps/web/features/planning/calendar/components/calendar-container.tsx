@@ -26,7 +26,6 @@ import {
 } from '../api/queries/activity-visibility.queries';
 import {
   buildDayDetail,
-  buildSeasonSummary,
   dedupeEvents,
   eventStartInstant,
   formatDuration,
@@ -46,7 +45,6 @@ import type {
   CalendarDayChip,
   CalendarDayDetailVM,
   CalendarMonthGrid,
-  CalendarSeasonSummaryVM,
   CalendarViewTab,
 } from './calendar-view-props';
 import { CalendarWeekView } from './calendar-week-view';
@@ -415,15 +413,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-  // Resumen agregado EN CLIENTE sobre toda la temporada. Mes y semana solo cambian la
-  // proyección visual; la query usa el rango completo de la temporada.
-  const seasonSummary = useMemo<CalendarSeasonSummaryVM>(
-    () =>
-      buildSeasonSummary(deduplicatedEvents, seasonId, (event) =>
-        presentationOf(event, resolveSportPresentation),
-      ),
-    [deduplicatedEvents, seasonId, resolveSportPresentation],
-  );
 
   const monthGrid = useMemo(
     () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
@@ -675,7 +664,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     dateRangeLabel,
     activeTab,
     sportFilterLabel,
-    seasonSummary,
     monthGrid,
     dayDetail,
     apiSync,
