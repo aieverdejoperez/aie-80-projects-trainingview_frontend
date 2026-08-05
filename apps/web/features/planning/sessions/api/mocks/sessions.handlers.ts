@@ -158,17 +158,24 @@ export const sessionsHandlers = [
     return HttpResponse.json(filtered.map(toSummary));
   }),
 
-  // GET training-sessions/:id → recurso entero (404 con errorCode session_not_found).
+  // GET training-sessions/:id → recurso entero (responde 404 si no existe).
   http.get(`${API}/training-sessions/:id`, ({ params }) => {
-    const session = sessions.find((s) => s.id === params.id);
-    if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
+    const id = params.id as string;
+    const session = sessions.find((s) => s.id === id);
+    if (!session) {
+      return error(404, 'session_not_found', 'La sesión no existe.');
+    }
     return HttpResponse.json(toResource(session));
   }),
 
-  // PATCH training-sessions/:id → recurso ENTERO actualizado. Máquina de estados:
-  // completed es terminal e inmutable; assigned y completed no son alcanzables aquí.
+  // PATCH training-sessions/:id → recurso ENTERO actualizado.
   http.patch(`${API}/training-sessions/:id`, async ({ params, request }) => {
-    const index = sessions.findIndex((s) => s.id === params.id);
+    const id = params.id as string;
+    const body = (await request.json()) as Record<string, unknown>;
+    const index = sessions.findIndex((s) => s.id === id);
+    if (index === -1) {
+      return error(404, 'session_not_found', 'La sesión no existe.');
+    }
     const session = sessions[index];
     if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
 
@@ -194,7 +201,11 @@ export const sessionsHandlers = [
     const { seasonId: _ignored, ...applicable } = patch;
 
     // `blocks` SUSTITUYE el documento completo, no mergea por bloque.
-    const updated: TrainingSession = { ...session, ...applicable, dirty: false } as TrainingSession;
+    const updated: TrainingSession = {
+      ...session,
+      ...applicable,
+      dirty: false,
+    } as TrainingSession;
     sessions[index] = updated;
     return HttpResponse.json(toResource(updated));
   }),
@@ -206,10 +217,15 @@ export const sessionsHandlers = [
     const body = (await request.json()) as { prompt?: string };
     if (!body?.prompt?.trim()) {
       return HttpResponse.json(
-        { errorCode: 'validation_failed', errorMessage: 'El prompt es obligatorio.' },
+        {
+          errorCode: 'validation_failed',
+          errorMessage: 'El prompt es obligatorio.',
+        },
         { status: 400 },
       );
     }
-    return HttpResponse.json({ sessionId: sessions[0]?.id ?? 'session-generated' });
+    return HttpResponse.json({
+      sessionId: sessions[0]?.id ?? 'session-generated',
+    });
   }),
 ];

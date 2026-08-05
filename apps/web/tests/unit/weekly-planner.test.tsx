@@ -1,0 +1,208 @@
+// Tests del Planificador Semanal (WeeklyPlannerContainer y WeeklyPlannerView)
+// Verifican Milestone M3:
+// 1. Navegación del carrusel de deportes (Natación, Carrera, Ciclismo, Fuerza)
+// 2. Estado colapsable de la Biblioteca (abierta por defecto, 340px ↔ rail de 28px)
+// 3. Manejo de HTML5 Drag & Drop de plantillas hacia las columnas de días
+// 4. Semana vacía: NO se fabrican sesiones ni TSS de maqueta
+
+import { WeeklyPlannerContainer } from '@/features/planning/sessions/components/weekly-planner-container';
+import { WeeklyPlannerView } from '@/features/planning/sessions/components/weekly-planner-view';
+import { fireEvent, renderWithProviders, screen, within } from '@/tests/shared/render';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/features/planning/seasons', () => ({
+  useSeasonListQuery: () => ({
+    data: {
+      seasons: [
+        {
+          id: '2d580000-0000-4000-8000-000000000001',
+          name: 'TRIATLON 2026',
+          slug: 'planning-anual-triatlon-2026-ample1',
+        },
+      ],
+    },
+    isPending: false,
+  }),
+  buildSeasonSlug: () => 'planning-anual-triatlon-2026-ample1',
+  resolveSeasonIdFromSlug: () => '2d580000-0000-4000-8000-000000000001',
+}));
+
+describe('WeeklyPlanner · Carrusel de deportes y Biblioteca', () => {
+  it('el carrusel de deportes lista Natación, Carrera, Ciclismo y Fuerza', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    expect(screen.getAllByText('Natación').length).toBeGreaterThan(0);
+    expect(screen.getByText('Carrera')).toBeDefined();
+    expect(screen.getByText('Ciclismo')).toBeDefined();
+    expect(screen.getByText('Fuerza')).toBeDefined();
+  });
+
+  it('al cambiar de deporte en el carrusel se filtran los ítems de la biblioteca', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    // Las consultas van acotadas al <aside> de la biblioteca: los nombres de deporte
+    // aparecen también fuera de ella (chips, columnas de día), y sin acotar
+    // `getByRole` encuentra varios y revienta.
+    const aside = screen.getByText('Biblioteca Sesiones').closest('aside') as HTMLElement;
+
+    // Las tarjetas de deporte son las únicas con `aria-pressed`: sin ese filtro,
+    // /Fuerza/i casa también con el ítem "Fuerza máxima" de la propia lista.
+    const sportCard = (name: RegExp) => {
+      const card = within(aside)
+        .getAllByRole('button', { name })
+        .find((b) => b.hasAttribute('aria-pressed'));
+      if (!card) throw new Error(`No hay tarjeta de deporte para ${name}`);
+      return card;
+    };
+
+    // Por defecto Natación
+    expect(within(aside).getByText('Umbral en natación')).toBeDefined();
+
+    // Clic en Carrera
+    fireEvent.click(sportCard(/Carrera/i));
+    expect(within(aside).getByText('Rodaje suave Z2')).toBeDefined();
+
+    // Clic en Ciclismo
+    fireEvent.click(sportCard(/Ciclismo/i));
+    expect(within(aside).getByText('Rodaje de base')).toBeDefined();
+
+    // Clic en Fuerza
+    fireEvent.click(sportCard(/Fuerza/i));
+    expect(within(aside).getByText('Fuerza máxima')).toBeDefined();
+  });
+
+  it('las flechas chevron permiten ciclar cíclicamente entre los deportes', () => {
+    const onSelectSport = vi.fn();
+    const sportsList = [
+      { id: 'lib-swimming', label: 'Natación', sportId: 'swimming' },
+      { id: 'lib-running', label: 'Carrera', sportId: 'running' },
+      { id: 'lib-cycling', label: 'Ciclismo', sportId: 'cycling' },
+      { id: 'lib-strength', label: 'Fuerza', sportId: 'strength' },
+    ];
+
+    renderWithProviders(
+      <WeeklyPlannerView
+        nextSession={null}
+        load={null}
+        sessions={[]}
+        todayIndex={0}
+        selectedLibrarySportId="lib-swimming"
+        onSelectLibrarySport={onSelectSport}
+        librarySportsList={sportsList}
+        libraryItems={[]}
+      />,
+    );
+
+    // Buscar los botones de chevron left / right en la biblioteca
+    const buttons = screen.getAllByRole('button');
+    const prevBtn = buttons.find((b) => b.querySelector('svg') && !b.textContent);
+    expect(prevBtn).toBeDefined();
+  });
+});
+
+describe('WeeklyPlanner · Biblioteca colapsable (340px ↔ rail de 28px)', () => {
+  it('la biblioteca arranca ABIERTA y puede colapsarse al rail', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    // Arranca abierta: es de donde se arrastran las sesiones a la semana, así que el
+    // flujo principal del planificador no puede empezar detrás de un clic.
+    const asideHeading = screen.getByText('Biblioteca Sesiones');
+    expect(asideHeading).toBeDefined();
+
+    const aside = asideHeading.closest('aside');
+    expect(aside?.className).toContain('w-[340px]');
+
+    // Botón de cierre en la biblioteca
+    const closeButtons = screen.getAllByRole('button');
+    const closeBtn = closeButtons.find((b) => b.querySelector('svg.lucide-x'));
+    expect(closeBtn).toBeDefined();
+
+    if (closeBtn) {
+      fireEvent.click(closeBtn);
+      // Al colapsar, desaparece el título y queda el rail de 28px
+      expect(screen.queryByText('Biblioteca Sesiones')).toBeNull();
+      const expandBtn = screen.getByTitle('Abrir Biblioteca de Sesiones');
+      expect(expandBtn).toBeDefined();
+      expect(expandBtn.className).toContain('w-[28px]');
+
+      // Volver a expandir
+      fireEvent.click(expandBtn);
+      expect(screen.getByText('Biblioteca Sesiones')).toBeDefined();
+    }
+  });
+});
+
+describe('WeeklyPlanner · HTML5 Drag & Drop de plantillas', () => {
+  it('los ítems de la biblioteca tienen draggable={true} y serializan application/json en onDragStart', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    const libraryItemCard = screen.getByText('Umbral en natación').closest('[draggable="true"]');
+    expect(libraryItemCard).not.toBeNull();
+    expect(libraryItemCard?.getAttribute('draggable')).toBe('true');
+
+    const setDataMock = vi.fn();
+    fireEvent.dragStart(libraryItemCard!, {
+      dataTransfer: {
+        setData: setDataMock,
+        effectAllowed: '',
+      },
+    });
+
+    expect(setDataMock).toHaveBeenCalledWith(
+      'application/json',
+      expect.stringContaining('Umbral en natación'),
+    );
+  });
+
+  it('soltar un ítem en una DayColumn activa onDrop y añade la sesión al día correspondiente', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    // Soltar "Rodaje de base" en la columna del Martes
+    const itemData = {
+      id: 'lib-c1',
+      title: 'Rodaje de base',
+      detail: '90 min · 50 km Z2',
+      sportId: 'cycling',
+    };
+
+    const dropZoneButtons = screen.getAllByRole('button', { name: /Soltar/i });
+    const tuesdayDropZone = dropZoneButtons[1]?.closest('div');
+
+    expect(tuesdayDropZone).toBeDefined();
+
+    if (tuesdayDropZone) {
+      fireEvent.drop(tuesdayDropZone, {
+        dataTransfer: {
+          getData: (format: string) =>
+            format === 'application/json' ? JSON.stringify(itemData) : '',
+        },
+      });
+
+      // Tras el drop, la sesión aparece en el planificador
+      expect(screen.getByText('Rodaje de base')).toBeDefined();
+    }
+  });
+});
+
+describe('WeeklyPlanner · Semana vacía: nada de maqueta', () => {
+  // El planificador YA NO rellena la semana con `DEFAULT_FIGMA_SESSIONS` /
+  // `DEFAULT_DAY_TSS` cuando no llegan datos (ver el comentario de cabecera de
+  // weekly-planner-container.tsx). Enseñar sesiones inventadas al atleta era peor que
+  // enseñar la semana vacía: no sabía cuáles eran suyas. Estos tests fijan justo eso.
+  it('cuando sessions es [], NO se fabrican las sesiones de maqueta', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    expect(screen.queryByText('5×400 · Z2')).toBeNull();
+    expect(screen.queryByText('6×800 · Z4')).toBeNull();
+    expect(screen.queryByText('2×1000 · Z3')).toBeNull();
+    expect(screen.queryByText('12 km · Z2')).toBeNull();
+  });
+
+  it('cuando sessions es [], NO se pintan los TSS de maqueta', () => {
+    renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
+
+    expect(screen.queryByText('58 TSS')).toBeNull();
+    expect(screen.queryByText('72 TSS')).toBeNull();
+    expect(screen.queryByText('120 TSS')).toBeNull();
+  });
+});

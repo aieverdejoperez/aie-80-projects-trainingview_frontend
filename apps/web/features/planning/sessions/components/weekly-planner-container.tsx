@@ -16,9 +16,10 @@ import {
   type TrainingSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
-import { useDeleteSessionMutation } from '../api/queries';
+import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
 import type {
+  PlannerPeriodUnit,
   WeeklyPlannerDayVM,
   WeeklyPlannerLibraryItemVM,
   WeeklyPlannerLoadVM,
@@ -30,7 +31,6 @@ import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: TrainingSessionSummary[];
-  seasonSlug: string;
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;
@@ -54,9 +54,34 @@ function getWeekMonday(): Date {
   return monday;
 }
 
-function isoToday(): string {
-  const d = new Date();
+/**
+ * Fecha → `YYYY-MM-DD` en hora LOCAL. `toISOString()` no vale: pasa por UTC y en España
+ * devuelve el día anterior para cualquier hora antes de las 01:00/02:00.
+ */
+function toISODate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function addDays(d: Date, days: number): Date {
+  const next = new Date(d);
+  next.setDate(next.getDate() + days);
+  next.setHours(0, 0, 0, 0);
+  return next;
+}
+
+/**
+ * Lunes de referencia al saltar `offset` meses. Se ancla al día 15 del mes destino y de ahí
+ * se retrocede a su lunes: así el lunes resultante cae SIEMPRE dentro del mes que se quiere
+ * pintar. Con el día 1 no sirve — el lunes de la semana del día 1 suele pertenecer al mes
+ * anterior, y la rejilla del mes se dibuja a partir del mes de este lunes.
+ */
+function mondayOfMonthOffset(anchor: Date, offset: number): Date {
+  const mid = new Date(anchor.getFullYear(), anchor.getMonth() + offset, 15);
+  return addDays(mid, -((mid.getDay() + 6) % 7));
+}
+
+function isoToday(): string {
+  return toISODate(new Date());
 }
 
 function isoToDayIndex(isoDateStr: string): number {
@@ -83,7 +108,6 @@ const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
 
 export function WeeklyPlannerContainer({
   sessions,
-  seasonSlug,
   selectedSessionId,
   onSelectSession,
   onCreateSession,
@@ -107,34 +131,23 @@ export function WeeklyPlannerContainer({
     }
   }, [librarySportsList, selectedLibrarySportId]);
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
-  const [sessionDayOverrides, setSessionDayOverrides] = useState<Record<string, number>>({});
-  /** Movimientos hechos en la vista de mes: id → fecha ISO destino. */
+  /**
+   * Movimientos OPTIMISTAS: id → fecha ISO destino. Es la ÚNICA representación de "esta
+   * sesión se ha movido", venga el arrastre de la semana o del mes, y sólo vive hasta que
+   * el listado vuelve del backend con la fecha nueva.
+   *
+   * Antes había además `sessionDayOverrides` (id → día de la semana): mover en la vista de
+   * SEMANA sólo escribía en ese mapa, así que la FECHA de la sesión no cambiaba y al pasar
+   * a la vista de mes seguía en su casilla de siempre. Dos mapas, dos verdades.
+   */
   const [sessionDateOverrides, setSessionDateOverrides] = useState<Record<string, string>>({});
+  const [moveError, setMoveError] = useState<string | null>(null);
 
-  const seasons = useMemo(
-    () =>
-      (seasonList.data?.seasons ?? []).map((s) => ({
-        id: s.id,
-        name: s.name,
-        slug: buildSeasonSlug(s),
-      })),
-    [seasonList.data],
-  );
-
-  const currentSeasonName = useMemo(() => {
-    const id = resolveSeasonIdFromSlug(seasonSlug, seasons);
-    return seasons.find((s) => s.id === id)?.name ?? seasonSlug;
-  }, [seasons, seasonSlug]);
-
-  // Semana visible = lunes de esta semana desplazado por `weekOffset`. Estaba declarado
-  // más abajo y NUNCA se aplicaba: las flechas de semana no hacían nada.
-  const [weekOffset, setWeekOffset] = useState(0);
-  const monday = useMemo(() => {
-    const base = getWeekMonday();
-    base.setDate(base.getDate() + weekOffset * 7);
-    base.setHours(0, 0, 0, 0);
-    return base;
-  }, [weekOffset]);
+  // Lunes de la semana visible. Es un ESTADO con la fecha, no un contador de semanas: la
+  // vista de mes navega de mes en mes y con un `weekOffset` no se puede saltar de un mes a
+  // otro de una pieza (había que pulsar la flecha 4 ó 5 veces para cambiar de mes).
+  const [anchorMonday, setAnchorMonday] = useState<Date>(getWeekMonday);
+  const monday = anchorMonday;
 
   const [smallModalOpen, setSmallModalOpen] = useState(false);
   const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
@@ -142,14 +155,17 @@ export function WeeklyPlannerContainer({
   const handleCreateSessionInternal = useCallback(
     (item?: WeeklyPlannerLibraryItemVM, targetDayIndex?: number, dateISO?: string) => {
       if (item) {
+        // Nace SIEMPRE con fecha real: desde el mes la trae la celda; desde la semana sale
+        // del lunes visible + el día donde se soltó. Sin fecha, la sesión no existía para
+        // la vista de mes y se quedaba pegada a la semana en la que se creó.
+        const dateForNew = dateISO ?? toISODate(addDays(monday, targetDayIndex ?? 0));
         const newSess: WeeklyPlannerSessionItemVM = {
           id: `preset-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
           title: item.title,
           detail: item.detail,
           sportId: item.sportId ?? 'swimming',
-          // Desde el mes llega `dateISO`; desde la semana, el índice de día.
-          dayIndex: targetDayIndex ?? (dateISO ? isoToDayIndex(dateISO) : 0),
-          date: dateISO,
+          date: dateForNew,
+          dayIndex: isoToDayIndex(dateForNew),
           time: '09:00',
           statusLabel: 'Confirmada',
           tss: 45,
@@ -163,10 +179,7 @@ export function WeeklyPlannerContainer({
         setSmallModalDate(dateISO);
         setSmallModalOpen(true);
       } else if (targetDayIndex !== undefined) {
-        const dateForDay = new Date(monday);
-        dateForDay.setDate(dateForDay.getDate() + targetDayIndex);
-        const iso = `${dateForDay.getFullYear()}-${String(dateForDay.getMonth() + 1).padStart(2, '0')}-${String(dateForDay.getDate()).padStart(2, '0')}`;
-        setSmallModalDate(iso);
+        setSmallModalDate(toISODate(addDays(monday, targetDayIndex)));
         setSmallModalOpen(true);
       } else {
         // BOTÓN "NUEVA SESIÓN" (cabecera) → asistente de creación: primero se elige el
@@ -179,24 +192,72 @@ export function WeeklyPlannerContainer({
     [monday, onCreateSession],
   );
 
-  const handleMoveSession = useCallback((sessionId: string, targetDayIndex: number) => {
-    setSessionDayOverrides((prev) => ({ ...prev, [sessionId]: targetDayIndex }));
-  }, []);
+  // ── Mover una sesión ─────────────────────────────────────────────────────────
+  // Mover es CAMBIAR LA FECHA, y punto: la semana y el mes son dos formas de enseñar lo
+  // mismo, así que los dos arrastres acaban en la misma función. Antes cada vista escribía
+  // en su propio mapa (día de la semana vs fecha) y ninguna de las dos llamaba al backend:
+  // el movimiento se perdía al cambiar de vista y desde luego al recargar.
+  const updateSession = useUpdateSessionMutation();
 
-  /**
-   * Mover en la vista de MES: la sesión va a una FECHA concreta, no a un día de la semana.
-   * Se limpia el override de índice de día para que no gane al de fecha — si no, la sesión
-   * se quedaría anclada a su antiguo día dentro de la semana visible.
-   */
-  const handleMoveSessionToDate = useCallback((sessionId: string, dateISO: string) => {
-    setSessionDateOverrides((prev) => ({ ...prev, [sessionId]: dateISO }));
-    setSessionDayOverrides((prev) => {
-      if (!(sessionId in prev)) return prev;
+  const moveSessionToDate = useCallback(
+    (sessionId: string, dateISO: string) => {
+      setMoveError(null);
+      const persisted = (sessions ?? []).find((s) => s.id === sessionId);
+      const currentDate = sessionDateOverrides[sessionId] ?? persisted?.date;
+      if (currentDate === dateISO) return; // se soltó donde ya estaba
+      // Optimista: la tarjeta cambia de sitio en el acto, en la semana Y en el mes.
+      setSessionDateOverrides((prev) => ({ ...prev, [sessionId]: dateISO }));
+      // Las creadas arrastrando desde la biblioteca todavía no existen en backend
+      // (`docs/BACKEND_GAPS.md` § G4): sólo se mueven en memoria.
+      if (!persisted) return;
+      // `onError` por llamada (no del hook) para tener a mano el id y la fecha que hay que
+      // deshacer. Un 409 aquí es de dominio (sesión completada = inmutable): se dice.
+      updateSession.mutate(
+        { id: sessionId, body: { date: dateISO } },
+        {
+          onError: (error: unknown) => {
+            setSessionDateOverrides((prev) => {
+              if (prev[sessionId] !== dateISO) return prev; // ya se ha vuelto a mover
+              const next = { ...prev };
+              delete next[sessionId];
+              return next;
+            });
+            setMoveError(sessionErrorMessage(error));
+          },
+        },
+      );
+    },
+    [sessions, sessionDateOverrides, updateSession],
+  );
+
+  /** Vista de SEMANA: el día de la rejilla se traduce a la fecha de esa columna. */
+  const handleMoveSession = useCallback(
+    (sessionId: string, targetDayIndex: number) =>
+      moveSessionToDate(sessionId, toISODate(addDays(monday, targetDayIndex))),
+    [monday, moveSessionToDate],
+  );
+
+  /** Vista de MES: la celda ya es una fecha. */
+  const handleMoveSessionToDate = moveSessionToDate;
+
+  // El movimiento optimista se retira en cuanto el listado ya trae la fecha nueva. Si se
+  // quedara, taparía para siempre lo que venga del backend (p. ej. una fecha cambiada
+  // desde el editor o desde otro dispositivo).
+  useEffect(() => {
+    setSessionDateOverrides((prev) => {
+      const ids = Object.keys(prev);
+      if (ids.length === 0) return prev;
       const next = { ...prev };
-      delete next[sessionId];
-      return next;
+      let changed = false;
+      for (const id of ids) {
+        if ((sessions ?? []).some((s) => s.id === id && s.date === prev[id])) {
+          delete next[id];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
     });
-  }, []);
+  }, [sessions]);
 
   // ── Tirar una sesión (arrastrada fuera de los días) ──────────────────────────
   // La tarjeta desaparece al instante (optimista) y, si la sesión existe en backend, se
@@ -238,12 +299,8 @@ export function WeeklyPlannerContainer({
       // de la semana de la fecha), TODAS las sesiones de la temporada caían en la semana
       // visible: los miércoles de todo el año se sumaban en el miércoles de esta semana. De
       // ahí que las barras salieran llenas en días donde no hay nada.
-      const formatIsoDate = (d: Date) =>
-        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const weekEnd = new Date(monday);
-      weekEnd.setDate(weekEnd.getDate() + 6);
-      const weekStartISO = formatIsoDate(monday);
-      const weekEndISO = formatIsoDate(weekEnd);
+      const weekStartISO = toISODate(monday);
+      const weekEndISO = toISODate(addDays(monday, 6));
       // Fecha efectiva: la del backend salvo que se haya movido en la vista de mes.
       const effectiveDate = (s: TrainingSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
       const weekSessions = ordered.filter((s) => {
@@ -255,10 +312,8 @@ export function WeeklyPlannerContainer({
       // sesiones del mes entero: antes recibía solo las de la semana y las repartía por día
       // de la semana, que es lo que hacía aparecer una sesión en las cinco celdas de su
       // columna.
-      const monthStart = new Date(monday.getFullYear(), monday.getMonth(), 1);
-      const monthEnd = new Date(monday.getFullYear(), monday.getMonth() + 1, 0);
-      const monthStartISO = formatIsoDate(monthStart);
-      const monthEndISO = formatIsoDate(monthEnd);
+      const monthStartISO = toISODate(new Date(monday.getFullYear(), monday.getMonth(), 1));
+      const monthEndISO = toISODate(new Date(monday.getFullYear(), monday.getMonth() + 1, 0));
       const monthSessionsRaw = ordered.filter((s) => {
         const d = effectiveDate(s);
         return d >= monthStartISO && d <= monthEndISO;
@@ -325,7 +380,9 @@ export function WeeklyPlannerContainer({
         detail: sessionDetail(s),
         statusLabel: STATUS_LABELS[s.status],
         date: effectiveDate(s),
-        dayIndex: sessionDayOverrides[s.id] ?? isoToDayIndex(effectiveDate(s)),
+        // El día de la rejilla SIEMPRE se deriva de la fecha efectiva: es lo que mantiene
+        // sincronizadas la vista de semana y la de mes.
+        dayIndex: isoToDayIndex(effectiveDate(s)),
         sportId: s.sportId,
         // Carga del día = MINUTOS reales de `durationMin`. Antes aquí se inventaba un TSS
         // (`durationMin * 0.8`) que no existe en el contrato y que acababa pintado en las
@@ -340,19 +397,24 @@ export function WeeklyPlannerContainer({
       // tenía sesiones, se pintaban las 7 de demo del Figma — en producción eso es enseñar
       // entrenamientos que el atleta no tiene, y encima al pulsarlos el editor no podía
       // cargar nada porque `GET training-sessions/{id}` no conoce esos ids.
+      // Las creadas en local nacen con fecha, así que su día sale de la fecha igual que el
+      // de las del backend. Prioridad: lo movido a mano > la fecha con la que se creó.
       const created = createdSessions.map((s) => {
-        const dayIndex = sessionDayOverrides[s.id] ?? s.dayIndex;
-        // Las creadas en local también necesitan fecha real: sin ella no se pueden colocar
-        // en la celda que les toca del mes.
-        const d = new Date(monday);
-        d.setDate(d.getDate() + dayIndex);
-        // Prioridad: lo movido a mano > la fecha con la que se creó > la de su día en la semana.
-        return { ...s, dayIndex, date: sessionDateOverrides[s.id] ?? s.date ?? formatIsoDate(d) };
+        const date = sessionDateOverrides[s.id] ?? s.date ?? weekStartISO;
+        return { ...s, date, dayIndex: isoToDayIndex(date) };
       });
       const notDiscarded = (s: WeeklyPlannerSessionItemVM) => !discardedIds.includes(s.id);
+      // Una creada en local sólo sale en la semana visible si su fecha cae dentro. Antes se
+      // colaban TODAS en cualquier semana: creabas una el lunes, pasabas a la semana
+      // siguiente y allí seguía.
+      const inVisibleWeek = (s: WeeklyPlannerSessionItemVM) =>
+        Boolean(s.date && s.date >= weekStartISO && s.date <= weekEndISO);
       // Las tiradas a la papelera desaparecen en el acto; si el DELETE falla,
       // `handleDiscardSession` las saca de `discardedIds` y vuelven a aparecer.
-      const list: WeeklyPlannerSessionItemVM[] = [...apiMapped, ...created].filter(notDiscarded);
+      const list: WeeklyPlannerSessionItemVM[] = [
+        ...apiMapped,
+        ...created.filter(inVisibleWeek),
+      ].filter(notDiscarded);
       const monthList: WeeklyPlannerSessionItemVM[] = [
         ...monthMapped,
         // Las creadas en local solo entran en el mes si su fecha cae dentro.
@@ -389,14 +451,7 @@ export function WeeklyPlannerContainer({
           todayISO >= weekStartISO && todayISO <= weekEndISO ? (new Date().getDay() + 6) % 7 : -1,
         weekDays: days,
       };
-    }, [
-      sessions,
-      monday,
-      createdSessions,
-      sessionDayOverrides,
-      sessionDateOverrides,
-      discardedIds,
-    ]);
+    }, [sessions, monday, createdSessions, sessionDateOverrides, discardedIds]);
 
   const libraryItems = useMemo(
     () =>
@@ -406,14 +461,28 @@ export function WeeklyPlannerContainer({
     [selectedLibrarySportId, librarySportsList],
   );
 
-  const handlePrevPeriod = useCallback(() => setWeekOffset((prev) => prev - 1), []);
-  const handleNextPeriod = useCallback(() => setWeekOffset((prev) => prev + 1), []);
+  // Las flechas mueven la UNIDAD que se está viendo: una semana en la vista semanal, un mes
+  // en la mensual. Antes siempre saltaban 7 días, así que en el mes había que pulsar cuatro
+  // o cinco veces para que la rejilla cambiara de mes — y parecía que no hacía nada.
+  const shiftPeriod = useCallback(
+    (unit: PlannerPeriodUnit, direction: -1 | 1) =>
+      setAnchorMonday((prev) =>
+        unit === 'month' ? mondayOfMonthOffset(prev, direction) : addDays(prev, direction * 7),
+      ),
+    [],
+  );
+  const handlePrevPeriod = useCallback(
+    (unit: PlannerPeriodUnit) => shiftPeriod(unit, -1),
+    [shiftPeriod],
+  );
+  const handleNextPeriod = useCallback(
+    (unit: PlannerPeriodUnit) => shiftPeriod(unit, 1),
+    [shiftPeriod],
+  );
 
   return (
     <>
       <WeeklyPlannerView
-        currentSeasonName={currentSeasonName}
-        seasons={seasons}
         nextSession={nextSession}
         load={load}
         sessions={items}
@@ -438,6 +507,13 @@ export function WeeklyPlannerContainer({
       {discardError && (
         <p role="alert" className="px-2 text-xs font-semibold text-[color:var(--color-danger)]">
           No se pudo tirar la sesión: {discardError}
+        </p>
+      )}
+      {/* Si el PATCH de la fecha falla, la sesión ya ha vuelto a su sitio: hay que decir por
+          qué, o el usuario ve cómo su arrastre se deshace solo sin explicación. */}
+      {moveError && (
+        <p role="alert" className="px-2 text-xs font-semibold text-[color:var(--color-danger)]">
+          No se pudo mover la sesión: {moveError}
         </p>
       )}
       {smallModalOpen && (

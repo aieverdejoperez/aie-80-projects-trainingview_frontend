@@ -1,11 +1,8 @@
 // figma-frame: 18308-12948 (node actualizado para Planificador Semanal con Grid + Biblioteca)
 // weekly-planner-view-props.ts — contrato visual del planificador semanal de sesiones.
 
-export interface WeeklyPlannerSeasonOption {
-  id: string;
-  name: string;
-  slug: string;
-}
+/** Unidad de navegación de las flechas: la que se esté viendo. */
+export type PlannerPeriodUnit = 'week' | 'month';
 
 export interface WeeklyPlannerNextSessionVM {
   title: string;
@@ -69,9 +66,9 @@ export interface WeeklyPlannerLibrarySportVM {
   sportId: string;
 }
 
+// La temporada activa NO entra aquí: la manda el selector del top-nav (sub-nav de la
+// sección Temporada) y el planificador solo pinta lo que le llega del slug de la ruta.
 export interface WeeklyPlannerViewProps {
-  currentSeasonName: string;
-  seasons: WeeklyPlannerSeasonOption[];
   nextSession: WeeklyPlannerNextSessionVM | null;
   load: WeeklyPlannerLoadVM | null;
   sessions: WeeklyPlannerSessionItemVM[];
@@ -104,10 +101,14 @@ export interface WeeklyPlannerViewProps {
   onSelectLibrarySport?: (sportId: string) => void;
   /** Lista de deportes para el filtro de la biblioteca. */
   librarySportsList?: WeeklyPlannerLibrarySportVM[];
-  /** Navega a la semana anterior. */
-  onPrevPeriod?: () => void;
-  /** Navega a la semana siguiente. */
-  onNextPeriod?: () => void;
+  /**
+   * Navega al periodo anterior. La vista dice en qué unidad está mirando: en semanal salta
+   * 7 días; en mensual, un mes entero (si no, en el mes hay que pulsar cuatro veces para
+   * que la rejilla cambie de mes).
+   */
+  onPrevPeriod?: (unit: PlannerPeriodUnit) => void;
+  /** Navega al periodo siguiente. Misma unidad que `onPrevPeriod`. */
+  onNextPeriod?: (unit: PlannerPeriodUnit) => void;
   /**
    * Fecha ISO (YYYY-MM-DD) del lunes de la semana visible. La vista de MES la usa para
    * saber qué mes pintar y para dar a cada celda su fecha real: sin esto, el grid mensual

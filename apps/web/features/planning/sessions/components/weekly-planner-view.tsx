@@ -9,7 +9,6 @@ import { Button, SportGlyph } from '@/shared/ui';
 import { Bell, CalendarCheck, Clock, Columns3, Layers, Plus, Trash2, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SeasonSelector } from '../../seasons/components/season-selector';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
 
 import { cn } from '@/lib/utils/cn';
@@ -24,6 +23,860 @@ import {
 } from './weekly-planner/planner-atoms';
 
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+<<<<<<< HEAD
+=======
+const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+// ─── Sport color / glyph mapping ──────────────────────────────────────────────
+// El mapa código→glifo NO se reescribe aquí: la fuente única es
+// `shared/sports-catalog/sport-presentation.ts`, que ya normaliza códigos (es/en) y cubre
+// el catálogo entero. Había tres copias de ese mismo objeto por la app y cada una se
+// quedaba corta por su lado.
+function getSportGlyph(sportId: string) {
+  return sportGlyphForCode(sportId) ?? 'running';
+}
+
+function getSportColor(sportId: string): string {
+  return defaultSportColor(sportId);
+}
+
+// ─── Sub-components ────────────────────────────────────────────────────────────
+
+function TssLabel({ tss }: { tss?: number }) {
+  if (!tss) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
+  return (
+    // Figma 18869:31629 — pill 10px semibold, sin animación de hover (es un dato, no un control).
+    <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
+      {tss} TSS
+    </span>
+  );
+}
+
+/**
+ * Grip de arrastre — Figma 18869:31638-31646: rejilla 2×3 de cuadrados de 3px con
+ * `rx=1.5` (9×15 en total). Sustituye a los `circle r=1` de 2px, que a tamaño real
+ * eran casi invisibles. El color se hereda con `currentColor`.
+ */
+function GripDots({ className }: { className?: string }) {
+  return (
+    <svg
+      width="9"
+      height="15"
+      viewBox="0 0 9 15"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <rect width="3" height="3" rx="1.5" />
+      <rect x="6" width="3" height="3" rx="1.5" />
+      <rect y="6" width="3" height="3" rx="1.5" />
+      <rect x="6" y="6" width="3" height="3" rx="1.5" />
+      <rect y="12" width="3" height="3" rx="1.5" />
+      <rect x="6" y="12" width="3" height="3" rx="1.5" />
+    </svg>
+  );
+}
+
+function SessionCard({
+  session,
+  isSelected,
+  onSelect,
+  onDragStateChange,
+}: {
+  session: WeeklyPlannerViewProps['sessions'][number];
+  isSelected: boolean;
+  onSelect: () => void;
+  /** Avisa al planificador de que esta tarjeta empieza (true) o termina (false) de arrastrarse. */
+  onDragStateChange?: (
+    dragging: boolean,
+    session?: WeeklyPlannerViewProps['sessions'][number],
+  ) => void;
+}) {
+  const sportColor = getSportColor(session.sportId ?? 'running');
+  const [isDragging, setIsDragging] = useState(false);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      draggable={true}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(
+          'application/json',
+          JSON.stringify({ type: 'move-session', session }),
+        );
+        e.dataTransfer.effectAllowed = 'move';
+        // Fantasma de arrastre: la tarjeta ENTERA como imagen, en vez del recorte
+        // translúcido y descuadrado que genera el navegador por su cuenta. El offset
+        // (18,18) deja el puntero sobre el chip del deporte, que es de donde se agarra.
+        e.dataTransfer.setDragImage(e.currentTarget, 18, 18);
+        setIsDragging(true);
+        onDragStateChange?.(true, session);
+      }}
+      onDragEnd={() => {
+        setIsDragging(false);
+        onDragStateChange?.(false);
+      }}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') onSelect();
+      }}
+      className={cn(
+        // Figma 18869:31632 — tarjeta compacta: 10px de radio, 9/8 de padding, chip de
+        // deporte de 22px. Antes era 14px de radio con chip de 34px y sangría de 42px.
+        'group flex w-full cursor-grab active:cursor-grabbing flex-col gap-1.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-left transition-all duration-200 ease-out transform active:scale-[0.98]',
+        isSelected
+          ? 'border-[color:var(--color-text-strong)] shadow-md'
+          : 'hover:border-[color:var(--color-label)] hover:shadow-xs',
+        // Mientras se arrastra, el original se queda como "hueco" para que se vea de dónde
+        // sale la tarjeta sin competir con el fantasma que sigue al cursor.
+        isDragging && 'opacity-40 border-dashed shadow-none',
+      )}
+    >
+      {/* Chip de deporte · (título + duración·TSS) · grip, en UNA fila centrada
+          verticalmente. El grip estaba metido dentro de la fila del título, así que
+          `self-center` lo centraba respecto a esa fila de 22px y no respecto a la tarjeta:
+          quedaba pegado arriba. Ahora es hermano del bloque de texto y sí queda centrado. */}
+      <div className="flex items-center gap-2">
+        <span
+          className="flex size-[22px] shrink-0 items-center justify-center rounded-[7px] text-white"
+          style={{ backgroundColor: sportColor }}
+        >
+          <SportGlyph
+            name={getSportGlyph(session.sportId ?? 'running') as never}
+            size={14}
+            className="text-white"
+          />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+            {session.title}
+          </span>
+          {/* La segunda línea es el dato que más se consulta (duración y carga): sube a 12px
+              semibold y al gris de texto, en vez de 10,5px medium en gris de etiqueta, que
+              apenas se leía. */}
+          <span className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-muted)]">
+            {session.detail}
+          </span>
+        </div>
+        <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
+      </div>
+    </div>
+  );
+}
+
+function DayColumn({
+  dayLabel,
+  dayNumber,
+  dayIndex,
+  isToday,
+  tss,
+  sessions,
+  selectedSessionId,
+  onSelectSession,
+  onCreateSession,
+  onMoveSession,
+  onDragOverDay,
+  onDragStateChange,
+}: {
+  dayLabel: string;
+  dayNumber?: number;
+  dayIndex: number;
+  isToday?: boolean;
+  tss?: number;
+  /** Se llama mientras el puntero arrastra POR ENCIMA de este día. */
+  onDragOverDay?: () => void;
+  onDragStateChange?: (
+    dragging: boolean,
+    session?: WeeklyPlannerViewProps['sessions'][number],
+  ) => void;
+  sessions: WeeklyPlannerViewProps['sessions'];
+  selectedSessionId?: string | null;
+  onSelectSession?: (id: string) => void;
+  onCreateSession?: (
+    item?: WeeklyPlannerViewProps['libraryItems'] extends (infer U)[] ? U : never,
+    dayIndex?: number,
+  ) => void;
+  onMoveSession?: (sessionId: string, targetDayIndex: number) => void;
+}) {
+  const dict = useDict(PLANNING_DICTIONARIES);
+  const [isDragOver, setIsDragOver] = useState(false);
+  // Un día sin sesiones ES un día de descanso, sea cual sea. Estaba clavado al jueves
+  // (`dayIndex === 3`) porque es el día que descansa la maqueta de Figma: con datos reales
+  // eso significaba que el resto de días vacíos no decían nada.
+  const isRest = sessions.length === 0;
+
+  return (
+    <div
+      className={cn(
+        // Figma 18869:31652 — columna compacta: 12px de radio, 8px de padding y 9px de
+        // separación interna (antes 18px/10px/10px, que inflaba toda la fila de días).
+        'flex min-w-0 flex-1 flex-col gap-2 rounded-[12px] border p-2 transition-all duration-200 ease-out',
+        isDragOver
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] ring-2 ring-[color:var(--color-primary)]/50 scale-[1.01] shadow-md'
+          : // Figma 18869:31623 (hoy) / 18869:31652 (resto): 1px lima + fondo lima
+            // suave para hoy; el resto de días llevan fondo gris inset, no blanco
+            // (las tarjetas de sesión son las que van en blanco encima).
+            isToday
+            ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] shadow-2xs'
+            : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)]',
+      )}
+      onDragOver={(e) => {
+        e.preventDefault();
+        // `stopPropagation` es lo que permite distinguir "dentro de un día" de "fuera":
+        // el contenedor de la rejilla sólo recibe el dragover cuando el puntero NO está
+        // sobre ninguna columna, y entonces activa el modo papelera.
+        e.stopPropagation();
+        onDragOverDay?.();
+        if (!isDragOver) setIsDragOver(true);
+      }}
+      // Zona de día: soltar aquí MUEVE (ver DAY_ZONE_ATTR).
+      data-planner-dayzone="true"
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        // SIN esto, el `drop` seguía burbujeando hasta el handler de "fuera de los días" y
+        // soltar dentro de un día movía la sesión Y abría el diálogo de tirarla.
+        e.stopPropagation();
+        setIsDragOver(false);
+        const raw = e.dataTransfer.getData('application/json');
+        if (raw) {
+          try {
+            const payload = JSON.parse(raw);
+            if (payload.type === 'move-session' && payload.session?.id) {
+              onMoveSession?.(payload.session.id, dayIndex);
+            } else if (payload.type === 'library-item' && payload.item) {
+              onCreateSession?.(payload.item, dayIndex);
+            } else {
+              onCreateSession?.(payload, dayIndex);
+            }
+          } catch {
+            onCreateSession?.(undefined, dayIndex);
+          }
+        } else {
+          onCreateSession?.(undefined, dayIndex);
+        }
+      }}
+    >
+      {/* Cabecera del día — Figma 18869:31624 (hoy) / 18869:31653 (resto): la etiqueta
+          va en gris salvo el día de hoy, y el número en Montserrat extrabold. */}
+      <div className="flex items-center justify-between px-0.5">
+        <div className="flex items-center gap-1.5">
+          <span
+            className={cn(
+              'text-2xs font-bold uppercase tracking-wide',
+              isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]',
+            )}
+          >
+            {dayLabel}
+          </span>
+          {isToday ? (
+            <span className="flex size-[22px] items-center justify-center rounded-full bg-[color:var(--color-primary)] font-[family-name:var(--font-display)] text-2xs font-extrabold text-[color:var(--color-on-primary)]">
+              {dayNumber ?? '—'}
+            </span>
+          ) : (
+            <span className="font-[family-name:var(--font-display)] text-xs font-extrabold text-[color:var(--color-text-strong)]">
+              {dayNumber ?? '—'}
+            </span>
+          )}
+        </div>
+        <TssLabel tss={tss} />
+      </div>
+
+      {/* Lista de sesiones: scrollea DENTRO de la columna (`min-h-0` + `overflow-y-auto`).
+          Sin esto, un día con varias sesiones desbordaba la columna y las últimas tarjetas
+          quedaban cortadas sin forma de alcanzarlas. */}
+      {sessions.length > 0 && (
+        <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
+          {sessions.map((s) => (
+            <SessionCard
+              key={s.id}
+              session={s}
+              isSelected={s.id === selectedSessionId}
+              onSelect={() => onSelectSession?.(s.id)}
+              onDragStateChange={onDragStateChange}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Rest day card */}
+      {isRest && (
+        <div
+          className={cn(
+            // Figma 18869:31716 — tarjeta de descanso: borde discontinuo, 10px de radio
+            // y 17px de padding vertical; antes era una caja sólida de 14px con py-5.
+            // Fondo transparente en los dos estados: el descanso deja ver el gris de la
+            // columna en vez de pintarse en blanco. Un día vacío no tiene que destacar por
+            // encima de los días que sí tienen entrenamiento — las tarjetas blancas son
+            // para las sesiones reales.
+            'flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed bg-transparent py-3 text-center',
+            isToday ? 'border-[color:var(--color-primary)]' : 'border-[color:var(--color-border)]',
+          )}
+        >
+          <Moon
+            size={14}
+            strokeWidth={1.75}
+            className={
+              isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]'
+            }
+          />
+          <span
+            className={cn(
+              'text-2xs font-semibold',
+              isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]',
+            )}
+          >
+            {dict.calendar.rest}
+          </span>
+        </div>
+      )}
+
+      {/* Zona de soltar — Figma 18869:31649: ocupa el hueco restante de la columna
+          (flex-1) en vez de una caja fija de 120px, con borde discontinuo de 1px igual
+          en todos los días. El hover es neutro, nunca lima. */}
+      <Button
+        variant="ghost"
+        eventId="planning.session.create"
+        onClick={() => onCreateSession?.(undefined, dayIndex)}
+        className={cn(
+          'group/drop flex h-auto min-h-[56px] w-full flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-[9px] border border-dashed px-2 py-2.5 text-2xs font-medium transition-all duration-200',
+          isDragOver
+            ? 'border-[color:var(--color-label)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs'
+            : 'border-[color:var(--color-border)] bg-transparent text-[color:var(--color-label)] hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {/* En reposo dice "Soltar" (es la diana del arrastre); al pasar el ratón pasa a
+            "Añadir actividad", que es lo que hace el clic: abrir la mini ventana de sesión
+            con la fecha de ESE día. Se resuelve con `group-hover`, sin estado. */}
+        <div className="flex items-center gap-1.5">
+          <Plus size={14} strokeWidth={2} />
+          <span className="group-hover/drop:hidden">{dict.calendar.drop_here}</span>
+          <span className="hidden group-hover/drop:inline">{dict.calendar.add_activity}</span>
+        </div>
+      </Button>
+    </div>
+  );
+}
+
+// ─── MONTH GRID VIEW ─────────────────────────────────────────────────────────
+function MonthPlannerGrid({
+  sessions,
+  todayIndex,
+  onSelectSession,
+  onCreateSession,
+  onMoveSessionToDate,
+  monthAnchorISO,
+  onDragOverDay,
+  onDragStateChange,
+}: {
+  sessions: WeeklyPlannerViewProps['sessions'];
+  todayIndex: number;
+  onSelectSession?: (id: string) => void;
+  onCreateSession?: (item?: never, dayIndex?: number, dateISO?: string) => void;
+  onMoveSession?: (sessionId: string, targetDayIndex: number) => void;
+  /** Mover a una fecha concreta: es lo que necesita el mes. */
+  onMoveSessionToDate?: (sessionId: string, dateISO: string) => void;
+  /** Lunes ISO de la semana visible; de ahí sale el mes que se pinta. */
+  monthAnchorISO?: string;
+  onDragOverDay?: () => void;
+  onDragStateChange?: (
+    dragging: boolean,
+    session?: WeeklyPlannerViewProps['sessions'][number],
+  ) => void;
+}) {
+  /* REJILLA DEL MES CON FECHAS REALES.
+   *
+   * Antes: 35 celdas donde `dayNum = (i % 31) + 1` y `dayIdx = i % 7`, y las sesiones se
+   * filtraban por `s.dayIndex === dayIdx`. Es decir, se casaba por DÍA DE LA SEMANA: una
+   * sesión del miércoles se pintaba en los cinco miércoles del mes, y al soltarla en una
+   * celda se movía "a los miércoles", no a esa fecha. Además "hoy" solo podía caer en la
+   * primera fila y los números de día no eran los del mes.
+   *
+   * Ahora cada celda tiene su fecha ISO: se arranca en el día 1 del mes del ancla, se
+   * rellena hacia atrás hasta el lunes anterior y se cubren semanas completas (35 o 42
+   * celdas, según el mes).
+   */
+  const anchor = monthAnchorISO ? new Date(`${monthAnchorISO}T00:00:00`) : new Date();
+  const year = anchor.getFullYear();
+  const month = anchor.getMonth();
+  const firstOfMonth = new Date(year, month, 1);
+  const leadingDays = (firstOfMonth.getDay() + 6) % 7; // 0 = lunes
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const totalCells = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+  const toISO = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayISO = toISO(new Date());
+
+  const days = Array.from({ length: totalCells }, (_, i) => {
+    const date = new Date(year, month, 1 - leadingDays + i);
+    const iso = toISO(date);
+    return {
+      cellIndex: i,
+      iso,
+      dayNum: date.getDate(),
+      inMonth: date.getMonth() === month,
+      isToday: iso === todayISO,
+      // Cada sesión cae en UNA celda: la de su fecha.
+      sessions: sessions.filter((s) => s.date === iso),
+    };
+  });
+
+  return (
+    <div className="flex h-full w-full flex-col gap-2.5 overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3.5 shadow-xs">
+      {/* Day names header */}
+      <div className="grid grid-cols-7 gap-2 pb-1.5 border-b border-[color:var(--color-border)] text-center">
+        {WEEKDAY_LABELS.map((d) => (
+          <span
+            key={d}
+            className="text-xs font-extrabold tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            {d}
+          </span>
+        ))}
+      </div>
+      {/* 35 Cell Calendar Grid */}
+      {/* Filas automáticas: un mes ocupa 5 o 6 semanas según dónde caiga el día 1. Con
+          `grid-rows-5` fijo, la sexta semana se salía de la rejilla. */}
+      <div className="grid flex-1 auto-rows-fr grid-cols-7 gap-2 overflow-y-auto pr-0.5">
+        {days.map((cell) => (
+          <div
+            key={cell.cellIndex}
+            onClick={() => onCreateSession?.(undefined, undefined, cell.iso)}
+            // Igual que en la vista semanal: la celda es zona válida (soltar aquí mueve) y
+            // corta el evento para que no lo recoja el modo papelera.
+            data-planner-dayzone="true"
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDragOverDay?.();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const raw = e.dataTransfer.getData('application/json');
+              if (raw) {
+                try {
+                  const payload = JSON.parse(raw);
+                  if (payload.type === 'move-session' && payload.session?.id) {
+                    // A LA FECHA de la celda, no a su día de la semana.
+                    onMoveSessionToDate?.(payload.session.id, cell.iso);
+                  } else if (payload.type === 'library-item' && payload.item) {
+                    onCreateSession?.(payload.item, undefined, cell.iso);
+                  } else {
+                    onCreateSession?.(payload, undefined, cell.iso);
+                  }
+                } catch {
+                  onCreateSession?.(undefined, undefined, cell.iso);
+                }
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ')
+                onCreateSession?.(undefined, undefined, cell.iso);
+            }}
+            className={cn(
+              'group relative flex flex-col gap-1.5 rounded-[12px] border p-2 text-left transition-all duration-200 cursor-pointer min-h-[72px]',
+              cell.isToday
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/60 shadow-2xs'
+                : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface)]',
+              // Los días de relleno (mes anterior/siguiente) se atenúan: siguen siendo
+              // fechas válidas para soltar, pero no pertenecen al mes que se está viendo.
+              !cell.inMonth && 'opacity-45',
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span
+                className={cn(
+                  'text-xs font-extrabold',
+                  cell.isToday
+                    ? 'flex size-[22px] items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-2xs'
+                    : 'text-[color:var(--color-text-strong)]',
+                )}
+              >
+                {cell.dayNum}
+              </span>
+              <Plus
+                size={12}
+                className="opacity-0 group-hover:opacity-100 text-[color:var(--color-text-muted)] transition-opacity"
+              />
+            </div>
+
+            {/* Clear, Spacious Session Cards in Month Cells */}
+            <div className="flex flex-col gap-1.5 overflow-hidden">
+              {cell.sessions.map((s) => (
+                <div
+                  key={s.id}
+                  draggable={true}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(
+                      'application/json',
+                      JSON.stringify({ type: 'move-session', session: s }),
+                    );
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setDragImage(e.currentTarget, 18, 18);
+                    onDragStateChange?.(true, s);
+                  }}
+                  onDragEnd={() => onDragStateChange?.(false)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectSession?.(s.id);
+                  }}
+                  className="group/item flex items-center gap-2 rounded-[8px] bg-[color:var(--color-surface)] border border-[color:var(--color-border)] p-1.5 transition-all duration-200 hover:border-[color:var(--color-label)] hover:shadow-xs cursor-grab active:cursor-grabbing"
+                >
+                  <span
+                    className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] text-white shadow-2xs transition-transform group-hover/item:scale-110"
+                    style={{ backgroundColor: getSportColor(s.sportId ?? 'running') }}
+                  >
+                    <SportGlyph
+                      name={getSportGlyph(s.sportId ?? 'running') as never}
+                      size={14}
+                      className="text-white"
+                    />
+                  </span>
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <span className="truncate text-xs font-bold leading-tight text-[color:var(--color-text-strong)] group-hover/item:text-[color:var(--color-olive)]">
+                      {s.title}
+                    </span>
+                    {s.detail && (
+                      <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)]">
+                        {s.detail}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LibraryPanel({
+  libraryItems,
+  selectedSportId,
+  onSelectSport,
+  sportsList,
+  onClose,
+  onCreateSession,
+}: {
+  libraryItems: WeeklyPlannerViewProps['libraryItems'];
+  selectedSportId: string;
+  onSelectSport: (id: string) => void;
+  sportsList: { id: string; label: string; sportId: string }[];
+  onClose?: () => void;
+  onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
+}) {
+  const dict = useDict(PLANNING_DICTIONARIES);
+  const currentIndex = Math.max(
+    0,
+    sportsList.findIndex(
+      (s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'),
+    ),
+  );
+  const handlePrevSport = () => {
+    if (sportsList.length === 0) return;
+    const prev = (currentIndex - 1 + sportsList.length) % sportsList.length;
+    if (sportsList[prev]) onSelectSport(sportsList[prev].id);
+  };
+  const handleNextSport = () => {
+    if (sportsList.length === 0) return;
+    const next = (currentIndex + 1) % sportsList.length;
+    if (sportsList[next]) onSelectSport(sportsList[next].id);
+  };
+
+  return (
+    // Panel COMPRIMIDO: la biblioteca es un carril de apoyo, no la pantalla. Antes ocupaba
+    // 340 px con tarjetas de 84 y 66 px de alto y radios de 18-24 — se comía el ancho de la
+    // semana y sólo cabían tres sesiones. Ahora entra el doble de contenido en menos sitio.
+    <aside className="flex w-[268px] shrink-0 flex-col gap-2 overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5 shadow-xs transition-all duration-300">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Layers size={15} className="text-[color:var(--color-text-strong)]" />
+          <span className="text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-text-strong)]">
+            Biblioteca
+          </span>
+        </div>
+        <Button
+          variant="ghost"
+          eventId="planning.session.create"
+          onClick={onClose}
+          className="flex size-[24px] items-center justify-center rounded-[7px] bg-[color:var(--color-surface-inset)] p-0 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-border)]"
+        >
+          <X size={13} strokeWidth={2.25} />
+        </Button>
+      </div>
+
+      {/* Filtro de deporte: tiras de 44 px con el icono y la etiqueta debajo (antes 84 px). */}
+      <div className="flex w-full items-center gap-1">
+        <Button
+          variant="ghost"
+          eventId="planning.session.create"
+          onClick={handlePrevSport}
+          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
+        >
+          <ChevronLeft size={14} />
+        </Button>
+
+        <div className="grid flex-1 grid-cols-4 gap-1">
+          {sportsList.map((sport) => {
+            const isActive =
+              sport.id === selectedSportId ||
+              (selectedSportId === '' && sport.sportId === 'swimming');
+            const sportColor = getSportColor(sport.sportId);
+            return (
+              <Button
+                key={sport.id}
+                variant="ghost"
+                eventId="planning.session.create"
+                onClick={() => onSelectSport(sport.id)}
+                // Marca la selección para lectores de pantalla y, con ella, el primitivo
+                // `Button` desactiva su hover en el chip ya elegido.
+                aria-pressed={isActive}
+                style={isActive ? { backgroundColor: sportColor } : undefined}
+                className={cn(
+                  'flex h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[9px] border-0 px-0.5 py-1 text-center transition-all duration-200 active:scale-95',
+                  isActive
+                    ? 'text-white shadow-2xs'
+                    : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/50 hover:text-[color:var(--color-text-strong)]',
+                )}
+              >
+                <SportGlyph
+                  name={getSportGlyph(sport.sportId) as never}
+                  size={17}
+                  className={isActive ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
+                />
+                <span
+                  className={cn(
+                    'w-full truncate text-center text-2xs font-bold leading-none',
+                    isActive ? 'text-white' : 'text-[color:var(--color-text-muted)]',
+                  )}
+                >
+                  {sport.label}
+                </span>
+              </Button>
+            );
+          })}
+        </div>
+
+        <Button
+          variant="ghost"
+          eventId="planning.session.create"
+          onClick={handleNextSport}
+          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
+        >
+          <ChevronRight size={14} />
+        </Button>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px w-full bg-[color:var(--color-border)]/60" />
+
+      {/* Listado: sin tope de alto propio — crece con la tarjeta del planificador y scrollea
+          dentro. Con `max-h-[225px]` sólo cabían tres sesiones aunque sobrara sitio. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+        {(libraryItems ?? []).length === 0 ? (
+          <div className="flex flex-1 items-center justify-center px-3 py-6 text-center text-2xs text-[color:var(--color-text-muted)]">
+            No hay sesiones en la biblioteca para este deporte.
+          </div>
+        ) : (
+          (libraryItems ?? []).map((item) => (
+            <div
+              key={item.id}
+              role="button"
+              tabIndex={0}
+              draggable={true}
+              onDragStart={(e) => {
+                e.dataTransfer.setData(
+                  'application/json',
+                  JSON.stringify({ type: 'library-item', item }),
+                );
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+              onClick={() => onCreateSession?.(item)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onCreateSession?.(item);
+                }
+              }}
+              className="group flex h-[42px] shrink-0 cursor-grab items-center gap-1.5 rounded-[9px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 transition-colors duration-150 hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] active:cursor-grabbing active:scale-[0.99]"
+            >
+              <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
+
+              <SportGlyph
+                name={getSportGlyph(item.sportId ?? 'swimming') as never}
+                size={16}
+                className="shrink-0 text-[color:var(--color-text-strong)]"
+              />
+
+              {/* Título y detalle */}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold leading-tight text-[color:var(--color-text-strong)]">
+                  {item.title}
+                </p>
+                <p className="truncate text-2xs font-medium leading-tight text-[color:var(--color-text-muted)]">
+                  {item.detail}
+                </p>
+              </div>
+
+              {/* Añadir al día */}
+              <Button
+                variant="ghost"
+                eventId="planning.session.create"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCreateSession?.(item);
+                }}
+                className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] border border-transparent bg-[color:var(--color-surface-inset)] p-0 transition-colors hover:bg-[color:var(--color-border)]"
+              >
+                <Plus
+                  size={13}
+                  strokeWidth={2.25}
+                  className="text-[color:var(--color-text-strong)]"
+                />
+              </Button>
+            </div>
+          ))
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Flecha circular de navegación de semana, a los lados del gráfico de días. Hover neutro
+ * (nunca lima) y foco visible; se desactiva si no llega handler, para no ofrecer un control
+ * que no lleva a ningún sitio.
+ */
+function WeekNavButton({
+  direction,
+  label,
+  onClick,
+}: {
+  direction: 'prev' | 'next';
+  label: string;
+  onClick?: () => void;
+}) {
+  const Icon = direction === 'prev' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      title={label}
+      aria-label={label}
+      className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon size={16} strokeWidth={2.25} />
+    </button>
+  );
+}
+
+// ─── HERO BAR: days bars chart ────────────────────────────────────────────────
+function DayBarsChart({
+  weekDays,
+  sessions,
+  todayIndex,
+}: {
+  weekDays?: { dayNumber: number; tss?: number }[];
+  sessions?: WeeklyPlannerViewProps['sessions'];
+  todayIndex: number;
+}) {
+  /* CÁLCULO DE LAS BARRAS — qué estaba mal y cómo se calcula ahora.
+   *
+   * Antes: `Math.min(Math.max(Math.round((tss / 120) * 38), 10), 42)`.
+   *   1) La referencia era FIJA (120 TSS): cualquier día por encima de ~133 saturaba, así
+   *      que un día de 120 y otro de 155 se dibujaban igual de altos. El gráfico dejaba de
+   *      informar justo en las semanas cargadas.
+   *   2) El suelo de 10px se aplicaba también con `tss = 0` si el día tenía alguna sesión
+   *      → barra bien visible en un día SIN carga. De ahí el "a veces está lleno y no hay
+   *      nada".
+   *
+   * Ahora la escala es RELATIVA al día de más carga de la semana: el pico llena la barra y
+   * el resto se lee en proporción real. Y la altura sale de la carga (TSS), no de "tener
+   * algo": sin TSS no hay barra, sólo la marca de día vacío.
+   */
+  const BAR_MAX_PX = 42; // tope dentro del contenedor de 44px
+  const BAR_MIN_PX = 6; // día con carga muy baja: visible, pero claramente pequeño
+  const BAR_EMPTY_PX = 3; // día sin carga (Figma 18869:31580)
+
+  const perDay = WEEKDAY_SHORT.map((_, i) => {
+    const daySessions = sessions?.filter((s) => s.dayIndex === i) ?? [];
+    // La carga del día viene del ViewModel de la semana; si no la trae, se suma la de sus
+    // sesiones. `?? ` y no `||`: un 0 real es un dato, no un "falta el dato".
+    const fromSessions = daySessions.reduce((acc, s) => acc + (s.tss ?? 0), 0);
+    const tss = weekDays?.[i]?.tss ?? fromSessions;
+    return { tss, sessionCount: daySessions.length };
+  });
+  const weekMaxTss = perDay.reduce((max, day) => Math.max(max, day.tss), 0);
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {/* Bars */}
+      <div className="flex items-end gap-2.5 h-[44px]">
+        {WEEKDAY_SHORT.map((label, i) => {
+          const { tss: dayTss, sessionCount } = perDay[i] ?? { tss: 0, sessionCount: 0 };
+          const hasLoad = dayTss > 0 && weekMaxTss > 0;
+          const hasContent = hasLoad || sessionCount > 0;
+          const h = hasLoad
+            ? Math.max(Math.round((dayTss / weekMaxTss) * BAR_MAX_PX), BAR_MIN_PX)
+            : // Hay sesiones pero sin TSS calculado: se marca con el mínimo, no con 10px.
+              sessionCount > 0
+              ? BAR_MIN_PX
+              : BAR_EMPTY_PX;
+          const isToday = i === todayIndex;
+
+          return (
+            <div
+              key={label}
+              title={`${label}: ${dayTss} TSS`}
+              className={cn(
+                'w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom',
+                // Figma 18869:31568-31592 — la barra de hoy es onyx, el resto gris
+                // neutro; el día sin carga usa el gris más claro. El lima NO se usa
+                // en este gráfico (solo en la columna del día y en la barra de fase).
+                isToday
+                  ? 'bg-[color:var(--color-text-strong)]'
+                  : hasContent
+                    ? 'bg-[color:var(--color-border)]'
+                    : 'bg-[color:var(--color-border-soft)]',
+              )}
+              style={{
+                height: `${h}px`,
+              }}
+            />
+          );
+        })}
+      </div>
+      {/* Labels */}
+      <div className="flex gap-2.5">
+        {WEEKDAY_SHORT.map((label, i) => (
+          <span
+            key={label}
+            className={cn(
+              // Figma 18869:31569-31593, con la letra un punto más grande de lo que marca
+              // el diseño (12px en vez de 10,5) porque a tamaño real no se leía.
+              'w-[22px] text-center text-xs font-semibold',
+              i === todayIndex
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-label)]',
+            )}
+          >
+            {label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+>>>>>>> 0518ed41 (Centrar la hero bar del planificador y abrir la Biblioteca por defecto)
 
 // ─── Tirar una sesión (arrastrar fuera del calendario) ────────────────────────
 
@@ -162,19 +1015,14 @@ function DiscardSessionDialog({
 // ─── Main View ─────────────────────────────────────────────────────────────────
 
 export function WeeklyPlannerView({
-  currentSeasonName,
-  seasons,
   nextSession,
   load,
-  sessions,
-  todayIndex,
-  selectedSessionId,
-  onSelectSession,
-  onCreateSession,
-  onMoveSession,
-  creating,
-  weekDays,
-  libraryItems,
+  sessions = [],
+  monthSessions = [],
+  smallModalOpen,
+  onOpenSmallModal,
+  onCloseSmallModal,
+  libraryItems = [],
   selectedLibrarySportId,
   onSelectLibrarySport,
   librarySportsList,
@@ -188,6 +1036,8 @@ export function WeeklyPlannerView({
   const resolveColor = useSportColorResolver();
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
+  // La Biblioteca de Sesiones arranca ABIERTA: es de donde se arrastran las sesiones a la
+  // semana, así que el flujo principal del planificador no puede empezar detrás de un clic.
   const [libraryOpen, setLibraryOpen] = useState(true);
 
   // ── Tirar arrastrando fuera de los días ─────────────────────────────────────
@@ -302,68 +1152,70 @@ export function WeeklyPlannerView({
       {/* ══════════════════════════════════════════════════════════════════
           HEADER — Figma SVG2 (Idéntica posición en Programación, Semana y Mes)
       ═══════════════════════════════════════════════════════════════════ */}
-      <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
+      {/* Rejilla de 3 columnas con laterales `minmax(0,1fr)`: el hueco sobrante se reparte
+          EXACTO entre izquierda y derecha, así que la columna central cae en el eje de la
+          tarjeta pase lo que pase con el título o el botón.
+          `1fr` a secas NO vale: su mínimo implícito es `min-content`, y como el título mide
+          más que "Nueva sesión", su columna se comía de más y empujaba las pestañas a la
+          derecha. Tampoco vale `absolute left-1/2` sobre `justify-between`. */}
+      <header className="grid grid-cols-1 items-center gap-3 py-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-4">
         {/* Left */}
-        <div className="flex items-center gap-4 w-full md:w-auto">
-          <h1 className="text-xl font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
+        <div className="flex min-w-0 items-center justify-center gap-4 md:justify-start">
+          <h1 className="truncate text-xl font-extrabold text-[color:var(--color-text-strong)] tracking-tight">
             {plannerViewMode === 'month' ? 'Planificador mensual' : 'Planificador semanal'}
           </h1>
         </div>
 
-        {/* Center: SeasonSelector + View mode tabs (Semana | Mes) perfectamente centrados */}
-        <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
-          <div className="flex items-center gap-2">
-            <SeasonSelector
-              currentSeasonName={currentSeasonName ?? 'TRIATLON 2026'}
-              seasons={seasons}
-            />
-
-            <div
-              className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-              role="tablist"
-              aria-label={dict.calendar.view_tabs_label}
+        {/* Center: pestañas de vista (Semana | Mes).
+            El selector de temporada NO va aquí: vive una sola vez en la sub-nav del
+            top-nav (components/nav/top-nav.tsx), que es quien manda sobre la temporada
+            activa. Tenerlo duplicado aquí era un segundo mando para el mismo estado. */}
+        <div className="flex justify-center">
+          <div
+            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
+            role="tablist"
+            aria-label={dict.calendar.view_tabs_label}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              eventId="planning.calendar.change_tab"
+              onClick={() => setPlannerViewMode('week')}
+              role="tab"
+              aria-selected={plannerViewMode === 'week'}
+              className={cn(
+                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                plannerViewMode === 'week'
+                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+              )}
             >
-              <Button
-                type="button"
-                variant="ghost"
-                eventId="planning.calendar.change_tab"
-                onClick={() => setPlannerViewMode('week')}
-                role="tab"
-                aria-selected={plannerViewMode === 'week'}
-                className={cn(
-                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  plannerViewMode === 'week'
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-                )}
-              >
-                <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
-                Semana
-              </Button>
+              <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
+              Semana
+            </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                eventId="planning.calendar.change_tab"
-                onClick={() => setPlannerViewMode('month')}
-                role="tab"
-                aria-selected={plannerViewMode === 'month'}
-                className={cn(
-                  'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  plannerViewMode === 'month'
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-                )}
-              >
-                <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
-                Mes
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              eventId="planning.calendar.change_tab"
+              onClick={() => setPlannerViewMode('month')}
+              role="tab"
+              aria-selected={plannerViewMode === 'month'}
+              className={cn(
+                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
+                plannerViewMode === 'month'
+                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
+                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
+              )}
+            >
+              <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
+              Mes
+            </Button>
           </div>
         </div>
 
         {/* Right: Nueva sesión */}
-        <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+        <div className="flex items-center justify-center gap-3 md:justify-end">
           <Button
             variant="primary"
             eventId="planning.session.create"
@@ -381,10 +1233,17 @@ export function WeeklyPlannerView({
           HERO BAR (84px) — Figma 18869:31557. Va DENTRO de la tarjeta del
           planificador: sin fondo ni sombra propios (era blanco sobre blanco).
       ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex h-[84px] shrink-0 items-center justify-between px-6 py-3">
+      {/* MISMA rejilla que el header, y por la misma razón: con `justify-between` el grupo
+          central se centraba en el hueco que dejaban los laterales, no en el eje de la
+          tarjeta — y como "próxima sesión" y las stats no miden lo mismo, el navegador de
+          semana quedaba desplazado respecto a las pestañas Semana/Mes de arriba.
+          Los laterales `minmax(0,1fr)` reparten el sobrante EXACTO a izquierda y derecha, así
+          que la columna `auto` del centro cae en el mismo eje que las pestañas. El `px-6` es
+          simétrico y no mueve ese eje. */}
+      <div className="grid h-[84px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 py-3">
         {/* LEFT: próxima sesión REAL — el chip lleva el icono y el color de su deporte.
             Si no hay ninguna pendiente no se inventa: se dice que no hay. */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {nextSession ? (
             <span
               className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
@@ -415,16 +1274,25 @@ export function WeeklyPlannerView({
         </div>
 
         {/* CENTER: flecha ← · gráfico de los 7 días · flecha →. Las flechas cambian de
-            semana de verdad: mueven el lunes visible en el container, y con él el filtro de
-            sesiones, los números de día y el día de hoy. */}
+            periodo de verdad: mueven el lunes visible en el container, y con él el filtro de
+            sesiones, los números de día y el día de hoy. En la vista de MES saltan un mes
+            entero, no una semana. */}
         <div className="flex items-center justify-center gap-3">
-          <WeekNavButton direction="prev" label={dict.calendar.week_prev} onClick={onPrevPeriod} />
+          <WeekNavButton
+            direction="prev"
+            label={plannerViewMode === 'month' ? dict.calendar.month_prev : dict.calendar.week_prev}
+            onClick={onPrevPeriod ? () => onPrevPeriod(plannerViewMode) : undefined}
+          />
           <DayBarsChart weekDays={weekDays} sessions={sessions} todayIndex={todayIndex} />
-          <WeekNavButton direction="next" label={dict.calendar.week_next} onClick={onNextPeriod} />
+          <WeekNavButton
+            direction="next"
+            label={plannerViewMode === 'month' ? dict.calendar.month_next : dict.calendar.week_next}
+            onClick={onNextPeriod ? () => onNextPeriod(plannerViewMode) : undefined}
+          />
         </div>
 
         {/* RIGHT: Stats */}
-        <div className="flex shrink-0 items-center gap-6">
+        <div className="flex min-w-0 items-center justify-end gap-6">
           {/* Completadas */}
           <div className="flex items-center gap-2.5">
             <Clock
