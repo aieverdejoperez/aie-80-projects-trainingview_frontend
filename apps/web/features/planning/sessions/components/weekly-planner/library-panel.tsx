@@ -3,6 +3,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Button, SportGlyph } from '@/shared/ui';
 import { ChevronLeft, ChevronRight, Layers, Plus, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import type { WeeklyPlannerViewProps } from '../weekly-planner-view-props';
 import { GripDots, getSportGlyph, useSportColorResolver } from './planner-atoms';
 
@@ -23,22 +24,27 @@ export function LibraryPanel({
 }) {
   const resolveColor = useSportColorResolver();
   const dict = useDict(PLANNING_DICTIONARIES);
-  const currentIndex = Math.max(
-    0,
-    sportsList.findIndex(
-      (s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'),
-    ),
-  );
-  const handlePrevSport = () => {
-    if (sportsList.length === 0) return;
-    const prev = (currentIndex - 1 + sportsList.length) % sportsList.length;
-    if (sportsList[prev]) onSelectSport(sportsList[prev].id);
+  const [startIndex, setStartIndex] = useState(0);
+
+  // Mantiene la vista en la página del deporte seleccionado inicialmente si se abre el panel
+  useEffect(() => {
+    const idx = sportsList.findIndex((s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'));
+    if (idx >= 0) {
+      setStartIndex(Math.floor(idx / 4) * 4);
+    }
+  }, [selectedSportId, sportsList]);
+
+  const maxIndex = Math.max(0, sportsList.length - 4);
+  
+  const handlePrevPage = () => {
+    setStartIndex((prev) => Math.max(0, prev - 4));
   };
-  const handleNextSport = () => {
-    if (sportsList.length === 0) return;
-    const next = (currentIndex + 1) % sportsList.length;
-    if (sportsList[next]) onSelectSport(sportsList[next].id);
+  
+  const handleNextPage = () => {
+    setStartIndex((prev) => Math.min(maxIndex, prev + 4));
   };
+
+  const visibleSports = sportsList.slice(startIndex, startIndex + 4);
 
   return (
     <aside className="flex w-[340px] shrink-0 flex-col rounded-[24px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 gap-3.5 overflow-hidden shadow-md transition-all duration-300">
@@ -65,14 +71,15 @@ export function LibraryPanel({
         <Button
           variant="ghost"
           eventId="planning.session.create"
-          onClick={handlePrevSport}
-          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90"
+          onClick={handlePrevPage}
+          disabled={startIndex === 0}
+          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90 disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronLeft size={18} />
         </Button>
 
         <div className="grid grid-cols-4 gap-2 flex-1">
-          {sportsList.map((sport) => {
+          {visibleSports.map((sport) => {
             const isActive =
               sport.id === selectedSportId ||
               (selectedSportId === '' && sport.sportId === 'swimming');
@@ -115,8 +122,9 @@ export function LibraryPanel({
         <Button
           variant="ghost"
           eventId="planning.session.create"
-          onClick={handleNextSport}
-          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90"
+          onClick={handleNextPage}
+          disabled={startIndex >= maxIndex}
+          className="text-[color:var(--color-text-muted)] shrink-0 hover:text-[color:var(--color-text-strong)] p-1 h-auto transition-transform active:scale-90 disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronRight size={18} />
         </Button>
