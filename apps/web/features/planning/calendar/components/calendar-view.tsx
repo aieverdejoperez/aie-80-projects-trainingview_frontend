@@ -590,7 +590,7 @@ function SessionLegend() {
           <SessionChip chip={chipProgramada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Programada (normal, sin cambios)
+          Programada
         </Text>
       </div>
 
@@ -599,7 +599,7 @@ function SessionLegend() {
           <SessionChip chip={chipRealizada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Realizada (gris + borde + texto oscuro)
+          Realizada
         </Text>
       </div>
 
@@ -608,7 +608,7 @@ function SessionLegend() {
           <SessionChip chip={chipPlanificada} onClick={() => {}} />
         </div>
         <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Planificada (tinte + punteado + texto de color)
+          Planificada
         </Text>
       </div>
     </div>
