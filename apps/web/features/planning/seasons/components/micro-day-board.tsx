@@ -10,6 +10,7 @@ import {
 import { cn } from '@/lib/utils/cn';
 import {
   type AthleteIntensityZone,
+  type AthleteDiscipline,
   athleteIntensityZoneCode,
   useAthleteProfileQuery,
 } from '@/shared/athlete-profile';
@@ -27,31 +28,7 @@ import type {
 } from '../api/contracts/planning-creator.contract';
 import type { PlanningPersistence } from '../use-planning-persistence';
 
-// Acentos de los TIPOS de sesión (resistencia, fuerza, velocidad…). No son deportes
-// y su color nunca salió del catálogo: son tokens semánticos del tema. Antes tres de
-// ellos usaban la paleta de deportes duplicada que se retiró de theme.css.
-const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
-  { value: 'endurance', label: 'Resistencia', color: 'var(--color-planning-pill)' },
-  { value: 'strength', label: 'Fuerza', color: 'var(--color-bussines)' },
-  { value: 'speed', label: 'Velocidad', color: 'var(--color-warn)' },
-  { value: 'technique', label: 'Técnica', color: 'var(--color-info)' },
-  { value: 'recovery', label: 'Recuperación', color: 'var(--color-success)' },
-  { value: 'test', label: 'Test', color: 'var(--color-primary)' },
-];
 
-const INTENSITY_LABELS: Record<Session['intensity'], string> = {
-  low: 'Baja',
-  moderate: 'Media',
-  high: 'Alta',
-  maximal: 'Máxima',
-};
-
-const INTENSITY_DOT: Record<Session['intensity'], string> = {
-  low: 'bg-[color:var(--color-success)]',
-  moderate: 'bg-[color:var(--color-info)]',
-  high: 'bg-[color:var(--color-warn)]',
-  maximal: 'bg-[color:var(--color-danger)]',
-};
 
 export function MicroDayBoard({
   macro,
@@ -150,10 +127,10 @@ export function MicroDayBoard({
                       key={session.id}
                       session={session}
                       disciplineOptions={disciplineOptions}
-                      athleteZones={
+                      athleteDiscipline={
                         athleteProfileQuery.data?.disciplines.find(
                           (discipline) => discipline.disciplineId === session.sport_discipline_id,
-                        )?.zones
+                        )
                       }
                       zonesPending={athleteProfileQuery.isPending}
                       onUpdate={(patch) =>
@@ -186,50 +163,44 @@ export function MicroDayBoard({
 function SessionCard({
   session,
   disciplineOptions,
-  athleteZones,
+  athleteDiscipline,
   zonesPending,
   onUpdate,
   onRemove,
 }: {
   session: Session;
   disciplineOptions: Array<{ id: string; label: string }>;
-  athleteZones: AthleteIntensityZone[] | undefined;
+  athleteDiscipline: import('@/shared/athlete-profile').AthleteDiscipline | undefined;
   zonesPending: boolean;
   onUpdate: (patch: Partial<Session>) => void;
   onRemove: () => void;
 }) {
-  const typeMeta = SESSION_TYPES.find((t) => t.value === session.type) ?? SESSION_TYPES[0]!;
   const [nameDraft, setNameDraft] = useState(session.name);
-  const [durationDraft, setDurationDraft] = useState(String(session.duration_min));
+  const [selectedMetricId, setSelectedMetricId] = useState<string>('');
 
   useEffect(() => setNameDraft(session.name), [session.name]);
-  useEffect(() => setDurationDraft(String(session.duration_min)), [session.duration_min]);
+  useEffect(() => {
+    if (athleteDiscipline && athleteDiscipline.metrics.length > 0 && !selectedMetricId) {
+      setSelectedMetricId(athleteDiscipline.metrics[0]!.metricId);
+    }
+  }, [athleteDiscipline, selectedMetricId]);
 
   const commitName = () => {
     const name = nameDraft.trim() || session.name;
     setNameDraft(name);
     if (name !== session.name) onUpdate({ name });
   };
-  const commitDuration = () => {
-    const duration = Math.min(600, Math.max(0, Number.parseInt(durationDraft, 10) || 0));
-    setDurationDraft(String(duration));
-    if (duration !== session.duration_min) onUpdate({ duration_min: duration });
-  };
 
   return (
-    <div className="group/sess tv-pop-in relative flex flex-col gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
+    <div className="group/sess tv-pop-in relative flex flex-col gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
       <div className="flex items-start gap-1.5">
-        <span
-          className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full"
-          style={{ backgroundColor: typeMeta.color }}
-          aria-hidden="true"
-        />
         <Input
           value={nameDraft}
           onChange={(event) => setNameDraft(event.target.value)}
           onBlur={commitName}
           aria-label="Nombre de la sesión"
-          className="h-6 flex-1 border-0 bg-transparent p-0 text-xs font-medium leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
+          className="h-6 flex-1 border-0 bg-transparent p-0 text-xs font-semibold leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
+          placeholder="Nombre de sesión"
         />
         <button
           type="button"
@@ -241,41 +212,17 @@ function SessionCard({
         </button>
       </div>
 
-      <div className="flex items-center gap-1">
-        <Select value={session.type} onValueChange={(v: string) => onUpdate({ type: v })}>
-          <SelectTrigger className="h-6 flex-1 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-2xs [&>svg]:h-3 [&>svg]:w-3">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SESSION_TYPES.map((t) => (
-              <SelectItem key={t.value} value={t.value}>
-                {t.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Input
-          type="number"
-          min={0}
-          max={600}
-          value={durationDraft}
-          onChange={(event) => setDurationDraft(event.target.value)}
-          onBlur={commitDuration}
-          aria-label="Duración en minutos"
-          className="h-6 w-14 border-0 bg-[color:var(--color-surface-muted)] px-1.5 text-center text-2xs tabular-nums focus:ring-0"
-        />
-        <span className="text-2xs text-[color:var(--color-text-muted)]">min</span>
-      </div>
-
       <Select
         value={session.sport_discipline_id}
-        onValueChange={(value: string) => onUpdate({ sport_discipline_id: value, zones: [] })}
+        onValueChange={(value: string) => {
+          onUpdate({ sport_discipline_id: value, zones: [] });
+          setSelectedMetricId('');
+        }}
       >
         <SelectTrigger
           aria-label="Disciplina"
           className={cn(
-            'h-6 w-full bg-[color:var(--color-surface-muted)] px-1.5 text-2xs',
+            'h-7 w-full bg-[color:var(--color-surface-muted)] px-2 text-xs',
             !session.sport_discipline_id && 'border-[color:var(--color-danger)]',
           )}
         >
@@ -290,46 +237,38 @@ function SessionCard({
         </SelectContent>
       </Select>
 
-      {session.sport_discipline_id && (
-        <SessionZonePicker
-          availableZones={athleteZones}
-          selectedZones={session.zones ?? []}
-          durationMinutes={session.duration_min}
-          pending={zonesPending}
-          onChange={(zones) => onUpdate({ zones })}
-        />
-      )}
-
-      <div className="flex items-center justify-between">
+      {session.sport_discipline_id && athleteDiscipline && athleteDiscipline.metrics.length > 0 && (
         <Select
-          value={session.intensity}
-          onValueChange={(v: string) => onUpdate({ intensity: v as Session['intensity'] })}
+          value={selectedMetricId}
+          onValueChange={setSelectedMetricId}
         >
           <SelectTrigger
-            aria-label="Intensidad"
-            className="h-5 gap-1 border-0 bg-transparent px-0 text-2xs [&>svg]:hidden"
+            aria-label="Perfil de intensidad"
+            className="h-7 w-full bg-[color:var(--color-surface-muted)] px-2 text-xs"
           >
-            <span
-              className={cn(
-                'inline-block h-1.5 w-1.5 shrink-0 rounded-full',
-                INTENSITY_DOT[session.intensity],
-              )}
-              aria-hidden="true"
-            />
-            <span>{INTENSITY_LABELS[session.intensity]}</span>
+            <SelectValue placeholder="Perfil de intensidad" />
           </SelectTrigger>
           <SelectContent>
-            {(Object.keys(INTENSITY_LABELS) as Session['intensity'][]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {INTENSITY_LABELS[key]}
+            {athleteDiscipline.metrics.map((metric) => (
+              <SelectItem key={metric.metricId} value={metric.metricId}>
+                {metric.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <span className="inline-flex items-center rounded px-1.5 py-0.5 text-3xs font-medium bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
-          {typeMeta.label}
-        </span>
-      </div>
+      )}
+
+      {session.sport_discipline_id && (
+        <SessionZonePicker
+          availableZones={athleteDiscipline?.zones}
+          selectedZones={session.zones ?? []}
+          pending={zonesPending}
+          onChange={(zones) => {
+            const totalMin = zones.reduce((acc, z) => acc + (z.minutes ?? 0), 0);
+            onUpdate({ zones, duration_min: totalMin });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -347,13 +286,11 @@ function distributeZoneMinutes(codes: string[], durationMinutes: number) {
 function SessionZonePicker({
   availableZones,
   selectedZones,
-  durationMinutes,
   pending,
   onChange,
 }: {
   availableZones: AthleteIntensityZone[] | undefined;
   selectedZones: NonNullable<Session['zones']>;
-  durationMinutes: number;
   pending: boolean;
   onChange: (zones: NonNullable<Session['zones']>) => void;
 }) {
@@ -361,86 +298,81 @@ function SessionZonePicker({
     return <AutoSkeleton variant="text" lines={1} className="h-3 w-20" />;
   }
 
-  if (!availableZones?.length) {
-    return (
-      <p className="text-2xs text-[color:var(--color-warn)]">
-        Configura esta disciplina y sus zonas en Perfil → Deporte.
-      </p>
-    );
-  }
+  const defaultZones = ['Z1', 'Z2', 'Z3'];
+  const zonesToRender = availableZones?.length
+    ? availableZones.map((z) => ({ code: athleteIntensityZoneCode(z), label: z.label }))
+    : defaultZones.map((z) => ({ code: z, label: z }));
 
-  const selectedCodes = new Set(selectedZones.map((zone) => zone.zone));
-  const toggle = (code: string) => {
-    const codes = selectedCodes.has(code)
-      ? [...selectedCodes].filter((item) => item !== code)
-      : [...selectedCodes, code];
-    onChange(distributeZoneMinutes(codes, durationMinutes));
+  const getMinutesForZone = (code: string) => {
+    return selectedZones.find((z) => z.zone === code)?.minutes ?? 0;
+  };
+
+  const updateZoneTime = (code: string, hours: number, minutes: number) => {
+    const totalMin = (hours * 60) + minutes;
+    
+    let newZones = [...selectedZones];
+    const existing = newZones.findIndex((z) => z.zone === code);
+    
+    if (existing >= 0) {
+      if (totalMin === 0) {
+        newZones.splice(existing, 1);
+      } else {
+        newZones[existing] = {
+          zone: newZones[existing]!.zone,
+          minutes: totalMin,
+          distance_km: newZones[existing]!.distance_km,
+        };
+      }
+    } else if (totalMin > 0) {
+      newZones.push({ zone: code, minutes: totalMin, distance_km: undefined });
+    }
+    
+    onChange(newZones);
   };
 
   return (
-    <div className="space-y-1.5">
-      <span className="text-2xs font-medium text-[color:var(--color-text-muted)]">
-        Zonas propias
-      </span>
-      <div className="flex flex-wrap gap-1">
-        {availableZones.map((zone) => {
-          const code = athleteIntensityZoneCode(zone);
-          const selected = selectedCodes.has(code);
+    <div className="mt-1 space-y-1">
+      <div className="flex items-center text-[10px] font-medium text-[color:var(--color-text-muted)]">
+        <div className="w-10 flex-shrink-0">Zona</div>
+        <div className="flex flex-1 justify-end gap-3 pr-1">
+          <span className="w-10 text-center">hh</span>
+          <span className="w-10 text-center">mm</span>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        {zonesToRender.map((z) => {
+          const totalMin = getMinutesForZone(z.code);
+          const h = Math.floor(totalMin / 60);
+          const m = totalMin % 60;
           return (
-            <button
-              key={zone.zoneId}
-              type="button"
-              aria-pressed={selected}
-              title={zone.label}
-              onClick={() => toggle(code)}
-              className={cn(
-                'rounded-md border px-1.5 py-1 text-2xs font-semibold',
-                selected
-                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                  : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)]',
-              )}
-            >
-              {code}
-            </button>
+            <div key={z.code} className="flex items-center gap-2">
+              <span className="w-10 flex-shrink-0 truncate text-xs font-medium text-[color:var(--color-text)]" title={z.label}>
+                {z.code}
+              </span>
+              <div className="flex flex-1 justify-end gap-3">
+                <Input
+                  type="number"
+                  min={0}
+                  max={24}
+                  value={h || ''}
+                  placeholder="0"
+                  onChange={(e) => updateZoneTime(z.code, Number.parseInt(e.target.value, 10) || 0, m)}
+                  className="h-7 w-10 px-1 text-center text-xs tabular-nums"
+                />
+                <Input
+                  type="number"
+                  min={0}
+                  max={59}
+                  value={m || ''}
+                  placeholder="0"
+                  onChange={(e) => updateZoneTime(z.code, h, Number.parseInt(e.target.value, 10) || 0)}
+                  className="h-7 w-10 px-1 text-center text-xs tabular-nums"
+                />
+              </div>
+            </div>
           );
         })}
       </div>
-      {selectedZones.map((selected) => {
-        const label =
-          availableZones.find((zone) => athleteIntensityZoneCode(zone) === selected.zone)?.label ??
-          selected.zone;
-        return (
-          <label key={selected.zone} className="flex items-center justify-between gap-2 text-2xs">
-            <span className="truncate text-[color:var(--color-text-muted)]">{label}</span>
-            <span className="flex items-center gap-1">
-              <Input
-                type="number"
-                min={0}
-                max={600}
-                aria-label={`Minutos en ${label}`}
-                value={selected.minutes ?? 0}
-                onChange={(event) =>
-                  onChange(
-                    selectedZones.map((zone) =>
-                      zone.zone === selected.zone
-                        ? {
-                            ...zone,
-                            minutes: Math.min(
-                              600,
-                              Math.max(0, Number.parseInt(event.target.value, 10) || 0),
-                            ),
-                          }
-                        : zone,
-                    ),
-                  )
-                }
-                className="h-6 w-14 px-1.5 text-center text-2xs"
-              />
-              min
-            </span>
-          </label>
-        );
-      })}
     </div>
   );
 }

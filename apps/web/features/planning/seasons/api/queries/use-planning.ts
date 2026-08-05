@@ -20,6 +20,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { CALENDAR_QUERY_KEY } from '../../../activities/api/queries/use-activities';
+
 import {
   type PlanDetailResponse,
   type PlanUpdateRequest,
@@ -344,6 +346,8 @@ function useInvalidatePlan(planId: string, seasonId?: string) {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+    void queryClient.invalidateQueries({ queryKey: [CALENDAR_QUERY_KEY] });
+    void queryClient.invalidateQueries({ queryKey: ['planning', 'activities'] });
     if (seasonId) {
       void queryClient.invalidateQueries({ queryKey: activePlanKey(seasonId) });
     }

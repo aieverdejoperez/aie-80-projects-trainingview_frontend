@@ -42,7 +42,7 @@ import { VolumeTimeSheet } from './volume-time-sheet';
 import { MicroDayBoard } from './micro-day-board';
 
 type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet' | 'microcycles';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'microcycles', 'chart', 'sheet'];
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet', 'microcycles'];
 
 export interface SeasonsCreatorViewProps {
   /**
@@ -71,11 +71,23 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
+  const [saveMenuOpen, setSaveMenuOpen] = useState(false);
 
   const saveAsTemplate = () => {
     const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
     if (name?.trim() && planning.id) {
-      createTemplate.mutate({ planificationId: planning.id, name: name.trim() });
+      createTemplate.mutate(
+        { planificationId: planning.id, name: name.trim() },
+        {
+          onSuccess: () => {
+            setSaveMenuOpen(false);
+            window.alert('Plantilla guardada correctamente');
+          },
+          onError: (err) => {
+            window.alert(`Error al guardar plantilla: ${err instanceof Error ? err.message : String(err)}`);
+          },
+        },
+      );
     }
   };
 
@@ -335,15 +347,6 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
         {plannings.length > 0 && (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={persistence.createMacrocycle}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-                aria-label="Crear nuevo macrociclo"
-              >
-                <Plus className="h-[18px] w-[18px]" />
-              </button>
-
               <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                 <PlanningSelector
                   items={selectorItems}
@@ -410,7 +413,7 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
                       {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
                     </span>
                   </Button>
-                  <Popover>
+                  <Popover open={saveMenuOpen} onOpenChange={setSaveMenuOpen}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="primary"
@@ -485,7 +488,7 @@ function ReorderablePanelsStack({
 }: {
   persistence: ReturnType<typeof usePlanningPersistence>;
 }) {
-  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order');
+  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order-v2');
   const renderPanel = (id: PanelId) => {
     switch (id) {
       case 'roadmap':

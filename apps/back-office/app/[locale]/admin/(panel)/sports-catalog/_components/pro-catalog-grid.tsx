@@ -2,6 +2,7 @@
 
 import type { SportsCatalogDict } from "@/lib/i18n-admin";
 import { Icon } from "@shared/ui";
+import { SportIcon } from "@/components/ui/sport-icon";
 import { cn } from "@shared/utils/cn";
 import { useMemo, useState } from "react";
 import {
@@ -623,12 +624,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 															: undefined,
 												}}
 											>
-												{row.type === "sport" && row.meta?.colorHex && (
-													<span
-														className="block h-2 w-2 flex-shrink-0 rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
-														style={{
-															backgroundColor: row.meta.colorHex as string,
-														}}
+												{row.type === "sport" && row.meta?.code && (
+													<SportIcon
+														sport={row.meta.code as string}
+														size={14}
 													/>
 												)}
 												<span>{row.name}</span>
@@ -654,12 +653,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 															: undefined,
 												}}
 											>
-												{row.type === "sport" && row.meta?.colorHex && (
-													<span
-														className="block h-2 w-2 flex-shrink-0 rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
-														style={{
-															backgroundColor: row.meta.colorHex as string,
-														}}
+												{row.type === "sport" && row.meta?.code && (
+													<SportIcon
+														sport={row.meta.code as string}
+														size={14}
 													/>
 												)}
 												<span>{row.name}</span>
