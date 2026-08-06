@@ -4,6 +4,7 @@
 // Métricas en frontend/docs/PERFORMANCE.md.
 
 import { accountHandlers } from '@/features/account/api/mocks';
+import { athletesHandlers } from '@/features/athletes/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
 import { feedHandlers } from '@/features/feed/mocks';
@@ -43,6 +44,7 @@ const ALL_APP_HANDLERS = [
   ...socialTrainingHandlers,
   ...marketplaceHandlers,
   ...homeHandlers,
+  ...athletesHandlers,
 ];
 
 // Mock SELECTIVO: descarta los handlers de endpoints marcados como REALES en
