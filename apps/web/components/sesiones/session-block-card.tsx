@@ -9,10 +9,21 @@
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
+
+/** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
+const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
+  warmup: 0.45,
+  mainset: 1,
+  block: 0.8,
+  cooldown: 0.45,
+  rest: 0.25,
+  notes: 1,
+};
 
 const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   warmup: 'Calentamiento',
@@ -45,6 +56,10 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const remove = useSessionEditorStore((s) => s.removeBlock);
   const move = useSessionEditorStore((s) => s.moveBlock);
   const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
+  // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
+  // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
+  // nadie le pasaba nada: por eso toda la estructura salía lima.
+  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
   // El primer nodo top-level se promueve al header (chips interactivos);
   // sus children + el resto de top-level nodes van al body.
@@ -67,18 +82,21 @@ export function SessionBlockCard({ block, index, total }: Props) {
           : 'border-[color:var(--color-border)] shadow-[var(--shadow-sm)] hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-md)]',
       )}
     >
-      {/* Border de tipo bloque (left bar) — diferenciador visual */}
+      {/*
+        Carril de tipo de bloque. Lleva el color del DEPORTE, no un arcoíris de
+        tokens de marca: la sesión es de natación, así que su estructura se lee azul.
+        Lo que distingue calentamiento / principal / vuelta a la calma es la OPACIDAD,
+        de menos a más intensa, no seis colores que no significan nada entre sí.
+        `notes` (Resumen) no es entrenamiento y se queda en gris.
+      */}
       <span
         aria-hidden
-        className={cn(
-          'absolute left-0 top-0 h-full w-[3px] transition-opacity duration-200',
-          block.kind === 'warmup' && 'bg-[color:var(--color-info)]',
-          block.kind === 'mainset' && 'bg-[color:var(--color-primary)]',
-          block.kind === 'block' && 'bg-[color:var(--color-accent)]',
-          block.kind === 'cooldown' && 'bg-[color:var(--color-success)]',
-          block.kind === 'rest' && 'bg-[color:var(--color-warn)]',
-          block.kind === 'notes' && 'bg-[color:var(--color-text-faint)]',
-        )}
+        className="absolute left-0 top-0 h-full w-[3px] transition-opacity duration-200"
+        style={
+          block.kind === 'notes'
+            ? { backgroundColor: 'var(--color-text-faint)' }
+            : { backgroundColor: sportColor, opacity: KIND_OPACITY[block.kind] }
+        }
       />
 
       {/* Cabecera del bloque */}
@@ -203,7 +221,9 @@ export function SessionBlockCard({ block, index, total }: Props) {
           id={`block-body-${block.id}`}
           className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
         >
-          {bodyNodes.length > 0 && <SessionBlockTree blockId={block.id} nodes={bodyNodes} />}
+          {bodyNodes.length > 0 && (
+            <SessionBlockTree blockId={block.id} nodes={bodyNodes} sportColor={sportColor} />
+          )}
 
           {!block.nodes && block.detail && (
             <p className="text-xs text-[color:var(--color-text)] leading-relaxed font-mono">

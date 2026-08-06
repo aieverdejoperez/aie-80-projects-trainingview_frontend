@@ -15,6 +15,7 @@ import type {
   SessionDraft,
   V6ExerciseNode,
 } from './session-editor-types';
+import { computeTotalMeters } from './session-volume';
 
 interface SessionEditorState {
   draft: SessionDraft;
@@ -327,7 +328,13 @@ export function selectTotals(draft: SessionDraft): {
   let durationMin = 0;
   let tss = 0;
   for (const b of draft.blocks) {
-    distanceM += b.distance_m ?? 0;
+    // La distancia se DERIVA del árbol V6 cuando existe. `distance_m` es un campo
+    // guardado que envejece en cuanto se edita la estructura, y era la razón de que
+    // la cabecera dijera 3.9 km mientras los bloques sumaban 3.55 km. Solo se usa
+    // como respaldo para los bloques legacy que aún no tienen `nodes`.
+    distanceM += b.nodes?.length
+      ? b.nodes.reduce((acc, node) => acc + computeTotalMeters(node), 0)
+      : (b.distance_m ?? 0);
     const dur = b.duration_min ?? 0;
     durationMin += dur;
     if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);
