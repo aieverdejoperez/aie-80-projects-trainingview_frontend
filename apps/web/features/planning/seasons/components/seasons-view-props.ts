@@ -71,5 +71,7 @@ export interface SeasonsViewProps {
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
   onExportPdf: (id: string) => void;
+  /** Revisar quién ve esta temporada y sus planificaciones (/season/[slug]/privacy). */
+  onPrivacy: (id: string) => void;
   onDelete: (id: string) => void;
 }
