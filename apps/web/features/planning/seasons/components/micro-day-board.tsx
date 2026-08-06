@@ -243,7 +243,7 @@ function SessionCard({
                 return (
                   <div className="flex items-center gap-2 overflow-hidden">
                     <span
-                      className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                      className="h-2.5 w-2.5 flex-shrink-0 rounded-sm"
                       style={{ backgroundColor: selectedModality.color }}
                     />
                     <span className="truncate">{selectedModality.label}</span>
@@ -307,7 +307,7 @@ function SessionCard({
                   )}
                 >
                   <span
-                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 flex-shrink-0 rounded-sm"
                     style={{ backgroundColor: discipline.color }}
                   />
                   <div className="flex flex-col overflow-hidden">
