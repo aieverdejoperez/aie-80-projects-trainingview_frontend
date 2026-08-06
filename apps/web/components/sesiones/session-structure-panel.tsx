@@ -24,40 +24,74 @@ import {
 import { useMemo, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
 
+/**
+ * Tipos de bloque que se pueden añadir.
+ *
+ * Cada preset lleva el MISMO color que tendrá el carril de su tarjeta
+ * (`session-block-card`), así que se ve lo que vas a crear antes de crearlo. Antes eran
+ * seis botones grises idénticos: ni decían de qué parte de la sesión hablaban, ni se
+ * parecían a la tarjeta resultante, ni —lo más grave— añadían nada.
+ *
+ * Van en dos grupos porque son dos cosas distintas: las tres FASES de una sesión, que es
+ * lo que se usa el 90 % de las veces, y las tres piezas de ESTRUCTURA. Los seis en una
+ * rejilla plana obligaban a leerlos todos cada vez.
+ */
 const KIND_PRESETS: ReadonlyArray<{
   id: BlockKind;
   label: string;
+  hint: string;
+  /** Token del carril de la tarjeta. Mismo color, misma lectura. */
+  rail: string;
+  group: 'fase' | 'estructura';
   icon: React.ReactNode;
 }> = [
   {
     id: 'warmup',
     label: 'Calentamiento',
-    icon: <Flame className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Entrada en calor',
+    rail: 'var(--color-info)',
+    group: 'fase',
+    icon: <Flame className="h-4 w-4" aria-hidden />,
   },
   {
     id: 'mainset',
     label: 'Bloque principal',
-    icon: <ListChecks className="h-3.5 w-3.5" aria-hidden />,
-  },
-  {
-    id: 'block',
-    label: 'Bloques múltiples',
-    icon: <Repeat2 className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'El trabajo del día',
+    rail: 'var(--color-primary)',
+    group: 'fase',
+    icon: <ListChecks className="h-4 w-4" aria-hidden />,
   },
   {
     id: 'cooldown',
     label: 'Vuelta a la calma',
-    icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Suave para cerrar',
+    rail: 'var(--color-success)',
+    group: 'fase',
+    icon: <CircleDashed className="h-4 w-4" aria-hidden />,
+  },
+  {
+    id: 'block',
+    label: 'Serie repetida',
+    hint: 'Un grupo que se repite N veces',
+    rail: 'var(--color-accent)',
+    group: 'estructura',
+    icon: <Repeat2 className="h-4 w-4" aria-hidden />,
   },
   {
     id: 'rest',
     label: 'Descanso',
-    icon: <Coffee className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Pausa entre bloques',
+    rail: 'var(--color-warn)',
+    group: 'estructura',
+    icon: <Coffee className="h-4 w-4" aria-hidden />,
   },
   {
     id: 'notes',
-    label: 'Notas / Resumen',
-    icon: <StickyNote className="h-3.5 w-3.5" aria-hidden />,
+    label: 'Nota',
+    hint: 'Indicación para el atleta',
+    rail: 'var(--color-text-faint)',
+    group: 'estructura',
+    icon: <StickyNote className="h-4 w-4" aria-hidden />,
   },
 ];
 
@@ -77,6 +111,7 @@ export function SessionStructurePanel({
   variant = 'standalone',
 }: { variant?: 'standalone' | 'embedded' } = {}) {
   const draft = useSessionEditorStore((s) => s.draft);
+  const addBlock = useSessionEditorStore((s) => s.addBlock);
   const totals = useMemo(() => selectTotals(draft), [draft]);
   const [addOpen, setAddOpen] = useState(false);
 
@@ -128,7 +163,7 @@ export function SessionStructurePanel({
       {/* Add block composer */}
       <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
         {addOpen ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 Añadir bloque
@@ -136,33 +171,60 @@ export function SessionStructurePanel({
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                aria-label="Cancelar"
-                className="rounded-full px-2 py-0.5 text-2xs text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-surface)]"
+                className="rounded-full px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-surface)]"
               >
                 Cancelar
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {KIND_PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setAddOpen(false)}
-                  className={cn(
-                    'group/preset flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-xs text-[color:var(--color-text)]',
-                    'transition-[transform,border-color,background-color,color] duration-150 outline-none',
-                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]',
-                    'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
-                    'active:scale-[0.97]',
-                  )}
-                >
-                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-text-strong)]">
-                    {p.icon}
-                  </span>
-                  <span className="truncate">{p.label}</span>
-                </button>
-              ))}
-            </div>
+
+            {(['fase', 'estructura'] as const).map((group) => (
+              <div key={group} className="flex flex-col gap-1.5">
+                <p className="text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                  {group === 'fase' ? 'Fases de la sesión' : 'Estructura'}
+                </p>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                  {KIND_PRESETS.filter((p) => p.group === group).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        addBlock(p.id);
+                        setAddOpen(false);
+                      }}
+                      title={p.hint}
+                      className={cn(
+                        'group/preset relative flex items-start gap-2 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2 pl-3.5 pr-2 text-left',
+                        'transition-[border-color,box-shadow,transform] duration-150 outline-none',
+                        'hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]',
+                        'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+                        'active:scale-[0.98]',
+                      )}
+                    >
+                      {/* El MISMO carril de 3 px que tendrá la tarjeta: se ve qué creas. */}
+                      <span
+                        aria-hidden
+                        className="absolute left-0 top-0 h-full w-[3px]"
+                        style={{ background: p.rail }}
+                      />
+                      <span
+                        className="mt-0.5 shrink-0 text-[color:var(--color-text-strong)]"
+                        style={{ color: p.rail }}
+                      >
+                        {p.icon}
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                          {p.label}
+                        </span>
+                        <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
+                          {p.hint}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <button

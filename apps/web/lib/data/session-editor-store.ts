@@ -7,6 +7,7 @@
 import { create } from 'zustand';
 import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
 import type {
+  BlockKind,
   ChatMessage,
   EditorTab,
   GeneratedSessionBlock,
@@ -41,6 +42,8 @@ interface SessionEditorState {
   toggleBlockExpanded: (id: string) => void;
   toggleBlockSelected: (id: string) => void;
   toggleAllSelected: (force?: boolean) => void;
+  /** Añade un bloque vacío del tipo elegido, al final de la sesión. */
+  addBlock: (kind: BlockKind) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
@@ -71,6 +74,16 @@ function nowHHmm(): string {
 function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDraft>): S {
   return { ...s, draft: { ...s.draft, ...patch, dirty: true } };
 }
+
+/** Nombre por defecto de un bloque recién creado, por tipo. */
+const BLOCK_KIND_LABEL: Record<BlockKind, string> = {
+  warmup: 'Calentamiento',
+  mainset: 'Bloque principal',
+  block: 'Serie repetida',
+  cooldown: 'Vuelta a la calma',
+  rest: 'Descanso',
+  notes: 'Nota',
+};
 
 export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   draft: emptyDraft(),
@@ -140,6 +153,27 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
         },
       };
     }),
+
+  // El selector de "Añadir bloque" existía en pantalla pero NO añadía nada: sus seis
+  // botones solo cerraban el desplegable, porque esta acción no existía. Un bloque nuevo
+  // nace VACÍO y desplegado: sin inventarle series ni distancias que el entrenador no ha
+  // escrito, y abierto porque lo siguiente que va a hacer es rellenarlo.
+  addBlock: (kind) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: [
+          ...s.draft.blocks,
+          {
+            id: `b-${kind}-${s.draft.blocks.length + 1}`,
+            kind,
+            label: BLOCK_KIND_LABEL[kind],
+            nodes: [],
+            expanded: true,
+            selected: false,
+          },
+        ],
+      }),
+    ),
 
   removeBlock: (id) =>
     set((s) => withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) })),
