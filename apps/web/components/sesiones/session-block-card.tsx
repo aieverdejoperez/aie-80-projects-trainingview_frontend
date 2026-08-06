@@ -14,6 +14,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
+import { StructureSummary } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
 const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
@@ -61,14 +62,18 @@ export function SessionBlockCard({ block, index, total }: Props) {
   // nadie le pasaba nada: por eso toda la estructura salía lima.
   const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
-  // El primer nodo top-level se promueve al header (chips interactivos);
-  // sus children + el resto de top-level nodes van al body.
+  // El primer nodo top-level se promueve a la cabecera con sus chips editables; sus
+  // children + el resto de top-level van al cuerpo. NO es un reparto cosmético: las
+  // variaciones ("1º-4º | Estilos | Z1") solo se pintan como filas propias si llegan
+  // al cuerpo. Metiendo el árbol entero al cuerpo, el padre se las come y salen mudas.
   const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
   const bodyNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
     if (!block.nodes || block.nodes.length === 0) return [];
     const [first, ...rest] = block.nodes;
     return [...(first?.children ?? []), ...rest];
   }, [block.nodes]);
+  const allNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => block.nodes ?? [], [block.nodes]);
+  const hasNodes = allNodes.length > 0;
 
   return (
     <article
@@ -118,9 +123,21 @@ export function SessionBlockCard({ block, index, total }: Props) {
           className="h-4 w-4 shrink-0 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] accent-[color:var(--color-primary)]"
         />
 
-        {/* Label principal · interactivo (chips V6) cuando hay nodes;
-            fallback a label + métricas resumen cuando no. */}
-        {headerNode ? (
+        {/* CONTRAÍDO: resumen de una línea — es lo único visible, tiene que decirlo todo.
+            EXPANDIDO: los chips editables del nodo raíz; el cuerpo enseña sus hijos. */}
+        {hasNodes && !block.expanded ? (
+          <button
+            type="button"
+            onClick={() => toggleExpanded(block.id)}
+            aria-controls={`block-body-${block.id}`}
+            className="flex min-w-0 flex-1 items-center overflow-hidden text-left outline-none"
+          >
+            <StructureSummary
+              nodes={allNodes}
+              className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            />
+          </button>
+        ) : headerNode ? (
           <BlockHeaderRow blockId={block.id} node={headerNode} />
         ) : (
           <button
@@ -131,13 +148,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
           >
             <span className="truncate">{block.label}</span>
             <span className="flex items-center gap-1.5 text-2xs font-normal text-[color:var(--color-text-muted)]">
-              {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
-              {block.duration_min != null && (
-                <>
-                  {block.distance_m != null && <span aria-hidden>·</span>}
-                  {block.duration_min}'
-                </>
-              )}
+              {block.duration_min != null && <>{block.duration_min}'</>}
               {block.intensity && (
                 <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text)]">
                   {block.intensity}
