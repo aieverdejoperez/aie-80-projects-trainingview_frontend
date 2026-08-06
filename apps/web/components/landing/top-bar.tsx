@@ -31,9 +31,15 @@ export function TopBar() {
   const isActive = (href: string) =>
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
+  const isMonitoring = path === '/monitoring';
+
   return (
     <header
-      className="sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5 md:px-12 lg:px-12"
+      className={`sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b px-6 py-5 md:px-12 lg:px-12 ${
+        isMonitoring 
+          ? 'bg-[#171717] border-white/10' 
+          : 'bg-[var(--color-surface)] border-[var(--color-border)]'
+      }`}
       data-component-id="CMP-R001.C001-LND-TopBar"
       data-figma-node="15740:9399"
     >
@@ -42,7 +48,7 @@ export function TopBar() {
         className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         aria-label="TrainingView, ir a inicio"
       >
-        <BrandLockup />
+        <BrandLockup tone={isMonitoring ? "inverse" : undefined} />
       </Link>
 
       <nav
@@ -51,16 +57,20 @@ export function TopBar() {
       >
         {NAV_LINKS.map((l) => {
           const active = isActive(l.href);
+          
+          let linkColorClass = '';
+          if (isMonitoring) {
+            linkColorClass = active ? 'font-semibold text-white' : 'font-medium text-neutral-400 hover:text-white';
+          } else {
+            linkColorClass = active ? 'font-semibold text-[color:var(--color-text-strong)]' : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]';
+          }
+
           return (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active ? 'page' : undefined}
-              className={`relative text-md transition-colors duration-150 ease-out ${
-                active
-                  ? 'font-semibold text-[color:var(--color-text-strong)]'
-                  : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
-              }`}
+              className={`relative text-md transition-colors duration-150 ease-out ${linkColorClass}`}
             >
               {l.label}
               {active && (
@@ -77,7 +87,9 @@ export function TopBar() {
       <div className="flex items-center gap-4 md:gap-[18px]">
         <Link
           href={ROUTES.auth.login()}
-          className="hidden text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:inline-flex"
+          className={`hidden text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:inline-flex ${
+            isMonitoring ? 'text-white hover:text-gray-300' : 'text-[color:var(--color-text-strong)] hover:text-[var(--color-primary-deep)]'
+          }`}
         >
           Iniciar sesión
         </Link>
