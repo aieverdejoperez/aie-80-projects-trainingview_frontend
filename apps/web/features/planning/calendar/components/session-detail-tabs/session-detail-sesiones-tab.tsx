@@ -1,5 +1,6 @@
 'use client';
 
+import { orderSessionFields } from '@/shared/session-format';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import { Check, ChevronDown, ChevronUp, GripVertical, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
@@ -447,16 +448,11 @@ export function SessionDetailSesionesTab({
                       )}
                     </div>
 
+                    {/* A la derecha SOLO la acción. Aquí se repetían "45 min" y "38 TSS",
+                        que la tira de debajo ya dice: el mismo dato en dos sitios y con
+                        dos formatos distintos (45 min / 45:00). La información va toda a
+                        la izquierda; la derecha es para actuar. */}
                     <div className="flex items-center gap-3">
-                      <div className="flex flex-col items-end">
-                        <span className="text-base font-black text-[color:var(--color-text-strong)]">
-                          {card.duration}
-                        </span>
-                        <span className="text-xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-                          {card.tss}
-                        </span>
-                      </div>
-
                       {/* Green USAR SESIÓN button appears on HOVER or when SELECTED for EVERY card */}
                       <Button
                         eventId="planning.calendar.session_detail.use_session"
@@ -481,72 +477,46 @@ export function SessionDetailSesionesTab({
                     </div>
                   </div>
 
-                  {/* KPI Metrics Columns with Dividers */}
-                  <div className="flex items-center gap-3 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap pt-0.5">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        DISTANCIA
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.distance}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        DURACIÓN
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.durDetail}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        {card.metric1Label}
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.metric1Val}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        FC
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.fc}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        %TSS
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.pctTss}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        SERIES
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.series}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        DESC
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.desc}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5 pl-3">
-                      <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-                        RPE
-                      </span>
-                      <span className="font-extrabold text-[color:var(--color-text-strong)]">
-                        {card.rpe}
-                      </span>
-                    </div>
+                  {/* Tira de métricas. El ORDEN y qué se pinta salen de
+                      `shared/session-format`, que lo deriva de cómo escribe el
+                      entrenador (ejemplos.txt): volumen → detalle → intención → zona →
+                      descanso → material → ritmo, y lo ausente NO se pinta.
+
+                      Antes esto era una fila fija de ocho columnas —Distancia, Duración,
+                      Ritmo, FC, %TSS, Series, Desc, RPE— con la mitad en "—". FC, %TSS y
+                      RPE ni siquiera son datos de prescripción: los reporta el atleta o
+                      los calcula el sistema, así que se han ido de aquí. */}
+                  <div className="flex flex-wrap items-center gap-3 divide-x divide-[color:var(--color-border-soft)] pt-0.5 text-xs font-semibold text-[color:var(--color-text-muted)]">
+                    {orderSessionFields({
+                      volume: card.distance,
+                      detail: card.metric1Val ? `${card.metric1Label}: ${card.metric1Val}` : null,
+                      zone: card.series,
+                      rest: card.desc,
+                    }).map((f, i) => (
+                      <div
+                        key={f.field}
+                        className={i === 0 ? 'flex flex-col gap-0.5' : 'flex flex-col gap-0.5 pl-3'}
+                      >
+                        <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                          {f.label}
+                        </span>
+                        <span className="font-extrabold text-[color:var(--color-text-strong)]">
+                          {f.value}
+                        </span>
+                      </div>
+                    ))}
+                    {/* La duración es un total de la sesión, no un campo de la serie:
+                        va al final y con su rótulo propio. */}
+                    {card.durDetail && (
+                      <div className="flex flex-col gap-0.5 pl-3">
+                        <span className="text-xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
+                          Duración
+                        </span>
+                        <span className="font-extrabold text-[color:var(--color-text-strong)]">
+                          {card.durDetail}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Zone Bar */}
@@ -557,17 +527,16 @@ export function SessionDetailSesionesTab({
               {/* Sub-table Expanded Breakdown (Sleek Professional Layout) */}
               {card.expanded && card.subTable && (
                 <div className="mt-3 flex flex-col rounded-2xl bg-[color:var(--color-surface-muted)]/30 p-4 border border-[color:var(--color-border-soft)] shadow-2xs overflow-x-auto">
-                  <div className="grid grid-cols-[56px_1.4fr_repeat(7,1fr)_44px] items-center text-3xs font-black tracking-widest text-[color:var(--color-text-faint)] uppercase gap-2 pb-2.5 border-b border-[color:var(--color-border-soft)] text-center">
-                    <span className="text-left">ZONA</span>
+                  {/* Mismo orden canónico que la tira: volumen → detalle → zona →
+                      descanso. Antes empezaba por ZONA y BLOQUE y metía la distancia en
+                      tercer lugar, y llevaba cuatro columnas de ejecución —POTENCIA, FC,
+                      %TSS y RPE— que no se prescriben. Ver `shared/session-format`. */}
+                  <div className="grid grid-cols-[1.1fr_1.6fr_64px_1fr_1fr] items-center gap-2 border-b border-[color:var(--color-border-soft)] pb-2.5 text-3xs font-black uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                    <span className="text-left">DISTANCIA</span>
                     <span className="text-left">BLOQUE</span>
-                    <span>DISTANCIA</span>
-                    <span>DURACIÓN</span>
-                    <span>POTENCIA</span>
-                    <span>FC</span>
-                    <span>%TSS</span>
-                    <span>SERIES</span>
+                    <span className="text-left">ZONA</span>
                     <span>DESC</span>
-                    <span>RPE</span>
+                    <span>DURACIÓN</span>
                   </div>
 
                   <div className="divide-y divide-[color:var(--color-border-soft)]/50 pt-1">
@@ -589,42 +558,25 @@ export function SessionDetailSesionesTab({
                           key={idx}
                           className="grid grid-cols-[56px_1.4fr_repeat(7,1fr)_44px] items-center text-xs font-bold text-[color:var(--color-text-strong)] gap-2 py-2.5 transition hover:bg-[color:var(--color-surface)] rounded-xl px-1 text-center"
                         >
+                          <span className="text-left font-extrabold tabular-nums text-[color:var(--color-text-strong)]">
+                            {row.dist}
+                          </span>
+                          <span className="truncate text-left text-xs font-semibold text-[color:var(--color-text-strong)]">
+                            {row.bloque}
+                          </span>
                           <div className="flex justify-start">
                             <span
-                              className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-black shadow-2xs w-9 ${zoneBg}`}
+                              className={`inline-flex w-9 items-center justify-center rounded-md px-2 py-0.5 text-xs font-black shadow-2xs ${zoneBg}`}
                             >
                               {row.zone}
                             </span>
                           </div>
-                          <span className="text-xs font-extrabold text-[color:var(--color-text-strong)] text-left truncate">
-                            {row.bloque}
-                          </span>
                           <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
-                            {row.dist}
+                            {row.desc}
                           </span>
                           <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
                             {row.dur}
                           </span>
-                          <span className="tabular-nums font-extrabold text-[color:var(--color-text-strong)]">
-                            {row.pot}
-                          </span>
-                          <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
-                            {row.fc}
-                          </span>
-                          <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
-                            {row.tss}
-                          </span>
-                          <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
-                            {row.series}
-                          </span>
-                          <span className="tabular-nums font-semibold text-[color:var(--color-text-muted)]">
-                            {row.desc}
-                          </span>
-                          <div className="flex justify-center">
-                            <span className="inline-flex size-6 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-3xs font-black text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] shadow-2xs">
-                              {row.rpe}
-                            </span>
-                          </div>
                         </div>
                       );
                     })}

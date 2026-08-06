@@ -1,0 +1,89 @@
+// Lecturas del roster con react-query. Una query por endpoint del contrato.
+
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import {
+  type AthleteDetail,
+  type AthleteGroupDetail,
+  type AthleteGroupsResponse,
+  type AthleteListResponse,
+  type AthleteRequestsResponse,
+  type RequestDecision,
+  decideAthleteRequest,
+  getAthleteDetail,
+  getAthleteGroupDetail,
+  getAthleteGroups,
+  getAthleteRequests,
+  getAthletes,
+} from '../contracts/athletes.contract';
+
+/** Raíz de claves: invalida roster, grupos y solicitudes de un golpe. */
+export const ATHLETES_QUERY_KEY = ['athletes'] as const;
+
+/** El roster cambia cuando el entrenador actúa, no solo por mirar: 60 s basta. */
+const ROSTER_STALE_TIME = 60 * 1000;
+
+export function useAthletesQuery() {
+  return useQuery<AthleteListResponse>({
+    queryKey: [...ATHLETES_QUERY_KEY, 'list'],
+    queryFn: getAthletes,
+    staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+/**
+ * Detalle del atleta seleccionado. `enabled` a false sin selección: la pantalla abre
+ * sin nadie elegido y no queremos una petición a `athletes/undefined`.
+ */
+export function useAthleteDetailQuery(athleteId: string | null) {
+  return useQuery<AthleteDetail>({
+    queryKey: [...ATHLETES_QUERY_KEY, 'detail', athleteId],
+    queryFn: () => getAthleteDetail(athleteId as string),
+    enabled: Boolean(athleteId),
+    staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+export function useAthleteGroupsQuery() {
+  return useQuery<AthleteGroupsResponse>({
+    queryKey: [...ATHLETES_QUERY_KEY, 'groups'],
+    queryFn: getAthleteGroups,
+    staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+/** Detalle de un grupo. Sin id no se pide nada. */
+export function useAthleteGroupDetailQuery(groupId: string | null) {
+  return useQuery<AthleteGroupDetail>({
+    queryKey: [...ATHLETES_QUERY_KEY, 'group', groupId],
+    queryFn: () => getAthleteGroupDetail(groupId as string),
+    enabled: Boolean(groupId),
+    staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+export function useAthleteRequestsQuery() {
+  return useQuery<AthleteRequestsResponse>({
+    queryKey: [...ATHLETES_QUERY_KEY, 'requests'],
+    queryFn: getAthleteRequests,
+    staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+/**
+ * Aceptar o rechazar una solicitud. Al resolverse invalida TODO el namespace: aceptar
+ * suma un atleta al roster y baja el contador de la sub-navegación, así que refrescar
+ * solo la lista de solicitudes dejaría los otros dos números mintiendo.
+ */
+export function useDecideAthleteRequestMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ requestId, decision }: { requestId: string; decision: RequestDecision }) =>
+      decideAthleteRequest(requestId, decision),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ATHLETES_QUERY_KEY });
+    },
+  });
+}

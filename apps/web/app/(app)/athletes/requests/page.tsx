@@ -1,16 +1,10 @@
-import { Heading, Text } from '@/shared/ui';
+import { AthleteRequestsContainer } from '@/features/athletes';
 
 export const metadata = {
   title: 'Solicitudes · TrainingView',
 };
 
+// PAGE-athletes-requests — solicitudes e invitaciones (Figma 11936-2725).
 export default function Page() {
-  return (
-    <section className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-3 px-6 text-center">
-      <Heading level={1}>Solicitudes</Heading>
-      <Text tone="muted" size="lg">
-        Gestiona las solicitudes de tus atletas. Esta sección está en construcción.
-      </Text>
-    </section>
-  );
+  return <AthleteRequestsContainer />;
 }

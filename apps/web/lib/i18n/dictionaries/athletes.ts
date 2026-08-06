@@ -139,7 +139,6 @@ export type AthletesDict = {
     sent_at: string;
     sent_status: string;
     asks_to_join: string;
-    // ── A qué se quiere unir ──
     target_group: string;
     target_coaching: string;
     target_members: string;
@@ -147,7 +146,6 @@ export type AthletesDict = {
     view_members: string;
     sent_to_group: string;
     sent_to_coaching: string;
-    // ── Gente en común ──
     mutual_and: string;
     mutual_more: string;
     level_beginner: string;

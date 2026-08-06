@@ -49,6 +49,7 @@ const NOMBRES = [
 ];
 
 /**
+<<<<<<< HEAD
  * Reparte un volumen semanal en siete días con dos de descanso. No es aleatorio: la
  * semilla es el índice del miembro, así que la misma persona enseña siempre la misma
  * semana y la pantalla no cambia de forma al recargar.

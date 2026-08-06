@@ -1,16 +1,10 @@
-import { Heading, Text } from '@/shared/ui';
+import { AthletesContainer } from '@/features/athletes';
 
 export const metadata = {
   title: 'Atletas · TrainingView',
 };
 
+// PAGE-athletes — roster del entrenador (Figma 11562-1904).
 export default function Page() {
-  return (
-    <section className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-3 px-6 text-center">
-      <Heading level={1}>Atletas</Heading>
-      <Text tone="muted" size="lg">
-        Aquí verás todos tus atletas. Esta sección está en construcción.
-      </Text>
-    </section>
-  );
+  return <AthletesContainer />;
 }
