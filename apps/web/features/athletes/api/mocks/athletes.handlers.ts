@@ -1,0 +1,216 @@
+// MSW handlers — ATLETAS (roster del entrenador).
+// Doctrina API-ready: la vista llama funciones tipadas del contrato y MSW resuelve aquí.
+// FRONTEND-FIRST: ninguno de estos endpoints existe todavía en el AppApi, así que el
+// fixture ES la especificación contra la que el backend tendrá que cuadrar.
+//
+// La URL base se resuelve con `getApiBaseUrl()` y NUNCA leyendo `process.env` directo:
+// en modo proxy MSW no intercepta si la base no coincide (ver CLAUDE.md §3).
+
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { http, HttpResponse } from 'msw';
+import groupsFx from './fixtures/athlete-groups.json';
+import requestsFx from './fixtures/athlete-requests.json';
+import athletesFx from './fixtures/athletes.json';
+
+const API = getApiBaseUrl();
+
+/** Descripción y unidad de volumen por grupo. Lo que no está aquí cae a kilómetros. */
+const GROUP_DETAILS: Record<string, { description: string; volumeUnit: string }> = {
+  'grp-triatlon-elite': {
+    description: 'Grupo cerrado de triatlón de larga distancia. Bloques de 4 semanas.',
+    volumeUnit: 'km',
+  },
+  'grp-natacion-master': {
+    description: 'Sesiones de técnica y fondo en piscina de 50 m.',
+    volumeUnit: 'm',
+  },
+  'grp-running-madrid': {
+    description: 'Salidas de grupo martes y jueves, tirada larga el domingo.',
+    volumeUnit: 'km',
+  },
+  'grp-ciclismo-btt': { description: 'Rutas de montaña los fines de semana.', volumeUnit: 'km' },
+  'grp-trail-pirineos': { description: 'Desnivel y técnica de bajada.', volumeUnit: 'km' },
+  'grp-fuerza': { description: 'Fuerza aplicada al deporte de resistencia.', volumeUnit: 'min' },
+};
+
+const NOMBRES = [
+  'Laura Pons',
+  'Ana Ribas',
+  'Martí Verdejo',
+  'Sergi Costa',
+  'Marc Ferrer',
+  'Nuria Vidal',
+  'Pau Ginés',
+  'Elena Roca',
+  'Iván Ferrer',
+  'Gemma Lluch',
+  'Hugo Sanz',
+  'Berta Nadal',
+];
+
+/**
+ * Miembros derivados del propio grupo (recuento e iniciales), no una lista suelta: así
+ * la ficha nunca dice 42 miembros y enseña 5 con otros nombres que la tarjeta de al lado.
+ */
+function buildMembers(group: (typeof groupsFx)['groups'][number]) {
+  const total = Math.min(group.memberCount, NOMBRES.length);
+  return Array.from({ length: total }, (_, i) => {
+    const planned = 12;
+    return {
+      id: `${group.id}-m${i}`,
+      name: NOMBRES[i],
+      avatarUrl: null,
+      role: i === 0 ? 'owner' : i === 1 ? 'coach' : 'member',
+      completedSessions: Math.max(4, planned - ((i * 3) % 7)),
+      plannedSessions: planned,
+      weeklyVolume: Math.round(420 - i * 26 + (i % 3) * 14),
+      joinedAtUtc: agoIso(60 * 24 * (30 + i * 9)),
+      lastActivityAtUtc: i % 7 === 6 ? null : agoIso(60 * (3 + i * 5)),
+    };
+  });
+}
+
+/**
+ * Fechas del fixture RELATIVAS a ahora.
+ *
+ * Las guardábamos fijas ("2026-04-18T06:10:00Z") y envejecían: un grupo que debía decir
+ * "activa hace 2 h" acabó diciendo "hace 16 sem" en cuanto pasó el mes. El fixture
+ * guarda un desplazamiento en minutos y aquí se convierte a ISO en cada petición, así
+ * que el mock se ve igual de fresco hoy que dentro de un año.
+ */
+function agoIso(minutesAgo: number): string {
+  return new Date(Date.now() - minutesAgo * 60_000).toISOString();
+}
+
+/** Quita `minutesAgo` del objeto y lo sustituye por el campo de fecha que toque. */
+function withDate<T extends { minutesAgo: number }>(item: T, field: string) {
+  const { minutesAgo, ...rest } = item;
+  return { ...rest, [field]: agoIso(minutesAgo) };
+}
+
+/** El fixture guarda el detalle aparte para no repetir los campos comunes. */
+type DetailExtras = (typeof athletesFx)['details'][keyof (typeof athletesFx)['details']];
+
+/**
+ * Detalle por defecto para los atletas que el fixture no desarrolla. Se DERIVA del
+ * resumen en lugar de inventar cifras sueltas: así el panel nunca contradice a la
+ * tarjeta que tienes al lado, que es el fallo más caro de un maestro-detalle.
+ */
+/**
+ * Temporada derivada del propio atleta. Quien está `paused` no tiene temporada activa:
+ * es justo el caso que la pantalla tiene que saber enseñar.
+ */
+function seasonFor(summary: (typeof athletesFx)['athletes'][number]) {
+  if (summary.status === 'paused') return null;
+  const fases = ['Base', 'Construcción', 'Específico', 'Pico'];
+  const semana = 4 + (summary.name.length % 12);
+  return {
+    id: `${summary.id}-season`,
+    name: 'Temporada 2026',
+    phase: fases[semana % 4],
+    weekIndex: semana,
+    weekCount: 16,
+    targetEventName: summary.sikuGrade ? 'Travesía de Menorca' : null,
+    targetEventDateUtc: summary.sikuGrade ? '2026-09-12T08:00:00Z' : null,
+  };
+}
+
+function fallbackDetail(summary: (typeof athletesFx)['athletes'][number]): DetailExtras {
+  const media = Math.round(summary.weeklyLoad / 7);
+  return {
+    monthlySessions: summary.completedSessions,
+    streakDays: summary.status === 'active' ? 8 : 0,
+    revenueTotalCents: summary.planPriceCents * 12,
+    planFocus: 'Plan general',
+    customerSinceUtc: '2025-06-01T00:00:00Z',
+    payments: [
+      {
+        id: `${summary.id}-pay-1`,
+        dateUtc: '2026-04-22T00:00:00Z',
+        amountCents: summary.planPriceCents,
+        status: summary.paymentOverdue ? 'pending' : 'paid',
+      },
+      {
+        id: `${summary.id}-pay-2`,
+        dateUtc: '2026-03-22T00:00:00Z',
+        amountCents: summary.planPriceCents,
+        status: 'paid',
+      },
+    ],
+    upcomingSessions: summary.nextSessionAtUtc
+      ? [
+          {
+            id: `${summary.id}-up-1`,
+            startsAtUtc: summary.nextSessionAtUtc,
+            title: 'Sesión programada',
+            durationMin: 60,
+          },
+        ]
+      : [],
+    // Reparto plano alrededor de la media, con el domingo a 0: suficiente para dar
+    // forma al gráfico sin afirmar un dato diario que no tenemos.
+    last7dLoad: [media, media, 0, media, media, media, 0],
+  } as DetailExtras;
+}
+
+export const athletesHandlers = [
+  // GET athletes → { athletes, stats }
+  http.get(`${API}/athletes`, () =>
+    HttpResponse.json({ athletes: athletesFx.athletes, stats: athletesFx.stats }),
+  ),
+
+  // GET athletes/groups → { groups, totalMembers }
+  http.get(`${API}/athletes/groups`, () =>
+    HttpResponse.json({
+      totalMembers: groupsFx.totalMembers,
+      groups: groupsFx.groups.map((g) => withDate(g, 'lastActivityAtUtc')),
+    }),
+  ),
+
+  // GET athletes/requests → { incoming, sent }
+  http.get(`${API}/athletes/requests`, () =>
+    HttpResponse.json({
+      incoming: requestsFx.incoming.map((r) => withDate(r, 'createdAtUtc')),
+      sent: requestsFx.sent.map((r) => withDate(r, 'createdAtUtc')),
+    }),
+  ),
+
+  // GET athletes/groups/{id} → detalle con miembros. Va ANTES de `athletes/:athleteId`
+  // por el mismo motivo que las otras rutas fijas: el comodín se lo comería.
+  http.get(`${API}/athletes/groups/:groupId`, ({ params }) => {
+    const group = groupsFx.groups.find((g) => g.id === params.groupId);
+    if (!group) return new HttpResponse(null, { status: 404 });
+    const meta = (GROUP_DETAILS as Record<string, { description: string; volumeUnit: string }>)[
+      group.id
+    ] ?? { description: null as unknown as string, volumeUnit: 'km' };
+    return HttpResponse.json({
+      ...withDate(group, 'lastActivityAtUtc'),
+      description: meta.description ?? null,
+      volumeUnit: meta.volumeUnit,
+      weeklyActivityCount: Math.round(group.memberCount / 3),
+      members: buildMembers(group),
+    });
+  }),
+
+  // POST athletes/requests/{id}/decision → solicitud resuelta
+  http.post(`${API}/athletes/requests/:requestId/decision`, async ({ params, request }) => {
+    const body = (await request.json()) as { decision?: 'accept' | 'reject' };
+    const all = [...requestsFx.incoming, ...requestsFx.sent];
+    const found = all.find((r) => r.id === params.requestId);
+    if (!found) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json({
+      ...withDate(found, 'createdAtUtc'),
+      status: body.decision === 'accept' ? 'accepted' : 'rejected',
+    });
+  }),
+
+  // GET athletes/{id} → detalle. Va DESPUÉS de las rutas fijas: `:athleteId` capturaría
+  // igualmente `groups` y `requests` y se comería sus handlers.
+  http.get(`${API}/athletes/:athleteId`, ({ params }) => {
+    const summary = athletesFx.athletes.find((a) => a.id === params.athleteId);
+    if (!summary) return new HttpResponse(null, { status: 404 });
+    const extras =
+      (athletesFx.details as Record<string, DetailExtras>)[summary.id] ?? fallbackDetail(summary);
+    return HttpResponse.json({ ...summary, ...extras, season: seasonFor(summary) });
+  }),
+];

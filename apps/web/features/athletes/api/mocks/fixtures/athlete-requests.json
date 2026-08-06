@@ -1,0 +1,97 @@
+{
+  "incoming": [
+    {
+      "id": "req-lucia-fernandez",
+      "name": "Lucía Fernández",
+      "avatarUrl": null,
+      "sport": "running",
+      "status": "pending",
+      "goal": "Maratón sub-3:30",
+      "level": "intermediate",
+      "city": "Valencia",
+      "mutualCount": 4,
+      "sportLabel": "Carrera",
+      "minutesAgo": 120
+    },
+    {
+      "id": "req-marc-soler",
+      "name": "Marc Soler",
+      "avatarUrl": null,
+      "sport": "cycling",
+      "status": "pending",
+      "goal": "200 km semanales",
+      "level": "advanced",
+      "city": "Girona",
+      "mutualCount": 7,
+      "sportLabel": "Ciclismo",
+      "minutesAgo": 300
+    },
+    {
+      "id": "req-aitana-ruiz",
+      "name": "Aitana Ruiz",
+      "avatarUrl": null,
+      "sport": "swimming",
+      "status": "pending",
+      "goal": "1500 m libre",
+      "level": "intermediate",
+      "city": "Barcelona",
+      "mutualCount": 2,
+      "sportLabel": "Natación",
+      "minutesAgo": 60
+    },
+    {
+      "id": "req-diego-castro",
+      "name": "Diego Castro",
+      "avatarUrl": null,
+      "sport": "strength",
+      "status": "pending",
+      "goal": "Press banca 120 kg",
+      "level": "advanced",
+      "city": "Madrid",
+      "mutualCount": 5,
+      "sportLabel": "Fuerza",
+      "minutesAgo": 30
+    },
+    {
+      "id": "req-noa-vidal",
+      "name": "Noa Vidal",
+      "avatarUrl": null,
+      "sport": "triathlon",
+      "status": "pending",
+      "goal": "Ironman 70.3",
+      "level": "intermediate",
+      "city": "Sevilla",
+      "mutualCount": 3,
+      "sportLabel": "Triatlón",
+      "minutesAgo": 900
+    }
+  ],
+  "sent": [
+    {
+      "id": "req-pablo-mendez",
+      "name": "Pablo Méndez",
+      "avatarUrl": null,
+      "sport": "trail",
+      "status": "pending",
+      "goal": null,
+      "level": null,
+      "city": null,
+      "mutualCount": 0,
+      "sportLabel": "Trail",
+      "minutesAgo": 4320
+    },
+    {
+      "id": "req-carla-ortega",
+      "name": "Carla Ortega",
+      "avatarUrl": null,
+      "sport": "trail",
+      "status": "pending",
+      "goal": null,
+      "level": null,
+      "city": null,
+      "mutualCount": 0,
+      "sportLabel": "Trail",
+      "minutesAgo": 10080
+    }
+  ]
+}
