@@ -3,8 +3,6 @@ import type { Locale } from '@/lib/i18n/locales';
 // Copy del dashboard de inicio del entrenador (Figma 19681:28040).
 export interface HomeDict {
   // Cabecera + SIKU
-  action_customize: string;
-  action_new_session: string;
   siku_basis_prefix: string;
   siku_why_short: string;
   // Sesión de hoy
@@ -68,8 +66,6 @@ export interface HomeDict {
 }
 
 const es: HomeDict = {
-  action_customize: 'Personalizar',
-  action_new_session: 'Nueva sesión',
   siku_basis_prefix: 'Basado en:',
   siku_why_short: 'Revisar',
   today_title: 'Sesión de hoy',

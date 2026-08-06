@@ -277,8 +277,10 @@ const CTA_GHOST = `${CTA} border border-[color:var(--color-border)] bg-[color:va
 
 // ─── Hero + SIKU ──────────────────────────────────────────────────────────
 
-function Hero({ dashboard, onNewSession }: HomeViewProps) {
-  const t = useDict(HOME_DICTIONARIES);
+// Sin acciones a la derecha: "Nueva sesión" ya está en la tarjeta de la sesión de hoy y
+// "Personalizar" vive en preferencias. Repetirlas aquí era ofrecer dos veces lo mismo en
+// la misma pantalla — y el filete que las separaba del saludo sobraba con ellas.
+function Hero({ dashboard }: HomeViewProps) {
   if (!dashboard) return null;
   return (
     <header className="flex flex-wrap items-center gap-4">
@@ -297,20 +299,6 @@ function Hero({ dashboard, onNewSession }: HomeViewProps) {
         <Text as="p" size="xs" className="text-[color:var(--color-label)]">
           {dashboard.greeting.dateLabel}
         </Text>
-      </div>
-      <span className="hidden h-px flex-1 bg-[color:var(--color-card-border)] md:block" />
-      <div className="flex shrink-0 items-center gap-3">
-        <Link href={ROUTES.app.settings.preferences()} className={CTA_GHOST}>
-          {t.action_customize}
-        </Link>
-        <button
-          type="button"
-          onClick={onNewSession}
-          data-event-id="home.session.start"
-          className={CTA_PRIMARY}
-        >
-          {t.action_new_session}
-        </button>
       </div>
     </header>
   );
