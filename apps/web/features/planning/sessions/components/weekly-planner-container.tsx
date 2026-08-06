@@ -27,7 +27,7 @@ import type {
   WeeklyPlannerSessionItemVM,
 } from './weekly-planner-view-props';
 
-import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
+import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: TrainingSessionSummary[];
@@ -117,11 +117,14 @@ export function WeeklyPlannerContainer({
   const seasonList = useSeasonListQuery();
   const sportsQuery = useSportsQuery('selectable');
   const librarySportsList = useMemo(() => {
-    return (sportsQuery.data ?? []).map((s) => ({
-      id: s.id,
-      label: s.name,
-      sportId: s.code,
-    }));
+    if (sportsQuery.data && sportsQuery.data.length > 0) {
+      return sportsQuery.data.map((s) => ({
+        id: s.id,
+        label: s.name,
+        sportId: s.code,
+      }));
+    }
+    return LIBRARY_SPORTS;
   }, [sportsQuery.data]);
 
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('');
@@ -457,7 +460,7 @@ export function WeeklyPlannerContainer({
   const libraryItems = useMemo(
     () =>
       LIBRARY_ITEMS_BY_SPORT[
-        librarySportsList.find((s) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
+        librarySportsList.find((s: { id: string; sportId: string }) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
       ] ?? [],
     [selectedLibrarySportId, librarySportsList],
   );
