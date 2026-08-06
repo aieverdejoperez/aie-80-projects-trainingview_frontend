@@ -27,14 +27,24 @@ export interface SportTileProps {
   sport: string;
   /** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
   colorHex?: string | null;
-  size?: SportTileSize;
+  /**
+   * Tamaño del lado: una de las tres medidas del sistema, o un número de píxeles cuando
+   * la baldosa hace de distintivo sobre otra cosa (un avatar, una píldora) y tiene que
+   * casar con ella.
+   *
+   * Acepta número a propósito: el lado se aplica por `style` inline —lo exige el glifo,
+   * que necesita el número para calcular su proporción— y por tanto GANA a cualquier
+   * clase de tamaño. Quien escribía `size="lg" className="size-14"` creía estar pintando
+   * 56 px y pintaba 40.
+   */
+  size?: SportTileSize | number;
   /** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
   label?: string;
   className?: string;
 }
 
 export function SportTile({ sport, colorHex, size = 'md', label, className }: SportTileProps) {
-  const px = SIZE[size];
+  const px = typeof size === 'number' ? size : SIZE[size];
   const glyph = sportGlyphForCode(sport);
   // `colorHex` del catálogo manda; si no llega, el color por defecto del deporte.
   const background = colorHex ? sportColorFromHex(colorHex) : defaultSportColor(glyph ?? sport);
