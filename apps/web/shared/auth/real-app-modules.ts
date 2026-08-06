@@ -213,6 +213,25 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
   // fragmento de path — no importa que el origen no sea AppApi.
   siku: ['api/siku/stream'],
+
+  // Mensajería (R010, pantalla /messages) — FRONTEND-FIRST: hoy NO hay ni un
+  // endpoint en backend, por eso la lista está vacía y todo sigue mockeado aunque
+  // alguien ponga `messaging` en NEXT_PUBLIC_REAL_APP_MODULES. Es el punto exacto
+  // donde se enchufa: según backend vaya publicando rutas, se añaden AQUÍ una a una
+  // y esas dejan de mockearse sin tocar nada más. El orden recomendado y el porqué
+  // están en docs/specs/MESSAGING_BACKEND_ALIGNMENT.md §"Plan de conexión".
+  //
+  //   messaging: [
+  //     'GET messaging/threads',
+  //     'GET messaging/threads/:threadId/messages',
+  //     'POST messaging/threads/:threadId/messages',
+  //     'POST messaging/threads/:threadId/read',
+  //     'POST messaging/threads/:threadId/typing',
+  //   ],
+  //
+  // `messaging/stream` (SSE) NO va en esta lista: no pasa por MSW ni por apiClient,
+  // se enciende con NEXT_PUBLIC_MESSAGING_STREAM=true.
+  messaging: [],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

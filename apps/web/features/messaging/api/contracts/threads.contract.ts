@@ -22,15 +22,40 @@ import { z } from 'zod';
 
 const isoDateTime = z.string().datetime({ offset: true });
 
+/**
+ * Naturaleza del hilo. Decide el avatar y el encabezado: `assistant` es SIKU (no
+ * tiene presencia ni "responde en X"), `group` es un club o equipo (sin punto de
+ * conexión), `dm` es una persona.
+ */
+export const ThreadKindSchema = z.enum(['dm', 'group', 'assistant']);
+export type ThreadKind = z.infer<typeof ThreadKindSchema>;
+
 /** Otro participante del hilo (desde la perspectiva del usuario actual). */
 export const ThreadParticipantSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
+    /** Iniciales para el avatar cuando no hay foto. El backend las manda ya calculadas. */
+    initials: z.string().min(1).max(3),
     avatarUrl: z.string().url().nullable().optional(),
+    /** Etiqueta de rol de la cabecera ("Coach", "Club", "Médico"). */
+    roleLabel: z.string().nullable(),
+    /** Insignia de verificación ("Coach verificada") o null si no la tiene. */
+    verifiedLabel: z.string().nullable(),
+    /** Punto verde de conexión. Los grupos y SIKU van siempre en false. */
+    online: z.boolean(),
+    /** Línea de estado de la cabecera ("En línea hace 2 min · Responde en ~15 min"). */
+    presenceLabel: z.string().nullable(),
   })
   .strict();
 export type ThreadParticipant = z.infer<typeof ThreadParticipantSchema>;
+
+/**
+ * Tipo del último mensaje: la lista no puede enseñar "…" para una foto o un audio,
+ * necesita saber qué icono poner delante del texto de vista previa.
+ */
+export const ThreadPreviewKindSchema = z.enum(['text', 'image', 'voice', 'file', 'plan']);
+export type ThreadPreviewKind = z.infer<typeof ThreadPreviewKindSchema>;
 
 /** Resumen del último mensaje del hilo (para la fila de la lista). */
 export const ThreadLastMessageSchema = z
@@ -38,6 +63,11 @@ export const ThreadLastMessageSchema = z
     text: z.string(),
     sentAtUtc: isoDateTime,
     senderId: z.string().min(1),
+    kind: ThreadPreviewKindSchema,
+    /** true si lo escribí yo → la fila pinta el doble check de entrega. */
+    fromMe: z.boolean(),
+    /** Solo con `fromMe`: si el otro ya lo leyó (doble check marcado). */
+    readByPeer: z.boolean(),
   })
   .strict();
 export type ThreadLastMessage = z.infer<typeof ThreadLastMessageSchema>;
@@ -46,9 +76,12 @@ export type ThreadLastMessage = z.infer<typeof ThreadLastMessageSchema>;
 export const ThreadSchema = z
   .object({
     id: z.string().min(1),
+    kind: ThreadKindSchema,
     participant: ThreadParticipantSchema,
     lastMessage: ThreadLastMessageSchema,
     unreadCount: z.number().int().min(0),
+    /** Notificaciones silenciadas → campana tachada en la fila. */
+    muted: z.boolean(),
     updatedAtUtc: isoDateTime,
   })
   .strict();
