@@ -13,10 +13,7 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
-<<<<<<< HEAD
-=======
 import { NEUTRAL_SPORT_COLOR, defaultSportColor } from '@/shared/sports-catalog';
->>>>>>> 5173aa21 (Abrir el catálogo de deportes y afinar el asistente de sesión)
 import type { SportGlyphName } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
@@ -297,8 +294,6 @@ export interface CalendarDayDetailVM {
   weekStats: CalendarWeekStatVM[];
 }
 
-<<<<<<< HEAD
-=======
 export interface CalendarSeasonSummaryVM {
   volumeHours: number;
   volumeMinutes: number;
@@ -312,7 +307,6 @@ export interface CalendarSeasonSummaryVM {
     percent: number;
   }[];
 }
->>>>>>> 5173aa21 (Abrir el catálogo de deportes y afinar el asistente de sesión)
 
 export interface CalendarViewProps {
   /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */

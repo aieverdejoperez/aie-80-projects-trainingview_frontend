@@ -23,8 +23,6 @@ import {
 } from './weekly-planner/planner-atoms';
 
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
-<<<<<<< HEAD
-=======
 const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 // ─── Sport color / glyph mapping ──────────────────────────────────────────────
@@ -879,7 +877,6 @@ function DayBarsChart({
     </div>
   );
 }
->>>>>>> 0518ed41 (Centrar la hero bar del planificador y abrir la Biblioteca por defecto)
 
 // ─── Tirar una sesión (arrastrar fuera del calendario) ────────────────────────
 

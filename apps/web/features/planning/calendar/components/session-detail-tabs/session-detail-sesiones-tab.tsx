@@ -427,13 +427,9 @@ export function SessionDetailSesionesTab({
                 />
                 <div
                   className="flex size-11 items-center justify-center rounded-2xl text-white shadow-2xs shrink-0"
-<<<<<<< HEAD
-                  style={{ backgroundColor: sportColor }}
-=======
                   style={{
                     backgroundColor: sportColor || 'var(--color-primary)',
                   }}
->>>>>>> 5173aa21 (Abrir el catálogo de deportes y afinar el asistente de sesión)
                 >
                   <SportGlyph name={sportName} size={22} />
                 </div>
