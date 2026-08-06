@@ -77,6 +77,7 @@ export function SeasonsView(props: SeasonsViewProps) {
     onDuplicate,
     onArchive,
     onExportPdf,
+    onPrivacy,
     onDelete,
   } = props;
 
@@ -169,6 +170,7 @@ export function SeasonsView(props: SeasonsViewProps) {
             onDuplicate={onDuplicate}
             onArchive={onArchive}
             onExportPdf={onExportPdf}
+            onPrivacy={onPrivacy}
             onDelete={onDelete}
           />
         )}
@@ -191,6 +193,7 @@ function SeasonsTable({
   onDuplicate,
   onArchive,
   onExportPdf,
+  onPrivacy,
   onDelete,
 }: {
   t: SeasonsDict;
@@ -202,6 +205,7 @@ function SeasonsTable({
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
   onExportPdf: (id: string) => void;
+  onPrivacy: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
   const headClass =
@@ -236,6 +240,7 @@ function SeasonsTable({
                 onDuplicate={onDuplicate}
                 onArchive={onArchive}
                 onExportPdf={onExportPdf}
+                onPrivacy={onPrivacy}
                 onDelete={onDelete}
               />
               {index < rows.length - 1 ? <Divider /> : null}
@@ -293,6 +298,7 @@ function SeasonsRow({
   onDuplicate,
   onArchive,
   onExportPdf,
+  onPrivacy,
   onDelete,
 }: {
   t: SeasonsDict;
@@ -303,6 +309,7 @@ function SeasonsRow({
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
   onExportPdf: (id: string) => void;
+  onPrivacy: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
   const cellText = 'text-sm text-[color:var(--color-text)]';
@@ -372,6 +379,7 @@ function SeasonsRow({
           onDuplicate={onDuplicate}
           onArchive={onArchive}
           onExportPdf={onExportPdf}
+          onPrivacy={onPrivacy}
           onDelete={onDelete}
         />
       </div>
@@ -445,6 +453,7 @@ function RowMenu({
   onDuplicate,
   onArchive,
   onExportPdf,
+  onPrivacy,
   onDelete,
 }: {
   t: SeasonsDict;
@@ -454,6 +463,7 @@ function RowMenu({
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
   onExportPdf: (id: string) => void;
+  onPrivacy: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -491,6 +501,11 @@ function RowMenu({
           </MenuItem>
           <MenuItem icon="report" onClick={() => run(onExportPdf)}>
             {t.action_export_pdf}
+          </MenuItem>
+          {/* Privacidad: propiedad de la temporada, no un sitio donde se trabaja. Estaba
+              en el sub-nav de arriba, ocupando un hueco del camino diario. */}
+          <MenuItem icon="privacy" onClick={() => run(onPrivacy)}>
+            {t.action_privacy}
           </MenuItem>
           <div className="my-1 h-px bg-[color:var(--color-border-soft)]" />
           <MenuItem icon="x" danger onClick={() => run(onDelete)}>

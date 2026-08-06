@@ -228,6 +228,7 @@ export type PlanningDict = {
     action_duplicate: string;
     action_archive: string;
     action_export_pdf: string;
+    action_privacy: string;
     action_delete: string;
     // Paginación + footer de la tabla.
     /** "Mostrando {shown} de {total} temporadas". */
@@ -678,6 +679,7 @@ const es: PlanningDict = {
     action_duplicate: 'Duplicar',
     action_archive: 'Archivar',
     action_export_pdf: 'Exportar PDF',
+    action_privacy: 'Privacidad y visibilidad',
     action_delete: 'Eliminar',
     pagination_showing: 'Mostrando {shown} de {total} temporadas',
     page_prev: 'Página anterior',

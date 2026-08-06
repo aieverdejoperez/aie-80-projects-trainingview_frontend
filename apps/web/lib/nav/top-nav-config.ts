@@ -141,6 +141,15 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
     // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
+    //
+    // "Privacidad" ya NO está aquí. Esta fila son SITIOS DONDE SE TRABAJA, y se recorre
+    // varias veces al día; la privacidad de una temporada es una PROPIEDAD suya que se
+    // revisa de uvas a peras (antes de compartir, o para comprobar que nada quedó
+    // público sin querer). Ocupando un hueco fijo entre Planificación y Sesión estorbaba
+    // el camino diario y además rompía la agrupación del Figma. Vive ahora en el menú
+    // "…" de cada temporada en /season/seasons, junto a editar, duplicar y borrar, que
+    // es donde están el resto de propiedades de una temporada. La RUTA no cambia:
+    // /season/[slug]/privacy sigue existiendo y los enlaces guardados siguen valiendo.
     // (Biblioteca se promovió a SECCIÓN PRIMARIA — petición Carles 2026-07-07: la quiere
     // en la barra superior a la derecha de Temporada, no dentro del sub-nav.)
     // ("Temporada"→"Planificación" en el sub-item: el board dentro de una temporada
@@ -157,12 +166,6 @@ export const TOP_NAV: TopNavSection[] = [
         label: 'Planificación',
         route: ROUTES.app.season.bySeason.plan(),
         icon: 'seasons',
-      },
-      {
-        id: 'privacidad',
-        label: 'Privacidad',
-        route: ROUTES.app.season.bySeason.privacy(),
-        icon: 'privacy',
       },
       {
         id: 'sesion',
