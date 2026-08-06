@@ -118,7 +118,7 @@ export function getChipStyle(chip: CalendarDayChip) {
         'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] flex items-center gap-3 transition-colors hover:bg-[color:var(--color-surface-muted)]/80 focus:outline-none',
       style: {},
       useTileBadge: true,
-      tileBg: chip.sportColor || NEUTRAL_SPORT_COLOR,
+      tileBg: undefined,
       iconClassName: 'text-[color:var(--color-text-strong)]',
       titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
       labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
