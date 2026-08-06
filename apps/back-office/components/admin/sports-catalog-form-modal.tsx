@@ -367,10 +367,7 @@ export function SportsCatalogFormModal({
 		onOpenChange(false);
 		onSaved();
 
-		if (!pathname.endsWith("/pro")) {
-			const base = pathname.split("/sports-catalog")[0];
-			router.push(base + "/sports-catalog/pro");
-		}
+
 	}
 
 	// Lanza la validación-submit dentro de un estado submitting controlado.
