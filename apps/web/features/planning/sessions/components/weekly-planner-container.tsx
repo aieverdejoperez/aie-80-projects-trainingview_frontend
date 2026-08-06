@@ -31,6 +31,7 @@ import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: TrainingSessionSummary[];
+  seasonSlug?: string;
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;

@@ -12,24 +12,12 @@ import { createPortal } from 'react-dom';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
 
 import { cn } from '@/lib/utils/cn';
-import { DayBarsChart } from './weekly-planner/day-bars-chart';
-import { DayColumn } from './weekly-planner/day-column';
-import { LibraryPanel } from './weekly-planner/library-panel';
-import { MonthPlannerGrid } from './weekly-planner/month-planner-grid';
-import {
-  WeekNavButton,
-  getSportGlyph,
-  useSportColorResolver,
-} from './weekly-planner/planner-atoms';
+import { sportGlyphForCode, defaultSportColor, useSportColorResolver } from '@/shared/sports-catalog';
+import { ChevronLeft, ChevronRight, Moon, X } from 'lucide-react';
 
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-// ─── Sport color / glyph mapping ──────────────────────────────────────────────
-// El mapa código→glifo NO se reescribe aquí: la fuente única es
-// `shared/sports-catalog/sport-presentation.ts`, que ya normaliza códigos (es/en) y cubre
-// el catálogo entero. Había tres copias de ese mismo objeto por la app y cada una se
-// quedaba corta por su lado.
 function getSportGlyph(sportId: string) {
   return sportGlyphForCode(sportId) ?? 'running';
 }
@@ -1018,10 +1006,14 @@ export function WeeklyPlannerView({
   nextSession,
   load,
   sessions = [],
+  weekDays,
+  todayIndex = -1,
+  selectedSessionId,
+  onSelectSession,
+  onCreateSession,
+  onMoveSession,
+  creating,
   monthSessions = [],
-  smallModalOpen,
-  onOpenSmallModal,
-  onCloseSmallModal,
   libraryItems = [],
   selectedLibrarySportId,
   onSelectLibrarySport,
@@ -1029,7 +1021,6 @@ export function WeeklyPlannerView({
   onPrevPeriod,
   onNextPeriod,
   onDiscardSession,
-  monthSessions,
   monthAnchorISO,
   onMoveSessionToDate,
 }: WeeklyPlannerViewProps) {

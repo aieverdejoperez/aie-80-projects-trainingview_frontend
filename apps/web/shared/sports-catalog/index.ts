@@ -46,6 +46,9 @@ export {
 // y no seis mapas escritos a mano que caen cada uno a un deporte distinto.
 export {
   NEUTRAL_SPORT_COLOR,
+  DEFAULT_SPORT_COLORS,
+  defaultSportColor,
+  useSportColorResolver,
   isNeutralSportColor,
   normalizeSportCode,
   sportColor,

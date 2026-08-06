@@ -187,7 +187,7 @@ export const sessionsHandlers = [
       );
     }
 
-    const patch = (await request.json()) as Record<string, unknown>;
+    const patch = body;
     const nextStatus = patch.status as string | undefined;
     if (nextStatus !== undefined && !PATCHABLE_STATUSES.includes(nextStatus)) {
       return error(409, 'invalid_status_transition', 'Ese cambio de estado no es posible.');

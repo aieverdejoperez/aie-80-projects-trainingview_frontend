@@ -2,10 +2,13 @@
 
 import {
   resolveSeasonIdFromSlug,
-  type ReviewTarget,
+  useActivePlanQuery,
+  useOwnedSeasons,
   usePlanificationVisibilityQuery,
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
+
+type ReviewTarget = 'season' | 'planification';
 import { AutoSkeleton } from '@/shared/ui';
 import { cn } from '@/lib/utils/cn';
 import { useParams } from 'next/navigation';
