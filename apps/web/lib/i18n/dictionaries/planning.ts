@@ -125,6 +125,45 @@ export type PlanningDict = {
     kind_session: string;
     kind_workout: string;
     kind_plan: string;
+    /** Pestañas del catálogo y acciones de cabecera. */
+    tab_activities: string;
+    tab_sessions: string;
+    tab_plans: string;
+    filter_all: string;
+    generate_with_siku: string;
+    new_session: string;
+    /** Tarjeta de sesión abierta: totales, resumen y acciones. */
+    edit: string;
+    use_session: string;
+    summary_title: string;
+    zone_time: string;
+    by_sport: string;
+    actions: string;
+    action_schedule: string;
+    action_assign: string;
+    action_duplicate: string;
+    action_share: string;
+    total_activities: string;
+    total_duration: string;
+    total_load: string;
+    total_transitions: string;
+    total_shape: string;
+    transition: string;
+    scope_own: string;
+    scope_team: string;
+    multisport: string;
+    session_total: string;
+    m_distance: string;
+    m_duration: string;
+    m_pace: string;
+    m_hr: string;
+    m_tss: string;
+    m_series: string;
+    m_rest: string;
+    m_rpe: string;
+    /** Árbol de bloques de una actividad: abrir/cerrar el detalle de un bloque. */
+    work_expand: string;
+    work_collapse: string;
   };
   my_coaches: {
     eyebrow: string;
@@ -534,7 +573,7 @@ const es: PlanningDict = {
   library: {
     eyebrow: 'Planning',
     title: 'Biblioteca',
-    subtitle: 'Actividades, sesiones, workouts y planes reutilizables. Búscalos y ábrelos.',
+    subtitle: 'Tus recursos reutilizables y los de tu equipo',
     search_placeholder: 'Buscar por nombre o etiqueta…',
     search_label: 'Buscar en la biblioteca',
     error: 'No se pudo cargar la biblioteca. Reintenta en unos segundos.',
@@ -546,6 +585,42 @@ const es: PlanningDict = {
     kind_session: 'Sesión',
     kind_workout: 'Workout',
     kind_plan: 'Plan',
+    tab_activities: 'Actividades',
+    tab_sessions: 'Sesiones',
+    tab_plans: 'Planes',
+    filter_all: 'Todos',
+    generate_with_siku: 'Generar con SIKU',
+    new_session: 'Nueva sesión',
+    edit: 'Editar',
+    use_session: 'Usar sesión',
+    summary_title: 'Resumen de la sesión',
+    zone_time: 'Intensidad · tiempo en zona',
+    by_sport: 'Reparto por deporte',
+    actions: 'Acciones',
+    action_schedule: 'Programar en calendario',
+    action_assign: 'Asignar a atleta',
+    action_duplicate: 'Duplicar',
+    action_share: 'Compartir',
+    total_activities: 'Actividades',
+    total_duration: 'Duración',
+    total_load: 'Carga',
+    total_transitions: 'Transiciones',
+    total_shape: 'Tipo',
+    transition: 'Transición',
+    scope_own: 'Mía',
+    scope_team: 'Equipo',
+    multisport: 'Multideporte',
+    session_total: 'Total sesión',
+    m_distance: 'Distancia',
+    m_duration: 'Duración',
+    m_pace: 'Ritmo',
+    m_hr: 'FC',
+    m_tss: '%TSS',
+    m_series: 'Series',
+    m_rest: 'Desc',
+    m_rpe: 'RPE',
+    work_expand: 'Ver el detalle del bloque',
+    work_collapse: 'Contraer el bloque',
   },
   my_coaches: {
     eyebrow: 'Planning',

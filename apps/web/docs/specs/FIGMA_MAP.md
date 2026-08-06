@@ -78,6 +78,11 @@
 > Estas pantallas usan la nomenclatura `R00X.C00X`. Para encontrar el nodeId exacto,
 > buscar en Figma la página correspondiente por nombre de pantalla.
 
+### Planning — Alta de sesión (asistente)
+| nodeId | Qué es | Archivo implementación |
+|---|---|---|
+| `17824:10135` | Paso 1 — selector de deporte (1440×1215): título, pregunta + buscador, 6 secciones de tarjetas 150×120 con icono circular de 48 y glifo de 26, pie Atrás / Saltar al editor / Continuar | `features/planning/sessions/components/session-assistant-view.tsx` |
+
 | Código Figma | URL app | Archivo |
 |---|---|---|
 | `R002.C001` | `/auth/login` | `features/auth/components/login-view.tsx` |
