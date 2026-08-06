@@ -11,7 +11,45 @@
       "city": "Valencia",
       "mutualCount": 4,
       "sportLabel": "Carrera",
-      "minutesAgo": 120
+      "minutesAgo": 120,
+      "target": {
+        "kind": "group",
+        "groupId": "grp-club-running-madrid",
+        "groupName": "Club Running Madrid",
+        "memberCount": 64
+      },
+      "message": "Corro con el club desde enero y quiero preparar el maratón de Valencia con un plan de verdad. ¿Te encajo en el grupo?",
+      "activityLabel": "18 actividades · últimos 30 días",
+      "mutuals": [
+        {
+          "id": "ath-ana-serrano",
+          "name": "Ana Serrano",
+          "initials": "AS",
+          "avatarUrl": null,
+          "contextLabel": "Club Running Madrid"
+        },
+        {
+          "id": "ath-javier-martinez",
+          "name": "Javier Martínez",
+          "initials": "JM",
+          "avatarUrl": null,
+          "contextLabel": "Club Running Madrid"
+        },
+        {
+          "id": "ath-lucia-pons",
+          "name": "Lucía Pons",
+          "initials": "LP",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        },
+        {
+          "id": "ath-diego-ruiz",
+          "name": "Diego Ruiz",
+          "initials": "DR",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        }
+      ]
     },
     {
       "id": "req-marc-soler",
@@ -24,7 +62,38 @@
       "city": "Girona",
       "mutualCount": 7,
       "sportLabel": "Ciclismo",
-      "minutesAgo": 300
+      "minutesAgo": 300,
+      "target": {
+        "kind": "coaching",
+        "groupId": null,
+        "groupName": null,
+        "memberCount": null
+      },
+      "message": "Vengo de entrenar por mi cuenta y me he estancado. Busco a alguien que me lleve la planificación de la temporada.",
+      "activityLabel": "26 actividades · últimos 30 días",
+      "mutuals": [
+        {
+          "id": "ath-pau-gil",
+          "name": "Pau Gil",
+          "initials": "PG",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        },
+        {
+          "id": "ath-ana-serrano",
+          "name": "Ana Serrano",
+          "initials": "AS",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        },
+        {
+          "id": "ath-nil-costa",
+          "name": "Nil Costa",
+          "initials": "NC",
+          "avatarUrl": null,
+          "contextLabel": "Grupo Girona Gravel"
+        }
+      ]
     },
     {
       "id": "req-aitana-ruiz",
@@ -37,7 +106,24 @@
       "city": "Barcelona",
       "mutualCount": 2,
       "sportLabel": "Natación",
-      "minutesAgo": 60
+      "minutesAgo": 60,
+      "target": {
+        "kind": "group",
+        "groupId": "grp-natacion-barcelona",
+        "groupName": "Natación Barcelona",
+        "memberCount": 28
+      },
+      "message": null,
+      "activityLabel": "9 actividades · últimos 30 días",
+      "mutuals": [
+        {
+          "id": "ath-marta-vila",
+          "name": "Marta Vila",
+          "initials": "MV",
+          "avatarUrl": null,
+          "contextLabel": "Natación Barcelona"
+        }
+      ]
     },
     {
       "id": "req-diego-castro",
@@ -50,7 +136,38 @@
       "city": "Madrid",
       "mutualCount": 5,
       "sportLabel": "Fuerza",
-      "minutesAgo": 30
+      "minutesAgo": 30,
+      "target": {
+        "kind": "coaching",
+        "groupId": null,
+        "groupName": null,
+        "memberCount": null
+      },
+      "message": "Entreno cuatro días por semana y quiero meter fuerza bien programada, no lo que veo en internet.",
+      "activityLabel": "22 actividades · últimos 30 días",
+      "mutuals": [
+        {
+          "id": "ath-sergio-lop",
+          "name": "Sergio López",
+          "initials": "SL",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        },
+        {
+          "id": "ath-rocio-diaz",
+          "name": "Rocío Díaz",
+          "initials": "RD",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        },
+        {
+          "id": "ath-ivan-mora",
+          "name": "Iván Mora",
+          "initials": "IM",
+          "avatarUrl": null,
+          "contextLabel": "Tus atletas"
+        }
+      ]
     },
     {
       "id": "req-noa-vidal",
@@ -63,7 +180,31 @@
       "city": "Sevilla",
       "mutualCount": 3,
       "sportLabel": "Triatlón",
-      "minutesAgo": 900
+      "minutesAgo": 900,
+      "target": {
+        "kind": "group",
+        "groupId": "grp-club-running-madrid",
+        "groupName": "Club Running Madrid",
+        "memberCount": 64
+      },
+      "message": "Vengo del triatlón y quiero mejorar la carrera a pie. Me han hablado del grupo Ana y Javi.",
+      "activityLabel": "14 actividades · últimos 30 días",
+      "mutuals": [
+        {
+          "id": "ath-ana-serrano",
+          "name": "Ana Serrano",
+          "initials": "AS",
+          "avatarUrl": null,
+          "contextLabel": "Club Running Madrid"
+        },
+        {
+          "id": "ath-javier-martinez",
+          "name": "Javier Martínez",
+          "initials": "JM",
+          "avatarUrl": null,
+          "contextLabel": "Club Running Madrid"
+        }
+      ]
     }
   ],
   "sent": [
@@ -78,7 +219,16 @@
       "city": null,
       "mutualCount": 0,
       "sportLabel": "Trail",
-      "minutesAgo": 4320
+      "minutesAgo": 4320,
+      "target": {
+        "kind": "group",
+        "groupId": "grp-trail-guadarrama",
+        "groupName": "Trail Guadarrama",
+        "memberCount": 19
+      },
+      "message": null,
+      "activityLabel": null,
+      "mutuals": []
     },
     {
       "id": "req-carla-ortega",
@@ -91,7 +241,16 @@
       "city": null,
       "mutualCount": 0,
       "sportLabel": "Trail",
-      "minutesAgo": 10080
+      "minutesAgo": 10080,
+      "target": {
+        "kind": "coaching",
+        "groupId": null,
+        "groupName": null,
+        "memberCount": null
+      },
+      "message": null,
+      "activityLabel": null,
+      "mutuals": []
     }
   ]
 }
