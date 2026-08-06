@@ -25,9 +25,9 @@ import {
   NAV_ROLE_LABEL,
   type NavRole,
   type TopNavSection,
-  isRouteActive,
   navRoleFromUserRole,
   resolveActiveSection,
+  resolveActiveSubItemId,
   topNavForRole,
 } from '@/lib/nav/top-nav-config';
 import { ROUTES } from '@/lib/routes/gen';
@@ -186,39 +186,56 @@ export function TopNav({
           {/* Selector de temporada (Figma 17213:17199) — solo en la sección
               Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
           {isSeasonSection && <SeasonSelector userId={currentUserId} />}
-          <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {active.sub.map((item) => {
-              const isActive = isRouteActive(pathname, item.route);
-              return (
-                <li key={item.id} className="flex items-center">
-                  {item.dividerBefore && (
-                    <span
-                      className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Link
-                    href={resolveNavRoute(item.route)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
-                      isActive
-                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                        : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
-                    )}
-                  >
-                    <Icon name={item.icon} size={15} strokeWidth={1.75} />
-                    {/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
-                    <span className="hidden sm:inline">{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Un único activo: el match MÁS específico. Ver `resolveActiveSubItemId`. */}
+          <SubNavList items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
         </div>
       )}
     </header>
+  );
+}
+
+function SubNavList({
+  items,
+  pathname,
+  resolveRoute,
+}: {
+  items: NonNullable<TopNavSection['sub']>;
+  pathname: string;
+  /** El token [seasonSlug] se resuelve arriba, donde vive la temporada activa. */
+  resolveRoute: (route: string) => string;
+}) {
+  const activeId = resolveActiveSubItemId(pathname, items);
+  return (
+    <ul className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {items.map((item) => {
+        const isActive = item.id === activeId;
+        return (
+          <li key={item.id} className="flex items-center">
+            {item.dividerBefore && (
+              <span
+                className="mx-2 h-5 w-px shrink-0 bg-[color:var(--color-border)]"
+                aria-hidden="true"
+              />
+            )}
+            <Link
+              href={resolveRoute(item.route)}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-pill)] border px-2.5 text-sm transition sm:px-3.5',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                isActive
+                  ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'border-transparent font-medium text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+              )}
+            >
+              <Icon name={item.icon} size={15} strokeWidth={1.75} />
+              {/* Móvil: solo icono (el texto se oculta para que la sub-nav quepa). */}
+              <span className="hidden sm:inline">{item.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
