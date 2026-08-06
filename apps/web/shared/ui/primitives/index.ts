@@ -74,3 +74,4 @@ export type { SportGlyphProps, SportGlyphName } from './sport-glyph';
 
 export { ZoneBadge, getZoneColorInfo } from './zone-badge';
 export type { ZoneCode, ZoneColorInfo } from './zone-badge';
+export * from './sport-tile';

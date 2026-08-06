@@ -1,24 +1,768 @@
 'use client';
 
-// figma-frame: /library
-// library-view.tsx — visual PURO de planning/library (biblioteca de elementos
-// reutilizables). Recibe LibraryViewProps; NO importa api/ runtime (B8): sólo el
-// tipo LibraryItem del contrato. v0 estructura-antes-de-mockup: Laurent refina
-// contra el contrato.
+// figma-frame: https://www.figma.com/design/YYxnM1ZL3VM9VXW3c0NPYj/TrainingView?node-id=18879-26680
+// library-view.tsx — visual PURO de planning/library (biblioteca de recursos reutilizables).
+//
+// Recibe LibraryViewProps ya formateados; NO importa api/ runtime (B8) ni suma nada: los
+// totales, el tiempo en zona y el reparto por deporte los calcula el container a partir de
+// las MISMAS actividades que se pintan arriba, para que no puedan contradecirse.
+//
+// Estructura del frame: cabecera con acciones · pestañas Actividades/Sesiones/Planes ·
+// chips de deporte con recuento · tarjeta de sesión (abierta = detalle por actividad con
+// transiciones y panel de resumen a la derecha; cerrada = una fila).
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Icon } from '@/shared/ui';
-import { Input } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
-import { Text } from '@/shared/ui';
+import { cn } from '@/lib/utils/cn';
+import { Button, Input, SportGlyph, Text } from '@/shared/ui';
+import { ChevronDown, GripVertical, Plus, Repeat2, Sparkles } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
-import type { LibraryViewProps } from './library-view-props';
+import type {
+  LibraryActivityVM,
+  LibraryMetricVM,
+  LibrarySessionVM,
+  LibrarySportVM,
+  LibraryTab,
+  LibraryViewProps,
+  LibraryWorkBlockVM,
+  LibraryWorkLineVM,
+  LibraryWorkNodeVM,
+  LibraryWorkSetVM,
+  LibraryZoneVM,
+} from './library-view-props';
 import { TemplateApplyDialog } from './template-apply-dialog';
 
+/** Diccionario de esta pantalla, para poder pasarlo a los subcomponentes. */
+type LibraryDict = (typeof PLANNING_DICTIONARIES)['es']['library'];
+
+/** Cuadrado de deporte: color del catálogo de fondo y pictograma en blanco. */
+function SportTile({ sport, size = 34 }: { sport: LibrarySportVM; size?: number }) {
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-[10px] text-white"
+      style={{ width: size, height: size, backgroundColor: sport.color }}
+      title={sport.label}
+    >
+      <SportGlyph name={sport.glyph} size={Math.round(size * 0.58)} className="text-white" />
+    </span>
+  );
+}
+
+/** Celda de métrica: micro-etiqueta arriba, valor debajo. */
+function Metric({ metric }: { metric: LibraryMetricVM }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-3xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+        {metric.label}
+      </span>
+      <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+        {metric.value}
+      </span>
+    </div>
+  );
+}
+
+/** Barra de intensidad: un tramo por zona, proporcional a sus minutos. */
+function ZoneBar({ zones, className }: { zones: LibraryZoneVM[]; className?: string }) {
+  if (zones.length === 0) return null;
+  return (
+    <div className={cn('flex h-1.5 w-full overflow-hidden rounded-full', className)}>
+      {zones.map((z) => (
+        <span
+          key={z.zone}
+          className="h-full first:rounded-l-full last:rounded-r-full"
+          style={{ width: `${z.pct}%`, backgroundColor: z.color }}
+          title={`${z.zone} · ${z.minutes} min`}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ÁRBOL DE BLOQUES de una actividad — Figma 19520:16 (detalle) y 19524:5 (simplificado).
+//
+// Un bloque no es una lista de series: es una caja que REPITE lo que tiene dentro, y puede
+// contener otras cajas. La estructura la lleva el carril izquierdo (el "2x" y su descanso),
+// y ese carril va teñido con el color del DEPORTE de la actividad — el bloque es suyo, no de
+// la zona, que ya tiene su propio chip en cada fila.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Intensidad del tinte por nivel de anidamiento (% del color del deporte sobre transparente).
+ * Baja al profundizar: el bloque que manda se ve, el que cuelga se insinúa. Cambiar el
+ * sentido del degradado es cambiar este array — nada más depende del orden.
+ */
+const RAIL_TINT_BY_DEPTH = [20, 11, 6, 4];
+
+function railTint(sportColor: string, depth: number): string {
+  const pct = RAIL_TINT_BY_DEPTH[Math.min(depth, RAIL_TINT_BY_DEPTH.length - 1)];
+  return `color-mix(in oklch, ${sportColor} ${pct}%, transparent)`;
+}
+
+/** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
+function Sep() {
+  return (
+    <span aria-hidden className="shrink-0 text-2xs text-[color:var(--color-label)]/50">
+      |
+    </span>
+  );
+}
+
+/**
+ * Una línea de trabajo. Orden del Figma: `cantidad · técnica · zona · descanso`.
+ * En modo `dense` (bloque colapsado) la zona se pega a la cantidad para ganar ancho, que es
+ * exactamente lo que hace 19524:5.
+ */
+function WorkLine({ line, dense = false }: { line: LibraryWorkLineVM; dense?: boolean }) {
+  const zoneChip = line.zone ? (
+    <span
+      className="shrink-0 rounded-[5px] px-1.5 text-2xs font-black leading-[15px] text-[color:var(--color-text-strong)]"
+      style={{ backgroundColor: line.zoneColor }}
+    >
+      {line.zone}
+    </span>
+  ) : null;
+
+  const tail: { key: string; node: ReactNode }[] = [];
+  if (line.note) {
+    tail.push({
+      key: 'note',
+      node: (
+        <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)]">
+          {line.note}
+        </span>
+      ),
+    });
+  }
+  if (!dense && zoneChip) tail.push({ key: 'zone', node: zoneChip });
+  if (line.rest) {
+    tail.push({
+      key: 'rest',
+      node: (
+        <span className="shrink-0 text-2xs font-medium text-[color:var(--color-text-muted)]">
+          {line.rest}
+        </span>
+      ),
+    });
+  }
+
+  return (
+    <span className="flex min-w-0 items-center gap-[7px]" title={line.detail}>
+      <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
+        {line.amount}
+      </span>
+      {dense && zoneChip}
+      {tail.map((piece) => (
+        <Fragment key={piece.key}>
+          <Sep />
+          {piece.node}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Carril de repetición: el "2x" y su descanso, sobre el tinte del deporte. Vertical en el
+ * detalle, horizontal cuando el bloque está colapsado. Si el bloque no repite, el carril se
+ * queda vacío pero NO desaparece: es lo que mantiene alineadas todas las filas del nivel.
+ */
+function RepeatRail({
+  block,
+  sportColor,
+  depth,
+  dense = false,
+  grip = false,
+}: {
+  block: LibraryWorkBlockVM | null;
+  sportColor: string;
+  depth: number;
+  dense?: boolean;
+  grip?: boolean;
+}) {
+  return (
+    <span
+      aria-hidden={block === null}
+      className={cn(
+        'flex shrink-0 items-center self-stretch',
+        dense
+          ? 'gap-1.5 px-2.5 py-1.5'
+          : cn('flex-col gap-0.5 py-2', depth === 0 ? 'w-14' : 'w-[46px]'),
+      )}
+      style={{ backgroundColor: railTint(sportColor, depth) }}
+    >
+      {block?.repeatLabel && (
+        <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-2xs font-black leading-[15px] text-[color:var(--color-surface)]">
+          {block.repeatLabel}
+        </span>
+      )}
+      {block?.restLabel && (
+        <span className="shrink-0 text-2xs font-bold leading-[14px] text-[color:var(--color-text-strong)]">
+          {block.restLabel}
+        </span>
+      )}
+      {grip && (
+        <GripVertical size={14} className="my-auto shrink-0 text-[color:var(--color-label)]" />
+      )}
+    </span>
+  );
+}
+
+/** Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida. */
+function WorkSet({ set }: { set: LibraryWorkSetVM }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 px-2.5 py-1">
+      <WorkLine line={set} />
+      {set.variants.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-7 pr-2">
+          {set.variants.map((variant) => (
+            <WorkLine key={variant.id} line={variant} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface WorkNodeProps {
+  node: LibraryWorkNodeVM;
+  sportColor: string;
+  /** 0 = hijo directo de la actividad. Fija el ancho del carril y la fuerza del tinte. */
+  depth: number;
+  expandedWorkIds: string[];
+  onToggleWork: (id: string) => void;
+  t: LibraryDict;
+}
+
+function WorkNode({ node, sportColor, depth, expandedWorkIds, onToggleWork, t }: WorkNodeProps) {
+  // Una serie suelta en los dos primeros niveles sigue siendo una tarjeta con su carril
+  // vacío: sin él se descolgaría de sus hermanos que sí repiten. Más adentro es fila pelada.
+  if (node.type === 'set') {
+    if (depth >= 2) {
+      return <WorkSet set={node} />;
+    }
+    return (
+      <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]">
+        <RepeatRail block={null} sportColor={sportColor} depth={depth} />
+        <div className="min-w-0 flex-1 py-1">
+          <WorkSet set={node} />
+        </div>
+      </div>
+    );
+  }
+
+  const expanded = expandedWorkIds.includes(node.id);
+
+  // Sólo el bloque de primer nivel se colapsa: es el que tiene forma de tarjeta con total.
+  if (depth === 0 && !expanded) {
+    return (
+      <div className="flex items-stretch overflow-hidden rounded-[14px] border-2 border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+        <span
+          aria-hidden
+          className="flex w-6 shrink-0 items-center justify-center self-stretch"
+          style={{ backgroundColor: railTint(sportColor, 0) }}
+        >
+          <GripVertical size={14} className="text-[color:var(--color-label)]" />
+        </span>
+        {(node.repeatLabel || node.restLabel) && (
+          <RepeatRail block={node} sportColor={sportColor} depth={0} dense />
+        )}
+        <button
+          type="button"
+          data-event-id="planning.library.open"
+          onClick={() => onToggleWork(node.id)}
+          aria-expanded={false}
+          aria-label={t.work_expand}
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 px-2.5 py-2 text-left"
+        >
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+            {node.summary.map((line, index) => (
+              <Fragment key={line.id}>
+                {index > 0 && (
+                  <span aria-hidden className="shrink-0 text-2xs text-[color:var(--color-label)]">
+                    +
+                  </span>
+                )}
+                <WorkLine line={line} dense />
+              </Fragment>
+            ))}
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+              {node.totalLabel}
+            </span>
+            <ChevronDown size={15} className="text-[color:var(--color-text-muted)]" />
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  const root = depth === 0;
+  return (
+    <div
+      className={cn(
+        'flex items-stretch overflow-hidden bg-[color:var(--color-surface)]',
+        root
+          ? 'rounded-[14px] border-2 border-[color:var(--color-border)]'
+          : 'rounded-[10px] border border-[color:var(--color-card-border)]',
+      )}
+    >
+      <RepeatRail block={node} sportColor={sportColor} depth={depth} grip={root} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2">
+        {root && (
+          <div className="flex items-center justify-between gap-3 px-1">
+            <span className="text-xs font-black text-[color:var(--color-text-strong)]">
+              {node.totalLabel}
+            </span>
+            <button
+              type="button"
+              data-event-id="planning.library.open"
+              onClick={() => onToggleWork(node.id)}
+              aria-expanded={true}
+              aria-label={t.work_collapse}
+              className="flex size-6 shrink-0 items-center justify-center rounded-[6px] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+            >
+              <ChevronDown size={15} className="rotate-180" />
+            </button>
+          </div>
+        )}
+        {node.children.map((child) => (
+          <WorkNode
+            key={child.id}
+            node={child}
+            sportColor={sportColor}
+            depth={depth + 1}
+            expandedWorkIds={expandedWorkIds}
+            onToggleWork={onToggleWork}
+            t={t}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ActivityRow({
+  activity,
+  expanded,
+  onToggle,
+  onEdit,
+  expandedWorkIds,
+  onToggleWork,
+  t,
+}: {
+  activity: LibraryActivityVM;
+  expanded: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  expandedWorkIds: string[];
+  onToggleWork: (id: string) => void;
+  t: LibraryDict;
+}) {
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-3 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5">
+        <span
+          className="flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-extrabold text-white"
+          style={{ backgroundColor: activity.sport.color }}
+        >
+          {activity.index}
+        </span>
+        <SportTile sport={activity.sport} />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-wrap items-start gap-x-5 gap-y-2">
+            {activity.metrics.map((m) => (
+              <div key={m.id} className="min-w-[74px]">
+                <Metric metric={m} />
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <ZoneBar zones={activity.zones} className="max-w-[320px]" />
+            {activity.progression && (
+              <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                {activity.progression}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
+            {activity.durationLabel}
+          </span>
+          {activity.tssLabel && (
+            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
+              {activity.tssLabel}
+            </span>
+          )}
+        </div>
+
+        {activity.work.length > 0 && (
+          <button
+            type="button"
+            data-event-id="planning.library.open"
+            onClick={onToggle}
+            aria-expanded={expanded}
+            aria-label={activity.sport.label}
+            className="flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+          >
+            <ChevronDown
+              size={16}
+              className={cn('transition-transform', expanded && 'rotate-180')}
+            />
+          </button>
+        )}
+
+        <Button
+          variant="secondary"
+          eventId="planning.library.open"
+          onClick={onEdit}
+          className="shrink-0 rounded-[999px] px-4 py-1.5 text-xs"
+        >
+          {t.edit}
+        </Button>
+      </div>
+
+      {/* Bloques de la actividad: cuelgan de ella con sangrado, alineados bajo el pictograma. */}
+      {expanded && activity.work.length > 0 && (
+        <div className="ml-9 mt-1.5 flex flex-col gap-1.5">
+          {activity.work.map((node) => (
+            <WorkNode
+              key={node.id}
+              node={node}
+              sportColor={activity.sport.color}
+              depth={0}
+              expandedWorkIds={expandedWorkIds}
+              onToggleWork={onToggleWork}
+              t={t}
+            />
+          ))}
+        </div>
+      )}
+
+      {activity.transitionAfter && (
+        <div className="flex justify-center py-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-3 py-1 text-xs font-semibold text-[color:var(--color-text-muted)]">
+            <Repeat2 size={13} strokeWidth={2} />
+            {activity.transitionAfter}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SessionCard({
+  session,
+  expanded,
+  expandedActivityIds,
+  expandedWorkIds,
+  onToggle,
+  onToggleActivity,
+  onToggleWork,
+  onUse,
+  onEditActivity,
+  onSchedule,
+  onAssign,
+  onDuplicate,
+  onShare,
+  t,
+}: {
+  session: LibrarySessionVM;
+  expanded: boolean;
+  expandedActivityIds: string[];
+  expandedWorkIds: string[];
+  onToggle: () => void;
+  onToggleActivity: (id: string) => void;
+  onToggleWork: (id: string) => void;
+  onUse: () => void;
+  onEditActivity: (activityId: string) => void;
+  onSchedule: () => void;
+  onAssign: () => void;
+  onDuplicate: () => void;
+  onShare: () => void;
+  t: LibraryDict;
+}) {
+  // Cerrada: UNA fila. Es el estado por defecto para poder barrer el catálogo.
+  if (!expanded) {
+    return (
+      // La FILA ENTERA abre la sesión: el chevron es la señal, no el único sitio donde se
+      // puede pulsar. Es un `role="button"` de verdad (foco y Intro/Espacio), no un div con
+      // onClick, y por eso el chevron de dentro deja de ser botón: anidar interactivos
+      // rompe el teclado y los lectores de pantalla.
+      <article
+        role="button"
+        tabIndex={0}
+        aria-expanded={false}
+        data-event-id="planning.library.open"
+        onClick={onToggle}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onToggle();
+          }
+        }}
+        className="flex cursor-pointer items-center gap-3 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3.5 text-left shadow-2xs transition-colors hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+      >
+        <GripVertical size={16} className="shrink-0 text-[color:var(--color-label)]" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {session.sports.map((sport) => (
+            <SportTile key={sport.code} sport={sport} size={38} />
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <h3 className="shrink-0 font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--color-text-strong)]">
+            {session.name}
+          </h3>
+          {session.badges[0] && (
+            <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+              {session.badges[0].label}
+            </span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-1">
+          {session.compactMetrics.map((m) => (
+            <div key={m.id} className="min-w-[74px]">
+              <Metric metric={m} />
+            </div>
+          ))}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <span className="text-xl font-extrabold leading-none text-[color:var(--color-text-strong)]">
+            {session.durationLabel}
+          </span>
+          {session.tssLabel && (
+            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
+              {session.tssLabel}
+            </span>
+          )}
+        </div>
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)]"
+        >
+          <ChevronDown size={18} />
+        </span>
+      </article>
+    );
+  }
+
+  // Abierta: detalle a la izquierda, resumen y acciones a la derecha.
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <article className="flex flex-col gap-3 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-2xs">
+        {/* La cabecera cierra la sesión. Sólo la cabecera: dentro de la tarjeta abierta hay
+            botones propios (Editar, Usar sesión) y un clic global se los comería. */}
+        <header
+          role="button"
+          tabIndex={0}
+          aria-expanded={true}
+          data-event-id="planning.library.open"
+          onClick={onToggle}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onToggle();
+            }
+          }}
+          className="flex cursor-pointer items-start gap-3 rounded-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        >
+          <GripVertical size={16} className="mt-2 shrink-0 text-[color:var(--color-label)]" />
+          <div className="flex shrink-0 items-center gap-1.5">
+            {session.sports.map((sport) => (
+              <SportTile key={sport.code} sport={sport} size={38} />
+            ))}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
+              {session.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {session.badges.map((badge) => (
+                <span
+                  key={badge.id}
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-2xs font-semibold',
+                    badge.tone === 'accent'
+                      ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+                      : badge.tone === 'info'
+                        ? 'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)]'
+                        : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
+                  )}
+                >
+                  {badge.label}
+                </span>
+              ))}
+            </div>
+          </div>
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)]"
+          >
+            <ChevronDown size={18} className="rotate-180" />
+          </span>
+        </header>
+
+        {/* Cinta de totales */}
+        <div className="flex flex-wrap items-start gap-x-10 gap-y-3 rounded-[12px] bg-[color:var(--color-surface-inset)] px-4 py-3">
+          {session.totals.map((total) => (
+            <Metric key={total.id} metric={total} />
+          ))}
+        </div>
+
+        <div className="flex flex-col">
+          {session.activities.map((activity) => (
+            <ActivityRow
+              key={activity.id}
+              activity={activity}
+              expanded={expandedActivityIds.includes(activity.id)}
+              onToggle={() => onToggleActivity(activity.id)}
+              onEdit={() => onEditActivity(activity.id)}
+              expandedWorkIds={expandedWorkIds}
+              onToggleWork={onToggleWork}
+              t={t}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between gap-4 rounded-[12px] bg-[color:var(--color-surface-inset)] px-4 py-3">
+          <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+            {session.totalLabel}
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+              {session.durationLabel}
+            </span>
+            {session.tssLabel && (
+              <span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-bold text-[color:var(--color-text-strong)]">
+                {session.tssLabel}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="flex justify-center">
+          <Button
+            variant="secondary"
+            eventId="planning.library.open"
+            onClick={onUse}
+            className="rounded-[999px] px-6"
+          >
+            {t.use_session}
+          </Button>
+        </div>
+      </article>
+
+      {/* Resumen + acciones */}
+      <aside className="flex flex-col gap-5 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-2xs">
+        <h4 className="font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--color-text-strong)]">
+          {t.summary_title}
+        </h4>
+
+        <section className="flex flex-col gap-2">
+          <h5 className="text-2xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+            {t.zone_time}
+          </h5>
+          <ZoneBar zones={session.zones} className="h-2.5" />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+            {session.zones.map((z) => (
+              <span key={z.zone} className="flex items-center gap-1.5 text-xs">
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: z.color }}
+                />
+                <span className="font-bold text-[color:var(--color-text-strong)]">{z.zone}</span>
+                <span className="text-[color:var(--color-text-muted)]">
+                  {z.minutes} {t.min_suffix}
+                </span>
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {session.splits.length > 1 && (
+          <section className="flex flex-col gap-2.5">
+            <h5 className="text-2xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+              {t.by_sport}
+            </h5>
+            {session.splits.map((split) => (
+              <div key={split.sport.code} className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <SportTile sport={split.sport} size={26} />
+                  <span className="flex-1 truncate text-sm font-semibold text-[color:var(--color-text-strong)]">
+                    {split.sport.label}
+                  </span>
+                  <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                    {split.minutesLabel}
+                  </span>
+                  {split.tssLabel && (
+                    <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
+                      {split.tssLabel}
+                    </span>
+                  )}
+                </div>
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+                  <span
+                    className="block h-full rounded-full"
+                    style={{ width: `${split.pct}%`, backgroundColor: split.sport.color }}
+                  />
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
+        <section className="flex flex-col gap-2 border-t border-[color:var(--color-border-soft)] pt-4">
+          <h5 className="text-2xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+            {t.actions}
+          </h5>
+          <Button variant="primary" eventId="planning.library.open" onClick={onSchedule}>
+            {t.action_schedule}
+          </Button>
+          <Button variant="secondary" eventId="planning.library.open" onClick={onAssign}>
+            {t.action_assign}
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="secondary" eventId="planning.library.open" onClick={onDuplicate}>
+              {t.action_duplicate}
+            </Button>
+            <Button variant="secondary" eventId="planning.library.open" onClick={onShare}>
+              {t.action_share}
+            </Button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
 export function LibraryView({
+  tab,
+  tabCounts,
+  onTabChange,
+  sportFilters,
+  selectedSport,
+  onSelectSport,
+  sessions,
+  expandedSessionId,
+  onToggleSession,
+  expandedActivityIds,
+  onToggleActivity,
+  expandedWorkIds,
+  onToggleWork,
+  onUseSession,
+  onEditActivity,
+  onSchedule,
+  onAssign,
+  onDuplicate,
+  onShare,
+  onGenerateWithSiku,
+  onNewSession,
   items,
   loading,
   error,
@@ -38,133 +782,238 @@ export function LibraryView({
     workout: t.kind_workout,
     plan: t.kind_plan,
   };
+  const tabs: { id: LibraryTab; label: string }[] = [
+    { id: 'activities', label: t.tab_activities },
+    { id: 'sessions', label: t.tab_sessions },
+    { id: 'plans', label: t.tab_plans },
+  ];
+
   return (
-    <div data-page-id="PAGE-R017-Library" data-figma-frame="R017" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <Text
-            as="span"
-            family="mono"
-            size="xs"
-            weight="semibold"
-            tone="faint"
-            className="uppercase tracking-widest"
-          >
-            {t.eyebrow}
+    <div data-page-id="PAGE-R017-Library" data-figma-frame="R017" className="flex flex-col gap-5">
+      {/* Cabecera */}
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
+            {t.title}
+          </h1>
+          <Text tone="muted" className="text-sm">
+            {t.subtitle}
           </Text>
-          <Pill tone="primary" variant="solid">
-            R017
-          </Pill>
         </div>
-        <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-          {t.title}
-        </Text>
-        <Text as="p" size="sm" tone="muted">
-          {t.subtitle}
-        </Text>
+        <div className="flex items-center gap-2.5">
+          <Button variant="secondary" eventId="planning.library.open" onClick={onGenerateWithSiku}>
+            <Sparkles size={15} strokeWidth={2} />
+            {t.generate_with_siku}
+          </Button>
+          <Button variant="primary" eventId="planning.library.open" onClick={onNewSession}>
+            <Plus size={15} strokeWidth={2} />
+            {t.new_session}
+          </Button>
+        </div>
       </header>
 
-      <div className="max-w-md">
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          placeholder={t.search_placeholder}
-          iconLeft={<Icon name="search" size={16} />}
-          aria-label={t.search_label}
-        />
+      {/* Pestañas */}
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t.title}>
+        {tabs.map((item) => {
+          const active = item.id === tab;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              data-event-id="planning.library.open"
+              onClick={() => onTabChange(item.id)}
+              className={cn(
+                'flex items-center gap-2 rounded-[999px] border px-4 py-2 text-sm font-semibold transition-colors',
+                active
+                  ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {item.label}
+              <span
+                className={cn(
+                  'rounded-full px-1.5 py-0.5 text-2xs font-bold',
+                  active
+                    ? 'bg-[color:var(--color-surface)]/20 text-[color:var(--color-surface)]'
+                    : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
+                )}
+              >
+                {tabCounts[item.id]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {loading ? (
-        <LibrarySkeleton />
-      ) : error ? (
-        <EmptyHint>{t.error}</EmptyHint>
-      ) : items.length === 0 ? (
-        <EmptyHint>{query.trim() ? t.empty_search : t.empty}</EmptyHint>
+      {tab === 'sessions' ? (
+        <>
+          {/* Filtro por deporte con recuento REAL (no un número de maqueta). */}
+          <div className="flex flex-wrap items-center gap-2">
+            {sportFilters.map((sport) => {
+              const active = sport.code === selectedSport;
+              return (
+                <button
+                  key={sport.code || 'all'}
+                  type="button"
+                  aria-pressed={active}
+                  data-event-id="planning.library.open"
+                  onClick={() => onSelectSport(sport.code)}
+                  className={cn(
+                    'flex items-center gap-2 rounded-[999px] border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors',
+                    active
+                      ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                      : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+                  )}
+                >
+                  {sport.code ? <SportTile sport={sport} size={26} /> : <span className="pl-2" />}
+                  {sport.label}
+                  <span
+                    className={cn(
+                      'text-xs font-bold',
+                      active
+                        ? 'text-[color:var(--color-surface)]/70'
+                        : 'text-[color:var(--color-label)]',
+                    )}
+                  >
+                    {sport.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {loading && (
+            <div className="flex flex-col gap-3">
+              {['a', 'b'].map((k) => (
+                <div
+                  key={k}
+                  className="h-[86px] animate-pulse rounded-[18px] bg-[color:var(--color-surface-inset)]"
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && error && (
+            <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+              {t.error}
+            </Text>
+          )}
+
+          {!loading && !error && sessions.length === 0 && (
+            <Text tone="muted" className="text-sm">
+              {t.empty}
+            </Text>
+          )}
+
+          <div className="flex flex-col gap-3">
+            {sessions.map((session) => (
+              <SessionCard
+                key={session.id}
+                session={session}
+                expanded={session.id === expandedSessionId}
+                expandedActivityIds={expandedActivityIds}
+                expandedWorkIds={expandedWorkIds}
+                onToggle={() => onToggleSession(session.id)}
+                onToggleActivity={onToggleActivity}
+                onToggleWork={onToggleWork}
+                onUse={() => onUseSession(session.id)}
+                onEditActivity={(activityId) => onEditActivity(session.id, activityId)}
+                onSchedule={() => onSchedule(session.id)}
+                onAssign={() => onAssign(session.id)}
+                onDuplicate={() => onDuplicate(session.id)}
+                onShare={() => onShare(session.id)}
+                t={t}
+              />
+            ))}
+          </div>
+        </>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Card className="h-full">
-                <CardBody className="gap-3">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                      <Icon name="library" size={20} />
+        <>
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder={t.search_placeholder}
+            aria-label={t.search_label}
+            className="max-w-md"
+          />
+
+          {loading && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {['a', 'b', 'c'].map((k) => (
+                <div
+                  key={k}
+                  className="h-[124px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]"
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && error && (
+            <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+              {t.error}
+            </Text>
+          )}
+
+          {!loading && !error && items.length === 0 && (
+            <Text tone="muted" className="text-sm">
+              {query ? t.empty_search : t.empty}
+            </Text>
+          )}
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col gap-2 rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-2xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[color:var(--color-text-strong)]">
+                    {item.name}
+                  </h3>
+                  <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                    {kindLabel[item.kind]}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                    {item.sport}
+                  </span>
+                  {item.durationMin !== undefined && (
+                    <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                      {item.durationMin} {t.min_suffix}
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
-                        {item.name}
-                      </Text>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <Pill tone="primary" variant="outline">
-                          {kindLabel[item.kind]}
-                        </Pill>
-                        <Pill tone="neutral" variant="outline">
-                          {item.sport}
-                        </Pill>
-                        {typeof item.durationMin === 'number' ? (
-                          <Pill tone="neutral" variant="ghost">
-                            {item.durationMin} {t.min_suffix}
-                          </Pill>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-
-                  {item.description ? (
-                    <Text as="p" size="xs" tone="muted" className="line-clamp-2">
-                      {item.description}
-                    </Text>
-                  ) : null}
-
-                  <div className="mt-auto flex items-center justify-end pt-1">
-                    <Button
-                      eventId="planning.library.open"
-                      eventProps={{ kind: item.kind }}
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onOpen(item)}
-                    >
-                      {t.open}
-                    </Button>
-                  </div>
-                </CardBody>
-              </Card>
-            </li>
-          ))}
-        </ul>
+                  )}
+                </div>
+                {item.description && (
+                  <Text tone="muted" className="text-xs">
+                    {item.description}
+                  </Text>
+                )}
+                <Button
+                  variant="secondary"
+                  eventId="planning.library.open"
+                  onClick={() => onOpen(item)}
+                  className="mt-auto self-start"
+                >
+                  {t.open}
+                </Button>
+              </article>
+            ))}
+          </div>
+        </>
       )}
+
       <TemplateApplyDialog
-        open={Boolean(applyTarget)}
-        onOpenChange={onApplyClose}
+        open={applyTarget !== null}
         template={applyTarget}
         seasons={seasons}
         pending={applyPending}
+        onOpenChange={onApplyClose}
         onApply={onApply}
       />
     </div>
-  );
-}
-
-function EmptyHint({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center">
-      <Text as="p" size="sm" tone="muted">
-        {children}
-      </Text>
-    </div>
-  );
-}
-
-function LibrarySkeleton() {
-  return (
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <li
-          key={i}
-          className="h-[148px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-        />
-      ))}
-    </ul>
   );
 }
