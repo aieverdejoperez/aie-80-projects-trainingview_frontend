@@ -15,7 +15,6 @@ import { usePathname } from "next/navigation";
 // (usePathname): activo si la ruta de la sub-página es prefijo del pathname actual.
 
 type TabId =
-	| "types"
 	| "sports"
 	| "disciplines"
 	| "exercises"
@@ -25,7 +24,6 @@ type TabId =
 	| "pro";
 
 const TABS: { id: TabId; href: string }[] = [
-	{ id: "types", href: ADMIN_ROUTES.sportsCatalog.types() },
 	{ id: "sports", href: ADMIN_ROUTES.sportsCatalog.sports() },
 	{ id: "disciplines", href: ADMIN_ROUTES.sportsCatalog.disciplines() },
 	{ id: "exercises", href: ADMIN_ROUTES.sportsCatalog.exercises() },

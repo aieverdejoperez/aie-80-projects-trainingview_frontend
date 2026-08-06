@@ -160,7 +160,6 @@ export const adminRoutesConfig = {
 					path: "sports-catalog",
 					section: "content",
 					children: {
-						types: { path: "types", section: "content" },
 						sports: { path: "sports", section: "content" },
 						disciplines: { path: "disciplines", section: "content" },
 						exercises: { path: "exercise-variants", section: "content" },
