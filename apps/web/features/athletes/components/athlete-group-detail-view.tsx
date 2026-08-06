@@ -18,20 +18,37 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import { Spinner, SportTile, Text } from '@/shared/ui';
-import { ArrowLeft, Globe, Lock, MessageCircle, Search, Settings, UserPlus } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Globe,
+  Lock,
+  MessageCircle,
+  Search,
+  Settings,
+  UserPlus,
+} from 'lucide-react';
 import Link from 'next/link';
 import type { GroupMember, GroupMemberRole } from '../api/contracts/athletes.contract';
 import {
   HEALTH_COLOR,
   complianceLevel,
   compliancePct,
+  formatLoadDeviation,
+  formatNextSession,
   formatRelative,
+  loadDeviationLevel,
 } from '../lib/athlete-health';
+import { AthleteAvatar } from './athlete-avatar';
 import type { AthleteGroupDetailViewProps, MemberSort } from './athlete-group-detail-view-props';
 
 type GDict = AthletesDict['group_detail'];
 
 const SORTS: MemberSort[] = ['volume', 'compliance', 'name', 'recent'];
+
+/** Iniciales de los días, de lunes a domingo. */
+const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 function sortLabel(s: MemberSort, t: GDict): string {
   if (s === 'compliance') return t.sort_compliance;
@@ -77,6 +94,9 @@ export function AthleteGroupDetailView({
   isNotFound,
   now,
   backHref,
+  expandedMemberId,
+  athleteHref,
+  onToggleMember,
   onChangeSort,
   onChangeQuery,
   onRetry,
@@ -142,7 +162,7 @@ export function AthleteGroupDetailView({
           página, no una ficha más. Una caja blanca sobre el lienzo blanco sólo añade
           un borde que no separa nada y roba 40px de alto. */}
       <header className="flex flex-wrap items-start gap-4">
-        <SportTile sport={group.sport} size="lg" label={group.sportLabel} className="size-14" />
+        <SportTile sport={group.sport} size={56} label={group.sportLabel} />
 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[color:var(--color-text-strong)]">
@@ -237,7 +257,15 @@ export function AthleteGroupDetailView({
               </Text>
             </div>
           ) : (
-            <MembersTable members={members} unit={group.volumeUnit} now={now} t={t} />
+            <MembersTable
+              members={members}
+              unit={group.volumeUnit}
+              now={now}
+              expandedMemberId={expandedMemberId}
+              athleteHref={athleteHref}
+              onToggleMember={onToggleMember}
+              t={t}
+            />
           )}
         </div>
 
@@ -299,76 +327,247 @@ function GroupStat({ label, value, tone }: { label: string; value: string; tone?
   );
 }
 
-/** Tabla real: cabecera de columnas una vez y una fila por miembro. */
+/**
+ * Rejilla de la tabla de miembros, declarada una vez para la cabecera y todas las filas.
+ * Sin esto la cabecera y las filas se calculan por separado y dejan de estar en columna.
+ */
+const MEMBER_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_120px_140px_140px_24px] md:gap-4';
+
+/**
+ * Tabla real: cabecera de columnas una vez y una fila por miembro. Pulsar una fila
+ * despliega BAJO ella la ficha de esa persona —el mismo gesto y el mismo lenguaje que en
+ * el roster—, porque un grupo de 42 personas del que solo se ve nombre y volumen no se
+ * puede gestionar: no sabes quién ha dejado de entrenar ni por qué.
+ */
 function MembersTable({
   members,
   unit,
   now,
+  expandedMemberId,
+  athleteHref,
+  onToggleMember,
   t,
 }: {
   members: GroupMember[];
   unit: string;
   now: Date;
+  expandedMemberId: string | null;
+  athleteHref: (athleteId: string) => string;
+  onToggleMember: (memberId: string) => void;
   t: GDict;
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
-      <div className="hidden grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-4 border-b border-[color:var(--color-border)] px-4 py-2.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)] md:grid">
+      <div
+        className={cn(
+          'hidden border-b border-[color:var(--color-border)] px-4 py-2.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]',
+          MEMBER_GRID,
+        )}
+      >
         <span>{t.col_member}</span>
         <span>{t.col_compliance}</span>
         <span>{t.col_volume}</span>
         <span>{t.col_last}</span>
+        <span />
       </div>
       <ul>
         {members.map((m) => {
           const pct = compliancePct(m.completedSessions, m.plannedSessions);
+          const expanded = m.id === expandedMemberId;
           return (
             <li
               key={m.id}
-              className="grid grid-cols-1 gap-2 border-b border-[color:var(--color-border-soft)] px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_120px_140px_140px] md:items-center md:gap-4"
+              className="border-b border-[color:var(--color-border-soft)] last:border-b-0"
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <Avatar name={m.name} />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
-                    {m.name}
-                  </span>
-                  <span className="text-2xs text-[color:var(--color-text-muted)]">
-                    {roleLabel(m.role, t)} · {t.since} {formatRelative(m.joinedAtUtc, now)}
+              <button
+                type="button"
+                aria-expanded={expanded}
+                data-event-id="athletes.group.select_member"
+                onClick={() => onToggleMember(m.id)}
+                className={cn(
+                  'w-full px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]',
+                  'flex flex-col gap-2 md:items-center md:gap-4',
+                  expanded
+                    ? 'bg-[color:var(--color-surface-muted)]'
+                    : 'hover:bg-[color:var(--color-surface-muted)]',
+                  MEMBER_GRID,
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <AthleteAvatar name={m.name} sport={m.sport} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+                      {m.name}
+                    </span>
+                    <span className="text-2xs text-[color:var(--color-text-muted)]">
+                      {roleLabel(m.role, t)} · {t.since} {formatRelative(m.joinedAtUtc, now)}
+                    </span>
                   </span>
                 </span>
-              </span>
 
-              <span className="flex items-center gap-2">
-                <span
-                  className="font-[family-name:var(--font-display)] text-sm font-extrabold"
-                  style={{ color: HEALTH_COLOR[complianceLevel(pct)] }}
-                >
-                  {pct} %
-                </span>
-                <span className="relative hidden h-1 w-12 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)] md:block">
+                <span className="flex items-center gap-2">
                   <span
-                    className="absolute inset-y-0 left-0 rounded-full"
-                    style={{
-                      width: `${Math.min(100, pct)}%`,
-                      background: HEALTH_COLOR[complianceLevel(pct)],
-                    }}
-                  />
+                    className="font-[family-name:var(--font-display)] text-sm font-extrabold tabular-nums"
+                    style={{ color: HEALTH_COLOR[complianceLevel(pct)] }}
+                  >
+                    {pct} %
+                  </span>
+                  <span className="relative hidden h-1 w-12 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)] md:block">
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-full"
+                      style={{
+                        width: `${Math.min(100, pct)}%`,
+                        background: HEALTH_COLOR[complianceLevel(pct)],
+                      }}
+                    />
+                  </span>
                 </span>
-              </span>
 
-              <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
-                {m.weeklyVolume} {unit}
-              </span>
+                <span className="text-sm font-bold tabular-nums text-[color:var(--color-text-strong)]">
+                  {m.weeklyVolume} {unit}
+                </span>
 
-              {/* Sin actividad se dice con palabras, no con un guion. */}
-              <span className="text-xs text-[color:var(--color-text-muted)]">
-                {m.lastActivityAtUtc ? formatRelative(m.lastActivityAtUtc, now) : t.never}
-              </span>
+                {/* Sin actividad se dice con palabras, no con un guion. */}
+                <span className="text-xs text-[color:var(--color-text-muted)]">
+                  {m.lastActivityAtUtc ? formatRelative(m.lastActivityAtUtc, now) : t.never}
+                </span>
+
+                <ChevronDown
+                  size={16}
+                  strokeWidth={2.2}
+                  aria-hidden
+                  className={cn(
+                    'hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
+                    expanded && 'rotate-180',
+                  )}
+                />
+              </button>
+
+              {expanded && (
+                <MemberRecord
+                  member={m}
+                  unit={unit}
+                  now={now}
+                  athleteHref={athleteHref}
+                  onClose={() => onToggleMember(m.id)}
+                  t={t}
+                />
+              )}
             </li>
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Ficha desplegada de un miembro. Enseña lo mismo que la de un atleta y con las mismas
+ * reglas de color: volumen por día, carga real contra la planificada y próxima sesión.
+ *
+ * Quien además entrena contigo lleva enlace a su ficha completa; quien no, lo dice. Es
+ * una distinción que importa: sobre un miembro externo no puedes cambiar el plan, y una
+ * pantalla que ofrece lo mismo para los dos casos promete algo que no puede cumplir.
+ */
+function MemberRecord({
+  member,
+  unit,
+  now,
+  athleteHref,
+  onClose,
+  t,
+}: {
+  member: GroupMember;
+  unit: string;
+  now: Date;
+  athleteHref: (athleteId: string) => string;
+  onClose: () => void;
+  t: GDict;
+}) {
+  const deviation = formatLoadDeviation(member.weeklyLoad, member.plannedLoad);
+  const devLevel = loadDeviationLevel(member.weeklyLoad, member.plannedLoad);
+  const next = formatNextSession(member.nextSessionAtUtc, now);
+  const maxDia = Math.max(...member.last7dVolume, 1);
+
+  return (
+    <div className="flex flex-col gap-4 border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4 md:flex-row md:items-start md:gap-6">
+      <section className="flex min-w-0 flex-1 flex-col gap-2">
+        <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+          {t.member_week}
+        </span>
+        <div className="flex items-end gap-1.5" style={{ height: 68 }}>
+          {member.last7dVolume.map((v, i) => (
+            <div key={DIAS[i]} className="flex flex-1 flex-col items-center gap-1">
+              <span
+                className="w-full rounded-t-[3px]"
+                title={`${DIAS[i]}: ${v} ${unit}`}
+                style={{
+                  height: Math.max(2, (v / maxDia) * 48),
+                  background:
+                    v === maxDia ? 'var(--color-text-strong)' : 'var(--color-surface-muted)',
+                }}
+              />
+              <span className="text-3xs text-[color:var(--color-label)]">{DIAS[i]}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex shrink-0 flex-col gap-3 md:w-[230px]">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+            {t.member_load}
+          </span>
+          <span className="flex items-baseline gap-1.5">
+            <span className="font-[family-name:var(--font-display)] text-xl font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
+              {member.weeklyLoad}
+            </span>
+            <span className="text-2xs text-[color:var(--color-label)]">/{member.plannedLoad}</span>
+            {deviation && (
+              <span className="text-2xs font-extrabold" style={{ color: HEALTH_COLOR[devLevel] }}>
+                {deviation}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+            {t.member_next}
+          </span>
+          <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+            {next ?? (
+              <span className="font-semibold text-[color:var(--color-label)]">
+                {t.member_no_next}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {member.athleteId ? (
+            <Link
+              href={athleteHref(member.athleteId)}
+              data-event-id="athletes.group.open_athlete"
+              className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 text-2xs font-bold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+            >
+              {t.view_athlete}
+              <ChevronRight size={13} strokeWidth={2.4} />
+            </Link>
+          ) : (
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
+              {t.external_member}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-2xs font-bold text-[color:var(--color-text-muted)] underline hover:text-[color:var(--color-text-strong)]"
+          >
+            {t.member_close}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

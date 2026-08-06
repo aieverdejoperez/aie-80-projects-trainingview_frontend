@@ -3,11 +3,20 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useAthleteGroupDetailQuery } from '../api/queries';
 import { compliancePct } from '../lib/athlete-health';
 import { AthleteGroupDetailView } from './athlete-group-detail-view';
 import type { MemberSort } from './athlete-group-detail-view-props';
+
+/**
+ * Enlace a la ficha del atleta en el roster. El roster despliega en la propia lista, así
+ * que el destino no es una pantalla distinta sino la misma con esa fila ya abierta: por
+ * eso el id viaja en la query y no en el path.
+ */
+function athleteHref(athleteId: string): string {
+  return `${ROUTES.app.athletes()}?athlete=${athleteId}`;
+}
 
 /** Normaliza para buscar sin tildes ni mayúsculas. */
 function fold(value: string): string {
@@ -21,6 +30,7 @@ export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
   const query = useAthleteGroupDetailQuery(groupId);
   const [sort, setSort] = useState<MemberSort>('volume');
   const [search, setSearch] = useState('');
+  const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
   const now = useMemo(() => new Date(), []);
 
   const all = query.data?.members ?? [];
@@ -59,6 +69,11 @@ export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
     [all],
   );
 
+  /** Pulsar la fila abierta la cierra: el mismo gesto abre y cierra. */
+  const toggleMember = useCallback((memberId: string) => {
+    setExpandedMemberId((current) => (current === memberId ? null : memberId));
+  }, []);
+
   const status = (query.error as { response?: { status?: number } } | null)?.response?.status;
 
   return (
@@ -73,6 +88,9 @@ export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
       isNotFound={status === 404}
       now={now}
       backHref={ROUTES.app.athletes.groups()}
+      expandedMemberId={expandedMemberId}
+      athleteHref={athleteHref}
+      onToggleMember={toggleMember}
       onChangeSort={setSort}
       onChangeQuery={setSearch}
       onRetry={() => void query.refetch()}
