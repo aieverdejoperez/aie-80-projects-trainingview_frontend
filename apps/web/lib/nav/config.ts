@@ -131,7 +131,7 @@ export const NAV: NavSection[] = [
         label: 'Monitoring',
         icon: 'monitor',
         expandable: true,
-        route: ROUTES.app.monitoring(),
+        route: ROUTES.app.monitoring.devices(),
         children: [
           {
             id: 'outdoor',

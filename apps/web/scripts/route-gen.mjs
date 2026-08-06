@@ -165,7 +165,10 @@ function buildersTree(config, flatPages) {
   // Auth-protected paths (para middleware). requiresAuth puede venir a nivel
   // página o a nivel módulo (app/onboarding lo declaran en el módulo).
   const protectedPaths = flatPages
-    .filter((p) => p.page.meta?.requiresAuth || p.moduleMeta?.requiresAuth)
+    .filter((p) => {
+      if (p.page.meta?.requiresAuth === false) return false;
+      return p.page.meta?.requiresAuth || p.moduleMeta?.requiresAuth;
+    })
     .map((p) => pathTemplate(p.segments));
   lines.push(`/** Paths que requieren cookie auth válida (consumido por middleware). */`);
   lines.push(`export const PROTECTED_PATHS = ${JSON.stringify(protectedPaths)} as const;`);

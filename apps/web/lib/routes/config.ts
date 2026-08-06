@@ -675,6 +675,7 @@ export const routesConfig = {
           path: 'monitoring',
           // Nodo de agrupación: sin view propia.
           kind: 'app-screen',
+          meta: { requiresAuth: false },
           analytics: 'app.monitoring.view',
           children: {
             devices: {
