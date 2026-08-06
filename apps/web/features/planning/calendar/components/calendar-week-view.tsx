@@ -31,9 +31,13 @@ export function CalendarWeekView(props: CalendarViewProps) {
   const [showSidebar, setShowSidebar] = useState(true);
   const [hourHeight, setHourHeight] = useState<number>(34); // Default 34px = 24h fit on screen (816px)
 
-  // Encontrar la semana actual basada en el día seleccionado o mostrar la primera
+  // Encontrar la semana actual basada en el día seleccionado, o el día de hoy, o mostrar la primera
   const currentWeek = useMemo(() => {
-    return monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) || monthGrid.weeks[0];
+    return (
+      monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) ||
+      monthGrid.weeks.find((week) => week.some((day) => day.isToday)) ||
+      monthGrid.weeks[0]
+    );
   }, [monthGrid.weeks]);
 
   const [editableStats, setEditableStats] = useState<Record<string, string>>({});

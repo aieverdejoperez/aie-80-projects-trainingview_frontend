@@ -435,7 +435,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   const periodLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || monthGrid.weeks[0];
+      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
+                   monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
+                   monthGrid.weeks[0];
       const firstDay = week?.[0];
       if (firstDay) {
         const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
@@ -448,7 +450,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || monthGrid.weeks[0];
+      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
+                   monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
+                   monthGrid.weeks[0];
       const firstDay = week?.[0];
       const lastDay = week?.[week.length - 1];
       if (firstDay && lastDay) {
@@ -505,9 +509,13 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const baseDate = selectedDate ? new Date(`${selectedDate}T00:00:00Z`) : new Date(anchorDate);
+      const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
+                          monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
+                          monthGrid.weeks[0];
+      const referenceISO = selectedDate || currentWeek[0].dateISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() - 7);
-      if (selectedDate) setSelectedDate(isoDate(baseDate));
+      setSelectedDate(isoDate(baseDate));
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
@@ -517,13 +525,17 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       d.setUTCDate(1);
       return d;
     });
-  }, [selectedDate, anchorDate, activeView]);
+  }, [selectedDate, anchorDate, activeView, monthGrid]);
 
   const onNextPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const baseDate = selectedDate ? new Date(`${selectedDate}T00:00:00Z`) : new Date(anchorDate);
+      const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
+                          monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
+                          monthGrid.weeks[0];
+      const referenceISO = selectedDate || currentWeek[0].dateISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() + 7);
-      if (selectedDate) setSelectedDate(isoDate(baseDate));
+      setSelectedDate(isoDate(baseDate));
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
@@ -533,7 +545,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       d.setUTCDate(1);
       return d;
     });
-  }, [selectedDate, anchorDate, activeView]);
+  }, [selectedDate, anchorDate, activeView, monthGrid]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onOpenSession = useCallback((sessionId: string) => {

@@ -11,6 +11,7 @@ interface SessionDetailSikuTabProps {
 export function SessionDetailSikuTab({
   sportName,
   sportColor,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onSaveToLibrary,
 }: SessionDetailSikuTabProps) {
   return (
