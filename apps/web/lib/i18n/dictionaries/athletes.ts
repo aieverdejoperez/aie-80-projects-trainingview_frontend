@@ -21,6 +21,9 @@ export type AthletesDict = {
     sort_name: string;
     sort_next: string;
     filter_all: string;
+    action_import: string;
+    action_filter: string;
+    action_add: string;
     stat_total: string;
     stat_total_hint: string;
     stat_active: string;
@@ -45,6 +48,7 @@ export type AthletesDict = {
   };
   detail: {
     placeholder: string;
+    panel_label: string;
     stat_sessions: string;
     stat_load: string;
     stat_compliance: string;
@@ -54,12 +58,22 @@ export type AthletesDict = {
     billed: string;
     paid: string;
     payment_pending: string;
+    section_season: string;
+    season_week: string;
+    season_of: string;
+    season_target: string;
+    season_none: string;
+    season_create: string;
     section_load: string;
     load_max: string;
     section_upcoming: string;
     minutes: string;
     message: string;
     view_plan: string;
+    section_actions: string;
+    action_assign_plan: string;
+    action_schedule: string;
+    action_report: string;
   };
   groups: {
     title: string;
@@ -73,6 +87,7 @@ export type AthletesDict = {
     visibility_private: string;
     members: string;
     active_since: string;
+    action_create: string;
     action_manage: string;
     action_open: string;
     action_join: string;
@@ -124,6 +139,17 @@ export type AthletesDict = {
     sent_at: string;
     sent_status: string;
     asks_to_join: string;
+    // ── A qué se quiere unir ──
+    target_group: string;
+    target_coaching: string;
+    target_members: string;
+    view_group: string;
+    view_members: string;
+    sent_to_group: string;
+    sent_to_coaching: string;
+    // ── Gente en común ──
+    mutual_and: string;
+    mutual_more: string;
     level_beginner: string;
     level_intermediate: string;
     level_advanced: string;
@@ -150,6 +176,9 @@ const es: AthletesDict = {
     sort_name: 'Nombre',
     sort_next: 'Próxima sesión',
     filter_all: 'Todos',
+    action_import: 'Importar',
+    action_filter: 'Filtrar',
+    action_add: 'Añadir atleta',
     stat_total: 'Atletas',
     stat_total_hint: 'nuevos este mes',
     stat_active: 'Activos',
@@ -175,6 +204,7 @@ const es: AthletesDict = {
   },
   detail: {
     placeholder: 'Elige un atleta para ver su plan, sus pagos y sus próximas sesiones.',
+    panel_label: 'Detalle del atleta',
     stat_sessions: 'Sesiones (mes)',
     stat_load: 'Carga semanal',
     stat_compliance: 'Cumplimiento',
@@ -184,12 +214,22 @@ const es: AthletesDict = {
     billed: 'Facturado',
     paid: 'Pagada',
     payment_pending: 'Pendiente',
+    section_season: 'Temporada',
+    season_week: 'Semana',
+    season_of: 'de',
+    season_target: 'Objetivo',
+    season_none: 'Sin temporada activa',
+    season_create: 'Crear temporada',
     section_load: 'Carga · últimos 7 días',
     load_max: 'Máximo',
     section_upcoming: 'Próximas sesiones',
     minutes: 'min',
     message: 'Mensaje',
     view_plan: 'Ver plan',
+    section_actions: 'Acciones',
+    action_assign_plan: 'Asignar plan',
+    action_schedule: 'Programar sesión',
+    action_report: 'Ver informe',
   },
   groups: {
     title: 'Grupos',
@@ -203,6 +243,7 @@ const es: AthletesDict = {
     visibility_private: 'Privado',
     members: 'miembros',
     active_since: 'activa',
+    action_create: 'Crear grupo',
     action_manage: 'Gestionar',
     action_open: 'Abrir',
     action_join: 'Unirme',
@@ -254,6 +295,15 @@ const es: AthletesDict = {
     sent_at: 'enviada',
     sent_status: 'Pendiente',
     asks_to_join: 'Solicita unirse',
+    target_group: 'Quiere unirse a',
+    target_coaching: 'Quiere entrenar contigo',
+    target_members: 'miembros',
+    view_group: 'Ver grupo',
+    view_members: 'Ver miembros',
+    sent_to_group: 'Invitación a',
+    sent_to_coaching: 'Invitación a entrenar contigo',
+    mutual_and: 'y',
+    mutual_more: 'más',
     level_beginner: 'Nivel iniciación',
     level_intermediate: 'Nivel intermedio',
     level_advanced: 'Nivel avanzado',
