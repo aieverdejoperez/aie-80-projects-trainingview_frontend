@@ -25,6 +25,8 @@ import type {
   V6RestMode,
 } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { RepeatRail, type WorkLineVM, WorkSet } from '@/shared/session-format';
+import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
 import {
   ChevronDown,
@@ -38,7 +40,8 @@ import {
   Timer,
   Waves,
 } from 'lucide-react';
-import { forwardRef, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { forwardRef, useState } from 'react';
 
 // ─── Símbolo y color por nivel jerárquico (V6 §3.2) ────────────────
 const LEVEL_SYMBOL: Record<V6Level, string> = {
@@ -57,43 +60,26 @@ const LEVEL_LABEL: Record<V6Level, string> = {
   5: 'Nota técnica',
 };
 
-// ─── Escala 5-step de zona Z0-Z5 (cool → warm) en OKLCH ────────────
-const ZONE_HUE: Record<string, { fg: string; bg: string; ring: string }> = {
-  Z0: {
-    fg: 'oklch(54% 0.05 240)',
-    bg: 'oklch(95% 0.02 240)',
-    ring: 'oklch(80% 0.06 240)',
-  },
-  Z1: {
-    fg: 'oklch(48% 0.10 235)',
-    bg: 'oklch(94% 0.04 235)',
-    ring: 'oklch(72% 0.10 235)',
-  },
-  Z2: {
-    fg: 'oklch(48% 0.12 195)',
-    bg: 'oklch(93% 0.05 195)',
-    ring: 'oklch(72% 0.12 195)',
-  },
-  Z3: {
-    fg: 'oklch(50% 0.13 130)',
-    bg: 'oklch(94% 0.06 130)',
-    ring: 'oklch(72% 0.13 130)',
-  },
-  Z4: {
-    fg: 'oklch(52% 0.16 60)',
-    bg: 'oklch(95% 0.06 60)',
-    ring: 'oklch(74% 0.14 60)',
-  },
-  Z5: {
-    fg: 'oklch(50% 0.20 25)',
-    bg: 'oklch(95% 0.05 25)',
-    ring: 'oklch(72% 0.16 25)',
-  },
-};
+// ─── Color de zona · TOKENS OFICIALES, no una escala propia ────────
+//
+// Aquí había una escala "cool → warm" inventada en OKLCH que NO es la de la app:
+//   Z1 hue 235 (azul) · Z2 hue 195 (cian) · Z3 hue 130 (verde) · Z4 hue 60 · Z5 hue 25
+// mientras que `theme.css` define Z1 verde, Z2 ámbar, Z3 naranja, Z4 rojo y Z5 morado.
+// Consecuencia: el MISMO Z3 salía naranja en el calendario y verde aquí. El color de
+// zona es el canal más rápido de lectura de la app; si miente, miente en lo que más se
+// mira. Ahora sale de `getZoneColorInfo`, que es la única fuente.
+//
+// Y ya no hay Z0: el vocabulario de la app son CINCO zonas, Z1-Z5. Lo que era Z0
+// (recuperación) es Z1, que es exactamente como se llama Z1 en el tema.
 
+/** Fondo suave + tinta legible a partir del token de la zona. */
 function resolveZone(zone: string) {
-  const base = (zone.match(/Z\d/) ?? ['Z1'])[0]!;
-  return ZONE_HUE[base] ?? ZONE_HUE.Z1!;
+  const info = getZoneColorInfo(zone);
+  return {
+    fg: 'var(--color-text-strong)',
+    bg: `color-mix(in oklch, ${info.token} 22%, transparent)`,
+    ring: `color-mix(in oklch, ${info.token} 55%, transparent)`,
+  };
 }
 
 const STYLE_HUE: Record<string, string> = {
@@ -243,7 +229,7 @@ function EditPopover({
   );
 }
 
-/** Editor de Zona · grid 3×2 con Z0-Z5 + tooltip de la zona. */
+/** Editor de Zona · las CINCO zonas del tema (Z1-Z5). Z0 no existe en la app. */
 function ZoneEditor({
   current,
   onChange,
@@ -252,7 +238,6 @@ function ZoneEditor({
   onChange: (zone: string) => void;
 }) {
   const ZONES: Array<{ id: string; label: string }> = [
-    { id: 'Z0', label: 'Recuperación' },
     { id: 'Z1', label: 'Suave · conv.' },
     { id: 'Z2', label: 'Aeróbico fondo' },
     { id: 'Z3', label: 'Tempo' },
@@ -803,8 +788,12 @@ function GutterCell({
 // Anchos fijos en TODAS las columnas → simetría auténtica entre bloques.
 // Compactos para caber en panel ~520px sin scroll horizontal.
 // Sin símbolos jerárquicos · gutter solo aloja chevron + indent guides (depth × 12 + 14).
-const TREE_GRID_COLUMNS = '32px 44px 26px 40px 48px 0px 2px 28px 50px 2px 54px 64px 1fr 50px';
-//   gutter range mult vol style type | zone material | rest pace _ total
+// ORDEN CANÓNICO (shared/session-format, derivado de ejemplos.txt):
+//   volumen → detalle → intención → zona → DESCANSO → MATERIAL → ritmo
+// El material iba ANTES del descanso, y la fuente lo escribe siempre después:
+//   `6x50m | Tec | Z1A | d./20" | Aletas |`   `10x100m | Z3A | d./20" | Pull - Palas - Tuba |`
+const TREE_GRID_COLUMNS = '32px 44px 26px 40px 48px 0px 2px 28px 2px 54px 50px 64px 1fr 50px';
+//   gutter range mult vol style type | zone | rest material pace _ total
 
 /** Wrapper clickable que añade ring + cursor al chip cuando es editable.
  *  Usa forwardRef para que Radix Popover.Trigger asChild reenvíe correctamente
@@ -958,17 +947,11 @@ function ExerciseRowCells({
           </EditPopover>
         )}
       </div>
-      {/* material · no editable por ahora */}
-      <div className="flex items-center gap-1">
-        {allMaterial.map((m) => (
-          <MaterialChip key={m} name={m} />
-        ))}
-      </div>
       {/* pipe2 */}
       <div className="flex items-center justify-center">
         <GroupPipe />
       </div>
-      {/* rest · editable */}
+      {/* rest · editable — va ANTES del material, como en la fuente */}
       <div className="flex items-center">
         {node.rest && (
           <EditPopover
@@ -982,6 +965,12 @@ function ExerciseRowCells({
             <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
           </EditPopover>
         )}
+      </div>
+      {/* material · no editable por ahora */}
+      <div className="flex items-center gap-1">
+        {allMaterial.map((m) => (
+          <MaterialChip key={m} name={m} />
+        ))}
       </div>
       {/* pace · editable */}
       <div className="flex items-center">
@@ -1137,37 +1126,168 @@ export function BlockHeaderRow({
   );
 }
 
-export function SessionBlockTree({
+/**
+ * Un nodo V6 traducido al lenguaje de la biblioteca.
+ *
+ * El editor tenía su propio idioma —una rejilla de catorce columnas con conectores de
+ * árbol, tuberías y un chip por campo— y la biblioteca otro. Mismo dato, dos formas de
+ * leerlo, y ninguna reconocible desde la otra. Aquí se traduce al de la biblioteca, que
+ * es el que el entrenador ya sabe leer.
+ *
+ * `4×100m` sale de multiplicador + volumen; `Pull - Palas` de estilo, tipo y material
+ * juntos, en ese orden (el canónico de `shared/session-format`); el ritmo objetivo viaja
+ * al `title`, igual que la biblioteca hace con FC y RPE: está, pero no ensucia la línea.
+ */
+function toWorkLine(node: V6ExerciseNode): WorkLineVM {
+  const amount = [node.multiplier?.replace(/x$/i, '×'), node.volume].filter(Boolean).join('');
+  const note = [node.style, node.exerciseType, ...(node.material ?? [])]
+    .filter(Boolean)
+    .join(' - ');
+  const zoneInfo = node.zone ? getZoneColorInfo(node.zone) : null;
+  return {
+    id: node.id,
+    // Un nodo de info (`[1º-4º]`, `(2 Crol / 2 Esp)`) no tiene volumen: su texto ES la
+    // cantidad, que es exactamente como lo pinta la biblioteca en una variante.
+    amount: amount || node.text || '',
+    note: note || undefined,
+    zone: node.zone,
+    zoneColor: zoneInfo?.token,
+    rest: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+    detail: node.pace ? `Ritmo objetivo ${node.pace}` : undefined,
+  };
+}
+
+/** ¿Este nodo es una VARIACIÓN por repetición? Van en la caja hundida de su serie. */
+function isVariant(node: V6ExerciseNode): boolean {
+  return node.kind === 'info' || Boolean(node.text?.startsWith('['));
+}
+
+/**
+ * Un nodo y lo que cuelga de él, con el MISMO lenguaje que la biblioteca:
+ * carril de repetición a la izquierda + línea densa, y las variaciones en su caja.
+ *
+ * El carril NO desaparece cuando el nodo no repite: se queda vacío. Es lo que mantiene
+ * alineadas todas las filas del nivel — quitarlo descuelga la serie suelta de sus
+ * hermanas que sí repiten.
+ */
+function TreeNode({
+  node,
   blockId,
-  nodes,
+  depth,
+  sportColor,
 }: {
+  node: V6ExerciseNode;
   blockId: string;
-  nodes: ReadonlyArray<V6ExerciseNode>;
+  depth: number;
+  sportColor: string;
 }) {
-  const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
+  const hijos = node.children ?? [];
+  const variantes = hijos.filter(isVariant);
+  const bloques = hijos.filter((c) => !isVariant(c));
+  const repite = Boolean(node.multiplier || node.rest);
 
-  const toggle = (id: string) =>
-    setExpandedMap((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
+  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
+  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
 
-  const rows = useMemo(() => flattenTree(nodes, expandedMap), [nodes, expandedMap]);
+  /**
+   * Editar sigue siendo POR DATO: cada trozo de la línea se envuelve en su disparador y
+   * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
+   * y se edita como antes; no se pierde ni una capacidad.
+   *
+   * `amount` y `note` todavía no tienen editor propio, así que se pintan planos: mejor
+   * eso que un botón que abre un desplegable vacío.
+   */
+  const renderChip = (field: 'amount' | 'note' | 'zone' | 'rest', contenido: ReactNode) => {
+    if (field === 'zone' && node.zone) {
+      return (
+        <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+          <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
+        </EditPopover>
+      );
+    }
+    if (field === 'rest' && node.rest) {
+      return (
+        <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
+          <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
+        </EditPopover>
+      );
+    }
+    return contenido;
+  };
 
+  // Hoja: una línea, con sus variaciones si las tiene.
+  if (bloques.length === 0) {
+    return (
+      <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+        <RepeatRail
+          block={
+            repite
+              ? {
+                  repeatLabel: node.multiplier?.replace(/x$/i, '×'),
+                  restLabel: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+                }
+              : null
+          }
+          sportColor={sportColor}
+          depth={depth}
+        />
+        <div className="min-w-0 flex-1 py-1">
+          <WorkSet
+            set={toWorkLine(node)}
+            variants={variantes.map(toWorkLine)}
+            renderChip={renderChip}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Grupo: su carril envuelve a todo lo que contiene.
   return (
-    <div className="-mx-1 overflow-x-auto pb-1">
-      <div
-        role="tree"
-        aria-label="Estructura del bloque · jerarquía V6"
-        className="grid min-w-fit items-center gap-x-1 gap-y-0.5 px-1 text-xs"
-        style={{ gridTemplateColumns: TREE_GRID_COLUMNS }}
-      >
-        {rows.map((row) => (
-          <ExerciseRowCells
-            key={row.node.id}
-            row={row}
+    <div className="flex items-stretch overflow-hidden rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+      <RepeatRail
+        block={{
+          repeatLabel: node.multiplier?.replace(/x$/i, '×'),
+          restLabel: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+        }}
+        sportColor={sportColor}
+        depth={depth}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
+        {variantes.length > 0 && (
+          <div className="px-1">
+            <WorkSet set={toWorkLine(node)} variants={variantes.map(toWorkLine)} />
+          </div>
+        )}
+        {bloques.map((hijo) => (
+          <TreeNode
+            key={hijo.id}
+            node={hijo}
             blockId={blockId}
-            onToggle={() => toggle(row.node.id)}
+            depth={depth + 1}
+            sportColor={sportColor}
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+export function SessionBlockTree({
+  blockId,
+  nodes,
+  sportColor = 'var(--color-primary)',
+}: {
+  blockId: string;
+  nodes: ReadonlyArray<V6ExerciseNode>;
+  /** Color del deporte de la sesión: es lo que tiñe los carriles, como en la biblioteca. */
+  sportColor?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {nodes.map((node) => (
+        <TreeNode key={node.id} node={node} blockId={blockId} depth={0} sportColor={sportColor} />
+      ))}
     </div>
   );
 }
