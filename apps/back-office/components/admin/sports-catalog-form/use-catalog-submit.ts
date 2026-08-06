@@ -26,10 +26,6 @@ import {
 	updateFactor,
 	updateMetric,
 	updateSport,
-	type ActivityType,
-	CreateActivityTypeRequestSchema,
-	createActivityType,
-	updateActivityType,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
 import {
 	CreateFactorCategoryRequestSchema,
@@ -61,7 +57,6 @@ export async function submitCatalogForm({
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
-		| ActivityType
 		| null;
 	name: string;
 	code: string;
@@ -127,13 +122,9 @@ export async function submitCatalogForm({
 		});
 		if (editing) await updateExerciseVariant({ ...input, id: editing.id });
 		else await createExerciseVariant(input);
-	} else if (entity === "category") {
+	} else {
 		const input = CreateFactorCategoryRequestSchema.parse({ name });
 		if (editing) await updateFactorCategory({ ...input, id: editing.id });
 		else await createFactorCategory(input);
-	} else if (entity === "activityType") {
-		const input = CreateActivityTypeRequestSchema.parse({ name, code });
-		if (editing) await updateActivityType({ ...input, id: editing.id });
-		else await createActivityType(input);
 	}
 }

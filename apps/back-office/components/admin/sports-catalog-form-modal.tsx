@@ -16,7 +16,6 @@ import {
 	type Metric,
 	SPORT_COLOR_CLEAR,
 	type Sport,
-	type ActivityType,
 	createDiscipline,
 	createExercise,
 	createExerciseVariant,
@@ -81,7 +80,6 @@ interface SportsCatalogFormModalProps {
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
-		| ActivityType
 		| null;
 	/** Datos iniciales (ej. parent ID preseleccionado al crear). */
 	initialData?: Partial<
@@ -92,7 +90,6 @@ interface SportsCatalogFormModalProps {
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
-		| ActivityType
 	> | null;
 	/** Contexto de acción para mostrar solo los campos relevantes. */
 	actionContext?: string;
@@ -115,7 +112,6 @@ const ENTITY_LABEL: Record<Entity, string> = {
 	factor: "factor",
 	category: "categoría",
 	exerciseVariant: "variante",
-	activityType: "tipo de actividad",
 };
 
 export function SportsCatalogFormModal({
@@ -165,7 +161,6 @@ export function SportsCatalogFormModal({
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
-		| ActivityType
 	> | null>(null);
 
 	const handleCreateNested = (
@@ -178,7 +173,6 @@ export function SportsCatalogFormModal({
 			| Factor
 			| FactorCategory
 			| ExerciseVariant
-			| ActivityType
 		>,
 	) => {
 		setNestedCreateEntity(entity);
@@ -442,9 +436,7 @@ export function SportsCatalogFormModal({
 								/>
 							</Field>
 						)}
-						{(entity === "sport" ||
-							entity === "discipline" ||
-							entity === "activityType") &&
+						{(entity === "sport" || entity === "discipline") &&
 							showNameAndCode && (
 								<Field label="Código">
 									<input

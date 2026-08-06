@@ -4,6 +4,5 @@ export * from "./exercises.contract";
 export * from "./metrics.contract";
 export * from "./factors.contract";
 export * from "./locales.contract";
-export * from "./activation.contract";
 export * from "./pro.contract";
-export * from "./activity-types.contract";
+export * from "./activation.contract";
