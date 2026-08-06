@@ -17,6 +17,8 @@ import {
 	fetchMetricUnitDefinitions,
 	fetchMetrics,
 	fetchSports,
+	type ActivityType,
+	fetchActivityTypes,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
 import {
 	type ReactNode,
@@ -41,7 +43,8 @@ export type CatalogEntity =
 	| "metric"
 	| "factor"
 	| "category"
-	| "exerciseVariant";
+	| "exerciseVariant"
+	| "activityType";
 
 export type CatalogRow =
 	| Sport
@@ -50,7 +53,8 @@ export type CatalogRow =
 	| Metric
 	| Factor
 	| FactorCategory
-	| ExerciseVariant;
+	| ExerciseVariant
+	| ActivityType;
 
 interface CatalogContextValue {
 	sports: CatalogList<Sport>;
@@ -61,6 +65,7 @@ interface CatalogContextValue {
 	metricUnitDefinitions: CatalogList<MetricUnitDefinition>;
 	factors: CatalogList<Factor>;
 	categories: CatalogList<FactorCategory>;
+	activityTypes: CatalogList<ActivityType>;
 
 	sportNameById: Map<string, string>;
 	categoryNameById: Map<string, string>;
@@ -107,6 +112,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 	);
 	const factors = useCatalogList<Factor>(fetchFactors);
 	const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
+	const activityTypes = useCatalogList<ActivityType>(fetchActivityTypes);
 
 	const modals = useCatalogModals();
 
@@ -137,6 +143,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 		metrics.reload();
 		factors.reload();
 		categories.reload();
+		activityTypes.reload();
 	}, [
 		sports,
 		disciplines,
@@ -145,6 +152,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 		metrics,
 		factors,
 		categories,
+		activityTypes,
 	]);
 
 	const value = useMemo<CatalogContextValue>(
@@ -157,6 +165,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 			metricUnitDefinitions,
 			factors,
 			categories,
+			activityTypes,
 			sportNameById,
 			categoryNameById,
 			metricUnitDisplayByCode,
@@ -184,6 +193,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 			metricUnitDefinitions,
 			factors,
 			categories,
+			activityTypes,
 			sportNameById,
 			categoryNameById,
 			metricUnitDisplayByCode,
