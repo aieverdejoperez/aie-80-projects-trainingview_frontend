@@ -359,6 +359,7 @@ export interface CalendarViewProps {
   activityVisibilityError?: boolean;
   onSelectActivity?: (activityId: string) => void;
   onChangeActivityVisibility?: (value: boolean | null) => void;
+  onCloseDayDetail?: () => void;
 }
 
 // ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────

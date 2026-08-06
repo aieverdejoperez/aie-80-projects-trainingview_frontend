@@ -299,22 +299,36 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
   const track = useTrack();
 
-  // Día seleccionado: por defecto hoy.
+  // Día seleccionado: por defecto null (solo se abre el sidebar si se pulsa en un día concreto).
   const todayISO = useMemo(() => isoDate(new Date()), []);
-  const [selectedDate, setSelectedDate] = useState<string>(todayISO);
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
+    const d = searchParams.get('date');
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  });
+
+  const [anchorDate, setAnchorDate] = useState<Date>(() => {
+    const d = searchParams.get('date');
+    const base = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00Z`) : new Date();
+    return new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1));
+  });
 
   useEffect(() => {
     const d = searchParams.get('date');
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
       setSelectedDate(d);
+      const base = new Date(`${d}T00:00:00Z`);
+      setAnchorDate(new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1)));
     }
   }, [search]);
 
-  // Mes ancla de la grid = el mes del día seleccionado.
+  // Mes ancla de la grid = el mes del día seleccionado o la fecha ancla actual.
   const anchor = useMemo(() => {
-    const [y, m] = selectedDate.split('-').map(Number);
-    return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
-  }, [selectedDate]);
+    if (selectedDate) {
+      const [y, m] = selectedDate.split('-').map(Number);
+      return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
+    }
+    return anchorDate;
+  }, [selectedDate, anchorDate]);
 
   // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
   const visibleRange = useMemo(() => {
@@ -415,7 +429,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
 
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation),
+    () => buildMonthGrid(anchor, todayISO, selectedDate ?? '', eventsByDay, resolveSportPresentation),
     [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
   );
 
@@ -452,9 +466,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
   }, [monthGrid, anchor, activeView]);
 
-  // Detalle del día (sidebar) DERIVADO de los eventos del rango. Sustituye a
-  // `GET /calendars/{id}/days/{date}`, que no existe: el día es una agrupación, no un nodo.
+  // Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
   const dayDetail: CalendarDayDetailVM | null = useMemo(() => {
+    if (!selectedDate) return null;
     const dayDate = new Date(`${selectedDate}T00:00:00Z`);
     if (Number.isNaN(dayDate.getTime())) return null;
     return buildDayDetail(
@@ -479,9 +493,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 
-  // Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas. El DTO real
-  // solo trae `sportDisciplineId` (uuid) y el frontend no sabe traducirlo, así que un filtro
-  // por deporte vaciaría la rejilla en vez de filtrarla.
+  // Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas.
   const sportFilterLabel = 'Deporte';
 
   useEffect(() => {
@@ -493,29 +505,35 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const d = new Date(`${selectedDate}T00:00:00Z`);
-      d.setUTCDate(d.getUTCDate() - 7);
-      setSelectedDate(isoDate(d));
+      const baseDate = selectedDate ? new Date(`${selectedDate}T00:00:00Z`) : new Date(anchorDate);
+      baseDate.setUTCDate(baseDate.getUTCDate() - 7);
+      if (selectedDate) setSelectedDate(isoDate(baseDate));
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
-    const d = new Date(`${selectedDate}T00:00:00Z`);
-    d.setUTCMonth(d.getUTCMonth() - 1);
-    d.setUTCDate(1);
-    setSelectedDate(isoDate(d));
-  }, [selectedDate, activeView]);
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() - 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [selectedDate, anchorDate, activeView]);
 
   const onNextPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const d = new Date(`${selectedDate}T00:00:00Z`);
-      d.setUTCDate(d.getUTCDate() + 7);
-      setSelectedDate(isoDate(d));
+      const baseDate = selectedDate ? new Date(`${selectedDate}T00:00:00Z`) : new Date(anchorDate);
+      baseDate.setUTCDate(baseDate.getUTCDate() + 7);
+      if (selectedDate) setSelectedDate(isoDate(baseDate));
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
-    const d = new Date(`${selectedDate}T00:00:00Z`);
-    d.setUTCMonth(d.getUTCMonth() + 1);
-    d.setUTCDate(1);
-    setSelectedDate(isoDate(d));
-  }, [selectedDate, activeView]);
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() + 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [selectedDate, anchorDate, activeView]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onOpenSession = useCallback((sessionId: string) => {
@@ -660,6 +678,10 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [pathname, router, search],
   );
 
+  const onCloseDayDetail = useCallback(() => {
+    setSelectedDate(null);
+  }, []);
+
   const viewProps = {
     dateRangeLabel,
     activeTab,
@@ -688,6 +710,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     activityVisibilityError: activityVisibilityQuery.isError || activityVisibilityMutation.isError,
     onSelectActivity,
     onChangeActivityVisibility,
+    onCloseDayDetail,
   };
 
   const showNewSessionModal = searchParams.get('new') === '1';

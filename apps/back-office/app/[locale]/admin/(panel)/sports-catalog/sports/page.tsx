@@ -11,7 +11,8 @@ import {
 	sportsCatalogDict,
 	useDict,
 } from "@/lib/i18n-admin";
-import { useState } from "react";
+import { Icon } from "@shared/ui";
+import { Fragment, useState } from "react";
 import { useCatalog } from "../_components/catalog-context";
 import {
 	ActionsCell,
@@ -38,6 +39,18 @@ export default function SportsTabPage() {
 					r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q),
 			)
 		: rows;
+
+	const [expandedTypes, setExpandedTypes] = useState<Record<string, boolean>>({
+		Deportiva: true,
+		Generica: true,
+		Profesional: true,
+	});
+
+	const toggleExpand = (type: string) => {
+		setExpandedTypes((prev) => ({ ...prev, [type]: !prev[type] }));
+	};
+
+	const types = ["Deportiva", "Generica", "Profesional"] as const;
 
 	return (
 		<CatalogTable
@@ -75,47 +88,82 @@ export default function SportsTabPage() {
 				</>
 			}
 		>
-			{filtered.map((s) => (
-				<tr
-					key={s.id}
-					className="border-t border-[color:var(--color-border-soft)]"
-				>
-					<CodeCell>{s.code}</CodeCell>
-					<NameCell inactive={!s.isActive} onClick={() => openEdit("sport", s)}>
-						{s.name}
-					</NameCell>
-					<td className="px-3 py-2">
-						<SportColorCell colorHex={s.colorHex} t={t} />
-					</td>
-					<td className="px-3 py-2">
-						<CatalogStatusBadge isActive={s.isActive} t={t} />
-					</td>
-					<ActionsCell>
-						<div className="flex justify-end gap-2">
-							<RowActionButton
-								onClick={() => openEdit("sport", s)}
-								label={t.actions.edit}
-							/>
-							<RowActionButton
-								onClick={() => openTranslations("sport", s)}
-								label={t.actions.translations}
-							/>
-							<CatalogActiveAction
-								name={s.name}
-								isActive={s.isActive}
-								t={t}
-								onToggle={async (next) => {
-									// Sin optimista: si el PUT falla, `CatalogActiveAction` enseña el
-									// error y la fila se queda como estaba. El estado bueno lo relee
-									// el listado.
-									await setSportActive(s.id, next);
-									sports.reload();
-								}}
-							/>
-						</div>
-					</ActionsCell>
-				</tr>
-			))}
+			{types.map((type) => {
+				const typeSports = filtered.filter(
+					(s) => (s.type || "Deportiva") === type,
+				);
+				if (typeSports.length === 0 && q) return null;
+
+				return (
+					<Fragment key={type}>
+						<tr className="border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50">
+							<td colSpan={5} className="px-3 py-2">
+								<button
+									type="button"
+									onClick={() => toggleExpand(type)}
+									className="flex w-full items-center gap-2 text-left font-bold text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-strong)]"
+								>
+									<Icon
+										name={
+											expandedTypes[type] ? "chevron-down" : "chevron-right"
+										}
+										size={14}
+										className="text-[color:var(--color-text-muted)]"
+									/>
+									{type} ({typeSports.length})
+								</button>
+							</td>
+						</tr>
+						{expandedTypes[type] &&
+							typeSports.map((s) => (
+								<tr
+									key={s.id}
+									className="border-t border-[color:var(--color-border-soft)]"
+								>
+									<CodeCell>
+										<div className="pl-6">{s.code}</div>
+									</CodeCell>
+									<NameCell
+										inactive={!s.isActive}
+										onClick={() => openEdit("sport", s)}
+									>
+										{s.name}
+									</NameCell>
+									<td className="px-3 py-2">
+										<SportColorCell colorHex={s.colorHex} t={t} />
+									</td>
+									<td className="px-3 py-2">
+										<CatalogStatusBadge isActive={s.isActive} t={t} />
+									</td>
+									<ActionsCell>
+										<div className="flex justify-end gap-2">
+											<RowActionButton
+												onClick={() => openEdit("sport", s)}
+												label={t.actions.edit}
+											/>
+											<RowActionButton
+												onClick={() => openTranslations("sport", s)}
+												label={t.actions.translations}
+											/>
+											<CatalogActiveAction
+												name={s.name}
+												isActive={s.isActive}
+												t={t}
+												onToggle={async (next) => {
+													// Sin optimista: si el PUT falla, `CatalogActiveAction` enseña el
+													// error y la fila se queda como estaba. El estado bueno lo relee
+													// el listado.
+													await setSportActive(s.id, next);
+													sports.reload();
+												}}
+											/>
+										</div>
+									</ActionsCell>
+								</tr>
+							))}
+					</Fragment>
+				);
+			})}
 		</CatalogTable>
 	);
 }

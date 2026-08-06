@@ -71,6 +71,7 @@ export function CalendarView(props: CalendarViewProps) {
     activityVisibilityChanging,
     activityVisibilityError,
     onChangeActivityVisibility,
+    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -96,8 +97,13 @@ export function CalendarView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-6 items-start w-full',
+            dayDetail ? 'lg:grid-cols-[1fr_380px]' : '',
+          )}
+        >
+          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha (si hay día seleccionado) */}
           {/* Columna izquierda: Grid de mes */}
           <div className="flex flex-col gap-6 w-full">
             {apiSync === 'loading' ? (
@@ -116,38 +122,45 @@ export function CalendarView(props: CalendarViewProps) {
             )}
           </div>
 
-          {/* Columna derecha: Sidebar de detalle del día */}
-          <div className="flex flex-col gap-4 w-full">
-            <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-            {selectedActivityId && onChangeActivityVisibility ? (
-              <ActivityVisibilityControl
-                visibility={activityVisibility}
-                loading={activityVisibilityLoading ?? false}
-                changing={activityVisibilityChanging ?? false}
-                error={activityVisibilityError ?? false}
-                labels={{
-                  inherit: t.visibility_inherit,
-                  public: t.visibility_public,
-                  private: t.visibility_private,
-                  loading: t.visibility_loading,
-                  saving: t.visibility_saving,
-                  error: t.visibility_error,
-                  label: t.visibility_activity_label,
-                  origin: {
-                    activity: t.visibility_origin_activity,
-                    planification: t.visibility_origin_planification,
-                    season: t.visibility_origin_season,
-                    safe_default: t.visibility_origin_safe_default,
-                  },
-                  safeDefault: t.visibility_safe_default,
-                }}
-                onChange={onChangeActivityVisibility}
+          {/* Columna derecha: Sidebar de detalle del día (solo si se ha seleccionado un día) */}
+          {dayDetail && (
+            <div className="flex flex-col gap-4 w-full">
+              <DayDetail
+                detail={dayDetail}
+                loading={dayLoading}
+                onOpenSession={onOpenSession}
+                onClose={onCloseDayDetail}
               />
-            ) : null}
-            <div className="text-right px-1">
-              <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
+              {selectedActivityId && onChangeActivityVisibility ? (
+                <ActivityVisibilityControl
+                  visibility={activityVisibility}
+                  loading={activityVisibilityLoading ?? false}
+                  changing={activityVisibilityChanging ?? false}
+                  error={activityVisibilityError ?? false}
+                  labels={{
+                    inherit: t.visibility_inherit,
+                    public: t.visibility_public,
+                    private: t.visibility_private,
+                    loading: t.visibility_loading,
+                    saving: t.visibility_saving,
+                    error: t.visibility_error,
+                    label: t.visibility_activity_label,
+                    origin: {
+                      activity: t.visibility_origin_activity,
+                      planification: t.visibility_origin_planification,
+                      season: t.visibility_origin_season,
+                      safe_default: t.visibility_origin_safe_default,
+                    },
+                    safeDefault: t.visibility_safe_default,
+                  }}
+                  onChange={onChangeActivityVisibility}
+                />
+              ) : null}
+              <div className="text-right px-1">
+                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>
@@ -622,11 +635,13 @@ export function DayDetail({
   loading,
   onOpenSession,
   onSelectActivity,
+  onClose,
 }: {
   detail: CalendarDayDetailVM | null;
   loading: boolean;
   onOpenSession: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
+  onClose?: () => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   if (loading || !detail) {
@@ -666,18 +681,15 @@ export function DayDetail({
               {detail.header.longDateLabel}
             </Text>
           </div>
-          <span
-            className={cn(
-              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
-              detail.header.loadLevel === 'alta'
-                ? 'bg-rose-50 text-rose-700'
-                : detail.header.loadLevel === 'media'
-                  ? 'bg-amber-50 text-amber-700'
-                  : 'bg-emerald-50 text-emerald-700',
-            )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/80 transition-colors focus:outline-none"
+            title="Ocultar panel derecho"
           >
-            {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
-          </span>
+            <Icon name="panel-right-close" size={14} className="text-[color:var(--color-text-faint)]" />
+            Ocultar
+          </button>
         </div>
 
         <SessionLegend />
