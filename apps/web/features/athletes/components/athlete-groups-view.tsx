@@ -22,7 +22,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
-import { Spinner, SportGlyph, Text } from '@/shared/ui';
+import { Spinner, SportTile, Text } from '@/shared/ui';
 import { Globe, Layers, Lock, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { formatRelative } from '../lib/athlete-health';
@@ -171,29 +171,22 @@ function GroupCard({
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
-      <div
-        className="flex items-center px-4 py-4"
-        style={{ background: `color-mix(in oklch, ${tint} 12%, transparent)` }}
-      >
-        <span className="flex size-10 items-center justify-center rounded-[12px] bg-[color:var(--color-surface)]">
-          <SportGlyph name={glyph} size={19} style={{ color: tint }} />
-        </span>
-      </div>
-
+      {/* Fuera la banda tintada de 65px que solo sostenía un icono de 19. El deporte
+          se identifica con su CHIP canónico: cuadrado del color del deporte con el
+          pictograma en blanco (regla del catálogo, shared/sports-catalog). */}
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h2 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-text-strong)]">
-          {group.name}
-        </h2>
+        <div className="flex items-center gap-3">
+          <SportTile sport={group.sport} size="lg" label={group.sportLabel} />
+          <h2 className="min-w-0 font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-text-strong)]">
+            {group.name}
+          </h2>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-bold"
-            style={{ color: tint }}
-          >
-            <span aria-hidden className="size-1.5 rounded-full" style={{ background: tint }} />
+          <span className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
             {group.sportLabel}
           </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+          <span className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-muted)]">
             {group.visibility === 'private' ? <Lock size={11} /> : <Globe size={11} />}
             {group.visibility === 'private' ? t.visibility_private : t.visibility_public}
           </span>

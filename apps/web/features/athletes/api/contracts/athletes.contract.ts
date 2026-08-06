@@ -230,6 +230,35 @@ export const AthleteGroupsResponseSchema = z
 export type AthleteGroupsResponse = z.infer<typeof AthleteGroupsResponseSchema>;
 
 // ─── Solicitudes ────────────────────────────────────────────────────
+/**
+ * Persona en común entre quien solicita y quien recibe. Se manda ya resuelta (nombre
+ * e iniciales) para que la vista no tenga que cruzar el roster para pintar 4 avatares.
+ */
+export const MutualContactSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    initials: z.string().min(1).max(3),
+    avatarUrl: z.string().url().nullable().default(null),
+    /** Dónde coincidís: "Club Running Madrid", "Tus atletas". */
+    contextLabel: z.string().nullable().default(null),
+  })
+  .strict();
+export type MutualContact = z.infer<typeof MutualContactSchema>;
+
+/** Destino de una solicitud: a qué quiere unirse (o a qué le has invitado). */
+export const RequestTargetSchema = z
+  .object({
+    kind: z.enum(['coaching', 'group']),
+    /** Sólo en `group`: permite abrir el grupo y ver quién hay dentro. */
+    groupId: z.string().min(1).nullable().default(null),
+    groupName: z.string().min(1).nullable().default(null),
+    /** Cuánta gente hay ya dentro. Contexto para decidir. */
+    memberCount: z.number().int().nonnegative().nullable().default(null),
+  })
+  .strict();
+export type RequestTarget = z.infer<typeof RequestTargetSchema>;
+
 export const AthleteRequestSchema = z
   .object({
     id: z.string().min(1),
@@ -246,6 +275,23 @@ export const AthleteRequestSchema = z
     city: z.string().nullable(),
     /** Contactos en común. Es la señal que más pesa al aceptar a un desconocido. */
     mutualCount: z.number().int().nonnegative(),
+    /**
+     * A QUÉ se quiere unir. Sin esto la solicitud es "alguien quiere algo" y el
+     * entrenador con tres grupos no sabe qué está aceptando.
+     *
+     * `coaching` = entrenamiento directo contigo · `group` = uno de tus grupos.
+     */
+    target: RequestTargetSchema,
+    /** Nota que escribió la persona. Es lo que más se lee antes de decidir. */
+    message: z.string().nullable(),
+    /**
+     * QUIÉNES tenéis en común, no sólo cuántos. Una lista corta (el servidor manda
+     * como mucho 4-5); `mutualCount` sigue siendo el total. Ver caras conocidas es
+     * lo que convierte un desconocido en alguien a quien aceptar.
+     */
+    mutuals: z.array(MutualContactSchema).default([]),
+    /** Señal de actividad ya formateada: "12 actividades · últimos 30 días". */
+    activityLabel: z.string().nullable().default(null),
   })
   .strict();
 export type AthleteRequest = z.infer<typeof AthleteRequestSchema>;

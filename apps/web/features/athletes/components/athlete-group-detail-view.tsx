@@ -17,7 +17,7 @@ import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionarie
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
-import { Spinner, SportGlyph, Text } from '@/shared/ui';
+import { Spinner, SportTile, Text } from '@/shared/ui';
 import { ArrowLeft, Globe, Lock, MessageCircle, Search, Settings, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import type { GroupMember, GroupMemberRole } from '../api/contracts/athletes.contract';
@@ -138,28 +138,21 @@ export function AthleteGroupDetailView({
     <div className="flex flex-col gap-5 px-6 py-6">
       <BackLink href={backHref} label={t.back} />
 
-      {/* Cabecera del grupo: identidad + acciones. */}
-      <header className="flex flex-wrap items-start gap-4 rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-        <span
-          className="flex size-14 shrink-0 items-center justify-center rounded-[16px]"
-          style={{ background: `color-mix(in oklch, ${tint} 14%, transparent)` }}
-        >
-          <SportGlyph name={glyph} size={26} style={{ color: tint }} />
-        </span>
+      {/* Cabecera del grupo: identidad + acciones. SIN tarjeta: es el título de la
+          página, no una ficha más. Una caja blanca sobre el lienzo blanco sólo añade
+          un borde que no separa nada y roba 40px de alto. */}
+      <header className="flex flex-wrap items-start gap-4">
+        <SportTile sport={group.sport} size="lg" label={group.sportLabel} className="size-14" />
 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[color:var(--color-text-strong)]">
             {group.name}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-bold"
-              style={{ color: tint }}
-            >
-              <span aria-hidden className="size-1.5 rounded-full" style={{ background: tint }} />
+            <span className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
               {group.sportLabel}
             </span>
-            <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+            <span className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-muted)]">
               {group.visibility === 'private' ? <Lock size={11} /> : <Globe size={11} />}
               {group.visibility === 'private' ? g.visibility_private : g.visibility_public}
             </span>
@@ -189,8 +182,10 @@ export function AthleteGroupDetailView({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {/* Tres cifras del grupo, no doce. */}
-          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)]">
+          {/* Tres cifras del grupo, no doce. En LÍNEA y sin tarjeta: son un dato de
+              contexto, no el contenido de la página —el contenido es la tabla de
+              miembros—, así que ocupan una tira y no tres cajas de 70px. */}
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
             <GroupStat label={t.stat_members} value={String(group.memberCount)} />
             <GroupStat label={t.stat_activities} value={String(group.weeklyActivityCount)} />
             <GroupStat
@@ -286,19 +281,21 @@ function HeaderAction({
   );
 }
 
+/**
+ * Cifra de contexto: valor y etiqueta en la MISMA línea. El valor va primero porque
+ * es lo que se busca; la etiqueta lo acompaña en gris y en cuerpo pequeño.
+ */
 function GroupStat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="flex flex-col gap-1 bg-[color:var(--color-surface)] px-4 py-3">
-      <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-        {label}
-      </span>
+    <span className="flex items-baseline gap-1.5">
       <span
-        className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[color:var(--color-text-strong)]"
+        className="font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-text-strong)]"
         style={tone ? { color: tone } : undefined}
       >
         {value}
       </span>
-    </div>
+      <span className="text-xs text-[color:var(--color-text-muted)]">{label}</span>
+    </span>
   );
 }
 
