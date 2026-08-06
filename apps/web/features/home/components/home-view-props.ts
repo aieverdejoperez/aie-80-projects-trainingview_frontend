@@ -1,4 +1,4 @@
-// home-view-props.ts — contrato visual de la pantalla home (R007 dashboard).
+// home-view-props.ts — contrato visual de la pantalla home (Figma 19681:28040).
 //
 // Archivo propio (no inline en el view) para que un re-export de Figma regenere
 // `home-view.tsx` sin pisar el contrato (guard B10).
@@ -8,11 +8,17 @@ import type { HomeDashboardResponse } from '../api/contracts';
 // Re-export de los tipos de widget para que `home-view.tsx` (capa visual) NO
 // importe de api/ (guard B8). El view consume estos tipos vía este contrato.
 export type {
-  HomeAchievement,
+  HomeAthleteAlert,
+  HomeBusiness,
+  HomeCoachAthletes,
+  HomeCommunity,
   HomeDevice,
   HomeFeedPost,
   HomeMessage,
+  HomeNextEvent,
   HomeObjective,
+  HomePerformance,
+  HomeSeason,
   HomeStat,
   HomeTrainingLoad,
   HomeWeek,
@@ -28,4 +34,17 @@ export interface HomeViewProps {
    * undefined cuando el banner es el fallback mockeado (sin turno real que votar).
    */
   onSikuApply?: () => void;
+  /** "Revisar" del banner SIKU: despliega el razonamiento. */
+  onSikuReview?: () => void;
+  /** CTA "Nueva sesión" de la cabecera. */
+  onNewSession: () => void;
+  /** "Iniciar sesión" de la tarjeta de hoy. */
+  onStartSession: () => void;
+  /**
+   * Acción de una fila de "Necesitan atención": ajustar la carga del atleta o
+   * escribirle. El container decide el destino.
+   */
+  onAthleteAction: (athleteId: string, action: 'adjust' | 'message') => void;
+  /** Envío del composer de Mensajes. */
+  onSendMessage: (text: string) => void;
 }

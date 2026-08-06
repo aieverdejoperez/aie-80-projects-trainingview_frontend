@@ -3,7 +3,7 @@
   "initials": "MV",
   "greeting": {
     "title": "Buenos días, Martí",
-    "dateLabel": "Sábado 18 de abril · Semana 16",
+    "dateLabel": "Sábado 18 de abril · Semana 16 de la temporada",
     "streakDays": 23,
     "streakLabel": "RACHA ACTUAL",
     "caloriesToday": {
@@ -13,16 +13,16 @@
     }
   },
   "siku": {
-    "message": "Hoy mejor un rodaje suave en Z2 — tu fatiga está alta (TSB +18 bajando).",
+    "message": "Hoy mejor rodaje suave Z2 — tu fatiga está alta (TSB +18). Y tienes 2 atletas con la carga disparada.",
     "basis": "Sueño 6h 20m · Carga 7d +12% · FC reposo 52",
     "ctaApply": "Aplicar",
-    "ctaWhy": "Revisar plan"
+    "ctaWhy": "Revisar"
   },
   "stats": [
     {
       "key": "sessions_week",
       "label": "Sesiones esta semana",
-      "icon": "calendar-check",
+      "icon": "calendar",
       "value": "4/6",
       "delta": "+1",
       "deltaTone": "up",
@@ -40,24 +40,36 @@
       "caption": "Objetivo 450 · 93%"
     },
     {
-      "key": "total_time",
-      "label": "Tiempo total",
-      "icon": "perf",
-      "value": "8h 32m",
-      "delta": "+45min",
-      "deltaTone": "up",
-      "progressPct": 85,
-      "caption": "Meta 10h · 85%"
-    },
-    {
       "key": "streak",
       "label": "Racha actual",
-      "icon": "trophy",
-      "value": "23 días",
+      "icon": "flame",
+      "value": "23",
       "delta": "+1",
       "deltaTone": "up",
       "progressPct": 68,
-      "caption": "Récord 34 días · 68%"
+      "caption": "Récord 34 días · 68%",
+      "unit": "días"
+    },
+    {
+      "key": "athletes_ok",
+      "label": "Atletas al día",
+      "icon": "users",
+      "value": "21/24",
+      "delta": "+3%",
+      "deltaTone": "up",
+      "progressPct": 87,
+      "caption": "Cumplimiento del grupo · 87%"
+    },
+    {
+      "key": "revenue",
+      "label": "Ingresos de abril",
+      "icon": "euro",
+      "value": "2.840",
+      "delta": "+12%",
+      "deltaTone": "up",
+      "progressPct": 71,
+      "caption": "Objetivo 4.000 € · 71%",
+      "unit": "€"
     }
   ],
   "todaySession": {
@@ -69,14 +81,57 @@
     "coachInitials": "CL",
     "timeLabel": "HOY · 07:00",
     "metrics": [
-      { "label": "Duración", "value": "45 min" },
-      { "label": "Distancia", "value": "2 km" },
-      { "label": "TSS", "value": "85" },
-      { "label": "Zonas", "value": "Z1–Z3" }
+      {
+        "label": "Duración",
+        "value": "45 min"
+      },
+      {
+        "label": "Distancia",
+        "value": "2 km"
+      },
+      {
+        "label": "TSS",
+        "value": "85"
+      },
+      {
+        "label": "Zonas",
+        "value": "Z1–Z3"
+      }
     ],
     "structure": [26, 40, 54, 68, 68, 54, 40, 26],
     "structureLabel": "8 × 200 m · pirámide",
     "structureSublabel": "Intensidad progresiva y descenso"
+  },
+  "season": {
+    "id": "sea-menorca",
+    "name": "Travesía de Menorca",
+    "goalLabel": null,
+    "dateLabel": "12 de septiembre · faltan 147 días",
+    "daysLeft": 147,
+    "phases": [
+      {
+        "label": "Base",
+        "weight": 111
+      },
+      {
+        "label": "Construcción",
+        "weight": 135
+      },
+      {
+        "label": "Específico",
+        "weight": 96
+      },
+      {
+        "label": "",
+        "weight": 56
+      }
+    ],
+    "phaseIndex": 1,
+    "weekLabel": "Semana 8 de 16",
+    "weekCounter": "8/16",
+    "progressLabel": "50 % de la temporada completada",
+    "progressPct": 50,
+    "readiness": null
   },
   "trainingLoad": {
     "rangeLabel": "6 semanas",
@@ -85,7 +140,9 @@
     "forma": "82",
     "fatiga": "64",
     "estado": "+18",
-    "estadoTag": "óptimo"
+    "estadoTag": "óptimo",
+    "ratio": "1,08",
+    "ratioTag": "seguro"
   },
   "feed": [
     {
@@ -95,14 +152,23 @@
       "meta": "Hace 3 h · Carrera",
       "title": "Tirada larga en la Sierra",
       "metrics": [
-        { "label": "Distancia", "value": "18,2 km" },
-        { "label": "Ritmo /km", "value": "5:12" },
-        { "label": "Desnivel", "value": "640 m" },
-        { "label": "Calorías", "value": "1.842" }
+        {
+          "label": "Distancia",
+          "value": "18,2 km"
+        },
+        {
+          "label": "Ritmo /km",
+          "value": "5:12"
+        },
+        {
+          "label": "Desnivel",
+          "value": "640 m"
+        }
       ],
       "series": [40, 55, 48, 62, 58, 70, 65, 78, 72],
       "likes": 48,
-      "comments": 6
+      "comments": 6,
+      "color": "#2b9348"
     },
     {
       "id": "post-002",
@@ -111,14 +177,23 @@
       "meta": "Hace 2 h · Natación",
       "title": "3,2 km técnica de brazada",
       "metrics": [
-        { "label": "Distancia", "value": "3,2 km" },
-        { "label": "Ritmo /100m", "value": "1:52" },
-        { "label": "Duración", "value": "48 min" },
-        { "label": "Calorías", "value": "620" }
+        {
+          "label": "Distancia",
+          "value": "3,2 km"
+        },
+        {
+          "label": "Ritmo /100m",
+          "value": "1:52"
+        },
+        {
+          "label": "Duración",
+          "value": "48 min"
+        }
       ],
       "series": [50, 60, 52, 64, 56, 66, 58, 62, 54],
       "likes": 32,
-      "comments": 4
+      "comments": 4,
+      "color": "#1668b8"
     }
   ],
   "week": {
@@ -128,38 +203,48 @@
         "num": 13,
         "today": false,
         "done": true,
-        "sportIcon": "session"
+        "sportIcon": "gym"
       },
       {
         "label": "M",
         "num": 14,
         "today": false,
         "done": true,
-        "sportIcon": "route"
+        "sportIcon": "swim"
       },
-      { "label": "X", "num": 15, "today": false, "done": true },
+      {
+        "label": "X",
+        "num": 15,
+        "today": false,
+        "done": true
+      },
       {
         "label": "J",
         "num": 16,
         "today": false,
         "done": true,
-        "sportIcon": "perf"
+        "sportIcon": "bike"
       },
       {
         "label": "V",
         "num": 17,
         "today": true,
         "done": false,
-        "sportIcon": "session"
+        "sportIcon": "swim"
       },
       {
         "label": "S",
         "num": 18,
         "today": false,
         "done": false,
-        "sportIcon": "route"
+        "sportIcon": "run"
       },
-      { "label": "D", "num": 19, "today": false, "done": false }
+      {
+        "label": "D",
+        "num": 19,
+        "today": false,
+        "done": false
+      }
     ],
     "nextLabel": "PRÓXIMA · HOY 07:00",
     "nextTitle": "Técnica de brazada · 45 min",
@@ -216,12 +301,6 @@
       "label": "Constancia",
       "pct": 92,
       "caption": "23 / 25 sesiones"
-    },
-    {
-      "id": "obj-tss",
-      "label": "TSS acumulado",
-      "pct": 65,
-      "caption": "5.200 / 8.000"
     }
   ],
   "challenge": {
@@ -282,7 +361,7 @@
       "icon": "monitor",
       "name": "Báscula Mi",
       "detail": "Sync diaria",
-      "connected": true
+      "connected": false
     }
   ],
   "nextSession": {
@@ -304,15 +383,28 @@
   "recentActivity": [
     {
       "id": "act-001",
-      "label": "Ayer · Run Z2 fácil",
-      "metric": "8.2 km · 45'"
+      "label": "Rodaje Z2 fácil",
+      "metric": "8,2 km · 45 min",
+      "icon": "route",
+      "whenLabel": "Ayer · 07:10",
+      "loadLabel": "TSS 48"
     },
     {
       "id": "act-002",
-      "label": "Martes · Bike fondo",
-      "metric": "62 km · 2h 18'"
+      "label": "Salida larga de fondo",
+      "metric": "62 km · 2h 18 min",
+      "icon": "perf",
+      "whenLabel": "Martes · 09:00",
+      "loadLabel": "TSS 132"
     },
-    { "id": "act-003", "label": "Lunes · Fuerza tren inf.", "metric": "—" }
+    {
+      "id": "act-003",
+      "label": "Fuerza · tren inferior",
+      "metric": "6 ejercicios · 50 min",
+      "icon": "session",
+      "whenLabel": "Lunes · 18:30",
+      "loadLabel": "TSS 35"
+    }
   ],
   "groupHighlight": {
     "id": "grp-running-bcn",
@@ -328,5 +420,153 @@
       "progressLabel": "32 / 50 km",
       "progressPct": 64
     }
-  ]
+  ],
+  "performance": {
+    "thresholdLabel": "Umbral actual (CSS)",
+    "thresholdValue": "1'32 /100 m",
+    "thresholdDelta": "−2 s desde el último test",
+    "lastTestLabel": "Último test",
+    "lastTestValue": "6 de abril",
+    "lastTestDetail": "4 × 200 m progresivo",
+    "nextTestLabel": "Próximo test",
+    "nextTestValue": "en 12 días",
+    "nextTestDetail": "4 de mayo",
+    "marksLabel": "Marcas recientes",
+    "marks": ["1.500 m · 22:14", "100 m · 1:18"],
+    "zonesLabel": "Dónde has entrenado · últimas 4 semanas",
+    "zonesNote": "polarizado: 73 % suave, 12 % duro",
+    "zones": [
+      {
+        "zone": 1,
+        "label": "Z1 42%",
+        "pct": 42
+      },
+      {
+        "zone": 2,
+        "label": "Z2 31%",
+        "pct": 31
+      },
+      {
+        "zone": 3,
+        "label": "Z3 15%",
+        "pct": 15
+      },
+      {
+        "zone": 4,
+        "label": "Z4 9%",
+        "pct": 9
+      },
+      {
+        "zone": 5,
+        "label": "",
+        "pct": 3
+      }
+    ]
+  },
+  "coachAthletes": {
+    "activeLabel": "24 activos",
+    "attentionLabel": "Necesitan atención",
+    "alerts": [
+      {
+        "id": "al-lucia",
+        "initials": "LP",
+        "name": "Lucía Pons",
+        "reason": "Carga +38 % sobre lo planificado",
+        "color": "#7c3aed",
+        "spark": [26, 46, 36, 63, 86, 73, 100],
+        "actionLabel": "Ajustar",
+        "action": "adjust"
+      },
+      {
+        "id": "al-diego",
+        "initials": "DR",
+        "name": "Diego Ruiz",
+        "reason": "3 sesiones sin registrar esta semana",
+        "color": "#1668b8",
+        "spark": [26, 46, 36, 63, 86, 73, 100],
+        "actionLabel": "Escribir",
+        "action": "message"
+      }
+    ],
+    "stats": [
+      {
+        "key": "compliance",
+        "value": "87 %",
+        "label": "Cumplimiento del grupo"
+      },
+      {
+        "key": "requests",
+        "value": "3",
+        "label": "Solicitudes por revisar",
+        "tag": "nuevas",
+        "alert": true
+      },
+      {
+        "key": "to_validate",
+        "value": "5",
+        "label": "Sesiones por validar"
+      },
+      {
+        "key": "groups",
+        "value": "2",
+        "label": "Grupos activos"
+      }
+    ]
+  },
+  "business": {
+    "revenueLabel": "Ingresos de abril",
+    "revenueValue": "2.840 €",
+    "revenueDelta": "+12 %",
+    "spark": [55, 70, 60, 85, 75, 100],
+    "rows": [
+      {
+        "key": "clients",
+        "label": "Clientes activos",
+        "value": "18"
+      },
+      {
+        "key": "pending",
+        "label": "Cobros pendientes",
+        "value": "340 €",
+        "badge": "2"
+      },
+      {
+        "key": "services",
+        "label": "Servicios publicados",
+        "value": "5"
+      }
+    ]
+  },
+  "nextEvent": {
+    "day": "9",
+    "month": "MAY",
+    "title": "Travesía Port de Sóller",
+    "location": "Mallorca · 3 km aguas abiertas",
+    "attendees": [
+      {
+        "initials": "AS",
+        "color": "#1668b8"
+      },
+      {
+        "initials": "JM",
+        "color": "#2b9348"
+      },
+      {
+        "initials": "LP",
+        "color": "#7c3aed"
+      }
+    ],
+    "attendeesLabel": "+124 inscritos · 3 de tu club",
+    "statusLabel": "Inscrito"
+  },
+  "community": {
+    "challengeTitle": "100 km en abril",
+    "challengeStatus": "EN CURSO",
+    "progressPct": 72,
+    "progressLabel": "72 / 100 km",
+    "participantsLabel": "+124 participando",
+    "clubLabel": "Tu club",
+    "clubValue": "C. N. Madrid · sábado 9:00"
+  },
+  "devicesSyncLabel": "Última sincronización hace 8 min"
 }
