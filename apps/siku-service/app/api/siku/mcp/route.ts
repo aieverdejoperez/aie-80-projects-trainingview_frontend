@@ -114,7 +114,7 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
       const anthropicProvider = new AnthropicProvider(anthropic);
       const t1 = selectModel('T1', 'daily_recommender', {
         policyVersion: getRoutingPolicyVersion(),
-        openModelId: openModel?.modelId ?? null,
+        openModelIds: openModel?.modelIds ?? null,
       });
       const t2 = selectModel('T2', 'daily_recommender');
       try {

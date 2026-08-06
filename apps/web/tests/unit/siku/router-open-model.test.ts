@@ -35,10 +35,10 @@ describe('selectModel + policy v2 (modelo abierto)', () => {
 
   it('policy v1 o sin openModelId → Anthropic aunque lo demás esté presente', () => {
     expect(
-      selectModel('T1', 'session_generator', { policyVersion: 1, openModelId: 'x' }).provider,
+      selectModel('T1', 'session_generator', { policyVersion: 1, openModelIds: { T1: 'x', T2: 'x' } }).provider,
     ).toBe('anthropic');
     expect(
-      selectModel('T1', 'session_generator', { policyVersion: 2, openModelId: null }).provider,
+      selectModel('T1', 'session_generator', { policyVersion: 2, openModelIds: null }).provider,
     ).toBe('anthropic');
   });
 });

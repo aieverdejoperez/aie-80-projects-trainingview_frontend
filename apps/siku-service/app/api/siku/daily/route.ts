@@ -208,7 +208,7 @@ export async function GET(request: Request): Promise<Response> {
         const anthropicProvider = new AnthropicProvider(anthropic);
         const t1Decision = selectModel('T1', 'daily_recommender', {
           policyVersion: getRoutingPolicyVersion(),
-          openModelId: openModel?.modelId ?? null,
+          openModelIds: openModel?.modelIds ?? null,
         });
         const t2Decision = selectModel('T2', 'daily_recommender');
 

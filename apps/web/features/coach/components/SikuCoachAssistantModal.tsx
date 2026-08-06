@@ -3,6 +3,7 @@
 import type React from 'react';
 import { useState } from 'react';
 import type { CoachTemplate } from '../api/contracts/coach.contract';
+import { SikuChatInterface } from '@/features/siku/components/siku-chat-interface';
 
 interface SikuCoachAssistantModalProps {
   isOpen: boolean;
@@ -120,72 +121,9 @@ export function SikuCoachAssistantModal({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleGenerate} className="mt-5 space-y-4">
-          <div>
-            <label
-              htmlFor="siku-prompt"
-              className="block text-xs font-semibold text-slate-300 mb-1.5"
-            >
-              Describe el entrenamiento o microciclo a generar
-            </label>
-            <textarea
-              id="siku-prompt"
-              rows={3}
-              required
-              value={promptText}
-              onChange={(e) => setPromptText(e.target.value)}
-              placeholder="Ej: Genera una sesión de series en rampa para ciclismo de 90 min con objetivo vO2max para un triatleta de media distancia..."
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all resize-none"
-            />
-          </div>
-
-          {/* Quick Prompts */}
-          <div>
-            <div className="text-[11px] font-semibold text-slate-400 mb-2">
-              Plantillas de Prompt Rápido:
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_PROMPTS.map((qp) => (
-                <button
-                  key={qp.label}
-                  type="button"
-                  onClick={() => setPromptText(qp.prompt)}
-                  className="rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-emerald-500/50 hover:text-emerald-400 transition-all"
-                >
-                  {qp.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              disabled={isGenerating || !promptText}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 transition-all shadow-lg shadow-emerald-500/20"
-            >
-              {isGenerating ? (
-                <>
-                  <span className="h-3 w-3 rounded-full border-2 border-slate-950 border-t-transparent animate-spin" />
-                  <span>SIKU procesando...</span>
-                </>
-              ) : (
-                <>
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                  <span>Generar con SIKU AI</span>
-                </>
-              )}
-            </button>
-          </div>
-        </form>
+        <div className="h-[400px] mt-4">
+          <SikuChatInterface mode="inline" context={{ surface: 'coach_assistant' }} />
+        </div>
 
         {/* Live Generated Preview */}
         {generatedTemplate && (

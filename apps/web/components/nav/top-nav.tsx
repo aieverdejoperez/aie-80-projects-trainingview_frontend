@@ -23,6 +23,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
+import { useSikuStore } from '@/features/siku/store';
 import {
   NAV_ROLE_LABEL,
   type NavRole,
@@ -71,6 +72,7 @@ export function TopNav({
     ensureInitialized(authUser?.role);
   }, [authUser?.role, ensureInitialized]);
 
+  const openGlobalSiku = useSikuStore((s) => s.openGlobalSiku);
   const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
   const sections = topNavForRole(role);
   const active = resolveActiveSection(pathname, sections);
@@ -153,9 +155,9 @@ export function TopNav({
           </ul>
         </nav>
 
-        {/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
+        {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
         <div className="flex shrink-0 items-center gap-2">
-          <ActionButton icon="sparkles" label="SIKU AI · Buscar (Cmd+K)" onClick={onOpenSearch} />
+          <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
           <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
           <RoleSwitcher role={role} onChange={setRole} />
           <button

@@ -68,7 +68,7 @@ export interface RunSikuLoopOptions {
    * (SIKU_OPEN_MODEL_BASE_URL + SIKU_OPEN_MODEL_ID + OPENAI_API_KEY); sin él — o con
    * policy v1 — el loop es Anthropic puro, bit-a-bit el comportamiento de siempre.
    */
-  openModel?: { modelId: string; provider: SikuModelProvider };
+  openModel?: { modelIds: { T1: string; T2: string }; provider: SikuModelProvider };
   /** [Nivel 1, §6.3] Versión activa de la routing policy (SIKU_ROUTING_POLICY). Default 1. */
   policyVersion?: RoutingPolicyVersion;
   /**
@@ -131,7 +131,7 @@ function resolveTierProvider(
 ): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
   const resolution: TierResolutionOptions = {
     policyVersion: options.policyVersion,
-    openModelId: options.openModel?.modelId ?? null,
+    openModelIds: options.openModel?.modelIds ?? null,
   };
   const decision = selectModel(tier, surface, resolution);
   const provider =
@@ -332,7 +332,7 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
   const { tier, context } = options;
   const { model } = selectModel(tier, context.surface, {
     policyVersion: options.policyVersion,
-    openModelId: options.openModel?.modelId ?? null,
+    openModelIds: options.openModel?.modelIds ?? null,
   });
   const telemetry: TurnTelemetry = {
     // [F1] turnId por invocación del loop (un POST /stream = un turno). Viaja en cada
