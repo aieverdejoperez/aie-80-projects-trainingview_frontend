@@ -45,10 +45,41 @@ export type AthletesDict = {
     empty_filtered_action: string;
     error_body: string;
     retry: string;
+    // ── Barra lateral: la lista de trabajo del entrenador ──
+    side_attention: string;
+    side_attention_hint: string;
+    side_attention_empty: string;
+    reason_overload: string;
+    reason_risk: string;
+    reason_low_compliance: string;
+    reason_no_plan: string;
+    reason_payment: string;
+    reason_also_one: string;
+    reason_also_many: string;
+    side_requests: string;
+    side_requests_empty: string;
+    side_requests_action: string;
+    side_billing: string;
+    side_billing_athletes: string;
+    side_billing_empty: string;
+    side_billing_action: string;
+    side_groups: string;
+    side_groups_empty: string;
+    side_groups_action: string;
+    side_members: string;
+    side_more: string;
   };
   detail: {
     placeholder: string;
     panel_label: string;
+    close: string;
+    section_week: string;
+    week_rest: string;
+    week_empty: string;
+    week_sessions: string;
+    week_minutes: string;
+    week_load: string;
+    week_of_plan: string;
     stat_sessions: string;
     stat_load: string;
     stat_compliance: string;
@@ -109,6 +140,15 @@ export type AthletesDict = {
     col_compliance: string;
     col_volume: string;
     col_last: string;
+    // ── Ficha desplegada de un miembro ──
+    member_close: string;
+    member_week: string;
+    member_load: string;
+    member_next: string;
+    member_no_next: string;
+    member_joined: string;
+    view_athlete: string;
+    external_member: string;
     role_owner: string;
     role_coach: string;
     role_member: string;
@@ -199,10 +239,40 @@ const es: AthletesDict = {
     empty_filtered_action: 'Quitar el filtro',
     error_body: 'No se pudo cargar tu lista de atletas.',
     retry: 'Reintentar',
+    side_attention: 'Requiere tu atención',
+    side_attention_hint: 'Por gravedad',
+    side_attention_empty: 'Nadie fuera de plan. Todo el roster dentro de sus márgenes.',
+    reason_overload: 'Carga por encima del plan',
+    reason_risk: 'Marcado en riesgo',
+    reason_low_compliance: 'Cumplimiento bajo',
+    reason_no_plan: 'Sin sesiones programadas',
+    reason_payment: 'Cuota vencida',
+    reason_also_one: 'motivo más',
+    reason_also_many: 'motivos más',
+    side_requests: 'Solicitudes',
+    side_requests_empty: 'Sin solicitudes pendientes',
+    side_requests_action: 'Revisar solicitudes',
+    side_billing: 'Cobros pendientes',
+    side_billing_athletes: 'atletas con cuota vencida',
+    side_billing_empty: 'Todo cobrado',
+    side_billing_action: 'Ir a facturación',
+    side_groups: 'Tus grupos',
+    side_groups_empty: 'Todavía no gestionas ningún grupo',
+    side_groups_action: 'Ver todos',
+    side_members: 'miembros',
+    side_more: 'más',
   },
   detail: {
     placeholder: 'Elige un atleta para ver su plan, sus pagos y sus próximas sesiones.',
     panel_label: 'Detalle del atleta',
+    close: 'Cerrar ficha',
+    section_week: 'Semana en curso',
+    week_rest: 'Descanso',
+    week_empty: 'Sin sesiones esta semana',
+    week_sessions: 'sesiones',
+    week_minutes: 'min',
+    week_load: 'carga',
+    week_of_plan: 'del plan',
     stat_sessions: 'Sesiones (mes)',
     stat_load: 'Carga semanal',
     stat_compliance: 'Cumplimiento',
@@ -263,6 +333,14 @@ const es: AthletesDict = {
     col_compliance: 'Cumplimiento',
     col_volume: 'Volumen semanal',
     col_last: 'Última actividad',
+    member_close: 'Cerrar ficha',
+    member_week: 'Volumen por día',
+    member_load: 'Carga 7 días',
+    member_next: 'Próxima sesión',
+    member_no_next: 'Sin sesiones programadas',
+    member_joined: 'En el grupo desde',
+    view_athlete: 'Abrir su ficha de atleta',
+    external_member: 'No entrena contigo',
     role_owner: 'Propietario',
     role_coach: 'Entrenador',
     role_member: 'Miembro',

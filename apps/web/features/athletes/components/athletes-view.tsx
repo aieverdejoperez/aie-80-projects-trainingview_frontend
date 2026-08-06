@@ -1,33 +1,42 @@
 // figma-frame: /athletes
 //
-// Atletas · Todos — maestro-detalle: rejilla de tarjetas + panel del atleta elegido.
+// Atletas · Todos — lista de trabajo del entrenador.
 // Diseño de referencia: Figma 11562-1904.
 //
-// Qué cambia respecto al diseño, y por qué:
+// LA PREGUNTA QUE CONTESTA LA PANTALLA cambió, y con ella la forma:
 //
-// · La barra de carga ahora SIGNIFICA algo. En el Figma cada tarjeta enseñaba un número
-//   suelto ("420") sobre una barra de color sin escala: no se podía saber si 420 era
-//   mucho o poco, ni por qué una barra salía verde y otra roja. Aquí la barra es la
-//   carga REAL sobre la PLANIFICADA, con la desviación escrita al lado ("−7 %"), y el
-//   color sale de umbrales declarados una sola vez en `lib/athlete-health.ts`.
+// La versión anterior era un maestro-detalle: rejilla de tarjetas a la izquierda, ficha
+// del elegido en una columna fija a la derecha. Dos problemas de fondo.
 //
-// · "Descanso" y "En pausa" dejan de parecer problemas. En el diseño llevaban el mismo
-//   tratamiento que "En riesgo", que hace perseguir a gente que está donde debe.
+// 1. La ficha se abría LEJOS de la persona en la que acababas de pulsar —arriba del todo
+//    y a 700 px— así que había que buscarla con la vista cada vez. Ahora la ficha se
+//    despliega BAJO la fila: aparece donde está el dedo, empuja el resto hacia abajo y se
+//    cierra volviendo a pulsar. Una abierta a la vez.
 //
-// · La rejilla se ordena y se filtra por deporte con datos reales, no con una lista de
-//   deportes escrita a mano; y el panel de detalle es una región con foco propio.
+// 2. La columna derecha se gastaba en repetir lo que ya estabas mirando. Ahora contesta
+//    otra pregunta, la que la lista NO puede contestar de un vistazo con 24 fichas
+//    delante: «¿a quién le pasa algo hoy?». Es la lista de trabajo —sobrecarga, riesgo,
+//    cumplimiento, sin plan, cuota vencida— derivada en `lib/athlete-attention.ts`, más
+//    lo que entra por la puerta (solicitudes), lo que sale por caja (cobros) y los grupos
+//    que gestionas. Pulsar un aviso despliega a esa persona en la lista de al lado.
+//
+// La rejilla de tarjetas pasa a ser una TABLA con cabecera de columnas: los rótulos
+// («Carga 7 días», «Cumplimiento») se dicen una vez arriba y no 24 veces en cuerpo 9,
+// que es lo que hacía que las cifras que importan no se vieran. Mismo lenguaje que la
+// tabla de miembros del detalle de grupo.
+//
+// Y la tira de cuatro cifras de arriba desaparece: «En riesgo» y «Pendiente de pago» ya
+// viven en la barra lateral, donde además se puede actuar sobre ellos. Un dato, un sitio.
 
 'use client';
 
 import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { sportGlyphForCode } from '@/shared/sports-catalog';
-import { Spinner, SportGlyph, Text } from '@/shared/ui';
+import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
-  AlertTriangle,
-  ArrowRight,
   CalendarPlus,
+  ChevronDown,
   ChevronRight,
   ClipboardList,
   CreditCard,
@@ -37,8 +46,12 @@ import {
   MessageCircle,
   Plus,
   Upload,
-  Users,
+  UserPlus,
 } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
+import type { AttentionItem, AttentionReason } from '../lib/athlete-attention';
 import {
   HEALTH_COLOR,
   STATUS_PRESENTATION,
@@ -49,12 +62,23 @@ import {
   formatNextSession,
   loadDeviationLevel,
 } from '../lib/athlete-health';
+import { AthleteAvatar } from './athlete-avatar';
 import type { AthleteSort, AthletesViewProps } from './athletes-view-props';
 
 type RosterDict = AthletesDict['roster'];
 type DetailDict = AthletesDict['detail'];
 
 const SORTS: AthleteSort[] = ['load', 'compliance', 'name', 'next'];
+
+/** Iniciales de los días, de lunes a domingo. */
+const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+/**
+ * Rejilla de la tabla, declarada UNA vez y compartida por la cabecera y todas las filas.
+ * Es lo que mantiene las cifras en columna: si cada fila calculara su reparto, la de
+ * abajo no estaría alineada con la de arriba y la tabla dejaría de ser tabla.
+ */
+const ROW_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_116px_116px_128px_112px_26px] md:gap-3';
 
 function sortLabel(sort: AthleteSort, t: RosterDict): string {
   if (sort === 'compliance') return t.sort_compliance;
@@ -63,30 +87,18 @@ function sortLabel(sort: AthleteSort, t: RosterDict): string {
   return t.sort_load;
 }
 
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase();
+function reasonLabel(reason: AttentionReason, t: RosterDict): string {
+  if (reason === 'overload') return t.reason_overload;
+  if (reason === 'risk') return t.reason_risk;
+  if (reason === 'low_compliance') return t.reason_low_compliance;
+  if (reason === 'no_plan') return t.reason_no_plan;
+  return t.reason_payment;
 }
 
-function Avatar({ name, size = 40 }: { name: string; size?: number }) {
-  return (
-    <span
-      style={{ width: size, height: size, fontSize: size * 0.34 }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] font-bold text-[color:var(--color-surface)]"
-    >
-      {initials(name)}
-    </span>
-  );
-}
-
-function StatusDot({ status }: { status: keyof typeof STATUS_PRESENTATION }) {
+function StatusChip({ status }: { status: keyof typeof STATUS_PRESENTATION }) {
   const { label, level } = STATUS_PRESENTATION[status];
   return (
-    <span className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-bold text-[color:var(--color-text-strong)]">
+    <span className="flex w-fit items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-bold text-[color:var(--color-text-strong)]">
       <span
         aria-hidden
         className="size-1.5 rounded-full"
@@ -97,21 +109,16 @@ function StatusDot({ status }: { status: keyof typeof STATUS_PRESENTATION }) {
   );
 }
 
-/** Barra CON escala: el relleno es carga/plan y la muesca marca el 100 % del plan. */
-function LoadBar({ actual, planned }: { actual: number; planned: number }) {
-  const level = loadDeviationLevel(actual, planned);
-  const pct = Math.min(100, Math.round((actual / Math.max(planned, 1)) * 77));
+/** Rótulo de columna / de sección. Mismo tratamiento en toda la pantalla. */
+function ColLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
-      <span
-        className="absolute inset-y-0 left-0 rounded-full"
-        style={{ width: `${pct}%`, background: HEALTH_COLOR[level] }}
-      />
-      <span
-        aria-hidden
-        className="absolute inset-y-0 w-px bg-[color:var(--color-text-strong)] opacity-40"
-        style={{ left: '77%' }}
-      />
+    <span
+      className={cn(
+        'font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]',
+        className,
+      )}
+    >
+      {children}
     </span>
   );
 }
@@ -122,14 +129,23 @@ export function AthletesView({
   sportFilters,
   activeSport,
   sort,
-  selectedAthleteId,
+  expandedAthleteId,
   detail,
+  week,
+  attention,
+  pendingRequests,
+  ownedGroups,
   isLoading,
   isError,
   isDetailLoading,
+  isWeekLoading,
   isFiltered,
   now,
-  onSelectAthlete,
+  requestsHref,
+  groupsHref,
+  billingHref,
+  groupHref,
+  onToggleAthlete,
   onChangeSport,
   onChangeSort,
   onRetry,
@@ -161,10 +177,13 @@ export function AthletesView({
     );
   }
 
+  // Motivo de aviso por atleta: la fila lo usa para encender su carril de color. Se
+  // deriva de la MISMA lista que pinta la barra lateral, así que la fila marcada en rojo
+  // y el aviso de la derecha nunca pueden discrepar.
+  const attentionByAthlete = new Map(attention.map((item) => [item.athleteId, item]));
+
   return (
-    // Maestro-detalle solo a partir de xl. Por debajo el panel baja a una sección propia:
-    // una columna de 380 px al lado de tarjetas de 300 no cabe en un portátil pequeño.
-    <div className="grid grid-cols-1 gap-6 px-6 py-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-6 px-6 py-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -178,8 +197,6 @@ export function AthletesView({
               </p>
             )}
           </div>
-          {/* Importar · Filtrar · Añadir viven en la cabecera de SU pantalla. Estaban en
-              una barra propia que repetía las cuatro pestañas que ya trae el top-nav. */}
           <div className="flex flex-wrap items-center gap-2">
             <HeaderAction Icon={Upload} label={t.action_import} eventId="athletes.import.open" />
             <HeaderAction Icon={Filter} label={t.action_filter} eventId="athletes.filter.open" />
@@ -193,8 +210,6 @@ export function AthletesView({
             </button>
           </div>
         </header>
-
-        {stats && <RosterStatsStrip stats={stats} t={t} />}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SportFilters
@@ -223,23 +238,53 @@ export function AthletesView({
         {athletes.length === 0 ? (
           <EmptyState filtered={isFiltered} onClear={() => onChangeSport(null)} t={t} />
         ) : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {athletes.map((a) => (
-              <li key={a.id}>
-                <AthleteCard
+          <div className="flex flex-col gap-2">
+            {/* Cabecera de columnas: los rótulos se dicen UNA vez. */}
+            <div className={cn('hidden px-4', ROW_GRID)}>
+              <ColLabel>{t.stat_total}</ColLabel>
+              <ColLabel>{t.card_load}</ColLabel>
+              <ColLabel>{t.card_compliance}</ColLabel>
+              <ColLabel>{t.card_next}</ColLabel>
+              <ColLabel>{t.stat_active}</ColLabel>
+              <span />
+            </div>
+
+            <ul className="flex flex-col gap-2">
+              {athletes.map((a) => (
+                <AthleteRow
+                  key={a.id}
                   athlete={a}
-                  selected={a.id === selectedAthleteId}
+                  expanded={a.id === expandedAthleteId}
+                  alert={attentionByAthlete.get(a.id) ?? null}
+                  detail={a.id === expandedAthleteId ? detail : null}
+                  week={a.id === expandedAthleteId ? week : null}
+                  isDetailLoading={isDetailLoading}
+                  isWeekLoading={isWeekLoading}
                   now={now}
                   t={t}
-                  onSelect={() => onSelectAthlete(a.id)}
+                  td={dict.detail}
+                  onToggle={() => onToggleAthlete(a.id)}
                 />
-              </li>
-            ))}
-          </ul>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
 
-      <AthleteDetailPanel detail={detail} isLoading={isDetailLoading} now={now} t={dict.detail} />
+      <CoachSidebar
+        attention={attention}
+        pendingRequests={pendingRequests}
+        ownedGroups={ownedGroups}
+        stats={stats}
+        expandedAthleteId={expandedAthleteId}
+        requestsHref={requestsHref}
+        groupsHref={groupsHref}
+        billingHref={billingHref}
+        groupHref={groupHref}
+        onToggleAthlete={onToggleAthlete}
+        t={t}
+        requestsDict={dict.requests}
+      />
     </div>
   );
 }
@@ -265,7 +310,7 @@ function HeaderAction({
   );
 }
 
-/** Chips de deporte: salen del roster real, con su recuento. */
+/** Chips de deporte: salen del roster real, con su baldosa y su recuento. */
 function SportFilters({
   sportFilters,
   activeSport,
@@ -289,17 +334,16 @@ function SportFilters({
             data-event-id="athletes.list.filter_sport"
             onClick={() => onChangeSport(f.code)}
             className={cn(
-              'flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+              'flex items-center gap-2 rounded-full py-1 pr-3 text-xs font-semibold transition-colors',
+              f.code ? 'pl-1' : 'pl-3.5',
               active
-                ? 'border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                ? 'border border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]'
                 : 'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
             )}
           >
-            {f.code && (
-              <SportGlyph name={sportGlyphForCode(f.code)} size={14} className="shrink-0" />
-            )}
+            {f.code && <SportTile sport={f.code} size={22} className="rounded-full" />}
             {f.code === null ? allLabel : f.label}
-            <span className="font-mono text-3xs tabular-nums opacity-70">{f.count}</span>
+            <span className="font-mono text-3xs tabular-nums opacity-60">{f.count}</span>
           </button>
         );
       })}
@@ -307,72 +351,37 @@ function SportFilters({
   );
 }
 
-function RosterStatsStrip({
-  stats,
-  t,
-}: {
-  stats: NonNullable<AthletesViewProps['stats']>;
-  t: RosterDict;
-}) {
-  const items = [
-    {
-      label: t.stat_total,
-      value: String(stats.total),
-      hint: `${stats.newThisMonth} ${t.stat_total_hint}`,
-    },
-    {
-      label: t.stat_active,
-      value: String(stats.active),
-      hint: `${Math.round((stats.active / Math.max(stats.total, 1)) * 100)} % ${t.stat_active_hint}`,
-    },
-    {
-      label: t.stat_risk,
-      value: String(stats.atRisk),
-      hint: t.stat_risk_hint,
-      tone: stats.atRisk > 0 ? 'var(--color-danger)' : undefined,
-      Icon: AlertTriangle,
-    },
-    {
-      label: t.stat_payment,
-      value: String(stats.pendingPayment),
-      hint: formatEur(stats.pendingPaymentCents),
-      tone: stats.pendingPayment > 0 ? 'var(--color-warn)' : undefined,
-      Icon: CreditCard,
-    },
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] lg:grid-cols-4">
-      {items.map(({ label, value, hint, tone, Icon }) => (
-        <div key={label} className="flex flex-col gap-1 bg-[color:var(--color-surface)] px-4 py-3">
-          <span className="flex items-center gap-1.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {Icon && <Icon size={12} strokeWidth={2} style={tone ? { color: tone } : undefined} />}
-            {label}
-          </span>
-          <span
-            className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[color:var(--color-text-strong)]"
-            style={tone ? { color: tone } : undefined}
-          >
-            {value}
-          </span>
-          <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function AthleteCard({
+/**
+ * Una fila del roster y, desplegada bajo ella, su ficha completa.
+ *
+ * El carril de color de la izquierda se enciende SOLO cuando esa persona tiene un aviso.
+ * Pintarlo siempre —verde para quien va bien— convierte la columna en una guirnalda y
+ * deja de señalar nada: lo que se ve es lo que se sale de lo normal.
+ */
+function AthleteRow({
   athlete,
-  selected,
+  expanded,
+  alert,
+  detail,
+  week,
+  isDetailLoading,
+  isWeekLoading,
   now,
   t,
-  onSelect,
+  td,
+  onToggle,
 }: {
   athlete: AthletesViewProps['athletes'][number];
-  selected: boolean;
+  expanded: boolean;
+  alert: AttentionItem | null;
+  detail: AthletesViewProps['detail'];
+  week: AthleteWeek | null;
+  isDetailLoading: boolean;
+  isWeekLoading: boolean;
   now: Date;
   t: RosterDict;
-  onSelect: () => void;
+  td: DetailDict;
+  onToggle: () => void;
 }) {
   const pct = compliancePct(athlete.completedSessions, athlete.plannedSessions);
   const deviation = formatLoadDeviation(athlete.weeklyLoad, athlete.plannedLoad);
@@ -380,107 +389,468 @@ function AthleteCard({
   const next = formatNextSession(athlete.nextSessionAtUtc, now);
 
   return (
-    // Tarjeta COMPACTA. La anterior gastaba cinco filas y ~185 px para decir muy poco:
-    // todo a 10-12 px, así que con 24 atletas no se leía nada de un vistazo. Ahora son
-    // tres zonas y ~125 px, y lo que manda —las dos cifras y el aviso— va grande.
-    <button
-      type="button"
-      aria-pressed={selected}
-      data-event-id="athletes.list.select"
-      onClick={onSelect}
+    <li
       className={cn(
-        'flex w-full flex-col gap-2.5 rounded-[14px] border px-4 py-3 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-        selected
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
-          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] hover:border-[color:var(--color-label)]',
+        'relative overflow-hidden rounded-[14px] border bg-[color:var(--color-surface)] transition-colors',
+        expanded
+          ? 'border-[color:var(--color-text-strong)]'
+          : 'border-[color:var(--color-border)] hover:border-[color:var(--color-label)]',
       )}
     >
-      {/* Identidad. El deporte va como distintivo SOBRE el avatar en vez de como icono
-          suelto de 13 px en una línea de texto: se ve, y libera la segunda línea. */}
-      <div className="flex items-center gap-2.5">
-        <span className="relative shrink-0">
-          <Avatar name={athlete.name} size={42} />
-          <span className="absolute -bottom-0.5 -right-0.5 flex size-[19px] items-center justify-center rounded-full border-2 border-[color:var(--color-surface)] bg-[color:var(--color-surface-inset)]">
-            <SportGlyph
-              name={sportGlyphForCode(athlete.sport)}
-              size={12}
-              className="text-[color:var(--color-text-strong)]"
-            />
-          </span>
-        </span>
+      {alert && (
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-[3px]"
+          style={{ background: HEALTH_COLOR[alert.level] }}
+        />
+      )}
 
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-            {athlete.name}
-          </span>
-          <span className="flex items-center gap-1.5 text-2xs text-[color:var(--color-text-muted)]">
-            {athlete.planName} · {formatEur(athlete.planPriceCents)}
-            {t.card_per_month}
-            {athlete.sikuGrade && (
-              <span className="rounded bg-[color:var(--color-surface-inset)] px-1.5 font-bold text-[color:var(--color-text-strong)]">
-                {athlete.sikuGrade}
-              </span>
-            )}
-          </span>
-        </span>
-
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          {athlete.paymentOverdue && (
-            <span
-              title={t.card_overdue}
-              className="flex size-[26px] items-center justify-center rounded-full bg-[color:var(--color-surface-inset)]"
-            >
-              <CreditCard size={15} strokeWidth={2} style={{ color: 'var(--color-warn)' }} />
+      <button
+        type="button"
+        aria-expanded={expanded}
+        data-event-id="athletes.list.select"
+        onClick={onToggle}
+        className={cn(
+          'w-full px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]',
+          'flex flex-col gap-3 md:items-center md:gap-3',
+          ROW_GRID,
+        )}
+      >
+        {/* Identidad */}
+        <span className="flex min-w-0 items-center gap-3">
+          <AthleteAvatar name={athlete.name} sport={athlete.sport} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[15px] font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+              {athlete.name}
             </span>
-          )}
-          <StatusDot status={athlete.status} />
+            <span className="flex items-center gap-1.5 truncate text-2xs text-[color:var(--color-text-muted)]">
+              {athlete.planName} · {formatEur(athlete.planPriceCents)}
+              {t.card_per_month}
+              {athlete.paymentOverdue && (
+                <CreditCard
+                  size={12}
+                  strokeWidth={2.2}
+                  aria-label={t.card_overdue}
+                  style={{ color: 'var(--color-warn)' }}
+                />
+              )}
+              {athlete.sikuGrade && (
+                <span className="rounded bg-[color:var(--color-surface-inset)] px-1.5 font-bold text-[color:var(--color-text-strong)]">
+                  {athlete.sikuGrade}
+                </span>
+              )}
+            </span>
+          </span>
         </span>
-      </div>
 
-      {/* Las tres cosas que se miran al escanear el roster, a tamaño de titular. */}
-      <div className="flex items-end gap-3">
-        <span className="flex flex-col">
+        {/* Carga: la cifra grande, el plan pequeño debajo y la desviación en color. */}
+        <span className="flex items-baseline gap-1.5 md:flex-col md:items-start md:gap-0">
           <span className="flex items-baseline gap-1">
-            <span className="font-[family-name:var(--font-display)] text-[22px] font-extrabold leading-none text-[color:var(--color-text-strong)]">
+            <span className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
               {athlete.weeklyLoad}
             </span>
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
-              /{athlete.plannedLoad}
-            </span>
             {deviation && (
-              <span className="text-xs font-extrabold" style={{ color: HEALTH_COLOR[devLevel] }}>
+              <span
+                className="text-2xs font-extrabold leading-none"
+                style={{ color: HEALTH_COLOR[devLevel] }}
+              >
                 {deviation}
               </span>
             )}
           </span>
-          <span className="mt-0.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {t.card_load}
+          <span className="text-2xs text-[color:var(--color-label)] md:mt-1">
+            {athlete.plannedLoad} {t.card_load_plan}
           </span>
         </span>
 
-        <span className="flex flex-col">
+        {/* Cumplimiento */}
+        <span className="flex items-baseline gap-1.5 md:flex-col md:items-start md:gap-0">
           <span
-            className="font-[family-name:var(--font-display)] text-[22px] font-extrabold leading-none"
+            className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums"
             style={{ color: HEALTH_COLOR[complianceLevel(pct)] }}
           >
-            {pct}%
+            {pct} %
           </span>
-          <span className="mt-0.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {t.card_compliance}
+          <span className="text-2xs text-[color:var(--color-label)] md:mt-1">
+            {athlete.completedSessions}/{athlete.plannedSessions}
           </span>
         </span>
 
-        <span className="ml-auto flex flex-col items-end">
-          <span className="text-[15px] font-extrabold leading-none text-[color:var(--color-text-strong)]">
-            {next ?? t.card_no_next_short}
-          </span>
-          <span className="mt-0.5 font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {t.card_next}
-          </span>
+        {/* Próxima sesión */}
+        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+          {next ?? (
+            <span className="font-semibold text-[color:var(--color-label)]">
+              {t.card_no_next_short}
+            </span>
+          )}
         </span>
+
+        <StatusChip status={athlete.status} />
+
+        <ChevronDown
+          size={16}
+          strokeWidth={2.2}
+          aria-hidden
+          className={cn(
+            'hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
+            expanded && 'rotate-180',
+          )}
+        />
+      </button>
+
+      {expanded && (
+        <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
+          {isDetailLoading || !detail ? (
+            <div className="flex min-h-[160px] items-center justify-center">
+              <Spinner size="md" className="text-[color:var(--color-primary)]" />
+            </div>
+          ) : (
+            <AthleteRecord
+              detail={detail}
+              week={week}
+              isWeekLoading={isWeekLoading}
+              now={now}
+              t={td}
+              onClose={onToggle}
+            />
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
+ * La ficha desplegada. Dos columnas en pantalla ancha: a la izquierda LO QUE VA A PASAR
+ * (la semana en curso, que es sobre lo que se actúa) y a la derecha LO QUE HAY FIRMADO
+ * (temporada, plan y pagos). Las acciones cierran abajo, a lo ancho.
+ */
+function AthleteRecord({
+  detail,
+  week,
+  isWeekLoading,
+  now,
+  t,
+  onClose,
+}: {
+  detail: NonNullable<AthletesViewProps['detail']>;
+  week: AthleteWeek | null;
+  isWeekLoading: boolean;
+  now: Date;
+  t: DetailDict;
+  onClose: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="flex min-w-0 flex-col gap-2">
+          <ColLabel>{t.section_week}</ColLabel>
+          <WeekStrip week={week} isLoading={isWeekLoading} now={now} t={t} />
+        </section>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <SeasonBlock detail={detail} t={t} />
+          <PlanBlock detail={detail} t={t} />
+        </div>
       </div>
 
-      <LoadBar actual={athlete.weeklyLoad} planned={athlete.plannedLoad} />
+      <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--color-border)] pt-3">
+        <RecordAction
+          Icon={ClipboardList}
+          label={t.action_assign_plan}
+          eventId="athletes.detail.assign_plan"
+        />
+        <RecordAction
+          Icon={CalendarPlus}
+          label={t.action_schedule}
+          eventId="athletes.detail.schedule"
+        />
+        <RecordAction Icon={LineChart} label={t.action_report} eventId="athletes.detail.report" />
+        <RecordAction
+          Icon={MessageCircle}
+          label={t.message}
+          eventId="athletes.detail.message"
+          primary
+        />
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto text-2xs font-bold text-[color:var(--color-text-muted)] underline hover:text-[color:var(--color-text-strong)]"
+        >
+          {t.close}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * La semana en curso, siete columnas pase lo que pase. Descanso PLANIFICADO y día vacío
+ * se pintan distinto porque son cosas distintas: uno es una decisión del entrenador y el
+ * otro un hueco por llenar.
+ */
+function WeekStrip({
+  week,
+  isLoading,
+  now,
+  t,
+}: {
+  week: AthleteWeek | null;
+  isLoading: boolean;
+  now: Date;
+  t: DetailDict;
+}) {
+  if (isLoading || !week) {
+    return (
+      <div className="flex h-[132px] items-center justify-center rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+        <Spinner size="sm" className="text-[color:var(--color-primary)]" />
+      </div>
+    );
+  }
+
+  const hoy = now.toISOString().slice(0, 10);
+  const cumplido = week.totals.plannedTss
+    ? Math.round((week.totals.loadTss / week.totals.plannedTss) * 100)
+    : null;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-7 gap-1.5">
+        {week.days.map((day, i) => {
+          const esHoy = day.dateUtc.slice(0, 10) === hoy;
+          return (
+            <div
+              key={day.dateUtc}
+              className={cn(
+                'flex min-h-[112px] flex-col gap-1 rounded-[10px] border p-1.5',
+                esHoy
+                  ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]'
+                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
+              )}
+            >
+              <span className="flex items-baseline justify-between px-0.5">
+                <ColLabel className={esHoy ? 'text-[color:var(--color-text-strong)]' : undefined}>
+                  {DIAS[i]}
+                </ColLabel>
+                {day.loadTss > 0 && (
+                  <span className="font-mono text-3xs tabular-nums text-[color:var(--color-label)]">
+                    {day.loadTss}
+                  </span>
+                )}
+              </span>
+
+              {day.rest && (
+                <span className="rounded-[6px] bg-[color:var(--color-surface-inset)] px-1.5 py-1 text-3xs font-bold text-[color:var(--color-label)]">
+                  {t.week_rest}
+                </span>
+              )}
+
+              {day.sessions.map((s) => (
+                <span
+                  key={s.id}
+                  title={s.summary}
+                  className={cn(
+                    'flex min-w-0 flex-col gap-1 rounded-[6px] border-l-2 bg-[color:var(--color-surface-inset)] px-1.5 py-1',
+                    s.done ? 'opacity-60' : '',
+                  )}
+                  style={{ borderLeftColor: 'var(--color-text-strong)' }}
+                >
+                  <span className="flex items-center gap-1">
+                    <SportTile sport={s.sport} size={15} className="rounded-[4px]" />
+                    <span className="truncate text-3xs font-bold text-[color:var(--color-text-strong)]">
+                      {s.durationMin} {t.minutes}
+                    </span>
+                  </span>
+                  <span className="truncate text-3xs leading-tight text-[color:var(--color-text-muted)]">
+                    {s.title}
+                  </span>
+                </span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-2xs text-[color:var(--color-text-muted)]">
+        <span>
+          <strong className="text-[color:var(--color-text-strong)]">{week.totals.sessions}</strong>{' '}
+          {t.week_sessions}
+        </span>
+        <span>
+          <strong className="text-[color:var(--color-text-strong)]">{week.totals.minutes}</strong>{' '}
+          {t.week_minutes}
+        </span>
+        <span>
+          <strong className="text-[color:var(--color-text-strong)]">{week.totals.loadTss}</strong>{' '}
+          {t.week_load}
+          {cumplido !== null && ` · ${cumplido} % ${t.week_of_plan}`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SeasonBlock({
+  detail,
+  t,
+}: {
+  detail: NonNullable<AthletesViewProps['detail']>;
+  t: DetailDict;
+}) {
+  if (!detail.season) {
+    // Sin temporada la acción que toca es crearla, no esconder el bloque.
+    return (
+      <section className="flex flex-col gap-2">
+        <ColLabel>{t.section_season}</ColLabel>
+        <div className="flex flex-col items-start gap-2 rounded-[12px] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
+          <span className="text-xs text-[color:var(--color-text-muted)]">{t.season_none}</span>
+          <button
+            type="button"
+            data-event-id="athletes.detail.create_season"
+            className="rounded-full bg-[color:var(--color-primary)] px-3.5 py-2 text-2xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
+          >
+            {t.season_create}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const season = detail.season;
+  const avance = Math.min(100, Math.round((season.weekIndex / season.weekCount) * 100));
+
+  return (
+    <section className="flex flex-col gap-2">
+      <ColLabel>{t.section_season}</ColLabel>
+      <div className="flex flex-col gap-2.5 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+            {season.name}
+          </span>
+          <span className="shrink-0 rounded-full bg-[color:var(--color-primary-soft)] px-2.5 py-0.5 text-2xs font-bold text-[color:var(--color-text-strong)]">
+            {season.phase}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-2xs text-[color:var(--color-text-muted)]">
+          <span>
+            {t.season_week} {season.weekIndex} {t.season_of} {season.weekCount}
+          </span>
+          <span className="font-bold text-[color:var(--color-text-strong)]">{avance} %</span>
+        </div>
+        <span className="relative block h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--color-primary)]"
+            style={{ width: `${avance}%` }}
+          />
+        </span>
+
+        {/* El objetivo solo se pinta si está declarado: nada de "—". */}
+        {season.targetEventName && (
+          <span className="flex items-center gap-2 text-2xs text-[color:var(--color-text-muted)]">
+            <Flag size={12} strokeWidth={2} className="shrink-0" />
+            {season.targetEventName}
+            {season.targetEventDateUtc &&
+              ` · ${new Date(season.targetEventDateUtc).toLocaleDateString('es-ES', {
+                day: 'numeric',
+                month: 'short',
+              })}`}
+          </span>
+        )}
+
+        <button
+          type="button"
+          data-event-id="athletes.detail.open_season"
+          className="flex items-center gap-1.5 pt-0.5 text-2xs font-bold text-[color:var(--color-text-strong)] hover:opacity-80"
+        >
+          {t.view_plan}
+          <ChevronRight size={13} strokeWidth={2.4} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function PlanBlock({
+  detail,
+  t,
+}: {
+  detail: NonNullable<AthletesViewProps['detail']>;
+  t: DetailDict;
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <ColLabel>{t.section_plan}</ColLabel>
+      <div className="flex flex-col gap-2 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+              {detail.planName}
+            </div>
+            <div className="truncate text-2xs text-[color:var(--color-text-muted)]">
+              {detail.planFocus}
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            <div className="font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-text-strong)]">
+              {formatEur(detail.revenueTotalCents)}
+            </div>
+            <div className="text-3xs text-[color:var(--color-label)]">{t.billed}</div>
+          </div>
+        </div>
+
+        <ul className="flex flex-col gap-1 border-t border-[color:var(--color-border)] pt-2">
+          {detail.payments.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-2 text-2xs">
+              <span className="text-[color:var(--color-text-muted)]">
+                {new Date(p.dateUtc).toLocaleDateString('es-ES', {
+                  day: 'numeric',
+                  month: 'short',
+                })}
+              </span>
+              <span className="ml-auto font-bold text-[color:var(--color-text-strong)]">
+                {formatEur(p.amountCents)}
+              </span>
+              <span
+                className="rounded-md bg-[color:var(--color-surface-inset)] px-1.5 py-0.5 text-3xs font-bold"
+                style={{
+                  color: p.status === 'paid' ? 'var(--color-success)' : 'var(--color-warn)',
+                }}
+              >
+                {p.status === 'paid' ? t.paid : t.payment_pending}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function RecordAction({
+  Icon,
+  label,
+  eventId,
+  primary,
+}: {
+  Icon: typeof ClipboardList;
+  label: string;
+  eventId: string;
+  primary?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      data-event-id={eventId}
+      className={cn(
+        'flex items-center gap-1.5 rounded-full px-3.5 py-2 text-2xs font-bold transition-colors',
+        primary
+          ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] hover:opacity-90'
+          : 'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+      )}
+    >
+      <Icon size={13} strokeWidth={2} />
+      {label}
     </button>
   );
 }
@@ -496,7 +866,7 @@ function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-[16px] border border-dashed border-[color:var(--color-border)] px-6 py-14 text-center">
-      <Users size={26} strokeWidth={1.6} className="text-[color:var(--color-label)]" />
+      <UserPlus size={26} strokeWidth={1.6} className="text-[color:var(--color-label)]" />
       <Text className="text-sm font-semibold text-[color:var(--color-text-strong)]">
         {filtered ? t.empty_filtered_title : t.empty_title}
       </Text>
@@ -518,321 +888,229 @@ function EmptyState({
   );
 }
 
-function AthleteDetailPanel({
-  detail,
-  isLoading,
-  now,
+// ─── Barra lateral: la lista de trabajo ─────────────────────────────
+
+/**
+ * Lo que la lista no puede contestar de un vistazo. Cuatro bloques en el orden en que un
+ * entrenador los atiende: quién tiene un problema, quién quiere entrar, qué falta por
+ * cobrar y qué grupos llevas.
+ */
+function CoachSidebar({
+  attention,
+  pendingRequests,
+  ownedGroups,
+  stats,
+  expandedAthleteId,
+  requestsHref,
+  groupsHref,
+  billingHref,
+  groupHref,
+  onToggleAthlete,
   t,
+  requestsDict,
 }: {
-  detail: AthletesViewProps['detail'];
-  isLoading: boolean;
-  now: Date;
-  t: DetailDict;
+  attention: AttentionItem[];
+  pendingRequests: AthletesViewProps['pendingRequests'];
+  ownedGroups: AthletesViewProps['ownedGroups'];
+  stats: AthletesViewProps['stats'];
+  expandedAthleteId: string | null;
+  requestsHref: string;
+  groupsHref: string;
+  billingHref: string;
+  groupHref: (groupId: string) => string;
+  onToggleAthlete: (athleteId: string) => void;
+  t: RosterDict;
+  requestsDict: AthletesDict['requests'];
 }) {
   return (
-    <aside
-      aria-label={t.panel_label}
-      className="h-fit rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 xl:sticky xl:top-6"
-    >
-      {isLoading && (
-        <div className="flex min-h-[300px] items-center justify-center">
-          <Spinner size="md" className="text-[color:var(--color-primary)]" />
-        </div>
-      )}
+    <aside className="flex h-fit flex-col gap-4 xl:sticky xl:top-6">
+      <SideCard
+        title={t.side_attention}
+        hint={attention.length > 0 ? t.side_attention_hint : undefined}
+        count={attention.length || undefined}
+      >
+        {attention.length === 0 ? (
+          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_attention_empty}</p>
+        ) : (
+          <ul className="-mx-1 flex flex-col">
+            {attention.map((item) => (
+              <li key={item.athleteId}>
+                <button
+                  type="button"
+                  data-event-id="athletes.attention.open"
+                  onClick={() => onToggleAthlete(item.athleteId)}
+                  aria-pressed={item.athleteId === expandedAthleteId}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-[10px] px-1 py-2 text-left transition-colors',
+                    item.athleteId === expandedAthleteId
+                      ? 'bg-[color:var(--color-surface-inset)]'
+                      : 'hover:bg-[color:var(--color-surface-muted)]',
+                  )}
+                >
+                  <SportTile sport={item.sport} size={26} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                      {item.name}
+                    </span>
+                    <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
+                      {reasonLabel(item.reason, t)}
+                      {item.alsoCount > 0 &&
+                        ` · +${item.alsoCount} ${
+                          item.alsoCount === 1 ? t.reason_also_one : t.reason_also_many
+                        }`}
+                    </span>
+                  </span>
+                  {item.value && (
+                    <span
+                      className="ml-auto shrink-0 text-xs font-extrabold tabular-nums"
+                      style={{ color: HEALTH_COLOR[item.level] }}
+                    >
+                      {item.value}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SideCard>
 
-      {!isLoading && !detail && (
-        <div className="flex min-h-[300px] flex-col items-center justify-center gap-2 text-center">
-          <ArrowRight
-            size={22}
-            strokeWidth={1.8}
-            className="rotate-180 text-[color:var(--color-label)] xl:rotate-0"
-          />
-          <Text tone="muted" className="text-xs">
-            {t.placeholder}
-          </Text>
-        </div>
-      )}
+      <SideCard
+        title={t.side_requests}
+        count={pendingRequests.length || undefined}
+        href={pendingRequests.length > 0 ? requestsHref : undefined}
+        action={t.side_requests_action}
+        eventId="athletes.requests.open"
+      >
+        {pendingRequests.length === 0 ? (
+          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_requests_empty}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {pendingRequests.map((r) => (
+              <li key={r.id} className="flex items-center gap-2.5">
+                <SportTile sport={r.sport} size={26} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                    {r.name}
+                  </span>
+                  <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
+                    {r.target.kind === 'group' && r.target.groupName
+                      ? `${requestsDict.target_group} ${r.target.groupName}`
+                      : requestsDict.target_coaching}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SideCard>
 
-      {!isLoading && detail && <DetailBody detail={detail} now={now} t={t} />}
+      <SideCard
+        title={t.side_billing}
+        href={stats && stats.pendingPayment > 0 ? billingHref : undefined}
+        action={t.side_billing_action}
+        eventId="athletes.billing.open"
+      >
+        {stats && stats.pendingPayment > 0 ? (
+          <div className="flex items-baseline gap-2">
+            <span
+              className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none"
+              style={{ color: 'var(--color-warn)' }}
+            >
+              {formatEur(stats.pendingPaymentCents)}
+            </span>
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
+              {stats.pendingPayment} {t.side_billing_athletes}
+            </span>
+          </div>
+        ) : (
+          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_billing_empty}</p>
+        )}
+      </SideCard>
+
+      <SideCard
+        title={t.side_groups}
+        href={groupsHref}
+        action={t.side_groups_action}
+        eventId="athletes.groups.open"
+      >
+        {ownedGroups.length === 0 ? (
+          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_groups_empty}</p>
+        ) : (
+          <ul className="-mx-1 flex flex-col">
+            {ownedGroups.map((g) => (
+              <li key={g.id}>
+                <Link
+                  href={groupHref(g.id)}
+                  data-event-id="athletes.groups.manage"
+                  className="flex items-center gap-2.5 rounded-[10px] px-1 py-2 transition-colors hover:bg-[color:var(--color-surface-muted)]"
+                >
+                  <SportTile sport={g.sport} size={26} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                      {g.name}
+                    </span>
+                    <span className="text-3xs text-[color:var(--color-text-muted)]">
+                      {g.memberCount} {t.side_members}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    size={14}
+                    strokeWidth={2.2}
+                    className="ml-auto shrink-0 text-[color:var(--color-label)]"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SideCard>
     </aside>
   );
 }
 
-function DetailBody({
-  detail,
-  now,
-  t,
-}: {
-  detail: NonNullable<AthletesViewProps['detail']>;
-  now: Date;
-  t: DetailDict;
-}) {
-  const pct = compliancePct(detail.completedSessions, detail.plannedSessions);
-  const max = Math.max(...detail.last7dLoad, 1);
-  const dias = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        <Avatar name={detail.name} size={56} />
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[color:var(--color-text-strong)]">
-            {detail.name}
-          </h2>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[color:var(--color-text-muted)]">
-            <SportGlyph name={sportGlyphForCode(detail.sport)} size={13} />@{detail.handle}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        {[
-          { v: String(detail.monthlySessions), l: t.stat_sessions },
-          { v: String(detail.weeklyLoad), l: t.stat_load },
-          { v: `${pct} %`, l: t.stat_compliance, c: HEALTH_COLOR[complianceLevel(pct)] },
-          { v: `${detail.streakDays}`, l: t.stat_streak },
-        ].map(({ v, l, c }) => (
-          <div
-            key={l}
-            className="rounded-[12px] border border-[color:var(--color-border)] px-3 py-2.5"
-          >
-            <div
-              className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[color:var(--color-text-strong)]"
-              style={c ? { color: c } : undefined}
-            >
-              {v}
-            </div>
-            <div className="text-2xs text-[color:var(--color-text-muted)]">{l}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* TEMPORADA. Es lo que faltaba para poder entrenar a alguien desde aquí: sin
-          fase, semana y objetivo, el panel solo decía cuánto paga y cuánto ha nadado. */}
-      <section className="flex flex-col gap-2">
-        <SectionLabel>{t.section_season}</SectionLabel>
-        {detail.season ? (
-          <div className="flex flex-col gap-2.5 rounded-[12px] border border-[color:var(--color-border)] p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
-                {detail.season.name}
-              </span>
-              <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2.5 py-0.5 text-2xs font-bold text-[color:var(--color-text-strong)]">
-                {detail.season.phase}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 text-2xs text-[color:var(--color-text-muted)]">
-              <span>
-                {t.season_week} {detail.season.weekIndex} {t.season_of} {detail.season.weekCount}
-              </span>
-              <span className="font-bold text-[color:var(--color-text-strong)]">
-                {Math.round((detail.season.weekIndex / detail.season.weekCount) * 100)} %
-              </span>
-            </div>
-            <span className="relative block h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
-              <span
-                className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--color-primary)]"
-                style={{
-                  width: `${Math.min(100, Math.round((detail.season.weekIndex / detail.season.weekCount) * 100))}%`,
-                }}
-              />
-            </span>
-
-            {/* El objetivo solo se pinta si está declarado: nada de "—". */}
-            {detail.season.targetEventName && (
-              <span className="flex items-center gap-2 text-2xs text-[color:var(--color-text-muted)]">
-                <Flag size={12} strokeWidth={2} className="shrink-0" />
-                {t.season_target}: {detail.season.targetEventName}
-                {detail.season.targetEventDateUtc &&
-                  ` · ${new Date(detail.season.targetEventDateUtc).toLocaleDateString('es-ES', {
-                    day: 'numeric',
-                    month: 'short',
-                  })}`}
-              </span>
-            )}
-
-            <ActionRow
-              Icon={ChevronRight}
-              label={t.view_plan}
-              eventId="athletes.detail.open_season"
-            />
-          </div>
-        ) : (
-          // Sin temporada la acción que toca es crearla, no esconder el bloque.
-          <div className="flex flex-col items-start gap-2 rounded-[12px] border border-dashed border-[color:var(--color-border)] p-3">
-            <span className="text-xs text-[color:var(--color-text-muted)]">{t.season_none}</span>
-            <button
-              type="button"
-              data-event-id="athletes.detail.create_season"
-              className="rounded-full bg-[color:var(--color-primary)] px-3.5 py-2 text-2xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
-            >
-              {t.season_create}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <SectionLabel>{t.section_plan}</SectionLabel>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-sm font-bold text-[color:var(--color-text-strong)]">
-              {t.plan_prefix} {detail.planName}
-            </div>
-            <div className="text-2xs text-[color:var(--color-text-muted)]">{detail.planFocus}</div>
-          </div>
-          <div className="text-right">
-            <div className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[color:var(--color-text-strong)]">
-              {formatEur(detail.revenueTotalCents)}
-            </div>
-            <div className="text-2xs text-[color:var(--color-text-muted)]">{t.billed}</div>
-          </div>
-        </div>
-        <ul className="flex flex-col gap-1">
-          {detail.payments.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-[color:var(--color-text-muted)]">
-                {new Date(p.dateUtc).toLocaleDateString('es-ES', {
-                  day: 'numeric',
-                  month: 'short',
-                })}
-              </span>
-              <span className="ml-auto font-semibold text-[color:var(--color-text-strong)]">
-                {formatEur(p.amountCents)}
-              </span>
-              <span
-                className="rounded-md px-1.5 py-0.5 text-3xs font-bold"
-                style={{
-                  background: 'var(--color-surface-inset)',
-                  color: p.status === 'paid' ? 'var(--color-success)' : 'var(--color-warn)',
-                }}
-              >
-                {p.status === 'paid' ? t.paid : t.payment_pending}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <SectionLabel>{t.section_load}</SectionLabel>
-        {/* Con etiqueta de día y con el máximo escrito: en el diseño era un gráfico sin
-            eje ni escala, o sea una mancha. */}
-        <div className="flex items-end gap-1.5" style={{ height: 72 }}>
-          {detail.last7dLoad.map((v, i) => (
-            <div key={dias[i]} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                title={`${dias[i]}: ${v}`}
-                className="w-full rounded-t-[3px]"
-                style={{
-                  height: Math.max(2, (v / max) * 52),
-                  background: v === max ? 'var(--color-text-strong)' : 'var(--color-surface-inset)',
-                }}
-              />
-              <span className="text-3xs text-[color:var(--color-label)]">{dias[i]}</span>
-            </div>
-          ))}
-        </div>
-        <div className="text-2xs text-[color:var(--color-text-muted)]">
-          {t.load_max} {max} TSS
-        </div>
-      </section>
-
-      {detail.upcomingSessions.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <SectionLabel>{t.section_upcoming}</SectionLabel>
-          {detail.upcomingSessions.map((s) => (
-            <div
-              key={s.id}
-              className="flex items-center gap-3 rounded-[12px] border border-[color:var(--color-border)] px-3 py-2.5"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-inset)] text-2xs font-bold uppercase text-[color:var(--color-text-strong)]">
-                {new Date(s.startsAtUtc)
-                  .toLocaleDateString('es-ES', { weekday: 'short' })
-                  .slice(0, 3)}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-[color:var(--color-text-strong)]">
-                  {s.title}
-                </span>
-                <span className="block text-2xs text-[color:var(--color-text-muted)]">
-                  {s.durationMin} {t.minutes}
-                </span>
-              </span>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <section className="flex flex-col gap-2">
-        <SectionLabel>{t.section_actions}</SectionLabel>
-        <ActionRow
-          Icon={ClipboardList}
-          label={t.action_assign_plan}
-          eventId="athletes.detail.assign_plan"
-          boxed
-        />
-        <ActionRow
-          Icon={CalendarPlus}
-          label={t.action_schedule}
-          eventId="athletes.detail.schedule"
-          boxed
-        />
-        <ActionRow
-          Icon={LineChart}
-          label={t.action_report}
-          eventId="athletes.detail.report"
-          boxed
-        />
-      </section>
-
-      <button
-        type="button"
-        data-event-id="athletes.detail.message"
-        className="flex items-center justify-center gap-2 rounded-[10px] bg-[color:var(--color-primary)] px-4 py-3 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
-      >
-        <MessageCircle size={15} strokeWidth={2} />
-        {t.message}
-      </button>
-    </div>
-  );
-}
-
-/** Fila de acción del panel: icono, etiqueta y chevrón. `boxed` la enmarca. */
-function ActionRow({
-  Icon,
-  label,
+/** Tarjeta de la barra lateral: título, recuento opcional y un enlace de cierre. */
+function SideCard({
+  title,
+  hint,
+  count,
+  href,
+  action,
   eventId,
-  boxed,
+  children,
 }: {
-  Icon: typeof ClipboardList;
-  label: string;
-  eventId: string;
-  boxed?: boolean;
+  title: string;
+  hint?: string;
+  count?: number;
+  href?: string;
+  action?: string;
+  eventId?: string;
+  children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      data-event-id={eventId}
-      className={cn(
-        'flex w-full items-center gap-2.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-colors',
-        boxed
-          ? 'rounded-[10px] border border-[color:var(--color-border)] px-3 py-2.5 hover:bg-[color:var(--color-surface-muted)]'
-          : 'pt-1 hover:opacity-80',
-      )}
-    >
-      <Icon size={15} strokeWidth={1.9} className="shrink-0" />
-      {label}
-      <ChevronRight size={14} strokeWidth={2} className="ml-auto text-[color:var(--color-label)]" />
-    </button>
-  );
-}
+    <section className="rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
+      <div className="mb-2.5 flex items-baseline gap-2">
+        <ColLabel>{title}</ColLabel>
+        {count !== undefined && (
+          <span className="rounded-full bg-[color:var(--color-text-strong)] px-1.5 text-3xs font-bold leading-[15px] text-[color:var(--color-surface)]">
+            {count}
+          </span>
+        )}
+        {hint && <span className="ml-auto text-3xs text-[color:var(--color-label)]">{hint}</span>}
+      </div>
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
       {children}
-    </span>
+
+      {href && action && (
+        <Link
+          href={href}
+          data-event-id={eventId}
+          className="mt-3 flex items-center gap-1 text-2xs font-bold text-[color:var(--color-text-strong)] hover:opacity-80"
+        >
+          {action}
+          <ChevronRight size={13} strokeWidth={2.4} />
+        </Link>
+      )}
+    </section>
   );
 }

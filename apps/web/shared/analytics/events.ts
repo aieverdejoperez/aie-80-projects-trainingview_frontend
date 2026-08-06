@@ -451,6 +451,147 @@ export const Events = {
     category: 'analytics',
     description: 'Coach changed the athlete filter on the season list.',
   },
+  // ── Sección ATLETAS (roster del entrenador: todos, grupos, solicitudes) ──
+  'athletes.import.open': {
+    category: 'analytics',
+    description: 'Coach opened the roster import flow.',
+  },
+  'athletes.filter.open': {
+    category: 'analytics',
+    description: 'Coach opened the roster filter panel.',
+  },
+  'athletes.create.open': {
+    category: 'analytics',
+    description: 'Coach opened the add-athlete flow.',
+  },
+  'athletes.list.select': {
+    category: 'analytics',
+    description: 'Coach expanded an athlete row to see the full record.',
+  },
+  'athletes.attention.open': {
+    category: 'analytics',
+    description: 'Coach opened an athlete from the attention worklist.',
+  },
+  'athletes.requests.open': {
+    category: 'analytics',
+    description: 'Coach opened the pending requests from the roster sidebar.',
+  },
+  'athletes.billing.open': {
+    category: 'analytics',
+    description: 'Coach opened billing from the roster sidebar.',
+  },
+  'athletes.group.select_member': {
+    category: 'analytics',
+    description: 'Coach expanded a group member row to see their record.',
+  },
+  'athletes.group.open_athlete': {
+    category: 'analytics',
+    description: 'Coach jumped from a group member to their athlete record.',
+  },
+  'athletes.list.sort': {
+    category: 'analytics',
+    description: 'Coach changed the roster sort criterion.',
+  },
+  'athletes.list.filter_sport': {
+    category: 'analytics',
+    description: 'Coach filtered the roster by sport.',
+  },
+  'athletes.list.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading the roster after an error.',
+  },
+  'athletes.detail.message': {
+    category: 'analytics',
+    description: 'Coach started a message to the selected athlete.',
+  },
+  'athletes.detail.assign_plan': {
+    category: 'analytics',
+    description: 'Coach opened the assign-training-plan flow for an athlete.',
+  },
+  'athletes.detail.schedule': {
+    category: 'analytics',
+    description: 'Coach opened the schedule-session flow for an athlete.',
+  },
+  'athletes.detail.report': {
+    category: 'analytics',
+    description: 'Coach opened the full report of an athlete.',
+  },
+  'athletes.detail.create_season': {
+    category: 'analytics',
+    description: 'Coach started planning a season for an athlete without one.',
+  },
+  'athletes.detail.open_season': {
+    category: 'analytics',
+    description: 'Coach opened the season of an athlete from the detail panel.',
+  },
+  'athletes.groups.create': {
+    category: 'analytics',
+    description: 'Coach opened the create-group flow.',
+  },
+  'athletes.detail.view_plan': {
+    category: 'analytics',
+    description: 'Coach opened the training plan of the selected athlete.',
+  },
+  'athletes.groups.change_scope': {
+    category: 'analytics',
+    description: 'Coach switched between owned groups and discoverable groups.',
+  },
+  'athletes.groups.manage': {
+    category: 'analytics',
+    description: 'Coach opened the management view of a group they own.',
+  },
+  'athletes.groups.join': {
+    category: 'analytics',
+    description: 'Coach requested to join a group.',
+  },
+  'athletes.groups.open': {
+    category: 'analytics',
+    description: 'Coach opened the detail of a group.',
+  },
+  'athletes.group.sort_members': {
+    category: 'analytics',
+    description: 'Coach changed the sort of the group member table.',
+  },
+  'athletes.group.search_members': {
+    category: 'analytics',
+    description: 'Coach searched inside the group member table.',
+  },
+  'athletes.group.invite': {
+    category: 'analytics',
+    description: 'Coach opened the invite flow from a group detail.',
+  },
+  'athletes.group.settings': {
+    category: 'analytics',
+    description: 'Coach opened the settings of a group.',
+  },
+  'athletes.group.message_all': {
+    category: 'analytics',
+    description: 'Coach started a message to the whole group.',
+  },
+  'athletes.group.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading a group detail after an error.',
+  },
+  'athletes.groups.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading groups after an error.',
+  },
+  'athletes.requests.accept': {
+    category: 'analytics',
+    description: 'Coach accepted an incoming athlete request.',
+  },
+  'athletes.requests.reject': {
+    category: 'analytics',
+    description: 'Coach rejected an incoming athlete request.',
+  },
+  'athletes.requests.invite': {
+    category: 'analytics',
+    description: 'Coach opened the invite-athlete flow from the requests screen.',
+  },
+  'athletes.requests.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading requests after an error.',
+  },
   // F2: editor jerárquico
   'planning.season.back': {
     category: 'analytics',
