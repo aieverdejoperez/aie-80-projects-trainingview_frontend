@@ -5,6 +5,7 @@ import type { Locale } from "../locales";
 
 export interface SportsCatalogDict {
 	tabs: {
+		types: string;
 		sports: string;
 		disciplines: string;
 		exercises: string;
@@ -219,6 +220,7 @@ export interface SportsCatalogDict {
 export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
 	es: {
 		tabs: {
+			types: "Tipos",
 			sports: "Deportes",
 			disciplines: "Modalidades",
 			exercises: "Variantes de ejercicios",
