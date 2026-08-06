@@ -416,3 +416,27 @@ export function resolveActiveSection(
 export function isRouteActive(pathname: string, route: string): boolean {
   return pathMatchesRoute(stripLocale(pathname), route);
 }
+
+/**
+ * Id del sub-item activo. NO vale `isRouteActive` por item: ese hace match por PREFIJO,
+ * que es lo correcto para la sección primaria —«Atletas» tiene que seguir encendida
+ * dentro de sus hijas— pero en la sub-navegación enciende también al padre, porque la
+ * ruta del padre es prefijo de la de sus hijas. Resultado observado: «Todos» y «Grupos»
+ * marcados a la vez, y el usuario sin saber dónde está.
+ *
+ * Gana el match MÁS ESPECÍFICO (la ruta más larga), igual que hace
+ * `resolveActiveSection` entre secciones. Devuelve `null` si no casa ninguno.
+ */
+export function resolveActiveSubItemId(
+  pathname: string,
+  items: readonly { id: string; route: string }[],
+): string | null {
+  const p = stripLocale(pathname);
+  let best: { id: string; len: number } | null = null;
+  for (const item of items) {
+    if (!pathMatchesRoute(p, item.route)) continue;
+    const len = item.route.length;
+    if (!best || len > best.len) best = { id: item.id, len };
+  }
+  return best?.id ?? null;
+}
