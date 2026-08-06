@@ -404,10 +404,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 								>
 									<td colSpan={4} className="px-4 py-3">
 										<div
-											className="flex items-start justify-between gap-6"
+											className="flex flex-col gap-2"
 											style={{ paddingLeft: `${row.depth * 1.25}rem` }}
 										>
-											{/* Izquierda: Ejercicios (Filtro Grueso) */}
+											{/* Ejercicios */}
 											<div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
 												<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
 													<div className="flex items-center gap-2">
@@ -464,107 +464,65 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 														{dExercises.map((e) => {
 															const allVForE = exerciseVariants.rows.filter((v) => v.exerciseId === e.id);
 															return (
-																<div key={e.id} className="flex flex-col gap-1.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2">
-																	<div className="flex items-center justify-between">
+																<details key={e.id} className="group flex flex-col gap-1.5 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 p-2 [&_summary::-webkit-details-marker]:hidden">
+																	<summary className="flex cursor-pointer items-center justify-between list-none">
 																		<div className="flex items-center gap-1.5">
-																			<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
-																			<button type="button" onClick={(ev) => { ev.stopPropagation(); openEdit("exercise", e); }} className="text-xs font-semibold text-[color:var(--color-text-strong)] hover:text-[color:var(--color-primary)] hover:underline text-left">
+																			<Icon name="chevron-right" size={12} className="text-[color:var(--color-text-muted)] transition-transform group-open:rotate-90" />
+																			<span className="text-xs font-semibold text-[color:var(--color-text-strong)] group-hover:text-[color:var(--color-primary)]">
 																				{e.name}
+																			</span>
+																		</div>
+																		<div className="flex items-center gap-2">
+																			<button type="button" onClick={(ev) => { ev.preventDefault(); openEdit("exercise", e); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
+																				Editar
+																			</button>
+																			<button type="button" onClick={(ev) => { ev.preventDefault(); openCreate("exerciseVariant", { exerciseId: e.id }); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
+																				+ Variante
 																			</button>
 																		</div>
-																		<button type="button" onClick={(ev) => { ev.stopPropagation(); openCreate("exerciseVariant", { exerciseId: e.id }); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
-																			+ Variante
-																		</button>
-																	</div>
-																	{allVForE.length > 0 ? (
-																		<div className="flex flex-wrap gap-1.5 pl-3">
-																			{allVForE.map(v => {
+																	</summary>
+																	<div className="flex flex-col gap-2 pl-4 pt-2 border-t border-[color:var(--color-border-soft)] mt-1">
+																		{allVForE.length > 0 ? (
+																			allVForE.map(v => {
 																				const isActive = v.disciplineIds?.includes(discipline.id);
+																				const vFactors = factors.rows.filter(f => v.requiredFactorIds?.includes(f.id));
 																				return (
-																				<button
-																					key={v.id}
-																					type="button"
-																					onClick={(ev) => { ev.stopPropagation(); openEdit("exerciseVariant", v); }}
-																					className={cn("inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium transition-colors hover:border-[color:var(--color-primary)]", isActive ? "border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs" : "border-dashed border-[color:var(--color-border-soft)] bg-transparent text-[color:var(--color-text-faint)]")}
-																					title={isActive ? "Asignada a esta modalidad" : "No asignada a esta modalidad"}
-																				>
-																					{v.name}
-																				</button>
-																			)})}
-																		</div>
-																	) : (
-																		<div className="pl-3 text-[10px] italic text-[color:var(--color-text-faint)]">Sin variantes</div>
-																	)}
-																</div>
+																					<details key={v.id} className="group/variant flex flex-col gap-1 rounded border border-[color:var(--color-border-soft)]/50 bg-[color:var(--color-surface)] p-1.5 [&_summary::-webkit-details-marker]:hidden">
+																						<summary className="flex cursor-pointer items-center justify-between list-none">
+																							<div className="flex items-center gap-1.5">
+																								<Icon name="chevron-right" size={10} className="text-[color:var(--color-text-muted)] transition-transform group-open/variant:rotate-90" />
+																								<span className={cn("text-[10px] font-medium", isActive ? "text-[color:var(--color-text-strong)]" : "text-[color:var(--color-text-faint)] line-through")}>
+																									{v.name}
+																								</span>
+																							</div>
+																							<button type="button" onClick={(ev) => { ev.preventDefault(); openEdit("exerciseVariant", v); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
+																								Editar
+																							</button>
+																						</summary>
+																						{vFactors.length > 0 ? (
+																							<div className="flex flex-col gap-1 pl-4 pt-1 border-t border-[color:var(--color-border-soft)]/50 mt-1">
+																								<span className="text-[9px] font-bold uppercase text-[color:var(--color-text-muted)] tracking-wider">Factores</span>
+																								<div className="flex flex-wrap gap-1">
+																									{vFactors.map(f => (
+																										<span key={f.id} className="inline-flex items-center rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-[9px] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
+																											{f.name}
+																										</span>
+																									))}
+																								</div>
+																							</div>
+																						) : (
+																							<div className="pl-4 pt-1 pb-1 text-[9px] italic text-[color:var(--color-text-faint)]">Sin factores</div>
+																						)}
+																					</details>
+																				);
+																			})
+																		) : (
+																			<div className="text-[10px] italic text-[color:var(--color-text-faint)] pb-1">Sin variantes</div>
+																		)}
+																	</div>
+																</details>
 															);
 														})}
-													</div>
-												)}
-											</div>
-
-											{/* Derecha: Métricas */}
-											<div className="flex flex-1 flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
-												<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-2">
-													<div className="flex items-center gap-2">
-														<Icon
-															name="activity"
-															size={14}
-															className="text-[color:var(--color-primary-deep)]"
-														/>
-														<span className="font-mono text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]">
-															Métricas ({dMetrics.length})
-														</span>
-													</div>
-													<button
-														type="button"
-														onClick={(e) => {
-															e.stopPropagation();
-															if (discipline)
-																openEdit(
-																	"discipline",
-																	discipline,
-																	"assign_metrics",
-																);
-														}}
-														className="inline-flex h-6 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[10px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] shadow-2xs"
-													>
-														<Icon name="pencil" size={10} strokeWidth={2.5} />{" "}
-														Editar
-													</button>
-												</div>
-												{dMetrics.length === 0 ? (
-													<div className="flex items-center gap-2 py-1">
-														<span className="text-2xs italic text-[color:var(--color-text-muted)]">
-															Sin métricas asignadas
-														</span>
-														<button
-															type="button"
-															onClick={(e) => {
-																e.stopPropagation();
-																if (discipline)
-																	openEdit(
-																		"discipline",
-																		discipline,
-																		"assign_metrics",
-																	);
-															}}
-															className="inline-flex h-5 items-center gap-1 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-1.5 text-[9px] font-bold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
-														>
-															<Icon name="plus" size={10} strokeWidth={2.5} />{" "}
-															Asignar
-														</button>
-													</div>
-												) : (
-													<div className="flex flex-wrap gap-1.5 pt-1">
-														{dMetrics.map((m) => (
-															<span
-																key={m.id}
-																className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]"
-															>
-																<span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary-deep)]" />
-																{m.name}
-															</span>
-														))}
 													</div>
 												)}
 											</div>
@@ -731,7 +689,18 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 												</button>
 											</>
 										)}
-										{row.type === "discipline" && <></>}
+										{row.type === "discipline" && (
+											<button
+												type="button"
+												onClick={(e) => {
+													e.stopPropagation();
+													openEdit("discipline", row.entity!, "assign_metrics");
+												}}
+												className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+											>
+												<Icon name="activity" size={12} strokeWidth={2.5} /> Asignar métricas
+											</button>
+										)}
 										{row.type === "exercise" && (
 											<button
 												type="button"
