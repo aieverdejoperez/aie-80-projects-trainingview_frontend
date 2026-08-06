@@ -138,6 +138,7 @@ export function SportsCatalogFormModal({
 	// `null` = sin color (estado real del dominio). Cadena = lo que hay escrito en el
 	// campo hex, válido o no: la validación es del schema al guardar, no del teclado.
 	const [colorHex, setColorHex] = useState<string | null>(null);
+	const [type, setType] = useState<"Deportiva" | "Generica" | "Profesional">("Deportiva");
 	const [sportId, setSportId] = useState("");
 	const [categoryId, setCategoryId] = useState("");
 	const [disciplineId, setDisciplineId] = useState("");
@@ -189,6 +190,7 @@ export function SportsCatalogFormModal({
 			setName("name" in editing ? editing.name : "");
 			setCode("code" in editing ? editing.code : "");
 			setColorHex("colorHex" in editing ? editing.colorHex : null);
+			setType("type" in editing ? (editing.type as any) : "Deportiva");
 			setSportId("sportId" in editing ? editing.sportId : "");
 			setCategoryId("categoryId" in editing ? editing.categoryId : "");
 			setMeasure("measure" in editing ? editing.measure : "");
@@ -236,6 +238,13 @@ export function SportsCatalogFormModal({
 					typeof initialData.colorHex === "string"
 					? initialData.colorHex
 					: null,
+			);
+			setType(
+				initialData &&
+					"type" in initialData &&
+					typeof initialData.type === "string"
+					? (initialData.type as any)
+					: "Deportiva",
 			);
 			setSportId(
 				initialData &&
@@ -329,6 +338,7 @@ export function SportsCatalogFormModal({
 				name,
 				code,
 				colorHex,
+				type,
 				sportId,
 				categoryId,
 				disciplineId,
@@ -515,6 +525,21 @@ export function SportsCatalogFormModal({
 											: "Formato #RRGGBB. El backend lo guarda en mayúsculas."}
 								</p>
 							</Field>
+						)}
+
+						{entity === "sport" && showNameAndCode && (
+							<SelectField
+								label="Tipo"
+								value={type}
+								onChange={(val) => setType(val as any)}
+								disabled={submitting}
+								placeholder="Selecciona el tipo…"
+								options={[
+									{ value: "Deportiva", label: "Deportiva" },
+									{ value: "Generica", label: "Genérica (Alimentación, Fisioterapia...)" },
+									{ value: "Profesional", label: "Profesional (Pruebas, Biomecánica...)" },
+								]}
+							/>
 						)}
 
 						{/* Deporte (discipline · exercise) */}

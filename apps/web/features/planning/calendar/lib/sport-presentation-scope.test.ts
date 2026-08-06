@@ -52,6 +52,7 @@ describe('una modalidad dada de baja conserva su identidad', () => {
     id: 'a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
     code: 'ciclismo',
     name: 'Ciclismo',
+    type: 'Deportiva',
     isActive: false,
     colorHex: DE_BAJA_COLOR,
   };

@@ -87,7 +87,7 @@ describe('toChip · el color del catálogo llega hasta la cajita', () => {
 
   const resolveFromCatalog = buildSportPresentationResolver({
     sports: [
-      { id: SPORT_ID, code: 'running', name: 'Carrera', isActive: true, colorHex: CATALOG_COLOR },
+      { id: SPORT_ID, code: 'running', name: 'Carrera', type: 'Deportiva', isActive: true, colorHex: CATALOG_COLOR },
     ],
     disciplines: [
       { id: DISCIPLINE_ID, sportId: SPORT_ID, code: 'trail', name: 'Trail', isActive: true },

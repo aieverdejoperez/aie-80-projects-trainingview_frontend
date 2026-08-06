@@ -93,7 +93,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 		items: [
 			{
 				id: "sports-catalog",
-				label: "Catálogo de deportes",
+				label: "Catálogo de actividades",
 				route: ADMIN_ROUTES.sportsCatalog(),
 				icon: "trophy",
 			},

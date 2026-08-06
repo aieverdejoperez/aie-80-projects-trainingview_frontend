@@ -9,6 +9,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({
+	useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+	usePathname: () => "/admin/sports-catalog",
+}));
+
 vi.mock("@shared/utils/cn", () => ({
 	cn: (...classes: Array<string | false | null | undefined>) =>
 		classes.filter(Boolean).join(" "),
@@ -65,6 +70,7 @@ const SPORT_WITH_COLOR: Sport = {
 	id: "11111111-1111-1111-1111-111111111111",
 	name: "Ciclismo Indoor",
 	code: "ciclismo-indoor",
+	type: "Deportiva",
 	colorHex: "#FF6B35",
 	isActive: true,
 };
@@ -132,6 +138,7 @@ describe("SportsCatalogFormModal · color del deporte", () => {
 			name: "Ciclismo Indoor",
 			code: "ciclismo-indoor",
 			colorHex: "",
+			type: "Deportiva",
 		});
 	});
 
@@ -150,6 +157,7 @@ describe("SportsCatalogFormModal · color del deporte", () => {
 			name: "Padel",
 			code: "padel",
 			colorHex: null,
+			type: "Deportiva",
 		});
 	});
 
@@ -168,6 +176,7 @@ describe("SportsCatalogFormModal · color del deporte", () => {
 			name: "Ciclismo Indoor",
 			code: "ciclismo-indoor",
 			colorHex: "#00aa55",
+			type: "Deportiva",
 		});
 	});
 

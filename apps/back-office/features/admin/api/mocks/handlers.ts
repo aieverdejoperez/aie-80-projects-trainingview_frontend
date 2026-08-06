@@ -2376,6 +2376,7 @@ export const adminAuthHandlers = [
 								id: id || nextCatalogId(),
 								name,
 								code: slugifyCatalogCode(name),
+								type: "Deportiva",
 								colorHex: null,
 								isActive: true,
 							});
@@ -2972,6 +2973,7 @@ export const adminAuthHandlers = [
 		const body = (await request.json().catch(() => null)) as {
 			name?: string;
 			code?: string;
+			type?: "Deportiva" | "Generica" | "Profesional";
 			colorHex?: unknown;
 		} | null;
 		if (!body?.name?.trim() || !body.code?.trim()) {
@@ -2991,6 +2993,7 @@ export const adminAuthHandlers = [
 			id: nextCatalogId(),
 			name,
 			code: body.code.trim(),
+			type: body.type || "Deportiva",
 			colorHex: color.state === "valid" ? color.colorHex : null,
 			isActive: true,
 		};
@@ -3026,6 +3029,7 @@ export const adminAuthHandlers = [
 			const body = (await request.json().catch(() => null)) as {
 				name?: string;
 				code?: string;
+				type?: "Deportiva" | "Generica" | "Profesional";
 				colorHex?: unknown;
 			} | null;
 			const idx = MOCK_SPORTS.findIndex((s) => s.id === params.id);

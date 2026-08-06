@@ -54,7 +54,7 @@ export const navDict: Record<Locale, NavDict> = {
 			security: "Panel de seguridad",
 			"feature-flags": "Banderas de función",
 			dictionaries: "Diccionarios",
-			"sports-catalog": "Catálogo de deportes",
+			"sports-catalog": "Catálogo de actividades",
 			siku: "SIKU AI",
 			themes: "Temas y apariencia",
 			i18n: "i18n",

@@ -1,4 +1,4 @@
-﻿// Mock fixtures · Sports Catalog admin (Catálogo de deportes).
+// Mock fixtures · Sports Catalog admin (Catálogo de deportes).
 // Replican el shape real de BackofficeApi SportsCatalog (camelCase, GUIDs).
 // Datos coherentes entre sí: las disciplinas/ejercicios/factores referencian
 // los GUIDs de los deportes y categorías declarados aquí.
@@ -80,6 +80,7 @@ export const MOCK_SPORTS: Sport[] = [
 		id: SPORT_RUNNING,
 		name: "Running",
 		code: "running",
+		type: "Deportiva",
 		colorHex: null,
 		isActive: true,
 	},
@@ -87,6 +88,7 @@ export const MOCK_SPORTS: Sport[] = [
 		id: SPORT_CYCLING,
 		name: "Cycling",
 		code: "cycling",
+		type: "Deportiva",
 		colorHex: null,
 		isActive: true,
 	},
@@ -94,6 +96,7 @@ export const MOCK_SPORTS: Sport[] = [
 		id: SPORT_SWIMMING,
 		name: "Swimming",
 		code: "swimming",
+		type: "Deportiva",
 		colorHex: null,
 		isActive: true,
 	},
@@ -101,6 +104,7 @@ export const MOCK_SPORTS: Sport[] = [
 		id: SPORT_TRIATHLON,
 		name: "Triathlon",
 		code: "triathlon",
+		type: "Deportiva",
 		colorHex: null,
 		isActive: false,
 	},
@@ -108,6 +112,7 @@ export const MOCK_SPORTS: Sport[] = [
 		id: SPORT_STRENGTH,
 		name: "Strength",
 		code: "strength",
+		type: "Deportiva",
 		colorHex: null,
 		isActive: true,
 	},

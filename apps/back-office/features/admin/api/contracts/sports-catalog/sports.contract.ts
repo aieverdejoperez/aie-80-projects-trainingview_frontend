@@ -20,6 +20,7 @@ export const SportSchema = z
 		// añadiendo en paralelo y el schema es `.strict()`, así que sin default un
 		// listado todavía sin el campo reventaría la pantalla entera al parsear.
 		isActive: z.boolean().default(true),
+		type: z.enum(["Deportiva", "Generica", "Profesional"]).default("Deportiva"),
 	})
 	.strict();
 export type Sport = z.infer<typeof SportSchema>;
@@ -91,6 +92,7 @@ export const CreateSportRequestSchema = z
 		name: z.string().trim().min(1, "El nombre es obligatorio"),
 		code: CatalogCodeSchema,
 		colorHex: SportColorHexSchema,
+		type: z.enum(["Deportiva", "Generica", "Profesional"]).default("Deportiva"),
 	})
 	.strict();
 export type CreateSportRequest = z.infer<typeof CreateSportRequestSchema>;

@@ -39,6 +39,7 @@ export async function submitCatalogForm({
 	name,
 	code,
 	colorHex,
+	type,
 	sportId,
 	categoryId,
 	disciplineId,
@@ -61,6 +62,7 @@ export async function submitCatalogForm({
 	name: string;
 	code: string;
 	colorHex: string | null;
+	type: "Deportiva" | "Generica" | "Profesional";
 	sportId: string;
 	categoryId: string;
 	disciplineId: string;
@@ -71,7 +73,7 @@ export async function submitCatalogForm({
 	metricIds: string[];
 }) {
 	if (entity === "sport") {
-		const input = CreateSportRequestSchema.parse({ name, code, colorHex });
+		const input = CreateSportRequestSchema.parse({ name, code, colorHex, type });
 		if (editing) {
 			await updateSport({
 				...input,

@@ -53,7 +53,9 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 	} = catalog;
 
 	const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({
-		root_sports: true,
+		root_sports_Deportiva: true,
+		root_sports_Generica: true,
+		root_sports_Profesional: true,
 		root_metrics: true,
 		root_categories: true,
 	});
@@ -63,15 +65,18 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 	};
 
 	const tree = useMemo(() => {
-		// 1. Deportes -> Disciplinas & Ejercicios
-		const sportsNodes: ProNode[] = sports.rows.map((sport) => {
-			const sportColor = sport.colorHex;
-			const sportDisciplines = disciplines.rows.filter(
-				(d) => d.sportId === sport.id,
-			);
-			const sportExercises = exercises.rows.filter(
-				(e) => e.sportId === sport.id,
-			);
+		// 1. Deportes -> Disciplinas & Ejercicios agrupados por tipo
+		const allTypes = ["Deportiva", "Generica", "Profesional"];
+		const sportsRoots: ProNode[] = allTypes.map((sportType) => {
+			const typeSports = sports.rows.filter((s) => (s.type || "Deportiva") === sportType);
+			const sportsNodes: ProNode[] = typeSports.map((sport) => {
+				const sportColor = sport.colorHex;
+				const sportDisciplines = disciplines.rows.filter(
+					(d) => d.sportId === sport.id,
+				);
+				const sportExercises = exercises.rows.filter(
+					(e) => e.sportId === sport.id,
+				);
 
 			const disciplineChildren: ProNode[] = sportDisciplines.map((d) => {
 				return {
@@ -224,15 +229,17 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 			};
 		});
 
-		const sportsRoot: ProNode = {
-			id: "root_sports",
-			type: "root",
-			name: t.tabs.sports,
-			depth: 0,
-			entity: null,
-			entityType: null,
-			children: sportsNodes,
-		};
+			return {
+				id: `root_sports_${sportType}`,
+				type: "root",
+				name: sportType,
+				depth: 0,
+				entity: null,
+				entityType: null,
+				children: sportsNodes,
+				meta: { sportType }
+			};
+		});
 
 		// 2. Metrics
 		const metricsNodes: ProNode[] = metrics.rows.map((m) => ({
@@ -292,7 +299,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 			children: categoriesNodes,
 		};
 
-		return [sportsRoot, metricsRoot, categoriesRoot];
+		return [...sportsRoots, metricsRoot, categoriesRoot];
 	}, [
 		sports.rows,
 		disciplines.rows,
@@ -684,17 +691,16 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 								<td className="px-3 py-2 text-right">
 									<div className="flex items-center justify-end gap-2">
 										{/* Botones de "Añadir" en las cabeceras */}
-										{row.type === "root" && row.id === "root_sports" && (
+										{row.type === "root" && row.id.startsWith("root_sports_") && (
 											<button
 												type="button"
 												onClick={(e) => {
 													e.stopPropagation();
-													openCreate("sport");
+													openCreate("sport", { type: row.meta?.sportType });
 												}}
 												className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
 											>
-												<Icon name="plus" size={12} strokeWidth={2.5} /> Añadir
-												deporte
+												<Icon name="plus" size={12} strokeWidth={2.5} /> Añadir actividad
 											</button>
 										)}
 										{row.type === "sport" && (

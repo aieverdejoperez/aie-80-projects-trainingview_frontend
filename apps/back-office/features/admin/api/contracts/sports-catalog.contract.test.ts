@@ -135,6 +135,7 @@ describe("sports-catalog contract", () => {
 				name: "Running",
 				code: "running",
 				colorHex: "#FF6B35",
+				type: "Deportiva",
 			});
 			// Minúsculas: el backend normaliza a mayúsculas al persistir, así que aquí
 			// se aceptan tal cual en vez de rechazarlas o inventar otra normalización.
@@ -148,6 +149,7 @@ describe("sports-catalog contract", () => {
 				name: "Running",
 				code: "running",
 				colorHex: "#ff6b35",
+				type: "Deportiva",
 			});
 		});
 
@@ -176,6 +178,7 @@ describe("sports-catalog contract", () => {
 			).toEqual({
 				name: "Running",
 				code: "running",
+				type: "Deportiva",
 			});
 		});
 
@@ -215,6 +218,7 @@ describe("sports-catalog contract", () => {
 				id: SPORT_ID,
 				name: "Running",
 				code: "running",
+				type: "Deportiva",
 				colorHex: SPORT_COLOR_CLEAR,
 			});
 
@@ -223,6 +227,7 @@ describe("sports-catalog contract", () => {
 				id: SPORT_ID,
 				name: "Running",
 				code: "running",
+				type: "Deportiva",
 				colorHex: "",
 			});
 			// El backend lee `null` como "conserva el color actual": mandarlo aquí
@@ -243,12 +248,12 @@ describe("sports-catalog contract", () => {
 					201,
 				),
 			);
-			await createSport({ name: "Padel", code: "padel", colorHex: null });
+			await createSport({ name: "Padel", code: "padel", type: "Deportiva", colorHex: null });
 
 			const body = apiClientMock.post.mock.calls[0]?.[1]?.json;
 			// "No tiene color" no es lo mismo que "quítale el color": en el alta no hay
 			// nada que vaciar y la cadena vacía sobra.
-			expect(body).toEqual({ name: "Padel", code: "padel", colorHex: null });
+			expect(body).toEqual({ name: "Padel", code: "padel", type: "Deportiva", colorHex: null });
 			expect(body.colorHex).not.toBe(SPORT_COLOR_CLEAR);
 		});
 
@@ -268,11 +273,13 @@ describe("sports-catalog contract", () => {
 			await createSport({
 				name: "Running",
 				code: "running",
+				type: "Deportiva",
 				colorHex: "#ff6b35",
 			});
 			expect(apiClientMock.post.mock.calls[0]?.[1]?.json).toEqual({
 				name: "Running",
 				code: "running",
+				type: "Deportiva",
 				colorHex: "#ff6b35",
 			});
 		});

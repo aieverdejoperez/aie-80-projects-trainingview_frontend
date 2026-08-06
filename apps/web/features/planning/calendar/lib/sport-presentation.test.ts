@@ -16,6 +16,7 @@ const running: Sport = {
   id: 'a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'running',
   name: 'Carrera',
+  type: 'Deportiva',
   isActive: true,
   colorHex: RUNNING_COLOR,
 };
@@ -24,6 +25,7 @@ const cycling: Sport = {
   id: 'a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'ciclismo',
   name: 'Ciclismo',
+  type: 'Deportiva',
   isActive: true,
   colorHex: GRAVEL_COLOR,
 };
@@ -33,6 +35,7 @@ const aquathlon: Sport = {
   id: 'a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'acuatlon',
   name: 'Acuatlón',
+  type: 'Deportiva',
   isActive: true,
   colorHex: null,
 };
