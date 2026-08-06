@@ -31,6 +31,7 @@ export default function AdminBillingPage() {
 	useRequirePermission("billing.read");
 	const [data, setData] = useState<BillingAdmin | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState<Error | null>(null);
 	const [filterStatus, setFilterStatus] = useState<string>("all");
 	const [refundModal, setRefundModal] = useState<RefundRequest | null>(null);
 	const [overrideModal, setOverrideModal] = useState<{
@@ -41,8 +42,11 @@ export default function AdminBillingPage() {
 
 	async function reload() {
 		setLoading(true);
+		setError(null);
 		try {
 			setData(await fetchBillingAdmin());
+		} catch (err) {
+			setError(err instanceof Error ? err : new Error(String(err)));
 		} finally {
 			setLoading(false);
 		}
@@ -111,13 +115,28 @@ export default function AdminBillingPage() {
 		void reload();
 	}
 
-	if (loading || !data) {
+	if (loading) {
 		return (
 			<>
 				<div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
 					Cargando…
 				</div>
 			</>
+		);
+	}
+
+	if (error || !data) {
+		return (
+			<div className="flex h-32 flex-col items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+				<p>Error al cargar datos de suscripciones</p>
+				<button 
+					type="button" 
+					onClick={() => void reload()} 
+					className="rounded border border-[color:var(--color-primary-deep)] px-3 py-1 transition-colors hover:bg-[color:var(--color-primary-deep)] hover:text-white"
+				>
+					Reintentar
+				</button>
+			</div>
 		);
 	}
 
