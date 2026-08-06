@@ -18,6 +18,14 @@ export interface AthleteGroupDetailViewProps {
   isNotFound: boolean;
   now: Date;
   backHref: string;
+  /**
+   * Miembro con la ficha desplegada, o `null`. Uno a la vez, igual que en el roster: la
+   * tabla del grupo se lee comparando filas, y con tres fichas abiertas ya no hay tabla.
+   */
+  expandedMemberId: string | null;
+  /** Ficha del atleta en tu roster. Solo se ofrece para quien tiene `athleteId`. */
+  athleteHref: (athleteId: string) => string;
+  onToggleMember: (memberId: string) => void;
   onChangeSort: (sort: MemberSort) => void;
   onChangeQuery: (value: string) => void;
   onRetry: () => void;
