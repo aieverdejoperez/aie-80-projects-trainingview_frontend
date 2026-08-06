@@ -73,14 +73,14 @@ const LEVEL_LABEL: Record<V6Level, string> = {
 // Y ya no hay Z0: el vocabulario de la app son CINCO zonas, Z1-Z5. Lo que era Z0
 // (recuperación) es Z1, que es exactamente como se llama Z1 en el tema.
 
-/** Fondo suave + tinta legible a partir del token de la zona. */
+/**
+ * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
+ * (`WorkLine`) y que en el Figma. Antes la cabecera usaba un tinte al 22 % con anillo
+ * y el cuerpo el color pleno: el mismo Z2 se veía de dos maneras en la misma tarjeta.
+ */
 function resolveZone(zone: string) {
   const info = getZoneColorInfo(zone);
-  return {
-    fg: 'var(--color-text-strong)',
-    bg: `color-mix(in oklch, ${info.token} 22%, transparent)`,
-    ring: `color-mix(in oklch, ${info.token} 55%, transparent)`,
-  };
+  return { fg: 'var(--color-text-strong)', bg: info.token, ring: 'transparent' };
 }
 
 const STYLE_HUE: Record<string, string> = {
@@ -514,23 +514,15 @@ function StyleChip({ name }: { name: string }) {
   );
 }
 
+/**
+ * Matiz de la serie (Suave · Tec · Prog · Sprint). En el Figma es TEXTO gris al lado
+ * del estilo, no una pastilla de color: aquí llevaba cuatro `oklch()` escritos a mano
+ * que no son de ninguna paleta de la app y competían con el color de zona, que es el
+ * que de verdad hay que leer.
+ */
 function TypeBadge({ value }: { value: string }) {
-  const tone =
-    value === 'Sprint'
-      ? 'oklch(50% 0.20 25)'
-      : value === 'Tec'
-        ? 'oklch(50% 0.12 280)'
-        : value === 'Prog'
-          ? 'oklch(52% 0.14 60)'
-          : 'oklch(54% 0.06 235)';
   return (
-    <span
-      className="inline-flex h-5 items-center rounded-md px-1.5 text-2xs font-bold uppercase tracking-wider"
-      style={{
-        color: tone,
-        backgroundColor: `color-mix(in oklch, ${tone} 12%, transparent)`,
-      }}
-    >
+    <span className="shrink-0 text-2xs font-medium text-[color:var(--color-text-muted)]">
       {value}
     </span>
   );
@@ -1201,6 +1193,7 @@ function TreeNode({
         }}
         sportColor={sportColor}
         depth={depth}
+        grip={depth === 0}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
         {variantes.length > 0 && (

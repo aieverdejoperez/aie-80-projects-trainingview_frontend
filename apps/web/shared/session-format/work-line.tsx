@@ -200,9 +200,14 @@ export function WorkSet({
   variants?: WorkLineVM[];
   renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
 }) {
+  // Un nodo que solo agrupa (su volumen vive en la cabecera del bloque) no tiene nada
+  // que decir en su propia línea. Pintarla igual dejaba una franja gris vacía encima
+  // de las variantes, que es lo que se veía en "Bloque principal".
+  const hasOwnLine = Boolean(set.amount || set.note || set.zone || set.rest);
+
   return (
     <div className="flex min-w-0 flex-col gap-1.5 px-2.5 py-1">
-      <WorkLine line={set} renderChip={renderChip} />
+      {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
         <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-7 pr-2">
           {variants.map((variant) => (
