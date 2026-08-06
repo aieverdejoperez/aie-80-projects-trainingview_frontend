@@ -203,11 +203,31 @@ export const GroupMemberSchema = z
     name: z.string().min(1),
     avatarUrl: z.string().url().nullable(),
     role: GroupMemberRoleSchema,
+    /**
+     * `id` del atleta en TU roster cuando esta persona además entrena contigo, `null`
+     * cuando solo comparte grupo. Es lo que decide si desde el grupo se puede abrir su
+     * ficha o no: sin este campo la vista tendría que cruzar el roster por NOMBRE, que
+     * es exactamente como se acaba abriendo la ficha del Marc equivocado.
+     */
+    athleteId: z.string().min(1).nullable(),
+    /** `code` del catálogo deportivo: un grupo de triatlón tiene gente de tres deportes. */
+    sport: z.string().min(1),
     /** Sesiones completadas sobre planificadas en las últimas 4 semanas. */
     completedSessions: z.number().int().nonnegative(),
     plannedSessions: z.number().int().positive(),
     /** Volumen de la semana en la unidad del grupo (km, m o minutos). */
     weeklyVolume: z.number().nonnegative(),
+    /**
+     * Carga real y planificada (TSS) de los últimos 7 días. Mismo par que el roster:
+     * es lo que permite que la ficha desplegada de un miembro se lea igual que la de un
+     * atleta, con la misma barra y los mismos umbrales.
+     */
+    weeklyLoad: z.number().int().nonnegative(),
+    plannedLoad: z.number().int().positive(),
+    /** Próxima sesión programada, o `null` si no tiene ninguna. */
+    nextSessionAtUtc: z.string().datetime({ offset: true }).nullable(),
+    /** Volumen por día, de lunes a domingo. Longitud fija 7 (ver `last7dLoad`). */
+    last7dVolume: z.array(z.number().nonnegative()).length(7),
     joinedAtUtc: z.string().datetime({ offset: true }),
     lastActivityAtUtc: z.string().datetime({ offset: true }).nullable(),
   })

@@ -49,21 +49,73 @@ const NOMBRES = [
 ];
 
 /**
+ * Reparte un volumen semanal en siete días con dos de descanso. No es aleatorio: la
+ * semilla es el índice del miembro, así que la misma persona enseña siempre la misma
+ * semana y la pantalla no cambia de forma al recargar.
+ */
+function spreadWeek(total: number, seed: number): number[] {
+  const pesos = [0.14, 0.18, 0, 0.16, 0.12, 0.09, 0.31];
+  const rot = seed % 7;
+  return Array.from({ length: 7 }, (_, d) => Math.round(total * (pesos[(d + rot) % 7] ?? 0)));
+}
+
+/**
  * Miembros derivados del propio grupo (recuento e iniciales), no una lista suelta: así
  * la ficha nunca dice 42 miembros y enseña 5 con otros nombres que la tarjeta de al lado.
+ *
+ * Los primeros miembros son ATLETAS REALES de tu roster —los que comparten deporte con el
+ * grupo— y llevan su `athleteId`, sus cifras y su próxima sesión. Es lo que de verdad
+ * pasa: tu grupo de running lo forman tus atletas de running más gente de fuera. Sin
+ * esto, la ficha desplegada de un miembro tendría que inventarse una carga que luego
+ * contradice a la que el mismo nombre enseña en el roster.
  */
 function buildMembers(group: (typeof groupsFx)['groups'][number]) {
-  const total = Math.min(group.memberCount, NOMBRES.length);
+  const propios = athletesFx.athletes.filter((a) => a.sport === group.sport);
+  const total = Math.min(group.memberCount, propios.length + NOMBRES.length);
+
   return Array.from({ length: total }, (_, i) => {
     const planned = 12;
+    const propio = propios[i];
+    const role = i === 0 ? 'owner' : i === 1 ? 'coach' : 'member';
+    const weeklyVolume = Math.round(420 - i * 26 + (i % 3) * 14);
+
+    if (propio) {
+      return {
+        id: `${group.id}-m${i}`,
+        athleteId: propio.id,
+        name: propio.name,
+        avatarUrl: null,
+        role,
+        sport: propio.sport,
+        completedSessions: propio.completedSessions,
+        plannedSessions: propio.plannedSessions,
+        weeklyVolume,
+        weeklyLoad: propio.weeklyLoad,
+        plannedLoad: propio.plannedLoad,
+        nextSessionAtUtc: propio.nextSessionAtUtc,
+        last7dVolume: spreadWeek(weeklyVolume, i),
+        joinedAtUtc: agoIso(60 * 24 * (30 + i * 9)),
+        lastActivityAtUtc: agoIso(60 * (3 + i * 5)),
+      };
+    }
+
+    const completed = Math.max(4, planned - (((i - propios.length) * 3) % 7));
     return {
       id: `${group.id}-m${i}`,
-      name: NOMBRES[i],
+      athleteId: null,
+      name: NOMBRES[i - propios.length] ?? NOMBRES[0],
       avatarUrl: null,
-      role: i === 0 ? 'owner' : i === 1 ? 'coach' : 'member',
-      completedSessions: Math.max(4, planned - ((i * 3) % 7)),
+      role,
+      sport: group.sport,
+      completedSessions: completed,
       plannedSessions: planned,
-      weeklyVolume: Math.round(420 - i * 26 + (i % 3) * 14),
+      weeklyVolume,
+      // La carga se deriva del cumplimiento para que no se contradigan: quien completa
+      // más sesiones acumula más carga, no una cifra suelta pegada al lado.
+      weeklyLoad: Math.round((completed / planned) * 420),
+      plannedLoad: 420,
+      nextSessionAtUtc: i % 5 === 4 ? null : agoIso(-60 * (14 + i * 7)),
+      last7dVolume: spreadWeek(weeklyVolume, i),
       joinedAtUtc: agoIso(60 * 24 * (30 + i * 9)),
       lastActivityAtUtc: i % 7 === 6 ? null : agoIso(60 * (3 + i * 5)),
     };
