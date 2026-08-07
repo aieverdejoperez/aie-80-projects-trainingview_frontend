@@ -52,7 +52,7 @@ export function SessionZoneBar() {
           className="flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         />
 
-        <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
+        <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
           {formatMeters(metres)}
         </span>
       </div>

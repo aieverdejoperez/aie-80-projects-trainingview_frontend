@@ -9,6 +9,7 @@
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { RepeatRail } from '@/shared/session-format';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
@@ -64,6 +65,33 @@ export function SessionBlockCard({ block, index, total }: Props) {
   }, [block.nodes]);
   const allNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => block.nodes ?? [], [block.nodes]);
   const hasNodes = allNodes.length > 0;
+
+  /**
+   * La repetición del BLOQUE. Desplegado se pinta como carril VERTICAL a la izquierda del
+   * cuerpo, que es donde la pone el Figma 19520-16: la banda con el `2x` y su `d./3'`
+   * abraza todo lo que se repite, así se ve de un vistazo QUÉ abarca la repetición.
+   *
+   * En la cabecera, en línea, no abarcaba nada — era un chip suelto al lado del volumen y
+   * no había forma de saber si el `3x` multiplicaba una serie o las cinco de debajo.
+   */
+  /**
+   * Con la repetición movida al carril, un nodo que SÓLO tenía multiplicador y descanso
+   * deja la cabecera vacía: quedaba una barra con la casilla y el total, sin decir de qué
+   * bloque es. En ese caso manda el nombre del bloque.
+   */
+  const headerMudo = Boolean(
+    headerNode && !headerNode.volume && !headerNode.text && !headerNode.zone,
+  );
+
+  const blockRepeat =
+    headerNode && (headerNode.multiplier || headerNode.rest)
+      ? {
+          repeatLabel: headerNode.multiplier?.toLowerCase(),
+          restLabel: headerNode.rest
+            ? `${headerNode.rest.mode}./${headerNode.rest.value}`
+            : undefined,
+        }
+      : null;
 
   return (
     <article
@@ -121,20 +149,20 @@ export function SessionBlockCard({ block, index, total }: Props) {
               className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             />
           </button>
-        ) : headerNode ? (
-          <BlockHeaderRow blockId={block.id} node={headerNode} />
+        ) : headerNode && !headerMudo ? (
+          <BlockHeaderRow blockId={block.id} node={headerNode} hideRepeat={Boolean(blockRepeat)} />
         ) : (
           <button
             type="button"
             onClick={() => toggleExpanded(block.id)}
-            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-text-strong)]"
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-text-strong)]"
             aria-controls={`block-body-${block.id}`}
           >
             <span className="truncate">{block.label}</span>
-            <span className="flex items-center gap-1.5 text-2xs font-normal text-[color:var(--color-text-muted)]">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-[color:var(--color-text-muted)]">
               {block.duration_min != null && <>{block.duration_min}'</>}
               {block.intensity && (
-                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text)]">
+                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-xs text-[color:var(--color-text)]">
                   {block.intensity}
                 </span>
               )}
@@ -214,11 +242,31 @@ export function SessionBlockCard({ block, index, total }: Props) {
       {block.expanded && (
         <div
           id={`block-body-${block.id}`}
-          className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
+          // Sin marco ni fondo propios: la TARJETA es el bloque. El cuerpo llevaba borde
+          // superior, un gris al 40 % y 16 px de aire, así que dentro del recuadro de la
+          // tarjeta aparecía un segundo recuadro con el mismo contenido — el doble marco
+          // que se ve en el Figma 19520-16 que NO existe: allí la caja del bloque es una,
+          // y dentro van directamente las filas.
         >
-          {bodyNodes.length > 0 && (
-            <SessionBlockTree blockId={block.id} nodes={bodyNodes} sportColor={sportColor} />
-          )}
+          {bodyNodes.length > 0 &&
+            (blockRepeat ? (
+              // El carril arranca en el borde mismo de la tarjeta, sin caja intermedia.
+              <div className="flex items-stretch border-t border-[color:var(--color-border)]">
+                <RepeatRail block={blockRepeat} sportColor={sportColor} depth={0} />
+                <div className="min-w-0 flex-1 p-1.5">
+                  <SessionBlockTree
+                    blockId={block.id}
+                    nodes={bodyNodes}
+                    sportColor={sportColor}
+                    depthOffset={1}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="border-t border-[color:var(--color-border)] p-1.5">
+                <SessionBlockTree blockId={block.id} nodes={bodyNodes} sportColor={sportColor} />
+              </div>
+            ))}
 
           {!block.nodes && block.detail && (
             <p className="text-xs text-[color:var(--color-text)] leading-relaxed font-mono">

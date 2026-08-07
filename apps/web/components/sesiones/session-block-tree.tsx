@@ -592,7 +592,7 @@ function PaceTag({ value }: { value: string }) {
 function TotalChip({ value }: { value: string }) {
   return (
     <span
-      className="shrink-0 text-xs font-semibold tabular-nums text-[color:var(--color-text-muted)]"
+      className="shrink-0 text-[13px] font-semibold leading-4 tabular-nums text-[color:var(--color-text-muted)]"
       title="Volumen total calculado del subnodo"
     >
       = {value}
@@ -957,9 +957,16 @@ function ExerciseRowCells({
 export function BlockHeaderRow({
   blockId,
   node,
+  hideRepeat = false,
 }: {
   blockId: string;
   node: V6ExerciseNode;
+  /**
+   * Con el bloque DESPLEGADO, la repetición y su descanso se pintan en el carril vertical
+   * de la izquierda del cuerpo (Figma 19520-16), así que aquí sobran: dicho arriba y al
+   * lado sería el mismo dato dos veces.
+   */
+  hideRepeat?: boolean;
 }) {
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
   const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
@@ -993,10 +1000,10 @@ export function BlockHeaderRow({
     <div className="flex flex-1 flex-wrap items-center gap-[7px]">
       {/* Cantidad: repeticiones y volumen van JUNTOS y sin separador porque son una sola
           cifra (`12x` `100m` = 12×100m), aunque cada mitad se edite por su lado. */}
-      {(node.text || node.multiplier || node.volume) && (
+      {(node.text || (node.multiplier && !hideRepeat) || node.volume) && (
         <span className="flex shrink-0 items-center gap-1.5">
           {node.text && <RangeTag value={node.text} />}
-          {node.multiplier && (
+          {node.multiplier && !hideRepeat && (
             <EditPopover
               width={200}
               trigger={
@@ -1070,7 +1077,7 @@ export function BlockHeaderRow({
         </>
       )}
 
-      {node.rest && (
+      {node.rest && !hideRepeat && (
         <>
           <WorkSep />
           <EditPopover
@@ -1232,6 +1239,36 @@ function TreeNode({
     );
   }
 
+  /**
+   * Un nodo que SÓLO AGRUPA no abre carril ni caja.
+   *
+   * `m1-1-var` (el `info Variación` que cuelga las tres variantes) o cada ronda del bloque
+   * de 3× no repiten nada, no descansan nada y no tienen línea propia: son andamiaje del
+   * modelo, no algo que el entrenador haya escrito. Pintarlos como grupo abría un carril
+   * teñido de 56 px COMPLETAMENTE VACÍO delante de sus hijos —y encima pegado al carril del
+   * bloque, que sí dice algo—, así que se veían dos bandas iguales donde sólo una informa.
+   *
+   * Sus hijos suben al nivel del padre. Es también lo que hace el Figma 19520-16: dentro de
+   * la caja grande van directamente la caja que repite y la fila suelta, sin envoltorios
+   * intermedios.
+   */
+  const soloAgrupa = !repite && !toWorkLine(node).amount && variantes.length === 0;
+  if (soloAgrupa) {
+    return (
+      <>
+        {bloques.map((hijo) => (
+          <TreeNode
+            key={hijo.id}
+            node={hijo}
+            blockId={blockId}
+            depth={depth}
+            sportColor={sportColor}
+          />
+        ))}
+      </>
+    );
+  }
+
   // Grupo: su carril envuelve a todo lo que contiene.
   return (
     <div className="flex items-stretch overflow-hidden rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
@@ -1267,16 +1304,29 @@ export function SessionBlockTree({
   blockId,
   nodes,
   sportColor = 'var(--color-primary)',
+  depthOffset = 0,
 }: {
   blockId: string;
   nodes: ReadonlyArray<V6ExerciseNode>;
   /** Color del deporte de la sesión: es lo que tiñe los carriles, como en la biblioteca. */
   sportColor?: string;
+  /**
+   * Nivel de partida. Cuando el BLOQUE ya pinta su propio carril alrededor del árbol, sus
+   * hijos no son nivel 0: si arrancaran ahí, cada fila abriría un segundo carril de 56 px
+   * con el mismo tinte que el del bloque y se verían dos bandas iguales pegadas.
+   */
+  depthOffset?: number;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       {nodes.map((node) => (
-        <TreeNode key={node.id} node={node} blockId={blockId} depth={0} sportColor={sportColor} />
+        <TreeNode
+          key={node.id}
+          node={node}
+          blockId={blockId}
+          depth={depthOffset}
+          sportColor={sportColor}
+        />
       ))}
     </div>
   );
