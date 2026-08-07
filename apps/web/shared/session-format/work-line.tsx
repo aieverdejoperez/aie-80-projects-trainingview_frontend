@@ -116,7 +116,9 @@ export function WorkLine({
       key: 'rest',
       node: wrap(
         'rest',
-        <span className="shrink-0 text-xs font-medium text-[color:var(--color-text-muted)]">
+        // El descanso NO es un matiz: decide si la serie es aeróbica o de calidad, así
+        // que se lee con el mismo peso que la cantidad, no en gris de segunda fila.
+        <span className="shrink-0 text-xs font-bold text-[color:var(--color-text-strong)]">
           {line.rest}
         </span>,
       ),

@@ -134,6 +134,17 @@ export function SessionBlockCard({ block, index, total }: Props) {
           >
             <StructureSummary
               nodes={allNodes}
+              rail={
+                headerNode?.multiplier || headerNode?.rest
+                  ? {
+                      repeatLabel: headerNode.multiplier?.replace(/x$/i, '×'),
+                      restLabel: headerNode.rest
+                        ? `${headerNode.rest.mode}./${headerNode.rest.value}`
+                        : undefined,
+                    }
+                  : null
+              }
+              sportColor={sportColor}
               className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             />
           </button>
