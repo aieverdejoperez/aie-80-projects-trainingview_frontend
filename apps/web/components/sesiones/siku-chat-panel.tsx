@@ -15,7 +15,8 @@ import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
 import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
 import { diffBlocks } from '@tv/siku/tools';
-import { ArrowUp, Loader2, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { ArrowUp, Loader2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -47,19 +48,11 @@ function MessageBubble({
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]' : 'text-white',
+          isUser ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]' : 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]',
         )}
-        style={
-          isUser
-            ? undefined
-            : {
-                background:
-                  'linear-gradient(135deg, var(--color-accent), color-mix(in oklch, var(--color-accent) 60%, var(--color-primary-deep)))',
-              }
-        }
         aria-hidden
       >
-        {isUser ? 'M' : <Sparkles className="h-3.5 w-3.5" />}
+        {isUser ? 'M' : <BrandLogo className="h-4 w-4" />}
       </div>
       <div className="flex max-w-[78%] flex-col gap-1">
         <div
@@ -342,14 +335,10 @@ export function SikuChatPanel() {
       <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <div
-            className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow-[var(--shadow-sm)]"
-            style={{
-              background:
-                'linear-gradient(135deg, var(--color-accent), color-mix(in oklch, var(--color-accent) 60%, var(--color-primary-deep)))',
-            }}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
             aria-hidden
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <BrandLogo className="h-4 w-4" />
           </div>
           <div className="flex flex-col leading-tight">
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
@@ -415,7 +404,7 @@ export function SikuChatPanel() {
           {liveStreamingMsg && <MessageBubble msg={liveStreamingMsg} />}
           {chat.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <Sparkles className="h-6 w-6 text-[color:var(--color-accent)]" aria-hidden />
+              <BrandLogo className="h-8 w-8 opacity-80 grayscale" aria-hidden />
               <p className="text-sm text-[color:var(--color-text-muted)]">
                 Cuéntale a SIKU cómo quieres tu sesión y la generaremos respetando tus zonas y
                 material.
@@ -461,7 +450,7 @@ export function SikuChatPanel() {
             type="submit"
             disabled={!input.trim() || sikuStream.isStreaming}
             aria-label="Enviar mensaje"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
           >
             <ArrowUp className="h-4 w-4" aria-hidden />
           </button>

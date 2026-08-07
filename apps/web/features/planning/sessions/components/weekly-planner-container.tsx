@@ -136,11 +136,13 @@ function WeeklyPlannerBoard({
   const sportsQuery = useSportsQuery('selectable');
   const librarySportsList = useMemo(() => {
     if (sportsQuery.data && sportsQuery.data.length > 0) {
-      return sportsQuery.data.map((s) => ({
-        id: s.id,
-        label: s.name,
-        sportId: s.code,
-      }));
+      return sportsQuery.data
+        .filter((s) => s.type === 'Deportiva')
+        .map((s) => ({
+          id: s.id,
+          label: s.name,
+          sportId: s.code,
+        }));
     }
     return LIBRARY_SPORTS;
   }, [sportsQuery.data]);
@@ -347,26 +349,26 @@ function WeeklyPlannerBoard({
       // hero enseña un vacío honesto: antes se inventaba "Natación · mañana · 07:00 · 45 min",
       // que en producción habría enseñado una sesión que no existe.
       const nowHHmm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-      const upcoming = ordered.find(
+      const upcoming = ordered.filter(
         (s) =>
           s.status !== 'completed' &&
           s.status !== 'skipped' &&
           (s.date > todayISO || (s.date === todayISO && s.time >= nowHHmm)),
-      );
-      const next: WeeklyPlannerNextSessionVM | null = upcoming
-        ? {
-            title: upcoming.title ?? 'Sesión',
-            sportId: upcoming.sportId,
+      ).slice(0, 2);
+      const next: WeeklyPlannerNextSessionVM[] | null = upcoming.length > 0
+        ? upcoming.map((up) => ({
+            title: up.title ?? 'Sesión',
+            sportId: up.sportId,
             meta: [
-              upcoming.date === todayISO
+              up.date === todayISO
                 ? 'hoy'
-                : nextSessionDateFmt.format(new Date(`${upcoming.date}T00:00:00`)),
-              upcoming.time,
-              upcoming.durationMin ? `${upcoming.durationMin} min` : null,
+                : nextSessionDateFmt.format(new Date(`${up.date}T00:00:00`)),
+              up.time,
+              up.durationMin ? `${up.durationMin} min` : null,
             ]
               .filter(Boolean)
               .join(' · '),
-          }
+          }))
         : null;
 
       // CARGA DE LA SEMANA — todo calculado sobre las sesiones reales de la semana visible.

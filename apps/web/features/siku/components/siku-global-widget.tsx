@@ -1,11 +1,18 @@
 'use client';
 
-import { X, Sparkles } from 'lucide-react';
 import { useSikuStore } from '../store';
 import { SikuChatInterface } from './siku-chat-interface';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import { usePathname } from 'next/navigation';
+import { X } from 'lucide-react';
 
 export function SikuGlobalWidget() {
   const { isOpen, context, closeGlobalSiku, openGlobalSiku } = useSikuStore();
+  const pathname = usePathname();
+
+  // Ocultar si estamos en una ruta que ya tiene su propio SIKU widget especializado
+  // (evita duplicación del botón flotante en /plan o conflictos en /sessions/editor)
+  if (pathname?.includes('/plan') || pathname?.includes('/sessions/editor')) return null;
 
   return (
     <>
@@ -14,31 +21,31 @@ export function SikuGlobalWidget() {
         <button
           type="button"
           onClick={() => openGlobalSiku()}
-          className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/30 hover:scale-105 hover:shadow-emerald-500/50 transition-all"
+          className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all"
         >
-          <Sparkles size={24} />
+          <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
         </button>
       )}
 
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-slate-950/40 backdrop-blur-sm transition-opacity lg:hidden"
+          className="fixed inset-0 z-[100] bg-[color:var(--color-text-strong)]/20 backdrop-blur-sm transition-opacity lg:hidden"
           onClick={closeGlobalSiku}
         />
       )}
 
       {/* Drawer */}
       <div
-        className={`fixed inset-y-0 right-0 z-[100] w-full max-w-sm transform bg-[color:var(--color-surface)] shadow-2xl transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 right-0 z-[100] w-full max-w-sm transform bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } flex flex-col border-l border-[color:var(--color-border-soft)]`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md">
-              <Sparkles size={16} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
+              <BrandLogo className="h-6 w-6" />
             </div>
             <div>
               <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">

@@ -2,11 +2,12 @@
 
 import type React from 'react';
 import { useState } from 'react';
-import { Send, Sparkles } from 'lucide-react';
+import { Send } from 'lucide-react';
 import type { SikuContext } from '../store';
 import { useSikuStream } from '../api/queries/use-siku-stream';
 import { executeFrontendTool } from '../tool-bridge';
 import { useRouter } from 'next/navigation';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 
 interface SikuChatInterfaceProps {
   context: SikuContext;
@@ -62,8 +63,8 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
     >
       {mode === 'inline' && (
         <div className="flex items-center gap-2 p-4 border-b border-[color:var(--color-border-soft)]">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md">
-            <Sparkles size={16} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
+            <BrandLogo className="h-6 w-6" />
           </div>
           <h3 className="font-extrabold text-[color:var(--color-text-strong)]">SIKU Assistant</h3>
         </div>
@@ -75,7 +76,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
             <div
               className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm ${
                 m.role === 'user'
-                  ? 'bg-emerald-600 text-white rounded-tr-sm'
+                  ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
                   : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
               }`}
             >
@@ -91,9 +92,9 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                 <div className="whitespace-pre-wrap">{streamingText}</div>
               ) : (
                 <span className="flex gap-1 items-center h-5">
-                  <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                  <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                  <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-bounce" />
+                  <span className="h-1.5 w-1.5 bg-[color:var(--color-text-faint)] rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 bg-[color:var(--color-text-faint)] rounded-full animate-bounce [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 bg-[color:var(--color-text-faint)] rounded-full animate-bounce" />
                 </span>
               )}
             </div>
@@ -116,13 +117,13 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Pregúntale a SIKU..."
-            className="w-full rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 pr-12 text-sm text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 shadow-inner"
+            className="w-full rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 pr-12 text-sm text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-1 focus:ring-[color:var(--color-primary)] shadow-inner transition-colors"
             disabled={isStreaming}
           />
           <button
             type="submit"
             disabled={isStreaming || !input.trim()}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 bg-emerald-500 text-slate-950 rounded-full hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-full hover:brightness-95 disabled:opacity-50 transition-all"
           >
             <Send size={14} />
           </button>

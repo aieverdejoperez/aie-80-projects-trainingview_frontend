@@ -1234,34 +1234,51 @@ export function WeeklyPlannerView({
       <div className="grid h-[84px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 py-3">
         {/* LEFT: próxima sesión REAL — el chip lleva el icono y el color de su deporte.
             Si no hay ninguna pendiente no se inventa: se dice que no hay. */}
-        <div className="flex min-w-0 items-center gap-3">
-          {nextSession ? (
-            <span
-              className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
-              style={{ backgroundColor: resolveColor(nextSession.sportId ?? 'running') }}
-            >
-              <SportGlyph
-                name={getSportGlyph(nextSession.sportId ?? 'running') as never}
-                size={19}
-                className="text-white"
-              />
-            </span>
+        <div className="flex min-w-0 items-center gap-6">
+          {nextSession && nextSession.length > 0 ? (
+            nextSession.map((session, idx) => (
+              <div key={idx} className="flex min-w-0 items-center gap-3">
+                <span
+                  className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
+                  style={{ backgroundColor: resolveColor(session.sportId ?? 'running') }}
+                >
+                  <SportGlyph
+                    name={getSportGlyph(session.sportId ?? 'running') as never}
+                    size={19}
+                    className="text-white"
+                  />
+                </span>
+                <div className="flex flex-col overflow-hidden">
+                  <span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+                    {session.title}
+                  </span>
+                  <span className="truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                    PRÓXIMA SESIÓN
+                  </span>
+                  <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
+                    {session.meta}
+                  </span>
+                </div>
+              </div>
+            ))
           ) : (
-            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[color:var(--color-surface-inset)]">
-              <Bell size={17} strokeWidth={1.75} className="text-[color:var(--color-label)]" />
-            </span>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[color:var(--color-surface-inset)]">
+                <Bell size={17} strokeWidth={1.75} className="text-[color:var(--color-label)]" />
+              </span>
+              <div className="flex flex-col overflow-hidden">
+                <span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+                  {dict.calendar.no_next_session}
+                </span>
+                <span className="truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                  PRÓXIMA SESIÓN
+                </span>
+                <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
+                  {dict.calendar.no_next_session_hint}
+                </span>
+              </div>
+            </div>
           )}
-          <div className="flex flex-col">
-            <span className="text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-              {nextSession?.title ?? dict.calendar.no_next_session}
-            </span>
-            <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-              PRÓXIMA SESIÓN
-            </span>
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
-              {nextSession?.meta ?? dict.calendar.no_next_session_hint}
-            </span>
-          </div>
         </div>
 
         {/* CENTER: flecha ← · gráfico de los 7 días · flecha →. Las flechas cambian de

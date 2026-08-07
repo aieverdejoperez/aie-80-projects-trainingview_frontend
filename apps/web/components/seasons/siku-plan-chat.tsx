@@ -19,7 +19,8 @@ import {
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { cn } from '@/shared/utils/cn';
 import type { SikuContext, SikuMessage } from '@tv/siku';
-import { ArrowUp, Loader2, MessageSquarePlus, Sparkles, X } from 'lucide-react';
+import { ArrowUp, Loader2, MessageSquarePlus, X } from 'lucide-react';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -80,25 +81,17 @@ function Bubble({ author, text }: { author: 'user' | 'siku'; text: string }) {
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]' : 'text-white',
+          isUser ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]' : 'bg-[color:var(--color-surface)] shadow-sm',
         )}
-        style={
-          isUser
-            ? undefined
-            : {
-                background:
-                  'linear-gradient(135deg, var(--color-accent), color-mix(in oklch, var(--color-accent) 60%, var(--color-primary-deep)))',
-              }
-        }
         aria-hidden
       >
-        {isUser ? 'Tú' : <Sparkles className="h-3.5 w-3.5" />}
+        {isUser ? 'Tú' : <BrandLogo className="h-4 w-4" />}
       </div>
       <div
         className={cn(
           'max-w-[80%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-relaxed shadow-[var(--shadow-sm)]',
           isUser
-            ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
+            ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
             : 'rounded-[var(--radius-lg)] rounded-bl-[6px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)]',
         )}
       >
@@ -236,13 +229,9 @@ export function SikuPlanChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir SIKU para planificar la temporada"
-          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[var(--shadow-lg)] transition-transform hover:scale-105 active:scale-95"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--color-accent), color-mix(in oklch, var(--color-accent) 60%, var(--color-primary-deep)))',
-          }}
+          className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
         >
-          <Sparkles className="h-6 w-6" aria-hidden />
+          <BrandLogo className="h-7 w-7" aria-hidden />
         </button>
       )}
 
@@ -255,14 +244,10 @@ export function SikuPlanChat() {
           <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <div
-                className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow-[var(--shadow-sm)]"
-                style={{
-                  background:
-                    'linear-gradient(135deg, var(--color-accent), color-mix(in oklch, var(--color-accent) 60%, var(--color-primary-deep)))',
-                }}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
                 aria-hidden
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <BrandLogo className="h-6 w-6" />
               </div>
               <div className="flex flex-col leading-tight">
                 <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
@@ -310,8 +295,8 @@ export function SikuPlanChat() {
               )}
               {visibleMessages.length === 0 && !sikuStream.isStreaming && (
                 <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <MessageSquarePlus
-                    className="h-6 w-6 text-[color:var(--color-accent)]"
+                  <BrandLogo
+                    className="h-8 w-8 opacity-80 grayscale"
                     aria-hidden
                   />
                   <p className="text-sm text-[color:var(--color-text-muted)]">
@@ -363,7 +348,7 @@ export function SikuPlanChat() {
                 type="submit"
                 disabled={!input.trim() || sikuStream.isStreaming}
                 aria-label="Enviar mensaje"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform hover:bg-[color:var(--color-primary-deep)] active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
               >
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </button>
