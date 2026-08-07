@@ -6,7 +6,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 // PAGE-R025-forbidden — sin permisos para acceder a una sección.
 // Llega vía useRequirePermission cuando el rol del user no tiene el permiso requerido.
 
+import { Suspense } from "react";
+
 export default function AdminForbiddenPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminForbiddenContent />
+		</Suspense>
+	);
+}
+
+function AdminForbiddenContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const missing = searchParams.get("missing");

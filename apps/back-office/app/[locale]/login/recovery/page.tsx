@@ -11,7 +11,7 @@ import { logError } from "@/lib/log-error";
 import { safeInternalPath } from "@shared/utils/safe-path";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 
 // PAGE-R-admin.C003-recovery — solicitud de recuperación de contraseña.
 // Mantiene branding Backoffice V2 y anti-enumeración: la UI no revela si el
@@ -28,6 +28,14 @@ const RECOVERY_SUCCESS_MESSAGE =
 	"Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada.";
 
 export default function AdminRecoveryRequestPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminRecoveryRequestContent />
+		</Suspense>
+	);
+}
+
+function AdminRecoveryRequestContent() {
 	const searchParams = useSearchParams();
 	const initialEmail = searchParams.get("email") ?? "";
 	const continueTo = safeInternalPath(

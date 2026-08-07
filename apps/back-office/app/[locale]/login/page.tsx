@@ -10,7 +10,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { BrandLockup } from "@shared/ui";
 import { safeInternalPath } from "@shared/utils/safe-path";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 // PAGE-R-admin.C001-login-strict — login estricto anti-enumeración (EJ-02).
 // Consume AdminLoginForm que emite contract real /auth/admin/login con MSW.
@@ -19,6 +19,14 @@ import { useState } from "react";
 // producto principal. Distinguido por badge "Backoffice" + copy admin-tone.
 
 export default function AdminLoginPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminLoginContent />
+		</Suspense>
+	);
+}
+
+function AdminLoginContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 

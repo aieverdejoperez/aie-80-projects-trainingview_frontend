@@ -18,12 +18,20 @@ import {
 } from "@/lib/admin/use-require-permission";
 import { SUPPORTED_LOCALES } from "@/lib/i18n/locales";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
 // SSoT de locales = apps/web/lib/i18n/locales.ts (7 idiomas, incluye `ca`).
 const FALLBACK_SUPPORTED_LOCALES = SUPPORTED_LOCALES;
 
 export default function AdminI18nPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminI18nContent />
+		</Suspense>
+	);
+}
+
+function AdminI18nContent() {
 	useRequirePermission("i18n.read");
 
 	const router = useRouter();

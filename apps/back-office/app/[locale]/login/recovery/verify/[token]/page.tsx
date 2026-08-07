@@ -12,7 +12,7 @@ import { logError } from "@/lib/log-error";
 import { safeInternalPath } from "@shared/utils/safe-path";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 
 type Status =
 	| { kind: "verifying" }
@@ -91,6 +91,14 @@ function PasswordStrengthMeter({ password }: { password: string }) {
 }
 
 export default function AdminRecoveryVerifyPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminRecoveryVerifyContent />
+		</Suspense>
+	);
+}
+
+function AdminRecoveryVerifyContent() {
 	const router = useRouter();
 	const params = useParams<{ token?: string | string[] }>();
 	const searchParams = useSearchParams();

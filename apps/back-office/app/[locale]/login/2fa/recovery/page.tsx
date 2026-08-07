@@ -8,9 +8,17 @@ import { BrandLockup } from "@shared/ui";
 import { safeInternalPath } from "@shared/utils/safe-path";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 export default function AdminTwoFactorRecoveryPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminTwoFactorRecoveryContent />
+		</Suspense>
+	);
+}
+
+function AdminTwoFactorRecoveryContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const challenge = searchParams.get("challenge") ?? "";

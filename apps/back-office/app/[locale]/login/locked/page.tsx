@@ -2,6 +2,7 @@
 
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ShieldAlert } from "lucide-react";
+import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 // PAGE-R-admin.C004-locked — cuenta bloqueada (5 fallos password o 5 fallos 2FA).
@@ -25,6 +26,14 @@ const REASON_COPY: Record<string, { title: string; body: string }> = {
 };
 
 export default function AdminLockedPage() {
+	return (
+		<Suspense fallback={null}>
+			<AdminLockedContent />
+		</Suspense>
+	);
+}
+
+function AdminLockedContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const reason = searchParams.get("reason") ?? "default";
