@@ -14,9 +14,15 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import {
+  RepeatRail,
+  WorkSet as SharedWorkSet,
+  WorkLine,
+  railTint,
+} from '@/shared/session-format/work-line';
 import { Button, Input, SportGlyph, Text } from '@/shared/ui';
 import { ChevronDown, GripVertical, Plus, Repeat2, Sparkles } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
 import type {
   LibraryActivityVM,
@@ -25,8 +31,6 @@ import type {
   LibrarySportVM,
   LibraryTab,
   LibraryViewProps,
-  LibraryWorkBlockVM,
-  LibraryWorkLineVM,
   LibraryWorkNodeVM,
   LibraryWorkSetVM,
   LibraryZoneVM,
@@ -89,141 +93,15 @@ function ZoneBar({ zones, className }: { zones: LibraryZoneVM[]; className?: str
 // la zona, que ya tiene su propio chip en cada fila.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Intensidad del tinte por nivel de anidamiento (% del color del deporte sobre transparente).
- * Baja al profundizar: el bloque que manda se ve, el que cuelga se insinúa. Cambiar el
- * sentido del degradado es cambiar este array — nada más depende del orden.
- */
-const RAIL_TINT_BY_DEPTH = [20, 11, 6, 4];
-
-function railTint(sportColor: string, depth: number): string {
-  const pct = RAIL_TINT_BY_DEPTH[Math.min(depth, RAIL_TINT_BY_DEPTH.length - 1)];
-  return `color-mix(in oklch, ${sportColor} ${pct}%, transparent)`;
-}
-
-/** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
-function Sep() {
-  return (
-    <span aria-hidden className="shrink-0 text-2xs text-[color:var(--color-label)]/50">
-      |
-    </span>
-  );
-}
-
-/**
- * Una línea de trabajo. Orden del Figma: `cantidad · técnica · zona · descanso`.
- * En modo `dense` (bloque colapsado) la zona se pega a la cantidad para ganar ancho, que es
- * exactamente lo que hace 19524:5.
- */
-function WorkLine({ line, dense = false }: { line: LibraryWorkLineVM; dense?: boolean }) {
-  const zoneChip = line.zone ? (
-    <span
-      className="shrink-0 rounded-[5px] px-1.5 text-2xs font-black leading-[15px] text-[color:var(--color-text-strong)]"
-      style={{ backgroundColor: line.zoneColor }}
-    >
-      {line.zone}
-    </span>
-  ) : null;
-
-  const tail: { key: string; node: ReactNode }[] = [];
-  if (line.note) {
-    tail.push({
-      key: 'note',
-      node: (
-        <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)]">
-          {line.note}
-        </span>
-      ),
-    });
-  }
-  if (!dense && zoneChip) tail.push({ key: 'zone', node: zoneChip });
-  if (line.rest) {
-    tail.push({
-      key: 'rest',
-      node: (
-        <span className="shrink-0 text-2xs font-medium text-[color:var(--color-text-muted)]">
-          {line.rest}
-        </span>
-      ),
-    });
-  }
-
-  return (
-    <span className="flex min-w-0 items-center gap-[7px]" title={line.detail}>
-      <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
-        {line.amount}
-      </span>
-      {dense && zoneChip}
-      {tail.map((piece) => (
-        <Fragment key={piece.key}>
-          <Sep />
-          {piece.node}
-        </Fragment>
-      ))}
-    </span>
-  );
-}
-
-/**
- * Carril de repetición: el "2x" y su descanso, sobre el tinte del deporte. Vertical en el
- * detalle, horizontal cuando el bloque está colapsado. Si el bloque no repite, el carril se
- * queda vacío pero NO desaparece: es lo que mantiene alineadas todas las filas del nivel.
- */
-function RepeatRail({
-  block,
-  sportColor,
-  depth,
-  dense = false,
-  grip = false,
-}: {
-  block: LibraryWorkBlockVM | null;
-  sportColor: string;
-  depth: number;
-  dense?: boolean;
-  grip?: boolean;
-}) {
-  return (
-    <span
-      aria-hidden={block === null}
-      className={cn(
-        'flex shrink-0 items-center self-stretch',
-        dense
-          ? 'gap-1.5 px-2.5 py-1.5'
-          : cn('flex-col gap-0.5 py-2', depth === 0 ? 'w-14' : 'w-[46px]'),
-      )}
-      style={{ backgroundColor: railTint(sportColor, depth) }}
-    >
-      {block?.repeatLabel && (
-        <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-2xs font-black leading-[15px] text-[color:var(--color-surface)]">
-          {block.repeatLabel}
-        </span>
-      )}
-      {block?.restLabel && (
-        <span className="shrink-0 text-2xs font-bold leading-[14px] text-[color:var(--color-text-strong)]">
-          {block.restLabel}
-        </span>
-      )}
-      {grip && (
-        <GripVertical size={14} className="my-auto shrink-0 text-[color:var(--color-label)]" />
-      )}
-    </span>
-  );
-}
-
-/** Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida. */
+// El lenguaje visual —carril, línea, separador, serie— vive en `shared/session-format`.
+// Estaba DUPLICADO aquí y en el editor de sesiones, así que el ajuste del Figma 19520-16
+// (carril sin asa, sin tinte cuando no repite, letra mayor) habría cambiado una pantalla y
+// dejado la otra atrás. Un cambio, un sitio, las dos iguales.
+//
+// El adaptador de abajo existe sólo porque el VM de la biblioteca lleva las variantes
+// DENTRO de la serie y el compartido las recibe aparte: es el mismo dato con otra forma.
 function WorkSet({ set }: { set: LibraryWorkSetVM }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 px-2.5 py-1">
-      <WorkLine line={set} />
-      {set.variants.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-7 pr-2">
-          {set.variants.map((variant) => (
-            <WorkLine key={variant.id} line={variant} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <SharedWorkSet set={set} variants={set.variants} />;
 }
 
 interface WorkNodeProps {
@@ -310,7 +188,7 @@ function WorkNode({ node, sportColor, depth, expandedWorkIds, onToggleWork, t }:
           : 'rounded-[10px] border border-[color:var(--color-card-border)]',
       )}
     >
-      <RepeatRail block={node} sportColor={sportColor} depth={depth} grip={root} />
+      <RepeatRail block={node} sportColor={sportColor} depth={depth} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2">
         {root && (
           <div className="flex items-center justify-between gap-3 px-1">
