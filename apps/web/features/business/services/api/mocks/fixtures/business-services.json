@@ -4,16 +4,16 @@
       "id": "svc_001",
       "name": "Plan Maratón 12 semanas",
       "description": "Programa completo de preparación para maratón con ajustes semanales.",
-      "priceCents": 24900,
+      "priceCents": 18000,
       "currency": "EUR",
-      "billingPeriod": "one_time",
+      "billingPeriod": "quarterly",
       "active": true
     },
     {
       "id": "svc_002",
       "name": "Coaching mensual",
       "description": "Seguimiento personalizado mes a mes con revisión de cargas.",
-      "priceCents": 7900,
+      "priceCents": 9000,
       "currency": "EUR",
       "billingPeriod": "monthly",
       "active": true
@@ -22,7 +22,7 @@
       "id": "svc_003",
       "name": "Plan Trail trimestral",
       "description": "Preparación para carreras de montaña con bloque de fuerza específica.",
-      "priceCents": 19900,
+      "priceCents": 24000,
       "currency": "EUR",
       "billingPeriod": "quarterly",
       "active": true
@@ -35,6 +35,24 @@
       "currency": "EUR",
       "billingPeriod": "one_time",
       "active": false
+    },
+    {
+      "id": "svc_005",
+      "name": "Coaching premium",
+      "description": "Seguimiento diario, ajustes en caliente y videollamada quincenal.",
+      "priceCents": 15000,
+      "currency": "EUR",
+      "billingPeriod": "monthly",
+      "active": true
+    },
+    {
+      "id": "svc_006",
+      "name": "Plan Élite anual",
+      "description": "Temporada completa planificada, con revisión de test y periodización anual.",
+      "priceCents": 96000,
+      "currency": "EUR",
+      "billingPeriod": "yearly",
+      "active": true
     }
   ]
 }

@@ -514,21 +514,21 @@
     ]
   },
   "business": {
-    "revenueLabel": "Ingresos de abril",
-    "revenueValue": "2.840 €",
-    "revenueDelta": "+12 %",
-    "spark": [55, 70, 60, 85, 75, 100],
+    "revenueLabel": "Previsión de agosto",
+    "revenueValue": "1.260 €",
+    "revenueDelta": "+1,6 %",
+    "spark": [83, 79, 89, 94, 98, 100],
     "rows": [
       {
         "key": "clients",
         "label": "Clientes activos",
-        "value": "18"
+        "value": "11"
       },
       {
         "key": "pending",
         "label": "Cobros pendientes",
-        "value": "340 €",
-        "badge": "2"
+        "value": "485 €",
+        "badge": "4"
       },
       {
         "key": "services",

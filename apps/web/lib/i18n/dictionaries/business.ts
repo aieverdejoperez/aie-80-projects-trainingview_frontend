@@ -12,27 +12,55 @@ export type BusinessDict = {
   dashboard: {
     title: string;
     subtitle: string;
-    /** Bloque héroe: ingreso recurrente. */
+    /** Bloque héroe: LA CAJA DEL MES (previsto / cobrado / programado / vencido). */
+    cash_title: string;
+    cash_hint: string;
+    cash_collected: string;
+    cash_scheduled: string;
+    cash_overdue: string;
+    meter_label: string;
+    meter_collected: string;
+    meter_hint: string;
+    /** Ingreso recurrente. */
     mrr_title: string;
-    mrr_hint: string;
     mrr_subs: string;
     /** Comparativa contra el mes anterior y contexto de cada cifra. */
     vs_previous: string;
+    /** Cómo se cobra: desglose del recurrente por forma de pago. */
+    methods_title: string;
+    methods_automatic: string;
+    methods_manual: string;
+    methods_empty: string;
+    method_direct_debit: string;
+    method_card: string;
+    method_transfer: string;
+    method_cash: string;
     /** Serie mensual de facturación. */
     trend_title: string;
     trend_hint: string;
     trend_average: string;
-    trend_down: string;
+    trend_forecast: string;
+    trend_col_month: string;
+    trend_col_amount: string;
     /** Movimiento de cartera del mes. */
     flow_new: string;
     flow_churned: string;
     flow_net: string;
     flow_trials: string;
     stat_active_clients: string;
-    stat_monthly_revenue: string;
-    stat_pending: string;
-    stat_pending_invoices: string;
     stat_sessions_week: string;
+    /** Próximos cobros: a quién, cuánto, cuándo y por qué método. */
+    upcoming_title: string;
+    upcoming_total: string;
+    upcoming_more: string;
+    upcoming_empty: string;
+    upcoming_automatic: string;
+    upcoming_manual: string;
+    upcoming_will_fail: string;
+    upcoming_past_due: string;
+    due_today: string;
+    due_tomorrow: string;
+    due_in: string;
     /** Cobros vencidos (lista accionable). */
     overdue_title: string;
     overdue_total: string;
@@ -42,14 +70,16 @@ export type BusinessDict = {
     overdue_remind_sent: string;
     overdue_remind_error: string;
     overdue_empty: string;
-    overdue_all: string;
-    /** Próximas renovaciones. */
-    renewals_title: string;
-    renewals_hint: string;
-    renewals_auto: string;
-    renewals_manual: string;
-    renewals_at_risk: string;
-    renewals_empty: string;
+    /** Medios de pago rotos: se arreglan, no se reclaman. */
+    issues_title: string;
+    issues_hint: string;
+    issues_empty: string;
+    issue_returned_debit: string;
+    issue_card_expired: string;
+    issue_card_expiring: string;
+    issue_missing_method: string;
+    issue_since: string;
+    issue_until: string;
     /** Registro de actividad. */
     activity_title: string;
     activity_hint: string;
@@ -67,6 +97,7 @@ export type BusinessDict = {
     days_abbr: string;
     minutes_abbr: string;
     go_clients: string;
+    go_billing: string;
     error: string;
     empty: string;
     empty_trend: string;
@@ -237,23 +268,48 @@ const es: BusinessDict = {
     // pestaña de navegación («Resumen»). Un rótulo, un nombre.
     title: 'Resumen',
     subtitle: 'Cómo va tu negocio y qué tienes que hacer hoy.',
+    cash_title: 'Caja de',
+    cash_hint: 'Todo lo que se cobra este mes: lo que ya entró y lo que queda por entrar.',
+    cash_collected: 'Cobrado',
+    cash_scheduled: 'Por cobrar',
+    cash_overdue: 'Vencido',
+    meter_label: 'Parte de la previsión del mes que ya se ha cobrado',
+    meter_collected: 'cobrado',
+    meter_hint: 'El resto son cargos que aún no han llegado a su fecha.',
     mrr_title: 'Ingreso recurrente',
-    mrr_hint: 'Lo que entra cada mes por suscripciones vivas, sin pagos únicos.',
-    mrr_subs: 'suscripciones',
+    mrr_subs: 'suscripciones vivas',
     vs_previous: 'vs. mes anterior',
+    methods_title: 'Cómo cobras',
+    methods_automatic: 'entran solos',
+    methods_manual: 'hay que ir a por ellos cada ciclo.',
+    methods_empty: 'Todavía no hay suscripciones activas.',
+    method_direct_debit: 'Domiciliación',
+    method_card: 'Tarjeta',
+    method_transfer: 'Transferencia',
+    method_cash: 'Efectivo',
     trend_title: 'Facturación por mes',
     trend_hint: 'Últimos 12 meses',
     trend_average: 'Media',
-    trend_down: 'Mes a la baja',
+    trend_forecast: 'Previsión del mes en curso',
+    trend_col_month: 'Mes',
+    trend_col_amount: 'Facturación',
     flow_new: 'Altas del mes',
     flow_churned: 'Bajas del mes',
     flow_net: 'Neto',
     flow_trials: 'Pruebas abiertas',
     stat_active_clients: 'Clientes activos',
-    stat_monthly_revenue: 'Facturado este mes',
-    stat_pending: 'Pendiente de cobro',
-    stat_pending_invoices: 'facturas',
     stat_sessions_week: 'Sesiones esta semana',
+    upcoming_title: 'Próximos cobros',
+    upcoming_total: 'en 30 días',
+    upcoming_more: 'Ver en la cartera los otros',
+    upcoming_empty: 'No hay ningún cargo a la vista este mes.',
+    upcoming_automatic: 'Automático',
+    upcoming_manual: 'A mano',
+    upcoming_will_fail: 'Va a fallar',
+    upcoming_past_due: 'Ya te debe',
+    due_today: 'hoy',
+    due_tomorrow: 'mañana',
+    due_in: 'en',
     overdue_title: 'Cobros vencidos',
     overdue_total: 'sin cobrar',
     overdue_days: 'días de retraso',
@@ -262,13 +318,15 @@ const es: BusinessDict = {
     overdue_remind_sent: 'Reclamación enviada',
     overdue_remind_error: 'No se pudo enviar la reclamación. Reintenta en unos segundos.',
     overdue_empty: 'Ni un euro vencido. Todo cobrado.',
-    overdue_all: 'Ir a facturación',
-    renewals_title: 'Próximas renovaciones',
-    renewals_hint: 'Ordenadas por fecha',
-    renewals_auto: 'Automática',
-    renewals_manual: 'Confirmar a mano',
-    renewals_at_risk: 'En riesgo',
-    renewals_empty: 'No hay renovaciones a la vista.',
+    issues_title: 'Hay que arreglar',
+    issues_hint: 'Medios de pago rotos',
+    issues_empty: 'Todos los medios de pago funcionan.',
+    issue_returned_debit: 'Domiciliación devuelta por el banco',
+    issue_card_expired: 'Tarjeta caducada: el próximo cargo fallará',
+    issue_card_expiring: 'La tarjeta caduca antes del cargo siguiente',
+    issue_missing_method: 'Cobro automático sin tarjeta ni mandato',
+    issue_since: 'desde el',
+    issue_until: 'hasta el',
     activity_title: 'Actividad reciente',
     activity_hint: 'Lo último que ha movido tu negocio',
     activity_all: 'Ver reportes',
@@ -284,6 +342,7 @@ const es: BusinessDict = {
     days_abbr: 'd',
     minutes_abbr: 'min',
     go_clients: 'Ver cartera',
+    go_billing: 'Ir a facturación',
     error: 'No se pudo cargar el resumen del negocio. Reintenta en unos segundos.',
     empty: 'Aún no hay datos de negocio que mostrar.',
     empty_trend: 'Sin histórico de facturación todavía.',
