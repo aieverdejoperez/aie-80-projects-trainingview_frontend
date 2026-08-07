@@ -426,7 +426,6 @@ export function NewSessionModal({
     return activeSeason?.id ?? null;
   }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
 
-<<<<<<< HEAD
   /**
    * Biblioteca de sesiones del modal: las sesiones prescriptivas del propio atleta
    * en esta temporada (GET /training-sessions, endpoint REAL).
@@ -446,14 +445,12 @@ export function NewSessionModal({
     { enabled: Boolean(currentSeasonId) },
   );
 
-=======
   const createSessionMutation = useCreateSessionMutation();
   // El sujeto se lee de la URL en vez de recibirlo por props: es contexto de pantalla
   // —lo escribe el carril— y exigir que cada llamante lo pase a mano garantiza que
   // alguien se olvide. Olvidarse aquí no da error: crea la sesión en el calendario
   // equivocado, que es mucho peor.
   const subject = useSubject();
->>>>>>> f3da81f0 (Crear la actividad para el atleta seleccionado, sin perder la selección)
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createActivityMutation.isPending;
   // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
