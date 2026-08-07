@@ -45,9 +45,11 @@ import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-
 import {
   type SessionStatus,
   type TrainingSessionSummary,
+  useCreateSessionMutation,
   useSessionsQuery,
 } from '@/features/planning/sessions';
-import type { ActivityType } from '@/lib/data/calendar-types';
+import { useSubject } from '@/lib/coaching/use-subject';
+import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
 import {
@@ -424,6 +426,7 @@ export function NewSessionModal({
     return activeSeason?.id ?? null;
   }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
 
+<<<<<<< HEAD
   /**
    * Biblioteca de sesiones del modal: las sesiones prescriptivas del propio atleta
    * en esta temporada (GET /training-sessions, endpoint REAL).
@@ -443,6 +446,14 @@ export function NewSessionModal({
     { enabled: Boolean(currentSeasonId) },
   );
 
+=======
+  const createSessionMutation = useCreateSessionMutation();
+  // El sujeto se lee de la URL en vez de recibirlo por props: es contexto de pantalla
+  // —lo escribe el carril— y exigir que cada llamante lo pase a mano garantiza que
+  // alguien se olvide. Olvidarse aquí no da error: crea la sesión en el calendario
+  // equivocado, que es mucho peor.
+  const subject = useSubject();
+>>>>>>> f3da81f0 (Crear la actividad para el atleta seleccionado, sin perder la selección)
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createActivityMutation.isPending;
   // Guarda de reentrada: isPending deshabilita botones, pero un segundo click puede
@@ -594,6 +605,15 @@ export function NewSessionModal({
     submittingRef.current = true;
     setSubmitError(null);
     try {
+      const seasonId = currentSeasonId;
+      const session = await createSessionMutation.mutateAsync({
+        date,
+        time: START_HOUR_UTC,
+        seasonId,
+        ...(subject.kind === 'athlete' ? { athleteId: subject.id } : {}),
+        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running',
+        title: input.title,
+      });
       await createActivityMutation.mutateAsync({
         startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
         seasonId: currentSeasonId,

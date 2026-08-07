@@ -503,8 +503,16 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   useEffect(() => {
     const newSession = searchParams.get('newSession');
     const prefill = searchParams.get('prefill');
-    if (newSession && prefill) router.replace(pathname, { scroll: false });
-  }, [search, router, pathname]);
+    if (!newSession || !prefill) return;
+    // Se limpian SOLO los dos parámetros consumidos. Antes se navegaba a `pathname`
+    // pelado, lo que borraba de paso el `?athlete=` y deseleccionaba al atleta que el
+    // entrenador acababa de elegir.
+    const params = new URLSearchParams(search);
+    params.delete('newSession');
+    params.delete('prefill');
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [search, router, pathname, searchParams]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
@@ -575,12 +583,15 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
 
   const onCreate = useCallback(
     (dateISO?: string) => {
-      const params = new URLSearchParams();
+      // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
+      // se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
+      // al atleta y la sesión acababa creándose en el calendario del entrenador.
+      const params = new URLSearchParams(search);
       params.set('new', '1');
       if (dateISO) params.set('date', dateISO);
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
-    [router, pathname],
+    [router, pathname, search],
   );
 
   // Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas

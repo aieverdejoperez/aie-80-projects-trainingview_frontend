@@ -239,6 +239,16 @@ export const CreateSessionRequestSchema = z
     /** Hora local HH:mm. */
     time: z.string().regex(/^\d{2}:\d{2}$/, 'HH:mm'),
     seasonId: z.string().min(1),
+    /**
+     * De QUIÉN es la sesión. Ausente = del usuario autenticado, que es el caso del
+     * atleta planificándose a sí mismo.
+     *
+     * No es opcional por comodidad: un entrenador con un atleta seleccionado en el
+     * carril crea sesiones PARA ESE ATLETA, y sin este campo acababan en su propio
+     * calendario. El backend debe validar que quien lo manda entrena de verdad a ese
+     * atleta — el cliente no es autoridad para asignarle trabajo a nadie.
+     */
+    athleteId: z.string().min(1).optional(),
     sportId: z.string().min(1),
     specificSportId: z.string().optional(),
     intensityProfileId: z.string().optional(),
