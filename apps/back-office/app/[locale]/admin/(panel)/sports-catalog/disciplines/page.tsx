@@ -116,7 +116,7 @@ export default function DisciplinesTabPage() {
 								label={t.actions.metrics}
 							/>
 							<RowActionButton
-								onClick={() => openIntensityZones(d)}
+								onClick={() => openIntensityZones(d, "discipline")}
 								label={t.actions.zones}
 							/>
 							<CatalogActiveAction

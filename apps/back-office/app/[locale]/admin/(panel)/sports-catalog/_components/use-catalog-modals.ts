@@ -1,4 +1,4 @@
-import type { Discipline } from "@/features/admin/api/contracts/sports-catalog.contract";
+import type { Discipline, Exercise } from "@/features/admin/api/contracts/sports-catalog.contract";
 import { useCallback, useState } from "react";
 import type { CatalogEntity, CatalogRow } from "./catalog-context";
 
@@ -19,7 +19,8 @@ export interface CatalogIntensityMetricsModalState {
 }
 
 export interface CatalogIntensityZonesModalState {
-	discipline: Discipline | null;
+	target: Discipline | Exercise | null;
+	type: "discipline" | "exercise" | null;
 }
 
 export function useCatalogModals() {
@@ -38,7 +39,8 @@ export function useCatalogModals() {
 		});
 	const [intensityZonesModal, setIntensityZonesModal] =
 		useState<CatalogIntensityZonesModalState>({
-			discipline: null,
+			target: null,
+			type: null,
 		});
 
 	const openCreate = useCallback(
@@ -68,16 +70,19 @@ export function useCatalogModals() {
 	const openIntensityMetrics = useCallback((discipline: Discipline) => {
 		setModal({ entity: null, editing: null });
 		setTranslationModal({ entity: null, row: null });
-		setIntensityZonesModal({ discipline: null });
+		setIntensityZonesModal({ target: null, type: null });
 		setIntensityMetricsModal({ discipline });
 	}, []);
 
-	const openIntensityZones = useCallback((discipline: Discipline) => {
-		setModal({ entity: null, editing: null });
-		setTranslationModal({ entity: null, row: null });
-		setIntensityMetricsModal({ discipline: null });
-		setIntensityZonesModal({ discipline });
-	}, []);
+	const openIntensityZones = useCallback(
+		(target: Discipline | Exercise, type: "discipline" | "exercise") => {
+			setModal({ entity: null, editing: null });
+			setTranslationModal({ entity: null, row: null });
+			setIntensityMetricsModal({ discipline: null });
+			setIntensityZonesModal({ target, type });
+		},
+		[],
+	);
 
 	const close = useCallback(() => {
 		setModal((prev) => ({ entity: null, editing: prev.editing }));
@@ -92,7 +97,7 @@ export function useCatalogModals() {
 	}, []);
 
 	const closeIntensityZones = useCallback(() => {
-		setIntensityZonesModal({ discipline: null });
+		setIntensityZonesModal({ target: null, type: null });
 	}, []);
 
 	return {

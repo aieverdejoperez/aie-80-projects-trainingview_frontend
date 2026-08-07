@@ -162,3 +162,65 @@ export async function replaceIntensityZones(
 
 	return IntensityZonesViewSchema.parse(payload);
 }
+
+export async function fetchExerciseIntensityZones(
+	exerciseId: string,
+): Promise<IntensityZone[]> {
+	const response = await apiClient.get(
+		`${GROUP}/exercise-definitions/${exerciseId}/intensity`,
+		{
+			throwHttpErrors: false,
+		},
+	);
+	
+	if (!response.ok) {
+		throw createIntensityZonesApiError(
+			await response.json().catch(() => ({})),
+			response.status,
+			"Error al cargar las zonas de intensidad del ejercicio.",
+		);
+	}
+	
+	const json = await response.json();
+	return z.array(IntensityZoneSchema).parse(json);
+}
+
+export const ReplaceExerciseIntensityZonesRequestSchema = z
+	.object({
+		values: z.array(
+			z.object({
+				zoneNumber: z.number().int().nonnegative(),
+				subzoneCode: z.string().trim().length(1).nullable(),
+				metricRanges: z.array(IntensityZoneMetricValueSchema),
+			}),
+		),
+	})
+	.strict();
+export type ReplaceExerciseIntensityZonesRequest = z.infer<
+	typeof ReplaceExerciseIntensityZonesRequestSchema
+>;
+
+export async function replaceExerciseIntensityZones(
+	exerciseId: string,
+	request: ReplaceExerciseIntensityZonesRequest,
+): Promise<IntensityZone[]> {
+	const response = await apiClient.put(
+		`${GROUP}/exercise-definitions/${exerciseId}/intensity`,
+		{
+			json: request,
+			throwHttpErrors: false,
+		},
+	);
+	
+	if (!response.ok) {
+		throw createIntensityZonesApiError(
+			await response.json().catch(() => ({})),
+			response.status,
+			"Error al reemplazar las zonas de intensidad del ejercicio.",
+		);
+	}
+	
+	const json = await response.json();
+	return z.array(IntensityZoneSchema).parse(json);
+}
+

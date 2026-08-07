@@ -1,18 +1,24 @@
-﻿"use client";
+"use client";
 
 import { useCatalog } from "@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context";
 import {
 	type IntensityZone,
 	type IntensityZonesView,
 	ReplaceIntensityZonesRequestSchema,
+	ReplaceExerciseIntensityZonesRequestSchema,
 	fetchIntensityZones,
 	replaceIntensityZones,
+	fetchExerciseIntensityZones,
+	replaceExerciseIntensityZones,
 } from "@/features/admin/api/contracts/intensity-zones.contract";
 import {
 	type Metric,
 	fetchMetrics,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
-import type { Discipline } from "@/features/admin/api/contracts/sports-catalog.contract";
+import type {
+	Discipline,
+	Exercise,
+} from "@/features/admin/api/contracts/sports-catalog.contract";
 import { sportsCatalogDict, useDict } from "@/lib/i18n-admin";
 import { logError } from "@/lib/log-error";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -23,7 +29,8 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 type SportsCatalogStrings = (typeof sportsCatalogDict)["es"];
 
 interface SportsCatalogIntensityZonesModalProps {
-	discipline: Discipline;
+	target: Discipline | Exercise;
+	type: "discipline" | "exercise";
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }
@@ -47,7 +54,8 @@ interface ActiveCell {
 }
 
 export function SportsCatalogIntensityZonesModal({
-	discipline,
+	target,
+	type,
 	open,
 	onOpenChange,
 }: SportsCatalogIntensityZonesModalProps) {
@@ -93,13 +101,23 @@ export function SportsCatalogIntensityZonesModal({
 		setError(null);
 		try {
 			const [zonesView, metricsView] = await Promise.all([
-				fetchIntensityZones(discipline.id),
+				type === "discipline" 
+					? fetchIntensityZones(target.id) 
+					: fetchExerciseIntensityZones(target.id),
 				fetchMetrics(),
 			]);
-			const nextMetrics = metricsView.filter((metric) =>
-				discipline.metricIds.includes(metric.id),
-			);
-			const nextRows = buildDraftRows(zonesView, nextMetrics);
+			const nextMetrics = type === "discipline"
+				? metricsView.filter((metric) =>
+						(target as Discipline).metricIds.includes(metric.id),
+				  )
+				: metricsView;
+
+			// buildDraftRows expects IntensityZonesView, so we shape Exercise data to match it.
+			const mockZonesView: IntensityZonesView = type === "discipline"
+				? (zonesView as IntensityZonesView)
+				: { disciplineId: target.id, metrics: [], zones: zonesView as IntensityZone[] };
+
+			const nextRows = buildDraftRows(mockZonesView, nextMetrics);
 			setMetrics(nextMetrics);
 			setRows(nextRows);
 			setExpandedZones(buildDefaultExpandedZones(nextRows));
@@ -111,7 +129,7 @@ export function SportsCatalogIntensityZonesModal({
 		} finally {
 			setLoading(false);
 		}
-	}, [discipline.id, t.intensityZones.errors.load]);
+	}, [target.id, type, t.intensityZones.errors.load]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -259,12 +277,27 @@ export function SportsCatalogIntensityZonesModal({
 				return;
 			}
 
-			const payload = ReplaceIntensityZonesRequestSchema.parse(
-				buildPayload(sourceRows, metrics),
-			);
+			const payloadRaw = buildPayload(sourceRows, metrics);
 
-			const saved = await replaceIntensityZones(discipline.id, payload);
-			const nextRows = buildDraftRows(saved, metrics);
+			let saved: IntensityZone[];
+			if (type === "discipline") {
+				const payload = ReplaceIntensityZonesRequestSchema.parse(payloadRaw);
+				saved = (await replaceIntensityZones(target.id, payload)).zones;
+			} else {
+				const payload = ReplaceExerciseIntensityZonesRequestSchema.parse({
+					values: payloadRaw.zones.map((z) => ({
+						zoneNumber: z.zoneNumber,
+						subzoneCode: z.subzoneCode,
+						metricRanges: z.metricValues,
+					})),
+				});
+				saved = await replaceExerciseIntensityZones(target.id, payload);
+			}
+
+			const nextRows = buildDraftRows(
+				{ disciplineId: target.id, metrics: [], zones: saved },
+				metrics,
+			);
 			setRows(nextRows);
 			setExpandedZones(buildDefaultExpandedZones(nextRows));
 			setActiveCell(null);
@@ -315,7 +348,7 @@ export function SportsCatalogIntensityZonesModal({
 								{heading}
 							</Dialog.Title>
 							<Dialog.Description className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-								{discipline.name}
+								{target.name}
 							</Dialog.Description>
 						</div>
 						<Dialog.Close asChild>
@@ -353,7 +386,9 @@ export function SportsCatalogIntensityZonesModal({
 									</button>
 									<button
 										type="button"
-										onClick={() => openIntensityMetrics(discipline)}
+										onClick={() => {
+											if (type === "discipline") openIntensityMetrics(target as Discipline);
+										}}
 										className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
 									>
 										{t.actions.metrics}
@@ -372,7 +407,9 @@ export function SportsCatalogIntensityZonesModal({
 								</div>
 								<button
 									type="button"
-									onClick={() => openIntensityMetrics(discipline)}
+									onClick={() => {
+										if (type === "discipline") openIntensityMetrics(target as Discipline);
+									}}
 									className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
 									style={{ color: "var(--color-on-primary)" }}
 								>

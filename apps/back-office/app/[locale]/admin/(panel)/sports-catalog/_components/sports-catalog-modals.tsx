@@ -52,10 +52,11 @@ export function SportsCatalogModals() {
 					onSaved={catalog.handleSaved}
 				/>
 			)}
-			{catalog.intensityZonesModalState.discipline && (
+			{catalog.intensityZonesModalState.target && catalog.intensityZonesModalState.type && (
 				<SportsCatalogIntensityZonesModal
-					discipline={catalog.intensityZonesModalState.discipline}
-					open={catalog.intensityZonesModalState.discipline !== null}
+					target={catalog.intensityZonesModalState.target}
+					type={catalog.intensityZonesModalState.type}
+					open={catalog.intensityZonesModalState.target !== null}
 					onOpenChange={(o) => {
 						if (!o) catalog.closeIntensityZonesModal();
 					}}
