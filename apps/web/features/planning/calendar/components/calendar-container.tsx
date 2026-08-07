@@ -380,7 +380,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       () => ({ ...range, seasonId: seasonId ?? undefined, subject }),
       [range, seasonId, subject],
     ),
-    true,
+    seasonSlug ? Boolean(seasonId) : true,
   );
 
   // Logging estructurado de errores para diagnóstico

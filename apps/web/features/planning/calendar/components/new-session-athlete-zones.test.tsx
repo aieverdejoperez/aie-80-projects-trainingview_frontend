@@ -35,6 +35,7 @@ vi.mock('@/features/planning/activities', () => ({
 // porque este test mira las zonas de intensidad, no la biblioteca.
 vi.mock('@/features/planning/sessions', () => ({
   useSessionsQuery: () => ({ data: [], isPending: false, isError: false, fetchStatus: 'idle' }),
+  useCreateSessionMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
@@ -92,6 +93,7 @@ vi.mock('@/shared/athlete-profile', () => ({
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ seasonSlug: 'temporada-2026' }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({

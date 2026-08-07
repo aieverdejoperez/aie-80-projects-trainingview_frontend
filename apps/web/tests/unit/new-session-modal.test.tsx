@@ -244,7 +244,7 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-    expect(createSessionMock).not.toHaveBeenCalled();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
 
     expect(createActivityMock).toHaveBeenCalledTimes(1);
     expect(createActivityMock).toHaveBeenCalledWith({
@@ -658,7 +658,7 @@ describe('NewSessionModal · disciplina desconocida', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
 
     await waitFor(() => expect(createActivityMock).toHaveBeenCalled());
-    expect(createSessionMock).not.toHaveBeenCalled();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
     expect(createActivityMock).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionPlan: expect.objectContaining({

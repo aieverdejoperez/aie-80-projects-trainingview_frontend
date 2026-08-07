@@ -27,6 +27,7 @@ import {
   NAV_ROLE_LABEL,
   type NavRole,
   type TopNavSection,
+  isRouteActive,
   navRoleFromUserRole,
   resolveActiveSection,
   resolveActiveSubItemId,
