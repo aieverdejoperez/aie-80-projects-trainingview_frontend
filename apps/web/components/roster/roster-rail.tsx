@@ -38,6 +38,7 @@ export function RosterRail({
   expandedGroupId,
   expanded,
   loading,
+  membersLoading,
   t,
   onTabChange,
   onSelectAthlete,
@@ -110,6 +111,7 @@ export function RosterRail({
                 open={expandedGroupId === g.id}
                 selected={selected.kind === 'group' && selected.id === g.id}
                 selectedAthleteId={selected.kind === 'athlete' ? selected.id : null}
+                membersLoading={membersLoading}
                 t={t}
                 onSelectGroup={() => onSelectGroup(g.id)}
                 onToggle={() => onToggleGroup(g.id)}
@@ -132,15 +134,26 @@ function TabSwitch({
   t,
   onTabChange,
 }: Pick<RosterRailProps, 'tab' | 'expanded' | 't' | 'onTabChange'>) {
-  const base =
-    'flex flex-1 items-center justify-center gap-1.5 rounded-[8px] py-1.5 text-2xs font-bold transition-colors';
+  // LOS ICONOS NO SE MUEVEN AL DESPLEGAR. Antes los dos botones eran `flex-1` dentro
+  // de un contenedor que pasaba de 60 a 236px, así que el icono de "Grupos" saltaba de
+  // x≈53 a x≈140: apuntabas a Grupos, el carril se abría al entrar el puntero y para
+  // cuando llegabas ahí estaba Individual. Se pulsaba la pestaña equivocada y parecía
+  // que el desplegable no funcionaba.
+  //
+  // Ahora el par de iconos ocupa un ancho FIJO anclado a la izquierda y sólo se añade,
+  // a su derecha, el nombre de la pestaña activa. Los blancos de clic son estables
+  // tanto recogido como desplegado.
+  const base = 'flex size-7 shrink-0 items-center justify-center rounded-[8px] transition-colors';
+  const activeLabel = tab === 'individual' ? t.rail_tab_individual : t.rail_tab_groups;
+
   return (
-    <div className="mx-2 flex gap-1 rounded-[10px] bg-[color:var(--color-surface-inset)] p-1">
+    <div className="mx-2 flex items-center gap-1 rounded-[10px] bg-[color:var(--color-surface-inset)] p-1">
       <button
         type="button"
         data-event-id="roster.rail.tab_individual"
         onClick={() => onTabChange('individual')}
         aria-pressed={tab === 'individual'}
+        aria-label={t.rail_tab_individual}
         title={t.rail_tab_individual}
         className={cn(
           base,
@@ -150,13 +163,13 @@ function TabSwitch({
         )}
       >
         <PersonGlyph />
-        {expanded && t.rail_tab_individual}
       </button>
       <button
         type="button"
         data-event-id="roster.rail.tab_groups"
         onClick={() => onTabChange('groups')}
         aria-pressed={tab === 'groups'}
+        aria-label={t.rail_tab_groups}
         title={t.rail_tab_groups}
         className={cn(
           base,
@@ -165,9 +178,13 @@ function TabSwitch({
             : 'text-[color:var(--color-text-muted)]',
         )}
       >
-        <Users size={13} strokeWidth={2} />
-        {expanded && t.rail_tab_groups}
+        <Users size={14} strokeWidth={2} />
       </button>
+      {expanded && (
+        <span className="truncate pl-1 text-2xs font-bold text-[color:var(--color-text-strong)]">
+          {activeLabel}
+        </span>
+      )}
     </div>
   );
 }
@@ -246,6 +263,7 @@ function GroupBlock({
   open,
   selected,
   selectedAthleteId,
+  membersLoading,
   t,
   onSelectGroup,
   onToggle,
@@ -257,40 +275,43 @@ function GroupBlock({
   selected: boolean;
   selectedAthleteId: string | null;
   t: RosterRailProps['t'];
+  membersLoading: boolean;
   onSelectGroup: () => void;
   onToggle: () => void;
   onSelectAthlete: (id: string) => void;
 }) {
   return (
     <div className="flex flex-col">
-      <div
+      {/* PULSAR EL GRUPO DESPLIEGA SUS MIEMBROS. Antes desplegar era un chevron aparte
+          que sólo se pintaba si ya había miembros cargados... y los miembros sólo se
+          cargaban al desplegar: un bloqueo circular que hacía imposible abrir un grupo.
+          Ahora la fila entera es el interruptor y el chevron es sólo el indicador. */}
+      <button
+        type="button"
+        data-event-id="roster.rail.toggle_group"
+        onClick={onToggle}
+        aria-expanded={open}
+        title={group.name}
         className={cn(
-          'flex items-center gap-1 rounded-[10px] transition-colors',
-          selected
+          'flex w-full items-center gap-2.5 rounded-[10px] px-1 py-1 text-left transition-colors',
+          open || selected
             ? 'bg-[color:var(--color-surface-inset)]'
             : 'hover:bg-[color:var(--color-surface-muted)]',
         )}
       >
-        <button
-          type="button"
-          data-event-id="roster.rail.select_group"
-          onClick={onSelectGroup}
-          aria-current={selected ? 'true' : undefined}
-          title={group.name}
-          className="flex min-w-0 flex-1 items-center gap-2.5 px-1 py-1 text-left"
+        <span
+          className={cn(
+            'flex size-9 shrink-0 items-center justify-center rounded-[11px] text-[11px] font-bold',
+            selected
+              ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]'
+              : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]',
+          )}
         >
-          <span
-            className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-[11px] text-[11px] font-bold',
-              selected
-                ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]'
-                : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]',
-            )}
-          >
-            {group.memberCount}
-          </span>
-          {expanded && (
-            <span className="flex min-w-0 flex-col">
+          {group.memberCount}
+        </span>
+        {expanded && (
+          <>
+            <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-xs font-semibold text-[color:var(--color-text-strong)]">
                 {group.name}
               </span>
@@ -298,31 +319,50 @@ function GroupBlock({
                 {group.memberCount} {t.rail_members}
               </span>
             </span>
-          )}
-        </button>
-
-        {/* Desplegar es una acción DISTINTA de seleccionar: se puede mirar quién hay
-            dentro sin cambiar lo que muestra el calendario. */}
-        {expanded && group.members.length > 0 && (
-          <button
-            type="button"
-            data-event-id="roster.rail.toggle_group"
-            onClick={onToggle}
-            aria-expanded={open}
-            aria-label={t.rail_toggle_group}
-            className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-[7px] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)]"
-          >
             <ChevronDown
               size={14}
               strokeWidth={2.2}
-              className={cn('transition-transform', open && 'rotate-180')}
+              aria-hidden="true"
+              className={cn(
+                'mr-1 shrink-0 text-[color:var(--color-text-muted)] transition-transform',
+                open && 'rotate-180',
+              )}
             />
-          </button>
+          </>
         )}
-      </div>
+      </button>
 
       {open && expanded && (
-        <div className="flex flex-col gap-0.5 border-[color:var(--color-border)] border-l pt-0.5 pb-1 pl-1.5 ml-4">
+        <div className="ml-4 flex flex-col gap-0.5 border-[color:var(--color-border)] border-l pt-0.5 pb-1 pl-1.5">
+          {/* El grupo ENTERO como sujeto sigue siendo alcanzable, pero desde dentro:
+              así no compite con el despliegue por el mismo clic. */}
+          <button
+            type="button"
+            data-event-id="roster.rail.select_group"
+            onClick={onSelectGroup}
+            aria-current={selected ? 'true' : undefined}
+            className={cn(
+              'rounded-[8px] px-2 py-1 text-left text-3xs font-bold transition-colors',
+              selected
+                ? 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
+            )}
+          >
+            {t.rail_whole_group}
+          </button>
+
+          {membersLoading && group.members.length === 0 && (
+            <span className="px-2 py-1 text-3xs text-[color:var(--color-text-muted)]">
+              {t.rail_members_loading}
+            </span>
+          )}
+
+          {!membersLoading && group.members.length === 0 && (
+            <span className="px-2 py-1 text-3xs text-[color:var(--color-text-muted)]">
+              {t.rail_members_none}
+            </span>
+          )}
+
           {group.members.map((m) => (
             <AthleteRow
               key={m.id}

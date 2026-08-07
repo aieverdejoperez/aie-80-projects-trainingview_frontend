@@ -40,6 +40,9 @@ export interface RailDict {
   rail_tab_groups: string;
   rail_members: string;
   rail_toggle_group: string;
+  rail_whole_group: string;
+  rail_members_loading: string;
+  rail_members_none: string;
   rail_empty: string;
   rail_empty_groups: string;
 }
@@ -55,6 +58,8 @@ export interface RosterRailProps {
   /** Carril desplegado (hover/foco). */
   expanded: boolean;
   loading: boolean;
+  /** Trayendo los miembros del grupo desplegado. */
+  membersLoading: boolean;
   t: RailDict;
 
   onTabChange: (tab: RailTab) => void;

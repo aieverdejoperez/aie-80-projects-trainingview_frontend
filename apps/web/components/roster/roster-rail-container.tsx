@@ -104,11 +104,20 @@ function RosterRailData() {
       expandedGroupId={expandedGroupId}
       expanded={expanded}
       loading={athletesQuery.isPending || groupsQuery.isPending}
+      membersLoading={groupDetailQuery.isPending && expandedGroupId !== null}
       t={t}
       onTabChange={setTab}
       onSelectAthlete={(id) => go({ kind: 'athlete', id })}
       onSelectGroup={(id) => go({ kind: 'group', id })}
-      onToggleGroup={(id) => setExpandedGroupId((prev) => (prev === id ? null : id))}
+      onToggleGroup={(id) => {
+        // Abrir un grupo despliega el carril: los miembros se pintan sólo con el
+        // panel ancho, así que sin esto pulsar un grupo recogido no haría nada visible.
+        setExpandedGroupId((prev) => {
+          const next = prev === id ? null : id;
+          if (next) setExpanded(true);
+          return next;
+        });
+      }}
       onExpandedChange={setExpanded}
     />
   );
