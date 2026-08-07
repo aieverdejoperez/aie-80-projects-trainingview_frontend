@@ -6,6 +6,7 @@
 //   2. Body opcional con el árbol de nodos (o detail · steps · groups en los bloques viejos).
 // Tokens-only.
 
+import { resolveBlockRail } from '@/lib/data/session-block-rail';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
@@ -83,15 +84,9 @@ export function SessionBlockCard({ block, index, total }: Props) {
     headerNode && !headerNode.volume && !headerNode.text && !headerNode.zone,
   );
 
-  const blockRepeat =
-    headerNode && (headerNode.multiplier || headerNode.rest)
-      ? {
-          repeatLabel: headerNode.multiplier?.toLowerCase(),
-          restLabel: headerNode.rest
-            ? `${headerNode.rest.mode}./${headerNode.rest.value}`
-            : undefined,
-        }
-      : null;
+  // El carril del bloque y lo que cuelga de él salen de `resolveBlockRail`: una regla,
+  // una función pura y sus tests. La vista sólo pinta lo que le devuelve.
+  const { rail, nodes: railNodes, hoisted } = resolveBlockRail(headerNode, bodyNodes);
 
   return (
     <article
@@ -150,7 +145,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
             />
           </button>
         ) : headerNode && !headerMudo ? (
-          <BlockHeaderRow blockId={block.id} node={headerNode} hideRepeat={Boolean(blockRepeat)} />
+          <BlockHeaderRow
+            blockId={block.id}
+            node={headerNode}
+            hideRepeat={rail !== null && !hoisted}
+          />
         ) : (
           <button
             type="button"
@@ -248,25 +247,19 @@ export function SessionBlockCard({ block, index, total }: Props) {
           // que se ve en el Figma 19520-16 que NO existe: allí la caja del bloque es una,
           // y dentro van directamente las filas.
         >
-          {bodyNodes.length > 0 &&
-            (blockRepeat ? (
-              // El carril arranca en el borde mismo de la tarjeta, sin caja intermedia.
-              <div className="flex items-stretch border-t border-[color:var(--color-border)]">
-                <RepeatRail block={blockRepeat} sportColor={sportColor} depth={0} />
-                <div className="min-w-0 flex-1 p-1.5">
-                  <SessionBlockTree
-                    blockId={block.id}
-                    nodes={bodyNodes}
-                    sportColor={sportColor}
-                    depthOffset={1}
-                  />
-                </div>
+          {railNodes.length > 0 && (
+            <div className="flex items-stretch border-t border-[color:var(--color-border)]">
+              <RepeatRail block={rail} sportColor={sportColor} depth={0} />
+              <div className="min-w-0 flex-1 p-1.5">
+                <SessionBlockTree
+                  blockId={block.id}
+                  nodes={railNodes}
+                  sportColor={sportColor}
+                  depthOffset={1}
+                />
               </div>
-            ) : (
-              <div className="border-t border-[color:var(--color-border)] p-1.5">
-                <SessionBlockTree blockId={block.id} nodes={bodyNodes} sportColor={sportColor} />
-              </div>
-            ))}
+            </div>
+          )}
 
           {!block.nodes && block.detail && (
             <p className="text-xs text-[color:var(--color-text)] leading-relaxed font-mono">
