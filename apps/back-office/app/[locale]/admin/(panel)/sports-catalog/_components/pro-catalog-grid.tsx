@@ -50,6 +50,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 		openCreate,
 		openEdit,
 		openTranslations,
+		openIntensityZones,
 	} = catalog;
 
 	const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({
@@ -712,16 +713,28 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 											</>
 										)}
 										{row.type === "discipline" && (
-											<button
-												type="button"
-												onClick={(e) => {
-													e.stopPropagation();
-													openEdit("discipline", row.entity!, "assign_metrics");
-												}}
-												className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
-											>
-												<Icon name="activity" size={12} strokeWidth={2.5} /> Asignar métricas
-											</button>
+											<>
+												<button
+													type="button"
+													onClick={(e) => {
+														e.stopPropagation();
+														openIntensityZones(row.entity as any);
+													}}
+													className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+												>
+													<Icon name="activity" size={12} strokeWidth={2.5} /> Asignar zona
+												</button>
+												<button
+													type="button"
+													onClick={(e) => {
+														e.stopPropagation();
+														openEdit("discipline", row.entity!, "assign_metrics");
+													}}
+													className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+												>
+													<Icon name="activity" size={12} strokeWidth={2.5} /> Asignar métricas
+												</button>
+											</>
 										)}
 										{row.type === "exercise" && (
 											<button
