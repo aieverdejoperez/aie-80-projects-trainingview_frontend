@@ -18,58 +18,15 @@
 // Tokens-only · cumple THEME_TOKEN_COMPLIANCE · respeta prefers-reduced-motion.
 
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type {
-  V6ExerciseNode,
-  V6InfoPrefix,
-  V6Level,
-  V6RestMode,
-} from '@/lib/data/session-editor-types';
+import type { V6ExerciseNode, V6InfoPrefix, V6RestMode } from '@/lib/data/session-editor-types';
 import { computeTotalMeters, formatMeters, parseMeters } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
 import { RepeatRail, type WorkLineVM, WorkSep, WorkSet } from '@/shared/session-format';
 import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
-import {
-  ChevronDown,
-  Layers,
-  Minus,
-  Plus,
-  Repeat,
-  Sparkles,
-  StickyNote,
-  Waves,
-} from 'lucide-react';
+import { Layers, Repeat, Sparkles, StickyNote, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { forwardRef, useState } from 'react';
-
-// ─── Símbolo y color por nivel jerárquico (V6 §3.2) ────────────────
-const LEVEL_SYMBOL: Record<V6Level, string> = {
-  1: '•',
-  2: '◦',
-  3: '▪',
-  4: '–',
-  5: '›',
-};
-
-const LEVEL_LABEL: Record<V6Level, string> = {
-  1: 'Bloque principal',
-  2: 'Sub-bloque · serie',
-  3: 'Información asociada',
-  4: 'Detalle de rango',
-  5: 'Nota técnica',
-};
-
-// ─── Color de zona · TOKENS OFICIALES, no una escala propia ────────
-//
-// Aquí había una escala "cool → warm" inventada en OKLCH que NO es la de la app:
-//   Z1 hue 235 (azul) · Z2 hue 195 (cian) · Z3 hue 130 (verde) · Z4 hue 60 · Z5 hue 25
-// mientras que `theme.css` define Z1 verde, Z2 ámbar, Z3 naranja, Z4 rojo y Z5 morado.
-// Consecuencia: el MISMO Z3 salía naranja en el calendario y verde aquí. El color de
-// zona es el canal más rápido de lectura de la app; si miente, miente en lo que más se
-// mira. Ahora sale de `getZoneColorInfo`, que es la única fuente.
-//
-// Y ya no hay Z0: el vocabulario de la app son CINCO zonas, Z1-Z5. Lo que era Z0
-// (recuperación) es Z1, que es exactamente como se llama Z1 en el tema.
 
 /**
  * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
@@ -127,24 +84,6 @@ const INFO_ICON: Partial<Record<V6InfoPrefix, React.ComponentType<{ className?: 
 };
 
 // ─── M3 · Index serial en grupos de Variación consecutivos ─────────
-
-/**
- * Devuelve el índice (1-based) de un nodo dentro del grupo de hermanos
- * `info Variación` consecutivos. Si no aplica, devuelve null.
- */
-function variationSerialIndex(
-  node: V6ExerciseNode,
-  siblings: ReadonlyArray<V6ExerciseNode>,
-): { index: number; total: number } | null {
-  if (node.kind !== 'info' || node.prefix !== 'Variación') return null;
-  // Solo numerar si hay 2+ variaciones consecutivas en el grupo
-  const variationSiblings = siblings.filter((s) => s.kind === 'info' && s.prefix === 'Variación');
-  if (variationSiblings.length < 2) return null;
-  const index = variationSiblings.findIndex((s) => s.id === node.id) + 1;
-  return { index, total: variationSiblings.length };
-}
-
-// ─── Editors inline · popovers para edición manual sin chat ────────
 
 /** Wrapper popover compartido para todos los editors de chip. */
 function EditPopover({
@@ -228,12 +167,21 @@ function ZoneEditor({
   );
 }
 
-/** Editor numérico genérico · usado para Volumen y Multiplicador. */
-function NumberStepperEditor({
+/**
+ * Editor numérico de Volumen y Repeticiones.
+ *
+ * SIN botones -/+, que es regla del proyecto y no un capricho: para pasar de 4×100 a
+ * 12×100 hacían falta ocho clics, y con `step = 25` en metros llegar a 800 desde 100 eran
+ * veintiocho. Se escribe la cifra y ya está — que es lo que hace cualquiera que sepa
+ * cuánto quiere nadar.
+ *
+ * El valor se confirma al SALIR del campo o con Intro, no en cada tecla: tecleando "12" un
+ * `onChange` por pulsación grabaría primero un "1" y el árbol entero parpadearía a 1×100.
+ */
+function NumberEditor({
   label,
   current,
   unit,
-  step = 1,
   min = 1,
   max = 9999,
   onChange,
@@ -241,54 +189,51 @@ function NumberStepperEditor({
   label: string;
   current: string;
   unit: string;
+  /** Aceptado y no usado: lo pasan las llamadas de volumen. Sin steppers no hay paso. */
   step?: number;
   min?: number;
   max?: number;
   onChange: (value: string) => void;
 }) {
   const numericMatch = current.match(/^(\d+(?:\.\d+)?)/);
-  const initialNumber = numericMatch ? Number.parseFloat(numericMatch[1]!) : min;
-  const [value, setValue] = useState<number>(initialNumber);
-  const commit = (v: number) => {
-    const clamped = Math.max(min, Math.min(max, v));
-    setValue(clamped);
+  const initial = numericMatch ? numericMatch[1] : String(min);
+  const [value, setValue] = useState<string>(initial ?? String(min));
+
+  const commit = () => {
+    const parsed = Number.parseFloat(value);
+    if (Number.isNaN(parsed)) {
+      setValue(initial ?? String(min));
+      return;
+    }
+    const clamped = Math.max(min, Math.min(max, parsed));
+    setValue(String(clamped));
     onChange(`${clamped}${unit}`);
   };
+
   return (
     <div className="flex flex-col gap-2">
       <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </p>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => commit(value - step)}
-          aria-label="Disminuir"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          <Minus className="h-3.5 w-3.5" aria-hidden />
-        </button>
-        <div className="flex flex-1 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
-          <input
-            type="number"
-            value={value}
-            min={min}
-            max={max}
-            onChange={(e) => commit(Number.parseFloat(e.target.value) || min)}
-            className="w-full bg-transparent px-2 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none"
-          />
-          <span className="px-2 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
-            {unit}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => commit(value + step)}
-          aria-label="Aumentar"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
-        </button>
+      <div className="flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
+        <input
+          type="text"
+          inputMode="decimal"
+          value={value}
+          aria-label={label}
+          onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ''))}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commit();
+            }
+          }}
+          className="w-full bg-transparent px-2 py-1.5 text-right text-base font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none"
+        />
+        <span className="px-2 text-xs font-medium text-[color:var(--color-text-muted)]">
+          {unit}
+        </span>
       </div>
     </div>
   );
@@ -383,52 +328,6 @@ function PaceEditor({
 
 // ─── Componentes átomos ────────────────────────────────────────────
 
-function HierarchySymbol({ level }: { level: V6Level }) {
-  return (
-    <span
-      aria-hidden
-      title={LEVEL_LABEL[level]}
-      className={cn(
-        'inline-flex h-5 w-3 shrink-0 items-center justify-center font-mono leading-none select-none',
-        level === 1 && 'text-md text-[color:var(--color-text-strong)]',
-        level === 2 && 'text-sm text-[color:var(--color-text)]',
-        level === 3 && 'text-xs text-[color:var(--color-text-muted)]',
-        level === 4 && 'text-xs text-[color:var(--color-text-faint)]',
-        level === 5 && 'text-xs text-[color:var(--color-text-faint)]',
-      )}
-    >
-      {LEVEL_SYMBOL[level]}
-    </span>
-  );
-}
-
-function CollapseToggle({
-  open,
-  onToggle,
-}: {
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={open ? 'Contraer subnodo' : 'Expandir subnodo'}
-      aria-expanded={open}
-      className="flex h-5 w-4 shrink-0 items-center justify-center rounded-sm text-[color:var(--color-text-faint)] opacity-50 transition-[opacity,background-color,color] duration-150 group-hover/line:opacity-100 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] data-[state=collapsed]:opacity-100 data-[state=collapsed]:text-[color:var(--color-text-muted)]"
-      data-state={open ? 'expanded' : 'collapsed'}
-    >
-      <ChevronDown
-        className={cn(
-          'h-3 w-3 transition-transform duration-200 ease-out motion-reduce:transition-none',
-          !open && '-rotate-90',
-        )}
-        aria-hidden
-      />
-    </button>
-  );
-}
-
 /**
  * Repeticiones del bloque. Es la MISMA pastilla negra que el carril del árbol pinta para
  * las repeticiones de un nodo (Figma 19520-16): el dato es el mismo, así que se ve igual.
@@ -455,49 +354,6 @@ function VolumeText({ value }: { value: string }) {
   return (
     <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
       {value}
-    </span>
-  );
-}
-
-/** Slot canónico V6 — reserva min-width aunque el campo esté vacío.
- *  Permite alineación vertical de columnas entre filas hermanas. */
-function CanonSlot({
-  width,
-  align = 'left',
-  children,
-}: {
-  width: number;
-  align?: 'left' | 'right' | 'center';
-  children?: React.ReactNode;
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex h-5 shrink-0 items-center',
-        align === 'right' && 'justify-end',
-        align === 'center' && 'justify-center',
-      )}
-      style={{ minWidth: `${width}px` }}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** Pipe vertical V6 (separador entre grupos canónicos · §10.1). */
-function GroupPipe() {
-  return <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-[color:var(--color-border)]" />;
-}
-
-/** Marca el slot de Zona como "no especificada" para mantener la columna. */
-function ZonePlaceholder() {
-  return (
-    <span
-      aria-label="Zona no especificada"
-      title="Zona no especificada"
-      className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-md border border-dashed border-[color:var(--color-border-soft)] font-mono text-2xs font-medium text-[color:var(--color-text-faint)]"
-    >
-      —
     </span>
   );
 }
@@ -600,153 +456,6 @@ function TotalChip({ value }: { value: string }) {
   );
 }
 
-function SerialIndexChip({ index, total }: { index: number; total: number }) {
-  return (
-    <span
-      className="inline-flex h-5 min-w-[30px] items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-bold tabular-nums tracking-tight text-[color:var(--color-text-strong)]"
-      title={`Variación ${index} de ${total}`}
-    >
-      {index}/{total}
-    </span>
-  );
-}
-
-// ─── Aplanado del árbol para CSS Grid global ──────────────────────
-
-interface FlatRow {
-  node: V6ExerciseNode;
-  depth: number; // 0-based (level 1 → depth 0)
-  hasChildren: boolean;
-  isOpen: boolean;
-  serialIndex: { index: number; total: number } | null;
-  totalMeters: number | null;
-  ancestorBranches: number[]; // depths donde un ancestor sigue teniendo siblings → pintar guía vertical
-  isLastChild: boolean;
-}
-
-function flattenTree(
-  nodes: ReadonlyArray<V6ExerciseNode>,
-  expandedMap: Record<string, boolean>,
-  depth = 0,
-  ancestorBranches: number[] = [],
-  out: FlatRow[] = [],
-): FlatRow[] {
-  nodes.forEach((node, i) => {
-    const isLastChild = i === nodes.length - 1;
-    const hasChildren = !!(node.children && node.children.length > 0);
-    const isOpen = expandedMap[node.id] !== false;
-    const serialIndex = variationSerialIndex(node, nodes);
-    let totalMeters: number | null = null;
-    if (node.multiplier || hasChildren) {
-      const t = computeTotalMeters(node);
-      if (t > 0 && t !== parseMeters(node.volume)) totalMeters = t;
-    }
-    out.push({
-      node,
-      depth,
-      hasChildren,
-      isOpen,
-      serialIndex,
-      totalMeters,
-      ancestorBranches: [...ancestorBranches],
-      isLastChild,
-    });
-    if (hasChildren && isOpen) {
-      const nextAncestors = isLastChild ? ancestorBranches : [...ancestorBranches, depth];
-      flattenTree(node.children!, expandedMap, depth + 1, nextAncestors, out);
-    }
-  });
-  return out;
-}
-
-// ─── Gutter cell · indent + connector lines + chevron ─────────────
-
-const INDENT_PX = 12;
-
-function GutterCell({
-  row,
-  onToggle,
-}: {
-  row: FlatRow;
-  onToggle: () => void;
-}) {
-  const { depth, ancestorBranches, isLastChild, hasChildren, isOpen, node } = row;
-  const paddingLeft = depth * INDENT_PX;
-
-  return (
-    <div
-      className="relative flex h-5 items-center"
-      style={{ paddingLeft: `${paddingLeft + 14}px` }}
-    >
-      {/* Guías verticales de ancestors que siguen teniendo siblings */}
-      {ancestorBranches.map((d) => (
-        <span
-          key={d}
-          aria-hidden
-          className="pointer-events-none absolute top-0 bottom-0 w-px bg-[color:var(--color-border)]"
-          style={{ left: `${d * INDENT_PX + 6}px` }}
-        />
-      ))}
-      {/* Guía vertical del padre directo · medio si soy último child, completo si no */}
-      {depth > 0 && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute w-px bg-[color:var(--color-border)]"
-          style={{
-            left: `${(depth - 1) * INDENT_PX + 6}px`,
-            top: 0,
-            bottom: isLastChild ? 'auto' : 0,
-            height: isLastChild ? '10px' : undefined,
-          }}
-        />
-      )}
-      {/* Brazo horizontal padre→hijo */}
-      {depth > 0 && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute h-px bg-[color:var(--color-border)]"
-          style={{
-            left: `${(depth - 1) * INDENT_PX + 6}px`,
-            top: '10px',
-            width: `${INDENT_PX - 2}px`,
-          }}
-        />
-      )}
-      {/* Chevron toggle · solo si tiene children */}
-      {hasChildren ? (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={isOpen ? 'Contraer subnodo' : 'Expandir subnodo'}
-          aria-expanded={isOpen}
-          className="absolute flex h-4 w-4 items-center justify-center rounded-sm bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] opacity-60 transition-[opacity,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-          style={{ left: `${paddingLeft}px` }}
-        >
-          <ChevronDown
-            className={cn(
-              'h-3 w-3 transition-transform duration-200 ease-out motion-reduce:transition-none',
-              !isOpen && '-rotate-90',
-            )}
-            aria-hidden
-          />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-// ─── Row renderer · 13 cells dentro del grid global vía subgrid ────
-
-// Anchos fijos en TODAS las columnas → simetría auténtica entre bloques.
-// Compactos para caber en panel ~520px sin scroll horizontal.
-// Sin símbolos jerárquicos · gutter solo aloja chevron + indent guides (depth × 12 + 14).
-// ORDEN CANÓNICO (shared/session-format, derivado de ejemplos.txt):
-//   volumen → detalle → intención → zona → DESCANSO → MATERIAL → ritmo
-// El material iba ANTES del descanso, y la fuente lo escribe siempre después:
-//   `6x50m | Tec | Z1A | d./20" | Aletas |`   `10x100m | Z3A | d./20" | Pull - Palas - Tuba |`
-const TREE_GRID_COLUMNS = '32px 44px 26px 40px 48px 0px 2px 28px 2px 54px 50px 64px 1fr 50px';
-//   gutter range mult vol style type | zone | rest material pace _ total
-
 /** Wrapper clickable que añade ring + cursor al chip cuando es editable.
  *  Usa forwardRef para que Radix Popover.Trigger asChild reenvíe correctamente
  *  ref + onClick + data-state + aria-expanded. */
@@ -769,185 +478,6 @@ const EditableChip = forwardRef<
     </button>
   );
 });
-
-function ExerciseRowCells({
-  row,
-  blockId,
-  onToggle,
-}: {
-  row: FlatRow;
-  blockId: string;
-  onToggle: () => void;
-}) {
-  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
-  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, row.node.id, patch);
-  const { node, hasChildren, isOpen, serialIndex, totalMeters } = row;
-  const totalChip = totalMeters != null && totalMeters > 0 ? formatMeters(totalMeters) : null;
-
-  if (node.kind === 'info') {
-    // `??` sobre el resultado del mapa, no sobre `node.prefix`: el fallback tiene que
-    // cubrir también el prefijo que existe pero no está en el catálogo.
-    const Icon = (node.prefix ? INFO_ICON[node.prefix] : undefined) ?? Sparkles;
-    return (
-      <div
-        role="treeitem"
-        aria-level={node.level}
-        aria-expanded={hasChildren ? isOpen : undefined}
-        className="group/line col-span-full grid grid-cols-subgrid items-center rounded-sm py-0.5 transition-colors duration-100 hover:bg-[color:var(--color-surface-muted)]/40"
-      >
-        <GutterCell row={row} onToggle={onToggle} />
-        {/* Info-line: icon + serial + prefix + text → spanning desde col 2 hasta el final */}
-        <div className="col-[2/-2] flex items-center gap-1.5 text-xs leading-snug">
-          <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-faint)]" aria-hidden />
-          {serialIndex && <SerialIndexChip index={serialIndex.index} total={serialIndex.total} />}
-          <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-            {node.prefix}:
-          </span>
-          {node.text && (
-            <span className="font-mono text-xs text-[color:var(--color-text)]">{node.text}</span>
-          )}
-        </div>
-        <div className="flex justify-end">{totalChip && <TotalChip value={totalChip} />}</div>
-      </div>
-    );
-  }
-
-  const styleParts = node.style ? splitStyleAndMaterial(node.style) : null;
-  const allMaterial = [...(styleParts?.embeddedMaterial ?? []), ...(node.material ?? [])];
-
-  return (
-    <div
-      role="treeitem"
-      aria-level={node.level}
-      aria-expanded={hasChildren ? isOpen : undefined}
-      className="group/line col-span-full grid grid-cols-subgrid items-center rounded-sm py-0.5 transition-colors duration-100 hover:bg-[color:var(--color-surface-muted)]/40"
-    >
-      <GutterCell row={row} onToggle={onToggle} />
-      {/* range · no editable */}
-      <div className="flex items-center">{node.text && <RangeTag value={node.text} />}</div>
-      {/* mult · editable */}
-      <div className="flex items-center justify-center">
-        {node.multiplier && (
-          <EditPopover
-            width={200}
-            trigger={
-              <EditableChip>
-                <MultiplierChip value={node.multiplier} />
-              </EditableChip>
-            }
-          >
-            <NumberStepperEditor
-              label="Multiplicador (repeticiones)"
-              current={node.multiplier}
-              unit="x"
-              min={1}
-              max={50}
-              onChange={(v) => setField({ multiplier: v })}
-            />
-          </EditPopover>
-        )}
-      </div>
-      {/* volume · editable */}
-      <div className="flex items-center">
-        {node.volume && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <VolumeText value={node.volume} />
-              </EditableChip>
-            }
-          >
-            <NumberStepperEditor
-              label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
-              current={node.volume}
-              unit={node.volume.endsWith('m') ? 'm' : node.volume.includes("''") ? "''" : "'"}
-              step={node.volume.endsWith('m') ? 25 : 10}
-              min={1}
-              max={node.volume.endsWith('m') ? 5000 : 600}
-              onChange={(v) => setField({ volume: v })}
-            />
-          </EditPopover>
-        )}
-      </div>
-      {/* style · no editable por ahora */}
-      <div className="flex items-center gap-1">
-        {styleParts?.strokes.map((s) => (
-          <StyleChip key={s} name={s} />
-        ))}
-      </div>
-      {/* type */}
-      <div className="flex items-center">
-        {node.exerciseType && <TypeBadge value={node.exerciseType} />}
-      </div>
-      {/* pipe1 */}
-      <div className="flex items-center justify-center">
-        <GroupPipe />
-      </div>
-      {/* zone · editable */}
-      <div className="flex items-center justify-center">
-        {node.zone && (
-          <EditPopover
-            width={240}
-            trigger={
-              <EditableChip>
-                <ZoneChip zone={node.zone} />
-              </EditableChip>
-            }
-          >
-            <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* pipe2 */}
-      <div className="flex items-center justify-center">
-        <GroupPipe />
-      </div>
-      {/* rest · editable — va ANTES del material, como en la fuente */}
-      <div className="flex items-center">
-        {node.rest && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <RestTag mode={node.rest.mode} value={node.rest.value} />
-              </EditableChip>
-            }
-          >
-            <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* material · no editable por ahora */}
-      <div className="flex items-center gap-1">
-        {allMaterial.map((m) => (
-          <MaterialChip key={m} name={m} />
-        ))}
-      </div>
-      {/* pace · editable */}
-      <div className="flex items-center">
-        {node.pace && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <PaceTag value={node.pace} />
-              </EditableChip>
-            }
-          >
-            <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* spacer */}
-      <div />
-      {/* total · no editable (calculado) */}
-      <div className="flex items-center justify-end pr-2">
-        {totalChip && <TotalChip value={totalChip} />}
-      </div>
-    </div>
-  );
-}
 
 /**
  * BlockHeaderRow — renderiza el primer nodo level-1 como una fila interactiva
@@ -1012,7 +542,7 @@ export function BlockHeaderRow({
                 </EditableChip>
               }
             >
-              <NumberStepperEditor
+              <NumberEditor
                 label="Multiplicador (repeticiones)"
                 current={node.multiplier}
                 unit="x"
@@ -1031,7 +561,7 @@ export function BlockHeaderRow({
                 </EditableChip>
               }
             >
-              <NumberStepperEditor
+              <NumberEditor
                 label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
                 current={node.volume}
                 unit={node.volume.endsWith('m') ? 'm' : node.volume.includes("''") ? "''" : "'"}

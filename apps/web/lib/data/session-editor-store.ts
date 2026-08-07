@@ -77,6 +77,29 @@ function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDra
 }
 
 /** Nombre por defecto de un bloque recién creado, por tipo. */
+/**
+ * Contador monótono de ids. `addBlock` derivaba el id de `blocks.length + 1`, así que en
+ * cuanto borrabas un bloque y creabas otro del mismo tipo salía un id REPETIDO: React
+ * empareja por key, y dos tarjetas con la misma key comparten estado — editas una y se
+ * mueve la otra. Un contador que sólo sube no puede chocar aunque se borre en medio.
+ */
+/** Clon profundo de un nodo y de todo lo que cuelga de él, con ids nuevos. */
+function cloneNode(node: V6ExerciseNode): V6ExerciseNode {
+  return {
+    ...node,
+    id: nextId('n'),
+    material: node.material ? [...node.material] : undefined,
+    rest: node.rest ? { ...node.rest } : undefined,
+    children: node.children?.map(cloneNode),
+  };
+}
+
+let idSeq = 0;
+function nextId(prefix: string): string {
+  idSeq += 1;
+  return `${prefix}-${idSeq}`;
+}
+
 const BLOCK_KIND_LABEL: Record<BlockKind, string> = {
   warmup: 'Calentamiento',
   mainset: 'Bloque principal',
@@ -165,7 +188,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
         blocks: [
           ...s.draft.blocks,
           {
-            id: `b-${kind}-${s.draft.blocks.length + 1}`,
+            id: nextId(`b-${kind}`),
             kind,
             label: BLOCK_KIND_LABEL[kind],
             nodes: [],
@@ -200,10 +223,15 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       if (idx === -1) return s;
       const original = s.draft.blocks[idx];
       if (!original) return s;
+      // COPIA PROFUNDA del árbol. El spread superficial dejaba al clon apuntando al MISMO
+      // array `nodes` que el original: editar una zona en la copia la cambiaba también en
+      // el bloque de arriba, y borrar la copia se llevaba los nodos de los dos. Es el
+      // fallo más caro de "Duplicar", porque no se nota hasta que ya has escrito encima.
       const clone: SessionBlock = {
         ...original,
-        id: `${original.id}-copy-${Date.now()}`,
+        id: nextId(`${original.kind}-copy`),
         selected: false,
+        nodes: original.nodes?.map(cloneNode),
       };
       const blocks = [...s.draft.blocks];
       blocks.splice(idx + 1, 0, clone);
