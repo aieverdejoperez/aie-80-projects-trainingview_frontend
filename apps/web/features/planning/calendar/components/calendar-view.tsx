@@ -15,8 +15,17 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
-import { getChipStyle } from './calendar-view-props';
+import {
+  Button,
+  Card,
+  Heading,
+  Icon,
+  SessionCard,
+  SessionDayColumn,
+  SportGlyph,
+  Text,
+} from '@/shared/ui';
+import { calendarChipToSessionCard } from './calendar-view-props';
 import type {
   CalendarDayCell,
   CalendarDayChip,
@@ -438,18 +447,13 @@ function DayCell({
   const chipsToRender = cell.chips;
 
   return (
-    <div
+    <SessionDayColumn
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
-      className={cn(
-        'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
-        isSelected
-          ? 'border-[color:var(--color-surface-inverse)]'
-          : 'border-[color:var(--color-card-border)]',
-        isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
-        isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
-      )}
+      className="group"
+      selected={isSelected}
+      muted={isMuted}
+      dropActive={isDragOver}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -464,9 +468,7 @@ function DayCell({
           onMoveEvent?.(eventId, cell.dateISO);
         }
       }}
-    >
-      {/* Cabecera del día (Número) */}
-      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
+      header={
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
@@ -479,80 +481,86 @@ function DayCell({
         >
           {cell.dayNumber}
         </button>
-      </div>
-
-      {/* Lista de chips de sesión */}
-      <div className="flex flex-col gap-1.5 px-0.5">
-        {chipsToRender.map((chip) => (
-          <SessionChip
-            key={chip.eventId}
-            chip={chip}
-            isSelected={isSelected}
-            dayDetail={dayDetail}
-            onClick={() => {
-              onSelectDay(cell.dateISO);
-              if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
-                onSelectActivity?.(chip.activityId ?? chip.eventId);
-            }}
-            onOpenSession={onOpenSession}
-            onSelectActivity={onSelectActivity}
-          />
-        ))}
-        {cell.overflowCount > 0 && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectDay(cell.dateISO);
-            }}
-            className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
-            title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
-          >
-            <span className="truncate">
-              + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
-            </span>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
-            >
-              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
-              <path
-                d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
-                fill="white"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
-
-      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */}
-      <button
-        type="button"
-        onClick={() => onCreate(cell.dateISO)}
-        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
-      >
-        <svg
-          width="9"
-          height="9"
-          viewBox="0 0 8 8"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="shrink-0"
+      }
+      footer={
+        /* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */
+        <button
+          type="button"
+          onClick={() => onCreate(cell.dateISO)}
+          className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
         >
-          <path
-            d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
-            fill="currentColor"
-          />
-        </svg>
-      </button>
-    </div>
+          <svg
+            width="9"
+            height="9"
+            viewBox="0 0 8 8"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0"
+          >
+            <path
+              d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      }
+    >
+      {chipsToRender.map((chip) => (
+        <SessionChip
+          key={chip.eventId}
+          chip={chip}
+          isSelected={isSelected}
+          dayDetail={dayDetail}
+          onClick={() => {
+            onSelectDay(cell.dateISO);
+            if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
+              onSelectActivity?.(chip.activityId ?? chip.eventId);
+          }}
+          onOpenSession={onOpenSession}
+          onSelectActivity={onSelectActivity}
+        />
+      ))}
+      {cell.overflowCount > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
+          className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
+          title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
+        >
+          <span className="truncate">
+            + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
+          </span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
+          >
+            <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
+            <path
+              d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
+              fill="white"
+            />
+          </svg>
+        </button>
+      )}
+    </SessionDayColumn>
   );
 }
 
+/**
+ * La cajita de sesión del calendario = la cajita COMPARTIDA (`shared/ui`) más el arrastre.
+ *
+ * El drag-and-drop se queda aquí y no baja al componente compartido a propósito: mover una
+ * sesión de día es una operación de la REJILLA del calendario —hay un origen y un destino, y
+ * el destino es la celda—, no algo que una cajita sepa hacer por sí sola. La ficha del
+ * atleta enseña las mismas cajitas y ahí no se arrastra nada.
+ */
 function SessionChip({
   chip,
   onClick,
@@ -565,59 +573,21 @@ function SessionChip({
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
-  const styles = getChipStyle(chip);
-
   return (
-    <button
-      type="button"
+    <SessionCard
+      session={calendarChipToSessionCard(chip, chip.title || getSportName(chip.sport))}
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
         onOpenSession?.(chip.eventId);
       }}
-      draggable={true}
+      draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
-      style={styles.style}
-    >
-      {styles.useTileBadge ? (
-        <div
-          className="flex size-7 shrink-0 items-center justify-center rounded-md shadow-2xs"
-          style={{ backgroundColor: styles.tileBg }}
-        >
-          <SportGlyph
-            name={chip.sport ?? undefined}
-            size={16}
-            className={styles.iconClassName}
-            style={styles.iconStyle}
-          />
-        </div>
-      ) : (
-        <SportGlyph
-          name={chip.sport ?? undefined}
-          size={24}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
-          style={styles.iconStyle}
-        />
-      )}
-      <div className="flex flex-col min-w-0 flex-1">
-        <span
-          className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
-          style={styles.titleStyle}
-        >
-          {chip.title || getSportName(chip.sport)}
-        </span>
-        <span
-          className={cn('truncate leading-snug', styles.labelClassName)}
-          style={styles.labelStyle}
-        >
-          {chip.primaryLabel}
-        </span>
-      </div>
-    </button>
+      className="cursor-grab active:cursor-grabbing"
+    />
   );
 }
 

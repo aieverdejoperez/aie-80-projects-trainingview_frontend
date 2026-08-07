@@ -452,6 +452,14 @@ export const Events = {
     category: 'analytics',
     description: 'Coach opened the full report of an athlete.',
   },
+  'athletes.detail.week_range': {
+    category: 'analytics',
+    description: 'Coach switched the athlete week strip between one and two weeks.',
+  },
+  'athletes.detail.open_session': {
+    category: 'analytics',
+    description: 'Coach opened a session of the athlete week strip in the session editor.',
+  },
   'athletes.detail.create_season': {
     category: 'analytics',
     description: 'Coach started planning a season for an athlete without one.',

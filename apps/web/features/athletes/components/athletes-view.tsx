@@ -33,7 +33,7 @@
 import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Spinner, SportTile, Text } from '@/shared/ui';
+import { SessionCard, SessionDayColumn, Spinner, SportTile, Text } from '@/shared/ui';
 import {
   CalendarPlus,
   ChevronDown,
@@ -63,7 +63,7 @@ import {
   loadDeviationLevel,
 } from '../lib/athlete-health';
 import { AthleteAvatar } from './athlete-avatar';
-import type { AthleteSort, AthletesViewProps } from './athletes-view-props';
+import type { AthleteSort, AthletesViewProps, WeekRange } from './athletes-view-props';
 
 type RosterDict = AthletesDict['roster'];
 type DetailDict = AthletesDict['detail'];
@@ -131,7 +131,8 @@ export function AthletesView({
   sort,
   expandedAthleteId,
   detail,
-  week,
+  weeks,
+  weekCount,
   attention,
   pendingRequests,
   ownedGroups,
@@ -145,9 +146,11 @@ export function AthletesView({
   groupsHref,
   billingHref,
   groupHref,
+  sessionHref,
   onToggleAthlete,
   onChangeSport,
   onChangeSort,
+  onChangeWeekCount,
   onRetry,
 }: AthletesViewProps) {
   const dict = useDict(ATHLETES_DICTIONARIES);
@@ -257,13 +260,16 @@ export function AthletesView({
                   expanded={a.id === expandedAthleteId}
                   alert={attentionByAthlete.get(a.id) ?? null}
                   detail={a.id === expandedAthleteId ? detail : null}
-                  week={a.id === expandedAthleteId ? week : null}
+                  weeks={a.id === expandedAthleteId ? weeks : []}
+                  weekCount={weekCount}
                   isDetailLoading={isDetailLoading}
                   isWeekLoading={isWeekLoading}
                   now={now}
                   t={t}
                   td={dict.detail}
+                  sessionHref={sessionHref}
                   onToggle={() => onToggleAthlete(a.id)}
+                  onChangeWeekCount={onChangeWeekCount}
                 />
               ))}
             </ul>
@@ -363,25 +369,31 @@ function AthleteRow({
   expanded,
   alert,
   detail,
-  week,
+  weeks,
+  weekCount,
   isDetailLoading,
   isWeekLoading,
   now,
   t,
   td,
+  sessionHref,
   onToggle,
+  onChangeWeekCount,
 }: {
   athlete: AthletesViewProps['athletes'][number];
   expanded: boolean;
   alert: AttentionItem | null;
   detail: AthletesViewProps['detail'];
-  week: AthleteWeek | null;
+  weeks: AthleteWeek[];
+  weekCount: WeekRange;
   isDetailLoading: boolean;
   isWeekLoading: boolean;
   now: Date;
   t: RosterDict;
   td: DetailDict;
+  sessionHref: (sessionId: string) => string;
   onToggle: () => void;
+  onChangeWeekCount: (count: WeekRange) => void;
 }) {
   const pct = compliancePct(athlete.completedSessions, athlete.plannedSessions);
   const deviation = formatLoadDeviation(athlete.weeklyLoad, athlete.plannedLoad);
@@ -507,11 +519,14 @@ function AthleteRow({
           ) : (
             <AthleteRecord
               detail={detail}
-              week={week}
+              weeks={weeks}
+              weekCount={weekCount}
               isWeekLoading={isWeekLoading}
               now={now}
               t={td}
+              sessionHref={sessionHref}
               onClose={onToggle}
+              onChangeWeekCount={onChangeWeekCount}
             />
           )}
         </div>
@@ -527,25 +542,40 @@ function AthleteRow({
  */
 function AthleteRecord({
   detail,
-  week,
+  weeks,
+  weekCount,
   isWeekLoading,
   now,
   t,
+  sessionHref,
   onClose,
+  onChangeWeekCount,
 }: {
   detail: NonNullable<AthletesViewProps['detail']>;
-  week: AthleteWeek | null;
+  weeks: AthleteWeek[];
+  weekCount: WeekRange;
   isWeekLoading: boolean;
   now: Date;
   t: DetailDict;
+  sessionHref: (sessionId: string) => string;
   onClose: () => void;
+  onChangeWeekCount: (count: WeekRange) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <section className="flex min-w-0 flex-col gap-2">
-          <ColLabel>{t.section_week}</ColLabel>
-          <WeekStrip week={week} isLoading={isWeekLoading} now={now} t={t} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ColLabel>{t.section_week}</ColLabel>
+            <WeekRangeToggle count={weekCount} t={t} onChange={onChangeWeekCount} />
+          </div>
+          <WeekStrip
+            weeks={weeks}
+            isLoading={isWeekLoading}
+            now={now}
+            t={t}
+            sessionHref={sessionHref}
+          />
         </section>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -585,22 +615,75 @@ function AthleteRecord({
 }
 
 /**
- * La semana en curso, siete columnas pase lo que pase. Descanso PLANIFICADO y día vacío
- * se pintan distinto porque son cosas distintas: uno es una decisión del entrenador y el
- * otro un hueco por llenar.
+ * Control de horizonte: una semana o dos. Dos botones y no un `select` porque son dos
+ * opciones y el gesto tiene que costar un clic, no tres.
+ */
+function WeekRangeToggle({
+  count,
+  t,
+  onChange,
+}: {
+  count: WeekRange;
+  t: DetailDict;
+  onChange: (count: WeekRange) => void;
+}) {
+  return (
+    <span
+      className="flex items-center gap-0.5 rounded-full bg-[color:var(--color-surface-inset)] p-0.5"
+      aria-label={t.week_range}
+    >
+      {([1, 2] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={count === value}
+          data-event-id="athletes.detail.week_range"
+          onClick={() => onChange(value)}
+          className={cn(
+            'rounded-full px-2.5 py-1 text-3xs font-bold transition-colors',
+            count === value
+              ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs'
+              : 'text-[color:var(--color-label)] hover:text-[color:var(--color-text-strong)]',
+          )}
+        >
+          {value === 1 ? t.week_range_one : t.week_range_two}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * La semana del atleta: LA MISMA rejilla que el calendario de programación.
+ *
+ * Antes esto eran cajitas propias —grises, con un filete negro a la izquierda y el deporte
+ * reducido a una baldosa de 15 px—, y no se parecían en nada a lo que el mismo entrenador
+ * acababa de programar dos pantallas más allá. Ahora la columna de día es
+ * `SessionDayColumn` y cada sesión una `SessionCard` (`shared/ui`), las mismas primitivas
+ * que pinta el calendario: color del deporte, pictograma, título y duración, y el
+ * tratamiento «realizada» (tarjeta blanca con borde del deporte) para lo que ya está hecho.
+ *
+ * Pulsar una sesión no abre nada aquí: lleva al EDITOR de esa sesión, que es donde se
+ * modifica de verdad. Duplicar la edición en la ficha sería un segundo sitio donde tocar lo
+ * mismo, y acabarían discrepando.
+ *
+ * Descanso PLANIFICADO y día vacío se siguen pintando distinto: uno es una decisión del
+ * entrenador y el otro un hueco por llenar.
  */
 function WeekStrip({
-  week,
+  weeks,
   isLoading,
   now,
   t,
+  sessionHref,
 }: {
-  week: AthleteWeek | null;
+  weeks: AthleteWeek[];
   isLoading: boolean;
   now: Date;
   t: DetailDict;
+  sessionHref: (sessionId: string) => string;
 }) {
-  if (isLoading || !week) {
+  if (isLoading || weeks.length === 0) {
     return (
       <div className="flex h-[132px] items-center justify-center rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
         <Spinner size="sm" className="text-[color:var(--color-primary)]" />
@@ -609,79 +692,97 @@ function WeekStrip({
   }
 
   const hoy = now.toISOString().slice(0, 10);
-  const cumplido = week.totals.plannedTss
-    ? Math.round((week.totals.loadTss / week.totals.plannedTss) * 100)
+
+  // Los totales se suman sobre lo que se está VIENDO. Enseñar dos semanas y un pie que solo
+  // cuenta la primera es una cifra que no cuadra con lo que hay encima.
+  const totals = weeks.reduce(
+    (acc, w) => ({
+      sessions: acc.sessions + w.totals.sessions,
+      minutes: acc.minutes + w.totals.minutes,
+      loadTss: acc.loadTss + w.totals.loadTss,
+      plannedTss: acc.plannedTss + w.totals.plannedTss,
+    }),
+    { sessions: 0, minutes: 0, loadTss: 0, plannedTss: 0 },
+  );
+  const cumplido = totals.plannedTss
+    ? Math.round((totals.loadTss / totals.plannedTss) * 100)
     : null;
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-7 gap-1.5">
-        {week.days.map((day, i) => {
-          const esHoy = day.dateUtc.slice(0, 10) === hoy;
-          return (
-            <div
-              key={day.dateUtc}
-              className={cn(
-                'flex min-h-[112px] flex-col gap-1 rounded-[10px] border p-1.5',
-                esHoy
-                  ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]'
-                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
-              )}
-            >
-              <span className="flex items-baseline justify-between px-0.5">
-                <ColLabel className={esHoy ? 'text-[color:var(--color-text-strong)]' : undefined}>
-                  {DIAS[i]}
-                </ColLabel>
-                {day.loadTss > 0 && (
-                  <span className="font-mono text-3xs tabular-nums text-[color:var(--color-label)]">
-                    {day.loadTss}
-                  </span>
-                )}
-              </span>
-
-              {day.rest && (
-                <span className="rounded-[6px] bg-[color:var(--color-surface-inset)] px-1.5 py-1 text-3xs font-bold text-[color:var(--color-label)]">
-                  {t.week_rest}
-                </span>
-              )}
-
-              {day.sessions.map((s) => (
-                <span
-                  key={s.id}
-                  title={s.summary}
-                  className={cn(
-                    'flex min-w-0 flex-col gap-1 rounded-[6px] border-l-2 bg-[color:var(--color-surface-inset)] px-1.5 py-1',
-                    s.done ? 'opacity-60' : '',
-                  )}
-                  style={{ borderLeftColor: 'var(--color-text-strong)' }}
+      {weeks.map((week, weekIndex) => (
+        <div key={week.weekStartUtc} className="flex flex-col gap-1">
+          {/* El rótulo de la semana solo aparece cuando hay más de una: con una sola sobra,
+              porque la sección ya se llama "Semana en curso". */}
+          {weeks.length > 1 && <ColLabel>{weekIndex === 0 ? t.week_this : t.week_next}</ColLabel>}
+          <div className="grid grid-cols-7 gap-1.5">
+            {week.days.map((day, i) => {
+              const esHoy = day.dateUtc.slice(0, 10) === hoy;
+              return (
+                <SessionDayColumn
+                  key={day.dateUtc}
+                  density="compact"
+                  selected={esHoy}
+                  header={
+                    <ColLabel
+                      className={esHoy ? 'text-[color:var(--color-text-strong)]' : undefined}
+                    >
+                      {DIAS[i]}
+                    </ColLabel>
+                  }
+                  meta={
+                    day.loadTss > 0 ? (
+                      <span className="font-mono text-3xs tabular-nums text-[color:var(--color-label)]">
+                        {day.loadTss}
+                      </span>
+                    ) : undefined
+                  }
                 >
-                  <span className="flex items-center gap-1">
-                    <SportTile sport={s.sport} size={15} className="rounded-[4px]" />
-                    <span className="truncate text-3xs font-bold text-[color:var(--color-text-strong)]">
-                      {s.durationMin} {t.minutes}
+                  {day.rest && (
+                    <span className="rounded-[6px] bg-[color:var(--color-surface-inset)] px-1.5 py-1 text-3xs font-bold text-[color:var(--color-label)]">
+                      {t.week_rest}
                     </span>
-                  </span>
-                  <span className="truncate text-3xs leading-tight text-[color:var(--color-text-muted)]">
-                    {s.title}
-                  </span>
-                </span>
-              ))}
-            </div>
-          );
-        })}
-      </div>
+                  )}
+
+                  {day.sessions.map((s) => (
+                    <SessionCard
+                      key={s.id}
+                      density="compact"
+                      href={sessionHref(s.id)}
+                      data-event-id="athletes.detail.open_session"
+                      // El tooltip lleva el detalle que no cabe en una columna de un séptimo
+                      // de la tira ("2000 m · Z1-Z2"): en la cajita solo entra la duración.
+                      title={s.summary ? `${s.title} · ${s.summary}` : s.title}
+                      session={{
+                        id: s.id,
+                        title: s.title,
+                        subtitle: `${s.durationMin} ${t.minutes}`,
+                        sport: s.sport,
+                        // `done` es el mismo concepto que el `completed` del calendario, y
+                        // por tanto tiene que verse igual: tarjeta blanca con borde del
+                        // deporte, no un gris atenuado que parece deshabilitado.
+                        status: s.done ? 'completed' : 'planned',
+                      }}
+                    />
+                  ))}
+                </SessionDayColumn>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-2xs text-[color:var(--color-text-muted)]">
         <span>
-          <strong className="text-[color:var(--color-text-strong)]">{week.totals.sessions}</strong>{' '}
+          <strong className="text-[color:var(--color-text-strong)]">{totals.sessions}</strong>{' '}
           {t.week_sessions}
         </span>
         <span>
-          <strong className="text-[color:var(--color-text-strong)]">{week.totals.minutes}</strong>{' '}
+          <strong className="text-[color:var(--color-text-strong)]">{totals.minutes}</strong>{' '}
           {t.week_minutes}
         </span>
         <span>
-          <strong className="text-[color:var(--color-text-strong)]">{week.totals.loadTss}</strong>{' '}
+          <strong className="text-[color:var(--color-text-strong)]">{totals.loadTss}</strong>{' '}
           {t.week_load}
           {cumplido !== null && ` · ${cumplido} % ${t.week_of_plan}`}
         </span>

@@ -74,6 +74,12 @@ export type AthletesDict = {
     panel_label: string;
     close: string;
     section_week: string;
+    /** Rótulo del control 1 / 2 semanas. */
+    week_range: string;
+    week_range_one: string;
+    week_range_two: string;
+    week_this: string;
+    week_next: string;
     week_rest: string;
     week_empty: string;
     week_sessions: string;
@@ -269,6 +275,11 @@ const es: AthletesDict = {
     panel_label: 'Detalle del atleta',
     close: 'Cerrar ficha',
     section_week: 'Semana en curso',
+    week_range: 'Ver',
+    week_range_one: '1 semana',
+    week_range_two: '2 semanas',
+    week_this: 'Esta semana',
+    week_next: 'Semana siguiente',
     week_rest: 'Descanso',
     week_empty: 'Sin sesiones esta semana',
     week_sessions: 'sesiones',

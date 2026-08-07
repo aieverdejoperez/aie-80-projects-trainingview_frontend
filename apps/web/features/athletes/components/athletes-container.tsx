@@ -16,7 +16,7 @@ import {
 import { buildAttentionList } from '../lib/athlete-attention';
 import { compliancePct } from '../lib/athlete-health';
 import { AthletesView } from './athletes-view';
-import type { AthleteSort, SportFilterOption } from './athletes-view-props';
+import type { AthleteSort, SportFilterOption, WeekRange } from './athletes-view-props';
 
 /** Nombre visible del deporte a partir de su glifo, sin listas escritas a mano. */
 const SPORT_LABEL: Record<string, string> = {
@@ -39,6 +39,31 @@ function groupHref(groupId: string): string {
   return `${ROUTES.app.athletes.groups()}/${groupId}`;
 }
 
+/**
+ * Editor de una sesión. Se usa el builder SIN slug de temporada —el que redirige a la
+ * temporada activa— porque desde Atletas no se sabe en qué temporada vive esa sesión: el
+ * roster es transversal a las temporadas y forzar un slug aquí sería inventárselo. La
+ * sesión se identifica por `?id`, que es lo que lee el editor.
+ *
+ * El path no se escribe ni en el comentario: el guard B9 también lo caza ahí (CLAUDE.md §2).
+ */
+function sessionHref(sessionId: string): string {
+  return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
+}
+
+/**
+ * Lunes de la semana SIGUIENTE a la que contiene `from`, en `YYYY-MM-DD`.
+ *
+ * Se calcula en UTC igual que lo hace el contrato (`weekStartUtc`): con horas locales, un
+ * domingo por la noche en Madrid ya es lunes en UTC y la "semana siguiente" se saltaría una.
+ */
+function nextMondayISO(from: Date): string {
+  const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
+  const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
+  d.setUTCDate(d.getUTCDate() - dow + 7);
+  return d.toISOString().slice(0, 10);
+}
+
 export function AthletesContainer() {
   const list = useAthletesQuery();
   const requests = useAthleteRequestsQuery();
@@ -56,11 +81,6 @@ export function AthletesContainer() {
   const [expandedId, setExpandedId] = useState<string | null>(initialAthleteId);
 
   const detail = useAthleteDetailQuery(expandedId);
-  // La semana solo se pide cuando hay una ficha abierta: es una petición por atleta y
-  // nadie la mira con la fila cerrada.
-  const week = useAthleteWeekQuery(expandedId ? 'athlete' : null, expandedId, null);
-
-  const athletes = useMemo(() => list.data?.athletes ?? [], [list.data]);
 
   /**
    * `now` se calcula UNA vez por render del contenedor y baja como prop. Si cada fila
@@ -68,6 +88,36 @@ export function AthletesContainer() {
    * caer a distinto lado de la medianoche y una diría "Hoy" y otra "Mañana".
    */
   const now = useMemo(() => new Date(), []);
+
+  /**
+   * Horizonte de la tira semanal. Arranca en UNA porque es la pregunta habitual («¿qué le
+   * toca esta semana?»); la segunda se pide sólo cuando el entrenador la abre, y entonces se
+   * dispara su propia consulta. Pedir siempre dos semanas duplicaría el tráfico de una
+   * pantalla que se despliega y se pliega constantemente.
+   */
+  const [weekCount, setWeekCount] = useState<WeekRange>(1);
+
+  // La semana solo se pide cuando hay una ficha abierta: es una petición por atleta y
+  // nadie la mira con la fila cerrada.
+  const week = useAthleteWeekQuery(expandedId ? 'athlete' : null, expandedId, null);
+  const nextWeek = useAthleteWeekQuery(
+    expandedId && weekCount === 2 ? 'athlete' : null,
+    expandedId,
+    nextMondayISO(now),
+  );
+
+  /**
+   * Las semanas que la vista pinta, ya en orden y sin huecos. Filtrar aquí lo que todavía no
+   * ha llegado evita que la tira tenga que distinguir entre «no la he pedido» y «está en
+   * vuelo»: si no está, no se pinta.
+   */
+  const weeks = useMemo(() => {
+    const loaded = [week.data];
+    if (weekCount === 2) loaded.push(nextWeek.data);
+    return loaded.filter((w) => w !== undefined);
+  }, [week.data, nextWeek.data, weekCount]);
+
+  const athletes = useMemo(() => list.data?.athletes ?? [], [list.data]);
 
   const sportFilters = useMemo<SportFilterOption[]>(() => {
     const counts = new Map<string, number>();
@@ -145,23 +195,28 @@ export function AthletesContainer() {
       sort={sort}
       expandedAthleteId={expandedId}
       detail={detail.data ?? null}
-      week={week.data ?? null}
+      weeks={weeks}
+      weekCount={weekCount}
       attention={attention}
       pendingRequests={pendingRequests}
       ownedGroups={ownedGroups}
       isLoading={list.isPending}
       isError={list.isError}
       isDetailLoading={Boolean(expandedId) && detail.isPending}
-      isWeekLoading={Boolean(expandedId) && week.isPending}
+      isWeekLoading={
+        Boolean(expandedId) && (week.isPending || (weekCount === 2 && nextWeek.isPending))
+      }
       isFiltered={Boolean(activeSport) && athletes.length > 0}
       now={now}
       requestsHref={ROUTES.app.athletes.requests()}
       groupsHref={ROUTES.app.athletes.groups()}
       billingHref={ROUTES.app.business.billing()}
       groupHref={groupHref}
+      sessionHref={sessionHref}
       onToggleAthlete={toggle}
       onChangeSport={setActiveSport}
       onChangeSort={setSort}
+      onChangeWeekCount={setWeekCount}
       onRetry={() => void list.refetch()}
     />
   );

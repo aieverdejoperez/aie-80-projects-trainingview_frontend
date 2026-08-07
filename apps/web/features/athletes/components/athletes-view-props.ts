@@ -21,6 +21,9 @@ export const ATHLETE_SORT_LABEL: Record<AthleteSort, string> = {
   next: 'Próxima sesión',
 };
 
+/** Horizonte de la tira semanal de la ficha: una semana o dos. No hay más opciones a propósito. */
+export type WeekRange = 1 | 2;
+
 /** Filtro por deporte. `code` viene del catálogo; `null` es "todos". */
 export interface SportFilterOption {
   code: string | null;
@@ -41,8 +44,16 @@ export interface AthletesViewProps {
    */
   expandedAthleteId: string | null;
   detail: AthleteDetail | null;
-  /** Semana del atleta desplegado. Se pide solo al desplegar. */
-  week: AthleteWeek | null;
+  /**
+   * Semanas del atleta desplegado, en orden. Se piden solo al desplegar.
+   *
+   * Es un ARRAY y no una semana suelta porque el entrenador programa mirando el horizonte
+   * corto: lo que queda de ésta y lo que ya está puesto en la siguiente. Con `weekCount = 1`
+   * trae una; con 2, dos. La vista pinta las que le lleguen y no adivina cuántas hay.
+   */
+  weeks: AthleteWeek[];
+  /** Cuántas semanas enseña la tira. Por defecto una: dos es una decisión, no el estado normal. */
+  weekCount: WeekRange;
   /** Lista de trabajo: a quién hay que mirar hoy y por qué. */
   attention: AttentionItem[];
   /** Solicitudes entrantes sin resolver (la barra lateral enseña las primeras). */
@@ -62,9 +73,16 @@ export interface AthletesViewProps {
   groupsHref: string;
   billingHref: string;
   groupHref: (groupId: string) => string;
+  /**
+   * Editor de UNA sesión de la tira semanal. Pulsar una sesión en la ficha lleva al sitio
+   * donde esa sesión se modifica de verdad, que es el editor, y no abre un duplicado del
+   * editor dentro de Atletas.
+   */
+  sessionHref: (sessionId: string) => string;
   /** Despliega el atleta, o lo cierra si ya lo estaba. */
   onToggleAthlete: (athleteId: string) => void;
   onChangeSport: (code: string | null) => void;
   onChangeSort: (sort: AthleteSort) => void;
+  onChangeWeekCount: (count: WeekRange) => void;
   onRetry: () => void;
 }
