@@ -156,7 +156,10 @@ export function MicroDayBoard({
 
               <button
                 type="button"
-                onClick={() => addSession(macro.id, meso.id, micro.id, day.id)}
+                onClick={() => {
+                  const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+                  addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId);
+                }}
                 className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-2xs font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
                 aria-label={`Añadir sesión al ${format(date, 'EEE d', { locale: es })}`}
               >
