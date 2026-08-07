@@ -2,6 +2,7 @@
 
 'use client';
 
+import { subjectHref } from '@/lib/coaching/subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { normalizeSportCode, sportGlyphForCode } from '@/shared/sports-catalog';
 import { useSearchParams } from 'next/navigation';
@@ -52,6 +53,49 @@ function sessionHref(sessionId: string): string {
 }
 
 /**
+ * Las tres pantallas a las que lleva la fila de acciones de la ficha, con el atleta
+ * como SUJETO (`?athlete=<id>`, lib/coaching/subject.ts).
+ *
+ * SIN ENDPOINTS NUEVOS y sin pantallas nuevas: plan de temporada, calendario y
+ * rendimiento ya leen ese parámetro y pintan los datos de esa persona. Lo único que
+ * hace falta desde aquí es abrirlas apuntando a quien toca.
+ *
+ * Builders SIN slug de temporada, igual que `sessionHref` y por el mismo motivo: el
+ * roster es transversal a las temporadas y desde Atletas no se sabe en cuál vive el
+ * atleta. Los puentes sin slug redirigen a la temporada activa CONSERVANDO el query
+ * string, así que el sujeto sobrevive al salto.
+ */
+function subjectSearchHref(pathname: string, athleteId: string, extra?: URLSearchParams): string {
+  return subjectHref(pathname, extra ?? new URLSearchParams(), {
+    kind: 'athlete',
+    id: athleteId,
+  });
+}
+
+function assignPlanHref(athleteId: string): string {
+  return subjectSearchHref(ROUTES.app.season.plan(), athleteId);
+}
+
+/**
+ * Calendario del atleta CON el modal de nueva sesión ya abierto: `new=1` es lo que el
+ * board mira para montarlo y `date` la fecha que precarga (los mismos dos parámetros
+ * que usa su propio botón "+", ver calendar-container). Se manda hoy porque es la
+ * suposición que el propio calendario hace cuando no hay `date`, y así el modal abre
+ * con una fecha visible en vez de vacío.
+ */
+function scheduleHref(athleteId: string, todayISO: string): string {
+  return subjectSearchHref(
+    ROUTES.app.season.calendar(),
+    athleteId,
+    new URLSearchParams({ new: '1', date: todayISO }),
+  );
+}
+
+function reportHref(athleteId: string): string {
+  return subjectSearchHref(ROUTES.app.season.performance(), athleteId);
+}
+
+/**
  * Lunes de la semana SIGUIENTE a la que contiene `from`, en `YYYY-MM-DD`.
  *
  * Se calcula en UTC igual que lo hace el contrato (`weekStartUtc`): con horas locales, un
@@ -64,7 +108,26 @@ function nextMondayISO(from: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function AthletesContainer() {
+export interface AthletesContainerProps {
+  /**
+   * Abre la conversación con un atleta. Lo inyecta la capa de composición
+   * (`components/athletes/athletes-with-messaging.tsx`) porque vive en OTRA feature y
+   * una feature no puede importar de otra (guard B1). Las demás acciones de la ficha
+   * no lo necesitan: son navegación por URL y se resuelven aquí mismo.
+   *
+   * Opcional para que la pantalla siga montando sin mensajería (tests, storybook):
+   * en ese caso el botón "Mensaje" aparece deshabilitado, que es la verdad.
+   */
+  onMessageAthlete?: (athleteId: string) => void;
+  isMessageBusy?: boolean;
+  messageError?: boolean;
+}
+
+export function AthletesContainer({
+  onMessageAthlete,
+  isMessageBusy = false,
+  messageError = false,
+}: AthletesContainerProps = {}) {
   const list = useAthletesQuery();
   const requests = useAthleteRequestsQuery();
   const groups = useAthleteGroupsQuery();
@@ -213,6 +276,14 @@ export function AthletesContainer() {
       billingHref={ROUTES.app.business.billing()}
       groupHref={groupHref}
       sessionHref={sessionHref}
+      assignPlanHref={assignPlanHref}
+      // `now` es el mismo instante que usa el resto de la pantalla: la fecha que
+      // precarga el modal no puede caer en otro día que la tira semanal de al lado.
+      scheduleHref={(athleteId) => scheduleHref(athleteId, now.toISOString().slice(0, 10))}
+      reportHref={reportHref}
+      onMessageAthlete={onMessageAthlete ?? null}
+      isMessageBusy={isMessageBusy}
+      messageError={messageError}
       onToggleAthlete={toggle}
       onChangeSport={setActiveSport}
       onChangeSort={setSort}

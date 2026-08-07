@@ -106,6 +106,9 @@ export type AthletesDict = {
     section_upcoming: string;
     minutes: string;
     message: string;
+    /** El hilo se está resolviendo contra el servidor antes de navegar. */
+    message_opening: string;
+    message_error: string;
     view_plan: string;
     section_actions: string;
     action_assign_plan: string;
@@ -306,6 +309,8 @@ const es: AthletesDict = {
     section_upcoming: 'Próximas sesiones',
     minutes: 'min',
     message: 'Mensaje',
+    message_opening: 'Abriendo…',
+    message_error: 'No se pudo abrir la conversación. Vuelve a intentarlo.',
     view_plan: 'Ver plan',
     section_actions: 'Acciones',
     action_assign_plan: 'Asignar plan',

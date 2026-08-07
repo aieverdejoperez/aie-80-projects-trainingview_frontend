@@ -452,6 +452,18 @@ export const Events = {
     category: 'analytics',
     description: 'Coach opened the full report of an athlete.',
   },
+  'athletes.detail.close': {
+    category: 'analytics',
+    description: 'Coach collapsed the expanded athlete record.',
+  },
+  'athletes.requests.view_group': {
+    category: 'analytics',
+    description: 'Coach opened the group an incoming request is aimed at.',
+  },
+  'athletes.requests.view_mutuals': {
+    category: 'analytics',
+    description: 'Coach opened the member list of the group they share with a requester.',
+  },
   'athletes.detail.week_range': {
     category: 'analytics',
     description: 'Coach switched the athlete week strip between one and two weeks.',
@@ -609,6 +621,35 @@ export const Events = {
   'planning.calendar.session_detail.close': {
     category: 'analytics',
     description: 'User closed the session detail modal.',
+  },
+  // ── Pestaña MATERIAL de la sesión: la lista de "qué me llevo" ────────
+  'planning.calendar.session_detail.material_toggle': {
+    category: 'analytics',
+    description: 'User ticked/unticked a material item in the session checklist.',
+  },
+  'planning.calendar.session_detail.material_qty': {
+    category: 'analytics',
+    description: 'User changed the quantity of a material item.',
+  },
+  'planning.calendar.session_detail.material_ready_all': {
+    category: 'analytics',
+    description: 'User marked the whole material checklist as ready.',
+  },
+  'planning.calendar.session_detail.material_add_open': {
+    category: 'analytics',
+    description: 'User opened the add-extra-material form.',
+  },
+  'planning.calendar.session_detail.material_add_submit': {
+    category: 'analytics',
+    description: 'User added an extra material item to the session checklist.',
+  },
+  'planning.calendar.session_detail.material_add_cancel': {
+    category: 'analytics',
+    description: 'User dismissed the add-extra-material form.',
+  },
+  'planning.calendar.session_detail.material_remove': {
+    category: 'analytics',
+    description: 'User removed an extra material item they had added.',
   },
   'planning.calendar.session_detail.add_comment': {
     category: 'analytics',
@@ -785,9 +826,33 @@ export const Events = {
   },
 
   // ── Business (coach, R029-R035) ─────────────────────────────────────
+  'business.dashboard.payment.remind': {
+    category: 'necessary',
+    description: 'Coach chased an overdue payment from the business summary.',
+  },
+  'business.dashboard.clients.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to the client portfolio.',
+  },
+  'business.dashboard.billing.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to billing.',
+  },
+  'business.dashboard.reports.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to reports.',
+  },
   'business.clients.open': {
     category: 'analytics',
     description: 'Coach opened a client.',
+  },
+  'business.clients.new': {
+    category: 'analytics',
+    description: 'Coach started creating a client.',
+  },
+  'business.clients.lifecycle.filter': {
+    category: 'analytics',
+    description: 'Coach filtered the client portfolio by lifecycle stage.',
   },
   'business.services.create': {
     category: 'analytics',

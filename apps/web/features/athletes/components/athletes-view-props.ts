@@ -79,6 +79,35 @@ export interface AthletesViewProps {
    * editor dentro de Atletas.
    */
   sessionHref: (sessionId: string) => string;
+  /**
+   * Las tres acciones de la ficha que son NAVEGACIÓN, no operación.
+   *
+   * Ninguna necesita endpoint nuevo: las pantallas de plan, calendario y rendimiento
+   * ya saben mirar a otra persona (`lib/coaching/subject.ts`, el sujeto viaja en la
+   * URL como `?athlete=<id>`). Abrirlas con ese parámetro es todo lo que hace falta —
+   * lo contrario sería duplicar dentro de Atletas tres pantallas que ya existen.
+   *
+   * Son funciones de href y no callbacks porque el destino es una URL: así el botón
+   * es un enlace de verdad (se puede abrir en otra pestaña, copiar y compartir) en
+   * vez de un `onClick` que empuja al router.
+   */
+  assignPlanHref: (athleteId: string) => string;
+  scheduleHref: (athleteId: string) => string;
+  reportHref: (athleteId: string) => string;
+  /**
+   * Abre la conversación con ese atleta. ÉSTA no es navegación: hay que resolver
+   * antes cuál es el hilo con esa persona (`POST messaging/threads`, buscar-o-crear),
+   * y sólo después se navega. Como la mensajería es otra feature, el cableado entra
+   * por props desde la capa de composición (`components/athletes/`, regla B1).
+   *
+   * `null` cuando la pantalla se monta sin esa capa: entonces el botón se deshabilita
+   * en vez de fingir que funciona.
+   */
+  onMessageAthlete: ((athleteId: string) => void) | null;
+  /** Hay una conversación abriéndose: el botón lo dice y no admite un segundo clic. */
+  isMessageBusy: boolean;
+  /** El intento de abrir la conversación falló. Se dice en la propia fila de acciones. */
+  messageError: boolean;
   /** Despliega el atleta, o lo cierra si ya lo estaba. */
   onToggleAthlete: (athleteId: string) => void;
   onChangeSport: (code: string | null) => void;

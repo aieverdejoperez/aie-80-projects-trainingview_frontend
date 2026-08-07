@@ -77,6 +77,9 @@ export function AthleteGroupsView({
         <div className="flex flex-wrap items-center gap-2">
           <HeaderStat Icon={Layers} value={counts.mine + counts.discover} label={t.stat_groups} />
           <HeaderStat Icon={Users} value={totalMembers} label={t.stat_members} />
+          {/* PENDIENTE — "Crear grupo" no tiene a dónde ir: falta `POST athletes/groups`
+              (y con él la pantalla de alta: nombre, deporte, visibilidad e invitados).
+              El contrato de grupos de esta feature es hoy SOLO de lectura. */}
           <button
             type="button"
             data-event-id="athletes.groups.create"
@@ -221,6 +224,12 @@ function GroupCard({
           {/* Gestionar y Abrir LLEVAN al detalle del grupo: antes eran botones que no
               hacían nada. Unirme sigue siendo una acción, no una navegación. */}
           {group.membership === 'none' ? (
+            // PENDIENTE — "Unirme" es una MUTACIÓN y no una navegación: crea una
+            // solicitud de entrada. Falta `POST athletes/groups/{id}/join` (o el
+            // equivalente que decida el backend) y, con él, los tres estados que la
+            // tarjeta tendría que enseñar: enviando, pendiente de aprobación y
+            // rechazada. Sin eso el botón sólo puede mentir, así que se queda apagado
+            // y el camino real es abrir el grupo y solicitarlo desde su detalle.
             <button
               type="button"
               data-event-id="athletes.groups.join"
