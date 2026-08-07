@@ -25,8 +25,12 @@ import { cn } from '@/lib/utils/cn';
 import { ChevronDown, Users } from 'lucide-react';
 import type { RailAthlete, RailGroup, RosterRailProps } from './roster-rail-props';
 
-/** Ancho recogido. Cabe un avatar de 36 con aire a los lados y nada más. */
-const COLLAPSED = 60;
+/**
+ * Ancho recogido. La cuenta manda y hay que rehacerla si se toca algo:
+ * las dos pestañas ocupan 2×24 + 4 de hueco + 4 de padding + 8 de margen = 64.
+ * Con 60 el segundo icono se salía 24px por fuera del recuadro.
+ */
+const COLLAPSED = 64;
 /** Ancho desplegado. Suficiente para un nombre y un apellido sin cortar. */
 const EXPANDED = 236;
 
@@ -143,11 +147,11 @@ function TabSwitch({
   // Ahora el par de iconos ocupa un ancho FIJO anclado a la izquierda y sólo se añade,
   // a su derecha, el nombre de la pestaña activa. Los blancos de clic son estables
   // tanto recogido como desplegado.
-  const base = 'flex size-7 shrink-0 items-center justify-center rounded-[8px] transition-colors';
+  const base = 'flex size-6 shrink-0 items-center justify-center rounded-[8px] transition-colors';
   const activeLabel = tab === 'individual' ? t.rail_tab_individual : t.rail_tab_groups;
 
   return (
-    <div className="mx-2 flex items-center gap-1 rounded-[10px] bg-[color:var(--color-surface-inset)] p-1">
+    <div className="mx-1 flex items-center gap-1 overflow-hidden rounded-[10px] bg-[color:var(--color-surface-inset)] p-0.5">
       <button
         type="button"
         data-event-id="roster.rail.tab_individual"
@@ -178,7 +182,7 @@ function TabSwitch({
             : 'text-[color:var(--color-text-muted)]',
         )}
       >
-        <Users size={14} strokeWidth={2} />
+        <Users size={13} strokeWidth={2} />
       </button>
       {expanded && (
         <span className="truncate pl-1 text-2xs font-bold text-[color:var(--color-text-strong)]">
