@@ -18,8 +18,8 @@ export interface MyTeamViewProps {
   now: Date;
   /** Destino de "Mensaje". Lo construye el container: el view no conoce rutas (B9). */
   messagesHref: string;
-  /** Calendario de la temporada centrado en un atleta. Idem: la ruta la pone el borde. */
-  athleteCalendarHref: (athleteId: string) => string;
+  /** Calendario de esta temporada. Idem: la ruta la pone el borde (B9). */
+  calendarHref: string;
   /** id del miembro con una mutación en vuelo: su fila se bloquea. */
   pendingId: string | null;
   onRetry: () => void;

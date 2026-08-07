@@ -56,9 +56,19 @@ export function MyTeamContainer() {
       | undefined) ?? null;
   const removeTarget = members.find((m) => m.id === removeMemberId) ?? null;
 
-  const calendarTemplate = ROUTES.app.season.bySeason.calendar();
-  const athleteCalendarHref = (athleteId: string) =>
-    `${withSeasonSlug(calendarTemplate, seasonSlug)}?athlete=${encodeURIComponent(athleteId)}`;
+  /**
+   * Calendario de ESTA temporada.
+   *
+   * Llevaba `?athlete=<id>` para abrirlo centrado en la persona de la fila, pero el
+   * calendario sólo lee `date`, `new`, `newSession` y `prefill`: el parámetro se
+   * ignoraba y las cinco filas acababan en la misma pantalla mientras el botón daba
+   * a entender otra cosa. Un enlace que promete un filtro que no existe es peor que
+   * uno que sólo dice "aquí está el plan". Cuando el calendario sepa filtrar por
+   * atleta se le vuelve a colgar el parámetro y esto empieza a cumplir lo que dice.
+   */
+  const calendarHref = seasonSlug
+    ? withSeasonSlug(ROUTES.app.season.bySeason.calendar(), seasonSlug)
+    : ROUTES.app.season.calendar();
 
   function handleInviteSubmit(body: InviteTeamMemberRequest) {
     invite.mutate(body, { onSuccess: () => setInviteOpen(false) });
@@ -89,7 +99,7 @@ export function MyTeamContainer() {
         error={isError}
         now={now}
         messagesHref={ROUTES.app.messages()}
-        athleteCalendarHref={athleteCalendarHref}
+        calendarHref={calendarHref}
         pendingId={pendingId}
         onRetry={() => refetch()}
         onInvite={() => setInviteOpen(true)}

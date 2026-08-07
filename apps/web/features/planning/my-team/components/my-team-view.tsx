@@ -60,7 +60,7 @@ export function MyTeamView({
   error,
   now,
   messagesHref,
-  athleteCalendarHref,
+  calendarHref,
   pendingId,
   onRetry,
   onInvite,
@@ -138,7 +138,7 @@ export function MyTeamView({
                       t={t}
                       now={now}
                       messagesHref={messagesHref}
-                      calendarHref={athleteCalendarHref(athlete.id)}
+                      calendarHref={calendarHref}
                       busy={pendingId === athlete.id}
                       onRemove={onRemove}
                     />
