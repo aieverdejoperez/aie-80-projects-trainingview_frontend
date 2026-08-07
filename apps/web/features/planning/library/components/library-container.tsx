@@ -164,10 +164,7 @@ export function LibraryContainer() {
   const disciplinesQuery = useSportDisciplinesQuery();
   const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
-<<<<<<< HEAD
-  const disciplinesQuery = useSportDisciplinesQuery('selectable');
   const [applyTarget, setApplyTarget] = useState<TemplateApplyTarget | null>(null);
-=======
 
   /** Código de deporte → presentación. El nombre sale del catálogo, jamás de una lista local. */
   const sportOf = useMemo(() => {
@@ -396,7 +393,6 @@ export function LibraryContainer() {
   }, [sessionsQuery.data, sportOf, t.filter_all]);
 
   // Pestaña Actividades: el catálogo plano que ya servía `GET planning/library`.
->>>>>>> 23005132 (Fijar el orden canónico de los datos de una sesión)
   const needle = query.trim().toLowerCase();
   const activityItems: LibraryItem[] = (catalogQuery.data?.items ?? []).filter(
     (item) => item.kind !== 'plan' && (!needle || item.name.toLowerCase().includes(needle)),
