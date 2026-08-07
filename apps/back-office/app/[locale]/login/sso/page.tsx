@@ -11,7 +11,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { useAdminSessionStore } from "@/lib/admin/session-store";
 import { setAccessToken } from "@shared/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 function isTwoFactorChallenge(
 	response: unknown,
@@ -25,7 +25,7 @@ function isTwoFactorChallenge(
 	);
 }
 
-export default function BackofficeSsoCallbackPage() {
+function SsoCallbackContent() {
 	const router = useRouter();
 	const params = useSearchParams();
 	const ran = useRef(false);
@@ -99,5 +99,13 @@ export default function BackofficeSsoCallbackPage() {
 				? "No hemos podido completar el acceso externo."
 				: "Verificando acceso…"}
 		</main>
+	);
+}
+
+export default function BackofficeSsoCallbackPage() {
+	return (
+		<Suspense fallback={<main className="flex min-h-screen items-center justify-center">Verificando acceso…</main>}>
+			<SsoCallbackContent />
+		</Suspense>
 	);
 }
