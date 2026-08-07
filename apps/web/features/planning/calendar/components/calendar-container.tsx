@@ -379,6 +379,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     useMemo(
       () => ({ ...range, seasonId: seasonId ?? undefined, subject }),
       [range, seasonId, subject],
+    ),
     true,
   );
 
