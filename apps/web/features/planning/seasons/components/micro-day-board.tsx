@@ -124,7 +124,7 @@ export function MicroDayBoard({
                   {format(date, 'EEE', { locale: es })}
                 </span>
                 <span className="text-lg font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
-                  {format(date, 'd')}
+                  {format(date, 'd')} <span className="text-sm font-normal text-[color:var(--color-text-muted)]">{format(date, 'MMM', { locale: es })}</span>
                 </span>
               </div>
 
