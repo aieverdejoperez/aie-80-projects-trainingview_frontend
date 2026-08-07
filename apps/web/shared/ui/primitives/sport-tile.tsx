@@ -15,7 +15,11 @@
 //    sustituye por el pictograma de otro deporte.
 
 import { cn } from '@/lib/utils/cn';
-import { defaultSportColor, sportColorFromHex, sportGlyphForCode } from '@/shared/sports-catalog';
+import {
+  sportColorFromHex,
+  sportGlyphForCode,
+  useSportColorResolver,
+} from '@/shared/sports-catalog';
 import { SportGlyph } from './sport-glyph';
 
 export type SportTileSize = 'sm' | 'md' | 'lg';
@@ -25,7 +29,7 @@ const SIZE: Record<SportTileSize, number> = { sm: 24, md: 30, lg: 40 };
 export interface SportTileProps {
   /** `code` del catálogo deportivo. */
   sport: string;
-  /** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
+  /** Color servido por el catálogo. Sin él se consulta dinámicamente al catálogo del backend. */
   colorHex?: string | null;
   size?: SportTileSize;
   /** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
@@ -36,8 +40,9 @@ export interface SportTileProps {
 export function SportTile({ sport, colorHex, size = 'md', label, className }: SportTileProps) {
   const px = SIZE[size];
   const glyph = sportGlyphForCode(sport);
-  // `colorHex` del catálogo manda; si no llega, el color por defecto del deporte.
-  const background = colorHex ? sportColorFromHex(colorHex) : defaultSportColor(glyph ?? sport);
+  const resolveColor = useSportColorResolver();
+  // `colorHex` explícito del llamante manda; si no llega, se resuelve dinámicamente desde la BD del catálogo.
+  const background = colorHex ? sportColorFromHex(colorHex) : resolveColor(sport);
 
   return (
     <span

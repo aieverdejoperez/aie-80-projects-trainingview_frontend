@@ -141,8 +141,14 @@ export function useSportColorResolver() {
   const sportsQuery = useSportsQuery('historical');
   return (sportId: string | null | undefined) => {
     if (!sportId) return NEUTRAL_SPORT_COLOR;
-    const sport = sportsQuery.data?.find((s) => s.code.toLowerCase() === sportId.toLowerCase());
-    return sportColor(sport) || defaultSportColor(sportId);
+    const targetNorm = normalizeSportCode(sportId);
+    const sport = sportsQuery.data?.find(
+      (s) => normalizeSportCode(s.code) === targetNorm || s.id === sportId,
+    );
+    if (sport?.colorHex) {
+      return sportColorFromHex(sport.colorHex);
+    }
+    return defaultSportColor(sportId);
   };
 }
 
