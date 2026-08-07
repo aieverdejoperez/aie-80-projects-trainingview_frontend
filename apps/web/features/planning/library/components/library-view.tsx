@@ -24,6 +24,7 @@ import { Button, Input, SportGlyph, Text } from '@/shared/ui';
 import { ChevronDown, GripVertical, Plus, Repeat2, Sparkles } from 'lucide-react';
 import { Fragment } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
+import { flattenWork, workSummaryText } from '../lib/work-summary';
 import type {
   LibraryActivityVM,
   LibraryMetricVM,
@@ -102,6 +103,56 @@ function ZoneBar({ zones, className }: { zones: LibraryZoneVM[]; className?: str
 // DENTRO de la serie y el compartido las recibe aparte: es el mismo dato con otra forma.
 function WorkSet({ set }: { set: LibraryWorkSetVM }) {
   return <SharedWorkSet set={set} variants={set.variants} />;
+}
+
+/**
+ * Resumen de la estructura de una sesión en una línea, con el MISMO lenguaje que la tira
+ * del editor: cantidad · técnica · zona · descanso, `+` entre tramos y la marca de
+ * repetición del bloque delante de lo que multiplica.
+ */
+function WorkSummary({ nodes }: { nodes: ReadonlyArray<LibraryWorkNodeVM> }) {
+  const segments = flattenWork(nodes);
+  if (segments.length === 0) return null;
+
+  let previa = false;
+  return (
+    <span
+      role="img"
+      aria-label={workSummaryText(segments)}
+      className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {segments.map((seg) => {
+        if (seg.kind === 'repeat') {
+          previa = false;
+          return (
+            <span
+              key={seg.id}
+              className="flex shrink-0 items-center gap-1.5 self-stretch rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-2"
+            >
+              {seg.repeatLabel && (
+                <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-4 text-[color:var(--color-surface)]">
+                  {seg.repeatLabel}
+                </span>
+              )}
+              {seg.restLabel && (
+                <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
+                  {seg.restLabel}
+                </span>
+              )}
+            </span>
+          );
+        }
+        const conMas = previa;
+        previa = true;
+        return (
+          <span key={seg.id} className="flex shrink-0 items-center gap-1.5">
+            {conMas && <span className="text-xs text-[color:var(--color-label)]">+</span>}
+            <WorkLine line={seg.line} dense />
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 interface WorkNodeProps {
@@ -393,23 +444,21 @@ function SessionCard({
             <SportTile key={sport.code} sport={sport} size={38} />
           ))}
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <h3 className="shrink-0 font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--color-text-strong)]">
+        {/* El NOMBRE deja de ser un titular de 18 px. Es una etiqueta —"Carrera · Series
+            6×800" repite lo que la baldosa del deporte y el propio resumen ya dicen—, así
+            que se queda en una línea sobria y le cede el ancho a lo que de verdad
+            identifica la sesión: su estructura. */}
+        <div className="flex w-[190px] shrink-0 flex-col gap-0.5">
+          <span className="truncate text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
             {session.name}
-          </h3>
+          </span>
           {session.badges[0] && (
-            <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+            <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
               {session.badges[0].label}
             </span>
           )}
         </div>
-        <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-1">
-          {session.compactMetrics.map((m) => (
-            <div key={m.id} className="min-w-[74px]">
-              <Metric metric={m} />
-            </div>
-          ))}
-        </div>
+        <WorkSummary nodes={session.activities.flatMap((a) => a.work)} />
         <div className="flex shrink-0 flex-col items-end gap-0.5">
           <span className="text-xl font-extrabold leading-none text-[color:var(--color-text-strong)]">
             {session.durationLabel}
