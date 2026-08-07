@@ -48,9 +48,14 @@ export function RosterRail({
   return (
     <div
       style={{ width: COLLAPSED }}
-      className="relative shrink-0"
-      // El contenedor exterior conserva SIEMPRE el ancho recogido: es lo que impide
-      // que el contenido de al lado se mueva cuando el panel interior crece.
+      // `self-stretch` es lo que da altura a este hueco: el padre es `items-start`, así
+      // que sin esto mediría lo que midan sus hijos. Y `sticky` necesita un contenedor
+      // MÁS ALTO que él para tener recorrido: si el hueco midiera lo mismo que el
+      // carril, no habría por dónde deslizarse y el `sticky` no haría nada.
+      //
+      // El ancho se queda clavado en 60: es lo que impide que el contenido de al lado
+      // se mueva cuando el carril se despliega.
+      className="relative shrink-0 self-stretch"
       onMouseEnter={() => onExpandedChange(true)}
       onMouseLeave={() => onExpandedChange(false)}
       onFocus={() => onExpandedChange(true)}
@@ -61,8 +66,17 @@ export function RosterRail({
       <nav
         aria-label={t.rail_label}
         style={{ width: expanded ? EXPANDED : COLLAPSED }}
+        // `sticky`, NO `absolute`. Con `absolute inset-y-0` el carril heredaba la altura
+        // del hueco — que era cero, porque su único hijo era el propio carril absoluto —
+        // y no se veía nada. Siendo `sticky` está en el flujo: mide lo que mide su
+        // contenido, con tope de pantalla y scroll propio, y además acompaña al usuario
+        // cuando baja por un calendario largo.
+        //
+        // Al desplegarse se sale del hueco de 60px por encima del contenido (z-30) sin
+        // recolocarlo: exactamente el efecto que se buscaba con `absolute`, pero sin
+        // depender de una altura que no existía.
         className={cn(
-          'absolute inset-y-0 left-0 z-30 flex flex-col gap-2 overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2 transition-[width] duration-150 ease-out',
+          'sticky top-0 z-30 flex max-h-[calc(100vh-7.5rem)] min-h-[220px] flex-col gap-2 overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2 transition-[width] duration-150 ease-out',
           expanded && 'shadow-lg',
         )}
       >
