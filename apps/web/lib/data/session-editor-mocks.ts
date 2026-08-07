@@ -103,25 +103,48 @@ export const MATERIAL_PROFILES: ReadonlyArray<MaterialProfile> = [
 ];
 
 // ─── Bloques iniciales (réplica del Figma adjunto + mejoras) ────────
+/**
+ * La sesión de ejemplo, calcada del mensaje que SIKU responde en `INITIAL_CHAT`.
+ *
+ * Estaba desincronizada con él y por eso la pantalla no se entendía:
+ *
+ *  · El calentamiento metía todo el patrón en UNA cadena —"(200m Crol / 100m
+ *    PiesCrol+Tab / 100m PB) ×2"— dentro de un nodo de texto. Eso no es una estructura:
+ *    es un párrafo dentro de una tabla. Ahora son un grupo que repite 2× y tres series
+ *    dentro, que es exactamente lo que dice el chat y lo que el árbol sabe pintar.
+ *  · Los tres bloques llevaban zonas Z2/Z3/Z4 que NADIE ha escrito. El chat da descansos
+ *    (30/35/40) y ritmos (1'40/1'35/1'30), no zonas. Un dato inventado en una sesión de
+ *    natación es un entrenamiento distinto del que pidió el entrenador.
+ *  · La vuelta a la calma decía "Z1 · Suave" y el chat sólo dice "200m".
+ *  · La regla de estilo del bloque principal ("Impares Estilos / Pares Crol") es una
+ *    línea propia en el chat y aquí se había repartido a mano entre los tres rangos,
+ *    contradiciéndola: 5º-10º no puede ser todo Crol si los impares son Estilos.
+ *
+ * Regla de este fichero, ahora explícita: aquí no se añade nada que el chat no diga. Si
+ * falta un dato, falta — y la pantalla ya sabe enseñar un hueco vacío.
+ */
 export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
   {
     id: 'b-warmup',
     kind: 'warmup',
-    label: '800m · Z1 · Pull/Tabla',
+    label: 'Calentamiento · 800m',
     nodes: [
       {
         id: 'wu-1',
         level: 1,
         kind: 'exercise',
         volume: '800m',
-        zone: 'Z1',
         children: [
           {
-            id: 'wu-1-pat',
+            id: 'wu-1-r',
             level: 2,
-            kind: 'info',
-            prefix: 'Patrón',
-            text: '(200m Crol / 100m PiesCrol+Tab / 100m PB) ×2',
+            kind: 'exercise',
+            multiplier: '2x',
+            children: [
+              { id: 'wu-1-a', level: 3, kind: 'exercise', volume: '200m', style: 'Crol' },
+              { id: 'wu-1-b', level: 3, kind: 'exercise', volume: '100m', style: 'Pies' },
+              { id: 'wu-1-c', level: 3, kind: 'exercise', volume: '100m', style: 'Pull' },
+            ],
           },
         ],
       },
@@ -130,12 +153,11 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
     selected: false,
     duration_min: 14,
     distance_m: 800,
-    intensity: 'Z1',
   },
   {
     id: 'b-main-1',
     kind: 'mainset',
-    label: '12×100m · Impares: Estilos / Pares: Crol',
+    label: '12×100m',
     nodes: [
       {
         id: 'm1-1',
@@ -151,11 +173,16 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             prefix: 'Variación',
             children: [
               {
+                id: 'm1-1-estilo',
+                level: 3,
+                kind: 'exercise',
+                text: 'Impares Estilos / Pares Crol',
+              },
+              {
                 id: 'm1-1-var-a',
                 level: 3,
                 kind: 'exercise',
-                text: '[1º-4º]',
-                style: 'Estilos',
+                text: '1º-4º',
                 zone: 'Z1',
                 rest: { mode: 'd', value: "10''" },
               },
@@ -163,8 +190,7 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 id: 'm1-1-var-b',
                 level: 3,
                 kind: 'exercise',
-                text: '[5º-10º]',
-                style: 'Crol',
+                text: '5º-10º',
                 zone: 'Z2',
                 rest: { mode: 'd', value: "20''" },
               },
@@ -172,8 +198,7 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 id: 'm1-1-var-c',
                 level: 3,
                 kind: 'exercise',
-                text: '[11º-12º]',
-                style: 'Crol',
+                text: '11º-12º',
                 zone: 'Z3',
                 rest: { mode: 'd', value: "30''" },
               },
@@ -186,12 +211,11 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
     selected: false,
     duration_min: 22,
     distance_m: 1200,
-    intensity: 'Z2',
   },
   {
     id: 'b-main-2',
     kind: 'block',
-    label: '3× Bloques · Crol · d./1′',
+    label: '3× Bloques · d./1′',
     nodes: [
       {
         id: 'm2-root',
@@ -203,9 +227,7 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
           {
             id: 'm2-b1',
             level: 2,
-            kind: 'info',
-            prefix: 'Variación',
-            text: '1º BLOQUE',
+            kind: 'exercise',
             children: [
               {
                 id: 'm2-b1-1',
@@ -214,7 +236,6 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 multiplier: '4x',
                 volume: '100m',
                 style: 'Crol',
-                zone: 'Z2',
                 rest: { mode: 'd', value: "30''" },
                 pace: "1'40/100",
               },
@@ -223,16 +244,14 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 level: 3,
                 kind: 'exercise',
                 volume: '50m',
-                zone: 'Z1',
+                exerciseType: 'Suave',
               },
             ],
           },
           {
             id: 'm2-b2',
             level: 2,
-            kind: 'info',
-            prefix: 'Variación',
-            text: '2º BLOQUE',
+            kind: 'exercise',
             children: [
               {
                 id: 'm2-b2-1',
@@ -241,7 +260,6 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 multiplier: '4x',
                 volume: '100m',
                 style: 'Crol',
-                zone: 'Z3',
                 rest: { mode: 'd', value: "35''" },
                 pace: "1'35/100",
               },
@@ -250,16 +268,14 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 level: 3,
                 kind: 'exercise',
                 volume: '50m',
-                zone: 'Z1',
+                exerciseType: 'Suave',
               },
             ],
           },
           {
             id: 'm2-b3',
             level: 2,
-            kind: 'info',
-            prefix: 'Variación',
-            text: '3º BLOQUE',
+            kind: 'exercise',
             children: [
               {
                 id: 'm2-b3-1',
@@ -268,7 +284,6 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 multiplier: '4x',
                 volume: '100m',
                 style: 'Crol',
-                zone: 'Z4',
                 rest: { mode: 'd', value: "40''" },
                 pace: "1'30/100",
               },
@@ -277,7 +292,7 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
                 level: 3,
                 kind: 'exercise',
                 volume: '50m',
-                zone: 'Z1',
+                exerciseType: 'Suave',
               },
             ],
           },
@@ -288,53 +303,23 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
     selected: false,
     duration_min: 32,
     distance_m: 1650,
-    intensity: 'Z3',
   },
   {
     id: 'b-cooldown',
     kind: 'cooldown',
-    label: '200m · Z0 · Regenerativo',
+    label: 'Vuelta a la calma · 200m',
     nodes: [
       {
         id: 'cd-1',
         level: 1,
         kind: 'exercise',
         volume: '200m',
-        exerciseType: 'Suave',
-        zone: 'Z1',
-        children: [
-          {
-            id: 'cd-1-note',
-            level: 2,
-            kind: 'info',
-            prefix: 'Nota',
-            text: 'Respiración controlada · recuperación completa',
-          },
-        ],
       },
     ],
     expanded: false,
     selected: false,
     duration_min: 4,
     distance_m: 200,
-    intensity: 'Z1',
-  },
-  {
-    id: 'b-summary',
-    kind: 'notes',
-    label: 'Resumen sesión · 3.850m · 72 min',
-    preview: {
-      title: 'Distribución por zonas',
-      subtitle: 'TSS estimado · 86',
-      bars: [
-        { label: 'Z1', value: 22, tone: 'training' },
-        { label: 'Z2', value: 38, tone: 'primary' },
-        { label: 'Z3', value: 28, tone: 'accent' },
-        { label: 'Z4', value: 8, tone: 'warn' },
-      ],
-    },
-    expanded: false,
-    selected: false,
   },
 ];
 

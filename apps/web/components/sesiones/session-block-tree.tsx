@@ -1137,8 +1137,13 @@ function toWorkLine(node: V6ExerciseNode): WorkLineVM {
     note: note || undefined,
     zone: node.zone,
     zoneColor: zoneInfo?.token,
-    rest: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
-    detail: node.pace ? `Ritmo objetivo ${node.pace}` : undefined,
+    // El descanso de un nodo que REPITE es el descanso ENTRE repeticiones, y ese vive en
+    // el carril. Escribirlo también en la línea lo decía dos veces seguidas —"4x d./30''"
+    // en el carril y "| d./30''" en la línea— como si fueran dos descansos distintos.
+    rest: node.multiplier || !node.rest ? undefined : `${node.rest.mode}./${node.rest.value}`,
+    // El ritmo se VE. Viajaba al `title` como las métricas finas de la biblioteca, pero
+    // aquí no es un extra: el entrenador lo ha escrito y sin él la serie no se ejecuta.
+    pace: node.pace,
   };
 }
 
@@ -1169,7 +1174,7 @@ function TreeNode({
   const hijos = node.children ?? [];
   const variantes = hijos.filter(isVariant);
   const bloques = hijos.filter((c) => !isVariant(c));
-  const repite = Boolean(node.multiplier || node.rest);
+  const repite = Boolean(node.multiplier);
 
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
   const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);

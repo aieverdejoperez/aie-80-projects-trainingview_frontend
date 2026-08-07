@@ -36,6 +36,8 @@ export interface WorkLineVM {
   zoneColor?: string;
   /** Descanso ya rotulado: `d./20"`. */
   rest?: string;
+  /** Ritmo objetivo, cuando está declarado: `1'40/100`. */
+  pace?: string;
   /** Lo que no cabe en la línea y viaja al `title`. */
   detail?: string;
 }
@@ -125,6 +127,17 @@ export function WorkLine({
         <span className="shrink-0 text-xs font-bold text-[color:var(--color-text-strong)]">
           {line.rest}
         </span>,
+      ),
+    });
+  }
+
+  if (line.pace) {
+    tail.push({
+      key: 'pace',
+      node: (
+        <span className="shrink-0 text-xs font-medium tabular-nums text-[color:var(--color-text-muted)]">
+          {line.pace}
+        </span>
       ),
     });
   }
