@@ -162,9 +162,7 @@ export function LibraryContainer() {
   const templatesQuery = usePlanningTemplatesQuery();
   const sportsQuery = useSportsQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
-  const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
-  const [applyTarget, setApplyTarget] = useState<TemplateApplyTarget | null>(null);
 
   /** Código de deporte → presentación. El nombre sale del catálogo, jamás de una lista local. */
   const sportOf = useMemo(() => {
@@ -380,7 +378,7 @@ export function LibraryContainer() {
     const all = sessionsQuery.data?.sessions ?? [];
     const counts = new Map<string, number>();
     for (const session of all) {
-      for (const code of new Set(session.activities.map((a) => a.sport))) {
+      for (const code of new Set(session.activities.map((a: LibraryActivity) => a.sport))) {
         counts.set(code, (counts.get(code) ?? 0) + 1);
       }
     }

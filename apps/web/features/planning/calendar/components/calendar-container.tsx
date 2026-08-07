@@ -534,7 +534,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
                           monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
                           monthGrid.weeks[0];
-      const referenceISO = selectedDate || currentWeek[0].dateISO;
+      const referenceISO = selectedDate || currentWeek?.[0]?.dateISO || isoDate(new Date());
       const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() - 7);
       setSelectedDate(isoDate(baseDate));
@@ -554,7 +554,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
                           monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
                           monthGrid.weeks[0];
-      const referenceISO = selectedDate || currentWeek[0].dateISO;
+      const referenceISO = selectedDate || currentWeek?.[0]?.dateISO || isoDate(new Date());
       const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() + 7);
       setSelectedDate(isoDate(baseDate));
