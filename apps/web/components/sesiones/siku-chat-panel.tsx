@@ -65,12 +65,15 @@ function MessageBubble({
         <div
           className={cn(
             'px-3.5 py-2.5 text-sm leading-relaxed',
-            // Figma 18869:31823 — burbuja del usuario en onyx con texto blanco, burbuja de
-            // SIKU en gris claro sin borde. Sin sombra ni elevación al pasar por encima:
-            // un mensaje es contenido, no un control.
-            // tail asimétrica: lado del avatar más afilado, lado contrario más redondeado.
+            // Las dos burbujas son NEUTRAS y se distinguen solo por el tono de gris: la del
+            // usuario en `border` (#e0e0e5) y la de SIKU en `surface-muted` (#f5f3f3), las
+            // dos con texto onyx. Nada de color de marca aquí: un mensaje puede ser una
+            // sesión entera (calentamiento, series, descansos…) y con lima o con onyx a
+            // sangre son diez líneas de mancha que se comen la pantalla.
+            // Sin sombra ni elevación al pasar por encima: un mensaje es contenido, no un
+            // control. Tail asimétrica: el lado del avatar más afilado.
             isUser
-              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+              ? 'rounded-[var(--radius-lg)] rounded-br-[6px] bg-[color:var(--color-border)] text-[color:var(--color-text-strong)]'
               : 'rounded-[var(--radius-lg)] rounded-bl-[6px] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]',
             msg.status === 'thinking' && 'animate-pulse',
           )}
