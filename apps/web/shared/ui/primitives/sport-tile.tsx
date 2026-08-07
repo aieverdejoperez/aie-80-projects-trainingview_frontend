@@ -31,14 +31,14 @@ export interface SportTileProps {
   sport: string;
   /** Color servido por el catálogo. Sin él se consulta dinámicamente al catálogo del backend. */
   colorHex?: string | null;
-  size?: SportTileSize;
+  size?: SportTileSize | number;
   /** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
   label?: string;
   className?: string;
 }
 
 export function SportTile({ sport, colorHex, size = 'md', label, className }: SportTileProps) {
-  const px = SIZE[size];
+  const px = typeof size === 'number' ? size : SIZE[size];
   const glyph = sportGlyphForCode(sport);
   const resolveColor = useSportColorResolver();
   // `colorHex` explícito del llamante manda; si no llega, se resuelve dinámicamente desde la BD del catálogo.

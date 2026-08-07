@@ -161,7 +161,7 @@ export function LibraryContainer() {
   const catalogQuery = useLibraryQuery();
   const templatesQuery = usePlanningTemplatesQuery();
   const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
 
   /** Código de deporte → presentación. El nombre sale del catálogo, jamás de una lista local. */
