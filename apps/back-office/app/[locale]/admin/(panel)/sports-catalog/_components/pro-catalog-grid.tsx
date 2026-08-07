@@ -132,7 +132,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 						return {
 							id: `var_${v.id}`,
 							type: "exerciseVariant" as NodeType,
-							name: v.name,
+							name: `${e.name} - ${v.name}`,
 							depth: 4,
 							entity: v,
 							entityType: "exerciseVariant" as CatalogEntity,
@@ -147,16 +147,19 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 										depth: 5,
 										entity: null,
 										entityType: null,
-										children: vFactors.map((f) => ({
-											id: `var_${v.id}_fact_${f.id}`,
-											type: "factor" as NodeType,
-											name: f.name,
-											depth: 6,
-											entity: f,
-											entityType: "factor" as CatalogEntity,
-											children: [],
-											meta: f,
-										})),
+										children: vFactors.map((f) => {
+											const factorMeta = v.requiredFactors?.find(rf => rf.id === f.id)?.metadata;
+											return {
+												id: `var_${v.id}_fact_${f.id}`,
+												type: "factor" as NodeType,
+												name: f.name,
+												depth: 6,
+												entity: f,
+												entityType: "factor" as CatalogEntity,
+												children: [],
+												meta: { ...f, factorMetadata: factorMeta },
+											};
+										}),
 										meta: { sportColor, isGroup: true, parentVariant: v },
 									});
 								}
@@ -492,7 +495,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 																							<div className="flex items-center gap-1.5">
 																								<Icon name="chevron-right" size={10} className="text-[color:var(--color-text-muted)] transition-transform group-open/variant:rotate-90" />
 																								<span className={cn("text-[10px] font-medium", isActive ? "text-[color:var(--color-text-strong)]" : "text-[color:var(--color-text-faint)] line-through")}>
-																									{v.name}
+																									{e.name} - {v.name}
 																								</span>
 																							</div>
 																							<button type="button" onClick={(ev) => { ev.preventDefault(); openEdit("exerciseVariant", v); }} className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider">
@@ -503,11 +506,16 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 																							<div className="flex flex-col gap-1 pl-4 pt-1 border-t border-[color:var(--color-border-soft)]/50 mt-1">
 																								<span className="text-[9px] font-bold uppercase text-[color:var(--color-text-muted)] tracking-wider">Factores</span>
 																								<div className="flex flex-wrap gap-1">
-																									{vFactors.map(f => (
-																										<span key={f.id} className="inline-flex items-center rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-[9px] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
-																											{f.name}
-																										</span>
-																									))}
+																									{vFactors.map(f => {
+																										const factorMeta = v.requiredFactors?.find(rf => rf.id === f.id)?.metadata;
+																										return (
+																											<span key={f.id} className="inline-flex items-center gap-1 rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-[9px] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
+																												{f.name}
+																												{factorMeta?.role && <span className="rounded bg-blue-100/10 px-1 font-bold text-blue-500">{factorMeta.role}</span>}
+																												{factorMeta?.contraction && <span className="rounded bg-orange-100/10 px-1 font-bold text-orange-500">{factorMeta.contraction}</span>}
+																											</span>
+																										);
+																									})}
 																								</div>
 																							</div>
 																						) : (
@@ -596,6 +604,20 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 													/>
 												)}
 												<span>{row.name}</span>
+												{row.type === "factor" && row.meta?.factorMetadata && (
+													<div className="ml-1.5 flex gap-1">
+														{(row.meta.factorMetadata as Record<string, any>).role && (
+															<span className="rounded bg-blue-100/10 px-1 py-[1px] text-[9px] font-bold text-blue-500">
+																{(row.meta.factorMetadata as Record<string, any>).role}
+															</span>
+														)}
+														{(row.meta.factorMetadata as Record<string, any>).contraction && (
+															<span className="rounded bg-orange-100/10 px-1 py-[1px] text-[9px] font-bold text-orange-500">
+																{(row.meta.factorMetadata as Record<string, any>).contraction}
+															</span>
+														)}
+													</div>
+												)}
 											</button>
 										) : (
 											<button

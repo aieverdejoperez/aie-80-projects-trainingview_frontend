@@ -21,7 +21,9 @@ type Variant = {
 	id: string;
 	exerciseId: string;
 	name: string;
+	description?: string | null;
 	requiredFactorIds: string[];
+	requiredFactors?: { id: string; metadata: any }[];
 	disciplineIds: string[];
 };
 type Discipline = { id: string; name: string; isActive?: boolean };
@@ -29,7 +31,9 @@ type Discipline = { id: string; name: string; isActive?: boolean };
 const emptyVariant = {
 	exerciseId: "",
 	name: "",
+	description: "",
 	requiredFactorIds: [] as string[],
+	requiredFactors: [] as { id: string; metadata: Record<string, any> }[],
 	disciplineIds: [] as string[],
 };
 const emptyParent = { disciplineId: "", name: "" };
@@ -156,7 +160,9 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 			const payload = {
 				exerciseId: form.exerciseId,
 				name: form.name.trim(),
+				description: form.description?.trim() || null,
 				requiredFactorIds: form.requiredFactorIds,
+				requiredFactors: form.requiredFactors,
 				disciplineIds: [
 					...new Set([...form.disciplineIds, inheritedDisciplineId]),
 				],
@@ -622,7 +628,9 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 											setForm({
 												exerciseId: item.exerciseId,
 												name: item.name,
+												description: item.description ?? "",
 												requiredFactorIds: [...item.requiredFactorIds],
+												requiredFactors: item.requiredFactors ? JSON.parse(JSON.stringify(item.requiredFactors)) : item.requiredFactorIds.map((id) => ({ id, metadata: {} })),
 												disciplineIds: [...item.disciplineIds],
 											});
 											setFactorFilter("");
@@ -645,7 +653,9 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 												setForm({
 													exerciseId: item.exerciseId,
 													name: item.name,
+													description: item.description ?? "",
 													requiredFactorIds: [...item.requiredFactorIds],
+													requiredFactors: item.requiredFactors ? JSON.parse(JSON.stringify(item.requiredFactors)) : item.requiredFactorIds.map((id) => ({ id, metadata: {} })),
 													disciplineIds: [...item.disciplineIds],
 												});
 												setFactorFilter("");
@@ -772,13 +782,22 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 								</option>
 							))}
 						</select>
-						<input
-							aria-label="Nombre de variante"
-							className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
-							placeholder="Nombre de variante"
-							value={form.name}
-							onChange={(e) => setForm({ ...form, name: e.target.value })}
-						/>
+						<div className="grid gap-2">
+							<input
+								aria-label="Nombre de variante"
+								className="h-9 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
+								placeholder="Nombre de variante"
+								value={form.name}
+								onChange={(e) => setForm({ ...form, name: e.target.value })}
+							/>
+							<input
+								aria-label="Descripción / Ejecución técnica (Opcional)"
+								className="h-9 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)]"
+								placeholder="Descripción de la ejecución de esta variante (Opcional)..."
+								value={form.description}
+								onChange={(e) => setForm({ ...form, description: e.target.value })}
+							/>
+						</div>
 					</div>
 
 					<div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -831,34 +850,93 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
 												</button>
 												{isExpanded && (
 													<div className="flex flex-col gap-1 pl-4 pt-1 pb-1">
-														{group.options.map((factor) => (
-															<label
-																key={factor.id}
-																className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer py-0.5"
-															>
-																<input
-																	type="checkbox"
-																	className="accent-[color:var(--color-primary)]"
-																	checked={form.requiredFactorIds.includes(factor.id)}
-																	onChange={(e) =>
-																		setForm((current) => ({
-																			...current,
-																			requiredFactorIds: e.target.checked
-																				? [
-																						...new Set([
-																							...current.requiredFactorIds,
-																							factor.id,
-																						]),
-																					]
-																				: current.requiredFactorIds.filter(
-																						(id) => id !== factor.id,
-																					),
-																		}))
-																	}
-																/>
-																{factor.name}
-															</label>
-														))}
+														{group.options.map((factor) => {
+															const isSelected = form.requiredFactorIds.includes(factor.id);
+															const factorMeta = isSelected ? form.requiredFactors.find(f => f.id === factor.id) : null;
+															return (
+																<div key={factor.id} className="flex flex-col">
+																	<label
+																		className="flex items-center gap-2 text-xs text-[color:var(--color-text)] cursor-pointer py-0.5"
+																	>
+																		<input
+																			type="checkbox"
+																			className="accent-[color:var(--color-primary)]"
+																			checked={isSelected}
+																			onChange={(e) => {
+																				const checked = e.target.checked;
+																				setForm((current) => {
+																					const newIds = checked
+																						? [...new Set([...current.requiredFactorIds, factor.id])]
+																						: current.requiredFactorIds.filter((id) => id !== factor.id);
+																					
+																					let newFactors = [...current.requiredFactors];
+																					if (checked && !newFactors.some(f => f.id === factor.id)) {
+																						newFactors.push({ id: factor.id, metadata: {} });
+																					} else if (!checked) {
+																						newFactors = newFactors.filter(f => f.id !== factor.id);
+																					}
+
+																					return {
+																						...current,
+																						requiredFactorIds: newIds,
+																						requiredFactors: newFactors
+																					};
+																				});
+																			}}
+																		/>
+																		{factor.name}
+																	</label>
+																	{isSelected && (
+																		<div className="ml-6 mt-1 mb-2 flex flex-col gap-1.5 border-l-2 border-[color:var(--color-primary)] pl-2">
+																			<select
+																				className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)]"
+																				value={factorMeta?.metadata?.role || ""}
+																				onChange={(e) => {
+																					const val = e.target.value;
+																					setForm((curr) => {
+																						const nf = curr.requiredFactors.map(f => {
+																							if (f.id === factor.id) {
+																								return { ...f, metadata: { ...f.metadata, role: val } };
+																							}
+																							return f;
+																						});
+																						return { ...curr, requiredFactors: nf };
+																					});
+																				}}
+																			>
+																				<option value="">-- Selecciona el rol --</option>
+																				<option value="agonist">Agonista</option>
+																				<option value="antagonist">Antagonista</option>
+																				<option value="synergist">Sinergista</option>
+																				<option value="stabilizer">Estabilizador</option>
+																			</select>
+																			
+																			<select
+																				className="h-7 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[11px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)]"
+																				value={factorMeta?.metadata?.contraction || ""}
+																				onChange={(e) => {
+																					const val = e.target.value;
+																					setForm((curr) => {
+																						const nf = curr.requiredFactors.map(f => {
+																							if (f.id === factor.id) {
+																								return { ...f, metadata: { ...f.metadata, contraction: val } };
+																							}
+																							return f;
+																						});
+																						return { ...curr, requiredFactors: nf };
+																					});
+																				}}
+																			>
+																				<option value="">-- Contracción --</option>
+																				<option value="concentric">Concéntrica</option>
+																				<option value="eccentric">Excéntrica</option>
+																				<option value="isometric">Isométrica</option>
+																			</select>
+																		</div>
+																	)}
+																</div>
+															);
+														})}
 													</div>
 												)}
 											</div>

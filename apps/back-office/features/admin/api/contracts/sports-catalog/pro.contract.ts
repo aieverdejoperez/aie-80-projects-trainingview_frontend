@@ -4,12 +4,20 @@ import { readBackofficeJson } from "../api-error";
 import { CatalogCodeSchema, GROUP } from "./shared";
 
 // ── Exercise Variants (TV-938) ──────────────────────────────────
+export const ExerciseVariantFactorLinkSchema = z.object({
+	id: z.string().uuid(),
+	metadata: z.record(z.unknown()).nullable().optional(),
+});
+export type ExerciseVariantFactorLink = z.infer<typeof ExerciseVariantFactorLinkSchema>;
+
 export const ExerciseVariantSchema = z
 	.object({
 		id: z.string().uuid(),
 		exerciseId: z.string().uuid(),
 		name: z.string(),
+		description: z.string().nullable().optional(),
 		requiredFactorIds: z.array(z.string().uuid()),
+		requiredFactors: z.array(ExerciseVariantFactorLinkSchema).optional(),
 		disciplineIds: z.array(z.string().uuid()),
 	})
 	.strict();
@@ -23,7 +31,9 @@ export const CreateExerciseVariantRequestSchema = z
 			.trim()
 			.min(2, "El nombre debe tener al menos 2 caracteres")
 			.max(200),
+		description: z.string().nullable().optional(),
 		requiredFactorIds: z.array(z.string().uuid()).optional(),
+		requiredFactors: z.array(ExerciseVariantFactorLinkSchema).optional(),
 		disciplineIds: z.array(z.string().uuid()).optional(),
 	})
 	.strict();
