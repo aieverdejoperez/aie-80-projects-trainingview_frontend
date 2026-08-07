@@ -227,7 +227,11 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
           {
             id: 'm2-b1',
             level: 2,
-            kind: 'exercise',
+            // `info Variación` NO es cosmético: le dice a `computeTotalMeters` que estos tres
+            // hijos ENUMERAN las 3 repeticiones del `3x`, así que se suman y no se
+            // multiplican otra vez. Con `exercise` el total salía 4.050 m en vez de 1.350.
+            kind: 'info',
+            prefix: 'Variación',
             children: [
               {
                 id: 'm2-b1-1',
@@ -251,7 +255,11 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
           {
             id: 'm2-b2',
             level: 2,
-            kind: 'exercise',
+            // `info Variación` NO es cosmético: le dice a `computeTotalMeters` que estos tres
+            // hijos ENUMERAN las 3 repeticiones del `3x`, así que se suman y no se
+            // multiplican otra vez. Con `exercise` el total salía 4.050 m en vez de 1.350.
+            kind: 'info',
+            prefix: 'Variación',
             children: [
               {
                 id: 'm2-b2-1',
@@ -275,7 +283,11 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
           {
             id: 'm2-b3',
             level: 2,
-            kind: 'exercise',
+            // `info Variación` NO es cosmético: le dice a `computeTotalMeters` que estos tres
+            // hijos ENUMERAN las 3 repeticiones del `3x`, así que se suman y no se
+            // multiplican otra vez. Con `exercise` el total salía 4.050 m en vez de 1.350.
+            kind: 'info',
+            prefix: 'Variación',
             children: [
               {
                 id: 'm2-b3-1',

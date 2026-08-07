@@ -15,37 +15,23 @@
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { computeTotalMeters, formatMeters } from '@/lib/data/session-volume';
+import { zoneDistribution } from '@/lib/data/session-zones';
 import { useMemo } from 'react';
-import { StructureSummary, summaryText, zoneNumber } from './session-structure-summary';
-
-/** 14 → "14:00" · 12.67 → "12:40" (el diseño muestra mm:ss). */
-function formatMinutes(minutes: number): string {
-  const whole = Math.floor(minutes);
-  const seconds = Math.round((minutes - whole) * 60);
-  return `${whole}:${String(seconds).padStart(2, '0')}`;
-}
+import { StructureSummary, summaryText } from './session-structure-summary';
 
 export function SessionZoneBar() {
   const blocks = useSessionEditorStore((s) => s.draft.blocks);
 
-  const { nodes, metres, zones, totalMinutes } = useMemo(() => {
+  const { nodes, metres, shares, unzoned } = useMemo(() => {
     const nodes = blocks.flatMap((b) => (b.nodes ?? []) as ReadonlyArray<V6ExerciseNode>);
     // El total sale de `computeTotalMeters`, la MISMA función que pinta los chips
     // "= 1.35km" de cada bloque. Con una copia local aquí daba otro número.
     const metres = nodes.reduce((acc, node) => acc + computeTotalMeters(node), 0);
-
-    const byZone = new Map<number, number>();
-    for (const block of blocks) {
-      const zone = zoneNumber(block.intensity);
-      if (zone === null) continue;
-      byZone.set(zone, (byZone.get(zone) ?? 0) + (block.duration_min ?? 0));
-    }
-    const zones = [...byZone.entries()]
-      .filter(([, min]) => min > 0)
-      .sort(([a], [b]) => a - b)
-      .map(([zone, minutes]) => ({ zone, minutes }));
-
-    return { nodes, metres, zones, totalMinutes: zones.reduce((a, z) => a + z.minutes, 0) };
+    // Y el reparto de zonas sale de los NODOS, no de un `intensity` por bloque escrito a
+    // mano: ese decía "Z2" de un bloque con series en Z1, Z2 y Z3, y desaparecía entero en
+    // cuanto el fixture dejaba de traerlo.
+    const { shares, unzoned } = zoneDistribution(nodes);
+    return { nodes, metres, shares, unzoned };
   }, [blocks]);
 
   const summary = summaryText(nodes);
@@ -54,12 +40,12 @@ export function SessionZoneBar() {
   return (
     <div
       data-component-id="CMP-R012.C001-EDITOR-ZoneBar"
-      className="flex shrink-0 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
+      className="flex shrink-0 flex-col overflow-hidden"
     >
       <div
         role="img"
         aria-label={`Resumen de la estructura: ${summary}. Total ${formatMeters(metres)}`}
-        className="flex h-[34px] items-center gap-2 px-2.5"
+        className="flex h-[34px] items-center gap-3 px-1"
       >
         <StructureSummary
           nodes={nodes}
@@ -71,26 +57,39 @@ export function SessionZoneBar() {
         </span>
       </div>
 
-      {/* Reparto de tiempo por zona. Sin etiquetas dentro: a 4px no caben y el texto
-          ya está arriba; el detalle va en el title de cada tramo. */}
-      {totalMinutes > 0 && (
+      {/* Reparto de volumen por zona. Sin etiquetas dentro: a 4px no caben y el texto ya
+          está arriba; el detalle va en el title de cada tramo.
+
+          El tramo GRIS es el volumen sin zona declarada, y se pinta a propósito: repartirlo
+          entre las zonas conocidas sería inventar, y esconderlo dejaría una barra llena de
+          color que hace creer que la sesión está planificada cuando no lo está. */}
+      {metres > 0 && (
         <div
-          className="flex h-1 w-full"
+          className="flex h-1 w-full bg-[color:var(--color-surface-muted)]"
           role="img"
-          aria-label={`Tiempo en zonas: ${zones
-            .map((z) => `Z${z.zone} ${formatMinutes(z.minutes)}`)
-            .join(' · ')}`}
+          aria-label={`Volumen por zona: ${shares
+            .map((s) => `Z${s.zone} ${formatMeters(s.metres)}`)
+            .join(' · ')}${unzoned > 0 ? ` · sin zona ${formatMeters(unzoned)}` : ''}`}
         >
-          {zones.map(({ zone, minutes }) => (
+          {shares.map(({ zone, metres: m }) => (
             <span
               key={zone}
-              title={`Z${zone} · ${formatMinutes(minutes)}`}
+              title={`Z${zone} · ${formatMeters(m)}`}
               style={{
                 backgroundColor: `var(--color-zone-${zone})`,
-                width: `${(minutes / totalMinutes) * 100}%`,
+                width: `${(m / metres) * 100}%`,
               }}
             />
           ))}
+          {unzoned > 0 && (
+            <span
+              title={`Sin zona · ${formatMeters(unzoned)}`}
+              style={{
+                backgroundColor: 'var(--color-border)',
+                width: `${(unzoned / metres) * 100}%`,
+              }}
+            />
+          )}
         </div>
       )}
     </div>
