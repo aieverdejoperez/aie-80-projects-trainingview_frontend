@@ -159,7 +159,11 @@ export const sessionsHandlers = [
 
     const created: TrainingSession = {
       id: newId(),
-      athleteId: 'marti',
+      // De quién es. Antes iba clavado a 'marti' —el usuario del fixture—, así que una
+      // sesión creada con un atleta seleccionado en el carril desaparecía de su
+      // calendario y aparecía en el del entrenador. Sin `athleteId` se mantiene el
+      // comportamiento de siempre.
+      athleteId: (body?.athleteId as string | undefined) ?? 'marti',
       seasonId,
       date,
       time,

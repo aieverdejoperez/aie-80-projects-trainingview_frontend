@@ -17,6 +17,7 @@ import { type LibraryItem as ApiLibraryItem, useLibraryQuery } from '@/features/
 import { useActiveSeason, useOwnedSeasons } from '@/features/planning/seasons';
 import { resolveSeasonIdFromSlug } from '@/features/planning/seasons/lib/season-slug';
 import { useCreateSessionMutation } from '@/features/planning/sessions';
+import { useSubject } from '@/lib/coaching/use-subject';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
@@ -280,6 +281,11 @@ export function NewSessionModal({
   }, [params?.seasonSlug, ownedSeasons, activeSeason?.id]);
 
   const createSessionMutation = useCreateSessionMutation();
+  // El sujeto se lee de la URL en vez de recibirlo por props: es contexto de pantalla
+  // —lo escribe el carril— y exigir que cada llamante lo pase a mano garantiza que
+  // alguien se olvide. Olvidarse aquí no da error: crea la sesión en el calendario
+  // equivocado, que es mucho peor.
+  const subject = useSubject();
   const createActivityMutation = useCreateActivityMutation();
   const isSaving = createSessionMutation.isPending || createActivityMutation.isPending;
   const submittingRef = useRef(false);
@@ -476,6 +482,7 @@ export function NewSessionModal({
         date,
         time: START_HOUR_UTC,
         seasonId,
+        ...(subject.kind === 'athlete' ? { athleteId: subject.id } : {}),
         sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running',
         title: input.title,
       });
