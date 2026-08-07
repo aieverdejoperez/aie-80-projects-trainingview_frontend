@@ -508,12 +508,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 																								<span className="text-[9px] font-bold uppercase text-[color:var(--color-text-muted)] tracking-wider">Factores</span>
 																								<div className="flex flex-wrap gap-1">
 																									{vFactors.map(f => {
-																										const factorMeta = v.requiredFactors?.find(rf => rf.id === f.id)?.metadata;
+																										const factorMeta = v.requiredFactors?.find(rf => rf.id === f.id)?.metadata as Record<string, any> | undefined;
 																										return (
 																											<span key={f.id} className="inline-flex items-center gap-1 rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-[9px] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)]">
 																												{f.name}
-																												{factorMeta?.role && <span className="rounded bg-blue-100/10 px-1 font-bold text-blue-500">{factorMeta.role}</span>}
-																												{factorMeta?.contraction && <span className="rounded bg-orange-100/10 px-1 font-bold text-orange-500">{factorMeta.contraction}</span>}
+																												{factorMeta?.role && <span className="rounded bg-blue-100/10 px-1 font-bold text-blue-500">{String(factorMeta.role)}</span>}
+																												{factorMeta?.contraction && <span className="rounded bg-orange-100/10 px-1 font-bold text-orange-500">{String(factorMeta.contraction)}</span>}
 																											</span>
 																										);
 																									})}
@@ -609,12 +609,12 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
 													<div className="ml-1.5 flex gap-1">
 														{(row.meta.factorMetadata as Record<string, any>).role && (
 															<span className="rounded bg-blue-100/10 px-1 py-[1px] text-[9px] font-bold text-blue-500">
-																{(row.meta.factorMetadata as Record<string, any>).role}
+																{String((row.meta.factorMetadata as Record<string, any>).role)}
 															</span>
 														)}
 														{(row.meta.factorMetadata as Record<string, any>).contraction && (
 															<span className="rounded bg-orange-100/10 px-1 py-[1px] text-[9px] font-bold text-orange-500">
-																{(row.meta.factorMetadata as Record<string, any>).contraction}
+																{String((row.meta.factorMetadata as Record<string, any>).contraction)}
 															</span>
 														)}
 													</div>
