@@ -9,7 +9,6 @@
 // El tab de vista, el filtro de deporte y el día seleccionado son estado LOCAL.
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
-import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useTrack } from '@/shared/analytics';
 import { defaultSportColor } from '@/shared/sports-catalog';
@@ -326,12 +325,6 @@ export function CalendarContainer({
   const subject = useSubject();
 
   // El sujeto GRUPO se corta ANTES del board: si dejáramos montar el tablero, cada estado
-  // vacío suyo (resumen a cero, rejilla sin chips) pasaría por "este grupo no entrena",
-  // cuando lo que ocurre es que la agregación no existe. El gate va aquí, tras los hooks,
-  // para no alterar su orden.
-  if (subject.kind === 'group') {
-    return <GroupSubjectNotice screen="El calendario" />;
-  }
 
   // Solo decidimos el vacío cuando el store ha hidratado; antes de eso el board mantiene su
   // skeleton en sitio (nunca parpadea el estado vacío sobre datos que sí existen).

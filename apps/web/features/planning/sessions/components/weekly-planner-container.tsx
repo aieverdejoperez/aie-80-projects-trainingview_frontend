@@ -6,10 +6,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
-import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
+// Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
+// (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
+// pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
+// lo encuentre ya en los datos y no tenga que volver a pedirlo.
 import {
-  type TrainingSessionSummary,
+  type ResolvedSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
 import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
@@ -29,14 +32,14 @@ import type {
 import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
-  sessions: TrainingSessionSummary[];
+  sessions: ResolvedSessionSummary[];
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;
   creating?: boolean;
 }
 
-const STATUS_LABELS: Record<TrainingSessionSummary['status'], string> = {
+const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
   draft: 'Borrador',
   assigned: 'Asignada',
   confirmed: 'Confirmada',
@@ -88,7 +91,7 @@ function isoToDayIndex(isoDateStr: string): number {
   return (d.getDay() + 6) % 7; // 0=Mon…6=Sun
 }
 
-function sessionDetail(s: TrainingSessionSummary): string {
+function sessionDetail(s: ResolvedSessionSummary): string {
   const parts: string[] = [];
   if (s.durationMin) parts.push(`${s.durationMin} min`);
   if (s.distanceM) {
@@ -117,7 +120,6 @@ const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
  */
 export function WeeklyPlannerContainer(props: WeeklyPlannerContainerProps) {
   const subject = useSubject();
-  if (subject.kind === 'group') return <GroupSubjectNotice screen="El planificador semanal" />;
   return <WeeklyPlannerBoard {...props} />;
 }
 
@@ -301,7 +303,7 @@ function WeeklyPlannerBoard({
       const weekStartISO = toISODate(monday);
       const weekEndISO = toISODate(addDays(monday, 6));
       // Fecha efectiva: la del backend salvo que se haya movido en la vista de mes.
-      const effectiveDate = (s: TrainingSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
+      const effectiveDate = (s: ResolvedSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
       const weekSessions = ordered.filter((s) => {
         const d = effectiveDate(s);
         return d >= weekStartISO && d <= weekEndISO;
@@ -372,7 +374,7 @@ function WeeklyPlannerBoard({
       };
 
       // Un único mapeo para semana y mes: dos copias de esto se acabarían separando.
-      const toItem = (s: TrainingSessionSummary): WeeklyPlannerSessionItemVM => ({
+      const toItem = (s: ResolvedSessionSummary): WeeklyPlannerSessionItemVM => ({
         id: s.id,
         title: s.title ?? 'Sesión',
         time: s.time,

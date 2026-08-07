@@ -16,6 +16,9 @@ import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-vie
 import { addMockEvent, findMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
 import { findMockSession } from '../../../sessions/api/mocks/sessions.handlers';
 import { CreateActivityRequestSchema } from '../contracts/activities.contract';
+
+/** Id de atleta del fixture = el usuario autenticado. Ver `sessions.handlers.ts`. */
+const MOCK_SELF_ATHLETE_ID = 'marti';
 import {
   type ActivityResultView,
   RecordActivityResultRequestSchema,
@@ -130,7 +133,16 @@ export const activitiesHandlers = [
         zones: sessionPlan.zones ?? null,
       },
     };
-    addMockEvent(event);
+    // De quién es el evento lo dice SU SESIÓN, que ya nació con `athleteId`. Sin esto
+    // el evento caía en el calendario del entrenador aunque la sesión fuera de otro, y
+    // acababa apareciendo en el de todos.
+    //
+    // `MOCK_SELF_ATHLETE_ID` es el atleta del fixture, o sea "yo": tratarlo como a un
+    // tercero mandaría las sesiones propias a un cajón ajeno y desaparecerían del
+    // calendario del propio usuario.
+    const ownerAthleteId =
+      session?.athleteId && session.athleteId !== MOCK_SELF_ATHLETE_ID ? session.athleteId : null;
+    addMockEvent(event, ownerAthleteId);
     return HttpResponse.json(event, { status: 201 });
   }),
 
