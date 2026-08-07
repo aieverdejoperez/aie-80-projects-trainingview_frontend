@@ -61,12 +61,21 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   // Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,
   // la primera del listado ordenado por fecha y hora.
+  //
+  // Si NO hay ninguna, se devuelve null y el editor enseña su estado vacío. Antes caía
+  // a un id escrito a mano (`sess-lun-1`) que venía de una fixture retirada: mientras el
+  // listado traía algo no se notaba, pero en cuanto puede venir vacío —un atleta sin
+  // sesiones esta semana, un sujeto recién elegido— la pantalla pedía una sesión
+  // inexistente y comía un 404. Inventarse un id nunca es un valor por defecto válido:
+  // el vacío es un estado legítimo y hay que decirlo, no taparlo.
   const editorSessionId = useMemo(() => {
     if (selectedSessionId) return selectedSessionId;
     const ordered = (sessions ?? [])
       .slice()
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-    return ordered[0]?.id ?? 'sess-lun-1';
+    // `undefined` y no `null`: es lo que el editor ya entiende como "no hay sesión que
+    // abrir" (`sessionId?: string`), y así no se pide un detalle que no existe.
+    return ordered[0]?.id;
   }, [sessions, selectedSessionId]);
 
   if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
