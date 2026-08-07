@@ -8,6 +8,8 @@
 
 'use client';
 
+import { SESSION_ASSISTANT_DICTIONARIES } from '@/lib/i18n/dictionaries/session-assistant';
+import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Spinner, SportGlyph, Text } from '@/shared/ui';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
@@ -79,12 +81,14 @@ export function SessionAssistantView({
   onContinue,
   onRetry,
 }: SessionAssistantViewProps) {
+  const t = useDict(SESSION_ASSISTANT_DICTIONARIES);
+
   return (
     <div className="flex min-h-full w-full flex-col gap-6 px-9 py-5">
       {/* Pregunta + buscador */}
       <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:gap-8">
         <h2 className="shrink-0 font-[family-name:var(--font-display)] text-[19px] font-semibold text-[color:var(--color-text-strong)]">
-          ¿Qué deporte vas a entrenar?
+          {t.question}
         </h2>
         <div className="flex flex-1 items-center gap-2.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-[11px] focus-within:border-[color:var(--color-primary)]">
           <Search size={16} strokeWidth={2} className="shrink-0 text-[color:var(--color-label)]" />
@@ -92,8 +96,8 @@ export function SessionAssistantView({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Buscar deporte…"
-            aria-label="Buscar deporte"
+            placeholder={t.search_placeholder}
+            aria-label={t.search_label}
             className="w-full bg-transparent text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)]"
           />
         </div>
@@ -112,16 +116,14 @@ export function SessionAssistantView({
             vacía que parece que no hay deportes. */}
         {isError && !isLoading && (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
-            <Text className="text-sm text-[color:var(--color-danger)]">
-              No se pudo cargar el catálogo de deportes.
-            </Text>
+            <Text className="text-sm text-[color:var(--color-danger)]">{t.error_body}</Text>
             <button
               type="button"
               data-event-id="planning.session.assistant.retry"
               onClick={onRetry}
               className="rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-[11px] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
             >
-              Reintentar
+              {t.retry}
             </button>
           </div>
         )}
@@ -129,7 +131,7 @@ export function SessionAssistantView({
         {isEmpty && !isLoading && !isError && (
           <div className="flex flex-1 items-center justify-center py-16">
             <Text tone="muted" className="text-sm">
-              Ningún deporte coincide con «{query}».
+              {t.empty_no_match} «{query}».
             </Text>
           </div>
         )}
@@ -164,7 +166,7 @@ export function SessionAssistantView({
           className="flex items-center gap-2 rounded-[10px] px-4 py-[11px] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
         >
           <ArrowLeft size={15} strokeWidth={2} />
-          Atrás
+          {t.back}
         </button>
 
         <div className="flex items-center gap-2.5">
@@ -174,7 +176,7 @@ export function SessionAssistantView({
             onClick={onSkip}
             className="rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-[11px] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
           >
-            Saltar al editor
+            {t.skip}
           </button>
           <button
             type="button"
@@ -186,7 +188,7 @@ export function SessionAssistantView({
             className="flex items-center gap-2 rounded-[10px] bg-[color:var(--color-primary)] px-4 py-[11px] text-sm font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowRight size={15} strokeWidth={2} />
-            Continuar
+            {t.continue_}
           </button>
         </div>
       </div>
