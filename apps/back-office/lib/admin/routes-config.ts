@@ -165,7 +165,6 @@ export const adminRoutesConfig = {
 						exercises: { path: "exercise-variants", section: "content" },
 						metrics: { path: "metrics", section: "content" },
 						factors: { path: "factors", section: "content" },
-						categories: { path: "categories", section: "content" },
 						pro: { path: "pro", section: "content" },
 					},
 				},

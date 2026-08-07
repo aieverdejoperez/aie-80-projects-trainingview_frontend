@@ -20,7 +20,6 @@ type TabId =
 	| "exercises"
 	| "metrics"
 	| "factors"
-	| "categories"
 	| "pro";
 
 const TABS: { id: TabId; href: string }[] = [
@@ -29,7 +28,6 @@ const TABS: { id: TabId; href: string }[] = [
 	{ id: "exercises", href: ADMIN_ROUTES.sportsCatalog.exercises() },
 	{ id: "metrics", href: ADMIN_ROUTES.sportsCatalog.metrics() },
 	{ id: "factors", href: ADMIN_ROUTES.sportsCatalog.factors() },
-	{ id: "categories", href: ADMIN_ROUTES.sportsCatalog.categories() },
 	{ id: "pro", href: ADMIN_ROUTES.sportsCatalog.pro() },
 ];
 
