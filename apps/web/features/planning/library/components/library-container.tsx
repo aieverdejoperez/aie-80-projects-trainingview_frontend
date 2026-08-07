@@ -160,7 +160,8 @@ export function LibraryContainer() {
   const sessionsQuery = useLibrarySessionsQuery();
   const catalogQuery = useLibraryQuery();
   const templatesQuery = usePlanningTemplatesQuery();
-  const sportsQuery = useSportsQuery();
+  const sportsQuery = useSportsQuery('historical');
+  const disciplinesQuery = useSportDisciplinesQuery('selectable');
   const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
 

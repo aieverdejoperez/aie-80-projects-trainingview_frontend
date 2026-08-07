@@ -31,7 +31,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
 
   const { messages, streamingText, isStreaming, error, sendMessage } = useSikuStream({
     surface: context.surface as any,
-    buildContext: () => context,
+    buildContext: () => context as any,
     onFrontendTool: async (event) => {
       return executeFrontendTool(event, {
         setSelectedNode: () => {},
