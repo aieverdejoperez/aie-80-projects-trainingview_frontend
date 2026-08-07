@@ -7,6 +7,7 @@ import type { SessionBlock } from '@/features/planning/sessions/api/contracts/se
 import { useSikuStream } from '@/features/siku/api/queries';
 import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
+import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Button, Card, Heading, Icon, Text } from '@/shared/ui';
@@ -97,6 +98,8 @@ export function SessionAssistantContainer({ seasonSlug }: SessionAssistantContai
     },
   });
 
+  const athleteProfileQuery = useAthleteProfileQuery();
+
   const sikuStream = useSikuStream({
     surface: 'session_generator',
     buildContext: () => ({
@@ -110,7 +113,8 @@ export function SessionAssistantContainer({ seasonSlug }: SessionAssistantContai
       if (event.name === 'session.apply_blocks') {
         if (!seasonId) return { applied: false, error: 'No season id' };
         const input = event.input as { blocks?: SessionBlock[] };
-        const req = buildNewSessionRequest(seasonId);
+        const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+        const req = buildNewSessionRequest(seasonId, defaultDisciplineId);
         req.blocks = input.blocks || [];
         // Optional: req.title = "Sesión generada por SIKU"
         createSession.mutate(req);

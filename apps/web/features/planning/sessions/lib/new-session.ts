@@ -27,11 +27,16 @@ export function todayIso(now: Date = new Date()): string {
  * slug de la URL — el slug es híbrido (`slugify(nombre)-sufijo`) y el backend no lo
  * entiende: filtraría por un valor que no casa con ninguna fila.
  */
-export function buildNewSessionRequest(seasonId: string, now?: Date): CreateSessionRequest {
+export function buildNewSessionRequest(
+  seasonId: string,
+  specificSportId?: string,
+  now?: Date,
+): CreateSessionRequest {
   return {
     date: todayIso(now),
     time: NEW_SESSION_DEFAULT_TIME,
     seasonId,
     sportId: NEW_SESSION_DEFAULT_SPORT_ID,
+    specificSportId,
   };
 }

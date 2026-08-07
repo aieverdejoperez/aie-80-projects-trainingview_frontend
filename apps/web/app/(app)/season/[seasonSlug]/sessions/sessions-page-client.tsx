@@ -23,6 +23,7 @@ import {
   useCreateSessionMutation,
   useSessionsQuery,
 } from '@/features/planning/sessions';
+import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { ROUTES } from '@/lib/routes/gen';
 import { AutoSkeleton, Text } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
@@ -41,6 +42,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     isLoading,
     isError,
   } = useSessionsQuery({ seasonId: seasonId ?? undefined }, { enabled: Boolean(seasonId) });
+  const athleteProfileQuery = useAthleteProfileQuery();
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -60,7 +62,8 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   function onCreateSession() {
     if (!seasonId) return;
     setCreateError(null);
-    createSession.mutate(buildNewSessionRequest(seasonId));
+    const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+    createSession.mutate(buildNewSessionRequest(seasonId, defaultDisciplineId));
   }
 
   // Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,
