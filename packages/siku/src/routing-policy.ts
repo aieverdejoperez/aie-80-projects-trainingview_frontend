@@ -39,7 +39,7 @@ export function parseRoutingPolicyVersion(raw: string | undefined | null): Routi
  * escalado cross-provider de Router v2 depende de ello).
  */
 export function allowsOpenModelForTier(version: RoutingPolicyVersion, tier: Tier): boolean {
-  return version === 2 && (tier === 'T1' || tier === 'T2');
+  return version === 2 && tier === 'T1';
 }
 
 interface SurfacePolicy {

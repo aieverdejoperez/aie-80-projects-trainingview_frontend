@@ -7,7 +7,7 @@
 import { parseRoutingPolicyVersion, selectModel } from '@tv/siku';
 import { describe, expect, it } from 'vitest';
 
-const OPEN = { policyVersion: 2 as const, openModelId: 'llama-3.3-70b-versatile' };
+const OPEN = { policyVersion: 2 as const, openModelIds: { T1: 'llama-3.3-70b-versatile', T2: 'llama-3.3-70b-versatile' } };
 
 describe('selectModel + policy v2 (modelo abierto)', () => {
   it('sin resolución (llamada legacy) → tabla Anthropic idéntica a la actual', () => {
