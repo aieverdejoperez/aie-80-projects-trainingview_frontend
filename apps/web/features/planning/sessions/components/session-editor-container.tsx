@@ -11,6 +11,8 @@
 // vuelca el recurso en el store con `hydrate`. Sin id el store se queda con su
 // draft local y el guardado no se ofrece: no hay nada que persistir todavía.
 
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
 import { toSessionDraft } from '@/lib/data/session-editor-mappers';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { useEffect, useRef } from 'react';
@@ -24,7 +26,21 @@ interface SessionEditorContainerProps {
   sessionId?: string;
 }
 
-export function SessionEditorContainer({ sessionId }: SessionEditorContainerProps) {
+/**
+ * Puerta del SUJETO (`lib/coaching/subject.ts`).
+ *
+ * Con un GRUPO seleccionado la lista de sesiones viene vacía, y la pantalla que monta
+ * este editor cae a un id de respaldo cuando no hay ninguna seleccionada: sin este corte,
+ * el entrenador vería SU sesión abierta bajo el nombre de un grupo. Es justo el fallo
+ * silencioso que el sujeto viene a eliminar.
+ */
+export function SessionEditorContainer(props: SessionEditorContainerProps) {
+  const subject = useSubject();
+  if (subject.kind === 'group') return <GroupSubjectNotice screen="El editor de sesión" />;
+  return <SessionEditorBoard {...props} />;
+}
+
+function SessionEditorBoard({ sessionId }: SessionEditorContainerProps) {
   const activeTab = useSessionEditorStore((s) => s.activeTab);
   const isChatOpen = useSessionEditorStore((s) => s.isChatOpen);
   const isLibraryOpen = useSessionEditorStore((s) => s.isLibraryOpen);

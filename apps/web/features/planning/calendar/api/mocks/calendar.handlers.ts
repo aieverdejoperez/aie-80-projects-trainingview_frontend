@@ -39,6 +39,48 @@ export function findMockEvent(eventId: string): CalendarEvent | undefined {
   return calendarEvents.find((event) => event.eventId === eventId);
 }
 
+// ── MOCK · eventos POR ATLETA ────────────────────────────────────────────────
+// El fixture es el calendario de UN usuario: no hay 24 calendarios sembrados ni tiene
+// sentido inventarlos a mano. Para que cambiar de atleta en el carril se VEA —y para que
+// se note si la query key se olvida del sujeto— se deriva un calendario DETERMINISTA a
+// partir del id: mismo atleta, mismo resultado, siempre. Es mock y solo mock; cuando el
+// backend acepte `athleteId` este bloque se retira y el filtro lo hace él.
+//
+// La derivación desplaza los días y descarta un tercio de los eventos: dos atletas nunca
+// coinciden ni en las fechas ni en el número de sesiones, que es exactamente lo que hay
+// que poder ver de un vistazo.
+
+/** Hash estable de un id a un entero pequeño (no criptográfico: solo reparto). */
+function idHash(id: string): number {
+  let acc = 0;
+  for (let i = 0; i < id.length; i++) acc = (acc * 31 + id.charCodeAt(i)) % 100000;
+  return acc;
+}
+
+function shiftIso(value: string | null, days: number): string | null {
+  if (!value) return null;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  // `date` es día suelto (YYYY-MM-DD) y los instantes llevan hora: se conserva la forma
+  // de cada uno para no romper el contrato por el camino.
+  return value.length <= 10 ? parsed.toISOString().slice(0, 10) : parsed.toISOString();
+}
+
+function eventsForAthlete(athleteId: string): CalendarEvent[] {
+  const hash = idHash(athleteId);
+  const offset = (hash % 5) - 2; // −2…+2 días
+  const dropped = hash % 3; // se cae 1 de cada 3, distinto por atleta
+  return calendarEvents
+    .filter((_, index) => index % 3 !== dropped)
+    .map((event) => ({
+      ...event,
+      startAtUtc: shiftIso(event.startAtUtc, offset),
+      endAtUtc: shiftIso(event.endAtUtc, offset),
+      date: shiftIso(event.date, offset),
+    }));
+}
+
 /** Instante por el que se filtra el evento en el rango (respalda en `date` si no hay hora). */
 function eventInstant(event: CalendarEvent): number | null {
   const raw = event.startAtUtc ?? (event.date ? `${event.date.slice(0, 10)}T00:00:00Z` : null);
@@ -61,14 +103,22 @@ export const calendarHandlers = [
     const toUtc = Date.parse(url.searchParams.get('toUtc') ?? '');
     const seasonId = url.searchParams.get('seasonId');
     const hasSessionPlanRaw = url.searchParams.get('hasSessionPlan');
+    const athleteId = url.searchParams.get('athleteId');
+    const groupId = url.searchParams.get('groupId');
     // `planificationId` no viaja en el DTO de evento: el backend real filtra server-side por
     // la planificación de la temporada. El mock no puede resolverlo, así que lo ignora.
 
-    const hasDirectSeasonMatch = Boolean(
-      seasonId && calendarEvents.some((ev) => ev.seasonId === seasonId),
-    );
+    // Un GRUPO no se agrega todavía (ni aquí ni en el backend): devolver el calendario del
+    // entrenador sería servir los datos de otra persona sin decirlo. Vacío y explícito; la
+    // pantalla lo cuenta con `GroupSubjectNotice`.
+    if (groupId) return HttpResponse.json([]);
 
-    const events = calendarEvents
+    // Sin `athleteId` sigue mandando el store del usuario: el caso `self` no cambia.
+    const source = athleteId ? eventsForAthlete(athleteId) : calendarEvents;
+
+    const hasDirectSeasonMatch = Boolean(seasonId && source.some((ev) => ev.seasonId === seasonId));
+
+    const events = source
       .map((event) => {
         if (
           seasonId &&

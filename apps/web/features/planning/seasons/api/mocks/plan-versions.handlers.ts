@@ -13,24 +13,60 @@
 import { http, HttpResponse } from 'msw';
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
-import { activatePlan, addPlan, ensureActivePlan, listPlans, planSummary } from './_seasons-store';
+import {
+  activatePlan,
+  addPlan,
+  athleteActivePlan,
+  ensureActivePlan,
+  listPlans,
+  planSummary,
+} from './_seasons-store';
 
 const API = getApiBaseUrl();
 
+/** Sujeto de la petición (`lib/coaching/subject.ts` lo pone en la query). */
+function readSubjectParams(request: Request) {
+  const url = new URL(request.url);
+  return {
+    athleteId: url.searchParams.get('athleteId'),
+    groupId: url.searchParams.get('groupId'),
+  };
+}
+
 export const planVersionsHandlers = [
   // GET season/:seasonId/plan/list → resúmenes de todas las versiones (sin árbol).
-  http.get(`${API}/season/:seasonId/plan/list`, ({ params }) =>
-    HttpResponse.json({
-      plannings: listPlans(String(params.seasonId)).map(planSummary),
-    }),
-  ),
+  http.get(`${API}/season/:seasonId/plan/list`, ({ params, request }) => {
+    const seasonId = String(params.seasonId);
+    const { athleteId, groupId } = readSubjectParams(request);
+    // Un grupo no tiene "sus" versiones mientras no exista la agregación: lista vacía
+    // antes que las del entrenador disfrazadas de las del grupo.
+    if (groupId) return HttpResponse.json({ plannings: [] });
+    if (athleteId) {
+      return HttpResponse.json({
+        plannings: [planSummary(athleteActivePlan(seasonId, athleteId))],
+      });
+    }
+    return HttpResponse.json({ plannings: listPlans(seasonId).map(planSummary) });
+  }),
 
   // GET season/:seasonId/plan/active → árbol completo de la versión ACTIVA.
   // Si la temporada aún no tiene plan (seed de lista), crea la maestra vacía
   // con el marco de la temporada — igual que el backend en el alta.
-  http.get(`${API}/season/:seasonId/plan/active`, ({ params }) =>
-    HttpResponse.json(ensureActivePlan(String(params.seasonId))),
-  ),
+  // Con `athleteId` sirve el árbol derivado de ese atleta (mock, ver _seasons-store).
+  http.get(`${API}/season/:seasonId/plan/active`, ({ params, request }) => {
+    const seasonId = String(params.seasonId);
+    const { athleteId, groupId } = readSubjectParams(request);
+    if (groupId) {
+      return HttpResponse.json(
+        { error: 'group_plan_not_supported' },
+        // 501: el endpoint existe, la agregación por grupo no. Un 200 con el plan del
+        // entrenador sería la respuesta mentirosa que este paso viene a eliminar.
+        { status: 501 },
+      );
+    }
+    if (athleteId) return HttpResponse.json(athleteActivePlan(seasonId, athleteId));
+    return HttpResponse.json(ensureActivePlan(seasonId));
+  }),
 
   // POST season/:seasonId/plan/create → nueva versión (inactiva hasta activarla).
   http.post(`${API}/season/:seasonId/plan/create`, async ({ params, request }) => {

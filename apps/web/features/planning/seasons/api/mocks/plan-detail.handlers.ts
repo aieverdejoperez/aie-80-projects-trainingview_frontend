@@ -8,7 +8,7 @@
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import { getPlan, updatePlanTree } from './_seasons-store';
+import { athleteActivePlan, getPlan, isAthletePlanId, updatePlanTree } from './_seasons-store';
 import planDetailFx from './fixtures/plan-detail.json';
 
 const API = getApiBaseUrl();
@@ -18,9 +18,19 @@ export const planDetailHandlers = [
   // El store se pre-seedea con la maestra de sample-1 (+ Plan B) y se actualiza en
   // cada CRUD, por lo que siempre refleja el estado actual. Para ids no conocidos
   // se cae al fixture inyectando el id solicitado (deep-link tolerante).
-  http.get(`${API}/plan/:planId`, ({ params }) => {
+  //
+  // Con `athleteId` en la query (el sujeto, `lib/coaching/subject.ts`) se sirve el árbol
+  // DERIVADO de ese atleta: un deep-link a `plan/<id>?athlete=ana` tiene que enseñar el
+  // plan de Ana, no el del entrenador con el nombre de Ana en el carril.
+  http.get(`${API}/plan/:planId`, ({ params, request }) => {
     const planId = String(params.planId);
+    const athleteId = new URL(request.url).searchParams.get('athleteId');
     const plan = getPlan(planId);
+
+    if (athleteId && !isAthletePlanId(planId)) {
+      const seasonId = String(plan?.season_id ?? planDetailFx.season_id);
+      return HttpResponse.json(athleteActivePlan(seasonId, athleteId));
+    }
     if (plan) return HttpResponse.json(plan);
     return HttpResponse.json({ ...planDetailFx, id: planId });
   }),

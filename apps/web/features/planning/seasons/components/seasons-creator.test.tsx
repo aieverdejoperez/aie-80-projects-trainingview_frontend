@@ -75,6 +75,9 @@ const planningState = vi.hoisted(() => {
 vi.mock('next/navigation', () => ({
   useParams: () => testState.params,
   useRouter: () => ({ push: testState.push, replace: testState.push }),
+  // Sin sujeto en la URL = el propio usuario (`lib/coaching/subject.ts`), que es el caso
+  // que este test cubre: el board lee de aquí a quién se está mirando.
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('../api/queries', () => ({

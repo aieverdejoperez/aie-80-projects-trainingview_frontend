@@ -98,6 +98,48 @@ function toSummary(s: TrainingSession): Record<string, unknown> {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
 
+// ── MOCK · sesiones POR ATLETA ───────────────────────────────────────────────
+// El fixture está sembrado con tres athleteId de maqueta ('marti', 'laia', 'nico'), que
+// no son los del roster ('ath-ana-serrano'…). Con el filtro literal, seleccionar a
+// cualquier atleta del carril devolvería SIEMPRE una lista vacía y no habría forma de
+// saber si el cableado del sujeto funciona o si simplemente no hay datos.
+//
+// Por eso, cuando el atleta pedido no existe en el store, se DERIVA una semana
+// determinista a partir de su id: mismo atleta, misma semana, siempre. Es mock y solo
+// mock; el día que el backend filtre por `athleteId` este bloque se retira y el filtro
+// literal de arriba es el único que queda.
+
+/** Hash estable de un id a entero pequeño (no criptográfico: solo reparto). */
+function idHash(id: string): number {
+  let acc = 0;
+  for (let i = 0; i < id.length; i++) acc = (acc * 31 + id.charCodeAt(i)) % 100000;
+  return acc;
+}
+
+function shiftDate(date: string, days: number): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  return parsed.toISOString().slice(0, 10);
+}
+
+function sessionsForAthlete(athleteId: string): TrainingSession[] {
+  const hash = idHash(athleteId);
+  const offset = (hash % 5) - 2; // −2…+2 días
+  const dropped = hash % 3; // se cae 1 de cada 3, distinta por atleta
+  // Los IDS se dejan a propósito como los del fixture: derivarlos también haría que
+  // `GET/PATCH training-sessions/{id}` —que sí buscan en el store por id— respondieran 404
+  // al abrir o mover cualquier sesión de la rejilla. Se prefiere una inconsistencia de mock
+  // (dos atletas comparten el id de una sesión) a una pantalla rota.
+  return sessions
+    .filter((_, index) => index % 3 !== dropped)
+    .map((session) => ({
+      ...session,
+      athleteId,
+      date: shiftDate(session.date, offset),
+    }));
+}
+
 export const sessionsHandlers = [
   // POST training-sessions → 201 con el recurso ENTERO; nace SIEMPRE en `draft`.
   http.post(`${API}/training-sessions`, async ({ request }) => {
@@ -139,6 +181,7 @@ export const sessionsHandlers = [
   http.get(`${API}/training-sessions`, ({ request }) => {
     const url = new URL(request.url);
     const athleteId = url.searchParams.get('athleteId');
+    const groupId = url.searchParams.get('groupId');
     const seasonId = url.searchParams.get('seasonId');
     const status = url.searchParams.get('status');
 
@@ -146,7 +189,15 @@ export const sessionsHandlers = [
       return error(400, 'validation_failed', 'El estado indicado no existe.');
     }
 
-    const filtered = sessions
+    // Un GRUPO no se agrega todavía: lista vacía antes que las sesiones del entrenador
+    // haciéndose pasar por las del grupo. La pantalla lo cuenta con `GroupSubjectNotice`.
+    if (groupId) return HttpResponse.json([]);
+
+    // Sin `athleteId` manda el store tal cual: el caso `self` no cambia ni un byte.
+    const known = !athleteId || sessions.some((s) => s.athleteId === athleteId);
+    const source = known ? sessions : sessionsForAthlete(athleteId);
+
+    const filtered = source
       .filter(
         (s) =>
           (!athleteId || s.athleteId === athleteId) &&

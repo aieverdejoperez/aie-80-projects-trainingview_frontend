@@ -8,6 +8,7 @@
 'use client';
 
 import { apiClient } from '@/lib/api/client';
+import { useSubject } from '@/lib/coaching/use-subject';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -32,13 +33,34 @@ export interface UseSessionsQueryOptions {
   enabled?: boolean;
 }
 
+/**
+ * Listado de sesiones DEL SUJETO que la URL indique (`lib/coaching/subject.ts`).
+ *
+ * El sujeto se lee AQUÍ y no se exige a cada llamante porque es contexto de pantalla,
+ * no un argumento de la consulta: vive en la URL, lo escribe el carril de roster y lo
+ * leen todas las pantallas de temporada. Pedir que cada sitio lo pase a mano garantiza
+ * que uno se olvide — y olvidarse no da un error, da la lista de sesiones del
+ * entrenador presentada como si fuera la del atleta seleccionado.
+ *
+ * Quien necesite fijar el sujeto (un listado que no dependa de la URL) lo pasa en
+ * `params.subject` y esa elección manda. Sin sujeto en la URL = `self` = exactamente
+ * la misma petición y el mismo comportamiento de siempre.
+ */
 export function useSessionsQuery(
   params?: ListSessionsParams,
   options: UseSessionsQueryOptions = {},
 ) {
+  const urlSubject = useSubject();
+  // El sujeto entra en `params` y por tanto en la queryKey: sin él, cambiar de atleta
+  // devolvería la caché del anterior sin una sola petición de red que lo delatara.
+  const effectiveParams: ListSessionsParams = {
+    ...params,
+    subject: params?.subject ?? urlSubject,
+  };
+
   return useQuery<ListSessionsResponse>({
-    queryKey: sessionsListKey(params),
-    queryFn: () => listSessions(params),
+    queryKey: sessionsListKey(effectiveParams),
+    queryFn: () => listSessions(effectiveParams),
     staleTime: 30 * 1000,
     enabled: options.enabled ?? true,
   });

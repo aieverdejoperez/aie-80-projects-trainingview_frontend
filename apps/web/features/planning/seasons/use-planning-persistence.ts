@@ -1,5 +1,6 @@
 'use client';
 
+import { useSubject } from '@/lib/coaching/use-subject';
 import { useEffect, useState } from 'react';
 import type {
   MacrocycleCreator,
@@ -80,7 +81,15 @@ export function usePlanningPersistence(): PlanningPersistence {
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastWarning, setLastWarning] = useState<string | null>(null);
 
-  const activePlanQuery = useActivePlanQuery(season.id);
+  // DE QUIÉN es el plan que se está editando (`lib/coaching/subject.ts`). Sale de la URL,
+  // que es donde el carril escribe la selección; sin sujeto es el del propio usuario y
+  // todo se comporta exactamente como siempre.
+  //
+  // Con sujeto GRUPO se pasa la temporada VACÍA para dejar la query deshabilitada: no
+  // existe "el plan" de 42 personas, y pedirlo sería un error de red en cada montaje de
+  // la pantalla. Qué se enseña en ese caso lo decide el container.
+  const subject = useSubject();
+  const activePlanQuery = useActivePlanQuery(subject.kind === 'group' ? '' : season.id, subject);
   // Solo se persiste contra ids confirmados por el servidor; nunca contra el id del store persistido
   const planId = activePlanQuery.data?.id ?? null;
 

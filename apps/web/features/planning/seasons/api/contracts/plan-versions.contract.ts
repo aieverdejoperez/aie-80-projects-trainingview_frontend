@@ -19,9 +19,22 @@
 //                                        backend desactiva la anterior)
 
 import { apiClient } from '@/lib/api/client';
+import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
 import { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
+
+/**
+ * Opciones de red con el sujeto (`lib/coaching/subject.ts`) ya traducido a query.
+ *
+ * Devuelve `undefined` —no `{ searchParams: {} }`— cuando el sujeto es `self`: así la
+ * petición del caso de siempre queda literalmente igual que antes, sin `?` de más que
+ * pudiera romper una caché HTTP o un matcher de MSW mal anclado.
+ */
+function subjectOptions(subject: Subject): { searchParams: Record<string, string> } | undefined {
+  const searchParams = subjectSearchParams(subject);
+  return Object.keys(searchParams).length > 0 ? { searchParams } : undefined;
+}
 
 // Resumen de una versión (fila del selector de planificaciones, sin árbol).
 export const PlanVersionSummarySchema = PlanningSchema.pick({
@@ -43,8 +56,16 @@ export const PlanVersionListResponseSchema = z
 export type PlanVersionListResponse = z.infer<typeof PlanVersionListResponseSchema>;
 
 // ─── GET season/:seasonId/plan/list ───────────────────────────────────
-export async function getPlanVersions(seasonId: string): Promise<PlanVersionListResponse> {
-  const response = await apiClient.get(`season/${seasonId}/plan/list`).json();
+// El sujeto viaja también aquí: el selector de versiones tiene que enseñar las del
+// atleta que se está mirando. Si se quedara con las del entrenador, el desplegable
+// ofrecería activar planificaciones que no son de esa persona.
+export async function getPlanVersions(
+  seasonId: string,
+  subject: Subject = SELF,
+): Promise<PlanVersionListResponse> {
+  const response = await apiClient
+    .get(`season/${seasonId}/plan/list`, subjectOptions(subject))
+    .json();
   return PlanVersionListResponseSchema.parse(response);
 }
 
@@ -87,8 +108,13 @@ export async function createPlan(
 export const ActivePlanResponseSchema = PlanningSchema;
 export type ActivePlanResponse = z.infer<typeof ActivePlanResponseSchema>;
 
-export async function getActivePlan(seasonId: string): Promise<ActivePlanResponse> {
-  const response = await apiClient.get(`season/${seasonId}/plan/active`).json();
+export async function getActivePlan(
+  seasonId: string,
+  subject: Subject = SELF,
+): Promise<ActivePlanResponse> {
+  const response = await apiClient
+    .get(`season/${seasonId}/plan/active`, subjectOptions(subject))
+    .json();
   return ActivePlanResponseSchema.parse(response);
 }
 
