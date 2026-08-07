@@ -164,8 +164,23 @@ const plansStore = new Map<string, StoredPlan>();
 const plansBySeason = new Map<string, string[]>();
 let planSeq = 0;
 
+// Marca de los planes DERIVADOS de un atleta (mock; ver `athleteActivePlan` más abajo).
+// Se declara AQUÍ, junto al store, y no al lado de su función: `registerPlan` la consulta
+// y el seed de abajo llama a `registerPlan` durante la carga del módulo — declararla
+// después la dejaría en zona muerta y el módulo reventaría al importarse.
+const ATHLETE_PLAN_MARK = '--athlete-';
+
+/** ¿Es el id de un plan derivado de un atleta? */
+export function isAthletePlanId(planId: string): boolean {
+  return planId.includes(ATHLETE_PLAN_MARK);
+}
+
 function registerPlan(plan: StoredPlan): void {
   plansStore.set(plan.id, plan);
+  // Los planes DERIVADOS de un atleta (ver más abajo) no se indexan por temporada: si lo
+  // hicieran, en cuanto el entrenador guardara la planificación de Ana, "Plan de Ana"
+  // aparecería en el selector de versiones de su propia temporada.
+  if (isAthletePlanId(plan.id)) return;
   const ids = plansBySeason.get(plan.season_id) ?? [];
   if (!ids.includes(plan.id)) ids.push(plan.id);
   plansBySeason.set(plan.season_id, ids);
@@ -218,6 +233,45 @@ export function ensureActivePlan(seasonId: string): StoredPlan {
     end_date: season?.end_date ?? '2026-12-31',
     macrocycles: [],
     discipline_summary: [],
+  };
+  registerPlan(plan);
+  return plan;
+}
+
+// ── MOCK · planificación POR ATLETA ──────────────────────────────────────────
+// El store está indexado por TEMPORADA y las temporadas sembradas son las del usuario
+// autenticado: no hay planes de terceros que servir. Para que cambiar de atleta en el
+// carril se VEA —y para que se note enseguida si una query key se olvida del sujeto— se
+// deriva un árbol DETERMINISTA a partir del id del atleta: mismo id, mismo árbol,
+// siempre. Es mock y solo mock; cuando el backend acepte `athleteId` esto se retira.
+//
+// El plan derivado se guarda en `plansStore` (así el PATCH del board persiste dentro de
+// la sesión de mock) pero NO se indexa por temporada (ver `registerPlan`).
+
+/** Hash estable de un id a entero pequeño (no criptográfico: solo reparto). */
+function idHash(id: string): number {
+  let acc = 0;
+  for (let i = 0; i < id.length; i++) acc = (acc * 31 + id.charCodeAt(i)) % 100000;
+  return acc;
+}
+
+/** Planificación activa DERIVADA de un atleta sobre la maestra de la temporada. */
+export function athleteActivePlan(seasonId: string, athleteId: string): StoredPlan {
+  const base = ensureActivePlan(seasonId);
+  const derivedId = `${base.id}${ATHLETE_PLAN_MARK}${athleteId}`;
+  const stored = plansStore.get(derivedId);
+  if (stored) return stored;
+
+  const hash = idHash(athleteId);
+  const plan: StoredPlan = {
+    ...deepClone(base),
+    id: derivedId,
+    // El nombre lleva el atleta porque es lo que rotula la cabecera del board: sin él,
+    // dos atletas con árboles parecidos serían indistinguibles a simple vista.
+    name: `${String(base.name ?? 'Planificación')} · ${athleteId}`,
+    is_active: true,
+    macrocycles: deepClone(base.macrocycles).filter((_, index) => (index + hash) % 3 !== 0),
+    updated_at: new Date().toISOString(),
   };
   registerPlan(plan);
   return plan;

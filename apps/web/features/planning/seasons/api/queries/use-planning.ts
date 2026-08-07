@@ -18,6 +18,7 @@
 
 'use client';
 
+import { SELF, type Subject, subjectKey } from '@/lib/coaching/subject';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { CALENDAR_QUERY_KEY } from '../../../activities/api/queries/use-activities';
@@ -100,18 +101,44 @@ function seasonListKey(userId: string) {
   return [...SEASON_LIST_KEY, userId] as const;
 }
 
-/** Plan ACTIVO de una temporada (el board /season/<slug>/plan). */
-function activePlanKey(seasonId: string) {
+// ── Claves y SUJETO ───────────────────────────────────────────────────────────
+// El sujeto (`lib/coaching/subject.ts`) es el ÚLTIMO segmento de la clave, nunca uno
+// intermedio. Así el prefijo sin sujeto —`['season', id, 'plan', 'active']`— sigue
+// siendo un prefijo válido y una invalidación tras guardar refresca el plan de TODOS
+// los sujetos cacheados, no solo el que se está mirando. Si el sujeto fuera un
+// segmento intermedio, cada invalidación tendría que enumerar atletas.
+//
+// Y al revés: la clave de LECTURA lleva siempre el sujeto. Sin él, pulsar otro atleta
+// en el carril devolvería la caché del anterior — el plan de una persona bajo el
+// nombre de otra, sin red de por medio que delatara nada.
+
+/** Prefijo del plan ACTIVO de una temporada (para invalidar todos sus sujetos). */
+function activePlanKeyPrefix(seasonId: string) {
   return ['season', seasonId, 'plan', 'active'] as const;
 }
 
-/** Versiones de plan de una temporada (selector F4). */
-function planVersionsKey(seasonId: string) {
+/** Plan ACTIVO de una temporada para un sujeto (el board /season/<slug>/plan). */
+function activePlanKey(seasonId: string, subject: Subject = SELF) {
+  return [...activePlanKeyPrefix(seasonId), subjectKey(subject)] as const;
+}
+
+/** Prefijo de las versiones de plan de una temporada. */
+function planVersionsKeyPrefix(seasonId: string) {
   return ['season', seasonId, 'plan', 'list'] as const;
 }
 
-/** Detalle de una versión concreta por su id. */
-function planDetailKey(planId: string) {
+/** Versiones de plan de una temporada para un sujeto (selector F4). */
+function planVersionsKey(seasonId: string, subject: Subject = SELF) {
+  return [...planVersionsKeyPrefix(seasonId), subjectKey(subject)] as const;
+}
+
+/** Detalle de una versión concreta por su id (el sujeto cierra la clave). */
+function planDetailKey(planId: string, subject: Subject = SELF) {
+  return ['plan', planId, subjectKey(subject)] as const;
+}
+
+/** Prefijo del detalle de una versión (para invalidar todos sus sujetos). */
+function planDetailKeyPrefix(planId: string) {
   return ['plan', planId] as const;
 }
 
@@ -202,7 +229,7 @@ export function useUpdateSeasonMutation(options: UseSeasonActionOptions = {}) {
     mutationFn: ({ id, body }: { id: string; body: UpdateSeasonRequest }) => updateSeason(id, body),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
-      void queryClient.invalidateQueries({ queryKey: activePlanKey(data.id) });
+      void queryClient.invalidateQueries({ queryKey: activePlanKeyPrefix(data.id) });
       options.onSuccess?.();
     },
     onError: options.onError,
@@ -212,29 +239,30 @@ export function useUpdateSeasonMutation(options: UseSeasonActionOptions = {}) {
 // ─── PLAN — árbol activo / versiones ──────────────────────────────────────────
 
 // Plan ACTIVO de la temporada: lo que muestra el board sin hash de plan (99%).
-export function useActivePlanQuery(seasonId: string) {
+// `subject` por defecto `SELF` — quien no lo pasa pide lo suyo, igual que siempre.
+export function useActivePlanQuery(seasonId: string, subject: Subject = SELF) {
   return useQuery<ActivePlanResponse>({
-    queryKey: activePlanKey(seasonId),
-    queryFn: () => getActivePlan(seasonId),
+    queryKey: activePlanKey(seasonId, subject),
+    queryFn: () => getActivePlan(seasonId, subject),
     staleTime: 30 * 1000,
     enabled: Boolean(seasonId),
   });
 }
 
 // Versión concreta por id (ruta plan/<hash4>, F3; comparador de versiones F4).
-export function usePlanDetailQuery(planId: string) {
+export function usePlanDetailQuery(planId: string, subject: Subject = SELF) {
   return useQuery<PlanDetailResponse>({
-    queryKey: planDetailKey(planId),
-    queryFn: () => getPlanDetail(planId),
+    queryKey: planDetailKey(planId, subject),
+    queryFn: () => getPlanDetail(planId, subject),
     staleTime: 30 * 1000,
     enabled: Boolean(planId),
   });
 }
 
-export function usePlanVersionsQuery(seasonId: string) {
+export function usePlanVersionsQuery(seasonId: string, subject: Subject = SELF) {
   return useQuery<PlanVersionListResponse>({
-    queryKey: planVersionsKey(seasonId),
-    queryFn: () => getPlanVersions(seasonId),
+    queryKey: planVersionsKey(seasonId, subject),
+    queryFn: () => getPlanVersions(seasonId, subject),
     staleTime: 30 * 1000,
     enabled: Boolean(seasonId),
   });
@@ -257,13 +285,13 @@ export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}
       return updatePlan(planId, body);
     },
     onSuccess: (data, { planId }) => {
-      void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+      void queryClient.invalidateQueries({ queryKey: planDetailKeyPrefix(planId) });
       if (options.seasonId) {
         void queryClient.invalidateQueries({
-          queryKey: activePlanKey(options.seasonId),
+          queryKey: activePlanKeyPrefix(options.seasonId),
         });
         void queryClient.invalidateQueries({
-          queryKey: planVersionsKey(options.seasonId),
+          queryKey: planVersionsKeyPrefix(options.seasonId),
         });
       }
       options.onSuccess?.(data);
@@ -289,7 +317,7 @@ export function useCreatePlanMutation(options: UseCreatePlanMutationOptions) {
     },
     onSuccess: (data) => {
       void queryClient.invalidateQueries({
-        queryKey: planVersionsKey(options.seasonId),
+        queryKey: planVersionsKeyPrefix(options.seasonId),
       });
       options.onSuccess?.(data);
     },
@@ -316,10 +344,10 @@ export function useActivatePlanMutation(options: UseActivatePlanMutationOptions)
       // Cambia el árbol que muestra el board + la lista de versiones + el
       // active_planning_id de la card del listado.
       void queryClient.invalidateQueries({
-        queryKey: activePlanKey(options.seasonId),
+        queryKey: activePlanKeyPrefix(options.seasonId),
       });
       void queryClient.invalidateQueries({
-        queryKey: planVersionsKey(options.seasonId),
+        queryKey: planVersionsKeyPrefix(options.seasonId),
       });
       void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
       options.onSuccess?.(data);
@@ -346,10 +374,11 @@ function useInvalidatePlan(planId: string, seasonId?: string) {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+    void queryClient.invalidateQueries({ queryKey: planDetailKeyPrefix(planId) });
     void queryClient.invalidateQueries({ queryKey: [CALENDAR_QUERY_KEY] });
     void queryClient.invalidateQueries({ queryKey: ['planning', 'activities'] });
     if (seasonId) {
-      void queryClient.invalidateQueries({ queryKey: activePlanKey(seasonId) });
+      void queryClient.invalidateQueries({ queryKey: activePlanKeyPrefix(seasonId) });
     }
   };
 }

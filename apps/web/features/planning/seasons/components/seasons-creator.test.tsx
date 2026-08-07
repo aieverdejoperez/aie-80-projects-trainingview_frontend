@@ -76,8 +76,8 @@ const planningState = vi.hoisted(() => {
 vi.mock('next/navigation', () => ({
   useParams: () => testState.params,
   useRouter: () => ({ push: testState.push, replace: testState.push }),
-  // renderWithProviders monta LocaleProvider, que lee el locale del pathname.
   usePathname: () => `/es/season/${SEASON_SLUG}/plan/${testState.params.planId}`,
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('../api/queries', () => ({

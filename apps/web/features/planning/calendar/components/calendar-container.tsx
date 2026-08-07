@@ -9,6 +9,8 @@
 // El tab de vista, el filtro de deporte y el día seleccionado son estado LOCAL.
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
 import { useTrack } from '@/shared/analytics';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
@@ -278,6 +280,15 @@ export function CalendarContainer({
 }: { activeView?: 'programming' | 'week' | 'month' }) {
   const seasons = useOwnedSeasons();
   const seasonsHydrated = useSeasonsHydrated();
+  const subject = useSubject();
+
+  // El sujeto GRUPO se corta ANTES del board: si dejáramos montar el tablero, cada estado
+  // vacío suyo (resumen a cero, rejilla sin chips) pasaría por "este grupo no entrena",
+  // cuando lo que ocurre es que la agregación no existe. El gate va aquí, tras los hooks,
+  // para no alterar su orden.
+  if (subject.kind === 'group') {
+    return <GroupSubjectNotice screen="El calendario" />;
+  }
 
   // Solo decidimos el vacío cuando el store ha hidratado; antes de eso el board mantiene su
   // skeleton en sitio (nunca parpadea el estado vacío sobre datos que sí existen).
@@ -359,14 +370,16 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     [selectedSeason, visibleRange],
   );
 
-  // ÚNICA query de red del calendario, ACOTADA a la temporada de la URL (filtro server-side
-  // del contrato). Sin el filtro, dos temporadas distintas pintaban exactamente los mismos
-  // eventos. Se mantiene deshabilitada mientras el slug no resuelva (store sin hidratar o
-  // slug inválido, que el layout canonicaliza): así nunca se pinta el rango entero del
-  // usuario como si fuese de esta temporada.
+  // A QUIÉN se está mirando. Viene de la URL (`?athlete=`), que es donde el carril lo
+  // escribe: el board no necesita saber quién lo puso ni mantener estado propio, y un
+  // enlace pegado en un chat reproduce la misma pantalla.
+  const subject = useSubject();
+
   const viewQuery = useCalendarViewQuery(
-    useMemo(() => ({ ...range, seasonId: seasonId ?? undefined }), [range, seasonId]),
-    Boolean(seasonId),
+    useMemo(
+      () => ({ ...range, seasonId: seasonId ?? undefined, subject }),
+      [range, seasonId, subject],
+    true,
   );
 
   // Logging estructurado de errores para diagnóstico

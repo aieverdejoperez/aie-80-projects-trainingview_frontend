@@ -12,6 +12,8 @@ import { useSportsQuery } from '@/shared/sports-catalog';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
 import {
   type TrainingSessionSummary,
   sessionErrorMessage,
@@ -107,7 +109,23 @@ const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
 });
 
-export function WeeklyPlannerContainer({
+/**
+ * Puerta del SUJETO (`lib/coaching/subject.ts`).
+ *
+ * Las sesiones llegan por props ya filtradas por el sujeto (`useSessionsQuery` lo lee de
+ * la URL), así que con un GRUPO seleccionado esta rejilla recibe una lista vacía. Y una
+ * semana vacía se lee como "este grupo no tiene nada planificado", que es falso: lo que
+ * no existe es la agregación. Se dice en vez de dejarlo ambiguo.
+ *
+ * Dos componentes para poder cortar sin llamar condicionalmente a los hooks del board.
+ */
+export function WeeklyPlannerContainer(props: WeeklyPlannerContainerProps) {
+  const subject = useSubject();
+  if (subject.kind === 'group') return <GroupSubjectNotice screen="El planificador semanal" />;
+  return <WeeklyPlannerBoard {...props} />;
+}
+
+function WeeklyPlannerBoard({
   sessions,
   selectedSessionId,
   onSelectSession,

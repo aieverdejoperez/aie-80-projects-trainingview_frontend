@@ -65,6 +65,7 @@
 // Los dos tests de `calendar-view.contract.test.ts` guardan exactamente esta regla.
 
 import { apiClient } from '@/lib/api/client';
+import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
 import { z } from 'zod';
 
 const CalendarSessionPlanZoneSchema = z
@@ -145,6 +146,15 @@ export interface CalendarViewRequest {
   planificationId?: string;
   /** True = solo eventos con sesión planificada asociada; false = solo los que no la tienen. */
   hasSessionPlan?: boolean;
+  /**
+   * DE QUIÉN son los eventos (`lib/coaching/subject.ts`). Omitirlo o pasar `self`
+   * pide los del usuario autenticado, que es lo que este endpoint ha hecho siempre:
+   * el scope de `GET /activities/calendar` es el usuario y así se queda para el
+   * atleta. `athlete`/`group` añaden `athleteId`/`groupId` y el filtro es
+   * server-side, como el resto — traerse la temporada entera del entrenador para
+   * filtrarla en cliente sería descargar 24 calendarios para pintar uno.
+   */
+  subject?: Subject;
 }
 
 /** Construye los searchParams omitiendo los filtros no informados (nunca manda `undefined`). */
@@ -156,6 +166,8 @@ export function toCalendarSearchParams(params: CalendarViewRequest): Record<stri
   if (params.seasonId) search.seasonId = params.seasonId;
   if (params.planificationId) search.planificationId = params.planificationId;
   if (params.hasSessionPlan !== undefined) search.hasSessionPlan = String(params.hasSessionPlan);
+  // `self` no aporta ninguna clave: la petición queda byte a byte como antes.
+  Object.assign(search, subjectSearchParams(params.subject ?? SELF));
   return search;
 }
 

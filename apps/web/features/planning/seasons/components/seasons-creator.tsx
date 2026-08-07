@@ -3,6 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { AutoSkeleton, Icon } from '@/shared/ui';
@@ -54,7 +56,25 @@ export interface SeasonsCreatorViewProps {
   userId: string | null;
 }
 
+/**
+ * Puerta del SUJETO (`lib/coaching/subject.ts`).
+ *
+ * El board se monta sólo si hay un plan que enseñar. Con un grupo seleccionado no lo
+ * hay —la agregación de N planificaciones no existe ni en el backend ni aquí— y dejarlo
+ * montar significaría enseñar el árbol del entrenador con el nombre del grupo en el
+ * carril: el peor de los estados posibles, porque es indistinguible del correcto.
+ *
+ * La separación en dos componentes es lo que permite cortar sin llamar a los hooks del
+ * board de forma condicional.
+ */
 export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
+  const subject = useSubject();
+  if (subject.kind === 'group') return <GroupSubjectNotice screen="El plan de temporada" />;
+  return <SeasonsCreatorBoard userId={userId} />;
+}
+
+function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
+  const subject = useSubject();
   const planning = usePlanningCreatorStore((s) => s.active);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
   const setRange = usePlanningCreatorStore((s) => s.setRange);
@@ -94,10 +114,13 @@ export function SeasonsCreatorView({ userId }: SeasonsCreatorViewProps) {
   const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
 
   // 1. Consulta directa del plan específico por id en la URL (si viene en la ruta /plan/[planId])
-  const planDetailQuery = usePlanDetailQuery(urlPlanId);
+  //    El sujeto viaja con ella: un deep-link a una versión concreta mirando a un atleta
+  //    tiene que resolver la versión DE ESE atleta, y la clave de caché tiene que
+  //    distinguirlas o al cambiar de atleta se sirve el árbol del anterior.
+  const planDetailQuery = usePlanDetailQuery(urlPlanId, subject);
 
-  // 2. Obtener planificaciones (versiones) de la temporada activa
-  const versionsQuery = usePlanVersionsQuery(activeSeason.id);
+  // 2. Obtener planificaciones (versiones) de la temporada activa, del sujeto que se mira
+  const versionsQuery = usePlanVersionsQuery(activeSeason.id, subject);
   const versionsData = versionsQuery.data;
   const plannings = versionsData?.plannings || [];
 

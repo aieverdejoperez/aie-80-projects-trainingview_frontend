@@ -16,6 +16,7 @@
 //   PATCH plan/:planId  → PlanningSchema (guarda la edición del árbol)
 
 import { apiClient } from '@/lib/api/client';
+import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
 import type { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
@@ -25,8 +26,18 @@ import { PlanningSchema } from './_shared';
 export const PlanDetailResponseSchema = PlanningSchema;
 export type PlanDetailResponse = z.infer<typeof PlanDetailResponseSchema>;
 
-export async function getPlanDetail(planId: string): Promise<PlanDetailResponse> {
-  const response = await apiClient.get(`plan/${planId}`).json();
+// El `subject` acompaña a la lectura aunque el `planId` ya sea único: es lo que
+// permite al backend AUTORIZAR (¿este entrenador gestiona a este atleta?) sin
+// deducirlo del plan, y lo que hace que el mock pueda servir el árbol derivado del
+// atleta en un deep-link. Omitirlo = el plan del usuario autenticado, como siempre.
+export async function getPlanDetail(
+  planId: string,
+  subject: Subject = SELF,
+): Promise<PlanDetailResponse> {
+  const searchParams = subjectSearchParams(subject);
+  const response = await apiClient
+    .get(`plan/${planId}`, Object.keys(searchParams).length > 0 ? { searchParams } : undefined)
+    .json();
   return PlanDetailResponseSchema.parse(response);
 }
 

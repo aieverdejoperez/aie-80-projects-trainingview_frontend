@@ -40,6 +40,7 @@
 
 import { type NormalizedApiError, normalizeApiError } from '@/lib/api/api-error';
 import { apiClient } from '@/lib/api/client';
+import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
 import { z } from 'zod';
 
 // ─── Enums del dominio sesión ──────────────────────────────────────
@@ -228,6 +229,19 @@ export interface ListSessionsParams {
   seasonId?: string;
   /** Filtro opcional por estado. */
   status?: SessionStatus;
+  /**
+   * De QUIÉN son las sesiones (`lib/coaching/subject.ts`).
+   *
+   * Este endpoint ya tenía `athleteId`: el sujeto no inventa un parámetro nuevo, se
+   * traduce al que el backend ya entiende. Cuando llega un sujeto MANDA sobre el
+   * `athleteId` suelto — el sujeto es el contexto de la pantalla (lo que el carril
+   * ha seleccionado) y el filtro suelto es un detalle de la llamada; que ganara el
+   * segundo dejaría el carril marcando a una persona y la rejilla enseñando a otra.
+   *
+   * `self` no añade nada: sin parámetro el backend devuelve las del usuario, que es
+   * lo que esta pantalla ha hecho siempre.
+   */
+  subject?: Subject;
 }
 
 // ─── Request de alta ───────────────────────────────────────────────
@@ -345,6 +359,8 @@ export async function listSessions(params?: ListSessionsParams): Promise<ListSes
   if (params?.athleteId) searchParams.athleteId = params.athleteId;
   if (params?.seasonId) searchParams.seasonId = params.seasonId;
   if (params?.status) searchParams.status = params.status;
+  // Después del `athleteId` suelto, y a propósito: el sujeto lo pisa (ver ListSessionsParams).
+  Object.assign(searchParams, subjectSearchParams(params?.subject ?? SELF));
 
   try {
     const response = await apiClient.get('training-sessions', { searchParams }).json();
