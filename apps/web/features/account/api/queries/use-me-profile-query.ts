@@ -4,6 +4,7 @@
 // Migrado de `lib/api/queries/me-profile.query.ts` en TV-528.
 
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import {
   type ProfileIdentity,
@@ -38,9 +39,28 @@ export function useMeProfileQuery() {
   });
 
   const identity = queryClient.getQueryData<ProfileIdentity>(AUTH_ME_QUERY_KEY);
-  const data: UserProfile | undefined = profileQuery.data
-    ? composeUserProfile(profileQuery.data, identity, extrasQuery.data)
-    : undefined;
+
+  /**
+   * MEMOIZADO, y no por rendimiento: por corrección.
+   *
+   * `composeUserProfile` fabrica un objeto NUEVO en cada render. Quien lo pone en las
+   * dependencias de un `useEffect` —lo hace `ProfileContainer` para volcar el perfil al
+   * formulario— entra en bucle infinito: el efecto ve una referencia distinta, llama a
+   * `setState`, eso provoca otro render, que compone otro objeto, que dispara el efecto
+   * otra vez. React lo corta con "Maximum update depth exceeded" y la pantalla de perfil
+   * se queda inservible.
+   *
+   * No se arregla en el efecto poniendo campos sueltos en las dependencias: el fallo está
+   * aquí, en un hook que promete un valor estable y no lo es. Con `useMemo` la referencia
+   * sólo cambia cuando cambia alguna de las tres fuentes de verdad.
+   */
+  const data: UserProfile | undefined = useMemo(
+    () =>
+      profileQuery.data
+        ? composeUserProfile(profileQuery.data, identity, extrasQuery.data)
+        : undefined,
+    [profileQuery.data, identity, extrasQuery.data],
+  );
 
   return { ...profileQuery, data };
 }
