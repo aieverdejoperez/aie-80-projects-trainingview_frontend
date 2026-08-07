@@ -14,7 +14,7 @@ import { safeInternalPath } from "@shared/utils/safe-path";
 import { Clipboard, Clock } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 
 // PAGE-R-admin.C002-2fa-verify — TOTP 6 dígitos · clipboard paste · lockout.
 // Step-up: ?stepUp=true viene de sesión global app principal sin re-pedir password.
@@ -37,6 +37,14 @@ const CODE_INVALID = {
 };
 
 export default function Admin2FAPage() {
+	return (
+		<Suspense fallback={null}>
+			<Admin2FAContent />
+		</Suspense>
+	);
+}
+
+function Admin2FAContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const challenge = searchParams.get("challenge") ?? "";
