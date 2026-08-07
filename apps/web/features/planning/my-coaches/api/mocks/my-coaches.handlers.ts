@@ -1,15 +1,184 @@
 // MSW handlers — MIS COACHES (planning · R014).
 // Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
-// Cubre el endpoint de features/planning/my-coaches/api/contracts/my-coaches.contract.ts:
-//   GET planning/my-coaches   (FRONTEND-FIRST: no existe en backend)
+// Cubre los endpoints de features/planning/my-coaches/api/contracts/my-coaches.contract.ts
+// (FRONTEND-FIRST: ninguno existe todavía en backend):
+//   GET    planning/my-coaches
+//   POST   planning/my-coaches/invitations
+//   POST   planning/my-coaches/invitations/:id/resend
+//   POST   planning/my-coaches/requests/:id/decision
+//   PATCH  planning/my-coaches/:id/access
+//   DELETE planning/my-coaches/:id
+//
+// EL MOCK GUARDA ESTADO (`state`, en memoria de la pestaña). No es un capricho: una
+// pantalla cuyas acciones devuelven 200 pero no cambian nada no se puede revisar —
+// aceptas una solicitud y sigue ahí. Aquí aceptar mueve el coach a la lista, revocar
+// un permiso lo apaga y cancelar una invitación la quita. Se pierde al recargar, que
+// es exactamente lo que se espera de un mock.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
+import type { Coach, CoachAccess } from '../contracts/my-coaches.contract';
 import myCoachesFx from './fixtures/my-coaches.json';
 
 const API = getApiBaseUrl();
 
+/**
+ * El fixture está anclado a una fecha fija para que el test de contrato pueda
+ * parsearlo tal cual, pero "hace 2 días" envejece: a los seis meses la pantalla diría
+ * "hace 184 días" y la invitación saldría caducada. Se desplazan las fechas VIVAS
+ * —última actividad, invitaciones, solicitudes— por la distancia entre el ancla y hoy,
+ * calculada UNA vez al cargar el módulo (si se recalculara por petición, dos llamadas
+ * seguidas devolverían fechas distintas y la lista bailaría).
+ *
+ * `since` y `endedAtUtc` NO se desplazan: son historia. "Desde septiembre de 2025"
+ * tiene que seguir diciendo septiembre de 2025.
+ */
+const ANCHOR_MS = Date.parse('2026-08-07T09:00:00+00:00');
+const DELTA_MS = Date.now() - ANCHOR_MS;
+
+function fresh(iso: string | undefined): string | undefined {
+  return iso === undefined ? undefined : new Date(Date.parse(iso) + DELTA_MS).toISOString();
+}
+
+function inDays(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toISOString();
+}
+
+type CoachFx = (typeof myCoachesFx)['coaches'][number];
+type RequestFx = (typeof myCoachesFx)['requests'][number];
+
+/** Estado mutable de la pestaña. Parte del fixture y lo modifican las mutaciones. */
+const state = {
+  coaches: myCoachesFx.coaches.map((c) => ({ ...c, access: { ...c.access } })) as CoachFx[],
+  requests: myCoachesFx.requests.map((r) => ({ ...r })) as RequestFx[],
+};
+
+function serializeCoach(coach: CoachFx): Coach {
+  return {
+    ...coach,
+    lastActivityAtUtc: fresh((coach as { lastActivityAtUtc?: string }).lastActivityAtUtc),
+    invitedAtUtc: fresh((coach as { invitedAtUtc?: string }).invitedAtUtc),
+    expiresAtUtc: fresh((coach as { expiresAtUtc?: string }).expiresAtUtc),
+  } as Coach;
+}
+
 export const myCoachesHandlers = [
-  // GET planning/my-coaches → { coaches: Coach[] } (FRONTEND-FIRST, fixture).
-  http.get(`${API}/planning/my-coaches`, () => HttpResponse.json(myCoachesFx)),
+  // GET planning/my-coaches → { coaches, requests } (FRONTEND-FIRST, fixture).
+  http.get(`${API}/planning/my-coaches`, () =>
+    HttpResponse.json({
+      coaches: state.coaches.map(serializeCoach),
+      requests: state.requests.map((r) => ({ ...r, createdAtUtc: fresh(r.createdAtUtc) })),
+    }),
+  ),
+
+  // POST planning/my-coaches/invitations → alta como `invited`.
+  http.post(`${API}/planning/my-coaches/invitations`, async ({ request }) => {
+    const body = (await request.json()) as {
+      email: string;
+      sports: string[];
+      access: CoachAccess;
+      message?: string;
+    };
+    // Nombre provisional a partir del correo: el coach todavía no ha aceptado, así que
+    // el backend no tiene su perfil. Enseñar el correo tal cual sería más honesto pero
+    // ilegible en una lista de nombres propios.
+    const local = body.email.split('@')[0] ?? body.email;
+    const name = local
+      .split(/[._-]+/)
+      .filter(Boolean)
+      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+      .join(' ');
+    const invited: CoachFx = {
+      id: `coach-invited-${state.coaches.length + 1}`,
+      name: name || body.email,
+      sports: body.sports,
+      // El catálogo traduce; el mock reutiliza el propio code capitalizado.
+      sportLabels: body.sports.map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+      role: null,
+      relationship: 'invited',
+      access: body.access,
+      sessionsPlanned: 0,
+      invitedAtUtc: new Date().toISOString(),
+      expiresAtUtc: inDays(14),
+      email: body.email,
+    } as unknown as CoachFx;
+    state.coaches = [...state.coaches, invited];
+    return HttpResponse.json(serializeCoach(invited), { status: 201 });
+  }),
+
+  // POST planning/my-coaches/invitations/:id/resend → nuevas fechas.
+  http.post(`${API}/planning/my-coaches/invitations/:coachId/resend`, ({ params }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach || coach.relationship !== 'invited') return new HttpResponse(null, { status: 404 });
+    const invitedAtUtc = new Date().toISOString();
+    const expiresAtUtc = inDays(14);
+    Object.assign(coach, { invitedAtUtc, expiresAtUtc });
+    // Ya reescritas contra "ahora": no pasan por `fresh`, que las adelantaría otra vez.
+    return HttpResponse.json({ invitedAtUtc, expiresAtUtc });
+  }),
+
+  // POST planning/my-coaches/requests/:id/decision → aceptar/rechazar.
+  // Aceptar NO es sólo cerrar la solicitud: crea la relación. Si el mock devolviera
+  // `accepted` sin añadir el coach, la pantalla se quedaría sin la solicitud y sin el
+  // coach, que es el peor de los dos mundos.
+  http.post(
+    `${API}/planning/my-coaches/requests/:requestId/decision`,
+    async ({ params, request }) => {
+      const body = (await request.json()) as { decision?: 'accept' | 'reject' };
+      const found = state.requests.find((r) => r.id === params.requestId);
+      if (!found) return new HttpResponse(null, { status: 404 });
+      state.requests = state.requests.filter((r) => r.id !== found.id);
+
+      if (body.decision !== 'accept') {
+        return HttpResponse.json({ id: found.id, status: 'rejected' });
+      }
+
+      const coach: CoachFx = {
+        id: found.id.replace('coach-req-', 'coach-'),
+        name: found.name,
+        avatarUrl: found.avatarUrl,
+        sports: found.sports,
+        sportLabels: found.sportLabels,
+        role: null,
+        relationship: 'active',
+        // Acceso mínimo al aceptar: el plan y poco más. Que la salud entre sola por
+        // aceptar una solicitud sería justo lo que esta pantalla existe para evitar.
+        access: { plan: true, activities: true, health: false, metrics: false },
+        sessionsPlanned: 0,
+        since: new Date().toISOString(),
+      } as unknown as CoachFx;
+      state.coaches = [...state.coaches, coach];
+      return HttpResponse.json({
+        id: found.id,
+        status: 'accepted',
+        coach: serializeCoach(coach),
+      });
+    },
+  ),
+
+  // PATCH planning/my-coaches/:id/access → permisos actualizados.
+  http.patch(`${API}/planning/my-coaches/:coachId/access`, async ({ params, request }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    coach.access = (await request.json()) as CoachAccess;
+    return HttpResponse.json(serializeCoach(coach));
+  }),
+
+  // DELETE planning/my-coaches/:id → cancelar invitación o terminar relación.
+  http.delete(`${API}/planning/my-coaches/:coachId`, ({ params }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    if (coach.relationship === 'invited') {
+      // Una invitación cancelada desaparece: nunca llegó a ser una relación.
+      state.coaches = state.coaches.filter((c) => c.id !== coach.id);
+    } else {
+      // Una relación terminada se CONSERVA como pasada, con el acceso ya retirado.
+      Object.assign(coach, {
+        relationship: 'past',
+        endedAtUtc: new Date().toISOString(),
+        access: { plan: false, activities: false, health: false, metrics: false },
+      });
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
 ];

@@ -1,25 +1,121 @@
 'use client';
 
-// my-coaches-container.tsx — wiring de planning/my-coaches. Cablea
-// useMyCoachesQuery y renderiza <MyCoachesView/>. El flujo de invitar se cableará
-// cuando exista el frame; el evento ya se emite desde el <Button>.
+// my-coaches-container.tsx — wiring de planning/my-coaches (R014).
+//
+// Aquí vive TODO lo que el view no puede tener: las queries, las cinco mutaciones, el
+// estado de los modales y la ruta de "Mensaje". El view sólo emite intenciones.
+//
+// Un único `pendingId` para todas las mutaciones: sólo se puede estar resolviendo una
+// fila a la vez, y así la fila que muta se bloquea sin que se bloqueen las demás. Con
+// un booleano global, aceptar una solicitud congelaba la pantalla entera.
 
-import { useMyCoachesQuery } from '../api/queries';
+import { useMemo, useState } from 'react';
+
+import { ROUTES } from '@/lib/routes/gen';
+import type {
+  CoachAccess,
+  CoachRequestDecision,
+  InviteCoachRequest,
+} from '../api/contracts/my-coaches.contract';
+import {
+  useDecideCoachRequestMutation,
+  useEndCoachRelationshipMutation,
+  useInviteCoachMutation,
+  useMyCoachesQuery,
+  useResendCoachInviteMutation,
+  useUpdateCoachAccessMutation,
+} from '../api/queries';
+import { CoachAccessModal } from './coach-access-modal';
+import { EndCoachModal } from './end-coach-modal';
+import { InviteCoachModal } from './invite-coach-modal';
 import { MyCoachesView } from './my-coaches-view';
 
 export function MyCoachesContainer() {
-  const { data, isPending, isError } = useMyCoachesQuery();
+  const { data, isPending, isError, refetch } = useMyCoachesQuery();
 
-  const handleInvite = () => {
-    // v0 estructura-antes-de-mockup: el flujo de invitación llega con el diseño.
-  };
+  // Un instante por render que baja a todas las filas (ver roster-dates.ts).
+  const now = useMemo(() => new Date(), []);
+
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [accessCoachId, setAccessCoachId] = useState<string | null>(null);
+  const [endCoachId, setEndCoachId] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const invite = useInviteCoachMutation();
+  const resend = useResendCoachInviteMutation();
+  const decide = useDecideCoachRequestMutation();
+  const updateAccess = useUpdateCoachAccessMutation();
+  const endRelationship = useEndCoachRelationshipMutation();
+
+  const coaches = data?.coaches ?? [];
+  const accessCoach = coaches.find((c) => c.id === accessCoachId) ?? null;
+  const endCoach = coaches.find((c) => c.id === endCoachId) ?? null;
+
+  function handleInviteSubmit(body: InviteCoachRequest) {
+    invite.mutate(body, { onSuccess: () => setInviteOpen(false) });
+  }
+
+  function handleResend(coachId: string) {
+    setPendingId(coachId);
+    resend.mutate(coachId, { onSettled: () => setPendingId(null) });
+  }
+
+  function handleDecide(requestId: string, decision: CoachRequestDecision) {
+    setPendingId(requestId);
+    decide.mutate({ requestId, decision }, { onSettled: () => setPendingId(null) });
+  }
+
+  function handleAccessSubmit(coachId: string, access: CoachAccess) {
+    updateAccess.mutate({ coachId, access }, { onSuccess: () => setAccessCoachId(null) });
+  }
+
+  function handleEndConfirm(coachId: string) {
+    endRelationship.mutate(coachId, { onSuccess: () => setEndCoachId(null) });
+  }
 
   return (
-    <MyCoachesView
-      coaches={data?.coaches ?? []}
-      loading={isPending}
-      error={isError}
-      onInvite={handleInvite}
-    />
+    <>
+      <MyCoachesView
+        coaches={coaches}
+        requests={data?.requests ?? []}
+        loading={isPending}
+        error={isError}
+        now={now}
+        messagesHref={ROUTES.app.messages()}
+        pendingId={pendingId}
+        onRetry={() => refetch()}
+        onInvite={() => setInviteOpen(true)}
+        onResendInvite={handleResend}
+        onDecideRequest={handleDecide}
+        onOpenAccess={setAccessCoachId}
+        onEndRelationship={setEndCoachId}
+      />
+
+      <InviteCoachModal
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        submitting={invite.isPending}
+        submitError={invite.isError}
+        onSubmit={handleInviteSubmit}
+      />
+
+      <CoachAccessModal
+        coach={accessCoach}
+        open={accessCoach !== null}
+        onOpenChange={(open) => !open && setAccessCoachId(null)}
+        submitting={updateAccess.isPending}
+        submitError={updateAccess.isError}
+        onSubmit={handleAccessSubmit}
+      />
+
+      <EndCoachModal
+        coach={endCoach}
+        open={endCoach !== null}
+        onOpenChange={(open) => !open && setEndCoachId(null)}
+        submitting={endRelationship.isPending}
+        submitError={endRelationship.isError}
+        onConfirm={handleEndConfirm}
+      />
+    </>
   );
 }

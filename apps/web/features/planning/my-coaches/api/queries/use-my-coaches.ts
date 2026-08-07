@@ -1,18 +1,85 @@
 'use client';
 
-// useMyCoachesQuery — TanStack Query hook para GET planning/my-coaches.
+// Hooks TanStack Query de planning/my-coaches.
 //
-// Envuelve `getMyCoaches` del contrato my-coaches. El container lo consume; el
-// view nunca consume este hook directamente.
+// Envuelven las funciones tipadas del contrato my-coaches. El container los consume;
+// el view nunca los toca (B8).
+//
+// Todas las mutaciones invalidan la MISMA clave y no escriben la caché a mano: la
+// respuesta del servidor manda. Aceptar una solicitud, por ejemplo, cambia dos listas
+// a la vez (se va de `requests`, entra en `coaches`) y reconstruir eso en el cliente
+// es la vía rápida a que la pantalla se contradiga con el backend.
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { type MyCoachesResponse, getMyCoaches } from '../contracts/my-coaches.contract';
+import {
+  type Coach,
+  type CoachAccess,
+  type CoachRequestDecision,
+  type InviteCoachRequest,
+  type MyCoachesResponse,
+  decideCoachRequest,
+  endCoachRelationship,
+  getMyCoaches,
+  inviteCoach,
+  resendCoachInvite,
+  updateCoachAccess,
+} from '../contracts/my-coaches.contract';
+
+export const MY_COACHES_QUERY_KEY = ['planning', 'my-coaches'] as const;
 
 export function useMyCoachesQuery() {
   return useQuery<MyCoachesResponse>({
-    queryKey: ['planning', 'my-coaches'],
+    queryKey: MY_COACHES_QUERY_KEY,
     queryFn: getMyCoaches,
     staleTime: 60 * 1000,
+  });
+}
+
+/** Invalida la lista tras cualquier mutación. */
+function useInvalidateMyCoaches() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: MY_COACHES_QUERY_KEY });
+}
+
+export function useInviteCoachMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation<Coach, Error, InviteCoachRequest>({
+    mutationFn: inviteCoach,
+    onSuccess: invalidate,
+  });
+}
+
+export function useResendCoachInviteMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: (coachId: string) => resendCoachInvite(coachId),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDecideCoachRequestMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: ({ requestId, decision }: { requestId: string; decision: CoachRequestDecision }) =>
+      decideCoachRequest(requestId, decision),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateCoachAccessMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: ({ coachId, access }: { coachId: string; access: CoachAccess }) =>
+      updateCoachAccess(coachId, access),
+    onSuccess: invalidate,
+  });
+}
+
+export function useEndCoachRelationshipMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: (coachId: string) => endCoachRelationship(coachId),
+    onSuccess: invalidate,
   });
 }

@@ -1,26 +1,128 @@
 'use client';
 
-// my-team-container.tsx — wiring de planning/my-team. Cablea useMyTeamQuery y
-// renderiza <MyTeamView/>. El flujo de invitar se cableará cuando exista el frame;
-// el evento ya se emite desde el <Button>.
+// my-team-container.tsx — wiring de planning/my-team (R015).
+//
+// Aquí vive todo lo que el view no puede tener: la query, las cuatro mutaciones, el
+// estado de los modales y las rutas. El view sólo emite intenciones.
+//
+// La ruta del calendario se arma con el slug de la URL (`useParams`) y no con la
+// temporada activa del store: estás mirando el equipo de ESTA temporada, así que el
+// calendario al que se salta tiene que ser el de ESTA temporada, aunque el store
+// apunte a otra.
 
-import { useMyTeamQuery } from '../api/queries';
+import { useParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
+
+import { withSeasonSlug } from '@/features/planning/seasons';
+import { ROUTES } from '@/lib/routes/gen';
+import type {
+  InviteTeamMemberRequest,
+  TeamAssistant,
+  TeamPermission,
+} from '../api/contracts/my-team.contract';
+import {
+  useInviteTeamMemberMutation,
+  useMyTeamQuery,
+  useRemoveTeamMemberMutation,
+  useResendTeamInviteMutation,
+  useUpdateTeamPermissionMutation,
+} from '../api/queries';
+import { InviteMemberModal } from './invite-member-modal';
+import { MemberPermissionModal } from './member-permission-modal';
 import { MyTeamView } from './my-team-view';
+import { RemoveMemberModal } from './remove-member-modal';
 
 export function MyTeamContainer() {
-  const { data, isPending, isError } = useMyTeamQuery();
+  const { data, isPending, isError, refetch } = useMyTeamQuery();
+  const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug ?? '';
 
-  const handleInvite = () => {
-    // v0 estructura-antes-de-mockup: el flujo de invitación llega con el diseño.
-  };
+  // Un instante por render que baja a todas las filas (ver roster-dates.ts).
+  const now = useMemo(() => new Date(), []);
+
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [permissionMemberId, setPermissionMemberId] = useState<string | null>(null);
+  const [removeMemberId, setRemoveMemberId] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const invite = useInviteTeamMemberMutation();
+  const resend = useResendTeamInviteMutation();
+  const updatePermission = useUpdateTeamPermissionMutation();
+  const removeMember = useRemoveTeamMemberMutation();
+
+  const members = data?.members ?? [];
+  const permissionMember =
+    (members.find((m) => m.id === permissionMemberId && m.role === 'assistant_coach') as
+      | TeamAssistant
+      | undefined) ?? null;
+  const removeTarget = members.find((m) => m.id === removeMemberId) ?? null;
+
+  const calendarTemplate = ROUTES.app.season.bySeason.calendar();
+  const athleteCalendarHref = (athleteId: string) =>
+    `${withSeasonSlug(calendarTemplate, seasonSlug)}?athlete=${encodeURIComponent(athleteId)}`;
+
+  function handleInviteSubmit(body: InviteTeamMemberRequest) {
+    invite.mutate(body, { onSuccess: () => setInviteOpen(false) });
+  }
+
+  function handleResend(memberId: string) {
+    setPendingId(memberId);
+    resend.mutate(memberId, { onSettled: () => setPendingId(null) });
+  }
+
+  function handlePermissionSubmit(memberId: string, permission: TeamPermission) {
+    updatePermission.mutate(
+      { memberId, permission },
+      { onSuccess: () => setPermissionMemberId(null) },
+    );
+  }
+
+  function handleRemoveConfirm(memberId: string) {
+    removeMember.mutate(memberId, { onSuccess: () => setRemoveMemberId(null) });
+  }
 
   return (
-    <MyTeamView
-      members={data?.members ?? []}
-      teamName={data?.teamName}
-      loading={isPending}
-      error={isError}
-      onInvite={handleInvite}
-    />
+    <>
+      <MyTeamView
+        members={members}
+        teamName={data?.teamName}
+        loading={isPending}
+        error={isError}
+        now={now}
+        messagesHref={ROUTES.app.messages()}
+        athleteCalendarHref={athleteCalendarHref}
+        pendingId={pendingId}
+        onRetry={() => refetch()}
+        onInvite={() => setInviteOpen(true)}
+        onResendInvite={handleResend}
+        onOpenPermissions={setPermissionMemberId}
+        onRemove={setRemoveMemberId}
+      />
+
+      <InviteMemberModal
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        submitting={invite.isPending}
+        submitError={invite.isError}
+        onSubmit={handleInviteSubmit}
+      />
+
+      <MemberPermissionModal
+        member={permissionMember}
+        open={permissionMember !== null}
+        onOpenChange={(open) => !open && setPermissionMemberId(null)}
+        submitting={updatePermission.isPending}
+        submitError={updatePermission.isError}
+        onSubmit={handlePermissionSubmit}
+      />
+
+      <RemoveMemberModal
+        member={removeTarget}
+        open={removeTarget !== null}
+        onOpenChange={(open) => !open && setRemoveMemberId(null)}
+        submitting={removeMember.isPending}
+        submitError={removeMember.isError}
+        onConfirm={handleRemoveConfirm}
+      />
+    </>
   );
 }

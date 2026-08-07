@@ -905,9 +905,109 @@ export const Events = {
     category: 'analytics',
     description: 'User invited a coach.',
   },
+  'planning.coaches.invite.submit': {
+    category: 'analytics',
+    description: 'Athlete sent the coach invitation from the modal (R014).',
+  },
+  'planning.coaches.invite.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the invite-coach modal (R014).',
+  },
+  'planning.coaches.invite.resend': {
+    category: 'analytics',
+    description: 'Athlete resent a pending coach invitation (R014).',
+  },
+  'planning.coaches.request.accept': {
+    category: 'analytics',
+    description: 'Athlete accepted an incoming coaching request (R014).',
+  },
+  'planning.coaches.request.reject': {
+    category: 'analytics',
+    description: 'Athlete rejected an incoming coaching request (R014).',
+  },
+  'planning.coaches.access.open': {
+    category: 'analytics',
+    description: 'Athlete opened the data-access permissions of a coach (R014).',
+  },
+  'planning.coaches.access.save': {
+    category: 'necessary',
+    description: 'Athlete changed what a coach can see of their data (R014). Consent change.',
+  },
+  'planning.coaches.access.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the coach permissions modal (R014).',
+  },
+  'planning.coaches.end.open': {
+    category: 'analytics',
+    description: 'Athlete opened the end-relationship confirmation of a coach (R014).',
+  },
+  'planning.coaches.end.submit': {
+    category: 'necessary',
+    description: 'Athlete ended a coaching relationship or cancelled its invite (R014).',
+  },
+  'planning.coaches.end.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the end-relationship confirmation (R014).',
+  },
+  'planning.coaches.message': {
+    category: 'analytics',
+    description: 'Athlete started a message to one of their coaches (R014).',
+  },
+  'planning.coaches.retry': {
+    category: 'analytics',
+    description: 'Athlete retried loading the coaches list after an error (R014).',
+  },
   'planning.team.invite': {
     category: 'analytics',
     description: 'User invited a team member.',
+  },
+  'planning.team.invite.submit': {
+    category: 'analytics',
+    description: 'Coach sent the team invitation from the modal (R015).',
+  },
+  'planning.team.invite.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the invite-member modal (R015).',
+  },
+  'planning.team.invite.resend': {
+    category: 'analytics',
+    description: 'Coach resent a pending team invitation (R015).',
+  },
+  'planning.team.permissions.open': {
+    category: 'analytics',
+    description: 'Coach opened the plan permissions of an assistant (R015).',
+  },
+  'planning.team.permissions.save': {
+    category: 'necessary',
+    description: 'Coach changed what an assistant can do with the plan (R015).',
+  },
+  'planning.team.permissions.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the assistant permissions modal (R015).',
+  },
+  'planning.team.remove.open': {
+    category: 'analytics',
+    description: 'Coach opened the remove-member confirmation (R015).',
+  },
+  'planning.team.remove.submit': {
+    category: 'necessary',
+    description: 'Coach removed a member from the team or cancelled their invite (R015).',
+  },
+  'planning.team.remove.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the remove-member confirmation (R015).',
+  },
+  'planning.team.message': {
+    category: 'analytics',
+    description: 'Coach started a message to a team member (R015).',
+  },
+  'planning.team.calendar': {
+    category: 'analytics',
+    description: "Coach jumped to an athlete's calendar from the roster (R015).",
+  },
+  'planning.team.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading the team roster after an error (R015).',
   },
 
   // ── Settings (R048-R052) ────────────────────────────────────────────
