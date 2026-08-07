@@ -157,7 +157,11 @@ export function SessionStructurePanel({
       </div>
 
       {/* Add block composer */}
-      <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
+      {/* Sin fondo propio: el pie es parte del panel, no una barra aparte. El gris lo
+          separaba de la lista como si fuera otra superficie, y encima obligaba a pintar los
+          presets en blanco sobre gris para que se vieran — dos tonos de más para decir
+          "aquí se añade", que ya lo dice el borde. */}
+      <div className="border-t border-[color:var(--color-border)] p-3">
         {addOpen ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -216,7 +220,11 @@ export function SessionStructurePanel({
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
+            // Al pasar por encima se marca el BORDE, no se enciende el fondo en lima: el
+            // color de marca es para la acción principal de la pantalla (Guardar), no para
+            // un afijo de "añadir" que se pulsa cinco veces seguidas. El foco sí conserva
+            // el aro lima, que ahí es accesibilidad y no decoración.
+            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-3 py-2.5 text-xs font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
           >
             <Plus
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add:rotate-90"
