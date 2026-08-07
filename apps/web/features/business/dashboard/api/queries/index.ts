@@ -1,2 +1,7 @@
 // business/dashboard — TanStack Query hooks (barrel).
-export { useBusinessDashboardQuery } from './use-business-dashboard';
+export {
+  BUSINESS_DASHBOARD_QUERY_KEY,
+  useBusinessDashboardQuery,
+  useRemindPaymentMutation,
+} from './use-business-dashboard';
+export type { UseRemindPaymentMutationOptions } from './use-business-dashboard';

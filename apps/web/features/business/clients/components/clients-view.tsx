@@ -1,44 +1,126 @@
 'use client';
 
 // figma-frame: /business/clients
-// clients-view.tsx — visual PURO de business/clients. Recibe ClientsViewProps;
-// NO importa api/ (B8, solo type-only del contrato).
+// clients-view.tsx — visual PURO de la CARTERA de clientes. Recibe ClientsViewProps;
+// NO importa runtime de api/ (B8, sólo type-only del contrato).
 //
-// Qué estaba mal:
+// QUÉ PREGUNTA CONTESTA LA PANTALLA
 //
-// · LAS FILAS SALÍAN CENTRADAS Y APILADAS. El view pasaba `className="flex items-center"`
-//   a `CardBody`, que ya trae `flex flex-col`; `cn()` no lo quitaba (nadie pasaba
-//   `flex-row`), así que el avatar, el nombre y el botón caían uno debajo de otro y
-//   centrados. Cada cliente ocupaba una tarjeta de ancho completo: cinco clientes llenaban
-//   la pantalla entera y no se podía comparar la cartera de un vistazo.
-// · Ahora es una TABLA densa: en el mismo alto entran veinte clientes y las columnas se
-//   pueden barrer en vertical, que es para lo que sirve una cartera.
-// · Cabecera con el reparto real de la cartera (activos / en pausa / leads), que es la
-//   pregunta que se hace al abrir esta pantalla.
+// La versión anterior era una lista plana: nombre, plan, estado, fecha de alta. Con eso
+// sólo se podía contestar «¿a quién tengo?», que es la pregunta que menos importa —esa ya
+// te la sabes. Un entrenador abre su cartera para contestar otras dos:
 //
-// Color: chapas NEUTRAS con un punto de estado de 6 px. Nada de píldoras teñidas enteras.
+//   · ¿A QUIÉN VOY A PERDER?  → riesgo de fuga, sesiones de los últimos 30 días,
+//     antigüedad y fecha de renovación. Todo junto en la misma fila, porque el juicio se
+//     hace comparando esas cuatro cosas y no una por una.
+//   · ¿A QUIÉN PUEDO SUBIR DE PLAN? → quien entrena mucho más de lo que paga (regla en
+//     lib/client-lifecycle.ts) sale marcado en su plan.
+//
+// Y le faltaba el CICLO DE VIDA entero: sólo existían activo / pausa / lead, así que la
+// prueba y la baja eran invisibles. Ahora el embudo (lead → prueba → activo → pausa →
+// baja) preside la pantalla, dice cuántos hay en cada paso Y filtra la tabla.
+//
+// COLOR: el punto de estado y el riesgo son lo único teñido, y sólo cuando significan
+// algo (verde activo, ámbar pausa, rojo baja/riesgo alto). El lima aparece únicamente en
+// el CTA de alta y en el paso del embudo seleccionado — marca y acción, nunca dato.
 
 import { BUSINESS_DICTIONARIES, type BusinessDict } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
-import type { BusinessClient, ClientStatus } from '../api/contracts/business-clients.contract';
-import type { ClientsViewProps } from './clients-view-props';
+import { cn } from '@/lib/utils/cn';
+import { Button, Text } from '@/shared/ui';
+import { ArrowUpRight, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type {
+  BillingCycle,
+  BusinessClient,
+  ClientRisk,
+  ClientStatus,
+} from '../api/contracts/business-clients.contract';
+import {
+  LIFECYCLE_ORDER,
+  RISK_COLOR,
+  RISK_WEIGHT,
+  STATUS_DOT,
+  isUpsellCandidate,
+  seniorityMonths,
+  visibleRisk,
+} from '../lib/client-lifecycle';
+import type { ClientSort, ClientsViewProps } from './clients-view-props';
 
 type ClientsDict = BusinessDict['clients'];
 
-/** El punto de estado: verde activo, ámbar en pausa, onyx un lead (aún no es cliente). */
-const STATUS_DOT: Record<ClientStatus, string> = {
-  active: 'var(--color-success)',
-  paused: 'var(--color-warn)',
-  lead: 'var(--color-label)',
-};
+const SORTS: ClientSort[] = ['risk', 'ltv', 'renewal', 'name'];
+/** Guion largo para las celdas sin dato. Constante para que no sea copy suelta en el JSX. */
+const EMPTY_CELL = '—';
 
-function statusLabel(status: ClientStatus, t: ClientsDict): string {
-  if (status === 'paused') return t.status_paused;
-  if (status === 'lead') return t.status_lead;
-  return t.status_active;
+/**
+ * Rejilla de la tabla, declarada UNA vez y compartida por la cabecera y todas las filas.
+ * Si cada fila repartiera su ancho, la columna de cifras dejaría de estar en columna y la
+ * tabla dejaría de servir para comparar, que es para lo único que existe una tabla.
+ */
+const ROW_GRID =
+  'grid grid-cols-[minmax(180px,1.5fr)_96px_minmax(150px,1.2fr)_92px_100px_112px_76px_84px_72px] gap-3 items-center';
+
+function formatMoney(cents: number, currency: string): string {
+  return (cents / 100).toLocaleString('es-ES', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  });
 }
 
-/** Iniciales del nombre para el avatar de respaldo. */
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}
+
+function statusLabel(status: ClientStatus, t: ClientsDict): string {
+  if (status === 'lead') return t.status_lead;
+  if (status === 'trial') return t.status_trial;
+  if (status === 'active') return t.status_active;
+  if (status === 'paused') return t.status_paused;
+  return t.status_churned;
+}
+
+function stageLabel(status: ClientStatus, t: ClientsDict): string {
+  if (status === 'lead') return t.stage_lead;
+  if (status === 'trial') return t.stage_trial;
+  if (status === 'active') return t.stage_active;
+  if (status === 'paused') return t.stage_paused;
+  return t.stage_churned;
+}
+
+function riskLabel(risk: ClientRisk, t: ClientsDict): string {
+  if (risk === 'high') return t.risk_high;
+  if (risk === 'medium') return t.risk_medium;
+  return t.risk_low;
+}
+
+function cycleLabel(cycle: BillingCycle, t: ClientsDict): string {
+  if (cycle === 'monthly') return t.cycle_monthly;
+  if (cycle === 'quarterly') return t.cycle_quarterly;
+  if (cycle === 'yearly') return t.cycle_yearly;
+  return t.cycle_one_off;
+}
+
+function sortLabel(sort: ClientSort, t: ClientsDict): string {
+  if (sort === 'ltv') return t.sort_ltv;
+  if (sort === 'renewal') return t.sort_renewal;
+  if (sort === 'name') return t.sort_name;
+  return t.sort_risk;
+}
+
+/**
+ * Antigüedad compacta: «1a 7m». Sin espacio entre la cifra y la unidad — con él («1 a 7 m»)
+ * la «a» de año se lee como preposición y la celda deja de entenderse de un vistazo.
+ */
+function seniorityLabel(joinedAtUtc: string, now: Date, t: ClientsDict): string {
+  const months = seniorityMonths(joinedAtUtc, now);
+  if (months < 12) return `${months}${t.months_abbr}`;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return rest === 0 ? `${years}${t.years_abbr}` : `${years}${t.years_abbr} ${rest}${t.months_abbr}`;
+}
+
 function initials(name: string): string {
   return name
     .split(' ')
@@ -48,38 +130,74 @@ function initials(name: string): string {
     .join('');
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
-}
-
-export function ClientsView({ clients, loading, error, onOpen }: ClientsViewProps) {
+export function ClientsView({
+  clients,
+  summary,
+  currency,
+  loading,
+  error,
+  onOpen,
+  onCreate,
+}: ClientsViewProps) {
   const t = useDict(BUSINESS_DICTIONARIES).clients;
+  // Reloj congelado al montar: todas las antigüedades de la tabla se miden con la misma vara.
+  const [now] = useState(() => new Date());
+  const [stage, setStage] = useState<ClientStatus | null>(null);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<ClientSort>('risk');
 
-  const counts = clients.reduce<Record<string, number>>((acc, c) => {
-    acc[c.status] = (acc[c.status] ?? 0) + 1;
-    return acc;
-  }, {});
+  /** Valor acumulado de la cartera y candidatos a subida: derivados, no vienen del backend. */
+  const totalLtvCents = useMemo(
+    () => clients.reduce((acc, c) => acc + c.lifetimeValueCents, 0),
+    [clients],
+  );
+  const upsellCount = useMemo(() => clients.filter(isUpsellCandidate).length, [clients]);
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const filtered = clients.filter((client) => {
+      if (stage !== null && client.status !== stage) return false;
+      if (needle === '') return true;
+      return (
+        client.name.toLowerCase().includes(needle) ||
+        client.email.toLowerCase().includes(needle) ||
+        (client.plan ?? '').toLowerCase().includes(needle)
+      );
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sort === 'ltv') return b.lifetimeValueCents - a.lifetimeValueCents;
+      if (sort === 'name') return a.name.localeCompare(b.name, 'es');
+      if (sort === 'renewal') {
+        // Sin fecha de renovación no hay nada que vigilar: al final de la lista.
+        const av = a.renewsOnUtc === null ? Number.POSITIVE_INFINITY : Date.parse(a.renewsOnUtc);
+        const bv = b.renewsOnUtc === null ? Number.POSITIVE_INFINITY : Date.parse(b.renewsOnUtc);
+        return av - bv;
+      }
+      // Orden por defecto: primero el riesgo alto y, a igualdad, el cliente más valioso.
+      const weight = RISK_WEIGHT[a.churnRisk] - RISK_WEIGHT[b.churnRisk];
+      return weight !== 0 ? weight : b.lifetimeValueCents - a.lifetimeValueCents;
+    });
+  }, [clients, stage, query, sort]);
 
   return (
     <div
       data-page-id="PAGE-R030-business-clients"
       data-figma-frame="R030"
-      className="flex flex-col gap-5"
+      className="mx-auto flex w-full max-w-[1440px] flex-col gap-4"
     >
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
             {t.title}
           </h2>
-          <p className="text-sm text-[color:var(--color-text-muted)]">{t.subtitle}</p>
+          <Text size="sm" tone="muted">
+            {t.subtitle}
+          </Text>
         </div>
-        {clients.length > 0 && (
-          <div className="flex items-center gap-4 text-xs text-[color:var(--color-text-muted)]">
-            <Count value={counts.active ?? 0} label={t.summary_active} dot={STATUS_DOT.active} />
-            <Count value={counts.paused ?? 0} label={t.summary_paused} dot={STATUS_DOT.paused} />
-            <Count value={counts.lead ?? 0} label={t.summary_leads} dot={STATUS_DOT.lead} />
-          </div>
-        )}
+        <Button eventId="business.clients.new" variant="primary" size="sm" onClick={onCreate}>
+          {t.new_client}
+        </Button>
       </header>
 
       {loading ? (
@@ -89,102 +207,318 @@ export function ClientsView({ clients, loading, error, onOpen }: ClientsViewProp
       ) : clients.length === 0 ? (
         <Notice>{t.empty}</Notice>
       ) : (
-        <div className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[color:var(--color-border)] font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
-                    {t.col_client}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
-                    {t.col_plan}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
-                    {t.col_status}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
-                    {t.col_since}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5" />
-                </tr>
-              </thead>
-              <tbody>
-                {clients.map((client) => (
-                  <ClientRow key={client.id} client={client} t={t} onOpen={onOpen} />
+        <>
+          {/* Las cuatro cifras que resumen la cartera. Dos miran al dinero y dos al trabajo. */}
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] md:grid-cols-4">
+            <SummaryFigure
+              label={t.summary_mrr}
+              value={formatMoney(summary?.mrrCents ?? 0, currency)}
+            />
+            <SummaryFigure label={t.summary_ltv} value={formatMoney(totalLtvCents, currency)} />
+            <SummaryFigure
+              label={t.summary_at_risk}
+              value={String(summary?.atRisk ?? 0)}
+              tone={(summary?.atRisk ?? 0) > 0 ? 'var(--color-danger)' : undefined}
+            />
+            <SummaryFigure label={t.summary_upsell} value={String(upsellCount)} />
+          </dl>
+
+          {/* El embudo. Además de contar, FILTRA: es el índice de la tabla de abajo. */}
+          <section className="flex flex-col gap-3 rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+                  {t.funnel_title}
+                </span>
+                <StageChip
+                  label={t.funnel_all}
+                  count={summary?.total ?? clients.length}
+                  selected={stage === null}
+                  onSelect={() => setStage(null)}
+                />
+                {LIFECYCLE_ORDER.map((status) => (
+                  <StageChip
+                    key={status}
+                    label={stageLabel(status, t)}
+                    count={
+                      summary ? summary[status] : clients.filter((c) => c.status === status).length
+                    }
+                    dot={STATUS_DOT[status]}
+                    selected={stage === status}
+                    onSelect={() => setStage(status)}
+                  />
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="flex h-8 items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-3">
+                  <Search size={13} className="text-[color:var(--color-label)]" aria-hidden />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t.search_placeholder}
+                    aria-label={t.search_label}
+                    className="w-[210px] bg-transparent text-xs text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)]"
+                  />
+                </label>
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value as ClientSort)}
+                  aria-label={t.sort_label}
+                  className="h-8 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-xs font-semibold text-[color:var(--color-text-strong)] outline-none"
+                >
+                  {SORTS.map((option) => (
+                    <option key={option} value={option}>
+                      {sortLabel(option, t)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+            <div className="overflow-x-auto">
+              <div className="min-w-[1080px]">
+                <div
+                  className={cn(
+                    ROW_GRID,
+                    'border-b border-[color:var(--color-border)] px-4 py-2 font-mono text-3xs font-bold uppercase tracking-[0.08em] text-[color:var(--color-label)]',
+                  )}
+                >
+                  <span>{t.col_client}</span>
+                  <span>{t.col_status}</span>
+                  <span>{t.col_plan}</span>
+                  <span className="text-right">{t.col_seniority}</span>
+                  <span className="text-right">{t.col_ltv}</span>
+                  <span className="text-right">{t.col_renews}</span>
+                  <span className="text-right">{t.col_activity}</span>
+                  <span>{t.col_risk}</span>
+                  <span />
+                </div>
+
+                {visible.length === 0 ? (
+                  <p className="px-4 py-10 text-center text-sm text-[color:var(--color-text-muted)]">
+                    {t.empty_filtered}
+                  </p>
+                ) : (
+                  <ul>
+                    {visible.map((client) => (
+                      <ClientRow
+                        key={client.id}
+                        client={client}
+                        currency={currency}
+                        now={now}
+                        t={t}
+                        onOpen={onOpen}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
+        </>
       )}
     </div>
   );
 }
 
-function Count({ value, label, dot }: { value: number; label: string; dot: string }) {
+// ─── Piezas ────────────────────────────────────────────────────────────────
+
+function SummaryFigure({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <span aria-hidden className="size-1.5 rounded-full" style={{ background: dot }} />
-      <strong className="font-extrabold text-[color:var(--color-text-strong)]">{value}</strong>
-      {label}
-    </span>
+    <div className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3">
+      <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+        {label}
+      </dt>
+      <dd
+        className="font-[family-name:var(--font-display)] text-[22px] font-extrabold leading-none tabular-nums"
+        style={{ color: tone ?? 'var(--color-text-strong)' }}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+/** Paso del embudo: recuento + rótulo. Seleccionado = lima (es selección, no dato). */
+function StageChip({
+  label,
+  count,
+  dot,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  count: number;
+  dot?: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-event-id="business.clients.lifecycle.filter"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors',
+        selected
+          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
+          : 'border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-inset)]',
+      )}
+    >
+      {dot ? (
+        <span aria-hidden className="size-1.5 rounded-full" style={{ background: dot }} />
+      ) : null}
+      <strong className="font-extrabold tabular-nums text-[color:var(--color-text-strong)]">
+        {count}
+      </strong>
+      <span className="text-[color:var(--color-text-muted)]">{label}</span>
+    </button>
   );
 }
 
 function ClientRow({
   client,
+  currency,
+  now,
   t,
   onOpen,
 }: {
   client: BusinessClient;
+  currency: string;
+  now: Date;
   t: ClientsDict;
   onOpen: (client: BusinessClient) => void;
 }) {
+  const risk = visibleRisk(client);
+  const upsell = isUpsellCandidate(client);
+
   return (
-    <tr className="border-b border-[color:var(--color-border-soft)] transition-colors last:border-b-0 hover:bg-[color:var(--color-surface-inset)]">
-      <td className="px-4 py-2.5">
-        <span className="flex items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-2xs font-bold text-[color:var(--color-surface)]">
-            {initials(client.name)}
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[13px] font-bold leading-tight text-[color:var(--color-text-strong)]">
-              {client.name}
-            </span>
-            <span className="truncate text-xs text-[color:var(--color-text-muted)]">
-              {client.email}
-            </span>
-          </span>
-        </span>
-      </td>
-      <td className="px-4 py-2.5 text-xs text-[color:var(--color-text-muted)]">
-        {client.plan ?? t.no_plan}
-      </td>
-      <td className="px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          <span
-            aria-hidden
-            className="size-1.5 rounded-full"
-            style={{ background: STATUS_DOT[client.status] }}
-          />
-          {statusLabel(client.status, t)}
-        </span>
-      </td>
-      <td className="px-4 py-2.5 text-xs text-[color:var(--color-text-muted)]">
-        {formatDate(client.joinedAtUtc)}
-      </td>
-      <td className="px-4 py-2.5 text-right">
-        <button
-          type="button"
-          data-event-id="business.clients.open"
-          onClick={() => onOpen(client)}
-          className="rounded-full border border-[color:var(--color-border)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+    <li
+      className={cn(
+        ROW_GRID,
+        'border-b border-[color:var(--color-border-soft)] px-4 py-2 transition-colors last:border-b-0 hover:bg-[color:var(--color-surface-inset)]',
+      )}
+    >
+      {/* Cliente */}
+      <span className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-2xs font-bold text-[color:var(--color-text-strong)]"
         >
-          {t.open}
-        </button>
-      </td>
-    </tr>
+          {initials(client.name)}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[13px] font-bold leading-tight text-[color:var(--color-text-strong)]">
+            {client.name}
+          </span>
+          <span className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
+            {client.email}
+          </span>
+        </span>
+      </span>
+
+      {/* Estado */}
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-1 text-3xs font-bold text-[color:var(--color-text-strong)]">
+        <span
+          aria-hidden
+          className="size-1.5 rounded-full"
+          style={{ background: STATUS_DOT[client.status] }}
+        />
+        {statusLabel(client.status, t)}
+      </span>
+
+      {/* Plan + precio normalizado. El upsell se marca aquí, que es donde se decide. */}
+      <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="truncate text-xs font-semibold text-[color:var(--color-text-strong)]">
+            {client.plan ?? t.no_plan}
+          </span>
+          {upsell && (
+            <ArrowUpRight
+              size={12}
+              aria-label={t.upsell_label}
+              style={{ color: 'var(--color-success)' }}
+              className="shrink-0"
+            />
+          )}
+        </span>
+        {client.planPriceCents !== null && client.billingCycle !== null && (
+          <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
+            {`${formatMoney(client.planPriceCents, currency)} ${cycleLabel(client.billingCycle, t)}`}
+          </span>
+        )}
+      </span>
+
+      {/* Antigüedad */}
+      <span className="text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
+        {seniorityLabel(client.joinedAtUtc, now, t)}
+      </span>
+
+      {/* Valor total (LTV) — la cifra por la que se ordena la cartera cuando toca vender. */}
+      <span className="text-right text-[13px] font-extrabold tabular-nums text-[color:var(--color-text-strong)]">
+        {client.lifetimeValueCents > 0
+          ? formatMoney(client.lifetimeValueCents, currency)
+          : EMPTY_CELL}
+      </span>
+
+      {/* Renovación */}
+      <span className="text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
+        {client.renewsOnUtc === null ? EMPTY_CELL : shortDate(client.renewsOnUtc)}
+      </span>
+
+      {/* Sesiones últimos 30 días: la evidencia detrás del riesgo. */}
+      <span
+        className="text-right text-xs font-semibold tabular-nums"
+        style={{
+          // Cero sesiones en un mes en un cliente vivo es la señal más barata de fuga.
+          color:
+            client.sessionsLast30 === 0 &&
+            (client.status === 'active' || client.status === 'paused')
+              ? 'var(--color-danger)'
+              : 'var(--color-text-muted)',
+        }}
+      >
+        {client.sessionsLast30}
+      </span>
+
+      {/* Riesgo de fuga */}
+      <span className="flex items-center gap-1.5 text-2xs font-semibold">
+        {risk === null ? (
+          <span className="text-[color:var(--color-label)]">{EMPTY_CELL}</span>
+        ) : (
+          <>
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full"
+              style={{ background: RISK_COLOR[risk] }}
+            />
+            <span
+              style={{
+                color: risk === 'low' ? 'var(--color-text-muted)' : RISK_COLOR[risk],
+              }}
+            >
+              {riskLabel(risk, t)}
+            </span>
+          </>
+        )}
+      </span>
+
+      <Button
+        eventId="business.clients.open"
+        eventProps={{ clientId: client.id }}
+        variant="ghost"
+        size="sm"
+        onClick={() => onOpen(client)}
+        className="justify-self-end"
+      >
+        {t.open}
+      </Button>
+    </li>
   );
 }
 
@@ -198,10 +532,14 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 function ClientsSkeleton() {
   return (
-    <div className="flex flex-col gap-px overflow-hidden rounded-[16px] border border-[color:var(--color-border)]">
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="h-[52px] animate-pulse bg-[color:var(--color-surface-inset)]" />
-      ))}
+    <div className="flex flex-col gap-4">
+      <div className="h-[74px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]" />
+      <div className="h-[56px] animate-pulse rounded-[16px] bg-[color:var(--color-surface-inset)]" />
+      <div className="flex flex-col gap-px overflow-hidden rounded-[16px] border border-[color:var(--color-border)]">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <div key={i} className="h-[52px] animate-pulse bg-[color:var(--color-surface-inset)]" />
+        ))}
+      </div>
     </div>
   );
 }

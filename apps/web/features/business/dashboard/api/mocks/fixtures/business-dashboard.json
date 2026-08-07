@@ -1,15 +1,175 @@
 {
-  "activeClients": 18,
-  "monthlyRevenueCents": 284500,
   "currency": "EUR",
-  "pendingInvoices": 3,
-  "sessionsThisWeek": 12,
+  "activeClients": 11,
+  "monthlyRevenueCents": 128500,
+  "pendingInvoices": 4,
+  "pendingAmountCents": 48500,
+  "sessionsThisWeek": 14,
+  "recurringRevenue": {
+    "currentCents": 102000,
+    "previousCents": 96000,
+    "activeSubscriptions": 11
+  },
+  "clientFlow": {
+    "newThisMonth": 2,
+    "churnedThisMonth": 1,
+    "trialsOpen": 2
+  },
+  "overduePayments": [
+    {
+      "id": "pay_118",
+      "clientId": "cli_003",
+      "clientName": "Lucía Moreno",
+      "invoiceRef": "F-2026-0118",
+      "amountCents": 9000,
+      "dueDateUtc": "2026-07-05T00:00:00+00:00",
+      "daysOverdue": 33,
+      "remindedAtUtc": "2026-07-20T09:12:00+00:00"
+    },
+    {
+      "id": "pay_131",
+      "clientId": "cli_007",
+      "clientName": "Iker Salgado",
+      "invoiceRef": "F-2026-0131",
+      "amountCents": 15000,
+      "dueDateUtc": "2026-07-20T00:00:00+00:00",
+      "daysOverdue": 18,
+      "remindedAtUtc": null
+    },
+    {
+      "id": "pay_140",
+      "clientId": "cli_002",
+      "clientName": "Jordi Salas",
+      "invoiceRef": "F-2026-0140",
+      "amountCents": 6500,
+      "dueDateUtc": "2026-07-31T00:00:00+00:00",
+      "daysOverdue": 7,
+      "remindedAtUtc": null
+    }
+  ],
+  "upcomingRenewals": [
+    {
+      "id": "ren_501",
+      "clientId": "cli_001",
+      "clientName": "Marta Ferrer",
+      "plan": "Plan Maratón 12 semanas",
+      "amountCents": 18000,
+      "renewsOnUtc": "2026-08-12T00:00:00+00:00",
+      "daysUntil": 5,
+      "autoRenew": true,
+      "atRisk": false
+    },
+    {
+      "id": "ren_502",
+      "clientId": "cli_005",
+      "clientName": "Aina Roca",
+      "plan": "Plan Trail trimestral",
+      "amountCents": 24000,
+      "renewsOnUtc": "2026-08-15T00:00:00+00:00",
+      "daysUntil": 8,
+      "autoRenew": false,
+      "atRisk": true
+    },
+    {
+      "id": "ren_503",
+      "clientId": "cli_006",
+      "clientName": "Nerea Campos",
+      "plan": "Coaching mensual",
+      "amountCents": 9000,
+      "renewsOnUtc": "2026-08-21T00:00:00+00:00",
+      "daysUntil": 14,
+      "autoRenew": true,
+      "atRisk": false
+    },
+    {
+      "id": "ren_504",
+      "clientId": "cli_009",
+      "clientName": "Álex Bermejo",
+      "plan": "Coaching mensual",
+      "amountCents": 9000,
+      "renewsOnUtc": "2026-08-28T00:00:00+00:00",
+      "daysUntil": 21,
+      "autoRenew": true,
+      "atRisk": false
+    }
+  ],
+  "recentActivity": [
+    {
+      "id": "act_901",
+      "kind": "payment",
+      "clientId": "cli_010",
+      "clientName": "Sara Iglesias",
+      "detail": "F-2026-0146",
+      "amountCents": 15000,
+      "atUtc": "2026-08-06T16:40:00+00:00"
+    },
+    {
+      "id": "act_902",
+      "kind": "signup",
+      "clientId": "cli_012",
+      "clientName": "Bruno Lacasa",
+      "detail": "Coaching mensual",
+      "amountCents": 9000,
+      "atUtc": "2026-08-06T10:05:00+00:00"
+    },
+    {
+      "id": "act_903",
+      "kind": "plan_change",
+      "clientId": "cli_002",
+      "clientName": "Jordi Salas",
+      "detail": "Plan Trail trimestral",
+      "amountCents": 24000,
+      "atUtc": "2026-08-05T18:22:00+00:00"
+    },
+    {
+      "id": "act_904",
+      "kind": "invoice_sent",
+      "clientId": "cli_001",
+      "clientName": "Marta Ferrer",
+      "detail": "F-2026-0145",
+      "amountCents": 18000,
+      "atUtc": "2026-08-05T09:00:00+00:00"
+    },
+    {
+      "id": "act_905",
+      "kind": "trial_started",
+      "clientId": "cli_013",
+      "clientName": "Cristina Ferrán",
+      "detail": "Prueba 14 días",
+      "amountCents": null,
+      "atUtc": "2026-08-04T12:30:00+00:00"
+    },
+    {
+      "id": "act_906",
+      "kind": "churn",
+      "clientId": "cli_008",
+      "clientName": "Rubén Otero",
+      "detail": "Coaching mensual",
+      "amountCents": 9000,
+      "atUtc": "2026-08-03T08:15:00+00:00"
+    },
+    {
+      "id": "act_907",
+      "kind": "payment",
+      "clientId": "cli_005",
+      "clientName": "Aina Roca",
+      "detail": "F-2026-0143",
+      "amountCents": 24000,
+      "atUtc": "2026-08-02T11:45:00+00:00"
+    }
+  ],
   "revenueTrend": [
-    { "month": "2026-01", "amountCents": 198000 },
-    { "month": "2026-02", "amountCents": 214500 },
-    { "month": "2026-03", "amountCents": 233000 },
-    { "month": "2026-04", "amountCents": 251500 },
-    { "month": "2026-05", "amountCents": 269000 },
-    { "month": "2026-06", "amountCents": 284500 }
+    { "month": "2025-09", "amountCents": 74000, "newClients": 2, "churnedClients": 1 },
+    { "month": "2025-10", "amountCents": 79500, "newClients": 3, "churnedClients": 1 },
+    { "month": "2025-11", "amountCents": 86000, "newClients": 2, "churnedClients": 0 },
+    { "month": "2025-12", "amountCents": 82500, "newClients": 1, "churnedClients": 3 },
+    { "month": "2026-01", "amountCents": 91000, "newClients": 4, "churnedClients": 1 },
+    { "month": "2026-02", "amountCents": 97500, "newClients": 3, "churnedClients": 1 },
+    { "month": "2026-03", "amountCents": 104000, "newClients": 2, "churnedClients": 1 },
+    { "month": "2026-04", "amountCents": 99500, "newClients": 1, "churnedClients": 2 },
+    { "month": "2026-05", "amountCents": 112000, "newClients": 4, "churnedClients": 1 },
+    { "month": "2026-06", "amountCents": 118500, "newClients": 3, "churnedClients": 1 },
+    { "month": "2026-07", "amountCents": 124000, "newClients": 3, "churnedClients": 2 },
+    { "month": "2026-08", "amountCents": 128500, "newClients": 2, "churnedClients": 1 }
   ]
 }
