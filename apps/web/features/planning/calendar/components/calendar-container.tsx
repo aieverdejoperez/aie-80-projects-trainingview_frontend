@@ -332,24 +332,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     }
   }, [search]);
 
-  // Mes ancla de la grid = el mes del día seleccionado o la fecha ancla actual.
-  const anchor = useMemo(() => {
-    if (selectedDate) {
-      const [y, m] = selectedDate.split('-').map(Number);
-      return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
-    }
-    return anchorDate;
-  }, [selectedDate, anchorDate]);
-
-  // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
-  const visibleRange = useMemo(() => {
-    const from = new Date(anchor);
-    from.setUTCDate(from.getUTCDate() - 7);
-    const to = new Date(anchor);
-    to.setUTCMonth(to.getUTCMonth() + 1);
-    to.setUTCDate(to.getUTCDate() + 7);
-    return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
-  }, [anchor]);
 
   // Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
   // identificador: hay que resolverlo contra la lista del store. La URL es la fuente de
@@ -365,6 +347,39 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     () => ownedSeasons.find((season) => season.id === seasonId),
     [ownedSeasons, seasonId],
   );
+
+  // Fecha seleccionada/efectiva: en vista semanal por defecto es HOY (o inicio de temporada si hoy es anterior)
+  const effectiveSelectedDate = useMemo(() => {
+    if (selectedDate) return selectedDate;
+    if (activeView === 'week') {
+      if (selectedSeason?.start_date && todayISO < selectedSeason.start_date) {
+        return selectedSeason.start_date;
+      }
+      return todayISO;
+    }
+    return null;
+  }, [selectedDate, activeView, selectedSeason, todayISO]);
+
+  // Mes ancla de la grid = el mes del día seleccionado/efectivo o la fecha ancla actual.
+  const anchor = useMemo(() => {
+    const dateToAnchor = selectedDate || (activeView === 'week' ? effectiveSelectedDate : null);
+    if (dateToAnchor) {
+      const [y, m] = dateToAnchor.split('-').map(Number);
+      return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
+    }
+    return anchorDate;
+  }, [selectedDate, effectiveSelectedDate, activeView, anchorDate]);
+
+  // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
+  const visibleRange = useMemo(() => {
+    const from = new Date(anchor);
+    from.setUTCDate(from.getUTCDate() - 7);
+    const to = new Date(anchor);
+    to.setUTCMonth(to.getUTCMonth() + 1);
+    to.setUTCDate(to.getUTCDate() + 7);
+    return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
+  }, [anchor]);
+
   const range = useMemo(
     () => calendarRangeForSeason(selectedSeason, visibleRange),
     [selectedSeason, visibleRange],
@@ -441,17 +456,24 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     },
   });
 
-
   const monthGrid = useMemo(
-    () => buildMonthGrid(anchor, todayISO, selectedDate ?? '', eventsByDay, resolveSportPresentation),
-    [anchor, todayISO, selectedDate, eventsByDay, resolveSportPresentation],
+    () =>
+      buildMonthGrid(
+        anchor,
+        todayISO,
+        effectiveSelectedDate ?? '',
+        eventsByDay,
+        resolveSportPresentation,
+      ),
+    [anchor, todayISO, effectiveSelectedDate, eventsByDay, resolveSportPresentation],
   );
 
   const periodLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
-                   monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
-                   monthGrid.weeks[0];
+      const week =
+        monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
+        monthGrid.weeks[0];
       const firstDay = week?.[0];
       if (firstDay) {
         const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
@@ -464,9 +486,10 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
-                   monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
-                   monthGrid.weeks[0];
+      const week =
+        monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
+        monthGrid.weeks[0];
       const firstDay = week?.[0];
       const lastDay = week?.[week.length - 1];
       if (firstDay && lastDay) {
@@ -531,13 +554,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const onPrevPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
-                          monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
-                          monthGrid.weeks[0];
-      const referenceISO = selectedDate || currentWeek?.[0]?.dateISO || isoDate(new Date());
+      const referenceISO = effectiveSelectedDate || todayISO;
       const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() - 7);
-      setSelectedDate(isoDate(baseDate));
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
@@ -547,17 +568,15 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       d.setUTCDate(1);
       return d;
     });
-  }, [selectedDate, anchorDate, activeView, monthGrid]);
+  }, [effectiveSelectedDate, todayISO, activeView]);
 
   const onNextPeriod = useCallback(() => {
     if (activeView === 'week') {
-      const currentWeek = monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) || 
-                          monthGrid.weeks.find((w) => w.some((d) => d.isToday)) || 
-                          monthGrid.weeks[0];
-      const referenceISO = selectedDate || currentWeek?.[0]?.dateISO || isoDate(new Date());
+      const referenceISO = effectiveSelectedDate || todayISO;
       const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() + 7);
-      setSelectedDate(isoDate(baseDate));
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
@@ -567,7 +586,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       d.setUTCDate(1);
       return d;
     });
-  }, [selectedDate, anchorDate, activeView, monthGrid]);
+  }, [effectiveSelectedDate, todayISO, activeView]);
 
   const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
   const onOpenSession = useCallback((sessionId: string) => {
