@@ -21,7 +21,6 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
-import { GripVertical } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 
 /** Una línea de trabajo, ya rotulada por quien la sirve. */
@@ -54,7 +53,7 @@ export interface WorkBlockRailVM {
  * insinúa. Cambiar el sentido del degradado es cambiar este array — nada más depende
  * del orden.
  */
-const RAIL_TINT_BY_DEPTH = [20, 11, 6, 4];
+const RAIL_TINT_BY_DEPTH = [20, 15, 10, 6];
 
 export function railTint(sportColor: string, depth: number): string {
   const pct = RAIL_TINT_BY_DEPTH[Math.min(depth, RAIL_TINT_BY_DEPTH.length - 1)];
@@ -64,7 +63,7 @@ export function railTint(sportColor: string, depth: number): string {
 /** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
 export function WorkSep() {
   return (
-    <span aria-hidden className="shrink-0 text-2xs text-[color:var(--color-label)]/50">
+    <span aria-hidden className="shrink-0 text-xs text-[color:var(--color-label)]/50">
       |
     </span>
   );
@@ -92,7 +91,7 @@ export function WorkLine({
 
   const zoneChip = line.zone ? (
     <span
-      className="shrink-0 rounded-[5px] px-1.5 text-2xs font-black leading-[15px] text-[color:var(--color-text-strong)]"
+      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
       style={{ backgroundColor: line.zoneColor }}
     >
       {line.zone}
@@ -105,7 +104,7 @@ export function WorkLine({
       key: 'note',
       node: wrap(
         'note',
-        <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)]">
+        <span className="truncate text-xs font-medium text-[color:var(--color-text-muted)]">
           {line.note}
         </span>,
       ),
@@ -117,7 +116,7 @@ export function WorkLine({
       key: 'rest',
       node: wrap(
         'rest',
-        <span className="shrink-0 text-2xs font-medium text-[color:var(--color-text-muted)]">
+        <span className="shrink-0 text-xs font-medium text-[color:var(--color-text-muted)]">
           {line.rest}
         </span>,
       ),
@@ -128,7 +127,7 @@ export function WorkLine({
     <span className="flex min-w-0 items-center gap-[7px]" title={line.detail}>
       {wrap(
         'amount',
-        <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
+        <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
           {line.amount}
         </span>,
       )}
@@ -144,47 +143,54 @@ export function WorkLine({
 }
 
 /**
- * Carril de repetición: el `2×` y su descanso, sobre el tinte del deporte. Vertical en el
- * detalle, horizontal cuando el bloque está colapsado. Si el bloque no repite, el carril
- * se queda vacío pero NO desaparece: es lo que mantiene alineadas todas las filas del
- * nivel.
+ * Carril de repetición: el `2x` y su descanso, arriba del todo y sobre el tinte del
+ * deporte.
+ *
+ * Dos reglas que vienen del Figma (19520-16) y que se contradicen sólo en apariencia:
+ *
+ *  · El carril CONSERVA SU ANCHO aunque el nodo no repita. Es lo que mantiene alineadas
+ *    todas las filas del nivel: sin él, la serie suelta se descuelga de sus hermanas que
+ *    sí repiten y la columna deja de leerse.
+ *  · Pero NO SE PINTA cuando no tiene nada que decir. Un carril teñido vacío es una
+ *    mancha de color que promete un dato que no existe; el hueco en blanco ya hace el
+ *    trabajo de alinear sin afirmar nada.
+ *
+ * Y no lleva asa de arrastre. La tenía sólo el carril de profundidad 0, así que la misma
+ * columna era unas veces un dato y otras un control, según el nivel.
  */
 export function RepeatRail({
   block,
   sportColor,
   depth,
   dense = false,
-  grip = false,
 }: {
   block: WorkBlockRailVM | null;
   sportColor: string;
   depth: number;
   dense?: boolean;
-  grip?: boolean;
 }) {
+  const tieneDato = Boolean(block?.repeatLabel || block?.restLabel);
+
   return (
     <span
-      aria-hidden={block === null}
+      aria-hidden={!tieneDato}
       className={cn(
         'flex shrink-0 items-center self-stretch',
         dense
           ? 'gap-1.5 px-2.5 py-1.5'
           : cn('flex-col gap-0.5 py-2', depth === 0 ? 'w-14' : 'w-[46px]'),
       )}
-      style={{ backgroundColor: railTint(sportColor, depth) }}
+      style={tieneDato ? { backgroundColor: railTint(sportColor, depth) } : undefined}
     >
       {block?.repeatLabel && (
-        <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-2xs font-black leading-[15px] text-[color:var(--color-surface)]">
+        <span className="flex h-[17px] shrink-0 items-center rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-none text-[color:var(--color-surface)]">
           {block.repeatLabel}
         </span>
       )}
       {block?.restLabel && (
-        <span className="shrink-0 text-2xs font-bold leading-[14px] text-[color:var(--color-text-strong)]">
+        <span className="shrink-0 text-[11px] font-bold leading-[14px] text-[color:var(--color-text-strong)]">
           {block.restLabel}
         </span>
-      )}
-      {grip && (
-        <GripVertical size={14} className="my-auto shrink-0 text-[color:var(--color-label)]" />
       )}
     </span>
   );
@@ -206,10 +212,12 @@ export function WorkSet({
   const hasOwnLine = Boolean(set.amount || set.note || set.zone || set.rest);
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 px-2.5 py-1">
+    // 16 px de sangría, que es la del Figma: con 10 la cifra se pegaba al carril y las dos
+    // cosas parecían el mismo bloque.
+    <div className="flex min-w-0 flex-col gap-1.5 px-4 py-1">
       {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-7 pr-2">
+        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-[30px] pr-2">
           {variants.map((variant) => (
             <WorkLine key={variant.id} line={variant} renderChip={renderChip} />
           ))}
