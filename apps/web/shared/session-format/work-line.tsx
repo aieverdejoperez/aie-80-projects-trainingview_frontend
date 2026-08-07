@@ -52,8 +52,12 @@ export interface WorkBlockRailVM {
  * transparente). Baja al profundizar: el bloque que manda se ve, el que cuelga se
  * insinúa. Cambiar el sentido del degradado es cambiar este array — nada más depende
  * del orden.
+ *
+ * La caída sale del Figma 19520-16 medida a pixel: el carril exterior es (254,242,224)
+ * sobre blanco y el anidado (255,250,242), o sea que el segundo nivel vale ~40 % del
+ * primero. Antes iba al 75 % y los dos niveles se confundían.
  */
-const RAIL_TINT_BY_DEPTH = [20, 15, 10, 6];
+const RAIL_TINT_BY_DEPTH = [20, 9, 5, 3];
 
 export function railTint(sportColor: string, depth: number): string {
   const pct = RAIL_TINT_BY_DEPTH[Math.min(depth, RAIL_TINT_BY_DEPTH.length - 1)];
@@ -148,14 +152,16 @@ export function WorkLine({
  * Carril de repetición: el `2x` y su descanso, arriba del todo y sobre el tinte del
  * deporte.
  *
- * Dos reglas que vienen del Figma (19520-16) y que se contradicen sólo en apariencia:
+ * El carril SIEMPRE se pinta, repita el nodo o no. Medido a pixel sobre el Figma
+ * 19520-16: la banda del nivel 0 vale (254,242,224) de arriba abajo —también en la fila
+ * que no repite— y la del nivel 1, (255,250,242). Nunca blanco.
  *
- *  · El carril CONSERVA SU ANCHO aunque el nodo no repita. Es lo que mantiene alineadas
- *    todas las filas del nivel: sin él, la serie suelta se descuelga de sus hermanas que
- *    sí repiten y la columna deja de leerse.
- *  · Pero NO SE PINTA cuando no tiene nada que decir. Un carril teñido vacío es una
- *    mancha de color que promete un dato que no existe; el hueco en blanco ya hace el
- *    trabajo de alinear sin afirmar nada.
+ * Es lo que le da CUERPO a la columna: la banda continua es la que dice "todo esto cuelga
+ * del mismo bloque". Cortarla en las filas sin repetición troceaba el bloque en pedazos
+ * sueltos y encima dejaba huecos blancos con forma de error.
+ *
+ * Los datos, en cambio, van ARRIBA y no centrados: el `2x` de una serie de cuatro filas
+ * tiene que leerse a la altura de la primera, que es donde empieza lo que multiplica.
  *
  * Y no lleva asa de arrastre. La tenía sólo el carril de profundidad 0, así que la misma
  * columna era unas veces un dato y otras un control, según el nivel.
@@ -182,7 +188,7 @@ export function RepeatRail({
           ? 'gap-1.5 px-2.5 py-1.5'
           : cn('flex-col gap-0.5 py-2', depth === 0 ? 'w-14' : 'w-[46px]'),
       )}
-      style={tieneDato ? { backgroundColor: railTint(sportColor, depth) } : undefined}
+      style={{ backgroundColor: railTint(sportColor, depth) }}
     >
       {block?.repeatLabel && (
         <span className="flex h-[17px] shrink-0 items-center rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-none text-[color:var(--color-surface)]">
@@ -216,7 +222,12 @@ export function WorkSet({
   return (
     // 16 px de sangría, que es la del Figma: con 10 la cifra se pegaba al carril y las dos
     // cosas parecían el mismo bloque.
-    <div className="flex min-w-0 flex-col gap-1.5 px-4 py-1">
+    //
+    // Y CENTRADA en el alto de la fila (`h-full justify-center`). El carril mide 49 px
+    // —chapa, hueco y descanso— y la línea 16, así que arrimada arriba dejaba 33 px de
+    // vacío debajo y la fila parecía cortada por la mitad. En el Figma las filas simples
+    // llevan el mismo aire arriba que abajo: 7 px y 7 px en la de 30, 15 y 15 en la de 46.
+    <div className="flex h-full min-w-0 flex-col justify-center gap-1.5 px-4 py-1">
       {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
         <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-[30px] pr-2">
