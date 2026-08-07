@@ -870,6 +870,34 @@ export const Events = {
     category: 'necessary',
     description: 'Coach created an invoice.',
   },
+  'business.invoices.filter': {
+    category: 'analytics',
+    description: 'Coach filtered the invoice list by status.',
+  },
+  'business.invoices.open': {
+    category: 'analytics',
+    description: 'Coach opened the detail panel of an invoice.',
+  },
+  'business.invoices.close': {
+    category: 'analytics',
+    description: 'Coach closed the invoice detail panel.',
+  },
+  'business.invoices.download': {
+    category: 'necessary',
+    description: 'Coach downloaded the PDF of an invoice.',
+  },
+  'business.invoices.send': {
+    category: 'necessary',
+    description: 'Coach sent an invoice to the client.',
+  },
+  'business.invoices.mark_paid': {
+    category: 'necessary',
+    description: 'Coach registered the payment of an invoice.',
+  },
+  'business.invoices.rectify': {
+    category: 'necessary',
+    description: 'Coach issued a corrective invoice (rectificativa) for an existing one.',
+  },
   'business.marketing.campaign.create': {
     category: 'analytics',
     description: 'Coach created a marketing campaign.',
