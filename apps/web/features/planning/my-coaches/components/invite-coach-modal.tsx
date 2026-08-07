@@ -150,6 +150,7 @@ export function InviteCoachModal({
                         variant={on ? 'primary' : 'ghost'}
                         size="sm"
                         className={cn(
+                          'normal-case',
                           !on && 'border border-[color:var(--color-border)] bg-transparent',
                         )}
                         aria-pressed={on}

@@ -148,6 +148,7 @@ export function InviteMemberModal({
                     variant={role === option.value ? 'primary' : 'ghost'}
                     size="sm"
                     className={cn(
+                      'normal-case',
                       role !== option.value &&
                         'border border-[color:var(--color-border)] bg-transparent',
                     )}
@@ -175,6 +176,7 @@ export function InviteMemberModal({
                           variant={on ? 'primary' : 'ghost'}
                           size="sm"
                           className={cn(
+                            'normal-case',
                             !on && 'border border-[color:var(--color-border)] bg-transparent',
                           )}
                           aria-pressed={on}
