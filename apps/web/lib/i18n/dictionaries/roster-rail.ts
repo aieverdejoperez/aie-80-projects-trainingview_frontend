@@ -14,6 +14,9 @@ const es: RailDict = {
   rail_tab_groups: 'Grupos',
   rail_members: 'miembros',
   rail_toggle_group: 'Ver miembros del grupo',
+  rail_whole_group: 'Ver todo el grupo',
+  rail_members_loading: 'Cargando miembros…',
+  rail_members_none: 'Ningún miembro de este grupo es atleta tuyo.',
   rail_empty: 'Todavía no tienes atletas.',
   rail_empty_groups: 'Todavía no gestionas ningún grupo.',
 };
