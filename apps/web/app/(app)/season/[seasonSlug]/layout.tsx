@@ -9,6 +9,7 @@
 // Client a propósito: la temporada activa vive en el store (localStorage) y la
 // lista la sirve el backend (season-store, F2).
 
+import { RosterRailContainer } from '@/components/roster/roster-rail-container';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
 import {
   buildSeasonSlug,
@@ -97,5 +98,14 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
 
   if (hasNoSeasons) return <SeasonEmptyState />;
 
-  return children;
+  // El carril se monta AQUÍ y no en cada pantalla: plan, calendario y sesión cuelgan
+  // las tres de este segmento, así que hay un único punto de montaje y ninguna de las
+  // tres vistas se entera de que existe. `items-start` para que el carril no estire
+  // su alto al del calendario, que puede ser larguísimo.
+  return (
+    <div className="flex items-start gap-3">
+      <RosterRailContainer />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }
