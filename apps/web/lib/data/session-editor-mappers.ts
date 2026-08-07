@@ -31,10 +31,6 @@ function toContractBlock(block: SessionBlock): ContractSessionBlock {
     kind: block.kind,
     label: block.label,
     nodes: block.nodes?.map(toContractNode),
-    preview: block.preview && {
-      ...block.preview,
-      bars: block.preview.bars?.map((b) => ({ ...b })),
-    },
     durationMin: block.duration_min,
     distanceM: block.distance_m,
     intensity: block.intensity,
@@ -116,10 +112,6 @@ function toDraftBlock(block: ContractSessionBlock): SessionBlock {
     kind: block.kind,
     label: block.label,
     nodes: block.nodes?.map(toDraftNode),
-    preview: block.preview && {
-      ...block.preview,
-      bars: block.preview.bars?.map((b) => ({ ...b })),
-    },
     duration_min: block.durationMin,
     distance_m: block.distanceM,
     intensity:

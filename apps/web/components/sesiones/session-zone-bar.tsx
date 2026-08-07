@@ -15,8 +15,6 @@
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { computeTotalMeters, formatMeters } from '@/lib/data/session-volume';
-import { defaultSportColor } from '@/shared/sports-catalog';
-import { GripVertical } from 'lucide-react';
 import { useMemo } from 'react';
 import { StructureSummary, summaryText, zoneNumber } from './session-structure-summary';
 
@@ -29,7 +27,6 @@ function formatMinutes(minutes: number): string {
 
 export function SessionZoneBar() {
   const blocks = useSessionEditorStore((s) => s.draft.blocks);
-  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
   const { nodes, metres, zones, totalMinutes } = useMemo(() => {
     const nodes = blocks.flatMap((b) => (b.nodes ?? []) as ReadonlyArray<V6ExerciseNode>);
@@ -62,17 +59,8 @@ export function SessionZoneBar() {
       <div
         role="img"
         aria-label={`Resumen de la estructura: ${summary}. Total ${formatMeters(metres)}`}
-        className="flex h-[34px] items-center gap-2 pr-2.5"
+        className="flex h-[34px] items-center gap-2 px-2.5"
       >
-        {/* Carril del color del DEPORTE, igual que en el árbol de bloques. */}
-        <span
-          className="flex h-full shrink-0 items-center px-2"
-          style={{ backgroundColor: `color-mix(in oklch, ${sportColor} 16%, transparent)` }}
-          aria-hidden
-        >
-          <GripVertical className="h-3.5 w-3.5 text-[color:var(--color-text-faint)]" />
-        </span>
-
         <StructureSummary
           nodes={nodes}
           className="flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

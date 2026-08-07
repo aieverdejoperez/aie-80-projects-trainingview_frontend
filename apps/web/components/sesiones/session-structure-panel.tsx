@@ -27,21 +27,23 @@ import { SessionBlockCard } from './session-block-card';
 /**
  * Tipos de bloque que se pueden añadir.
  *
- * Cada preset lleva el MISMO color que tendrá el carril de su tarjeta
- * (`session-block-card`), así que se ve lo que vas a crear antes de crearlo. Antes eran
- * seis botones grises idénticos: ni decían de qué parte de la sesión hablaban, ni se
- * parecían a la tarjeta resultante, ni —lo más grave— añadían nada.
+ * NINGUNO lleva color propio, y esa es la corrección de fondo: los seis presets se pintaban
+ * con seis tokens distintos —info, primary, success, accent, warn, faint— que no significan
+ * nada entre sí y que además NO son los de la tarjeta resultante. La tarjeta se tiñe con el
+ * color del DEPORTE y distingue el tipo por la OPACIDAD del carril, así que el selector
+ * prometía un arcoíris y entregaba seis tonos del mismo azul.
  *
- * Van en dos grupos porque son dos cosas distintas: las tres FASES de una sesión, que es
- * lo que se usa el 90 % de las veces, y las tres piezas de ESTRUCTURA. Los seis en una
- * rejilla plana obligaban a leerlos todos cada vez.
+ * Ahora no lo lleva NINGUNO: la tarjeta tampoco tiene carril, así que un color aquí sería
+ * la promesa de algo que no vas a ver. Lo que distingue un preset de otro es su icono y su
+ * nombre, en onyx y a 18 px — neutros y grandes, no teñidos y diminutos.
+ *
+ * Van en dos grupos porque son dos cosas distintas: las tres FASES de una sesión, que es lo
+ * que se usa el 90 % de las veces, y las tres piezas de ESTRUCTURA.
  */
 const KIND_PRESETS: ReadonlyArray<{
   id: BlockKind;
   label: string;
   hint: string;
-  /** Token del carril de la tarjeta. Mismo color, misma lectura. */
-  rail: string;
   group: 'fase' | 'estructura';
   icon: React.ReactNode;
 }> = [
@@ -49,49 +51,43 @@ const KIND_PRESETS: ReadonlyArray<{
     id: 'warmup',
     label: 'Calentamiento',
     hint: 'Entrada en calor',
-    rail: 'var(--color-info)',
     group: 'fase',
-    icon: <Flame className="h-4 w-4" aria-hidden />,
+    icon: <Flame className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'mainset',
     label: 'Bloque principal',
     hint: 'El trabajo del día',
-    rail: 'var(--color-primary)',
     group: 'fase',
-    icon: <ListChecks className="h-4 w-4" aria-hidden />,
+    icon: <ListChecks className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'cooldown',
     label: 'Vuelta a la calma',
     hint: 'Suave para cerrar',
-    rail: 'var(--color-success)',
     group: 'fase',
-    icon: <CircleDashed className="h-4 w-4" aria-hidden />,
+    icon: <CircleDashed className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'block',
     label: 'Serie repetida',
     hint: 'Un grupo que se repite N veces',
-    rail: 'var(--color-accent)',
     group: 'estructura',
-    icon: <Repeat2 className="h-4 w-4" aria-hidden />,
+    icon: <Repeat2 className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'rest',
     label: 'Descanso',
     hint: 'Pausa entre bloques',
-    rail: 'var(--color-warn)',
     group: 'estructura',
-    icon: <Coffee className="h-4 w-4" aria-hidden />,
+    icon: <Coffee className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'notes',
     label: 'Nota',
     hint: 'Indicación para el atleta',
-    rail: 'var(--color-text-faint)',
     group: 'estructura',
-    icon: <StickyNote className="h-4 w-4" aria-hidden />,
+    icon: <StickyNote className="h-[18px] w-[18px]" aria-hidden />,
   },
 ];
 
@@ -183,41 +179,31 @@ export function SessionStructurePanel({
                   {group === 'fase' ? 'Fases de la sesión' : 'Estructura'}
                 </p>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                  {KIND_PRESETS.filter((p) => p.group === group).map((p) => (
+                  {KIND_PRESETS.filter((preset) => preset.group === group).map((preset) => (
                     <button
-                      key={p.id}
+                      key={preset.id}
                       type="button"
                       onClick={() => {
-                        addBlock(p.id);
+                        addBlock(preset.id);
                         setAddOpen(false);
                       }}
-                      title={p.hint}
+                      title={preset.hint}
                       className={cn(
-                        'group/preset relative flex items-start gap-2 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2 pl-3.5 pr-2 text-left',
-                        'transition-[border-color,box-shadow,transform] duration-150 outline-none',
-                        'hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]',
+                        'group/preset flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left',
+                        'transition-[border-color,box-shadow] duration-150 outline-none',
+                        'hover:border-[color:var(--color-text-strong)]',
                         'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
-                        'active:scale-[0.98]',
                       )}
                     >
-                      {/* El MISMO carril de 3 px que tendrá la tarjeta: se ve qué creas. */}
-                      <span
-                        aria-hidden
-                        className="absolute left-0 top-0 h-full w-[3px]"
-                        style={{ background: p.rail }}
-                      />
-                      <span
-                        className="mt-0.5 shrink-0 text-[color:var(--color-text-strong)]"
-                        style={{ color: p.rail }}
-                      >
-                        {p.icon}
+                      <span className="shrink-0 text-[color:var(--color-text-strong)]">
+                        {preset.icon}
                       </span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
-                          {p.label}
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-xs font-bold leading-none text-[color:var(--color-text-strong)]">
+                          {preset.label}
                         </span>
-                        <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
-                          {p.hint}
+                        <span className="truncate text-2xs leading-none text-[color:var(--color-text-muted)]">
+                          {preset.hint}
                         </span>
                       </span>
                     </button>

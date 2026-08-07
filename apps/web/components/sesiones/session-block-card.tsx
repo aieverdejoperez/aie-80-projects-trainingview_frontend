@@ -3,7 +3,7 @@
 // CMP-R012.C001-EDITOR-BlockCard — tarjeta de un bloque de la sesión.
 // Patrón:
 //   1. Header (checkbox + label + acciones) clicable para expand/collapse.
-//   2. Body opcional con detail · steps · groups · preview (visualización).
+//   2. Body opcional con el árbol de nodos (o detail · steps · groups en los bloques viejos).
 // Tokens-only.
 
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
@@ -17,7 +17,7 @@ import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
 import { StructureSummary } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
-const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
+export const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
   warmup: 0.45,
   mainset: 1,
   block: 0.8,
@@ -33,16 +33,6 @@ const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   cooldown: 'Vuelta a la calma',
   rest: 'Descanso',
   notes: 'Resumen',
-};
-
-const TONE_VAR: Record<
-  NonNullable<NonNullable<SessionBlock['preview']>['bars']>[number]['tone'] & string,
-  string
-> = {
-  primary: 'var(--color-primary)',
-  accent: 'var(--color-accent)',
-  warn: 'var(--color-warn)',
-  training: 'var(--color-training)',
 };
 
 interface Props {
@@ -87,25 +77,8 @@ export function SessionBlockCard({ block, index, total }: Props) {
           : 'border-[color:var(--color-border)] shadow-[var(--shadow-sm)] hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-md)]',
       )}
     >
-      {/*
-        Carril de tipo de bloque. Lleva el color del DEPORTE, no un arcoíris de
-        tokens de marca: la sesión es de natación, así que su estructura se lee azul.
-        Lo que distingue calentamiento / principal / vuelta a la calma es la OPACIDAD,
-        de menos a más intensa, no seis colores que no significan nada entre sí.
-        `notes` (Resumen) no es entrenamiento y se queda en gris.
-      */}
-      <span
-        aria-hidden
-        className="absolute left-0 top-0 h-full w-[3px] transition-opacity duration-200"
-        style={
-          block.kind === 'notes'
-            ? { backgroundColor: 'var(--color-text-faint)' }
-            : { backgroundColor: sportColor, opacity: KIND_OPACITY[block.kind] }
-        }
-      />
-
       {/* Cabecera del bloque */}
-      <div className="relative flex items-center gap-2 pl-4 pr-3 py-1.5">
+      <div className="relative flex items-center gap-2 px-3 py-1.5">
         {/* Drag handle */}
         <span
           aria-hidden
@@ -290,61 +263,6 @@ export function SessionBlockCard({ block, index, total }: Props) {
                   </ul>
                 </div>
               ))}
-            </div>
-          )}
-
-          {block.preview && (
-            <div className="mt-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-                  {block.preview.title}
-                </h4>
-                {block.preview.subtitle && (
-                  <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
-                    {block.preview.subtitle}
-                  </span>
-                )}
-              </div>
-              {block.preview.bars && (
-                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 items-center">
-                  {block.preview.bars.map((bar) => {
-                    const color = bar.tone ? TONE_VAR[bar.tone] : 'var(--color-primary)';
-                    return (
-                      <div key={bar.label} className="contents group/bar">
-                        <div className="flex items-center gap-1.5 font-mono text-2xs text-[color:var(--color-text)]">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: color }}
-                            aria-hidden
-                          />
-                          <span className="font-semibold">{bar.label}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="relative h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]"
-                            role="progressbar"
-                            aria-valuenow={bar.value}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-label={`Zona ${bar.label}: ${bar.value}%`}
-                          >
-                            <div
-                              className="h-full rounded-full transition-[width,filter] duration-300 group-hover/bar:brightness-110"
-                              style={{
-                                width: `${bar.value}%`,
-                                background: color,
-                              }}
-                            />
-                          </div>
-                          <span className="w-10 text-right font-mono text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                            {bar.value}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           )}
         </div>
