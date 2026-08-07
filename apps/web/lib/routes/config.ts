@@ -383,15 +383,19 @@ export const routesConfig = {
                       kind: 'static',
                       analytics: 'app.planning.sessions.create',
                       children: {
-                        // Sin `slice` a proposito: la pantalla esta en construccion y
-                        // todavia no tiene el trio view/container/contract que exige
-                        // audit-route-slice. Lo declara su autor cuando el slice este
-                        // completo; aqui solo se registra el path para que exista
-                        // builder y nadie tenga que escribir el literal a mano.
+                        // Ya tiene el trio completo, asi que se declara el slice:
+                        // session-assistant-view.tsx (paso 1, selector de deporte del
+                        // Figma 17824-10135) + session-assistant-view-props.ts +
+                        // session-assistant-container.tsx, con los contratos de la
+                        // feature en planning/sessions/api/contracts/.
                         assistant: {
                           path: 'assistant',
                           kind: 'app-screen',
                           analytics: 'app.planning.sessions.create.assistant.view',
+                          slice: {
+                            feature: 'planning/sessions',
+                            screen: 'session-assistant',
+                          },
                         },
                       },
                     },
@@ -592,13 +596,34 @@ export const routesConfig = {
         // Atletas (modos entrenador/empresa). Base `/athletes` = "Todos".
         athletes: {
           path: 'athletes',
+          kind: 'app-screen',
           analytics: 'app.athletes.view',
+          slice: { feature: 'athletes', screen: 'athletes' },
           children: {
-            groups: { path: 'groups', analytics: 'app.athletes.groups.view' },
+            groups: {
+              path: 'groups',
+              kind: 'app-screen',
+              analytics: 'app.athletes.groups.view',
+              slice: { feature: 'athletes', screen: 'athlete-groups' },
+              children: {
+                // Detalle de un grupo: miembros, tabla del club y gestión.
+                byGroup: {
+                  path: '[groupId]',
+                  kind: 'app-screen',
+                  analytics: 'app.athletes.groups.detail.view',
+                  slice: { feature: 'athletes', screen: 'athlete-group-detail' },
+                  params: ['groupId'],
+                },
+              },
+            },
             requests: {
               path: 'requests',
+              kind: 'app-screen',
               analytics: 'app.athletes.requests.view',
+              slice: { feature: 'athletes', screen: 'athlete-requests' },
             },
+            // Sin `slice`: la pantalla de rendimiento del roster sigue pendiente. Se
+            // declara cuando exista su trío view/container/contract.
             performance: {
               path: 'performance',
               analytics: 'app.athletes.performance.view',

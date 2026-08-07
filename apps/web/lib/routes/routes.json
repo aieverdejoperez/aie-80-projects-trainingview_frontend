@@ -72,6 +72,7 @@
     "app.marketplace.purchases": "/marketplace/purchases",
     "app.athletes": "/athletes",
     "app.athletes.groups": "/athletes/groups",
+    "app.athletes.groups.byGroup": "/athletes/groups/[groupId]",
     "app.athletes.requests": "/athletes/requests",
     "app.athletes.performance": "/athletes/performance",
     "app.publicProfile": "/u",
@@ -350,7 +351,11 @@
     {
       "key": "app.season.bySeason.sessions.create.assistant",
       "path": "/season/[seasonSlug]/sessions/create/assistant",
-      "kind": "app-screen"
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-assistant"
+      }
     },
     {
       "key": "app.season.bySeason.privacy",
@@ -554,15 +559,39 @@
     },
     {
       "key": "app.athletes",
-      "path": "/athletes"
+      "path": "/athletes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athletes"
+      }
     },
     {
       "key": "app.athletes.groups",
-      "path": "/athletes/groups"
+      "path": "/athletes/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-groups"
+      }
+    },
+    {
+      "key": "app.athletes.groups.byGroup",
+      "path": "/athletes/groups/[groupId]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-group-detail"
+      }
     },
     {
       "key": "app.athletes.requests",
-      "path": "/athletes/requests"
+      "path": "/athletes/requests",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-requests"
+      }
     },
     {
       "key": "app.athletes.performance",
