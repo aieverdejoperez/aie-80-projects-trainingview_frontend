@@ -148,6 +148,72 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
   });
 
+  // Lo que fija este bloque es la diferencia entre "abrir la conversación con alguien"
+  // y "crear una conversación". Un backend que devuelva 201 siempre pasaría el primer
+  // test y fallaría los dos siguientes, que son los que importan: pulsar "Mensaje" dos
+  // veces no puede dejar al entrenador con dos hilos abiertos con la misma persona.
+  describe('POST threads — abrir conversación (buscar-o-crear)', () => {
+    it('devuelve 200 y el hilo EXISTENTE cuando ya hay conversación con esa persona', async () => {
+      const list = await threads.getThreads();
+      const dm = list.find((t) => t.kind === 'dm');
+      if (!dm) throw new Error('la fixture no tiene ningún hilo 1:1');
+
+      const { thread, created } = await threads.openThread({ participantId: dm.participant.id });
+
+      expect(created).toBe(false);
+      expect(thread.id).toBe(dm.id);
+      expect(() => threads.ThreadSchema.parse(thread)).not.toThrow();
+    });
+
+    it('crea (201) un hilo VACÍO cuando no había conversación con esa persona', async () => {
+      const { thread, created } = await threads.openThread({ participantId: 'ath-marta-ruiz' });
+
+      expect(created).toBe(true);
+      expect(thread.kind).toBe('dm');
+      // Vacío de verdad: sin último mensaje y sin no leídos.
+      expect(thread.lastMessage).toBeNull();
+      expect(thread.unreadCount).toBe(0);
+      expect(() => threads.ThreadSchema.parse(thread)).not.toThrow();
+    });
+
+    it('IDEMPOTENTE por participante: la segunda llamada devuelve el MISMO hilo con 200', async () => {
+      const participantId = 'ath-carlos-vidal';
+
+      const first = await threads.openThread({ participantId });
+      const second = await threads.openThread({ participantId });
+
+      expect(first.created).toBe(true);
+      expect(second.created).toBe(false);
+      expect(second.thread.id).toBe(first.thread.id);
+
+      // Y la bandeja tiene UNA sola conversación con esa persona, no dos.
+      const list = await threads.getThreads();
+      expect(list.filter((t) => t.id === first.thread.id)).toHaveLength(1);
+    });
+
+    it('el hilo recién abierto tiene histórico vacío, no 404', async () => {
+      const { thread } = await threads.openThread({ participantId: 'ath-nuria-gil' });
+      const page = await messages.getThreadMessages(thread.id);
+
+      expect(page.messages).toEqual([]);
+      expect(page.hasMore).toBe(false);
+    });
+
+    it('aparece en la bandeja y ésta sigue ordenada por updatedAtUtc descendente', async () => {
+      const { thread } = await threads.openThread({ participantId: 'ath-luis-prieto' });
+
+      const list = await threads.getThreads();
+      expect(list.some((t) => t.id === thread.id)).toBe(true);
+
+      const dates = list.map((t) => t.updatedAtUtc);
+      expect([...dates].sort().reverse()).toEqual(dates);
+    });
+
+    it('rechaza una petición sin participante antes de salir a la red', async () => {
+      await expect(threads.openThread({ participantId: '' })).rejects.toThrow();
+    });
+  });
+
   describe('POST read / typing', () => {
     it('read responde { ok: true }', async () => {
       await expect(messages.postThreadRead(firstThreadId)).resolves.toEqual({ ok: true });

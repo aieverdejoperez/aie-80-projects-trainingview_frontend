@@ -16,6 +16,7 @@
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -51,7 +52,17 @@ const TICK_MS = 1000 / SAMPLES_PER_SEC;
 
 export function MessagingContainer() {
   const queryClient = useQueryClient();
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+
+  /**
+   * `?thread=<id>` abre esa conversación al entrar.
+   *
+   * Es lo que hace que "Mensaje" desde la ficha de un atleta (Atletas) aterrice en la
+   * conversación con ESA persona y no en la primera de la bandeja. Se lee UNA vez, como
+   * valor inicial: a partir de ahí manda lo que el usuario pulse en la lista, y no se
+   * reescribe la URL en cada selección —la bandeja no es una pantalla por hilo—.
+   */
+  const initialThreadId = useSearchParams().get('thread');
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(initialThreadId);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<ThreadFilter>('all');
   const [draft, setDraft] = useState('');
@@ -83,9 +94,10 @@ export function MessagingContainer() {
       if (filter === 'unread' && thread.unreadCount === 0) return false;
       if (filter === 'groups' && thread.kind !== 'group') return false;
       if (!q) return true;
+      // Un hilo recién abierto no tiene último mensaje: se busca solo por el nombre.
       return (
         thread.participant.name.toLowerCase().includes(q) ||
-        thread.lastMessage.text.toLowerCase().includes(q)
+        (thread.lastMessage?.text.toLowerCase().includes(q) ?? false)
       );
     });
   }, [allThreads, filter, search]);

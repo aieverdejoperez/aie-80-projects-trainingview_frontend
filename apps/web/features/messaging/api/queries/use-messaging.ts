@@ -8,18 +8,27 @@
 //
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
-import { type InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import {
   MESSAGES_PAGE_SIZE,
   type MarkThreadReadResponse,
   type Message,
+  type OpenThreadRequest,
+  type OpenThreadResult,
   type SendMessageRequest,
   type ThreadMessagesResponse,
   type ThreadsResponse,
   getThreadMessages,
   getThreads,
+  openThread,
   postMessage,
   postThreadRead,
   postThreadTyping,
@@ -208,6 +217,36 @@ export function useMarkThreadReadMutation(options: UseMarkThreadReadMutationOpti
   return useMutation<MarkThreadReadResponse, unknown, { threadId: string }>({
     mutationFn: ({ threadId }) => postThreadRead(threadId),
     onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export interface UseOpenThreadMutationOptions {
+  onSuccess?: (result: OpenThreadResult, variables: OpenThreadRequest) => void;
+  onError?: (error: unknown, variables: OpenThreadRequest) => void;
+}
+
+/**
+ * Abrir la conversación con alguien (buscar-o-crear, ver `openThread`).
+ *
+ * `retry: false` A PROPÓSITO aunque el endpoint sea idempotente: reintentar solo
+ * retrasaría la navegación que el usuario está esperando. Si falla, quien llama lo
+ * dice y el usuario vuelve a pulsar — que es el mismo reintento, pero decidido por él.
+ *
+ * Invalida la bandeja SOLO cuando ha creado el hilo: si ya existía, la lista que hay
+ * en caché ya lo contiene y refrescarla sería una petición para no cambiar nada.
+ */
+export function useOpenThreadMutation(options: UseOpenThreadMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<OpenThreadResult, unknown, OpenThreadRequest>({
+    mutationFn: (body) => openThread(body),
+    retry: false,
+    onSuccess: (result, variables) => {
+      if (result.created) {
+        queryClient.invalidateQueries({ queryKey: messagingKeys.threads() });
+      }
+      options.onSuccess?.(result, variables);
+    },
     onError: options.onError,
   });
 }

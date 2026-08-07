@@ -192,7 +192,7 @@ function ThreadListPane({
 }
 
 /** Icono que precede a la vista previa según el tipo del último mensaje. */
-const PREVIEW_ICON: Record<Thread['lastMessage']['kind'], string | null> = {
+const PREVIEW_ICON: Record<NonNullable<Thread['lastMessage']>['kind'], string | null> = {
   text: null,
   image: 'image',
   voice: 'mic',
@@ -211,7 +211,10 @@ function ThreadRow({
 }) {
   const t = useDict(MESSAGING_DICTIONARIES);
   const { participant, lastMessage } = thread;
-  const previewIcon = PREVIEW_ICON[lastMessage.kind];
+  // Hilo recién abierto desde otra pantalla: existe pero nadie ha escrito aún. La fila
+  // lo dice con palabras en vez de dejar la línea de vista previa en blanco, que se
+  // leería como "se ha perdido el último mensaje".
+  const previewIcon = lastMessage ? PREVIEW_ICON[lastMessage.kind] : null;
 
   return (
     <button
@@ -248,10 +251,10 @@ function ThreadRow({
           )}
         </span>
         <span className="flex min-w-0 items-center gap-1.5">
-          {lastMessage.fromMe && (
+          {lastMessage?.fromMe && (
             // Doble check en GRIS. En el Figma era verde chillón y competía con todo.
             <Icon
-              name={lastMessage.readByPeer ? 'check-double' : 'check'}
+              name={lastMessage?.readByPeer ? 'check-double' : 'check'}
               size={13}
               className="shrink-0 text-[color:var(--color-label)]"
             />
@@ -264,7 +267,7 @@ function ThreadRow({
             />
           )}
           <Text as="span" size="xs" className="truncate text-[color:var(--color-label)]">
-            {lastMessage.text}
+            {lastMessage ? lastMessage.text : t.thread_empty_preview}
           </Text>
         </span>
       </span>

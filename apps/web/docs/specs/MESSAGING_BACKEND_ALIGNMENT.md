@@ -56,6 +56,7 @@ JSON fijo. Consecuencias prácticas:
 | Método | Ruta | Para qué |
 |---|---|---|
 | `GET` | `messaging/threads` | Bandeja: lista de conversaciones |
+| `POST` | `messaging/threads` | Abrir la conversación con alguien (buscar-o-crear) |
 | `GET` | `messaging/threads/{threadId}/messages` | Histórico paginado de un hilo |
 | `POST` | `messaging/threads/{threadId}/messages` | Enviar (idempotente) |
 | `POST` | `messaging/threads/{threadId}/read` | Marcar el hilo como leído |
@@ -96,6 +97,53 @@ usuario autenticado, **ordenadas por `updatedAtUtc` descendente**.
   }
 ]
 ```
+
+**`lastMessage` puede ser `null`.** Un hilo recién abierto con `POST
+messaging/threads` (§3.1-bis) existe y todavía no tiene ningún mensaje. Se manda
+`null`, no un mensaje con el texto en blanco: un mensaje inventado obliga a rellenar
+`senderId` y `sentAtUtc` con datos que no existen, y el cliente los pinta (la fila
+enseñaría la hora de envío de un mensaje que nadie mandó). Con `null` la bandeja
+escribe "Sin mensajes todavía".
+
+### 3.1-bis `POST messaging/threads` — abrir la conversación con alguien
+
+```jsonc
+// Petición
+{ "participantId": "ath-ana-serrano" }
+```
+
+**Respuesta: el hilo**, con el shape de §3.1.
+
+- `200` si **ya existía** una conversación con esa persona → devuelve **esa**.
+- `201` si **no existía** → la crea vacía (`lastMessage: null`, `unreadCount: 0`).
+
+**Es buscar-o-crear, no crear.** El botón que lo dispara es "Mensaje" en la ficha de
+un atleta (`/athletes`) y en la cabecera de una conversación: quien pulsa sabe **a
+quién** quiere escribir, nunca en qué hilo. Antes de este endpoint el frontend sólo
+sabía listar hilos y pedir uno por `threadId`, así que no había forma de contestar
+"¿cuál es el hilo con esta persona?" y el botón no podía funcionar.
+
+**Idempotencia por participante — es el requisito, no un extra.** Índice único por
+`(usuario autenticado, participante)`. Sin él, pulsar dos veces —doble clic, volver
+atrás y repetir, dos pestañas— abre **dos conversaciones con la misma persona**: la
+bandeja enseña dos filas idénticas y los mensajes se reparten entre ambas sin forma
+de unirlas después. Es el mismo problema que resuelve `clientMessageId` en el envío
+(§4), un nivel más arriba.
+
+**Abrir no es actividad.** Con `200`, no toques `updatedAtUtc` ni `unreadCount`:
+mirar una conversación no la sube en la bandeja (para marcarla leída está
+`POST .../read`, que es una acción distinta y explícita).
+
+**Sobre `participantId`.** Es el id de la otra persona *tal como la conoce el
+cliente*: hoy el que devuelve `GET athletes` (el roster del entrenador). El servidor
+lo resuelve contra su directorio de usuarios. Si prefieres exigir el `userId`, hay
+que exponerlo en `GET athletes` — hoy `AthleteSummary` no lo trae, y el frontend no
+puede inventárselo. Dilo y se cambia el contrato.
+
+**Grupos, todavía no.** Este endpoint abre hilos `dm`. Un hilo de grupo (`kind:
+"group"`) tiene N participantes y debe quedar ligado al grupo para que entrar y salir
+del club cambie quién lo recibe; eso es otra conversación. Por eso "Mensaje al grupo"
+en el detalle de grupo sigue sin cablear.
 
 **Ojo con `updatedAtUtc`:** no es decorativo. Mientras no exista el canal en vivo, el
 frontend sondea esta lista y usa el cambio de `updatedAtUtc` del hilo abierto como
@@ -362,6 +410,10 @@ Orden recomendado (cada paso es útil por sí solo):
 
 1. **`GET messaging/threads`** → la bandeja izquierda deja de ser mock. Se ve enseguida
    si `updatedAtUtc`, `unreadCount` y `lastMessage` están bien.
+1-bis. **`POST messaging/threads`** → el botón "Mensaje" de la ficha de un atleta abre
+   la conversación de verdad. **Verifica aquí la idempotencia por participante**:
+   llama dos veces con el mismo `participantId` y comprueba que la segunda responde
+   `200` con el mismo `id` de hilo, no `201` con otro.
 2. **`GET …/messages`** → la conversación es real. Aquí se valida la paginación.
 3. **`POST …/messages`** → enviar de verdad. **Verifica la idempotencia aquí**, no
    después: manda dos veces el mismo `clientMessageId` y comprueba que sólo hay un
@@ -406,6 +458,8 @@ Al probar un endpoint sin sesión: **401 = existe · 404 = no desplegado · 500 
 | `waveform` submuestreada en servidor | Si no, hay que descargar el audio entero para pintar 40 barritas |
 | Paginación hacia atrás con cursor opaco, no `page`/`offset` | Un chat crece por el final: con offset, cada mensaje nuevo desplaza todas las páginas |
 | `clientMessageId` obligatorio | Sin él no hay reintento seguro ni burbuja optimista — §4 |
+| `POST messaging/threads` es buscar-o-crear (200/201) y no crear (201 siempre) | Quien pulsa "Mensaje" sabe a quién escribe, no en qué hilo; sin idempotencia por participante, dos clics = dos conversaciones con la misma persona — §3.1-bis |
+| `lastMessage` nullable | Un hilo recién abierto no tiene mensajes; fabricar uno vacío obliga a inventar `senderId` y `sentAtUtc`, y esos datos se pintan — §3.1 |
 | `thread.updated` manda el hilo entero | Un parche parcial exige reglas de fusión compartidas y se desincroniza |
 | Typing con TTL en vez de evento de "ha parado" | El evento de parada es el que se pierde y deja el indicador colgado |
 | SSE en vez de WebSocket | El tráfico es unidireccional; SSE es HTTP normal y atraviesa la infraestructura sin tocar nada |
@@ -417,8 +471,10 @@ Al probar un endpoint sin sesión: **401 = existe · 404 = no desplegado · 500 
 
 - **Subida de adjuntos** (`POST messaging/uploads`) — §5.
 - **Grabación real de voz**: falta `MediaRecorder` + permisos. El flujo de UI está.
-- **Crear un hilo nuevo** desde cero: hoy se responde a hilos existentes. Falta
-  `POST messaging/threads`.
+- **Hilos de GRUPO desde cero**: `POST messaging/threads` (§3.1-bis) abre hilos `dm`
+  con una persona. Un hilo de grupo necesita quedar ligado al grupo (altas y bajas
+  cambian quién lo recibe) y eso está sin decidir — por eso "Mensaje al grupo" en el
+  detalle de grupo sigue sin cablear.
 - **Buscar dentro de una conversación**: el botón está en la cabecera, sin endpoint.
 - **Silenciar / archivar**: `muted` se lee pero no hay endpoint para cambiarlo.
 - **Traducciones**: el diccionario cae a español en los 7 idiomas (deuda TV-559).

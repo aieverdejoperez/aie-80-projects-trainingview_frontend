@@ -101,7 +101,14 @@ const byClientMessageId: Record<string, MockMessage> = {};
 
 /** Histórico completo de un hilo, ascendente. Fixture rebasado + lo enviado en sesión. */
 function fullHistory(threadId: string): { currentUserId: string; messages: MockMessage[] } | null {
-  const bucket = messagesByThread[threadId];
+  // Un hilo abierto con `POST messaging/threads` no está en la fixture y su histórico
+  // es legítimamente VACÍO. No se escribe en `messagesByThread` (es el módulo JSON
+  // importado, y mutarlo filtraría estado de un test a otro): se resuelve aquí.
+  const bucket =
+    messagesByThread[threadId] ??
+    (openedThreads.some((t) => t.id === threadId)
+      ? { currentUserId: 'usr-me', messages: [] as MockMessage[] }
+      : undefined);
   if (!bucket) return null;
   const base = rebase(bucket);
   const merged = [...base.messages, ...(sentByThread[threadId] ?? [])];
@@ -123,9 +130,142 @@ function applyPeerReads(messages: MockMessage[]): MockMessage[] {
   });
 }
 
+// ─── Abrir conversación (POST messaging/threads) ─────────────────────────────
+
+interface MockThread {
+  id: string;
+  kind: string;
+  participant: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarUrl?: string | null;
+    roleLabel: string | null;
+    verifiedLabel: string | null;
+    online: boolean;
+    presenceLabel: string | null;
+  };
+  lastMessage: unknown;
+  unreadCount: number;
+  muted: boolean;
+  updatedAtUtc: string;
+}
+
+const fixtureThreads = threadsFx as unknown as MockThread[];
+
+/**
+ * Hilos abiertos durante la sesión con `POST messaging/threads`. En memoria y se
+ * pierden al recargar, como corresponde a un mock; lo que NO se pierde dentro de la
+ * sesión es la asociación participante → hilo, que es justo lo que hace que pulsar
+ * "Mensaje" dos veces devuelva la misma conversación en vez de abrir otra.
+ */
+const openedThreads: MockThread[] = [];
+
+/**
+ * Directorio mínimo del mock: id de atleta del roster → id de usuario de mensajería.
+ *
+ * En el backend real esta traducción no existe como tabla aparte: el servidor sabe
+ * qué usuario hay detrás de un atleta. Aquí hace falta porque las dos fixtures son
+ * independientes (y tienen que serlo: `features/messaging` no puede importar de
+ * `features/athletes`, guard B1). Con dos entradas basta para poder probar LAS DOS
+ * ramas del endpoint: Ana y Javier ya tienen hilo → 200; cualquier otro atleta →
+ * 201 y hilo nuevo.
+ */
+const PARTICIPANT_ALIAS: Record<string, string> = {
+  'ath-ana-serrano': 'usr-ana',
+  'ath-javier-martinez': 'usr-javier',
+};
+
+/**
+ * Nombre a partir del id (`ath-marta-ruiz` → "Marta Ruiz").
+ *
+ * Es una muleta DEL MOCK y sólo del mock: el cliente no manda el nombre a propósito
+ * (ver `OpenThreadRequestSchema`), así que sin directorio no hay de dónde sacarlo.
+ * El backend real lo lee de su tabla de usuarios y esta función desaparece.
+ */
+function humanizeParticipantId(participantId: string): string {
+  const words = participantId
+    .replace(/^(ath|usr|grp)-/, '')
+    .split('-')
+    .filter(Boolean);
+  if (words.length === 0) return participantId;
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function initialsOf(name: string): string {
+  return name
+    .split(' ')
+    .slice(0, 2)
+    .map((p) => p.charAt(0))
+    .join('')
+    .toUpperCase();
+}
+
+/**
+ * Todos los hilos que el mock conoce ahora mismo: fixture (rebasada) + abiertos en
+ * esta sesión, ordenados por `updatedAtUtc` descendente como manda el contrato.
+ */
+function allThreads(): MockThread[] {
+  return [...openedThreads, ...rebase(fixtureThreads)].sort((a, b) =>
+    b.updatedAtUtc.localeCompare(a.updatedAtUtc),
+  );
+}
+
 export const messagingHandlers = [
   // GET messaging/threads → Thread[]
-  http.get(`${API}/messaging/threads`, () => HttpResponse.json(rebase(threadsFx))),
+  http.get(`${API}/messaging/threads`, () => HttpResponse.json(allThreads())),
+
+  // POST messaging/threads → abrir la conversación con alguien (BUSCAR-O-CREAR).
+  // 200 con el hilo existente · 201 con el recién creado. Es la semántica de verdad,
+  // no un 201 fijo: un 201 siempre haría pasar por bueno un backend que abre una
+  // conversación nueva cada vez que se pulsa el botón.
+  http.post(`${API}/messaging/threads`, async ({ request }) => {
+    const body = (await request.json()) as { participantId?: string };
+    const raw = body.participantId?.trim();
+    if (!raw) {
+      // Sin participante no hay conversación que abrir. 400, no 500.
+      return HttpResponse.json({ message: 'participantId is required' }, { status: 400 });
+    }
+
+    // El servidor resuelve el id recibido a la persona que conoce (ver el comentario
+    // de PARTICIPANT_ALIAS): el cliente manda el id con el que la conoce él.
+    const participantId = PARTICIPANT_ALIAS[raw] ?? raw;
+
+    const existing = allThreads().find((t) => t.participant.id === participantId);
+    if (existing) {
+      // 200 y el hilo TAL CUAL: abrir una conversación no la marca como actividad,
+      // así que ni se toca `updatedAtUtc` ni se resetean los no leídos (para eso
+      // está POST .../read, que es una acción distinta y explícita).
+      return HttpResponse.json(existing, { status: 200 });
+    }
+
+    const name = humanizeParticipantId(participantId);
+    const created: MockThread = {
+      id: `thr-${participantId}`,
+      kind: 'dm',
+      participant: {
+        id: participantId,
+        name,
+        initials: initialsOf(name),
+        avatarUrl: null,
+        roleLabel: null,
+        verifiedLabel: null,
+        online: false,
+        presenceLabel: null,
+      },
+      // Hilo vacío: nadie ha escrito todavía. Ver el porqué de `null` en el contrato.
+      lastMessage: null,
+      unreadCount: 0,
+      muted: false,
+      updatedAtUtc: new Date().toISOString(),
+    };
+    // Su histórico existe y está VACÍO desde este momento (lo resuelve
+    // `fullHistory`): sin eso, entrar en la conversación recién abierta devolvería
+    // 404 y parecería rota justo después de crearla.
+    openedThreads.unshift(created);
+
+    return HttpResponse.json(created, { status: 201 });
+  }),
 
   // GET messaging/threads/:threadId/messages?limit&before → página del histórico
   http.get(`${API}/messaging/threads/:threadId/messages`, ({ params, request }) => {
