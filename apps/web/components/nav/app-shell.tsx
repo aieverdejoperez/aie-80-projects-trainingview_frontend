@@ -6,7 +6,7 @@ import { NotifPanel } from '@/components/nav/notif-panel';
 import { TopNav } from '@/components/nav/top-nav';
 import { useMeProfileQuery } from '@/features/account/api/queries';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
-import { SikuGlobalWidget } from '@/features/siku/components/siku-global-widget';
+import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessTokenExpiresAt } from '@/lib/auth/session';
 import { usePathname } from 'next/navigation';
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenAvMenu={setAvAnchor}
       />
 
-      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-surface)]">
+      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-surface)] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
         <div className="px-4 py-5 lg:px-6">{children}</div>
       </main>
 
@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         anchor={avAnchor}
         onClose={() => setAvAnchor(null)}
       />
-      <SikuGlobalWidget />
+      <SikuPlanChat />
     </div>
   );
 }

@@ -32,7 +32,8 @@
     "code": "strength",
     "name": "Fuerza",
     "isActive": true,
-    "colorHex": "#7C4F35"
+    "colorHex": "#7C4F35",
+    "type": "Generica"
   },
   {
     "id": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",

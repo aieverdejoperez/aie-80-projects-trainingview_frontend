@@ -120,10 +120,11 @@ export function TopNav({
   const avRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <header
-      className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
-      data-component-id="CMP-R007-NAV-TopNav"
-    >
+    <>
+      <header
+        className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
+        data-component-id="CMP-R007-NAV-TopNav"
+      >
       {/* FILA 1 — logo · secciones primarias · acciones */}
       <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
         <Link
@@ -137,7 +138,7 @@ export function TopNav({
 
         {/* Secciones primarias — centradas, scroll horizontal si no caben */}
         <nav
-          className="flex flex-1 items-center justify-center"
+          className="hidden md:flex flex-1 items-center justify-center"
           aria-label="Navegación principal"
           data-component-id="CMP-R007-NAV-Primary"
         >
@@ -153,6 +154,8 @@ export function TopNav({
             ))}
           </ul>
         </nav>
+
+        <div className="flex-1 md:hidden" />
 
         {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
         <div className="flex shrink-0 items-center gap-2">
@@ -199,6 +202,23 @@ export function TopNav({
         </div>
       )}
     </header>
+
+      {/* MOBILE BOTTOM NAV */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] md:hidden"
+        aria-label="Navegación principal móvil"
+        data-component-id="CMP-R007-NAV-MobileBottom"
+      >
+        {sections.map((section) => (
+          <PrimaryItem
+            key={section.id}
+            section={section}
+            active={active?.id === section.id}
+            onClick={() => router.push(resolveNavRoute(section.route))}
+          />
+        ))}
+      </nav>
+    </>
   );
 }
 
@@ -280,8 +300,7 @@ function PrimaryItem({
       />
       <span
         className={cn(
-          // Móvil: solo el icono (el texto se oculta para que las secciones quepan).
-          'hidden whitespace-nowrap text-2xs leading-none sm:block',
+          'whitespace-nowrap text-2xs leading-none',
           active
             ? 'font-bold text-[color:var(--color-text-strong)]'
             : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
