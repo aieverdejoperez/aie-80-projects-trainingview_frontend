@@ -690,7 +690,7 @@ function BrowseStep({
             TIPO
           </span>
           <div className="flex items-center justify-between">
-            {TIPOS.map((t) => {
+            {TIPOS.filter((t) => t.block === 'deportiva').map((t) => {
               const isSelected = selectedTipo === t.id;
               const IconComp = t.icon;
               return (

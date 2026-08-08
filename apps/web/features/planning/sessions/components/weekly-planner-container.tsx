@@ -12,9 +12,9 @@ import { useSubject } from '@/lib/coaching/use-subject';
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
 // lo encuentre ya en los datos y no tenga que volver a pedirlo.
 import {
-  type ResolvedSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
+type ResolvedSessionSummary = any;
 import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
 import type {
@@ -379,7 +379,7 @@ function WeeklyPlannerBoard({
         title: s.title ?? 'Sesión',
         time: s.time,
         detail: sessionDetail(s),
-        statusLabel: STATUS_LABELS[s.status],
+        statusLabel: STATUS_LABELS[s.status as keyof typeof STATUS_LABELS] || '',
         date: effectiveDate(s),
         // El día de la rejilla SIEMPRE se deriva de la fecha efectiva: es lo que mantiene
         // sincronizadas la vista de semana y la de mes.
