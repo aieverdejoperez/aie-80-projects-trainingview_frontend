@@ -96,6 +96,12 @@ export function useCreateSessionMutation(options: UseCreateSessionMutationOption
       void queryClient.invalidateQueries({
         queryKey: ['session-detail', data.id],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendar'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'day'],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -119,6 +125,12 @@ export function useUpdateSessionMutation(options: UseUpdateSessionMutationOption
       });
       void queryClient.invalidateQueries({
         queryKey: ['session-detail', data.id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendar'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'day'],
       });
       options.onSuccess?.(data);
     },
@@ -147,6 +159,12 @@ export function useDeleteSessionMutation(options: UseDeleteSessionMutationOption
       });
       void queryClient.invalidateQueries({
         queryKey: ['session-detail', id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendar'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'day'],
       });
       options.onSuccess?.(id);
     },
