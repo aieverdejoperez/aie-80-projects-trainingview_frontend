@@ -21,8 +21,6 @@
 import { SELF, type Subject, subjectKey } from '@/lib/coaching/subject';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { CALENDAR_QUERY_KEY } from '../../../activities/api/queries/use-activities';
-
 import {
   type PlanDetailResponse,
   type PlanUpdateRequest,
@@ -149,8 +147,6 @@ export function useSeasonListQuery(userId: string | null = null) {
     queryKey: userId ? seasonListKey(userId) : [...SEASON_LIST_KEY, 'anonymous'],
     queryFn: getSeasonList,
     staleTime: 30 * 1000,
-    // El endpoint identifica al usuario por la sesión autenticada; no es
-    // necesario consultar auth/me antes de cargar sus temporadas.
     enabled: true,
   });
 }
@@ -373,10 +369,9 @@ interface UseCycleActionOptions<TData> {
 function useInvalidatePlan(planId: string, seasonId?: string) {
   const queryClient = useQueryClient();
   return () => {
-    void queryClient.invalidateQueries({ queryKey: planDetailKey(planId) });
+    // Por PREFIJO: el CRUD de ciclos no sabe de qué sujeto es el plan que acaba de
+    // tocar, y no hace falta que lo sepa — se refrescan todos los que hubiera.
     void queryClient.invalidateQueries({ queryKey: planDetailKeyPrefix(planId) });
-    void queryClient.invalidateQueries({ queryKey: [CALENDAR_QUERY_KEY] });
-    void queryClient.invalidateQueries({ queryKey: ['planning', 'activities'] });
     if (seasonId) {
       void queryClient.invalidateQueries({ queryKey: activePlanKeyPrefix(seasonId) });
     }
