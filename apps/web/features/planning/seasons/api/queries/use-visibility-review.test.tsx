@@ -15,7 +15,11 @@ const { review } = vi.hoisted(() => ({
         activities: [
           { activity_id: 'activity-1', name: 'Rodaje', state: 'public' },
           { activity_id: 'activity-2', name: 'Series', state: 'private' },
-          { activity_id: 'activity-3', name: 'Incoherente', state: 'unresolved' },
+          {
+            activity_id: 'activity-3',
+            name: 'Incoherente',
+            state: 'unresolved',
+          },
         ],
       },
     ],
@@ -40,7 +44,9 @@ function wrapper(queryClient: QueryClient) {
 
 describe('visibility review queries', () => {
   it('uses the training visibility key and retains activity details', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     const { result } = renderHook(
       () =>
         useVisibilityReviewQuery({
@@ -66,7 +72,9 @@ describe('visibility review queries', () => {
   });
 
   it('invalidates every affected consumer after reset', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false } },
+    });
     const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
     const { result } = renderHook(
       () =>

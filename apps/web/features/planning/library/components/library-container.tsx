@@ -160,8 +160,8 @@ export function LibraryContainer() {
   const sessionsQuery = useLibrarySessionsQuery();
   const catalogQuery = useLibraryQuery();
   const templatesQuery = usePlanningTemplatesQuery();
-  const sportsQuery = useSportsQuery('historical');
-  const disciplinesQuery = useSportDisciplinesQuery('selectable');
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
   const { data: seasonData } = useSeasonListQuery();
   const apply = useApplyPlanningTemplateMutation();
 
@@ -379,7 +379,7 @@ export function LibraryContainer() {
     const all = sessionsQuery.data?.sessions ?? [];
     const counts = new Map<string, number>();
     for (const session of all) {
-      for (const code of new Set(session.activities.map((a: LibraryActivity) => a.sport))) {
+      for (const code of new Set(session.activities.map((a) => a.sport))) {
         counts.set(code, (counts.get(code) ?? 0) + 1);
       }
     }

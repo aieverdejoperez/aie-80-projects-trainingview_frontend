@@ -16,7 +16,11 @@ describe('visibility review contracts', () => {
           activities: [
             { activity_id: 'activity-1', name: 'Rodaje', state: 'public' },
             { activity_id: 'activity-2', name: 'Series', state: 'private' },
-            { activity_id: 'activity-3', name: 'Incoherente', state: 'unresolved' },
+            {
+              activity_id: 'activity-3',
+              name: 'Incoherente',
+              state: 'unresolved',
+            },
           ],
         },
       ],

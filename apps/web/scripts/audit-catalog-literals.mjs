@@ -53,6 +53,12 @@ const EXCEPCIONES_HEREDADAS = [
   // `SPORTS_WITH_DATA`: subconjunto de deportes con datos de rendimiento, escrito a mano
   // para filtrar el selector de la vista de performance.
   'features/performance/components/performance-view.tsx',
+  // `CalendarSport`: unión de presentación con las 8 disciplinas que el calendario sabe
+  // colorear, mientras el DTO real ya viaja con `sportDisciplineId`.
+  'features/planning/calendar/components/calendar-view-props.ts',
+  // `session-detail-contract.ts` ya NO replica el catálogo: excepción retirada el
+  // 2026-08-04. La lista solo puede encoger.
+  'components/planning/calendar/new-session-modal.tsx',
   // `EventSportSchema`: enum zod de los 5 deportes admitidos en eventos de social training.
   'features/social-training/events/api/contracts/events.contract.ts',
   // `GroupSportSchema`: enum zod de los 5 deportes válidos para un grupo de entrenamiento.

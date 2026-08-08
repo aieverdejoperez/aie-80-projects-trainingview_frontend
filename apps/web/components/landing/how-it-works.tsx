@@ -3,7 +3,13 @@
 
 import { Icon, type IconName, SectionHeader, SectionShell } from '@/shared/ui';
 
-const STEPS: { number: string; icon: IconName; title: string; desc: string; time: string }[] = [
+const STEPS: {
+  number: string;
+  icon: IconName;
+  title: string;
+  desc: string;
+  time: string;
+}[] = [
   {
     number: '01',
     icon: 'link',
@@ -60,7 +66,7 @@ export function HowItWorks() {
                     className="text-[color:var(--color-text-strong)]"
                   />
                 </span>
-                <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-strong)]">
+                <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-2xs font-semibold text-[var(--color-primary-deep)]">
                   {step.time}
                 </span>
               </div>

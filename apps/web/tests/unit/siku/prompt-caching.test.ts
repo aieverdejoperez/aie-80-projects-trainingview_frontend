@@ -28,12 +28,26 @@ function ctx(overrides?: Partial<SikuContext>): SikuContext {
   };
 }
 
-const CASES: Array<{ surface: SikuSurface; context: SikuContext; memory?: string }> = [
+const CASES: Array<{
+  surface: SikuSurface;
+  context: SikuContext;
+  memory?: string;
+}> = [
   { surface: 'session_generator', context: ctx() },
   { surface: 'session_generator', context: ctx({ sport: 'running' }) },
-  { surface: 'plan_mutator', context: ctx({ surface: 'plan_mutator', sport: 'running' }) },
-  { surface: 'monitoring_reader', context: ctx({ surface: 'monitoring_reader' }) },
-  { surface: 'session_generator', context: ctx(), memory: '## Memoria\n- prefiere crol' },
+  {
+    surface: 'plan_mutator',
+    context: ctx({ surface: 'plan_mutator', sport: 'running' }),
+  },
+  {
+    surface: 'monitoring_reader',
+    context: ctx({ surface: 'monitoring_reader' }),
+  },
+  {
+    surface: 'session_generator',
+    context: ctx(),
+    memory: '## Memoria\n- prefiere crol',
+  },
 ];
 
 describe('buildSystemPromptParts — troceado byte-idéntico', () => {
@@ -63,7 +77,10 @@ describe('buildSystemPromptParts — troceado byte-idéntico', () => {
 
 // ─── Adapters ──────────────────────────────────────────────────────────────────────
 
-function captureAnthropic(): { client: Anthropic; requests: Array<Record<string, unknown>> } {
+function captureAnthropic(): {
+  client: Anthropic;
+  requests: Array<Record<string, unknown>>;
+} {
   const requests: Array<Record<string, unknown>> = [];
   const client = {
     messages: {
@@ -110,7 +127,10 @@ describe('AnthropicProvider — prompt caching', () => {
     const sys = requests[0]?.system as Array<Record<string, unknown>>;
     expect(Array.isArray(sys)).toBe(true);
     expect(sys).toHaveLength(2);
-    expect(sys[0]).toMatchObject({ type: 'text', cache_control: { type: 'ephemeral' } });
+    expect(sys[0]).toMatchObject({
+      type: 'text',
+      cache_control: { type: 'ephemeral' },
+    });
     expect(sys[0]?.text).toBe(parts.staticPrefix);
     // El bloque volátil va SIN cache_control.
     expect(sys[1]).toMatchObject({ type: 'text', text: parts.volatile });
@@ -125,7 +145,10 @@ describe('AnthropicProvider — prompt caching', () => {
 });
 
 describe('OpenAiCompatibleProvider — sin cache_control', () => {
-  function captureOpenAi(): { client: OpenAI; requests: Array<Record<string, unknown>> } {
+  function captureOpenAi(): {
+    client: OpenAI;
+    requests: Array<Record<string, unknown>>;
+  } {
     const requests: Array<Record<string, unknown>> = [];
     const client = {
       chat: {
@@ -133,7 +156,9 @@ describe('OpenAiCompatibleProvider — sin cache_control', () => {
           create: async (params: Record<string, unknown>) => {
             requests.push(params);
             return (async function* () {
-              yield { choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] };
+              yield {
+                choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }],
+              };
             })();
           },
         },
@@ -147,7 +172,10 @@ describe('OpenAiCompatibleProvider — sin cache_control', () => {
     const { client, requests } = captureOpenAi();
     await new OpenAiCompatibleProvider(client).streamTurn(baseParams(parts));
 
-    const messages = requests[0]?.messages as Array<{ role: string; content: string }>;
+    const messages = requests[0]?.messages as Array<{
+      role: string;
+      content: string;
+    }>;
     expect(messages[0]?.role).toBe('system');
     expect(messages[0]?.content).toBe(joinSystemParts(parts));
     // El string no lleva estructura de caché (es texto plano).

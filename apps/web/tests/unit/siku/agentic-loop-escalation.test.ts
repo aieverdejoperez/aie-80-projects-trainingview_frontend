@@ -73,7 +73,12 @@ function toolUseMessage(input: unknown): Anthropic.Message {
     role: 'assistant',
     model: 'mock',
     content: [
-      { type: 'tool_use', id: `tu_${toolUseSeq}`, name: 'session.generate', input },
+      {
+        type: 'tool_use',
+        id: `tu_${toolUseSeq}`,
+        name: 'session.generate',
+        input,
+      },
     ] as Anthropic.ContentBlock[],
     stop_reason: 'tool_use',
     stop_sequence: null,
@@ -126,7 +131,9 @@ interface LoopRun {
 async function runLoop(script: Anthropic.Message[]): Promise<LoopRun> {
   const { anthropic, modelsUsed } = mockAnthropic(script);
   const events: SSEEvent[] = [];
-  const writer = { send: (event: SSEEvent) => events.push(event) } as unknown as SSEWriter;
+  const writer = {
+    send: (event: SSEEvent) => events.push(event),
+  } as unknown as SSEWriter;
   let summary: SikuTurnSummary | null = null;
 
   await runSikuLoop({
@@ -179,7 +186,11 @@ describe('agentic loop — escalado T1→T2 (Router v2 §6.1)', () => {
     // Rondas 1-2 (T1, aún sin escalar): sin flag. Rondas 3-4 (ya escalado): flag true.
     expect(metadata[0]).not.toHaveProperty('escalated');
     expect(metadata[1]).not.toHaveProperty('escalated');
-    expect(metadata[2]).toMatchObject({ escalated: true, tier: 'T2', model: T2_MODEL });
+    expect(metadata[2]).toMatchObject({
+      escalated: true,
+      tier: 'T2',
+      model: T2_MODEL,
+    });
     expect(metadata[3]).toMatchObject({ escalated: true, tier: 'T2' });
   });
 
@@ -192,7 +203,11 @@ describe('agentic loop — escalado T1→T2 (Router v2 §6.1)', () => {
     ]);
 
     expect(run.modelsUsed).toEqual([T1_MODEL, T1_MODEL, T2_MODEL, T2_MODEL]);
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T2_MODEL, escalated: true });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T2_MODEL,
+      escalated: true,
+    });
   });
 
   it('1 solo fallo NO escala: el modelo se autocorrige en el mismo tier', async () => {
@@ -203,7 +218,11 @@ describe('agentic loop — escalado T1→T2 (Router v2 §6.1)', () => {
     ]);
 
     expect(run.modelsUsed).toEqual([T1_MODEL, T1_MODEL, T1_MODEL]);
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T1_MODEL, escalated: false });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T1_MODEL,
+      escalated: false,
+    });
     expect(run.events.filter((e) => e.type === 'metadata').at(-1)).not.toHaveProperty('escalated');
   });
 
@@ -217,6 +236,10 @@ describe('agentic loop — escalado T1→T2 (Router v2 §6.1)', () => {
     ]);
 
     expect(run.modelsUsed).toEqual([T1_MODEL, T1_MODEL, T2_MODEL, T2_MODEL, T2_MODEL]);
-    expect(run.summary).toMatchObject({ tier: 'T1', model: T2_MODEL, escalated: true });
+    expect(run.summary).toMatchObject({
+      tier: 'T1',
+      model: T2_MODEL,
+      escalated: true,
+    });
   });
 });

@@ -41,7 +41,12 @@ const LOAD: AthleteLoad = {
   ramp_rate: 4.2,
   sessions_7d: 5,
   tss_7d: 420,
-  last_session: { date: '2026-07-04', sport: 'swimming', tss: 80, duration_min: 60 },
+  last_session: {
+    date: '2026-07-04',
+    sport: 'swimming',
+    tss: 80,
+    duration_min: 60,
+  },
 };
 
 describe('saveAthleteLoad — UPSERT del snapshot', () => {
@@ -98,7 +103,12 @@ describe('getLatestAthleteLoad — lectura de la carga más reciente', () => {
         ramp_rate: 4.2,
         sessions_7d: 5,
         tss_7d: 420,
-        last_session: { date: '2026-07-04', sport: 'swimming', tss: 80, duration_min: 60 },
+        last_session: {
+          date: '2026-07-04',
+          sport: 'swimming',
+          tss: 80,
+          duration_min: 60,
+        },
       },
     ]);
     const result = await getLatestAthleteLoad('user-1', pool);

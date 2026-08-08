@@ -32,7 +32,9 @@ describe('app/error.tsx — boundary raíz', () => {
   });
 
   it('emite app.error.boundary con los campos depurables', () => {
-    const error = Object.assign(new Error('fallo al cargar temporadas'), { digest: 'deadbeef' });
+    const error = Object.assign(new Error('fallo al cargar temporadas'), {
+      digest: 'deadbeef',
+    });
 
     render(<RootError error={error} reset={() => undefined} />);
     flush();

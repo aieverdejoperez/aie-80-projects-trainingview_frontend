@@ -21,7 +21,6 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
-import { GripVertical } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 
 /** Una línea de trabajo, ya rotulada por quien la sirve. */
@@ -37,6 +36,8 @@ export interface WorkLineVM {
   zoneColor?: string;
   /** Descanso ya rotulado: `d./20"`. */
   rest?: string;
+  /** Ritmo objetivo, cuando está declarado: `1'40/100`. */
+  pace?: string;
   /** Lo que no cabe en la línea y viaja al `title`. */
   detail?: string;
 }
@@ -53,8 +54,12 @@ export interface WorkBlockRailVM {
  * transparente). Baja al profundizar: el bloque que manda se ve, el que cuelga se
  * insinúa. Cambiar el sentido del degradado es cambiar este array — nada más depende
  * del orden.
+ *
+ * La caída sale del Figma 19520-16 medida a pixel: el carril exterior es (254,242,224)
+ * sobre blanco y el anidado (255,250,242), o sea que el segundo nivel vale ~40 % del
+ * primero. Antes iba al 75 % y los dos niveles se confundían.
  */
-const RAIL_TINT_BY_DEPTH = [20, 11, 6, 4];
+const RAIL_TINT_BY_DEPTH = [20, 9, 5, 3];
 
 export function railTint(sportColor: string, depth: number): string {
   const pct = RAIL_TINT_BY_DEPTH[Math.min(depth, RAIL_TINT_BY_DEPTH.length - 1)];
@@ -64,7 +69,7 @@ export function railTint(sportColor: string, depth: number): string {
 /** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
 export function WorkSep() {
   return (
-    <span aria-hidden className="shrink-0 text-2xs text-[color:var(--color-label)]/50">
+    <span aria-hidden className="shrink-0 text-xs text-[color:var(--color-label)]/50">
       |
     </span>
   );
@@ -92,7 +97,7 @@ export function WorkLine({
 
   const zoneChip = line.zone ? (
     <span
-      className="shrink-0 rounded-[5px] px-1.5 text-2xs font-black leading-[15px] text-[color:var(--color-text-strong)]"
+      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
       style={{ backgroundColor: line.zoneColor }}
     >
       {line.zone}
@@ -105,7 +110,7 @@ export function WorkLine({
       key: 'note',
       node: wrap(
         'note',
-        <span className="truncate text-2xs font-medium text-[color:var(--color-text-muted)]">
+        <span className="truncate text-xs font-medium text-[color:var(--color-text-muted)]">
           {line.note}
         </span>,
       ),
@@ -117,9 +122,22 @@ export function WorkLine({
       key: 'rest',
       node: wrap(
         'rest',
-        <span className="shrink-0 text-2xs font-medium text-[color:var(--color-text-muted)]">
+        // El descanso NO es un matiz: decide si la serie es aeróbica o de calidad, así
+        // que se lee con el mismo peso que la cantidad, no en gris de segunda fila.
+        <span className="shrink-0 text-xs font-bold text-[color:var(--color-text-strong)]">
           {line.rest}
         </span>,
+      ),
+    });
+  }
+
+  if (line.pace) {
+    tail.push({
+      key: 'pace',
+      node: (
+        <span className="shrink-0 text-xs font-medium tabular-nums text-[color:var(--color-text-muted)]">
+          {line.pace}
+        </span>
       ),
     });
   }
@@ -128,7 +146,7 @@ export function WorkLine({
     <span className="flex min-w-0 items-center gap-[7px]" title={line.detail}>
       {wrap(
         'amount',
-        <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
+        <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
           {line.amount}
         </span>,
       )}
@@ -144,27 +162,39 @@ export function WorkLine({
 }
 
 /**
- * Carril de repetición: el `2×` y su descanso, sobre el tinte del deporte. Vertical en el
- * detalle, horizontal cuando el bloque está colapsado. Si el bloque no repite, el carril
- * se queda vacío pero NO desaparece: es lo que mantiene alineadas todas las filas del
- * nivel.
+ * Carril de repetición: el `2x` y su descanso, arriba del todo y sobre el tinte del
+ * deporte.
+ *
+ * El carril SIEMPRE se pinta, repita el nodo o no. Medido a pixel sobre el Figma
+ * 19520-16: la banda del nivel 0 vale (254,242,224) de arriba abajo —también en la fila
+ * que no repite— y la del nivel 1, (255,250,242). Nunca blanco.
+ *
+ * Es lo que le da CUERPO a la columna: la banda continua es la que dice "todo esto cuelga
+ * del mismo bloque". Cortarla en las filas sin repetición troceaba el bloque en pedazos
+ * sueltos y encima dejaba huecos blancos con forma de error.
+ *
+ * Los datos, en cambio, van ARRIBA y no centrados: el `2x` de una serie de cuatro filas
+ * tiene que leerse a la altura de la primera, que es donde empieza lo que multiplica.
+ *
+ * Y no lleva asa de arrastre. La tenía sólo el carril de profundidad 0, así que la misma
+ * columna era unas veces un dato y otras un control, según el nivel.
  */
 export function RepeatRail({
   block,
   sportColor,
   depth,
   dense = false,
-  grip = false,
 }: {
   block: WorkBlockRailVM | null;
   sportColor: string;
   depth: number;
   dense?: boolean;
-  grip?: boolean;
 }) {
+  const tieneDato = Boolean(block?.repeatLabel || block?.restLabel);
+
   return (
     <span
-      aria-hidden={block === null}
+      aria-hidden={!tieneDato}
       className={cn(
         'flex shrink-0 items-center self-stretch',
         dense
@@ -174,17 +204,14 @@ export function RepeatRail({
       style={{ backgroundColor: railTint(sportColor, depth) }}
     >
       {block?.repeatLabel && (
-        <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-2xs font-black leading-[15px] text-[color:var(--color-surface)]">
+        <span className="flex h-[17px] shrink-0 items-center rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-none text-[color:var(--color-surface)]">
           {block.repeatLabel}
         </span>
       )}
       {block?.restLabel && (
-        <span className="shrink-0 text-2xs font-bold leading-[14px] text-[color:var(--color-text-strong)]">
+        <span className="shrink-0 text-[11px] font-bold leading-[14px] text-[color:var(--color-text-strong)]">
           {block.restLabel}
         </span>
-      )}
-      {grip && (
-        <GripVertical size={14} className="my-auto shrink-0 text-[color:var(--color-label)]" />
       )}
     </span>
   );
@@ -200,11 +227,23 @@ export function WorkSet({
   variants?: WorkLineVM[];
   renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
 }) {
+  // Un nodo que solo agrupa (su volumen vive en la cabecera del bloque) no tiene nada
+  // que decir en su propia línea. Pintarla igual dejaba una franja gris vacía encima
+  // de las variantes, que es lo que se veía en "Bloque principal".
+  const hasOwnLine = Boolean(set.amount || set.note || set.zone || set.rest);
+
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 px-2.5 py-1">
-      <WorkLine line={set} renderChip={renderChip} />
+    // 16 px de sangría, que es la del Figma: con 10 la cifra se pegaba al carril y las dos
+    // cosas parecían el mismo bloque.
+    //
+    // Y CENTRADA en el alto de la fila (`h-full justify-center`). El carril mide 49 px
+    // —chapa, hueco y descanso— y la línea 16, así que arrimada arriba dejaba 33 px de
+    // vacío debajo y la fila parecía cortada por la mitad. En el Figma las filas simples
+    // llevan el mismo aire arriba que abajo: 7 px y 7 px en la de 30, 15 y 15 en la de 46.
+    <div className="flex h-full min-w-0 flex-col justify-center gap-1.5 px-4 py-1">
+      {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-7 pr-2">
+        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-[30px] pr-2">
           {variants.map((variant) => (
             <WorkLine key={variant.id} line={variant} renderChip={renderChip} />
           ))}

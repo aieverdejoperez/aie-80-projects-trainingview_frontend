@@ -19,7 +19,6 @@
 import { DEFAULT_SPORT_COLORS } from '@/shared/design/tokens';
 import type { SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import type { Sport } from './sports.contract';
-import { useSportsQuery } from './use-sports-catalog';
 
 /**
  * Color de un deporte del que no sabemos el color.
@@ -135,21 +134,6 @@ export { DEFAULT_SPORT_COLORS };
 export function defaultSportColor(sport: string | null | undefined): string {
   if (!sport) return NEUTRAL_SPORT_COLOR;
   return DEFAULT_SPORT_COLORS[sport.toLowerCase()] ?? NEUTRAL_SPORT_COLOR;
-}
-
-export function useSportColorResolver() {
-  const sportsQuery = useSportsQuery('historical');
-  return (sportId: string | null | undefined) => {
-    if (!sportId) return NEUTRAL_SPORT_COLOR;
-    const targetNorm = normalizeSportCode(sportId);
-    const sport = sportsQuery.data?.find(
-      (s) => normalizeSportCode(s.code) === targetNorm || s.id === sportId,
-    );
-    if (sport?.colorHex) {
-      return sportColorFromHex(sport.colorHex);
-    }
-    return defaultSportColor(sportId);
-  };
 }
 
 /** `true` si el color efectivo es el neutro (el deporte se pinta sin identidad propia). */

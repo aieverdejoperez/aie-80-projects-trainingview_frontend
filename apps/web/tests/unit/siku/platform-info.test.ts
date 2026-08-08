@@ -66,7 +66,10 @@ describe('handlePlatformInfo (determinista, sin LLM interno)', () => {
 describe('PlatformInfoInputSchema (validación estricta — patrón F1)', () => {
   it('acepta topic válido con question acotada', () => {
     expect(
-      PlatformInfoInputSchema.safeParse({ topic: 'zonas', question: '¿Qué es Z3?' }).success,
+      PlatformInfoInputSchema.safeParse({
+        topic: 'zonas',
+        question: '¿Qué es Z3?',
+      }).success,
     ).toBe(true);
   });
 
@@ -76,7 +79,10 @@ describe('PlatformInfoInputSchema (validación estricta — patrón F1)', () => 
 
   it('rechaza question de más de 300 caracteres', () => {
     expect(
-      PlatformInfoInputSchema.safeParse({ topic: 'inicio', question: 'x'.repeat(301) }).success,
+      PlatformInfoInputSchema.safeParse({
+        topic: 'inicio',
+        question: 'x'.repeat(301),
+      }).success,
     ).toBe(false);
   });
 });

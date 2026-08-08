@@ -244,9 +244,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                  style={{
-                    backgroundColor: sportColor || 'var(--color-primary)',
-                  }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -302,9 +302,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                  style={{
-                    backgroundColor: sportColor || 'var(--color-primary)',
-                  }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>
@@ -355,9 +355,9 @@ export function SessionDetailSesionesTab({
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className="flex size-10 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-                  style={{
-                    backgroundColor: sportColor || 'var(--color-primary)',
-                  }}
+                style={{
+                  backgroundColor: sportColor || 'var(--color-primary)',
+                }}
               >
                 <SportGlyph name={sportName} size={18} />
               </div>

@@ -62,44 +62,19 @@ export function SessionDetailResumenTab({
     },
   ];
 
-  const commentsData = session?.comments || [
-    {
-      id: '1',
-      authorName: 'Sergi Costa · Entrenador',
-      authorRole: 'trainer',
-      timeAgo: 'hace 2 h',
-      text: 'Gran trabajo en los intervalos. Mantén la cadencia por encima de 90 en el tramo llano — se nota cuando el viento aprieta.',
-      avatarInitials: 'S',
-    },
-    {
-      id: '2',
-      authorName: session?.athlete?.name || 'Martí Verdejo',
-      authorRole: 'athlete',
-      timeAgo: 'hace 1 h',
-      text: 'Sensaciones muy buenas. Las piernas respondieron en la última vuelta, aunque el tramo de costa con viento costó.',
-      avatarInitials: session?.athlete?.initials || 'MV',
-    },
-    {
-      id: '3',
-      authorName: 'Sergi Costa · Entrenador',
-      authorRole: 'trainer',
-      timeAgo: 'hace 40 min',
-      text: 'Perfecto. El viernes repetimos con 20’ extra en Z3 y cambio de desarrollo en la subida.',
-      avatarInitials: 'S',
-    },
-  ];
+  const commentsData = session?.comments || [];
 
   const weatherData = session?.weather || {
     tempC: 16.1,
     windKmh: 12,
     rpe: 7,
     feeling: 'Sensación buena',
-    caloriesKcal: session?.metrics.caloriesKcal || 1840,
+    caloriesKcal: session?.metrics.caloriesKcal ?? 0,
     equipment: 'Bici · Carretera',
   };
 
-  const elevationGain = session?.elevation?.gainM || session?.metrics.elevationGainM || 552;
-  const maxAlt = session?.elevation?.maxAltM || 128;
+  const elevationGain = session?.elevation?.gainM ?? session?.metrics.elevationGainM ?? 0;
+  const maxAlt = session?.elevation?.maxAltM ?? 0;
 
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailResumenTab">
@@ -397,42 +372,48 @@ export function SessionDetailResumenTab({
               NOTA DEL ENTRENADOR
             </span>
 
-            {commentsData.map((comment: SessionCommentDto) => (
-              <div
-                key={comment.id}
-                className={`flex flex-col ${comment.authorRole === 'athlete' ? 'items-end self-end max-w-[85%] mt-1' : 'items-start gap-2.5'}`}
-              >
-                {comment.authorRole === 'trainer' ? (
-                  <div className="flex items-start gap-2.5 w-full">
-                    <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-3xs font-black shrink-0">
-                      {comment.avatarInitials}
-                    </div>
-                    <div className="flex flex-col gap-1 w-full">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
-                          {comment.authorName}
-                        </span>
-                        <span className="text-3xs font-medium text-[color:var(--color-text-faint)]">
-                          {comment.timeAgo}
-                        </span>
+            {commentsData.length === 0 ? (
+              <p className="text-xs text-[color:var(--color-text-faint)] italic">
+                Sin notas del entrenador todavía.
+              </p>
+            ) : (
+              commentsData.map((comment) => (
+                <div
+                  key={comment.id}
+                  className={`flex flex-col ${comment.authorRole === 'athlete' ? 'items-end self-end max-w-[85%] mt-1' : 'items-start gap-2.5'}`}
+                >
+                  {comment.authorRole === 'trainer' ? (
+                    <div className="flex items-start gap-2.5 w-full">
+                      <div className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface-inverse)] text-3xs font-black shrink-0">
+                        {comment.avatarInitials}
                       </div>
-                      <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] leading-normal">
+                      <div className="flex flex-col gap-1 w-full">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+                            {comment.authorName}
+                          </span>
+                          <span className="text-3xs font-medium text-[color:var(--color-text-faint)]">
+                            {comment.timeAgo}
+                          </span>
+                        </div>
+                        <div className="rounded-2xl rounded-tl-xs bg-[color:var(--color-surface-muted)] p-3 text-xs font-medium text-[color:var(--color-text-strong)] leading-normal">
+                          {comment.text}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">
+                        {comment.authorName} · {comment.timeAgo}
+                      </span>
+                      <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-text-strong)] leading-normal shadow-xs">
                         {comment.text}
                       </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">
-                      {comment.authorName} · {comment.timeAgo}
-                    </span>
-                    <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-on-primary)] leading-normal shadow-xs">
-                      {comment.text}
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
+                    </>
+                  )}
+                </div>
+              ))
+            )}
 
             <div className="mt-2 flex items-center justify-between gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1.5 pl-4">
               <input
@@ -504,35 +485,35 @@ export function SessionDetailResumenTab({
               <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[color:var(--color-surface-muted)] shadow-2xs">
                 <div
                   style={{
-                    width: `${row.zoneDistribution[0] || 15}%`,
+                    width: `${row.zoneDistribution[0] ?? 0}%`,
                     backgroundColor: 'var(--color-zone-1)',
                   }}
                   className="h-full"
                 />
                 <div
                   style={{
-                    width: `${row.zoneDistribution[1] || 45}%`,
+                    width: `${row.zoneDistribution[1] ?? 0}%`,
                     backgroundColor: 'var(--color-zone-2)',
                   }}
                   className="h-full"
                 />
                 <div
                   style={{
-                    width: `${row.zoneDistribution[2] || 25}%`,
+                    width: `${row.zoneDistribution[2] ?? 0}%`,
                     backgroundColor: 'var(--color-zone-3)',
                   }}
                   className="h-full"
                 />
                 <div
                   style={{
-                    width: `${row.zoneDistribution[3] || 10}%`,
+                    width: `${row.zoneDistribution[3] ?? 0}%`,
                     backgroundColor: 'var(--color-zone-4)',
                   }}
                   className="h-full"
                 />
                 <div
                   style={{
-                    width: `${row.zoneDistribution[4] || 5}%`,
+                    width: `${row.zoneDistribution[4] ?? 0}%`,
                     backgroundColor: 'var(--color-zone-5)',
                   }}
                   className="h-full"

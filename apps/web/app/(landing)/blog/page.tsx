@@ -107,7 +107,7 @@ export default function BlogHubPage() {
               data-component-id="CMP-LND-BlogPostCard"
             >
               <div className="relative flex h-[200px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
-                <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[color:var(--color-text-strong)]">
+                <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-primary-deep)]">
                   {p.categoryLabel}
                 </span>
                 <span className="text-xs text-[var(--color-text-faint)]">Cover</span>

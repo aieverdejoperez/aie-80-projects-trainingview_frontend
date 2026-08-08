@@ -44,9 +44,9 @@ function HeroCopy() {
     <div className="relative z-[1] flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
       {/* Beta badge */}
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-deep)]">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-text-strong)]"
+            className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
             aria-hidden="true"
           />
           Beta abierta · España
@@ -134,27 +134,40 @@ function HeroCopy() {
   );
 }
 
-const WEEK_DAYS: {
-  d: string;
-  n: string;
-  glyph?: SportGlyphName;
-  active?: boolean;
-  hasCard?: boolean;
-  faint?: boolean;
-}[] = [
-  { d: 'L', n: '13', glyph: 'strength', hasCard: true },
-  { d: 'M', n: '14', glyph: 'swimming', hasCard: true },
-  { d: 'X', n: '15', faint: true },
-  { d: 'J', n: '16', glyph: 'cycling', hasCard: true },
-  { d: 'V', n: '17', glyph: 'swimming', active: true, hasCard: true },
-  { d: 'S', n: '18', glyph: 'running' },
-  { d: 'D', n: '19', faint: true },
+const WEEK_DAYS = [
+  { d: 'LUN', n: '12' },
+  { d: 'MAR', n: '13' },
+  { d: 'MIÉ', n: '14' },
+  { d: 'JUE', n: '15' },
+  { d: 'VIE', n: '16', active: true },
+  { d: 'SÁB', n: '17' },
+  { d: 'DOM', n: '18' },
 ];
 
-const EVENTS: { glyph: SportGlyphName; title: string; detail: string; time: string }[] = [
-  { glyph: 'swimming', title: 'Natación', detail: '1.500 m · técnica Z2', time: '07:00' },
-  { glyph: 'strength', title: 'Fuerza', detail: '5 series · 45 min', time: '18:00' },
-  { glyph: 'running', title: 'Tirada larga', detail: '18 km · FC 145 ppm', time: '09:00' },
+const EVENTS: {
+  glyph: SportGlyphName;
+  title: string;
+  detail: string;
+  time: string;
+}[] = [
+  {
+    glyph: 'swimming',
+    title: 'Natación',
+    detail: '1.500 m · técnica Z2',
+    time: '07:00',
+  },
+  {
+    glyph: 'strength',
+    title: 'Fuerza',
+    detail: '5 series · 45 min',
+    time: '18:00',
+  },
+  {
+    glyph: 'running',
+    title: 'Tirada larga',
+    detail: '18 km · FC 145 ppm',
+    time: '09:00',
+  },
 ];
 
 function HeroMock() {
@@ -168,7 +181,7 @@ function HeroMock() {
           Esta semana
         </span>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
+          <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
             Semana 32
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] px-2 py-1 text-2xs font-medium text-[var(--color-text-muted)]">
@@ -178,69 +191,23 @@ function HeroMock() {
         </div>
       </div>
 
-      <div className="mt-4 flex items-stretch gap-1.5">
-        {WEEK_DAYS.map((day) => {
-          const isCard = day.hasCard;
-          const isActive = day.active;
-
-          return (
-            <div
-              key={`${day.d}-${day.n}`}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-between gap-1.5 py-3.5 transition-colors ${
-                isActive
-                  ? 'rounded-[18px] bg-[var(--color-primary-soft)] px-1'
-                  : isCard
-                    ? 'rounded-[18px] bg-[var(--color-surface-muted)] px-1'
-                    : 'px-1'
-              }`}
-            >
-              {/* Icon / Glyph Header */}
-              <div className="flex h-6 w-6 items-center justify-center">
-                {day.glyph ? (
-                  <SportGlyph
-                    name={day.glyph}
-                    size={20}
-                    className={
-                      isActive
-                        ? 'text-[color:var(--color-text-strong)]'
-                        : day.faint || !isCard
-                          ? 'text-[color:var(--color-text-faint)]'
-                          : 'text-[color:var(--color-text-strong)]'
-                    }
-                  />
-                ) : null}
-              </div>
-
-              {/* Day Letter (L, M, X, J, V, S, D) */}
-              <span
-                className={`font-[family-name:var(--font-body)] text-xs font-semibold ${
-                  isActive
-                    ? 'text-[color:var(--color-text-strong)]'
-                    : 'text-[color:var(--color-text-faint)]'
-                }`}
-              >
-                {day.d}
+      <div className="mt-4 flex gap-1">
+        {WEEK_DAYS.map((day) => (
+          <div key={day.d} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 py-1.5">
+            <span className="text-2xs font-medium tracking-[0.5px] text-[var(--color-text-faint)]">
+              {day.d}
+            </span>
+            {day.active ? (
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--color-surface-muted)] font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
+                {day.n}
               </span>
-
-              {/* Day Number */}
-              {isActive ? (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-on-primary)] shadow-[var(--shadow-sm)]">
-                  {day.n}
-                </span>
-              ) : (
-                <span
-                  className={`flex h-8 w-8 items-center justify-center font-[family-name:var(--font-display)] text-base ${
-                    day.faint
-                      ? 'font-medium text-[color:var(--color-text-faint)]'
-                      : 'font-extrabold text-[color:var(--color-text-strong)]'
-                  }`}
-                >
-                  {day.n}
-                </span>
-              )}
-            </div>
-          );
-        })}
+            ) : (
+              <span className="flex h-[30px] items-center justify-center font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
+                {day.n}
+              </span>
+            )}
+          </div>
+        ))}
       </div>
 
       <div className="mt-4 h-px w-full bg-[var(--color-border)]" />
@@ -276,9 +243,7 @@ function HeroMock() {
             SIKU ajustó tu martes — dormiste poco
           </span>
         </div>
-        <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          hace 3 min
-        </span>
+        <span className="text-2xs font-medium text-[var(--color-primary-deep)]">hace 3 min</span>
       </div>
     </div>
   );

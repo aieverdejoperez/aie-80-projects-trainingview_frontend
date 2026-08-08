@@ -72,6 +72,21 @@ export type {
 export { SportGlyph, SPORT_GLYPH_NAMES } from './sport-glyph';
 export type { SportGlyphProps, SportGlyphName } from './sport-glyph';
 
+// La cajita de una sesión y la columna del día que la contiene. Compartidas entre el
+// calendario de programación y la semana de la ficha del atleta: son la misma cosa y la
+// regla B1 impide que una feature se la pida a la otra.
+export { SessionCard, getSessionCardStyle } from './session-card';
+export type {
+  SessionCardProps,
+  SessionCardVM,
+  SessionCardStyle,
+  SessionCardStatus,
+  SessionCardDensity,
+} from './session-card';
+
+export { SessionDayColumn } from './session-day-column';
+export type { SessionDayColumnProps } from './session-day-column';
+
 export { ZoneBadge, getZoneColorInfo } from './zone-badge';
 export type { ZoneCode, ZoneColorInfo } from './zone-badge';
 export * from './sport-tile';

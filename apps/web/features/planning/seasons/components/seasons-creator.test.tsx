@@ -41,10 +41,10 @@ function mutationStub() {
 }
 
 const testState = vi.hoisted(() => ({
-  params: { seasonSlug: 'planning-anual-triatlon-ample1', planId: 'missing-plan' } as Record<
-    string,
-    string
-  >,
+  params: {
+    seasonSlug: 'planning-anual-triatlon-ample1',
+    planId: 'missing-plan',
+  } as Record<string, string>,
   push: vi.fn(),
   planDetail: {} as Record<string, unknown>,
   versions: {} as Record<string, unknown>,
@@ -76,7 +76,8 @@ const planningState = vi.hoisted(() => {
 vi.mock('next/navigation', () => ({
   useParams: () => testState.params,
   useRouter: () => ({ push: testState.push, replace: testState.push }),
-  usePathname: () => `/es/season/${SEASON_SLUG}/plan/${testState.params.planId}`,
+  // Sin sujeto en la URL = el propio usuario (`lib/coaching/subject.ts`), que es el caso
+  // que este test cubre: el board lee de aquí a quién se está mirando.
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -130,7 +131,13 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
     testState.push = vi.fn();
     testState.versions = queryStub({
       data: {
-        plannings: [{ id: 'plan-active', name: 'Planificación principal', is_active: true }],
+        plannings: [
+          {
+            id: 'plan-active',
+            name: 'Planificación principal',
+            is_active: true,
+          },
+        ],
       },
     });
   });
@@ -147,7 +154,9 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
     // Sin Reintentar: reintentar un 404 es un botón que jamás funcionará.
     expect(screen.queryByRole('button', { name: /Reintentar/ })).not.toBeInTheDocument();
 
-    const action = screen.getByRole('button', { name: 'Ir a la planificación activa' });
+    const action = screen.getByRole('button', {
+      name: 'Ir a la planificación activa',
+    });
     await userEvent.click(action);
 
     const expected = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), SEASON_SLUG).replace(
@@ -163,14 +172,18 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
       error: makeHttpError(404, 'Not Found'),
     });
     testState.versions = queryStub({
-      data: { plannings: [{ id: 'plan-1', name: 'Planificación v1', is_active: false }] },
+      data: {
+        plannings: [{ id: 'plan-1', name: 'Planificación v1', is_active: false }],
+      },
     });
 
     renderWithProviders(<SeasonsCreatorView userId="user-1" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Este plan no existe o fue eliminado.');
 
-    const action = screen.getByRole('button', { name: 'Ir al listado de planes' });
+    const action = screen.getByRole('button', {
+      name: 'Ir al listado de planes',
+    });
     await userEvent.click(action);
 
     expect(testState.push).toHaveBeenCalledWith(

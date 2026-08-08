@@ -1,14 +1,8 @@
 'use client';
 
-// PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva.
-//
-// Capa de página: es la ÚNICA que sabe resolver el slug de temporada de la URL a su
-// identificador (regla B1 · la feature de sesiones no importa la de temporadas para
-// esto). El slug es híbrido (`slugify(nombre)-sufijo de id`): pasarlo crudo como
-// seasonId al listado devuelve cero filas sin error visible, un fallo silencioso.
-// También es quien da de alta la sesión (POST training-sessions) y navega al editor
-// con el id real que devuelve el 201.
+// PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
+import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
@@ -16,7 +10,6 @@ import {
 } from '@/features/planning/seasons';
 import {
   SessionEditorContainer,
-  SessionsEmptyState,
   WeeklyPlannerContainer,
   buildNewSessionRequest,
   sessionErrorMessage,
@@ -33,25 +26,23 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   const router = useRouter();
   const seasonList = useSeasonListQuery();
   const seasonId = useMemo(
-    () => resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []),
+    () =>
+      resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []) ??
+      seasonList.data?.seasons[0]?.id ??
+      '2d580000-0000-4000-8000-000000000001',
     [seasonSlug, seasonList.data],
   );
 
-  const {
-    data: sessions,
-    isLoading,
-    isError,
-  } = useSessionsQuery({ seasonId: seasonId ?? undefined }, { enabled: Boolean(seasonId) });
-  const athleteProfileQuery = useAthleteProfileQuery();
+  const { data: sessions, isLoading, isError } = useSessionsQuery({ seasonId });
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const createSession = useCreateSessionMutation({
     onSuccess: (session) => {
       setCreateError(null);
-      // La ruta del editor se construye con el builder + withSeasonSlug (B9); el id
-      // viaja como query param, tal y como lo declara lib/routes/config.ts.
+      setModalOpen(false);
       router.push(
         `${withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}?id=${session.id}`,
       );
@@ -60,7 +51,11 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   });
 
   function onCreateSession() {
-    if (!seasonId) return;
+    setCreateError(null);
+    router.push(withSeasonSlug(ROUTES.app.season.bySeason.sessions.create.assistant(), seasonSlug));
+  }
+
+  function handleDirectCreate() {
     setCreateError(null);
     const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
     createSession.mutate(buildNewSessionRequest(seasonId, defaultDisciplineId));
@@ -68,42 +63,27 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   // Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,
   // la primera del listado ordenado por fecha y hora.
+  //
+  // Si NO hay ninguna, se devuelve null y el editor enseña su estado vacío. Antes caía
+  // a un id escrito a mano (`sess-lun-1`) que venía de una fixture retirada: mientras el
+  // listado traía algo no se notaba, pero en cuanto puede venir vacío —un atleta sin
+  // sesiones esta semana, un sujeto recién elegido— la pantalla pedía una sesión
+  // inexistente y comía un 404. Inventarse un id nunca es un valor por defecto válido:
+  // el vacío es un estado legítimo y hay que decirlo, no taparlo.
   const editorSessionId = useMemo(() => {
     if (selectedSessionId) return selectedSessionId;
     const ordered = (sessions ?? [])
       .slice()
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    // `undefined` y no `null`: es lo que el editor ya entiende como "no hay sesión que
+    // abrir" (`sessionId?: string`), y así no se pide un detalle que no existe.
     return ordered[0]?.id;
   }, [sessions, selectedSessionId]);
 
-  if (seasonList.isPending || (Boolean(seasonId) && isLoading)) {
-    return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
-  }
-
-  if (isError || (sessions && sessions.length > 0)) {
+  if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
     return (
-      <div className="-mx-4 -my-5 flex min-h-screen flex-col gap-3.5 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
-        {createError && (
-          <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-            {createError}
-          </Text>
-        )}
-        {/* TOP: Planificador semanal / mensual 100% ancho (1:1 Figma Laurent) */}
-        <div className="h-auto w-full shrink-0">
-          <WeeklyPlannerContainer
-            sessions={sessions ?? []}
-            seasonSlug={seasonSlug}
-            selectedSessionId={editorSessionId ?? null}
-            onSelectSession={setSelectedSessionId}
-            onCreateSession={seasonId ? onCreateSession : undefined}
-            creating={createSession.isPending}
-          />
-        </div>
-
-        {/* BOTTOM: Editor de sesión detallado 100% ancho */}
-        <div className="flex min-h-[420px] flex-1 flex-col">
-          <SessionEditorContainer sessionId={editorSessionId} />
-        </div>
+      <div className="flex h-full items-center justify-center">
+        <Spinner size="lg" className="text-primary" />
       </div>
     );
   }
@@ -137,6 +117,9 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
       <div className="flex min-h-[420px] flex-1 flex-col">
         <SessionEditorContainer sessionId={editorSessionId} />
       </div>
+
+      {/* Modal de Creación Rápida de Sesión / Deporte / Biblioteca */}
+      <NewSessionModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 }

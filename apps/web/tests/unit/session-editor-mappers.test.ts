@@ -34,7 +34,15 @@ const session = TrainingSessionSchema.parse({
       intensity: 'Z3',
       expanded: true,
       selected: false,
-      nodes: [{ id: 'n1', level: 1, kind: 'exercise', multiplier: '8x', volume: '100m' }],
+      nodes: [
+        {
+          id: 'n1',
+          level: 1,
+          kind: 'exercise',
+          multiplier: '8x',
+          volume: '100m',
+        },
+      ],
     },
   ],
   chat: [],

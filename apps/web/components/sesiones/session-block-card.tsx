@@ -3,16 +3,30 @@
 // CMP-R012.C001-EDITOR-BlockCard — tarjeta de un bloque de la sesión.
 // Patrón:
 //   1. Header (checkbox + label + acciones) clicable para expand/collapse.
-//   2. Body opcional con detail · steps · groups · preview (visualización).
+//   2. Body opcional con el árbol de nodos (o detail · steps · groups en los bloques viejos).
 // Tokens-only.
 
+import { resolveBlockRail } from '@/lib/data/session-block-rail';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { RepeatRail } from '@/shared/session-format';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
+import { StructureSummary } from './session-structure-summary';
+
+/** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
+export const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
+  warmup: 0.45,
+  mainset: 1,
+  block: 0.8,
+  cooldown: 0.45,
+  rest: 0.25,
+  notes: 1,
+};
 
 const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   warmup: 'Calentamiento',
@@ -21,16 +35,6 @@ const KIND_LABEL: Record<SessionBlock['kind'], string> = {
   cooldown: 'Vuelta a la calma',
   rest: 'Descanso',
   notes: 'Resumen',
-};
-
-const TONE_VAR: Record<
-  NonNullable<NonNullable<SessionBlock['preview']>['bars']>[number]['tone'] & string,
-  string
-> = {
-  primary: 'var(--color-primary)',
-  accent: 'var(--color-accent)',
-  warn: 'var(--color-warn)',
-  training: 'var(--color-training)',
 };
 
 interface Props {
@@ -45,15 +49,44 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const remove = useSessionEditorStore((s) => s.removeBlock);
   const move = useSessionEditorStore((s) => s.moveBlock);
   const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
+  // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
+  // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
+  // nadie le pasaba nada: por eso toda la estructura salía lima.
+  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
-  // El primer nodo top-level se promueve al header (chips interactivos);
-  // sus children + el resto de top-level nodes van al body.
+  // El primer nodo top-level se promueve a la cabecera con sus chips editables; sus
+  // children + el resto de top-level van al cuerpo. NO es un reparto cosmético: las
+  // variaciones ("1º-4º | Estilos | Z1") solo se pintan como filas propias si llegan
+  // al cuerpo. Metiendo el árbol entero al cuerpo, el padre se las come y salen mudas.
   const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
   const bodyNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
     if (!block.nodes || block.nodes.length === 0) return [];
     const [first, ...rest] = block.nodes;
     return [...(first?.children ?? []), ...rest];
   }, [block.nodes]);
+  const allNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => block.nodes ?? [], [block.nodes]);
+  const hasNodes = allNodes.length > 0;
+
+  /**
+   * La repetición del BLOQUE. Desplegado se pinta como carril VERTICAL a la izquierda del
+   * cuerpo, que es donde la pone el Figma 19520-16: la banda con el `2x` y su `d./3'`
+   * abraza todo lo que se repite, así se ve de un vistazo QUÉ abarca la repetición.
+   *
+   * En la cabecera, en línea, no abarcaba nada — era un chip suelto al lado del volumen y
+   * no había forma de saber si el `3x` multiplicaba una serie o las cinco de debajo.
+   */
+  /**
+   * Con la repetición movida al carril, un nodo que SÓLO tenía multiplicador y descanso
+   * deja la cabecera vacía: quedaba una barra con la casilla y el total, sin decir de qué
+   * bloque es. En ese caso manda el nombre del bloque.
+   */
+  const headerMudo = Boolean(
+    headerNode && !headerNode.volume && !headerNode.text && !headerNode.zone,
+  );
+
+  // El carril del bloque y lo que cuelga de él salen de `resolveBlockRail`: una regla,
+  // una función pura y sus tests. La vista sólo pinta lo que le devuelve.
+  const { rail, nodes: railNodes, hoisted } = resolveBlockRail(headerNode, bodyNodes);
 
   return (
     <article
@@ -67,22 +100,8 @@ export function SessionBlockCard({ block, index, total }: Props) {
           : 'border-[color:var(--color-border)] shadow-[var(--shadow-sm)] hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-md)]',
       )}
     >
-      {/* Border de tipo bloque (left bar) — diferenciador visual */}
-      <span
-        aria-hidden
-        className={cn(
-          'absolute left-0 top-0 h-full w-[3px] transition-opacity duration-200',
-          block.kind === 'warmup' && 'bg-[color:var(--color-info)]',
-          block.kind === 'mainset' && 'bg-[color:var(--color-primary)]',
-          block.kind === 'block' && 'bg-[color:var(--color-accent)]',
-          block.kind === 'cooldown' && 'bg-[color:var(--color-success)]',
-          block.kind === 'rest' && 'bg-[color:var(--color-warn)]',
-          block.kind === 'notes' && 'bg-[color:var(--color-text-faint)]',
-        )}
-      />
-
       {/* Cabecera del bloque */}
-      <div className="relative flex items-center gap-2 pl-4 pr-3 py-1.5">
+      <div className="relative flex items-center gap-2 px-3 py-1.5">
         {/* Drag handle */}
         <span
           aria-hidden
@@ -100,28 +119,49 @@ export function SessionBlockCard({ block, index, total }: Props) {
           className="h-4 w-4 shrink-0 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] accent-[color:var(--color-primary)]"
         />
 
-        {/* Label principal · interactivo (chips V6) cuando hay nodes;
-            fallback a label + métricas resumen cuando no. */}
-        {headerNode ? (
-          <BlockHeaderRow blockId={block.id} node={headerNode} />
+        {/* CONTRAÍDO: resumen de una línea — es lo único visible, tiene que decirlo todo.
+            EXPANDIDO: los chips editables del nodo raíz; el cuerpo enseña sus hijos. */}
+        {hasNodes && !block.expanded ? (
+          <button
+            type="button"
+            onClick={() => toggleExpanded(block.id)}
+            aria-controls={`block-body-${block.id}`}
+            className="flex min-w-0 flex-1 items-center overflow-hidden text-left outline-none"
+          >
+            <StructureSummary
+              nodes={allNodes}
+              rail={
+                headerNode?.multiplier || headerNode?.rest
+                  ? {
+                      repeatLabel: headerNode.multiplier?.replace(/x$/i, '×'),
+                      restLabel: headerNode.rest
+                        ? `${headerNode.rest.mode}./${headerNode.rest.value}`
+                        : undefined,
+                    }
+                  : null
+              }
+              sportColor={sportColor}
+              className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            />
+          </button>
+        ) : headerNode && !headerMudo ? (
+          <BlockHeaderRow
+            blockId={block.id}
+            node={headerNode}
+            hideRepeat={rail !== null && !hoisted}
+          />
         ) : (
           <button
             type="button"
             onClick={() => toggleExpanded(block.id)}
-            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-text-strong)]"
+            className="flex flex-1 items-center justify-between gap-2 truncate text-left text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)] outline-none focus-visible:text-[color:var(--color-text-strong)]"
             aria-controls={`block-body-${block.id}`}
           >
             <span className="truncate">{block.label}</span>
-            <span className="flex items-center gap-1.5 text-2xs font-normal text-[color:var(--color-text-muted)]">
-              {block.distance_m != null && `${block.distance_m.toLocaleString('es-ES')}m`}
-              {block.duration_min != null && (
-                <>
-                  {block.distance_m != null && <span aria-hidden>·</span>}
-                  {block.duration_min}'
-                </>
-              )}
+            <span className="flex items-center gap-1.5 text-xs font-medium text-[color:var(--color-text-muted)]">
+              {block.duration_min != null && <>{block.duration_min}'</>}
               {block.intensity && (
-                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs text-[color:var(--color-text)]">
+                <span className="rounded-full bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-xs text-[color:var(--color-text)]">
                   {block.intensity}
                 </span>
               )}
@@ -201,9 +241,25 @@ export function SessionBlockCard({ block, index, total }: Props) {
       {block.expanded && (
         <div
           id={`block-body-${block.id}`}
-          className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3"
+          // Sin marco ni fondo propios: la TARJETA es el bloque. El cuerpo llevaba borde
+          // superior, un gris al 40 % y 16 px de aire, así que dentro del recuadro de la
+          // tarjeta aparecía un segundo recuadro con el mismo contenido — el doble marco
+          // que se ve en el Figma 19520-16 que NO existe: allí la caja del bloque es una,
+          // y dentro van directamente las filas.
         >
-          {bodyNodes.length > 0 && <SessionBlockTree blockId={block.id} nodes={bodyNodes} />}
+          {railNodes.length > 0 && (
+            <div className="flex items-stretch border-t border-[color:var(--color-border)]">
+              <RepeatRail block={rail} sportColor={sportColor} depth={0} />
+              <div className="min-w-0 flex-1 p-1.5">
+                <SessionBlockTree
+                  blockId={block.id}
+                  nodes={railNodes}
+                  sportColor={sportColor}
+                  depthOffset={1}
+                />
+              </div>
+            </div>
+          )}
 
           {!block.nodes && block.detail && (
             <p className="text-xs text-[color:var(--color-text)] leading-relaxed font-mono">
@@ -248,61 +304,6 @@ export function SessionBlockCard({ block, index, total }: Props) {
                   </ul>
                 </div>
               ))}
-            </div>
-          )}
-
-          {block.preview && (
-            <div className="mt-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-                  {block.preview.title}
-                </h4>
-                {block.preview.subtitle && (
-                  <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">
-                    {block.preview.subtitle}
-                  </span>
-                )}
-              </div>
-              {block.preview.bars && (
-                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 items-center">
-                  {block.preview.bars.map((bar) => {
-                    const color = bar.tone ? TONE_VAR[bar.tone] : 'var(--color-primary)';
-                    return (
-                      <div key={bar.label} className="contents group/bar">
-                        <div className="flex items-center gap-1.5 font-mono text-2xs text-[color:var(--color-text)]">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: color }}
-                            aria-hidden
-                          />
-                          <span className="font-semibold">{bar.label}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="relative h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]"
-                            role="progressbar"
-                            aria-valuenow={bar.value}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-label={`Zona ${bar.label}: ${bar.value}%`}
-                          >
-                            <div
-                              className="h-full rounded-full transition-[width,filter] duration-300 group-hover/bar:brightness-110"
-                              style={{
-                                width: `${bar.value}%`,
-                                background: color,
-                              }}
-                            />
-                          </div>
-                          <span className="w-10 text-right font-mono text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                            {bar.value}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           )}
         </div>

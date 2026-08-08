@@ -107,6 +107,11 @@ export function AthleteRequestsView({
               : `${incoming.length} ${incoming.length === 1 ? t.subtitle_one : t.subtitle_many}`}
           </p>
         </div>
+        {/* PENDIENTE — "Invitar" es el alta de un atleta desde el otro lado (yo le
+            escribo a él). Falta `POST athletes/invitations` con su forma: destinatario
+            (email o handle), a qué se le invita (entrenar conmigo o un grupo) y la
+            invitación resultante, que tendría que aparecer en "Enviadas" de esta misma
+            pantalla. Mientras no exista, este botón no puede hacer nada real. */}
         <button
           type="button"
           data-event-id="athletes.requests.invite"

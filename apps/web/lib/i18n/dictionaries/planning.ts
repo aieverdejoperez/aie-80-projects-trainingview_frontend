@@ -165,6 +165,8 @@ export type PlanningDict = {
     work_expand: string;
     work_collapse: string;
   };
+  // R014 · Mis Coaches — quién me entrena y QUÉ VE DE MÍ. Los textos de `access_*`
+  // no son decorativos: son la etiqueta de un permiso que el atleta concede o retira.
   my_coaches: {
     eyebrow: string;
     title: string;
@@ -173,10 +175,91 @@ export type PlanningDict = {
     error: string;
     empty: string;
     no_disciplines: string;
+    retry: string;
     rel_active: string;
     rel_invited: string;
     rel_past: string;
+    /** Resumen de cabecera. `{count}` interpolado. */
+    summary_active: string;
+    summary_pending: string;
+    summary_past: string;
+    summary_active_one: string;
+    summary_pending_one: string;
+    summary_past_one: string;
+    section_requests: string;
+    section_active: string;
+    section_invited: string;
+    section_past: string;
+    request_wants: string;
+    request_athletes: string;
+    request_athletes_one: string;
+    request_mutuals: string;
+    request_accept: string;
+    request_reject: string;
+    access_title: string;
+    access_none: string;
+    access_plan: string;
+    access_activities: string;
+    access_metrics: string;
+    access_health: string;
+    since: string;
+    span: string;
+    sessions_planned: string;
+    sessions_planned_one: string;
+    last_activity: string;
+    never_active: string;
+    invited_on: string;
+    expires_in: string;
+    expires_today: string;
+    expired: string;
+    ended_on: string;
+    action_message: string;
+    action_access: string;
+    action_end: string;
+    action_resend: string;
+    action_cancel: string;
+    action_reinvite: string;
+    invite_modal: {
+      title: string;
+      subtitle: string;
+      email_label: string;
+      email_placeholder: string;
+      sports_label: string;
+      access_label: string;
+      message_label: string;
+      message_placeholder: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_email: string;
+      error_sports: string;
+      error_submit: string;
+    };
+    access_modal: {
+      title: string;
+      subtitle: string;
+      hint_plan: string;
+      hint_activities: string;
+      hint_metrics: string;
+      hint_health: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_submit: string;
+    };
+    end_modal: {
+      title: string;
+      message: string;
+      message_invite: string;
+      cancel: string;
+      submit: string;
+      submit_invite: string;
+      submitting: string;
+      error_submit: string;
+    };
   };
+  // R015 · Mi Equipo — el roster de la temporada. `compliance_*` mide al atleta contra
+  // el plan que se le puso, que es lo que un entrenador viene a mirar aquí.
   my_team: {
     eyebrow: string;
     title_default: string;
@@ -184,11 +267,82 @@ export type PlanningDict = {
     invite: string;
     error: string;
     empty: string;
+    retry: string;
     role_athlete: string;
     role_assistant_coach: string;
     role_staff: string;
     status_active: string;
     status_invited: string;
+    summary_athletes: string;
+    summary_athletes_one: string;
+    summary_technical: string;
+    summary_pending: string;
+    summary_pending_one: string;
+    section_athletes: string;
+    section_assistants: string;
+    section_staff: string;
+    section_pending: string;
+    compliance_label: string;
+    compliance_value: string;
+    compliance_none: string;
+    last_activity: string;
+    never_active: string;
+    next_session: string;
+    no_next_session: string;
+    permission_edit: string;
+    permission_view: string;
+    covers: string;
+    covers_one: string;
+    covers_all: string;
+    joined: string;
+    invited_on: string;
+    expires_in: string;
+    expires_today: string;
+    expired: string;
+    action_message: string;
+    action_calendar: string;
+    action_permissions: string;
+    action_remove: string;
+    action_resend: string;
+    action_cancel: string;
+    invite_modal: {
+      title: string;
+      subtitle: string;
+      email_label: string;
+      email_placeholder: string;
+      role_label: string;
+      sports_label: string;
+      permission_label: string;
+      specialty_label: string;
+      specialty_placeholder: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_email: string;
+      error_sports: string;
+      error_submit: string;
+    };
+    permission_modal: {
+      title: string;
+      subtitle: string;
+      hint_edit: string;
+      hint_view: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_submit: string;
+    };
+    remove_modal: {
+      title: string;
+      title_invite: string;
+      message: string;
+      message_invite: string;
+      cancel: string;
+      submit: string;
+      submit_invite: string;
+      submitting: string;
+      error_submit: string;
+    };
   };
   seasons: {
     // Cabecera del listado (board de coach, Figma 16111:8313).
@@ -629,8 +783,88 @@ const es: PlanningDict = {
     subtitle: 'Coaches activos, invitaciones pendientes y relaciones pasadas.',
     invite: 'Invitar',
     error: 'No se pudieron cargar tus coaches. Reintenta en unos segundos.',
-    empty: 'Aún no tienes coaches. Invita al primero.',
+    empty: 'Aún no tienes coaches en esta temporada. Invita al primero.',
     no_disciplines: 'Sin disciplinas',
+    retry: 'Reintentar',
+    summary_active: '{count} activos',
+    summary_pending: '{count} pendientes',
+    summary_past: '{count} anteriores',
+    summary_active_one: '{count} activo',
+    summary_pending_one: '{count} pendiente',
+    summary_past_one: '{count} anterior',
+    section_requests: 'Solicitudes recibidas',
+    section_active: 'Coaches activos',
+    section_invited: 'Invitaciones enviadas',
+    section_past: 'Relaciones anteriores',
+    request_wants: 'quiere entrenarte',
+    request_athletes: 'Entrena a {count} atletas',
+    request_athletes_one: 'Entrena a {count} atleta',
+    request_mutuals: '{count} en común',
+    request_accept: 'Aceptar',
+    request_reject: 'Rechazar',
+    access_title: 'Ve de ti',
+    access_none: 'Ya no ve nada tuyo',
+    access_plan: 'Plan',
+    access_activities: 'Actividades',
+    access_metrics: 'Métricas',
+    access_health: 'Salud',
+    since: 'Desde {date}',
+    span: '{span} contigo',
+    sessions_planned: '{count} sesiones planificadas',
+    sessions_planned_one: '{count} sesión planificada',
+    last_activity: 'Tocó tu plan {when}',
+    never_active: 'Aún no ha tocado tu plan',
+    invited_on: 'Enviada el {date}',
+    expires_in: 'Caduca en {days} d',
+    expires_today: 'Caduca hoy',
+    expired: 'Caducada',
+    ended_on: 'Terminó en {date}',
+    action_message: 'Mensaje',
+    action_access: 'Permisos',
+    action_end: 'Finalizar',
+    action_resend: 'Reenviar',
+    action_cancel: 'Cancelar',
+    action_reinvite: 'Volver a invitar',
+    invite_modal: {
+      title: 'Invitar a un coach',
+      subtitle: 'Le llegará un correo. Podrás retirarle el acceso cuando quieras.',
+      email_label: 'Correo del coach',
+      email_placeholder: 'nombre@ejemplo.com',
+      sports_label: 'Qué quieres que te entrene',
+      access_label: 'Qué podrá ver de ti',
+      message_label: 'Mensaje (opcional)',
+      message_placeholder: 'Cuéntale en qué estás y qué buscas.',
+      cancel: 'Cancelar',
+      submit: 'Enviar invitación',
+      submitting: 'Enviando…',
+      error_email: 'Escribe un correo válido.',
+      error_sports: 'Elige al menos una disciplina.',
+      error_submit: 'No se pudo enviar la invitación. Inténtalo de nuevo.',
+    },
+    access_modal: {
+      title: 'Qué ve {name} de ti',
+      subtitle: 'Al retirar un permiso deja de verlo al instante.',
+      hint_plan: 'Ve y edita las sesiones que te programa.',
+      hint_activities: 'Ve tus entrenamientos completados y cómo los ejecutaste.',
+      hint_metrics: 'Ve tus umbrales y curvas de rendimiento.',
+      hint_health: 'Ve tu peso, tu sueño, tu fatiga y tus lesiones.',
+      cancel: 'Cancelar',
+      submit: 'Guardar permisos',
+      submitting: 'Guardando…',
+      error_submit: 'No se pudieron guardar los permisos.',
+    },
+    end_modal: {
+      title: 'Finalizar la relación',
+      message:
+        '{name} dejará de ver tus datos y de programarte sesiones. Las que ya te dejó planificadas se mantienen.',
+      message_invite:
+        'La invitación a {name} se cancelará. Puedes volver a invitarle cuando quieras.',
+      cancel: 'Cancelar',
+      submit: 'Finalizar relación',
+      submit_invite: 'Cancelar invitación',
+      submitting: 'Un momento…',
+      error_submit: 'No se pudo completar la acción. Inténtalo de nuevo.',
+    },
     rel_active: 'Activo',
     rel_invited: 'Invitado',
     rel_past: 'Pasado',
@@ -638,15 +872,88 @@ const es: PlanningDict = {
   my_team: {
     eyebrow: 'Planning',
     title_default: 'Mi Equipo',
-    subtitle: 'Roster del equipo: atletas, coaches asistentes y staff.',
+    subtitle: 'Quién trabaja en esta temporada: atletas, coaches asistentes y staff.',
     invite: 'Invitar',
     error: 'No se pudo cargar el equipo. Reintenta en unos segundos.',
     empty: 'El equipo aún no tiene miembros. Invita al primero.',
+    retry: 'Reintentar',
     role_athlete: 'Atleta',
     role_assistant_coach: 'Coach asistente',
     role_staff: 'Staff',
     status_active: 'Activo',
     status_invited: 'Invitado',
+    summary_athletes: '{count} atletas',
+    summary_athletes_one: '{count} atleta',
+    summary_technical: '{count} en el cuerpo técnico',
+    summary_pending: '{count} invitaciones pendientes',
+    summary_pending_one: '{count} invitación pendiente',
+    section_athletes: 'Atletas',
+    section_assistants: 'Coaches asistentes',
+    section_staff: 'Staff',
+    section_pending: 'Invitaciones pendientes',
+    compliance_label: 'Cumplimiento · 4 semanas',
+    compliance_value: '{done}/{planned} sesiones',
+    compliance_none: 'Sin sesiones asignadas',
+    last_activity: 'Última actividad {when}',
+    never_active: 'Sin actividad todavía',
+    next_session: 'Próxima · {title}',
+    no_next_session: 'Sin próxima sesión',
+    permission_edit: 'Edita el plan',
+    permission_view: 'Sólo lectura',
+    covers: 'Cubre {count} atletas',
+    covers_one: 'Cubre {count} atleta',
+    covers_all: 'Cubre todo el equipo',
+    joined: 'En el equipo desde {date}',
+    invited_on: 'Enviada el {date}',
+    expires_in: 'Caduca en {days} d',
+    expires_today: 'Caduca hoy',
+    expired: 'Caducada',
+    action_message: 'Mensaje',
+    action_calendar: 'Ver calendario',
+    action_permissions: 'Permisos',
+    action_remove: 'Quitar',
+    action_resend: 'Reenviar',
+    action_cancel: 'Cancelar',
+    invite_modal: {
+      title: 'Invitar al equipo',
+      subtitle: 'Le llegará un correo con el acceso al equipo de esta temporada.',
+      email_label: 'Correo',
+      email_placeholder: 'nombre@ejemplo.com',
+      role_label: 'Entra como',
+      sports_label: 'Deportes que entrena',
+      permission_label: 'Qué podrá hacer con el plan',
+      specialty_label: 'Función',
+      specialty_placeholder: 'Fisioterapeuta, nutricionista…',
+      cancel: 'Cancelar',
+      submit: 'Enviar invitación',
+      submitting: 'Enviando…',
+      error_email: 'Escribe un correo válido.',
+      error_sports: 'Elige al menos un deporte.',
+      error_submit: 'No se pudo enviar la invitación. Inténtalo de nuevo.',
+    },
+    permission_modal: {
+      title: 'Permisos de {name}',
+      subtitle: 'Qué puede hacer con el plan de la temporada.',
+      hint_edit: 'Crea, edita y reordena sesiones del plan.',
+      hint_view: 'Ve el plan y las actividades, pero no puede cambiarlos.',
+      cancel: 'Cancelar',
+      submit: 'Guardar permisos',
+      submitting: 'Guardando…',
+      error_submit: 'No se pudieron guardar los permisos.',
+    },
+    remove_modal: {
+      title: 'Quitar del equipo',
+      title_invite: 'Cancelar invitación',
+      message:
+        '{name} dejará de ver el plan de esta temporada. Su historial de actividades se conserva.',
+      message_invite:
+        'La invitación a {name} se cancelará. Puedes volver a enviarla cuando quieras.',
+      cancel: 'Cancelar',
+      submit: 'Quitar del equipo',
+      submit_invite: 'Cancelar invitación',
+      submitting: 'Un momento…',
+      error_submit: 'No se pudo completar la acción. Inténtalo de nuevo.',
+    },
   },
   seasons: {
     title: 'Temporadas',

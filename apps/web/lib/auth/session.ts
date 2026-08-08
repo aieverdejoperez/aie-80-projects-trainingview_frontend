@@ -97,9 +97,16 @@ export function getAccessTokenEmail(token: string): string | null {
   ]);
 }
 
+function getCookieSecurityFlags(): string {
+  if (typeof window === 'undefined') return '';
+  const isSecure = window.location.protocol === 'https:' || process.env.NODE_ENV === 'production';
+  return isSecure ? '; Secure' : '';
+}
+
 export function setSessionFlag(value: boolean): void {
   if (typeof document === 'undefined') return;
-  document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}`;
+  const secure = getCookieSecurityFlags();
+  document.cookie = `${AUTH_COOKIE}=${String(value)}; path=/; SameSite=Lax; max-age=${60 * 60 * 24 * 30}${secure}`;
 }
 
 export function getSessionFlag(): boolean {
@@ -110,7 +117,8 @@ export function getSessionFlag(): boolean {
 
 export function clearSessionFlag(): void {
   if (typeof document === 'undefined') return;
-  document.cookie = `${AUTH_COOKIE}=false; path=/; SameSite=Lax; max-age=0`;
+  const secure = getCookieSecurityFlags();
+  document.cookie = `${AUTH_COOKIE}=false; path=/; SameSite=Lax; max-age=0${secure}`;
 }
 
 export function setAccessToken(token: string | null): string | null {
@@ -146,6 +154,26 @@ export function clearAccessToken(): void {
   notifyAuthSessionUpdated();
 }
 
+export function purgeTvLocalStorage(): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('tv_') || key.startsWith('tv:'))) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage quota/security errors
+  }
+}
+
 export function clearAuthSession(): void {
   clearAccessToken();
+  clearSessionFlag();
+  purgeTvLocalStorage();
 }

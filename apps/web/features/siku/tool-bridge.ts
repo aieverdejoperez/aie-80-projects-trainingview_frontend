@@ -41,7 +41,10 @@ export async function executeFrontendTool(
     }
 
     case 'session.apply_blocks': {
-      const input = event.input as { blocks: GeneratedSessionBlock[]; diff?: IRDiff[] };
+      const input = event.input as {
+        blocks: GeneratedSessionBlock[];
+        diff?: IRDiff[];
+      };
       const confirmed = await deps.requestApplyConfirmation(input.blocks, input.diff ?? []);
       if (!confirmed) {
         deps.reportFeedback?.('rejected');

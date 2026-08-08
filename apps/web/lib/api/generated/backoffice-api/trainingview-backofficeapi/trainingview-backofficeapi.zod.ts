@@ -4,8 +4,6 @@
  * TrainingView.BackofficeApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
+import * as zod from "zod";
 
-
-export const GetResponse = zod.unknown()
-
+export const GetResponse = zod.unknown();

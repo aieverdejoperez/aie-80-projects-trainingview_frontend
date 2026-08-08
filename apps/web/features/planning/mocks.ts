@@ -1,7 +1,5 @@
 // Agregador de handlers MSW del feature planning (todas las pantallas).
-import { sportsCatalogHandlers } from '@/shared/sports-catalog/sports-catalog.handlers';
 import { activitiesHandlers } from './activities/api/mocks/activities.handlers';
-
 import { activityVisibilityHandlers } from './calendar/api/mocks/activity-visibility.handlers';
 import { calendarHandlers } from './calendar/api/mocks/calendar.handlers';
 import { trainingResourceHandlers } from './explorer/api/mocks/training-resource.handlers';
@@ -14,15 +12,15 @@ import { planificationVisibilityHandlers } from './seasons/api/mocks/planificati
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';
 import { seasonListHandlers } from './seasons/api/mocks/season-list.handlers';
 import { seasonVisibilityHandlers } from './seasons/api/mocks/season-visibility.handlers';
+import { visibilityReviewHandlers } from './seasons/api/mocks/visibility-review.handlers';
 import { sessionsHandlers } from './sessions/api/mocks/sessions.handlers';
 
 export const planningHandlers = [
   ...calendarHandlers,
   ...activityVisibilityHandlers,
   ...activitiesHandlers,
-  // Catálogo de deportes y disciplinas (sports-catalog/*).
-  ...sportsCatalogHandlers,
-
+  // El catálogo deportivo (sports-catalog/*) YA NO viaja con planning: es un módulo
+  // compartido y sus handlers se registran directos en lib/api/mocks/{browser,server}.
   ...sessionsHandlers,
   // Doctrina Temporada≠Planificación: season/* (entidad Season) + plan/* (árbol).
   // Ciclos granulares (create/edit/delete macro/meso/micro) ANTES del detalle
@@ -34,6 +32,7 @@ export const planningHandlers = [
   // Acciones de temporada (lista/alta).
   ...seasonVisibilityHandlers,
   ...planificationVisibilityHandlers,
+  ...visibilityReviewHandlers,
   ...seasonListHandlers,
   ...libraryHandlers,
   ...myCoachesHandlers,

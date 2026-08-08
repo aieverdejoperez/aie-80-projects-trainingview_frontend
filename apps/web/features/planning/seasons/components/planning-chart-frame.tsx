@@ -322,7 +322,10 @@ function buildMonthLabels(start: Date, end: Date): Array<{ label: string; pct: n
   const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
   while (cursor <= end) {
     const offsetDays = Math.max(0, differenceInDays(cursor, start));
-    out.push({ label: format(cursor, 'MMM', { locale: es }), pct: (offsetDays / totalDays) * 100 });
+    out.push({
+      label: format(cursor, 'MMM', { locale: es }),
+      pct: (offsetDays / totalDays) * 100,
+    });
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return out;

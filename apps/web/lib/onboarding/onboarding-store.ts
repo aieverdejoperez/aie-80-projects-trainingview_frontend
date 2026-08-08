@@ -139,7 +139,10 @@ export const useOnboardingStore = create<OnboardingState>()(
       // Backup + fail-open. OJO: el store subió a v2 sin `migrate`, así que el
       // paso 1→2 original se perdió; los clientes v1 restantes pasan de descarte
       // silencioso a backup + defaults. No se intenta reconstruir esa migración.
-      migrate: safeMigrate<Partial<OnboardingState>>({ name: STORAGE_KEY, version: 2 }),
+      migrate: safeMigrate<Partial<OnboardingState>>({
+        name: STORAGE_KEY,
+        version: 2,
+      }),
     },
   ),
 );

@@ -74,6 +74,12 @@ export type AthletesDict = {
     panel_label: string;
     close: string;
     section_week: string;
+    /** Rótulo del control 1 / 2 semanas. */
+    week_range: string;
+    week_range_one: string;
+    week_range_two: string;
+    week_this: string;
+    week_next: string;
     week_rest: string;
     week_empty: string;
     week_sessions: string;
@@ -100,6 +106,9 @@ export type AthletesDict = {
     section_upcoming: string;
     minutes: string;
     message: string;
+    /** El hilo se está resolviendo contra el servidor antes de navegar. */
+    message_opening: string;
+    message_error: string;
     view_plan: string;
     section_actions: string;
     action_assign_plan: string;
@@ -179,6 +188,7 @@ export type AthletesDict = {
     sent_at: string;
     sent_status: string;
     asks_to_join: string;
+    // ── A qué se quiere unir ──
     target_group: string;
     target_coaching: string;
     target_members: string;
@@ -186,6 +196,7 @@ export type AthletesDict = {
     view_members: string;
     sent_to_group: string;
     sent_to_coaching: string;
+    // ── Gente en común ──
     mutual_and: string;
     mutual_more: string;
     level_beginner: string;
@@ -267,6 +278,11 @@ const es: AthletesDict = {
     panel_label: 'Detalle del atleta',
     close: 'Cerrar ficha',
     section_week: 'Semana en curso',
+    week_range: 'Ver',
+    week_range_one: '1 semana',
+    week_range_two: '2 semanas',
+    week_this: 'Esta semana',
+    week_next: 'Semana siguiente',
     week_rest: 'Descanso',
     week_empty: 'Sin sesiones esta semana',
     week_sessions: 'sesiones',
@@ -293,6 +309,8 @@ const es: AthletesDict = {
     section_upcoming: 'Próximas sesiones',
     minutes: 'min',
     message: 'Mensaje',
+    message_opening: 'Abriendo…',
+    message_error: 'No se pudo abrir la conversación. Vuelve a intentarlo.',
     view_plan: 'Ver plan',
     section_actions: 'Acciones',
     action_assign_plan: 'Asignar plan',

@@ -71,7 +71,10 @@ export const useActiveRoleStore = create<ActiveRoleState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       version: 0,
-      migrate: safeMigrate<Partial<ActiveRoleState>>({ name: STORAGE_KEY, version: 0 }),
+      migrate: safeMigrate<Partial<ActiveRoleState>>({
+        name: STORAGE_KEY,
+        version: 0,
+      }),
     },
   ),
 );

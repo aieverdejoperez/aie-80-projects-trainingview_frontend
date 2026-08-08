@@ -3,7 +3,9 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton, Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { defaultSportColor } from '@/shared/sports-catalog';
+import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
@@ -109,7 +111,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar-Week"
-      className="-mx-4 -my-5 flex flex-col gap-3 bg-[color:var(--color-bg)] px-4 py-3 lg:-mx-6 lg:px-6"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
     >
       <CalendarHeader
         dateRangeLabel={dateRangeLabel}
@@ -128,7 +130,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 title="Reducir horas (Ver 24h)"
                 className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
               >
-                <Icon name="minus" size={14} />
+                <Minus size={14} strokeWidth={1.75} />
               </button>
               <span className="text-3xs font-black text-[color:var(--color-text-faint)] px-1 min-w-[36px] text-center select-none">
                 {Math.round((hourHeight / 34) * 100)}%
@@ -139,7 +141,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 title="Ampliar horas"
                 className="inline-flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
               >
-                <Icon name="plus" size={14} />
+                <Plus size={14} strokeWidth={1.75} />
               </button>
             </div>
 
@@ -175,8 +177,8 @@ export function CalendarWeekView(props: CalendarViewProps) {
             )}
           >
             {/* Columna Izquierda: Week Time Grid */}
-            <div className="flex flex-col w-full max-h-[calc(100vh-80px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
-              {/* Contenedor principal con Scroll y Drag-Pan */}
+            <div className="flex flex-col w-full h-[calc(100vh-180px)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)] overflow-hidden shadow-sm">
+              {/* Contenedor principal con Scroll */}
               <div
                 ref={scrollContainerRef}
                 onPointerDown={handleGridPointerDown}
@@ -272,7 +274,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') setEditingStatLabel(null);
                               }}
-                              className="w-full bg-[color:var(--color-surface)] dark:bg-[color:var(--color-text-strong)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
+                              className="w-full bg-[color:var(--color-surface)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
                             />
                           ) : (
                             <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
@@ -504,9 +506,7 @@ function VerticalSessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  // Mismo color que pinta la misma sesión en la rejilla de mes y en el sidebar: el
-  // `colorHex` del catálogo, ya resuelto en el chip. Ver `getChipStyle`.
-  const sportColor = chip.sportColor ?? undefined;
+  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
@@ -605,7 +605,7 @@ function VerticalSessionChip({
     'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-card-border)]';
   let chipInlineStyle: React.CSSProperties = {};
 
-  if (chip.sport) {
+  if (chip.sport || chip.sportColor) {
     if (isCompleted) {
       // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
       chipStyleClass =

@@ -58,6 +58,21 @@ const RULES = [
     message: 'Reemplaza `ring-white` por `ring-[color:var(--color-surface)]`.',
   },
   {
+    id: 'tv-no-text-white',
+    severity: 'WARNING',
+    pattern: /\btext-white(?![\/-])/g,
+    message:
+      'Evita `text-white` directo en superficies claras. Usa tokens semánticos de texto `var(--color-text-*)`.',
+  },
+  {
+    id: 'tv-no-tailwind-palette',
+    severity: 'WARNING',
+    pattern:
+      /\b(?:bg|text|border|ring|outline|from|to|via|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g,
+    message:
+      'Evita clases estáticas de paleta Tailwind. Usa tokens semánticos del tema (`var(--color-*)`).',
+  },
+  {
     id: 'tv-no-indigo-gradient',
     severity: 'ERROR',
     pattern:

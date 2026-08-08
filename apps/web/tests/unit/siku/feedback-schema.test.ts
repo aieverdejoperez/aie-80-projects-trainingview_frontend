@@ -32,7 +32,13 @@ describe('FeedbackEventSchema (F1 §2.2)', () => {
       FeedbackEventSchema.safeParse(
         baseEvent({
           kind: 'accepted_with_edits',
-          edit_diff: [{ node_id: 'n1', action: 'modified', description: 'zone: "Z2" → "Z3"' }],
+          edit_diff: [
+            {
+              node_id: 'n1',
+              action: 'modified',
+              description: 'zone: "Z2" → "Z3"',
+            },
+          ],
         }),
       ).success,
     ).toBe(true);

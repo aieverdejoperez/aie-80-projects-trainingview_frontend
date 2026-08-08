@@ -84,7 +84,9 @@ function mockAnthropic(script: Anthropic.Message[]): {
 async function runLoop(script: Anthropic.Message[]) {
   const { anthropic, calls } = mockAnthropic(script);
   const events: SSEEvent[] = [];
-  const writer = { send: (event: SSEEvent) => events.push(event) } as unknown as SSEWriter;
+  const writer = {
+    send: (event: SSEEvent) => events.push(event),
+  } as unknown as SSEWriter;
 
   await runSikuLoop({
     anthropic,
@@ -110,7 +112,10 @@ function toolResultsOfCall(
       (block): block is Anthropic.ToolResultBlockParam =>
         (block as { type?: string }).type === 'tool_result',
     )
-    .map((block) => ({ is_error: block.is_error, content: String(block.content) }));
+    .map((block) => ({
+      is_error: block.is_error,
+      content: String(block.content),
+    }));
 }
 
 describe('agentic loop — allow-list de tools por surface (LLM06 §12.5.1)', () => {

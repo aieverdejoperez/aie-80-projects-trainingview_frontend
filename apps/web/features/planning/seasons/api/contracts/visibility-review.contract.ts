@@ -47,7 +47,9 @@ export type VisibilityResetRequest = z.infer<typeof VisibilityResetRequestSchema
 
 export async function reviewSeasonVisibility(seasonId: string, isPublic: boolean) {
   const response = await apiClient
-    .get(`season/${seasonId}/visibility/review`, { searchParams: { is_public: String(isPublic) } })
+    .get(`season/${seasonId}/visibility/review`, {
+      searchParams: { is_public: String(isPublic) },
+    })
     .json();
   return VisibilityReviewSchema.parse(response);
 }

@@ -14,7 +14,6 @@ describe('season privacy navigation', () => {
         label: 'Privacidad',
         route: privacyRoute,
         icon: 'privacy',
-        dividerBefore: true,
       });
     }
   });

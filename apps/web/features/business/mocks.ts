@@ -7,11 +7,13 @@ import { businessDashboardHandlers } from './dashboard/api/mocks/business-dashbo
 import { businessMarketingHandlers } from './marketing/api/mocks/business-marketing.handlers';
 import { businessReportsHandlers } from './reports/api/mocks/business-reports.handlers';
 import { businessServicesHandlers } from './services/api/mocks/business-services.handlers';
+import { businessSubscriptionsHandlers } from './subscriptions/api/mocks/business-subscriptions.handlers';
 
 export const businessHandlers = [
   ...businessDashboardHandlers,
   ...businessClientsHandlers,
   ...businessServicesHandlers,
+  ...businessSubscriptionsHandlers,
   ...businessInvoicesHandlers,
   ...businessReportsHandlers,
   ...businessMarketingHandlers,

@@ -16,9 +16,12 @@ import {
 describe('buildSeasonSlug', () => {
   it('slugifica el nombre (acentos, ñ, mayúsculas) y añade el sufijo del id', () => {
     // Sufijo = últimos 6 alfanuméricos del id ('planabc9le1x2' → '9le1x2'), lowercase.
-    expect(buildSeasonSlug({ id: 'plan_abc_9le1x2', name: 'Planning añual triatlón 2026' })).toBe(
-      'planning-anual-triatlon-2026-9le1x2',
-    );
+    expect(
+      buildSeasonSlug({
+        id: 'plan_abc_9le1x2',
+        name: 'Planning añual triatlón 2026',
+      }),
+    ).toBe('planning-anual-triatlon-2026-9le1x2');
   });
 
   it('con nombre vacío devuelve solo el sufijo', () => {

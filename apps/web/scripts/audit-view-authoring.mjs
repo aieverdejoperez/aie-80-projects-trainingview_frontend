@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // view-authoring guard — hace cumplir el PATRÓN de autoría de views (CLAUDE.md §6.3
 // + docs/VIEW_AUTHORING.md). Pensado para el rol de diseño/re-export: que cada
 // `*-view.tsx` salga ya con i18n y rutas por helper, sin regresar a hardcodes.

@@ -4,22 +4,20 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const GetApiV1IntegrationsStravaAuthUrlQueryParams = zod.object({
-  "redirectUri": zod.string()
-})
+	redirectUri: zod.string(),
+});
 
-export const GetApiV1IntegrationsStravaAuthUrlResponse = zod.unknown()
+export const GetApiV1IntegrationsStravaAuthUrlResponse = zod.unknown();
 
 export const GetApiV1IntegrationsStravaCallbackQueryParams = zod.object({
-  "code": zod.string()
-})
+	code: zod.string(),
+});
 
-export const GetApiV1IntegrationsStravaCallbackResponse = zod.unknown()
+export const GetApiV1IntegrationsStravaCallbackResponse = zod.unknown();
 
-export const DeleteApiV1IntegrationsStravaDisconnectResponse = zod.void()
+export const DeleteApiV1IntegrationsStravaDisconnectResponse = zod.void();
 
-export const PostApiV1IntegrationsStravaWebhookResponse = zod.unknown()
-
+export const PostApiV1IntegrationsStravaWebhookResponse = zod.unknown();

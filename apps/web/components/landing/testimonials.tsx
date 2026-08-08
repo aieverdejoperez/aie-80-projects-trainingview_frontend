@@ -98,7 +98,7 @@ export function Testimonials() {
               <span className="font-[family-name:var(--font-display)] text-lg font-extrabold leading-tight text-[color:var(--color-text-strong)]">
                 {FEATURED.metricValue}
               </span>
-              <span className="text-2xs font-semibold text-[color:var(--color-text-strong)]">
+              <span className="text-2xs font-semibold text-[var(--color-primary-deep)]">
                 {FEATURED.metricUnit}
               </span>
             </span>

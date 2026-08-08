@@ -101,7 +101,10 @@ function jsonResponse(body: unknown, status = 200): Response {
 function mockCtx(
   respond: (url: string) => Response | Promise<Response>,
   timeoutMs?: number,
-): { ctx: AppApiToolContext; requests: Array<{ url: string; auth: string | null }> } {
+): {
+  ctx: AppApiToolContext;
+  requests: Array<{ url: string; auth: string | null }>;
+} {
   const requests: Array<{ url: string; auth: string | null }> = [];
   const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -193,7 +196,9 @@ describe('athlete.get_profile (§9)', () => {
 describe('athlete.get_zones (§9)', () => {
   it('poda zoneId/sportId/zoneColorHex y devuelve zonas compactas', async () => {
     const { ctx, requests } = mockCtx(() => jsonResponse(ZONES_RESPONSE));
-    const output = await handleAthleteGetZones(ctx, { sport_profile_id: SPORT_PROFILE_ID });
+    const output = await handleAthleteGetZones(ctx, {
+      sport_profile_id: SPORT_PROFILE_ID,
+    });
 
     expect(requests[0]?.url).toBe(
       `https://app-api.test/api/v1/users/me/sports/${SPORT_PROFILE_ID}/zones`,
@@ -201,7 +206,13 @@ describe('athlete.get_zones (§9)', () => {
     expect(output).toEqual({
       sport_profile_id: SPORT_PROFILE_ID,
       zones: [
-        { n: 1, name: 'Recuperación', metric: 'pace_100m', lower: 130, upper: 145 },
+        {
+          n: 1,
+          name: 'Recuperación',
+          metric: 'pace_100m',
+          lower: 130,
+          upper: 145,
+        },
         { n: 4, name: 'Umbral', metric: 'pace_100m', lower: 98, upper: 105 },
       ],
     });
@@ -314,10 +325,16 @@ function mockAnthropic(script: Anthropic.Message[]): {
 async function runLoop(
   script: Anthropic.Message[],
   appApi?: AppApiToolContext,
-): Promise<{ events: SSEEvent[]; summary: SikuTurnSummary | null; toolNamesSeen: string[][] }> {
+): Promise<{
+  events: SSEEvent[];
+  summary: SikuTurnSummary | null;
+  toolNamesSeen: string[][];
+}> {
   const { anthropic, toolNamesSeen } = mockAnthropic(script);
   const events: SSEEvent[] = [];
-  const writer = { send: (event: SSEEvent) => events.push(event) } as unknown as SSEWriter;
+  const writer = {
+    send: (event: SSEEvent) => events.push(event),
+  } as unknown as SSEWriter;
   let summary: SikuTurnSummary | null = null;
 
   await runSikuLoop({
@@ -405,8 +422,12 @@ describe('agentic loop × tools de datos (§9)', () => {
     const { ctx } = mockCtx(() => jsonResponse(ZONES_RESPONSE));
     const run = await runLoop(
       [
-        toolUseMessage('athlete.get_zones', { sport_profile_id: 'no-es-un-guid' }),
-        toolUseMessage('athlete.get_zones', { sport_profile_id: SPORT_PROFILE_ID }),
+        toolUseMessage('athlete.get_zones', {
+          sport_profile_id: 'no-es-un-guid',
+        }),
+        toolUseMessage('athlete.get_zones', {
+          sport_profile_id: SPORT_PROFILE_ID,
+        }),
         textMessage('Aquí tienes tus zonas.'),
       ],
       ctx,

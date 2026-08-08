@@ -7,7 +7,9 @@ import {
   proposeCycleUpdate,
 } from './cycle-timeline';
 
-vi.stubGlobal('crypto', { randomUUID: () => '99999999-9999-4999-8999-999999999999' });
+vi.stubGlobal('crypto', {
+  randomUUID: () => '99999999-9999-4999-8999-999999999999',
+});
 
 function planning(): PlanningCreator {
   return {
@@ -56,7 +58,15 @@ describe('cycle timeline policy', () => {
               notes: '',
               start_date: '2026-04-01',
               end_date: '2026-04-07',
-              days: [{ id: 'day', date: '2026-04-03', name: '', notes: '', sessions: [session()] }],
+              days: [
+                {
+                  id: 'day',
+                  date: '2026-04-03',
+                  name: '',
+                  notes: '',
+                  sessions: [session()],
+                },
+              ],
             },
           ],
         },
@@ -233,7 +243,15 @@ describe('cycle timeline policy', () => {
               notes: '',
               start_date: '2026-01-01',
               end_date: '2026-05-01',
-              days: [{ id: 'd1', date: '2026-04-10', name: '', notes: '', sessions: [session()] }],
+              days: [
+                {
+                  id: 'd1',
+                  date: '2026-04-10',
+                  name: '',
+                  notes: '',
+                  sessions: [session()],
+                },
+              ],
             },
           ],
         },
@@ -335,14 +353,25 @@ describe('cycle timeline policy', () => {
               notes: '',
               start_date: '2026-01-01',
               end_date: '2026-01-10',
-              days: [{ id: 'd1', date: '2026-01-02', name: '', notes: '', sessions: [session()] }],
+              days: [
+                {
+                  id: 'd1',
+                  date: '2026-01-02',
+                  name: '',
+                  notes: '',
+                  sessions: [session()],
+                },
+              ],
             },
           ],
         },
       ],
     });
 
-    const result = proposeCycleCreation(source, 'micro', { macroId: 'a', mesoId: 'm' });
+    const result = proposeCycleCreation(source, 'micro', {
+      macroId: 'a',
+      mesoId: 'm',
+    });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -390,7 +419,15 @@ describe('cycle timeline policy', () => {
               notes: '',
               start_date: '2026-01-01',
               end_date: '2026-05-01',
-              days: [{ id: 'd1', date: '2026-05-01', name: '', notes: '', sessions: [session()] }],
+              days: [
+                {
+                  id: 'd1',
+                  date: '2026-05-01',
+                  name: '',
+                  notes: '',
+                  sessions: [session()],
+                },
+              ],
             },
           ],
         },
@@ -530,7 +567,9 @@ describe('cycle timeline policy', () => {
       },
     );
 
-    const result = proposeCycleUpdate(source, 'macro', 'a', { end_date: '2026-03-01' });
+    const result = proposeCycleUpdate(source, 'macro', 'a', {
+      end_date: '2026-03-01',
+    });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -564,7 +603,9 @@ describe('cycle timeline policy', () => {
       },
     );
 
-    const result = proposeCycleUpdate(source, 'macro', 'a', { end_date: '2026-02-15' });
+    const result = proposeCycleUpdate(source, 'macro', 'a', {
+      end_date: '2026-02-15',
+    });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;

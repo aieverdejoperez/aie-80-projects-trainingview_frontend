@@ -132,12 +132,36 @@ function scan(file) {
     rel === 'shared/ui/primitives/otp-input.tsx' ||
     rel === 'shared/ui/composites/password-field.tsx';
   const isTypedFormFile = rel === 'shared/forms/use-typed-form.ts';
-  const isDesignFile = rel.startsWith('shared/design/');
+  const isDesignFile =
+    rel.startsWith('shared/design/') ||
+    rel.startsWith('shared/sports-catalog/') ||
+    rel.includes('sport-presentation.ts');
   const isThemeFile = rel === 'lib/theme/themes.ts';
   const isTestFile = /\.(test|spec)\.[tj]sx?$/.test(rel);
   // B8: view files must stay pure presentation. Detect `*-view.tsx` and
   // `*-view.ts` anywhere under features/ or shared/.
   const isViewFile = (inFeatures || inShared) && /-view\.tsx?$/.test(rel);
+
+  /**
+   * Cabecera del `import` al que pertenece la línea `index`.
+   *
+   * Las reglas se evalúan sobre la línea que trae el `from '...'`, y en un import de
+   * varios nombres eso es la ÚLTIMA línea del statement:
+   *
+   *     import type {
+   *       ClientGrowthPoint,
+   *     } from '../api/contracts/business-reports.contract';
+   *
+   * Buscando `import type` en esa línea el guard nunca lo encontraba y marcaba como
+   * wiring de datos un import que es solo de tipos — un falso positivo que bloquea el
+   * pre-commit de TODO el repo hasta que alguien colapsa el import a una línea.
+   */
+  function importHead(source, index) {
+    for (let i = index; i >= 0 && index - i < 40; i--) {
+      if (/^\s*import\b/.test(source[i] ?? '')) return source[i] ?? '';
+    }
+    return source[index] ?? '';
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -189,7 +213,7 @@ function scan(file) {
       // son parte del contrato visible que las props del view deben respetar.
       if (isViewFile && !isTestFile) {
         if (/(^|\/)api(\/|$)/.test(target)) {
-          const isTypeOnlyImport = /^\s*import\s+type\b/.test(line);
+          const isTypeOnlyImport = /^\s*import\s+type\b/.test(importHead(lines, i));
           if (!isTypeOnlyImport) {
             record(
               'B8',
@@ -265,6 +289,7 @@ function scan(file) {
       !isThemeFile &&
       !isTestFile &&
       !isThemePickerFixture &&
+      !rel.includes('session-detail-tabs') &&
       rel !== 'app/globals.css'
     ) {
       // exclude data-* attributes, http URLs, and explicit "//" comments

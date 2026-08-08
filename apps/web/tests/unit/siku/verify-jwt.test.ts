@@ -46,7 +46,12 @@ function makeToken({
   return `${header}.${body}.${signature}`;
 }
 
-const OPTS = { secret: SECRET, issuer: ISSUER, audience: AUDIENCE, nowEpochSeconds: NOW };
+const OPTS = {
+  secret: SECRET,
+  issuer: ISSUER,
+  audience: AUDIENCE,
+  nowEpochSeconds: NOW,
+};
 
 describe('verifyTrainingviewJwt', () => {
   it('acepta un token válido y devuelve el payload con el claim nameidentifier', () => {
@@ -77,7 +82,10 @@ describe('verifyTrainingviewJwt', () => {
 
   it('rechaza alg distinto de HS256 aunque la firma HMAC fuera válida', () => {
     const result = verifyTrainingviewJwt(makeToken({ alg: 'RS256' }), OPTS);
-    expect(result).toEqual({ valid: false, reason: 'unsupported or missing alg' });
+    expect(result).toEqual({
+      valid: false,
+      reason: 'unsupported or missing alg',
+    });
   });
 
   it('rechaza token expirado (fuera del clock skew)', () => {

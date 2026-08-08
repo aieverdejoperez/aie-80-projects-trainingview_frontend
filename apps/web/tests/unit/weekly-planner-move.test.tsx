@@ -34,9 +34,15 @@ function isoOfDay(dayIndex: number): string {
 const MIERCOLES = 2;
 const VIERNES = 4;
 
+// Fila RESUELTA del listado: el ámbito y la procedencia van con el dato
+// (features/planning/sessions/api/contracts/session-scope.contract.ts). Aquí es una
+// sesión personal corriente: mover la suya no tiene nada que ver con el grupo.
 const session = {
   id: 'sess-1',
-  athleteId: 'ath-1',
+  scope: { kind: 'athlete' as const, athleteId: 'ath-1' },
+  origin: { kind: 'personal' as const },
+  overrideOf: null,
+  divergedFromGroup: false,
   seasonId: 'sea-1',
   date: isoOfDay(MIERCOLES),
   time: '09:00',

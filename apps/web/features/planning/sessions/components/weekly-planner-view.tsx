@@ -5,19 +5,35 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
+import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import { Button, SportGlyph } from '@/shared/ui';
-import { Bell, CalendarCheck, Clock, Columns3, Layers, Plus, Trash2, Zap } from 'lucide-react';
+import {
+  Bell,
+  CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Columns3,
+  Layers,
+  Moon,
+  Plus,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
 
-import { cn } from '@/lib/utils/cn';
-import { sportGlyphForCode, defaultSportColor, useSportColorResolver } from '@/shared/sports-catalog';
-import { ChevronLeft, ChevronRight, Moon, X } from 'lucide-react';
-
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
+// ─── Sport color / glyph mapping ──────────────────────────────────────────────
+// El mapa código→glifo NO se reescribe aquí: la fuente única es
+// `shared/sports-catalog/sport-presentation.ts`, que ya normaliza códigos (es/en) y cubre
+// el catálogo entero. Había tres copias de ese mismo objeto por la app y cada una se
+// quedaba corta por su lado.
 function getSportGlyph(sportId: string) {
   return sportGlyphForCode(sportId) ?? 'running';
 }
@@ -1005,26 +1021,25 @@ function DiscardSessionDialog({
 export function WeeklyPlannerView({
   nextSession,
   load,
-  sessions = [],
-  weekDays,
-  todayIndex = -1,
+  sessions,
+  todayIndex,
   selectedSessionId,
   onSelectSession,
   onCreateSession,
   onMoveSession,
   creating,
-  monthSessions = [],
-  libraryItems = [],
+  weekDays,
+  libraryItems,
   selectedLibrarySportId,
   onSelectLibrarySport,
   librarySportsList,
   onPrevPeriod,
   onNextPeriod,
   onDiscardSession,
+  monthSessions,
   monthAnchorISO,
   onMoveSessionToDate,
 }: WeeklyPlannerViewProps) {
-  const resolveColor = useSportColorResolver();
   const dict = useDict(PLANNING_DICTIONARIES);
   const [plannerViewMode, setPlannerViewMode] = useState<'week' | 'month'>('week');
   // La Biblioteca de Sesiones arranca ABIERTA: es de donde se arrastran las sesiones a la
@@ -1234,51 +1249,34 @@ export function WeeklyPlannerView({
       <div className="grid h-[84px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 py-3">
         {/* LEFT: próxima sesión REAL — el chip lleva el icono y el color de su deporte.
             Si no hay ninguna pendiente no se inventa: se dice que no hay. */}
-        <div className="flex min-w-0 items-center gap-6">
-          {nextSession && nextSession.length > 0 ? (
-            nextSession.map((session, idx) => (
-              <div key={idx} className="flex min-w-0 items-center gap-3">
-                <span
-                  className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
-                  style={{ backgroundColor: resolveColor(session.sportId ?? 'running') }}
-                >
-                  <SportGlyph
-                    name={getSportGlyph(session.sportId ?? 'running') as never}
-                    size={19}
-                    className="text-white"
-                  />
-                </span>
-                <div className="flex flex-col overflow-hidden">
-                  <span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-                    {session.title}
-                  </span>
-                  <span className="truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                    PRÓXIMA SESIÓN
-                  </span>
-                  <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
-                    {session.meta}
-                  </span>
-                </div>
-              </div>
-            ))
+        <div className="flex min-w-0 items-center gap-3">
+          {nextSession ? (
+            <span
+              className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
+              style={{ backgroundColor: getSportColor(nextSession.sportId ?? 'running') }}
+            >
+              <SportGlyph
+                name={getSportGlyph(nextSession.sportId ?? 'running') as never}
+                size={19}
+                className="text-white"
+              />
+            </span>
           ) : (
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[color:var(--color-surface-inset)]">
-                <Bell size={17} strokeWidth={1.75} className="text-[color:var(--color-label)]" />
-              </span>
-              <div className="flex flex-col overflow-hidden">
-                <span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-                  {dict.calendar.no_next_session}
-                </span>
-                <span className="truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                  PRÓXIMA SESIÓN
-                </span>
-                <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
-                  {dict.calendar.no_next_session_hint}
-                </span>
-              </div>
-            </div>
+            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-[color:var(--color-surface-inset)]">
+              <Bell size={17} strokeWidth={1.75} className="text-[color:var(--color-label)]" />
+            </span>
           )}
+          <div className="flex flex-col">
+            <span className="text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+              {nextSession?.title ?? dict.calendar.no_next_session}
+            </span>
+            <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+              PRÓXIMA SESIÓN
+            </span>
+            <span className="text-2xs text-[color:var(--color-text-muted)]">
+              {nextSession?.meta ?? dict.calendar.no_next_session_hint}
+            </span>
+          </div>
         </div>
 
         {/* CENTER: flecha ← · gráfico de los 7 días · flecha →. Las flechas cambian de

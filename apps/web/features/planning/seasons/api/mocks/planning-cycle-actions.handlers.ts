@@ -39,7 +39,12 @@ export const planningCycleActionsHandlers = [
     const body = (await request.json()) as Record<string, unknown>;
     const updated = updateMacro(String(params.planId), String(params.macroId), body);
     return HttpResponse.json(
-      updated ?? { id: params.macroId, mesocycles: [], objectives: [], ...body },
+      updated ?? {
+        id: params.macroId,
+        mesocycles: [],
+        objectives: [],
+        ...body,
+      },
     );
   }),
 
@@ -69,7 +74,12 @@ export const planningCycleActionsHandlers = [
         body,
       );
       return HttpResponse.json(
-        updated ?? { id: params.mesoId, microcycles: [], objectives: [], ...body },
+        updated ?? {
+          id: params.mesoId,
+          microcycles: [],
+          objectives: [],
+          ...body,
+        },
       );
     },
   ),
@@ -109,7 +119,13 @@ export const planningCycleActionsHandlers = [
         body,
       );
       return HttpResponse.json(
-        updated ?? { id: params.microId, days: [], notes: '', focus: 'volume', ...body },
+        updated ?? {
+          id: params.microId,
+          days: [],
+          notes: '',
+          focus: 'volume',
+          ...body,
+        },
       );
     },
   ),

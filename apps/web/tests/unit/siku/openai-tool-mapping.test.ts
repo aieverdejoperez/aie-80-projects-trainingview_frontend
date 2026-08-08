@@ -75,7 +75,11 @@ describe('toOpenAiMessages (conversación neutra → chat.completions)', () => {
       {
         role: 'user',
         content: [
-          { type: 'tool_result', tool_use_id: 'call_1', content: '{"ok":true}' },
+          {
+            type: 'tool_result',
+            tool_use_id: 'call_1',
+            content: '{"ok":true}',
+          },
           { type: 'text', text: 'ahora hazla más corta' },
         ],
       },
@@ -91,7 +95,10 @@ describe('toOpenAiMessages (conversación neutra → chat.completions)', () => {
           {
             id: 'call_1',
             type: 'function',
-            function: { name: 'session__generate', arguments: '{"sport":"swimming"}' },
+            function: {
+              name: 'session__generate',
+              arguments: '{"sport":"swimming"}',
+            },
           },
         ],
       },
@@ -107,7 +114,12 @@ describe('toOpenAiMessages (conversación neutra → chat.completions)', () => {
       {
         role: 'assistant',
         content: [
-          { type: 'tool_use', id: 'c1', name: 'platform.info', input: { topic: 'inicio' } },
+          {
+            type: 'tool_use',
+            id: 'c1',
+            name: 'platform.info',
+            input: { topic: 'inicio' },
+          },
         ],
       },
     ]);

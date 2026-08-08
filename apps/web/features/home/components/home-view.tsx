@@ -1,10 +1,19 @@
 'use client';
 
 // figma-frame: /home
-// home-view.tsx — visual PURO del dashboard del deportista (Figma 11591:2023/2094).
-// Construido con los componentes canónicos del design system (Card · Button · Pill ·
-// Text · Alert · Icon) — nada de markup ad-hoc. NO importa api/ (guard B8). Colores
-// SIEMPRE por token var(--*); el re-export de Figma no cambia colores (DESIGN.md §13-14).
+// home-view.tsx — visual PURO del dashboard de INICIO del entrenador.
+// Figma 19681:28040 "INICIO · Entrenador (mix completo)".
+//
+// Medidas tomadas del frame, NO a ojo: contenido 1368 con padding 36 · KPIs 5×260
+// con gap 16 · rejilla 898 + 24 + 446 · banda inferior 437 + 24 + 437 + 24 + 446 ·
+// tarjetas con padding 18/20 y cabecera separada 16 del cuerpo.
+//
+// Reglas de color que respeta:
+//   · La lima es marca y ACCIÓN (CTA principal, "hoy", progreso). Nunca dato suelto.
+//   · Las variaciones al alza van en verde de éxito, no en lima.
+//   · Las zonas usan su propia rampa `--color-zone-1…5` de theme.css.
+//   · El color del deporte viene del catálogo y tiñe avatares y píldoras de deporte.
+// NO importa api/ (guard B8): los tipos llegan por home-view-props (B10).
 
 import { Icon } from '@/components/ui/icon';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
@@ -12,718 +21,908 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Button, Card, Pill, Text } from '@/shared/ui';
-import type { ReactNode } from 'react';
+import { Button, Text } from '@/shared/ui';
+import { type ReactNode, useState } from 'react';
 import type {
-  HomeAchievement,
+  HomeAthleteAlert,
+  HomeBusiness,
+  HomeCoachAthletes,
+  HomeCommunity,
   HomeDevice,
   HomeFeedPost,
   HomeMessage,
+  HomeNextEvent,
   HomeObjective,
+  HomePerformance,
+  HomeSeason,
   HomeStat,
   HomeTrainingLoad,
   HomeViewProps,
   HomeWeek,
 } from './home-view-props';
 
-const DASHBOARD_TABS = [
-  { id: 'resumen', label: 'Resumen', icon: 'dashboard' },
-  { id: 'hoy', label: 'Hoy', icon: 'calendar-check' },
-  { id: 'semana', label: 'Esta semana', icon: 'calendar' },
-  { id: 'logros', label: 'Logros', icon: 'trophy' },
-] as const;
+/** Token de color por zona de intensidad (rampa real de theme.css). */
+const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
-// CTAs de navegación = <Link> estilado (patrón canónico del repo, p.ej. auth-styles).
-// `Button asChild` no sirve aquí: Button siempre emite varios hijos y Radix Slot
-// exige uno solo. Button se reserva para acciones on-click reales (tabs, SIKU…).
-const CTA_BASE =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-pill)] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]';
-const CTA_PRIMARY = `${CTA_BASE} bg-[color:var(--color-primary)] text-[var(--color-on-primary)] hover:opacity-95`;
-const CTA_SECONDARY = `${CTA_BASE} border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]`;
-
-export function HomeView({ dashboard, loading, onSikuApply }: HomeViewProps) {
-  const dict = useDict(HOME_DICTIONARIES);
-
-  if (loading || !dashboard) {
-    return (
-      <div className="w-full">
-        <HomeSkeleton />
-      </div>
-    );
-  }
-
-  const { greeting, siku } = dashboard;
+export function HomeView(props: HomeViewProps) {
+  const { dashboard, loading } = props;
+  if (loading || !dashboard) return <HomeSkeleton />;
 
   return (
     <div
-      className="flex w-full flex-col gap-5"
+      className="mx-auto flex w-full max-w-[1368px] flex-col"
       data-page-id="PAGE-R005.C001-home-dashboard"
-      data-figma-frame="R005.C001"
+      data-figma-frame="19681:28040"
     >
-      {/* TAB STRIP — centrado, pills con icono (Figma 11591:2063) */}
-      <div className="relative flex items-center justify-center">
-        <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {DASHBOARD_TABS.map((tab, i) => {
-            const isActive = i === 0;
-            return (
-              <Button
-                key={tab.id}
-                variant="ghost"
-                size="sm"
-                eventId="home.tab.select"
-                eventProps={{ tab: tab.id }}
-                aria-current={isActive ? 'page' : undefined}
-                iconLeft={<Icon name={tab.icon} size={15} strokeWidth={1.75} />}
-                className={cn(
-                  'gap-1.5 normal-case tracking-normal',
-                  isActive
-                    ? // Figma 11591:2347: pastilla activa = fondo lima claro (#f8ffd6 → token) + borde lima 1.5px.
-                      'border-[1.5px] border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                    : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
-                )}
-              >
-                {tab.label}
-              </Button>
-            );
-          })}
-        </div>
-        <Link
-          href={ROUTES.app.settings.preferences()}
-          className={cn(CTA_PRIMARY, 'absolute right-0 h-8 px-3.5 text-xs')}
-        >
-          <Icon name="sliders" size={13} />
-          Personalizar
-        </Link>
-      </div>
+      <Hero {...props} dashboard={dashboard} />
+      {dashboard.siku && <SikuBar {...props} />}
 
-      {/* CABECERA — saludo + racha */}
-      <Card
-        padding="lg"
-        radius="xl"
-        className="flex-row flex-wrap items-center justify-between gap-4 border-[color:var(--color-card-border)] shadow-[var(--shadow-card)]"
-      >
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] font-display text-base font-extrabold text-[color:var(--color-surface)]">
-            {dashboard.initials}
-          </span>
-          <div className="flex flex-col gap-0.5">
-            <Text
-              as="h1"
-              size="3xl"
-              weight="bold"
-              tone="strong"
-              family="display"
-              className="leading-tight tracking-[-0.52px]"
-            >
-              {greeting.title}
-            </Text>
-            <Text size="base" className="text-[color:var(--color-label)]">
-              {greeting.dateLabel}
-            </Text>
-          </div>
-        </div>
-        {/* Calorías gastadas hoy (Figma 11710:2844) */}
-        {greeting.caloriesToday && (
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-              <Icon name="zap" size={16} />
-            </span>
-            <div className="flex flex-col leading-tight">
-              <span className="flex items-baseline gap-1">
-                <Text as="span" size="xl" weight="bold" tone="strong" family="display">
-                  {greeting.caloriesToday.value}
-                </Text>
-                <Text
-                  as="span"
-                  size="sm"
-                  weight="semibold"
-                  className="text-[color:var(--color-label)]"
-                >
-                  {greeting.caloriesToday.unit}
-                </Text>
-              </span>
-              <Text as="span" size="xs" className="text-[color:var(--color-label)]">
-                {greeting.caloriesToday.label}
-              </Text>
-            </div>
-          </div>
-        )}
-        <div className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-muted)] px-4 py-2.5">
-          <div className="flex items-end gap-0.5" aria-hidden="true">
-            {[40, 65, 50, 80, 60, 90, 70].map((h, i) => (
-              <span
-                key={i}
-                className="w-1.5 rounded-full bg-[color:var(--color-primary)]"
-                style={{ height: `${(h / 100) * 28 + 6}px` }}
-              />
-            ))}
-          </div>
-          <div className="flex flex-col leading-tight">
-            <Text as="span" size="xl" weight="bold" tone="strong" family="display">
-              {greeting.streakDays} días
-            </Text>
-            <Text
-              as="span"
-              size="xs"
-              weight="medium"
-              family="body"
-              className="uppercase tracking-[1px] text-[color:var(--color-label)]"
-            >
-              {greeting.streakLabel}
-            </Text>
-          </div>
-        </div>
-      </Card>
-
-      {/* SIKU bar — barra neutra horizontal (Figma 11710:2880) */}
-      {siku && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] py-3 pl-3.5 pr-4">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]">
-            <Icon name="bot" size={16} />
-          </span>
-          <Text as="span" size="sm" weight="semibold" tone="strong">
-            SIKU
-          </Text>
-          <span
-            className="h-[3px] w-[3px] shrink-0 rounded-full bg-[color:var(--color-label)]"
-            aria-hidden="true"
-          />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Text size="base" className="text-[color:var(--color-text-muted)]">
-              {siku.message}
-            </Text>
-            {siku.basis && (
-              <Text size="xs" className="text-[color:var(--color-label)]">
-                {dict.siku_basis_prefix} {siku.basis}
-              </Text>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              eventId="home.siku.why"
-              className="rounded-[var(--radius-pill)] border-[color:var(--color-border)] bg-[color:var(--color-surface)] normal-case tracking-normal"
-            >
-              {siku.ctaWhy}
-            </Button>
-            {siku.ctaApply && (
-              <Button
-                variant="secondary"
-                size="sm"
-                eventId="home.siku.apply"
-                onClick={onSikuApply}
-                className="rounded-[var(--radius-pill)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] normal-case tracking-normal hover:opacity-90"
-              >
-                {siku.ctaApply}
-              </Button>
-            )}
-          </div>
-        </div>
+      {/* KPIs — 5 tarjetas de 260 con gap 16 (Figma) */}
+      {dashboard.stats.length > 0 && (
+        <section className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {dashboard.stats.map((stat) => (
+            <KpiCard key={stat.key} stat={stat} />
+          ))}
+        </section>
       )}
 
-      {/* KPIs */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {dashboard.stats.map((stat) => (
-          <KpiCard key={stat.key} stat={stat} />
-        ))}
-      </section>
-
-      {/* 2 columnas */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 lg:col-span-2">
-          {dashboard.todaySession && <TodaySessionCard session={dashboard.todaySession} />}
+      {/* Rejilla 898 + 24 + 446 */}
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,898fr)_446fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {dashboard.todaySession && <TodaySessionCard {...props} />}
           {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
+          {dashboard.performance && <PerformanceCard performance={dashboard.performance} />}
           {dashboard.feed.length > 0 && <FeedCard posts={dashboard.feed} />}
-          {dashboard.devices.length > 0 && <DevicesCard devices={dashboard.devices} />}
+          {dashboard.coachAthletes && (
+            <CoachAthletesCard data={dashboard.coachAthletes} onAction={props.onAthleteAction} />
+          )}
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {dashboard.week && <WeekCard week={dashboard.week} />}
-          {dashboard.messages.length > 0 && <MessagesCard messages={dashboard.messages} />}
-          {dashboard.objectives.length > 0 && (
-            <ObjectivesCard
-              objectives={dashboard.objectives}
-              note={dashboard.objectivesNote}
-              globalPct={dashboard.objectivesGlobalPct}
-            />
-          )}
-          {dashboard.challenge && <ChallengeCard challenge={dashboard.challenge} />}
-          {dashboard.achievements.length > 0 && (
-            <AchievementsCard achievements={dashboard.achievements} />
+          {dashboard.season && <SeasonCard season={dashboard.season} />}
+          {dashboard.business && <BusinessCard business={dashboard.business} />}
+          {dashboard.messages.length > 0 && (
+            <MessagesCard messages={dashboard.messages} onSend={props.onSendMessage} />
           )}
         </div>
       </div>
+
+      {/* Banda inferior — 437 + 437 + 446 */}
+      <section className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[437fr_437fr_446fr]">
+        {dashboard.objectives.length > 0 && (
+          <ObjectivesCard
+            objectives={dashboard.objectives}
+            globalPct={dashboard.objectivesGlobalPct}
+          />
+        )}
+        {dashboard.nextEvent && <NextEventCard event={dashboard.nextEvent} />}
+        {dashboard.community && <CommunityCard community={dashboard.community} />}
+      </section>
+
+      {dashboard.devices.length > 0 && (
+        <DevicesStrip devices={dashboard.devices} syncLabel={dashboard.devicesSyncLabel} />
+      )}
     </div>
   );
 }
 
-// ─── Card base (Card canónica + cabecera título/acción) ───────────────────
+// ─── Piezas compartidas ───────────────────────────────────────────────────
 
-function Panel({
-  title,
-  action,
-  actionHref,
-  widget,
-  children,
-  className,
-}: {
-  title?: string;
-  action?: string;
-  actionHref?: string;
-  widget?: string;
-  children: ReactNode;
-  className?: string;
-}) {
+/** Tarjeta base: blanca, radio 16, borde divisor, padding 18. */
+function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <Card
-      padding="lg"
-      radius="xl"
+    <section
       className={cn(
-        'border-[color:var(--color-card-border)] shadow-[var(--shadow-card)]',
+        'rounded-[var(--radius-xl)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] p-[18px]',
         className,
       )}
     >
-      {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title && (
-            <Text as="h2" size="lg" weight="semibold" tone="strong" family="display">
-              {title}
-            </Text>
-          )}
-          {action &&
-            (actionHref ? (
-              <Link
-                href={actionHref}
-                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[color:var(--color-label)] transition hover:text-[color:var(--color-text-strong)]"
-              >
-                {action}
-                <Icon name="chevron" size={12} />
-              </Link>
-            ) : (
-              <Button
-                variant="link"
-                size="sm"
-                eventId="home.widget.action"
-                eventProps={{ widget: widget ?? title }}
-                className="gap-0.5 text-[color:var(--color-label)] no-underline hover:text-[color:var(--color-text-strong)]"
-                iconRight={<Icon name="chevron" size={12} />}
-              >
-                {action}
-              </Button>
-            ))}
-        </div>
-      )}
       {children}
-    </Card>
+    </section>
   );
 }
 
-// ─── KPI ──────────────────────────────────────────────────────────────────
+/**
+ * Cabecera de tarjeta: título a la izquierda, filete que rellena el hueco y CTA a la
+ * derecha. El filete es del Figma y es lo que hace que todas las cabeceras se lean
+ * como una sola familia.
+ */
+function CardHeader({
+  title,
+  badge,
+  action,
+  href,
+  onClick,
+  eventId,
+}: {
+  title: string;
+  badge?: ReactNode;
+  action?: string;
+  href?: string;
+  onClick?: () => void;
+  eventId?: string;
+}) {
+  const cta = action ? (
+    <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[color:var(--color-label)] transition-colors group-hover/cta:text-[color:var(--color-text-strong)]">
+      {action}
+      <Icon name="chevron" size={11} />
+    </span>
+  ) : null;
+
+  return (
+    <header className="mb-4 flex items-center gap-3">
+      <Text as="h2" size="base" weight="bold" tone="strong" family="display" className="shrink-0">
+        {title}
+      </Text>
+      {badge}
+      <span
+        className="h-px min-w-4 flex-1 bg-[color:var(--color-card-border)]"
+        aria-hidden="true"
+      />
+      {action &&
+        (href ? (
+          <Link href={href} data-event-id={eventId} className="group/cta">
+            {cta}
+          </Link>
+        ) : (
+          <Button
+            variant="link"
+            size="sm"
+            eventId="home.widget.action"
+            onClick={onClick}
+            className="group/cta h-auto p-0 normal-case tracking-normal no-underline"
+          >
+            {cta}
+          </Button>
+        ))}
+    </header>
+  );
+}
+
+/** Micro-etiqueta gris de 10px en versalitas, la que rotula cada dato del Figma. */
+function Micro({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'text-2xs font-medium uppercase tracking-[0.6px] text-[color:var(--color-label)]',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Píldora suave reutilizable (estado, contador, etiqueta). */
+function Pill({
+  children,
+  tone = 'neutral',
+  className,
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'lime' | 'danger' | 'success';
+  className?: string;
+}) {
+  const tones = {
+    neutral: 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
+    lime: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
+    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger)]',
+    success: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
+  } as const;
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-bold',
+        tones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Barra de progreso de 4px. La lima aquí SÍ: es avance hacia un objetivo. */
+function Bar({ pct, className }: { pct: number; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'block h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]',
+        className,
+      )}
+    >
+      <span
+        className="block h-full rounded-full bg-[color:var(--color-primary)]"
+        style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+      />
+    </span>
+  );
+}
+
+function Avatar({
+  initials,
+  color,
+  size = 34,
+  className,
+}: {
+  initials: string;
+  color?: string;
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <span
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.36),
+        background: color ?? 'var(--color-text-strong)',
+      }}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full font-bold text-[color:var(--color-surface)]',
+        className,
+      )}
+    >
+      {initials}
+    </span>
+  );
+}
+
+/** CTA lima (acción principal) y CTA de contorno (secundaria). */
+const CTA =
+  'inline-flex h-[35px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold transition-opacity';
+const CTA_PRIMARY = `${CTA} bg-[color:var(--color-primary)] text-[var(--color-on-primary)] hover:opacity-90`;
+const CTA_GHOST = `${CTA} border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]`;
+
+// ─── Hero + SIKU ──────────────────────────────────────────────────────────
+
+// Sin acciones a la derecha: "Nueva sesión" ya está en la tarjeta de la sesión de hoy y
+// "Personalizar" vive en preferencias. Repetirlas aquí era ofrecer dos veces lo mismo en
+// la misma pantalla — y el filete que las separaba del saludo sobraba con ellas.
+function Hero({ dashboard }: HomeViewProps) {
+  if (!dashboard) return null;
+  return (
+    <header className="flex flex-wrap items-center gap-4">
+      <Avatar initials={dashboard.initials} size={46} className="text-base" />
+      <div className="flex min-w-0 flex-col">
+        <Text
+          as="h1"
+          size="2xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="leading-tight tracking-[-0.4px]"
+        >
+          {dashboard.greeting.title}
+        </Text>
+        <Text as="p" size="xs" className="text-[color:var(--color-label)]">
+          {dashboard.greeting.dateLabel}
+        </Text>
+      </div>
+    </header>
+  );
+}
+
+/**
+ * El siku-service devuelve a veces una frase entera como `ctaWhy` en vez de una
+ * etiqueta ("Tu TSB está en -13, zona de fatiga moderada — …"). Metida en un botón
+ * revienta la barra, así que por encima de este largo el botón usa la etiqueta corta
+ * del diseño y la frase baja al detalle desplegable, donde sí se lee.
+ */
+const LONG_CTA = 22;
+
+function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
+  const t = useDict(HOME_DICTIONARIES);
+  const [open, setOpen] = useState(false);
+  const siku = dashboard?.siku;
+  if (!siku) return null;
+
+  const whyIsSentence = siku.ctaWhy.length > LONG_CTA;
+  const applyIsSentence = (siku.ctaApply ?? '').length > LONG_CTA;
+
+  return (
+    <section className="mt-4 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] px-4 py-3.5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
+          <Icon name="sparkles" size={14} />
+        </span>
+        <Text as="p" size="sm" className="min-w-0 flex-1 text-[color:var(--color-text)]">
+          {siku.message}
+        </Text>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            data-event-id="home.siku.why"
+            title={whyIsSentence ? siku.ctaWhy : undefined}
+            className={CTA_GHOST}
+          >
+            {whyIsSentence ? t.siku_why_short : siku.ctaWhy}
+          </button>
+          {siku.ctaApply && (
+            <button
+              type="button"
+              onClick={onSikuApply}
+              data-event-id="home.siku.apply"
+              title={applyIsSentence ? siku.ctaApply : undefined}
+              className={cn(CTA_PRIMARY, 'max-w-[13rem]')}
+            >
+              <span className="truncate">{siku.ctaApply}</span>
+            </button>
+          )}
+        </div>
+      </div>
+      {open && (whyIsSentence || siku.basis) && (
+        <div className="mt-3 flex flex-col gap-1 border-t border-[color:var(--color-card-border)] pt-3">
+          {whyIsSentence && (
+            <p className="text-xs text-[color:var(--color-text-muted)]">{siku.ctaWhy}</p>
+          )}
+          {siku.basis && (
+            <p className="text-2xs text-[color:var(--color-label)]">
+              {t.siku_basis_prefix} {siku.basis}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ─── KPI (260×140) ────────────────────────────────────────────────────────
 
 function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
-    <Card
-      padding="md"
-      radius="xl"
-      className="gap-[7px] border-[color:var(--color-card-border)] px-5 py-[15px] shadow-[var(--shadow-card)]"
-    >
-      {/* Fila superior: icono (caja) + pill de variación (Figma 11710:2894) */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-icon)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-          <Icon name={stat.icon ?? 'zap'} size={18} />
-        </span>
+    <Card className="flex flex-col justify-between gap-2 p-[18px]">
+      <div className="flex items-center gap-2">
+        <Icon
+          name={stat.icon ?? 'zap'}
+          size={16}
+          className="shrink-0 text-[color:var(--color-text-strong)]"
+        />
+        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
         {stat.delta && (
-          <Pill
-            variant="solid"
-            tone={down ? 'danger' : 'neutral'}
+          // Verde de éxito, no lima: la lima es acción, no "va bien".
+          <span
             className={cn(
-              'gap-0.5 px-1.5 py-0.5',
-              // Figma 11710:2898: pill gris (surface-muted) + texto onyx, también
-              // para las variaciones positivas (no lima).
-              down
-                ? ''
-                : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]',
+              'flex shrink-0 items-center gap-1 text-2xs font-bold',
+              down ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-success)]',
             )}
           >
-            <Icon name="trending" size={10} className={down ? 'rotate-180' : undefined} />
+            <Icon name={down ? 'trending-down' : 'trending'} size={9} />
             {stat.delta}
-          </Pill>
+          </span>
         )}
       </div>
-      <Text
-        as="span"
-        size="xs"
-        weight="medium"
-        family="body"
-        className="uppercase tracking-[0.8px] text-[color:var(--color-label)]"
-      >
-        {stat.label}
-      </Text>
-      <Text
-        as="span"
-        size="3xl"
-        weight="bold"
-        tone="strong"
-        family="display"
-        className="leading-none tracking-[-0.6px]"
-      >
-        {stat.value}
-      </Text>
-      {typeof stat.progressPct === 'number' && (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-          <div
-            className="h-full rounded-full bg-[color:var(--color-primary)]"
-            style={{ width: `${stat.progressPct}%` }}
-          />
-        </div>
-      )}
-      {stat.caption && (
-        <Text as="span" size="xs" className="text-[color:var(--color-label)]">
-          {stat.caption}
+
+      <Micro className="mt-1 block truncate">{stat.label}</Micro>
+
+      <span className="flex items-baseline gap-1.5">
+        <Text
+          as="span"
+          size="3xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="leading-none tracking-[-0.6px]"
+        >
+          {stat.value}
         </Text>
-      )}
+        {stat.unit && (
+          <Text as="span" size="sm" className="text-[color:var(--color-label)]">
+            {stat.unit}
+          </Text>
+        )}
+      </span>
+
+      <div className="mt-1 flex flex-col gap-1.5">
+        {typeof stat.progressPct === 'number' && <Bar pct={stat.progressPct} />}
+        {stat.caption && (
+          <span className="truncate text-2xs text-[color:var(--color-label)]">{stat.caption}</span>
+        )}
+      </div>
     </Card>
   );
 }
 
-// ─── Sesión de hoy ──────────────────────────────────────────────────────────
+// ─── Sesión de hoy (898×248) ──────────────────────────────────────────────
 
-function TodaySessionCard({
-  session,
-}: {
-  session: NonNullable<HomeViewProps['dashboard']>['todaySession'];
-}) {
-  if (!session) return null;
+function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
+  const t = useDict(HOME_DICTIONARIES);
+  const s = dashboard?.todaySession;
+  if (!s) return null;
+
   return (
-    <Panel
-      title="Sesión de hoy"
-      action="Ver plan"
-      actionHref={ROUTES.app.season.calendar()}
-      widget="today-session"
-    >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <Pill
-          variant="solid"
-          className="gap-1.5"
-          style={{
-            background: `color-mix(in oklch, ${session.sportColor} 14%, transparent)`,
-            color: session.sportColor,
-          }}
-        >
-          <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{ background: session.sportColor }}
-            aria-hidden="true"
-          />
-          {session.sport}
-        </Pill>
-        <Text
-          as="span"
-          size="xs"
-          weight="medium"
-          family="body"
-          className="uppercase tracking-[0.5px] text-[color:var(--color-label)]"
-        >
-          {session.timeLabel}
-        </Text>
-      </div>
-
-      <Text
-        as="h3"
-        size="xl"
-        weight="semibold"
-        tone="strong"
-        family="display"
-        className="tracking-[-0.21px]"
-      >
-        {session.title}
-      </Text>
-      <Text size="sm" className="mt-0.5 text-[color:var(--color-text-muted)]">
-        {session.planLabel}
-      </Text>
-
-      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        {session.metrics.map((m) => (
-          <div key={m.label} className="flex flex-col gap-0.5">
-            <Text as="span" size="lg" weight="bold" tone="strong" family="display">
-              {m.value}
-            </Text>
-            <Text
-              as="span"
-              size="xs"
-              weight="medium"
-              family="body"
-              className="text-[color:var(--color-label)]"
+    <Card className="p-5">
+      <CardHeader
+        title={t.today_title}
+        action={t.action_view_plan}
+        href={ROUTES.app.season.calendar()}
+        eventId="home.widget.action"
+      />
+      <div className="flex flex-col gap-5 lg:flex-row">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-center gap-3">
+            <span
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold"
+              style={{
+                background: `color-mix(in oklch, ${s.sportColor} 14%, transparent)`,
+                color: s.sportColor,
+              }}
             >
-              {m.label}
-            </Text>
+              {s.sport}
+            </span>
+            <Micro>{s.timeLabel}</Micro>
           </div>
-        ))}
-      </div>
 
-      <div className="mt-4 rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-4">
-        <BarChart values={session.structure} className="h-16" />
-        <Text size="xs" className="mt-2 text-[color:var(--color-label)]">
-          {session.structureLabel}
-        </Text>
-      </div>
+          <Text
+            as="h3"
+            size="xl"
+            weight="bold"
+            tone="strong"
+            family="display"
+            className="mt-2.5 tracking-[-0.2px]"
+          >
+            {s.title}
+          </Text>
+          <Text as="p" size="xs" className="mt-1 text-[color:var(--color-label)]">
+            {s.planLabel}
+          </Text>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <Link href={ROUTES.app.season.sessions()} className={cn(CTA_PRIMARY, 'h-10 px-5 text-sm')}>
-          <Icon name="zap" size={15} />
-          Iniciar sesión
-        </Link>
-        <Link
-          href={ROUTES.app.season.calendar()}
-          className={cn(CTA_SECONDARY, 'h-10 px-5 text-sm')}
-        >
-          Ver detalles
-        </Link>
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            {s.metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={cn(
+                  'flex flex-col gap-0.5',
+                  i > 0 && 'border-l border-[color:var(--color-card-border)] pl-8',
+                )}
+              >
+                <Text as="span" size="lg" weight="bold" tone="strong" family="display">
+                  {m.value}
+                </Text>
+                <span className="text-2xs text-[color:var(--color-label)]">{m.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onStartSession}
+              data-event-id="home.session.start"
+              className={CTA_PRIMARY}
+            >
+              <Icon name="play" size={13} />
+              {t.action_start}
+            </button>
+            <Link
+              href={ROUTES.app.season.sessions()}
+              data-event-id="home.session.details"
+              className={CTA_GHOST}
+            >
+              {t.action_details}
+            </Link>
+          </div>
+        </div>
+
+        {/* Panel ESTRUCTURA — 242 de ancho en el Figma */}
+        <aside className="flex w-full shrink-0 flex-col gap-2 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] p-4 lg:w-[242px]">
+          <Micro>{t.structure_title}</Micro>
+          <div className="flex h-[74px] items-end justify-center gap-1.5" aria-hidden="true">
+            {s.structure.map((v, i) => {
+              const max = Math.max(...s.structure, 1);
+              const peak = v >= max;
+              return (
+                <span
+                  key={i}
+                  className={cn(
+                    'w-[11px] rounded-[var(--radius-sm)]',
+                    peak
+                      ? 'bg-[color:var(--color-primary)]'
+                      : 'bg-[color:var(--color-text-strong)]',
+                  )}
+                  style={{ height: `${Math.max(10, (v / max) * 100)}%` }}
+                />
+              );
+            })}
+          </div>
+          <Text as="span" size="xs" weight="semibold" tone="strong">
+            {s.structureLabel}
+          </Text>
+          {s.structureSublabel && (
+            <span className="text-2xs leading-snug text-[color:var(--color-label)]">
+              {s.structureSublabel}
+            </span>
+          )}
+        </aside>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Carga de entrenamiento ───────────────────────────────────────────────
+// ─── Carga de entrenamiento (898×280) ─────────────────────────────────────
 
 function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
   const t = useDict(HOME_DICTIONARIES);
   return (
-    <Panel title="Carga de entrenamiento" action={load.rangeLabel} widget="training-load">
-      <div className="mb-4 flex items-center gap-[18px]">
-        <Text
-          as="span"
-          size="xs"
-          weight="medium"
-          family="body"
-          className="inline-flex items-center gap-1.5 text-[color:var(--color-text-muted)]"
-        >
-          <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)]" /> {t.load_forma}
-        </Text>
-        <Text
-          as="span"
-          size="xs"
-          weight="medium"
-          family="body"
-          className="inline-flex items-center gap-1.5 text-[color:var(--color-text-muted)]"
-        >
-          <span className="h-2 w-2 rounded-full bg-[color:var(--color-text-faint)]" />{' '}
-          {t.load_fatiga}
-        </Text>
+    <Card className="p-5">
+      <CardHeader
+        title={t.load_title}
+        action={load.rangeLabel}
+        href={ROUTES.app.season.performance()}
+        eventId="home.widget.action"
+      />
+      <div className="flex items-center gap-4">
+        <LegendDot color="var(--color-primary)" label={t.load_forma} />
+        <LegendDot color="var(--color-border)" label={t.load_fatiga} />
       </div>
-      <div className="rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-4">
+      <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
         <DualLineChart ctl={load.ctl} atl={load.atl} />
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[color:var(--color-card-border)] pt-4">
+      <div
+        className={cn(
+          'mt-4 grid grid-cols-2 gap-4 border-t border-[color:var(--color-card-border)] pt-4',
+          load.ratio ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
+        )}
+      >
         <LoadStat value={load.forma} label={t.load_forma} />
         <LoadStat value={load.fatiga} label={t.load_fatiga} />
         <LoadStat value={load.estado} label={t.load_estado} tag={load.estadoTag} />
+        {load.ratio && <LoadStat value={load.ratio} label={t.load_ratio} tag={load.ratioTag} />}
       </div>
-    </Panel>
+    </Card>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="flex items-center gap-1.5 text-2xs text-[color:var(--color-text-muted)]">
+      <span className="size-2 rounded-full" style={{ background: color }} aria-hidden="true" />
+      {label}
+    </span>
   );
 }
 
 function LoadStat({ value, label, tag }: { value: string; label: string; tag?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-2">
         <Text as="span" size="xl" weight="bold" tone="strong" family="display">
           {value}
         </Text>
-        {tag && (
-          <Pill
-            variant="solid"
-            tone="success"
-            className="bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[color:var(--color-olive)]"
-          >
-            {tag}
-          </Pill>
-        )}
+        {tag && <Pill tone="lime">{tag}</Pill>}
       </span>
-      <Text
-        as="span"
-        size="xs"
-        weight="medium"
-        family="body"
-        className="text-[color:var(--color-label)]"
-      >
-        {label}
-      </Text>
+      <span className="text-2xs text-[color:var(--color-label)]">{label}</span>
     </div>
   );
 }
 
-// ─── Feed ───────────────────────────────────────────────────────────────────
+// ─── Tu rendimiento (898×192) ─────────────────────────────────────────────
 
-function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
+function PerformanceCard({ performance: p }: { performance: HomePerformance }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <Panel
-      title="Feed de entrenamiento"
-      action="Ver feed completo"
-      actionHref={ROUTES.app.feed()}
-      widget="feed"
-    >
-      <div className="mb-3 flex items-center gap-1">
-        {['Siguiendo', 'Club', 'Popular'].map((t, i) => (
-          <Button
-            key={t}
-            variant="ghost"
-            size="sm"
-            eventId="home.tab.select"
-            eventProps={{ tab: t.toLowerCase() }}
-            aria-current={i === 0 ? 'page' : undefined}
-            className={cn(
-              'h-7 normal-case tracking-normal',
-              i === 0
-                ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-            )}
+    <Card className="p-5">
+      <CardHeader
+        title={t.performance_title}
+        action={t.action_view_performance}
+        href={ROUTES.app.season.performance()}
+        eventId="home.widget.action"
+      />
+
+      <div className="flex flex-wrap gap-x-10 gap-y-5">
+        <PerfBlock
+          label={p.thresholdLabel}
+          value={p.thresholdValue}
+          detail={p.thresholdDelta}
+          highlight
+        />
+        <PerfBlock label={p.lastTestLabel} value={p.lastTestValue} detail={p.lastTestDetail} />
+        <PerfBlock label={p.nextTestLabel} value={p.nextTestValue} detail={p.nextTestDetail} />
+        <div className="flex flex-col gap-2">
+          <Micro>{p.marksLabel}</Micro>
+          <div className="flex flex-wrap gap-2">
+            {p.marks.map((m) => (
+              <Pill key={m} className="font-semibold">
+                {m}
+              </Pill>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center gap-3">
+        <Micro className="shrink-0 normal-case tracking-normal">{p.zonesLabel}</Micro>
+        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
+        <span className="shrink-0 text-2xs text-[color:var(--color-label)]">{p.zonesNote}</span>
+      </div>
+
+      {/* Reparto por zonas — rampa --color-zone-1…5, nunca lima */}
+      <div className="mt-2.5 flex h-[26px] gap-[3px] overflow-hidden">
+        {p.zones.map((z) => (
+          <span
+            key={z.zone}
+            className="flex items-center justify-center rounded-[var(--radius-sm)] text-2xs font-bold text-[color:var(--color-surface)]"
+            style={{ width: `${z.pct}%`, background: ZONE_COLOR(z.zone) }}
+            title={z.label || `Z${z.zone}`}
           >
-            {t}
-          </Button>
+            {z.label}
+          </span>
         ))}
       </div>
-      <ul className="flex flex-col gap-4">
+    </Card>
+  );
+}
+
+function PerfBlock({
+  label,
+  value,
+  detail,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Micro>{label}</Micro>
+      <Text
+        as="span"
+        size="xl"
+        weight="bold"
+        family="display"
+        className={cn(
+          'leading-none',
+          highlight ? 'text-[color:var(--color-olive)]' : 'text-[color:var(--color-text-strong)]',
+        )}
+      >
+        {value}
+      </Text>
+      <span className="text-2xs text-[color:var(--color-label)]">{detail}</span>
+    </div>
+  );
+}
+
+// ─── Feed (898×224, filas compactas) ──────────────────────────────────────
+
+function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
+  const t = useDict(HOME_DICTIONARIES);
+  const [tab, setTab] = useState(0);
+  const TABS = [t.feed_following, t.feed_club, t.feed_popular];
+
+  return (
+    <Card className="p-5">
+      <CardHeader
+        title={t.feed_title}
+        action={t.action_view_feed}
+        href={ROUTES.app.feed()}
+        eventId="home.widget.action"
+      />
+      <div className="mb-3 flex items-center gap-2">
+        {TABS.map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setTab(i)}
+            aria-pressed={i === tab}
+            data-event-id="home.widget.action"
+            className={cn(
+              'rounded-full px-3 py-1.5 text-2xs font-bold transition-colors',
+              i === tab
+                ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <ul className="flex flex-col gap-2.5">
         {posts.map((post) => (
           <li
             key={post.id}
-            className="rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-4"
+            className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-3.5 py-3"
           >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-2xs font-bold text-[color:var(--color-text-strong)]">
-                {post.initials}
-              </span>
-              <div className="flex flex-col leading-tight">
-                <Text as="span" size="sm" weight="semibold" tone="strong">
+            <Avatar initials={post.initials} color={post.color} size={34} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="flex flex-wrap items-baseline gap-2">
+                <Text as="span" size="sm" weight="bold" tone="strong">
                   {post.author}
                 </Text>
-                <Text as="span" size="xs" className="text-[color:var(--color-label)]">
-                  {post.meta}
-                </Text>
-              </div>
+                <span className="text-2xs text-[color:var(--color-label)]">{post.meta}</span>
+              </span>
+              <Text as="span" size="xs" className="truncate text-[color:var(--color-text-muted)]">
+                {post.title}
+              </Text>
             </div>
-            <Text size="sm" weight="semibold" tone="strong" className="mt-2.5">
-              {post.title}
-            </Text>
-            <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+            <div className="flex shrink-0 items-center gap-6">
               {post.metrics.map((m) => (
-                <div key={m.label} className="flex flex-col">
+                <div key={m.label} className="flex flex-col items-end">
                   <Text as="span" size="sm" weight="bold" tone="strong" family="display">
                     {m.value}
                   </Text>
-                  <Text
-                    as="span"
-                    size="xs"
-                    weight="medium"
-                    family="body"
-                    className="text-[color:var(--color-label)]"
-                  >
-                    {m.label}
-                  </Text>
+                  <Micro>{m.label}</Micro>
                 </div>
               ))}
             </div>
-            <Sparkline values={post.series} className="mt-3 h-10" />
-            <div className="mt-2.5 flex items-center gap-4">
-              <Text as="span" size="xs" tone="muted" className="inline-flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-3 text-2xs text-[color:var(--color-label)]">
+              <span className="flex items-center gap-1">
                 <Icon name="heart" size={13} /> {post.likes}
-              </Text>
-              <Text as="span" size="xs" tone="muted" className="inline-flex items-center gap-1.5">
+              </span>
+              <span className="flex items-center gap-1">
                 <Icon name="message" size={13} /> {post.comments}
-              </Text>
+              </span>
             </div>
           </li>
         ))}
       </ul>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Dispositivos ─────────────────────────────────────────────────────────
+// ─── Mis atletas (898×287) ────────────────────────────────────────────────
 
-function DevicesCard({ devices }: { devices: HomeDevice[] }) {
+function CoachAthletesCard({
+  data,
+  onAction,
+}: {
+  data: HomeCoachAthletes;
+  onAction: HomeViewProps['onAthleteAction'];
+}) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <Panel
-      title="Dispositivos"
-      action="Gestionar"
-      actionHref={ROUTES.app.settings.integrations()}
-      widget="devices"
-    >
-      {/* Figma: chips horizontales (icono + nombre + punto de estado) + Añadir. */}
-      <div className="flex flex-wrap items-center gap-2">
-        {devices.map((d) => (
-          <span
-            key={d.id}
-            title={d.detail}
-            className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] py-1.5 pl-2.5 pr-3"
+    <Card className="p-5">
+      <CardHeader
+        title={t.athletes_title}
+        badge={<Pill>{data.activeLabel}</Pill>}
+        action={t.action_view_all}
+        href={ROUTES.app.athletes()}
+        eventId="home.widget.action"
+      />
+
+      {data.alerts.length > 0 && (
+        <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-danger)]/35 bg-[color:var(--color-danger-soft)]/40 p-3.5">
+          <div className="mb-2.5 flex items-center gap-2">
+            <Icon name="alert-triangle" size={13} className="text-[color:var(--color-danger)]" />
+            <Micro className="text-[color:var(--color-danger)]">{data.attentionLabel}</Micro>
+            <Pill tone="danger">{data.alerts.length}</Pill>
+            <span className="h-px flex-1 bg-[color:var(--color-danger)]/20" aria-hidden="true" />
+          </div>
+          <ul className="flex flex-col gap-2">
+            {data.alerts.map((a) => (
+              <AlertRow key={a.id} alert={a} onAction={onAction} />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {data.stats.map((s, i) => (
+          <div
+            key={s.key}
+            className={cn(
+              'flex flex-col gap-1',
+              i > 0 && 'sm:border-l sm:border-[color:var(--color-card-border)] sm:pl-4',
+            )}
           >
-            <Icon name={d.icon} size={15} className="text-[color:var(--color-text-strong)]" />
-            <Text as="span" size="xs" weight="semibold" tone="strong">
-              {d.name}
-            </Text>
-            <span
+            <Text
+              as="span"
+              size="xl"
+              weight="bold"
+              family="display"
               className={cn(
-                'h-1.5 w-1.5 rounded-full',
-                d.connected
-                  ? 'bg-[color:var(--color-primary)]'
-                  : 'bg-[color:var(--color-text-faint)]',
+                'leading-none',
+                s.alert
+                  ? 'text-[color:var(--color-danger)]'
+                  : 'text-[color:var(--color-text-strong)]',
               )}
-              aria-hidden="true"
-            />
-          </span>
+            >
+              {s.value}
+            </Text>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-2xs text-[color:var(--color-label)]">{s.label}</span>
+              {s.tag && <Pill tone="lime">{s.tag}</Pill>}
+            </span>
+          </div>
         ))}
-        <Link
-          href={ROUTES.app.settings.integrations()}
-          className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] border border-dashed border-[color:var(--color-border)] py-1.5 pl-2.5 pr-3 text-xs font-semibold text-[color:var(--color-text-muted)] transition hover:text-[color:var(--color-text-strong)]"
-        >
-          <Icon name="plus" size={13} /> Añadir
-        </Link>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Esta semana ──────────────────────────────────────────────────────────
+function AlertRow({
+  alert,
+  onAction,
+}: {
+  alert: HomeAthleteAlert;
+  onAction: HomeViewProps['onAthleteAction'];
+}) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 rounded-[var(--radius-icon)] bg-[color:var(--color-surface)] px-2.5 py-2">
+      <Avatar initials={alert.initials} color={alert.color} size={34} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Text as="span" size="sm" weight="bold" tone="strong">
+          {alert.name}
+        </Text>
+        <span className="truncate text-2xs text-[color:var(--color-danger)]">{alert.reason}</span>
+      </div>
+      <Sparkbars values={alert.spark} className="hidden h-[30px] w-[46px] shrink-0 sm:flex" />
+      <button
+        type="button"
+        onClick={() => onAction(alert.id, alert.action)}
+        data-event-id="home.widget.action"
+        className={cn(CTA_GHOST, 'h-[33px]')}
+      >
+        {alert.actionLabel}
+      </button>
+    </li>
+  );
+}
+
+/** Mini-onda de barras (4px de ancho, como en el Figma). */
+function Sparkbars({ values, className }: { values: number[]; className?: string }) {
+  const max = Math.max(...values, 1);
+  return (
+    <span className={cn('items-end justify-between gap-[3px]', className)} aria-hidden="true">
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className="w-[4px] rounded-full bg-[color:var(--color-border)]"
+          style={{ height: `${Math.max(15, (v / max) * 100)}%` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+// ─── Esta semana (446×419) ────────────────────────────────────────────────
 
 function WeekCard({ week }: { week: HomeWeek }) {
   const t = useDict(HOME_DICTIONARIES);
+  const todayIndex = week.days.findIndex((d) => d.today);
+  const maxVolume = Math.max(...week.volume, 1);
+
   return (
-    <Panel
-      title="Esta semana"
-      action="Ver mes"
-      actionHref={ROUTES.app.season.calendar()}
-      widget="week"
-    >
-      <div className="flex justify-between gap-1">
+    <Card>
+      <CardHeader
+        title={t.week_title}
+        action={t.action_view_month}
+        href={ROUTES.app.season.calendar()}
+        eventId="home.widget.action"
+      />
+
+      <div className="grid grid-cols-7 gap-1">
         {week.days.map((d) => (
-          <div key={d.num} className="flex flex-1 flex-col items-center gap-1">
-            <span className="flex h-4 items-center justify-center" aria-hidden="true">
+          <div
+            key={d.num}
+            className={cn(
+              'flex flex-col items-center gap-1.5 rounded-[var(--radius-icon)] py-2',
+              d.done && d.sportIcon && 'bg-[color:var(--color-surface-inset)]',
+            )}
+          >
+            <span className="flex h-4 items-center" aria-hidden="true">
               {d.sportIcon && (
                 <Icon
                   name={d.sportIcon}
-                  size={14}
-                  className="text-[color:var(--color-text-muted)]"
+                  size={15}
+                  className="text-[color:var(--color-text-strong)]"
                 />
               )}
             </span>
-            <Text
-              as="span"
-              size="xs"
-              weight="medium"
-              family="body"
-              className="uppercase text-[color:var(--color-label)]"
-            >
-              {d.label}
-            </Text>
+            <Micro>{d.label}</Micro>
             <span
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full font-display text-sm font-semibold transition',
+                'flex size-7 items-center justify-center rounded-full font-display text-sm font-bold',
                 d.today
-                  ? 'bg-[color:var(--color-primary)] font-extrabold text-[var(--color-on-primary)]'
-                  : d.done
-                    ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                  ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
+                  : d.sportIcon
+                    ? 'text-[color:var(--color-text-strong)]'
                     : 'text-[color:var(--color-label)]',
               )}
             >
@@ -733,322 +932,538 @@ function WeekCard({ week }: { week: HomeWeek }) {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-xl)] bg-[color:var(--color-surface-muted)] p-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
-          <Icon name="session" size={18} />
+      <Link
+        href={ROUTES.app.season.calendar()}
+        data-event-id="home.widget.action"
+        className="mt-4 flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] p-3 transition-colors hover:bg-[color:var(--color-border-soft)]"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
+          <Icon name="swim" size={20} />
         </span>
-        <div className="min-w-0 flex-1">
-          <Text
-            as="div"
-            size="xs"
-            weight="medium"
-            family="body"
-            className="uppercase tracking-[1px] text-[color:var(--color-label)]"
-          >
-            {week.nextLabel}
-          </Text>
-          <Text as="div" size="sm" weight="semibold" tone="strong" family="display" truncate>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <Micro>{week.nextLabel}</Micro>
+          <Text as="span" size="sm" weight="bold" tone="strong" family="display" truncate>
             {week.nextTitle}
           </Text>
-        </div>
-        <Icon name="chevron" size={16} className="text-[color:var(--color-label)]" />
+        </span>
+        <Icon name="chevron" size={15} className="text-[color:var(--color-label)]" />
+      </Link>
+
+      <Micro className="mt-4 block">{t.week_volume_label}</Micro>
+      <div className="mt-2 grid h-[58px] grid-cols-7 items-end gap-1.5" aria-hidden="true">
+        {week.volume.map((v, i) => (
+          <span key={i} className="flex h-full items-end justify-center">
+            <span
+              className={cn(
+                'w-[18px] rounded-[var(--radius-sm)]',
+                i === todayIndex
+                  ? 'bg-[color:var(--color-primary)]'
+                  : 'bg-[color:var(--color-border)]',
+              )}
+              style={{ height: `${Math.max(10, (v / maxVolume) * 100)}%` }}
+            />
+          </span>
+        ))}
       </div>
 
-      <Text
-        as="p"
-        size="xs"
-        weight="medium"
-        family="body"
-        className="mb-2 mt-4 uppercase tracking-[1px] text-[color:var(--color-label)]"
-      >
-        Volumen por día
-      </Text>
-      <BarChart values={week.volume} className="h-12" />
-
-      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[color:var(--color-card-border)] pt-3">
-        <LoadStat value={week.sessions} label={t.week_sessions} />
-        <LoadStat value={week.time} label={t.week_time} />
-        <LoadStat value={week.load} label={t.week_load} />
-      </div>
-      <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--color-card-border)] pt-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+      <div className="mt-4 grid grid-cols-3 border-t border-[color:var(--color-card-border)] pt-4">
+        {[
+          { v: week.sessions, l: t.week_sessions },
+          { v: week.time, l: t.week_time },
+          { v: week.load, l: t.week_load },
+        ].map((s, i) => (
           <div
-            className="h-full rounded-full bg-[color:var(--color-primary)]"
-            style={{ width: `${week.planPct}%` }}
-          />
-        </div>
-        <Text as="span" size="xs" weight="semibold" className="text-[color:var(--color-label)]">
-          {week.planPct}% del plan
+            key={s.l}
+            className={cn(
+              'flex flex-col gap-0.5',
+              i > 0 && 'border-l border-[color:var(--color-card-border)] pl-4',
+            )}
+          >
+            <Text as="span" size="lg" weight="bold" tone="strong" family="display">
+              {s.v}
+            </Text>
+            <span className="text-2xs text-[color:var(--color-label)]">{s.l}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-center justify-center gap-2 border-t border-[color:var(--color-card-border)] pt-4">
+        <ProgressRing pct={week.planPct} />
+        <Text as="span" size="sm" weight="bold" tone="strong">
+          {week.planPct}% {t.week_plan_suffix}
         </Text>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Mensajes ─────────────────────────────────────────────────────────────
+// ─── Temporada (446×203) ──────────────────────────────────────────────────
 
-function MessagesCard({ messages }: { messages: HomeMessage[] }) {
+function SeasonCard({ season }: { season: HomeSeason }) {
   const t = useDict(HOME_DICTIONARIES);
+  const totalWeight = season.phases.reduce((acc, p) => acc + p.weight, 0) || 1;
+
   return (
-    <Panel title="Mensajes" action="Ver todos" actionHref={ROUTES.app.messages()} widget="messages">
-      <div className="mb-3 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {['Todos', 'Coach', 'Clubs', 'Sistema'].map((f, i) => (
-          <Button
+    <Card>
+      <CardHeader
+        title={t.season_title}
+        action={t.season_action}
+        href={ROUTES.app.season.plan()}
+        eventId="home.widget.action"
+      />
+
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-icon)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]">
+          <Icon name="flag" size={17} />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <Text as="span" size="base" weight="bold" tone="strong" family="display" truncate>
+            {season.name}
+          </Text>
+          <span className="truncate text-2xs text-[color:var(--color-label)]">
+            {season.dateLabel}
+          </span>
+        </span>
+      </div>
+
+      <div className="mt-4 flex items-center gap-3">
+        <Pill tone="lime">{season.phases[season.phaseIndex]?.label}</Pill>
+        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
+        <Text as="span" size="xs" weight="bold" tone="strong" className="shrink-0">
+          {season.weekLabel}
+        </Text>
+      </div>
+
+      {/* Raíl de fases: el ancho de cada segmento es su duración real */}
+      <div className="mt-3 flex h-[26px] gap-1">
+        {season.phases.map((phase, i) => {
+          const current = i === season.phaseIndex;
+          return (
+            <span
+              key={`${phase.label}-${i}`}
+              style={{ width: `${(phase.weight / totalWeight) * 100}%` }}
+              className={cn(
+                'flex items-center justify-center overflow-hidden rounded-[var(--radius-sm)] px-1 text-2xs font-bold',
+                current
+                  ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
+                  : i < season.phaseIndex
+                    ? 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]'
+                    : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-label)]',
+              )}
+            >
+              <span className="truncate">{phase.label}</span>
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 flex items-center gap-3">
+        <span className="shrink-0 text-2xs text-[color:var(--color-label)]">
+          {season.progressLabel}
+        </span>
+        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
+        <span className="shrink-0 text-2xs font-bold text-[color:var(--color-text-strong)]">
+          {season.weekCounter}
+        </span>
+      </div>
+    </Card>
+  );
+}
+
+// ─── Negocio (446×245) ────────────────────────────────────────────────────
+
+function BusinessCard({ business: b }: { business: HomeBusiness }) {
+  const t = useDict(HOME_DICTIONARIES);
+  const max = Math.max(...b.spark, 1);
+  return (
+    <Card>
+      <CardHeader
+        title={t.business_title}
+        action={t.action_view_summary}
+        href={ROUTES.app.business.dashboard()}
+        eventId="home.widget.action"
+      />
+
+      <div className="flex items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <Micro>{b.revenueLabel}</Micro>
+          <span className="flex items-baseline gap-2">
+            <Text
+              as="span"
+              size="2xl"
+              weight="bold"
+              tone="strong"
+              family="display"
+              className="leading-none"
+            >
+              {b.revenueValue}
+            </Text>
+            <Pill tone="lime">{b.revenueDelta}</Pill>
+          </span>
+        </div>
+        <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden="true">
+          {b.spark.map((v, i) => (
+            <span
+              key={i}
+              className={cn(
+                'w-2.5 rounded-[var(--radius-sm)]',
+                i === b.spark.length - 1
+                  ? 'bg-[color:var(--color-primary)]'
+                  : 'bg-[color:var(--color-border)]',
+              )}
+              style={{ height: `${Math.max(12, (v / max) * 100)}%` }}
+            />
+          ))}
+        </span>
+      </div>
+
+      <ul className="mt-4 flex flex-col gap-2">
+        {b.rows.map((row) => (
+          <li
+            key={row.key}
+            className="flex items-center gap-3 rounded-[var(--radius-icon)] border border-[color:var(--color-card-border)] px-3 py-2.5"
+          >
+            <Icon name="euro" size={14} className="shrink-0 text-[color:var(--color-label)]" />
+            <Text
+              as="span"
+              size="xs"
+              className="min-w-0 flex-1 truncate text-[color:var(--color-text)]"
+            >
+              {row.label}
+            </Text>
+            {row.badge && <Pill tone="danger">{row.badge}</Pill>}
+            <Text as="span" size="sm" weight="bold" tone="strong" className="shrink-0">
+              {row.value}
+            </Text>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+// ─── Mensajes (446×448) ───────────────────────────────────────────────────
+
+function MessagesCard({
+  messages,
+  onSend,
+}: {
+  messages: HomeMessage[];
+  onSend: (text: string) => void;
+}) {
+  const t = useDict(HOME_DICTIONARIES);
+  const [draft, setDraft] = useState('');
+  const [filter, setFilter] = useState(0);
+  const FILTERS = [t.msg_all, t.msg_coach, t.msg_clubs, t.msg_system];
+  const unread = messages.filter((m) => m.unread).length;
+
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    onSend(text);
+    setDraft('');
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title={t.messages_title}
+        badge={unread > 0 ? <UnreadDot count={unread} /> : undefined}
+        action={t.action_view_all}
+        href={ROUTES.app.messages()}
+        eventId="home.widget.action"
+      />
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {FILTERS.map((f, i) => (
+          <button
             key={f}
-            variant="ghost"
-            size="sm"
-            eventId="home.tab.select"
-            eventProps={{ tab: f.toLowerCase() }}
-            aria-current={i === 0 ? 'page' : undefined}
+            type="button"
+            onClick={() => setFilter(i)}
+            aria-pressed={i === filter}
+            data-event-id="home.widget.action"
             className={cn(
-              'h-7 normal-case tracking-normal',
-              i === 0
-                ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+              'rounded-full px-3 py-1.5 text-2xs font-bold transition-colors',
+              i === filter
+                ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
             )}
           >
             {f}
-          </Button>
+          </button>
         ))}
       </div>
+
       <ul className="flex flex-col gap-2">
         {messages.map((m) => (
           <li
             key={m.id}
-            className={cn(
-              'flex items-start gap-3 rounded-[var(--radius-lg)] p-2.5 transition',
-              m.unread
-                ? 'bg-[color:var(--color-accent-soft)]'
-                : 'hover:bg-[color:var(--color-surface-muted)]',
-            )}
+            className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-3"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-2xs font-bold text-[color:var(--color-text-strong)]">
-              {m.initials}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
-                  {m.from}
-                </Text>
-                <Pill variant="solid" tone="neutral" className="px-1.5 py-0.5 text-3xs normal-case">
-                  {m.tag}
-                </Pill>
-              </div>
-              <Text size="xs" tone="muted" truncate>
-                {m.preview}
+            <div className="flex items-center gap-2.5">
+              <Avatar initials={m.initials} size={30} />
+              <Text as="span" size="sm" weight="bold" tone="strong" truncate>
+                {m.from}
               </Text>
-              {m.attachment && (
-                <span className="mt-1 inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-3xs font-medium text-[color:var(--color-text-muted)]">
-                  <Icon name="report" size={10} />
-                  {m.attachment}
-                </span>
-              )}
+              <Pill>{m.tag}</Pill>
             </div>
-            <Text as="span" size="xs" className="shrink-0 text-3xs text-[color:var(--color-label)]">
-              {m.time}
+            <Text as="p" size="xs" className="text-[color:var(--color-text)]">
+              {m.preview}
             </Text>
+            {m.attachment && (
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-card-border)] px-2 py-1 text-2xs font-medium text-[color:var(--color-text-muted)]">
+                <Icon name="calendar" size={11} />
+                {m.attachment}
+              </span>
+            )}
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] py-1 pl-3.5 pr-1">
-        <Text as="span" size="xs" tone="faint" className="flex-1">
-          Escribe un mensaje…
-        </Text>
-        <Button
-          variant="primary"
-          size="sm"
-          eventId="home.message.send"
+
+      <div className="mt-3 flex items-center gap-2.5 border-t border-[color:var(--color-card-border)] pt-3">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              send();
+            }
+          }}
+          placeholder={t.msg_placeholder}
           aria-label={t.msg_send_aria}
-          className="h-7 w-7 rounded-full bg-[color:var(--color-text-strong)] px-0 text-[color:var(--color-surface)]"
+          className="h-10 min-w-0 flex-1 rounded-full bg-[color:var(--color-surface-inset)] px-4 text-xs text-[color:var(--color-text-strong)] placeholder:text-[color:var(--color-label)] focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={send}
+          disabled={!draft.trim()}
+          aria-label={t.msg_send_aria}
+          data-event-id="home.message.send"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] transition-opacity hover:opacity-90 disabled:opacity-30"
         >
-          <Icon name="chevron" size={13} />
-        </Button>
+          <Icon name="arrow-right" size={15} />
+        </button>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Objetivos ──────────────────────────────────────────────────────────────
+function UnreadDot({ count }: { count: number }) {
+  return (
+    <span className="flex size-[18px] items-center justify-center rounded-full bg-[color:var(--color-danger)] text-3xs font-bold text-[color:var(--color-surface)]">
+      {count}
+    </span>
+  );
+}
+
+// ─── Banda inferior ───────────────────────────────────────────────────────
 
 function ObjectivesCard({
   objectives,
-  note,
   globalPct,
 }: {
   objectives: HomeObjective[];
-  note?: string;
   globalPct?: number;
 }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <Panel title="Objetivos de abril" action="Editar" widget="objectives">
-      {(note || typeof globalPct === 'number') && (
-        <div className="mb-4 flex items-center justify-between">
-          {note && (
-            <Text as="span" size="xs" weight="medium" className="text-[color:var(--color-label)]">
-              {note}
-            </Text>
-          )}
-          {typeof globalPct === 'number' && (
-            <Text
-              as="span"
-              size="xs"
-              weight="semibold"
-              tone="strong"
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] py-1 pl-2 pr-2.5"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary)]" />
-              {globalPct}% global
-            </Text>
-          )}
-        </div>
-      )}
+    <Card>
+      <CardHeader
+        title={t.objectives_title}
+        badge={
+          typeof globalPct === 'number' ? <Pill tone="lime">{globalPct} % global</Pill> : undefined
+        }
+        action={t.action_edit}
+        href={ROUTES.app.season.plan()}
+        eventId="home.widget.action"
+      />
       <ul className="flex flex-col gap-4">
         {objectives.map((o) => (
-          <li key={o.id} className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between">
-              <Text as="span" size="base" weight="semibold" tone="strong">
+          <li key={o.id} className="flex flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <Text as="span" size="sm" weight="bold" tone="strong">
                 {o.label}
               </Text>
-              <Text as="span" size="base" weight="bold" tone="strong" family="display">
-                {o.pct}%
+              <Text as="span" size="sm" weight="bold" tone="strong" family="display">
+                {o.pct} %
               </Text>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-              <div
-                className="h-full rounded-full bg-[color:var(--color-primary)]"
-                style={{ width: `${o.pct}%` }}
-              />
-            </div>
-            <Text as="span" size="xs" weight="medium" className="text-[color:var(--color-label)]">
-              {o.caption}
-            </Text>
+            <Bar pct={o.pct} />
+            <span className="text-2xs text-[color:var(--color-label)]">
+              {o.detail ?? o.caption}
+            </span>
           </li>
         ))}
       </ul>
-    </Panel>
+    </Card>
   );
 }
 
-// ─── Reto ─────────────────────────────────────────────────────────────────
-
-function ChallengeCard({
-  challenge,
-}: {
-  challenge: NonNullable<HomeViewProps['dashboard']>['challenge'];
-}) {
-  if (!challenge) return null;
+function NextEventCard({ event }: { event: HomeNextEvent }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <Panel
-      title="Reto activo"
-      action="Ver todos"
-      actionHref={ROUTES.app.socialTraining.challenges()}
-      widget="challenge"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <Text as="span" size="sm" weight="semibold" tone="strong">
-          {challenge.title}
-        </Text>
-        {challenge.statusTag && (
-          <Pill variant="solid" tone="primary">
-            {challenge.statusTag}
-          </Pill>
-        )}
-      </div>
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-        <div
-          className="h-full rounded-full bg-[color:var(--color-primary)]"
-          style={{ width: `${challenge.progressPct}%` }}
-        />
-      </div>
-      <div className="mt-2 flex items-center justify-between">
-        <Text as="span" size="xs" weight="bold" tone="strong">
-          {challenge.progressLabel}
-        </Text>
-        {challenge.participants && (
-          <Text as="span" size="xs" tone="muted">
-            {challenge.participants}
+    <Card className="flex flex-col">
+      <CardHeader
+        title={t.event_title}
+        action={t.action_discover}
+        href={ROUTES.app.socialTraining.challenges()}
+        eventId="home.widget.action"
+      />
+      <div className="flex items-center gap-3.5">
+        <span className="flex size-[52px] shrink-0 flex-col items-center justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
+          <span className="font-display text-lg font-bold leading-none">{event.day}</span>
+          <span className="text-3xs font-bold tracking-[0.5px]">{event.month}</span>
+        </span>
+        <span className="flex min-w-0 flex-col gap-1">
+          <Text as="span" size="base" weight="bold" tone="strong" family="display" truncate>
+            {event.title}
           </Text>
-        )}
-      </div>
-    </Panel>
-  );
-}
-
-// ─── Logros ───────────────────────────────────────────────────────────────
-
-function AchievementsCard({ achievements }: { achievements: HomeAchievement[] }) {
-  return (
-    <Panel
-      title="Logros recientes"
-      action="Ver todos"
-      actionHref={ROUTES.app.socialTraining.gamification()}
-      widget="achievements"
-    >
-      {/* Figma: fila compacta de badges (icono) + contador "+N". */}
-      <div className="flex items-center gap-2.5">
-        {achievements.map((a) => (
-          <span
-            key={a.id}
-            title={`${a.title} · ${a.detail}`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]"
-          >
-            <Icon name={a.icon} size={18} />
+          <span className="flex items-center gap-1 truncate text-2xs text-[color:var(--color-label)]">
+            <Icon name="map-pin" size={11} />
+            {event.location}
           </span>
-        ))}
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-xs font-bold text-[color:var(--color-text-muted)]">
-          +5
         </span>
       </div>
-    </Panel>
+
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
+        <span className="flex items-center">
+          {event.attendees.map((a, i) => (
+            <Avatar
+              key={a.initials}
+              initials={a.initials}
+              color={a.color}
+              size={28}
+              className="border-2 border-[color:var(--color-surface)]"
+            />
+          ))}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-2xs text-[color:var(--color-label)]">
+          {event.attendeesLabel}
+        </span>
+        {event.statusLabel && <Pill tone="lime">{event.statusLabel}</Pill>}
+      </div>
+    </Card>
   );
 }
 
-// ─── Charts (inline, sin dependencias) ────────────────────────────────────
-
-function BarChart({ values, className }: { values: number[]; className?: string }) {
-  const max = Math.max(...values, 1);
+function CommunityCard({ community: c }: { community: HomeCommunity }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <div className={cn('flex items-end gap-1', className)} aria-hidden="true">
-      {values.map((v, i) => {
-        const peak = v >= max * 0.85;
-        return (
-          <span
-            key={i}
-            className={cn(
-              'flex-1 rounded-t-sm',
-              peak ? 'bg-[color:var(--color-primary)]' : 'bg-[color:var(--color-text-strong)]/75',
-            )}
-            style={{ height: `${Math.max(8, (v / max) * 100)}%` }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function Sparkline({ values, className }: { values: number[]; className?: string }) {
-  const pts = toPoints(values);
-  return (
-    <svg
-      className={cn('w-full', className)}
-      viewBox="0 0 100 30"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <polyline
-        points={`0,30 ${pts} 100,30`}
-        fill="var(--color-primary)"
-        fillOpacity="0.12"
-        stroke="none"
+    <Card className="flex flex-col">
+      <CardHeader
+        title={t.community_title}
+        action={t.action_view_all_short}
+        href={ROUTES.app.socialTraining.challenges()}
+        eventId="home.widget.action"
       />
-      <polyline
-        points={pts}
+      <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-3">
+        <div className="flex items-center gap-2">
+          <Icon name="zap" size={14} className="text-[color:var(--color-text-strong)]" />
+          <Text as="span" size="sm" weight="bold" tone="strong" className="min-w-0 flex-1 truncate">
+            {c.challengeTitle}
+          </Text>
+          <span className="shrink-0 rounded-full border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-3xs font-bold text-[color:var(--color-olive)]">
+            {c.challengeStatus}
+          </span>
+        </div>
+        <Bar pct={c.progressPct} className="mt-2.5 h-1.5" />
+        <div className="mt-2 flex items-baseline justify-between gap-2">
+          <Text as="span" size="sm" weight="bold" tone="strong" family="display">
+            {c.progressLabel}
+          </Text>
+          <span className="text-2xs text-[color:var(--color-label)]">{c.participantsLabel}</span>
+        </div>
+      </div>
+      <div className="mt-auto flex flex-col gap-0.5 pt-3">
+        <Micro>{c.clubLabel}</Micro>
+        <Text as="span" size="xs" className="text-[color:var(--color-text)]">
+          {c.clubValue}
+        </Text>
+      </div>
+    </Card>
+  );
+}
+
+// ─── Tira de dispositivos ─────────────────────────────────────────────────
+
+function DevicesStrip({ devices, syncLabel }: { devices: HomeDevice[]; syncLabel?: string }) {
+  const t = useDict(HOME_DICTIONARIES);
+  return (
+    <Card className="mt-5 flex flex-wrap items-center gap-3 px-4 py-3">
+      <Micro className="shrink-0">{t.devices_title}</Micro>
+      <div className="flex flex-wrap items-center gap-2">
+        {devices.map((d) => (
+          <span
+            key={d.id}
+            title={d.detail}
+            className={cn(
+              'inline-flex items-center gap-2 rounded-full border border-[color:var(--color-border)] py-1.5 pl-3 pr-2.5 text-2xs font-bold',
+              d.connected
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-label)]',
+            )}
+          >
+            <Icon name={d.icon} size={13} />
+            {d.name}
+            <span
+              className={cn(
+                'size-1.5 rounded-full',
+                d.connected ? 'bg-[color:var(--color-success)]' : 'bg-[color:var(--color-border)]',
+              )}
+              aria-hidden="true"
+            />
+          </span>
+        ))}
+        <Link
+          href={ROUTES.app.settings.integrations()}
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-[color:var(--color-border)] px-3 py-1.5 text-2xs font-bold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text-strong)]"
+        >
+          <Icon name="plus" size={12} /> {t.devices_add}
+        </Link>
+      </div>
+      <span className="hidden h-px flex-1 bg-[color:var(--color-card-border)] md:block" />
+      {syncLabel && (
+        <span className="shrink-0 text-2xs text-[color:var(--color-label)]">{syncLabel}</span>
+      )}
+      <Link
+        href={ROUTES.app.settings.integrations()}
+        data-event-id="home.widget.action"
+        className="flex shrink-0 items-center gap-1 text-2xs font-medium text-[color:var(--color-label)] transition-colors hover:text-[color:var(--color-text-strong)]"
+      >
+        {t.devices_manage}
+        <Icon name="chevron" size={11} />
+      </Link>
+    </Card>
+  );
+}
+
+// ─── Gráficos ─────────────────────────────────────────────────────────────
+
+function ProgressRing({ pct, size = 30 }: { pct: number; size?: number }) {
+  const stroke = 4.5;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
         fill="none"
-        stroke="var(--color-primary)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
+        stroke="var(--color-surface-inset)"
+        strokeWidth={stroke}
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="var(--color-text-strong)"
+        strokeWidth={stroke}
         strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
+        strokeDasharray={`${(c * Math.min(100, Math.max(0, pct))) / 100} ${c}`}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
     </svg>
   );
@@ -1061,34 +1476,32 @@ function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
   const map = (vals: number[]) =>
     vals
       .map((v, i) => {
-        const x = (i / (vals.length - 1)) * 100;
-        const y = 30 - ((v - min) / (max - min)) * 26 - 2;
+        const x = (i / Math.max(1, vals.length - 1)) * 100;
+        const y = 92 - ((v - min) / (max - min)) * 84;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  const ctlPts = map(ctl);
   return (
-    <svg className="h-28 w-full" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-      <polyline
-        points={`0,30 ${ctlPts} 100,30`}
-        fill="var(--color-primary)"
-        fillOpacity="0.1"
-        stroke="none"
-      />
+    <svg
+      className="h-[110px] w-full"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <polyline
         points={map(atl)}
         fill="none"
-        stroke="var(--color-text-faint)"
-        strokeWidth="1.25"
-        strokeDasharray="2 2"
+        stroke="var(--color-border)"
+        strokeWidth="1.5"
+        strokeDasharray="3 3"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
       />
       <polyline
-        points={ctlPts}
+        points={map(ctl)}
         fill="none"
         stroke="var(--color-primary)"
-        strokeWidth="1.75"
+        strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -1097,47 +1510,29 @@ function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
   );
 }
 
-function toPoints(values: number[]): string {
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  return values
-    .map((v, i) => {
-      const x = (i / (values.length - 1)) * 100;
-      const y = 28 - ((v - min) / (max - min || 1)) * 24;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-}
-
-// ─── Skeleton ───────────────────────────────────────────────────────────────
+// ─── Skeleton ─────────────────────────────────────────────────────────────
 
 function HomeSkeleton() {
+  const box =
+    'animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]';
   return (
-    <div className="flex flex-col gap-5">
-      <div className="h-20 animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]" />
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-28 animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-          />
+    <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
+      <div className={cn(box, 'h-[47px]')} />
+      <div className={cn(box, 'h-[55px]')} />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={cn(box, 'h-[140px]')} />
         ))}
-      </section>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 lg:col-span-2">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-56 animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-            />
+      </div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,898fr)_446fr]">
+        <div className="flex flex-col gap-5">
+          {[248, 280, 192].map((h) => (
+            <div key={h} className={box} style={{ height: h }} />
           ))}
         </div>
         <div className="flex flex-col gap-5">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-56 animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-            />
+          {[419, 203].map((h) => (
+            <div key={h} className={box} style={{ height: h }} />
           ))}
         </div>
       </div>

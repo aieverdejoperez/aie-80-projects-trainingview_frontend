@@ -106,11 +106,8 @@ export const SessionCategorySchema = z.enum([
 ]);
 export type SessionCategory = z.infer<typeof SessionCategorySchema>;
 
-// Código snapshot de la zona configurada por el atleta (Z1, Z2A, Z10...).
-export const TrainingZoneSchema = z
-  .string()
-  .trim()
-  .regex(/^Z\d+[A-Z]?$/, 'Código de zona no válido');
+// Zona de intensidad fisiológica (modelo 5 zonas) para el desglose por sesión.
+export const TrainingZoneSchema = z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']);
 export type TrainingZone = z.infer<typeof TrainingZoneSchema>;
 
 // Reparto de tiempo/distancia por zona dentro de una sesión.
@@ -272,16 +269,7 @@ export const SeasonSchema = z
     name: z.string().min(1).max(120),
     sport_id: z.string().uuid().nullable().optional(),
     start_date: isoDate,
-    /**
-     * Fin de la temporada, o `null` si está ABIERTA — que es su estado por defecto
-     * (decisión CS 2026-07-31). Nullable y NO optional: .NET lo serializa siempre.
-     *
-     * El fin de una temporada es aspiracional. Antes era obligatorio y el backend, cuando
-     * no se daba, metía silenciosamente `inicio + 1 año`; con esa fecha inventada el
-     * calendario recortaba sus consultas y las sesiones creadas fuera de ella no se
-     * pintaban nunca. Ver `handbook/specs/03-constraints/modelo-de-datos-por-concepto.md` §1.
-     */
-    end_date: isoDate.nullable(),
+    end_date: isoDate,
     status: PlanningStatusSchema.default('borrador'),
     objectives: z.array(SeasonObjectiveSchema).default([]),
     // Asignación a atleta(s) o grupo.

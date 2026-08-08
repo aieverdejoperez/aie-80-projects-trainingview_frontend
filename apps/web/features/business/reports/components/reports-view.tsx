@@ -2,17 +2,38 @@
 
 // figma-frame: /business/reports
 // reports-view.tsx — visual PURO de business/reports. Recibe ReportsViewProps;
-// NO importa api/ (B8, solo type-only del contrato). v0 estructura-antes-de-mockup:
-// el rol de diseño (Laurent) refina contra el contrato estable.
+// NO importa api/ (B8, solo type-only del contrato).
+//
+// Qué estaba mal y por qué se ha rehecho:
+//
+// · EL GRÁFICO DE INGRESOS SALÍA VACÍO. Las barras se dimensionaban con `height: N%`
+//   dentro de un flex item sin altura definida, así que el porcentaje no resolvía contra
+//   nada y todas colapsaban a 0. Se veían los meses del eje y ni una barra. Ahora la
+//   altura se calcula en PÍXELES sobre una caja de alto fijo.
+// · NO HABÍA ESCALA. Tres gráficos de barras sin un solo número de referencia: no se
+//   podía saber si la barra más larga eran 900 € o 90.000 €. Ahora cada serie dice su
+//   máximo y su total.
+// · TODO ERA LIMA. Las barras de las tres series iban en `--color-primary`, que es el
+//   acento de marca y sólo debe usarse en CTA. Ahora van en onyx y sólo se destaca el
+//   mes/servicio que manda.
+// · NO SE RESPONDÍA A LA PREGUNTA. Un informe existe para contestar "¿voy mejor o peor?".
+//   Se añade una cinta de cabecera con facturado del periodo, media por mes, mejor mes y
+//   variación contra el mes anterior.
+//
+// Los agregados se calculan de las MISMAS series que se pintan debajo, así que la cinta
+// nunca puede contradecir a los gráficos.
 
-import { BUSINESS_DICTIONARIES } from '@/lib/i18n/dictionaries/business';
+import { BUSINESS_DICTIONARIES, type BusinessDict } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
-import { Card, CardBody, CardHeader, CardTitle } from '@/shared/ui';
 import { Text } from '@/shared/ui';
-import type { ClientGrowthPoint } from '../api/contracts/business-reports.contract';
-import type { RevenueByMonthPoint } from '../api/contracts/business-reports.contract';
-import type { TopServicePoint } from '../api/contracts/business-reports.contract';
+import type {
+  ClientGrowthPoint,
+  RevenueByMonthPoint,
+  TopServicePoint,
+} from '../api/contracts/business-reports.contract';
 import type { ReportsViewProps } from './reports-view-props';
+
+const CHART_HEIGHT = 168;
 
 /** Etiqueta corta del mes (YYYY-MM → MMM). */
 function monthLabel(month: string): string {
@@ -21,168 +42,292 @@ function monthLabel(month: string): string {
   return date.toLocaleDateString('es-ES', { month: 'short' });
 }
 
+function euros(cents: number): string {
+  return (cents / 100).toLocaleString('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  });
+}
+
+/** `+12 %` / `−4 %`. `null` cuando no hay contra qué comparar. */
+function deltaPct(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export function ReportsView({ data, loading, error }: ReportsViewProps) {
   const t = useDict(BUSINESS_DICTIONARIES).reports;
+
   return (
     <div
       data-page-id="PAGE-R034-business-reports"
       data-figma-frame="R034"
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-5"
     >
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            Negocio
-          </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
-            R034
-          </span>
-        </div>
-        <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-          Reportes
+      <header className="flex flex-col gap-1">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
+          {t.title}
         </h2>
-        <p className="text-base text-[color:var(--color-text-muted)]">
-          Evolución de tu negocio: ingresos, crecimiento de clientes y servicios top.
-        </p>
+        <p className="text-sm text-[color:var(--color-text-muted)]">{t.subtitle}</p>
       </header>
 
       {loading ? (
         <ReportsSkeleton />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar los reportes. Reintenta en unos segundos.
-        </div>
+        <Notice>{t.error}</Notice>
       ) : !data ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          Aún no hay datos suficientes para generar reportes.
-        </div>
+        <Notice>{t.empty}</Notice>
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.revenue_by_month_title}</CardTitle>
-            </CardHeader>
-            <CardBody>
+        <>
+          <SummaryStrip points={data.revenueByMonth} clients={data.clientGrowth} t={t} />
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <Panel title={t.revenue_by_month_title}>
               {data.revenueByMonth.length === 0 ? (
-                <EmptySeries />
+                <EmptySeries label={t.empty_series} />
               ) : (
                 <RevenueByMonth points={data.revenueByMonth} />
               )}
-            </CardBody>
-          </Card>
+            </Panel>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.client_growth_title}</CardTitle>
-            </CardHeader>
-            <CardBody>
+            <Panel title={t.client_growth_title}>
               {data.clientGrowth.length === 0 ? (
-                <EmptySeries />
+                <EmptySeries label={t.empty_series} />
               ) : (
-                <ClientGrowth points={data.clientGrowth} />
+                <ClientGrowth points={data.clientGrowth} t={t} />
               )}
-            </CardBody>
-          </Card>
+            </Panel>
 
-          <Card className="xl:col-span-2">
-            <CardHeader>
-              <CardTitle>{t.top_services_title}</CardTitle>
-            </CardHeader>
-            <CardBody>
-              {data.topServices.length === 0 ? (
-                <EmptySeries />
-              ) : (
-                <TopServices points={data.topServices} />
-              )}
-            </CardBody>
-          </Card>
-        </div>
+            <div className="xl:col-span-2">
+              <Panel title={t.top_services_title}>
+                {data.topServices.length === 0 ? (
+                  <EmptySeries label={t.empty_series} />
+                ) : (
+                  <TopServices points={data.topServices} t={t} />
+                )}
+              </Panel>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-/** Barras verticales de ingresos por mes (tokens, sin librería de charts). */
+/**
+ * Cinta de cabecera: lo que un informe tiene que contestar de un vistazo. Sale de las
+ * mismas series de abajo — sumarlas aquí garantiza que no puedan discrepar.
+ */
+function SummaryStrip({
+  points,
+  clients,
+  t,
+}: {
+  points: RevenueByMonthPoint[];
+  clients: ClientGrowthPoint[];
+  t: BusinessDict['reports'];
+}) {
+  if (points.length === 0) return null;
+
+  const total = points.reduce((acc, p) => acc + p.amountCents, 0);
+  const avg = Math.round(total / points.length);
+  const best = points.reduce((a, b) => (b.amountCents > a.amountCents ? b : a));
+  const last = points[points.length - 1];
+  const prev = points.length > 1 ? points[points.length - 2] : undefined;
+  const delta = last && prev ? deltaPct(last.amountCents, prev.amountCents) : null;
+  const netClients =
+    clients.length > 1
+      ? (clients[clients.length - 1]?.totalClients ?? 0) - (clients[0]?.totalClients ?? 0)
+      : null;
+
+  const items: { label: string; value: string; hint?: string; tone?: string }[] = [
+    { label: t.kpi_total, value: euros(total), hint: `${points.length} ${t.kpi_months}` },
+    { label: t.kpi_average, value: euros(avg) },
+    { label: t.kpi_best_month, value: euros(best.amountCents), hint: monthLabel(best.month) },
+    {
+      label: t.kpi_delta,
+      value: delta === null ? '—' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} %`,
+      hint:
+        netClients === null
+          ? undefined
+          : `${netClients > 0 ? '+' : ''}${netClients} ${t.kpi_clients}`,
+      // Sólo se tiñe la caída: una subida es lo normal y no necesita gritar.
+      tone: delta !== null && delta < 0 ? 'var(--color-danger)' : undefined,
+    },
+  ];
+
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] xl:grid-cols-4">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3"
+        >
+          <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+            {item.label}
+          </dt>
+          <dd
+            className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none text-[color:var(--color-text-strong)]"
+            style={item.tone ? { color: item.tone } : undefined}
+          >
+            {item.value}
+          </dd>
+          {item.hint && (
+            <span className="text-xs text-[color:var(--color-text-muted)]">{item.hint}</span>
+          )}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * Barras verticales de ingresos por mes.
+ *
+ * La altura va en PÍXELES sobre una caja de alto fijo. Con `height: N%` dentro de un flex
+ * item sin altura definida el porcentaje no resuelve y la barra desaparece — que es
+ * exactamente lo que pasaba: el gráfico salía en blanco.
+ */
 function RevenueByMonth({ points }: { points: RevenueByMonthPoint[] }) {
   const max = Math.max(...points.map((p) => p.amountCents), 1);
+  const best = points.reduce((a, b) => (b.amountCents > a.amountCents ? b : a));
+
   return (
-    <div className="flex items-end gap-2" style={{ height: '160px' }}>
-      {points.map((point) => {
-        const heightPct = Math.max(4, Math.round((point.amountCents / max) * 100));
-        return (
-          <div key={point.month} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-            <div className="flex w-full flex-1 items-end">
+    <div className="flex flex-col gap-2">
+      {/* Escala: sin un número de referencia una barra larga no significa nada. */}
+      <div className="flex items-end justify-between text-2xs text-[color:var(--color-label)]">
+        <span>{euros(max)}</span>
+        <span>0</span>
+      </div>
+      <div
+        className="flex items-end gap-2 border-b border-[color:var(--color-border)] pb-1.5"
+        style={{ height: CHART_HEIGHT }}
+      >
+        {points.map((point) => {
+          const h = Math.max(3, Math.round((point.amountCents / max) * (CHART_HEIGHT - 26)));
+          const top = point.month === best.month;
+          return (
+            <div key={point.month} className="flex min-w-0 flex-1 flex-col justify-end gap-1">
+              <span className="truncate text-center text-2xs font-bold text-[color:var(--color-text-strong)]">
+                {euros(point.amountCents)}
+              </span>
               <div
-                className="w-full rounded-t bg-[color:var(--color-primary)]"
-                style={{ height: `${heightPct}%` }}
-                aria-hidden="true"
+                className="w-full rounded-t-[3px]"
+                style={{
+                  height: h,
+                  background: 'var(--color-text-strong)',
+                  opacity: top ? 1 : 0.72,
+                }}
               />
             </div>
-            <span className="text-2xs font-medium uppercase text-[color:var(--color-text-faint)]">
-              {monthLabel(point.month)}
-            </span>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+      <div className="flex gap-2">
+        {points.map((point) => (
+          <span
+            key={point.month}
+            className="min-w-0 flex-1 truncate text-center text-2xs font-semibold uppercase text-[color:var(--color-label)]"
+          >
+            {monthLabel(point.month)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-/** Barras horizontales del total acumulado de clientes por mes. */
-function ClientGrowth({ points }: { points: ClientGrowthPoint[] }) {
+/**
+ * Crecimiento de clientes. Se pinta el ALTA NETA de cada mes además del acumulado: con
+ * barras de 11, 13, 15, 16, 17 y 18 sobre el mismo máximo, todas salían casi llenas y la
+ * serie parecía plana cuando en realidad había crecido un 64 %.
+ */
+function ClientGrowth({
+  points,
+  t,
+}: {
+  points: ClientGrowthPoint[];
+  t: BusinessDict['reports'];
+}) {
   const max = Math.max(...points.map((p) => p.totalClients), 1);
+  const min = Math.min(...points.map((p) => p.totalClients), 0);
+  // Escala anclada al mínimo de la serie: es lo que hace visible la diferencia.
+  const span = Math.max(1, max - min);
+
   return (
-    <ul className="flex flex-col gap-2.5">
-      {points.map((point) => {
-        const widthPct = Math.max(4, Math.round((point.totalClients / max) * 100));
+    <ul className="flex flex-col gap-2">
+      {points.map((point, i) => {
+        const prev = i > 0 ? points[i - 1] : undefined;
+        const net = prev ? point.totalClients - prev.totalClients : null;
+        const widthPct = Math.max(6, Math.round(((point.totalClients - min) / span) * 92) + 8);
         return (
           <li key={point.month} className="flex items-center gap-3">
-            <span className="w-10 shrink-0 text-2xs font-medium uppercase text-[color:var(--color-text-faint)]">
+            <span className="w-9 shrink-0 text-2xs font-semibold uppercase text-[color:var(--color-label)]">
               {monthLabel(point.month)}
             </span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
               <div
-                className="h-full rounded-full bg-[color:var(--color-primary)]"
-                style={{ width: `${widthPct}%` }}
-                aria-hidden="true"
+                className="h-full rounded-full"
+                style={{ width: `${widthPct}%`, background: 'var(--color-text-strong)' }}
               />
             </div>
-            <span className="w-8 shrink-0 text-right text-xs font-semibold text-[color:var(--color-text-strong)]">
+            <span className="w-7 shrink-0 text-right text-xs font-extrabold text-[color:var(--color-text-strong)]">
               {point.totalClients}
+            </span>
+            <span className="w-9 shrink-0 text-right text-2xs font-semibold text-[color:var(--color-text-muted)]">
+              {net === null ? '' : net > 0 ? `+${net}` : net}
             </span>
           </li>
         );
       })}
+      <li className="pt-1 text-2xs text-[color:var(--color-label)]">{t.growth_hint}</li>
     </ul>
   );
 }
 
-/** Ranking de servicios por ingresos (lista con barra de cuota). */
-function TopServices({ points }: { points: TopServicePoint[] }) {
+/** Ranking de servicios por ingresos, con su cuota sobre el total. */
+function TopServices({
+  points,
+  t,
+}: {
+  points: TopServicePoint[];
+  t: BusinessDict['reports'];
+}) {
+  const total = points.reduce((acc, p) => acc + p.revenueCents, 0) || 1;
   const max = Math.max(...points.map((p) => p.revenueCents), 1);
+
   return (
     <ul className="flex flex-col gap-3">
       {points.map((point, index) => {
         const widthPct = Math.max(4, Math.round((point.revenueCents / max) * 100));
+        const sharePct = Math.round((point.revenueCents / total) * 100);
         return (
           <li key={point.serviceId} className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="truncate text-sm font-medium text-[color:var(--color-text)]">
-                <span className="mr-2 text-[color:var(--color-text-faint)]">{index + 1}.</span>
-                {point.name}
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="w-4 shrink-0 text-2xs font-bold text-[color:var(--color-label)]">
+                  {index + 1}
+                </span>
+                <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+                  {point.name}
+                </span>
+                <span className="shrink-0 text-2xs text-[color:var(--color-text-muted)]">
+                  {sharePct} % {t.of_total}
+                </span>
               </span>
-              <span className="shrink-0 text-sm font-semibold text-[color:var(--color-text-strong)]">
-                {(point.revenueCents / 100).toLocaleString('es-ES', {
-                  style: 'currency',
-                  currency: 'EUR',
-                })}
+              <span className="shrink-0 text-sm font-extrabold text-[color:var(--color-text-strong)]">
+                {euros(point.revenueCents)}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
               <div
-                className="h-full rounded-full bg-[color:var(--color-primary)]"
-                style={{ width: `${widthPct}%` }}
-                aria-hidden="true"
+                className="h-full rounded-full"
+                style={{
+                  width: `${widthPct}%`,
+                  background: 'var(--color-text-strong)',
+                  opacity: index === 0 ? 1 : 0.65,
+                }}
               />
             </div>
           </li>
@@ -192,24 +337,44 @@ function TopServices({ points }: { points: TopServicePoint[] }) {
   );
 }
 
-function EmptySeries() {
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
+      <h3 className="text-sm font-extrabold text-[color:var(--color-text-strong)]">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-[16px] border border-dashed border-[color:var(--color-border)] px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
+      {children}
+    </div>
+  );
+}
+
+function EmptySeries({ label }: { label: string }) {
   return (
     <Text size="sm" tone="muted">
-      Sin datos en esta serie todavía.
+      {label}
     </Text>
   );
 }
 
 function ReportsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-      {[0, 1].map((i) => (
-        <div
-          key={i}
-          className="h-[240px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-        />
-      ))}
-      <div className="h-[200px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] xl:col-span-2" />
+    <div className="flex flex-col gap-4">
+      <div className="h-[86px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]" />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="h-[260px] animate-pulse rounded-[16px] bg-[color:var(--color-surface-inset)]"
+          />
+        ))}
+        <div className="h-[200px] animate-pulse rounded-[16px] bg-[color:var(--color-surface-inset)] xl:col-span-2" />
+      </div>
     </div>
   );
 }

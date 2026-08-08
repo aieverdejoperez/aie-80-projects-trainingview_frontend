@@ -88,7 +88,12 @@ export function SeasonRoadmap() {
   const allMesos = useMemo(
     () =>
       planning.macrocycles.flatMap((macro, macroIdx) =>
-        macro.mesocycles.map((meso, mesoIdx) => ({ macro, meso, macroIdx, mesoIdx })),
+        macro.mesocycles.map((meso, mesoIdx) => ({
+          macro,
+          meso,
+          macroIdx,
+          mesoIdx,
+        })),
       ),
     [planning.macrocycles],
   );

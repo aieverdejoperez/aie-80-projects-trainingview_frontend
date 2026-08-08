@@ -124,16 +124,6 @@ export interface SessionBlock {
    * jerárquico (•◦▪-›) y chips por campo.
    */
   nodes?: ReadonlyArray<V6ExerciseNode>;
-  /** Render inline de imagen/preview embebido (visualización gráfica). */
-  preview?: {
-    title: string;
-    subtitle?: string;
-    bars?: ReadonlyArray<{
-      label: string;
-      value: number;
-      tone?: 'primary' | 'accent' | 'warn' | 'training';
-    }>;
-  };
   duration_min?: number;
   distance_m?: number;
   intensity?: IntensityZone;

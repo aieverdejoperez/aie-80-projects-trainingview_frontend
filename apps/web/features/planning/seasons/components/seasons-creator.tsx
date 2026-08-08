@@ -2,7 +2,6 @@
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useCreatePlanningTemplateMutation } from '@/features/planning/library/api/queries';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';

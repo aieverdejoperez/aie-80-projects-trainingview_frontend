@@ -22,6 +22,10 @@ rules:
           const mockData = $X;
       - pattern: |
           const FAKE_$X = $Y;
+      - pattern: |
+          const [$S, $SET] = useState([ { $K: $V, ... }, ... ]);
+      - pattern: |
+          useState([ { $K: $V, ... }, ... ]);
     paths:
       include:
         - "**/components/**/*.tsx"

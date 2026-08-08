@@ -1,29 +1,24 @@
-// CMP-SPORT-ICON — pictograma de un deporte del catálogo, resuelto por su `code`.
-//
-// Una sola regla, y es la razón de que este componente exista: el pictograma sale del
-// `code` vía `sportGlyphForCode()` y, si el frontend no reconoce ese código, se pinta el
-// GENÉRICO. Nunca el pictograma de otro deporte. Antes esto buscaba el slug en la lista
-// cableada del onboarding (`lib/onboarding/sports-catalog.ts`) para sacar de ahí un icono
-// de lucide; contra el catálogo real esa búsqueda fallaba en siete de los ocho deportes de
-// beta, porque sus `code` se derivan del nombre en español.
-//
-// El COLOR no lo decide este componente: los glyphs son monocromos de línea sobre
-// `currentColor`, así que lo pone el contenedor con el `colorHex` del catálogo (o con
-// `NEUTRAL_SPORT_COLOR`). Ver `shared/sports-catalog/sport-presentation.ts`.
+// CMP-SPORT-ICON — render del icono de un deporte.
+// Decide entre asset SVG custom (ilustración multicolor con paleta fija) y fallback lucide-react.
+// Los iconos NO se tiñen con el color del deporte: son ilustraciones con identidad
+// cromática propia. El color del catálogo (`colorHex`) va al contenedor, no al SVG.
 
-import { CUSTOM_ICONS } from '@/lib/sport-icons/custom-icon-assets';
+import type { SportSlug } from '@/features/onboarding/api/contracts';
+import { CUSTOM_ICONS, SPORT_CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';
+import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
-import { sportGlyphForCode } from '@/shared/sports-catalog';
-import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
-import { Activity, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 
 interface SportIconProps {
-  /** `code` del deporte en el catálogo (`GET /sports-catalog/sports`). */
-  sport: string;
+  sport: SportSlug;
   size?: number;
+  /** Si true, el asset custom ocupa 100% del contenedor padre (w-full h-full object-contain).
+   *  Útil en chips/cards con slot fijo (e.g. w-[36px] self-stretch). El padre debe tener dimensiones definidas. */
+  fill?: boolean;
   className?: string;
-  /** Estilos inline; el sitio natural para `color: <colorHex del catálogo>`. */
+  /** Estilos inline. Solo se aplican al lucide fallback (e.g. `color: sportColor` para teñirlo).
+   *  Los iconos custom tienen paleta interna FIJA y NO se tiñen — el style se ignora ahí. */
   style?: React.CSSProperties;
   /** Si false, expone aria-label; si true (default) marca el icono decorativo. */
   decorative?: boolean;
@@ -33,34 +28,49 @@ interface SportIconProps {
 export function SportIcon({
   sport,
   size = 24,
+  fill = false,
   className,
   style,
   decorative = true,
   ariaLabel,
 }: SportIconProps) {
-  const glyph = sportGlyphForCode(sport);
+  const customSrc = SPORT_CUSTOM_ICONS[sport];
 
-  // Deporte que el set de Figma no cubre → pictograma genérico de actividad. Es la
-  // opción fea a propósito: un deporte sin identidad visual es un defecto menor; uno
-  // disfrazado de otro es una mentira que el usuario no puede detectar.
-  if (!glyph) {
+  if (customSrc) {
+    if (fill) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={customSrc}
+          alt={decorative ? '' : (ariaLabel ?? sport)}
+          aria-hidden={decorative ? 'true' : undefined}
+          data-component-id="CMP-SPORT-ICON"
+          data-sport={sport}
+          className={cn('h-full w-full object-contain', className)}
+        />
+      );
+    }
     return (
-      <Activity
-        size={size}
-        style={style}
+      <Image
+        src={customSrc}
+        alt={decorative ? '' : (ariaLabel ?? sport)}
+        width={size}
+        height={size}
+        unoptimized
         aria-hidden={decorative ? 'true' : undefined}
-        aria-label={decorative ? undefined : (ariaLabel ?? sport)}
         data-component-id="CMP-SPORT-ICON"
         data-sport={sport}
-        data-sport-glyph="generic"
-        className={cn('shrink-0', className)}
+        className={cn('shrink-0 object-contain', className)}
       />
     );
   }
 
+  const entry = SPORTS_CATALOG.find((s) => s.slug === sport);
+  if (!entry) return null;
+  const LucideCmp = entry.icon;
+
   return (
-    <SportGlyph
-      name={glyph}
+    <LucideCmp
       size={size}
       style={style}
       aria-hidden={decorative ? 'true' : undefined}
@@ -75,15 +85,17 @@ export function SportIcon({
 
 // CMP-ACTIVITY-ICON — wrapper para sites del calendario (session-card, modals,
 // metrics-panel, views, etc.) y del catálogo de actividades. Si se pasa `customSportIcon`
-// (cualquier icon id del registry CUSTOM_ICONS, no necesariamente un `code` de deporte),
+// (cualquier icon id del registry CUSTOM_ICONS, no necesariamente un SportSlug),
 // renderiza la ilustración multicolor; si no, fallback al lucide.
 //
-// Se separa de SportIcon porque ActivityIcon dibuja ACTIVIDADES, que tienen registry
-// propio de ilustraciones ('mtb', 'gravel', 'nu-plan'…) y no un `code` de deporte.
+// Se separa de SportIcon porque ActivityIcon acepta CUALQUIER icon id (e.g., 'mtb',
+// 'gravel') que NO existen como SportSlug en el contrato canónico. SportIcon sigue
+// tipado a SportSlug para los chips de onboarding.
 interface ActivityIconProps {
   /** lucide fallback (siempre presente en ActivityMeta). */
   icon: LucideIcon;
-  /** Override opcional con icon id del registry CUSTOM_ICONS ('trail', 'mtb', …). */
+  /** Override opcional con icon id del registry CUSTOM_ICONS. Acepta SportSlug
+   *  ('trail', 'running', 'cycling') o modalidades ('mtb', 'gravel', etc.). */
   customSportIcon?: string;
   size?: number;
   /** Si true, el asset custom ocupa 100% del contenedor padre (no aplica al lucide fallback). */

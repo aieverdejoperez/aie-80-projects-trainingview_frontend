@@ -24,40 +24,70 @@ import {
 import { useMemo, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
 
+/**
+ * Tipos de bloque que se pueden añadir.
+ *
+ * NINGUNO lleva color propio, y esa es la corrección de fondo: los seis presets se pintaban
+ * con seis tokens distintos —info, primary, success, accent, warn, faint— que no significan
+ * nada entre sí y que además NO son los de la tarjeta resultante. La tarjeta se tiñe con el
+ * color del DEPORTE y distingue el tipo por la OPACIDAD del carril, así que el selector
+ * prometía un arcoíris y entregaba seis tonos del mismo azul.
+ *
+ * Ahora no lo lleva NINGUNO: la tarjeta tampoco tiene carril, así que un color aquí sería
+ * la promesa de algo que no vas a ver. Lo que distingue un preset de otro es su icono y su
+ * nombre, en onyx y a 18 px — neutros y grandes, no teñidos y diminutos.
+ *
+ * Van en dos grupos porque son dos cosas distintas: las tres FASES de una sesión, que es lo
+ * que se usa el 90 % de las veces, y las tres piezas de ESTRUCTURA.
+ */
 const KIND_PRESETS: ReadonlyArray<{
   id: BlockKind;
   label: string;
+  hint: string;
+  group: 'fase' | 'estructura';
   icon: React.ReactNode;
 }> = [
   {
     id: 'warmup',
     label: 'Calentamiento',
-    icon: <Flame className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Entrada en calor',
+    group: 'fase',
+    icon: <Flame className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'mainset',
     label: 'Bloque principal',
-    icon: <ListChecks className="h-3.5 w-3.5" aria-hidden />,
-  },
-  {
-    id: 'block',
-    label: 'Bloques múltiples',
-    icon: <Repeat2 className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'El trabajo del día',
+    group: 'fase',
+    icon: <ListChecks className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'cooldown',
     label: 'Vuelta a la calma',
-    icon: <CircleDashed className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Suave para cerrar',
+    group: 'fase',
+    icon: <CircleDashed className="h-[18px] w-[18px]" aria-hidden />,
+  },
+  {
+    id: 'block',
+    label: 'Serie repetida',
+    hint: 'Un grupo que se repite N veces',
+    group: 'estructura',
+    icon: <Repeat2 className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'rest',
     label: 'Descanso',
-    icon: <Coffee className="h-3.5 w-3.5" aria-hidden />,
+    hint: 'Pausa entre bloques',
+    group: 'estructura',
+    icon: <Coffee className="h-[18px] w-[18px]" aria-hidden />,
   },
   {
     id: 'notes',
-    label: 'Notas / Resumen',
-    icon: <StickyNote className="h-3.5 w-3.5" aria-hidden />,
+    label: 'Nota',
+    hint: 'Indicación para el atleta',
+    group: 'estructura',
+    icon: <StickyNote className="h-[18px] w-[18px]" aria-hidden />,
   },
 ];
 
@@ -77,6 +107,7 @@ export function SessionStructurePanel({
   variant = 'standalone',
 }: { variant?: 'standalone' | 'embedded' } = {}) {
   const draft = useSessionEditorStore((s) => s.draft);
+  const addBlock = useSessionEditorStore((s) => s.addBlock);
   const totals = useMemo(() => selectTotals(draft), [draft]);
   const [addOpen, setAddOpen] = useState(false);
 
@@ -126,9 +157,13 @@ export function SessionStructurePanel({
       </div>
 
       {/* Add block composer */}
-      <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3">
+      {/* Sin fondo propio: el pie es parte del panel, no una barra aparte. El gris lo
+          separaba de la lista como si fuera otra superficie, y encima obligaba a pintar los
+          presets en blanco sobre gris para que se vieran — dos tonos de más para decir
+          "aquí se añade", que ya lo dice el borde. */}
+      <div className="border-t border-[color:var(--color-border)] p-3">
         {addOpen ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 Añadir bloque
@@ -136,39 +171,60 @@ export function SessionStructurePanel({
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                aria-label="Cancelar"
-                className="rounded-full px-2 py-0.5 text-2xs text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-surface)]"
+                className="rounded-full px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-surface)]"
               >
                 Cancelar
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {KIND_PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setAddOpen(false)}
-                  className={cn(
-                    'group/preset flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-xs text-[color:var(--color-text)]',
-                    'transition-[transform,border-color,background-color,color] duration-150 outline-none',
-                    'hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)]',
-                    'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
-                    'active:scale-[0.97]',
-                  )}
-                >
-                  <span className="text-[color:var(--color-text-muted)] transition-colors group-hover/preset:text-[color:var(--color-text-strong)]">
-                    {p.icon}
-                  </span>
-                  <span className="truncate">{p.label}</span>
-                </button>
-              ))}
-            </div>
+
+            {(['fase', 'estructura'] as const).map((group) => (
+              <div key={group} className="flex flex-col gap-1.5">
+                <p className="text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
+                  {group === 'fase' ? 'Fases de la sesión' : 'Estructura'}
+                </p>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                  {KIND_PRESETS.filter((preset) => preset.group === group).map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        addBlock(preset.id);
+                        setAddOpen(false);
+                      }}
+                      title={preset.hint}
+                      className={cn(
+                        'group/preset flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left',
+                        'transition-[border-color,box-shadow] duration-150 outline-none',
+                        'hover:border-[color:var(--color-text-strong)]',
+                        'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+                      )}
+                    >
+                      <span className="shrink-0 text-[color:var(--color-text-strong)]">
+                        {preset.icon}
+                      </span>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-xs font-bold leading-none text-[color:var(--color-text-strong)]">
+                          {preset.label}
+                        </span>
+                        <span className="truncate text-2xs leading-none text-[color:var(--color-text-muted)]">
+                          {preset.hint}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-xs font-medium text-[color:var(--color-text-muted)] outline-none transition-[transform,border-color,background-color,color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] active:scale-[0.99]"
+            // Al pasar por encima se marca el BORDE, no se enciende el fondo en lima: el
+            // color de marca es para la acción principal de la pantalla (Guardar), no para
+            // un afijo de "añadir" que se pulsa cinco veces seguidas. El foco sí conserva
+            // el aro lima, que ahí es accesibilidad y no decoración.
+            className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-3 py-2.5 text-xs font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
           >
             <Plus
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add:rotate-90"

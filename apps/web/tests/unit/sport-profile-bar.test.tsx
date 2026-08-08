@@ -172,12 +172,20 @@ describe('SportProfileBar · color del catálogo, nunca un deporte disfrazado', 
   });
 
   it('un deporte con colorHex null se pinta NEUTRO, no con un color inventado', async () => {
-    const avatar = await renderConDeporte({ code: 'natacion', name: 'Natación', colorHex: null });
+    const avatar = await renderConDeporte({
+      code: 'natacion',
+      name: 'Natación',
+      colorHex: null,
+    });
     expect(avatar.style.color).toBe(NEUTRAL_SPORT_COLOR);
   });
 
   it('un deporte DESCONOCIDO se pinta neutro y con icono genérico: ni natación ni running', async () => {
-    const avatar = await renderConDeporte({ code: 'acuatlon', name: 'Acuatlón', colorHex: null });
+    const avatar = await renderConDeporte({
+      code: 'acuatlon',
+      name: 'Acuatlón',
+      colorHex: null,
+    });
 
     // Color neutro, no el de ningún deporte concreto.
     expect(avatar.style.color).toBe(NEUTRAL_SPORT_COLOR);

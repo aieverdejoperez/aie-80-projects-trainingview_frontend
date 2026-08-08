@@ -25,8 +25,20 @@ function makeTrainingLoad(overrides: Partial<HomeTrainingLoad> = {}): HomeTraini
 }
 
 const STATS: HomeStat[] = [
-  { key: 'sessions_week', label: 'Sesiones', value: '4/6', delta: '+1', deltaTone: 'up' },
-  { key: 'load_tss', label: 'Carga (TSS)', value: '420', delta: '+8%', deltaTone: 'up' },
+  {
+    key: 'sessions_week',
+    label: 'Sesiones',
+    value: '4/6',
+    delta: '+1',
+    deltaTone: 'up',
+  },
+  {
+    key: 'load_tss',
+    label: 'Carga (TSS)',
+    value: '420',
+    delta: '+8%',
+    deltaTone: 'up',
+  },
 ];
 
 describe('deriveAthleteLoad', () => {
@@ -96,7 +108,11 @@ describe('sendSikuLoad', () => {
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer test-token');
     expect((init?.headers as Record<string, string>)['Content-Type']).toBe('application/json');
     expect(init?.keepalive).toBe(true);
-    expect(JSON.parse(init?.body as string)).toMatchObject({ ctl: 82, atl: 64, tsb: 18 });
+    expect(JSON.parse(init?.body as string)).toMatchObject({
+      ctl: 82,
+      atl: 64,
+      tsb: 18,
+    });
   });
 
   it('NO envía un snapshot todo-null (el refine lo rechaza) y avisa', () => {

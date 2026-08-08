@@ -4,6 +4,8 @@ import { Button } from '@/shared/ui';
 import { Camera, ChevronRight, Heart, Link, Send, Share2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
+const ENABLE_SOCIAL_TAB = false;
+
 export function SessionDetailSocialTab() {
   const [liked, setLiked] = useState(false);
   const [commentText, setCommentText] = useState('');
@@ -41,6 +43,22 @@ export function SessionDetailSocialTab() {
     ]);
     setCommentText('');
   };
+
+  if (!ENABLE_SOCIAL_TAB) {
+    return (
+      <div
+        className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-12 text-center shadow-xs"
+        data-component-id="CMP-SessionDetailSocialTab"
+      >
+        <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
+          Pestaña social no disponible
+        </span>
+        <p className="max-w-md text-xs font-medium text-[color:var(--color-text-faint)] leading-relaxed">
+          Las funciones comunitarias y clasificaciones sociales están desactivadas.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6" data-component-id="CMP-SessionDetailSocialTab">

@@ -113,7 +113,10 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
       error: err,
     });
     return NextResponse.json(
-      { error: 'bff_upstream_unreachable', message: 'No se pudo contactar con el API interno' },
+      {
+        error: 'bff_upstream_unreachable',
+        message: 'No se pudo contactar con el API interno',
+      },
       { status: 502 },
     );
   }

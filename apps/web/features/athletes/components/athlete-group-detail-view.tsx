@@ -182,6 +182,16 @@ export function AthleteGroupDetailView({
           )}
         </div>
 
+        {/* PENDIENTE — las tres acciones del grupo siguen sin destino:
+            · Mensaje al grupo: `POST messaging/threads` ya abre la conversación con UNA
+              persona (buscar-o-crear por participante), pero un hilo de grupo no es lo
+              mismo: su `kind` es `group`, no tiene un participante sino N, y el backend
+              tendría que ligarlo al grupo para que entrar y salir del club cambie
+              quién lo recibe. Falta decidir eso; mandarle el `groupId` al endpoint de
+              hilos 1:1 crearía una conversación con un fantasma llamado como el grupo.
+            · Ajustes: falta `PATCH athletes/groups/{id}` (nombre, deporte,
+              visibilidad, quién puede invitar) — el contrato de grupos es de lectura.
+            · Invitar: mismo hueco que en Solicitudes, `POST athletes/invitations`. */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <HeaderAction
             Icon={MessageCircle}

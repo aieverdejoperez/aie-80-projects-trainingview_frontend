@@ -3,19 +3,16 @@
 
 'use client';
 
-import {
-  buildSeasonSlug,
-  resolveSeasonIdFromSlug,
-  useSeasonListQuery,
-} from '@/features/planning/seasons';
-import { useSportsQuery } from '@/shared/sports-catalog';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
-import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
+// Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
+// (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
+// pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
+// lo encuentre ya en los datos y no tenga que volver a pedirlo.
 import {
-  type TrainingSessionSummary,
+  type ResolvedSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
 import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
@@ -29,18 +26,20 @@ import type {
   WeeklyPlannerSessionItemVM,
 } from './weekly-planner-view-props';
 
+// Sólo se importan los fixtures de la BIBLIOTECA de plantillas (catálogo de sesiones tipo,
+// que es contenido editorial, no datos del atleta). `DEFAULT_FIGMA_SESSIONS` y
+// `DEFAULT_DAY_TSS` ya no se usan: la semana no se rellena con maqueta.
 import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
-  sessions: TrainingSessionSummary[];
-  seasonSlug?: string;
+  sessions: ResolvedSessionSummary[];
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;
   creating?: boolean;
 }
 
-const STATUS_LABELS: Record<TrainingSessionSummary['status'], string> = {
+const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
   draft: 'Borrador',
   assigned: 'Asignada',
   confirmed: 'Confirmada',
@@ -92,7 +91,7 @@ function isoToDayIndex(isoDateStr: string): number {
   return (d.getDay() + 6) % 7; // 0=Mon…6=Sun
 }
 
-function sessionDetail(s: TrainingSessionSummary): string {
+function sessionDetail(s: ResolvedSessionSummary): string {
   const parts: string[] = [];
   if (s.durationMin) parts.push(`${s.durationMin} min`);
   if (s.distanceM) {
@@ -121,7 +120,6 @@ const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
  */
 export function WeeklyPlannerContainer(props: WeeklyPlannerContainerProps) {
   const subject = useSubject();
-  if (subject.kind === 'group') return <GroupSubjectNotice screen="El planificador semanal" />;
   return <WeeklyPlannerBoard {...props} />;
 }
 
@@ -132,28 +130,7 @@ function WeeklyPlannerBoard({
   onCreateSession,
   creating,
 }: WeeklyPlannerContainerProps) {
-  const seasonList = useSeasonListQuery();
-  const sportsQuery = useSportsQuery('selectable');
-  const librarySportsList = useMemo(() => {
-    if (sportsQuery.data && sportsQuery.data.length > 0) {
-      return sportsQuery.data
-        .filter((s) => s.type === 'Deportiva')
-        .map((s) => ({
-          id: s.id,
-          label: s.name,
-          sportId: s.code,
-        }));
-    }
-    return LIBRARY_SPORTS;
-  }, [sportsQuery.data]);
-
-  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('');
-
-  useEffect(() => {
-    if (!selectedLibrarySportId && librarySportsList.length > 0 && librarySportsList[0]) {
-      setSelectedLibrarySportId(librarySportsList[0].id);
-    }
-  }, [librarySportsList, selectedLibrarySportId]);
+  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
   /**
    * Movimientos OPTIMISTAS: id → fecha ISO destino. Es la ÚNICA representación de "esta
@@ -326,7 +303,7 @@ function WeeklyPlannerBoard({
       const weekStartISO = toISODate(monday);
       const weekEndISO = toISODate(addDays(monday, 6));
       // Fecha efectiva: la del backend salvo que se haya movido en la vista de mes.
-      const effectiveDate = (s: TrainingSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
+      const effectiveDate = (s: ResolvedSessionSummary) => sessionDateOverrides[s.id] ?? s.date;
       const weekSessions = ordered.filter((s) => {
         const d = effectiveDate(s);
         return d >= weekStartISO && d <= weekEndISO;
@@ -349,26 +326,26 @@ function WeeklyPlannerBoard({
       // hero enseña un vacío honesto: antes se inventaba "Natación · mañana · 07:00 · 45 min",
       // que en producción habría enseñado una sesión que no existe.
       const nowHHmm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-      const upcoming = ordered.filter(
+      const upcoming = ordered.find(
         (s) =>
           s.status !== 'completed' &&
           s.status !== 'skipped' &&
           (s.date > todayISO || (s.date === todayISO && s.time >= nowHHmm)),
-      ).slice(0, 2);
-      const next: WeeklyPlannerNextSessionVM[] | null = upcoming.length > 0
-        ? upcoming.map((up) => ({
-            title: up.title ?? 'Sesión',
-            sportId: up.sportId,
+      );
+      const next: WeeklyPlannerNextSessionVM | null = upcoming
+        ? {
+            title: upcoming.title ?? 'Sesión',
+            sportId: upcoming.sportId,
             meta: [
-              up.date === todayISO
+              upcoming.date === todayISO
                 ? 'hoy'
-                : nextSessionDateFmt.format(new Date(`${up.date}T00:00:00`)),
-              up.time,
-              up.durationMin ? `${up.durationMin} min` : null,
+                : nextSessionDateFmt.format(new Date(`${upcoming.date}T00:00:00`)),
+              upcoming.time,
+              upcoming.durationMin ? `${upcoming.durationMin} min` : null,
             ]
               .filter(Boolean)
               .join(' · '),
-          }))
+          }
         : null;
 
       // CARGA DE LA SEMANA — todo calculado sobre las sesiones reales de la semana visible.
@@ -397,7 +374,7 @@ function WeeklyPlannerBoard({
       };
 
       // Un único mapeo para semana y mes: dos copias de esto se acabarían separando.
-      const toItem = (s: TrainingSessionSummary): WeeklyPlannerSessionItemVM => ({
+      const toItem = (s: ResolvedSessionSummary): WeeklyPlannerSessionItemVM => ({
         id: s.id,
         title: s.title ?? 'Sesión',
         time: s.time,
@@ -480,9 +457,9 @@ function WeeklyPlannerBoard({
   const libraryItems = useMemo(
     () =>
       LIBRARY_ITEMS_BY_SPORT[
-        librarySportsList.find((s: { id: string; sportId: string }) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
+        LIBRARY_SPORTS.find((s) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming'
       ] ?? [],
-    [selectedLibrarySportId, librarySportsList],
+    [selectedLibrarySportId],
   );
 
   // Las flechas mueven la UNIDAD que se está viendo: una semana en la vista semanal, un mes
@@ -523,7 +500,7 @@ function WeeklyPlannerBoard({
         libraryItems={libraryItems}
         selectedLibrarySportId={selectedLibrarySportId}
         onSelectLibrarySport={setSelectedLibrarySportId}
-        librarySportsList={librarySportsList}
+        librarySportsList={LIBRARY_SPORTS}
         onPrevPeriod={handlePrevPeriod}
         onNextPeriod={handleNextPeriod}
         onDiscardSession={handleDiscardSession}

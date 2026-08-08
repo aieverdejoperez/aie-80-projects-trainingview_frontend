@@ -7,6 +7,7 @@
 import { create } from 'zustand';
 import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
 import type {
+  BlockKind,
   ChatMessage,
   EditorTab,
   GeneratedSessionBlock,
@@ -14,6 +15,7 @@ import type {
   SessionDraft,
   V6ExerciseNode,
 } from './session-editor-types';
+import { computeTotalMeters } from './session-volume';
 
 interface SessionEditorState {
   draft: SessionDraft;
@@ -41,6 +43,8 @@ interface SessionEditorState {
   toggleBlockExpanded: (id: string) => void;
   toggleBlockSelected: (id: string) => void;
   toggleAllSelected: (force?: boolean) => void;
+  /** Añade un bloque vacío del tipo elegido, al final de la sesión. */
+  addBlock: (kind: BlockKind) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
@@ -72,9 +76,45 @@ function withDirty<S extends SessionEditorState>(s: S, patch: Partial<SessionDra
   return { ...s, draft: { ...s.draft, ...patch, dirty: true } };
 }
 
+/** Nombre por defecto de un bloque recién creado, por tipo. */
+/**
+ * Contador monótono de ids. `addBlock` derivaba el id de `blocks.length + 1`, así que en
+ * cuanto borrabas un bloque y creabas otro del mismo tipo salía un id REPETIDO: React
+ * empareja por key, y dos tarjetas con la misma key comparten estado — editas una y se
+ * mueve la otra. Un contador que sólo sube no puede chocar aunque se borre en medio.
+ */
+/** Clon profundo de un nodo y de todo lo que cuelga de él, con ids nuevos. */
+function cloneNode(node: V6ExerciseNode): V6ExerciseNode {
+  return {
+    ...node,
+    id: nextId('n'),
+    material: node.material ? [...node.material] : undefined,
+    rest: node.rest ? { ...node.rest } : undefined,
+    children: node.children?.map(cloneNode),
+  };
+}
+
+let idSeq = 0;
+function nextId(prefix: string): string {
+  idSeq += 1;
+  return `${prefix}-${idSeq}`;
+}
+
+const BLOCK_KIND_LABEL: Record<BlockKind, string> = {
+  warmup: 'Calentamiento',
+  mainset: 'Bloque principal',
+  block: 'Serie repetida',
+  cooldown: 'Vuelta a la calma',
+  rest: 'Descanso',
+  notes: 'Nota',
+};
+
 export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   draft: emptyDraft(),
-  activeTab: 'summary',
+  // Al abrir una sesión se ve su ESTRUCTURA con el chat de SIKU ya abierto a la derecha
+  // (Figma 18869:31823). Al cerrarlo se repliega a la barra de SIKU del pie de la sesión,
+  // que es desde donde se vuelve a abrir.
+  activeTab: 'training',
   selectedNodeId: null,
   isChatOpen: true,
   isLibraryOpen: false,
@@ -138,6 +178,27 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       };
     }),
 
+  // El selector de "Añadir bloque" existía en pantalla pero NO añadía nada: sus seis
+  // botones solo cerraban el desplegable, porque esta acción no existía. Un bloque nuevo
+  // nace VACÍO y desplegado: sin inventarle series ni distancias que el entrenador no ha
+  // escrito, y abierto porque lo siguiente que va a hacer es rellenarlo.
+  addBlock: (kind) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: [
+          ...s.draft.blocks,
+          {
+            id: nextId(`b-${kind}`),
+            kind,
+            label: BLOCK_KIND_LABEL[kind],
+            nodes: [],
+            expanded: true,
+            selected: false,
+          },
+        ],
+      }),
+    ),
+
   removeBlock: (id) =>
     set((s) => withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) })),
 
@@ -162,10 +223,15 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       if (idx === -1) return s;
       const original = s.draft.blocks[idx];
       if (!original) return s;
+      // COPIA PROFUNDA del árbol. El spread superficial dejaba al clon apuntando al MISMO
+      // array `nodes` que el original: editar una zona en la copia la cambiaba también en
+      // el bloque de arriba, y borrar la copia se llevaba los nodos de los dos. Es el
+      // fallo más caro de "Duplicar", porque no se nota hasta que ya has escrito encima.
       const clone: SessionBlock = {
         ...original,
-        id: `${original.id}-copy-${Date.now()}`,
+        id: nextId(`${original.kind}-copy`),
         selected: false,
+        nodes: original.nodes?.map(cloneNode),
       };
       const blocks = [...s.draft.blocks];
       blocks.splice(idx + 1, 0, clone);
@@ -262,7 +328,12 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
     })),
 
   reset: () =>
-    set({ draft: emptyDraft(), activeTab: 'summary', isChatOpen: true, isLibraryOpen: false }),
+    set({
+      draft: emptyDraft(),
+      activeTab: 'training',
+      isChatOpen: true,
+      isLibraryOpen: false,
+    }),
 }));
 
 // Selectores derivados (memoizables fuera del store).
@@ -285,7 +356,13 @@ export function selectTotals(draft: SessionDraft): {
   let durationMin = 0;
   let tss = 0;
   for (const b of draft.blocks) {
-    distanceM += b.distance_m ?? 0;
+    // La distancia se DERIVA del árbol V6 cuando existe. `distance_m` es un campo
+    // guardado que envejece en cuanto se edita la estructura, y era la razón de que
+    // la cabecera dijera 3.9 km mientras los bloques sumaban 3.55 km. Solo se usa
+    // como respaldo para los bloques legacy que aún no tienen `nodes`.
+    distanceM += b.nodes?.length
+      ? b.nodes.reduce((acc, node) => acc + computeTotalMeters(node), 0)
+      : (b.distance_m ?? 0);
     const dur = b.duration_min ?? 0;
     durationMin += dur;
     if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);

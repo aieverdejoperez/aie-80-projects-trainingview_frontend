@@ -7,9 +7,6 @@ import {
   usePlanificationVisibilityQuery,
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
-
-type ReviewTarget = 'season' | 'planification';
-import { AutoSkeleton } from '@/shared/ui';
 import { cn } from '@/lib/utils/cn';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -308,126 +305,124 @@ export function VisibilityReviewPage() {
   };
 
   return (
-    <main className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6" data-testid="visibility-review-page">
-      <div className="mx-auto w-full max-w-3xl space-y-5">
-        {/* Header */}
-        <header className="space-y-1 pb-2">
-          <p className="text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-            Privacidad de temporada
-          </p>
-          <h1 className="text-2xl font-black text-[color:var(--color-text-strong)]">Visibilidad</h1>
-          <p className="text-sm text-[color:var(--color-text-muted)]">
-            {season.name}. Revisa qué contenido conservará una excepción antes de cambiar el valor
-            heredado.
-          </p>
-        </header>
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-6" data-testid="visibility-review-page">
+      {/* Header */}
+      <header className="space-y-1 pb-2">
+        <p className="text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+          Privacidad de temporada
+        </p>
+        <h1 className="text-2xl font-black text-[color:var(--color-text-strong)]">Visibilidad</h1>
+        <p className="text-sm text-[color:var(--color-text-muted)]">
+          {season.name}. Revisa qué contenido conservará una excepción antes de cambiar el valor
+          heredado.
+        </p>
+      </header>
 
-        {/* Spinner de carga de revisión */}
-        {reviewRequest && reviewQuery.isFetching && (
-          <div
-            role="status"
-            className="flex items-center gap-2 rounded-2xl bg-[color:var(--color-surface-muted)] px-4 py-3"
-          >
-            <span className="size-4 animate-spin rounded-full border-2 border-[color:var(--color-primary)] border-t-transparent" />
-            <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">
-              Cargando revisión de visibilidad…
-            </p>
-          </div>
-        )}
-
-        {/* Error global */}
-        {visibleError && (
-          <div className="rounded-2xl border-2 border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3">
-            <p className="text-xs font-semibold text-[color:var(--color-danger-strong)]" role="alert">
-              {visibleError}
-            </p>
-          </div>
-        )}
-
-        {/* Sección: Temporada */}
-        <VisibilityCard
-          title="Temporada"
-          subtitle={`Configuración de privacidad para "${season.name}"`}
-          currentLabel={currentSeasonVisibility ? 'Pública' : 'Privada'}
-          isPublic={currentSeasonVisibility}
-          isBusy={isBusy}
-          onMakePrivate={() => requestReview('season', false)}
-          onMakePublic={() => requestReview('season', true)}
+      {/* Spinner de carga de revisión */}
+      {reviewRequest && reviewQuery.isFetching && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl bg-[color:var(--color-surface-muted)] px-4 py-3"
         >
-          {reviewRequest?.target === 'season' && reviewQuery.data && (
+          <span className="size-4 animate-spin rounded-full border-2 border-[color:var(--color-primary)] border-t-transparent" />
+          <p className="text-xs font-semibold text-[color:var(--color-text-muted)]">
+            Cargando revisión de visibilidad…
+          </p>
+        </div>
+      )}
+
+      {/* Error global */}
+      {visibleError && (
+        <div className="rounded-2xl border-2 border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)] px-4 py-3">
+          <p className="text-xs font-semibold text-[color:var(--color-danger-strong)]" role="alert">
+            {visibleError}
+          </p>
+        </div>
+      )}
+
+      {/* Sección: Temporada */}
+      <VisibilityCard
+        title="Temporada"
+        subtitle={`Configuración de privacidad para "${season.name}"`}
+        currentLabel={currentSeasonVisibility ? 'Pública' : 'Privada'}
+        isPublic={currentSeasonVisibility}
+        isBusy={isBusy}
+        onMakePrivate={() => requestReview('season', false)}
+        onMakePublic={() => requestReview('season', true)}
+      >
+        {reviewRequest?.target === 'season' && reviewQuery.data && (
+          <CountSummary review={reviewQuery.data} />
+        )}
+      </VisibilityCard>
+
+      {/* Sección: Planificación activa */}
+      {planificationId ? (
+        <VisibilityCard
+          title="Planificación activa"
+          subtitle="Hereda el valor de la temporada salvo excepción explícita"
+          currentLabel={currentPlanVisibility ? 'Pública' : 'Privada'}
+          isPublic={currentPlanVisibility}
+          isBusy={isBusy}
+          onMakePrivate={() => requestReview('planification', false)}
+          onMakePublic={() => requestReview('planification', true)}
+        >
+          {reviewRequest?.target === 'planification' && reviewQuery.data && (
             <CountSummary review={reviewQuery.data} />
           )}
         </VisibilityCard>
+      ) : null}
 
-        {/* Sección: Planificación activa */}
-        {planificationId ? (
-          <VisibilityCard
-            title="Planificación activa"
-            subtitle="Hereda el valor de la temporada salvo excepción explícita"
-            currentLabel={currentPlanVisibility ? 'Pública' : 'Privada'}
-            isPublic={currentPlanVisibility}
-            isBusy={isBusy}
-            onMakePrivate={() => requestReview('planification', false)}
-            onMakePublic={() => requestReview('planification', true)}
-          >
-            {reviewRequest?.target === 'planification' && reviewQuery.data && (
-              <CountSummary review={reviewQuery.data} />
-            )}
-          </VisibilityCard>
-        ) : null}
-
-        {/* Diálogo de confirmación */}
-        {reviewRequest && reviewQuery.data && confirmationOpen && (
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="visibility-confirm-title"
-            className="space-y-4 rounded-2xl border-2 border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)] p-5"
-          >
-            <div>
-              <h2
-                id="visibility-confirm-title"
-                className="text-sm font-bold text-[color:var(--color-text-strong)]"
-              >
-                Confirma el cambio de visibilidad
-              </h2>
-              <p className="mt-1 text-xs text-[color:var(--color-text-strong)]">
-                Las excepciones mostradas se conservarán salvo que elijas volver a heredar. Las
-                entradas sin resolver no se pueden reiniciar desde aquí.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="h-9 rounded-full border-2 border-[color:var(--color-warn)] px-4 text-xs font-bold text-[color:var(--color-text-strong)] transition-all hover:bg-[color:var(--color-warning-soft)] disabled:opacity-50"
-                disabled={isBusy}
-                onClick={() => confirm(false)}
-              >
-                Cambiar conservando excepciones
-              </button>
-              <button
-                type="button"
-                className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
-                disabled={isBusy}
-                onClick={() => confirm(true)}
-              >
-                Cambiar y volver a heredar
-              </button>
-              <button
-                type="button"
-                className="h-9 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] underline underline-offset-2 disabled:opacity-50"
-                disabled={isBusy}
-                onClick={() => {
-                  setConfirmationOpen(false);
-                  setReviewRequest(null);
-                }}
-              >
-                Cancelar
-              </button>
-            </div>
-          </section>
-        )}
-      </div>
+      {/* Diálogo de confirmación */}
+      {reviewRequest && reviewQuery.data && confirmationOpen && (
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="visibility-confirm-title"
+          className="space-y-4 rounded-2xl border-2 border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)] p-5"
+        >
+          <div>
+            <h2
+              id="visibility-confirm-title"
+              className="text-sm font-bold text-[color:var(--color-text-strong)]"
+            >
+              Confirma el cambio de visibilidad
+            </h2>
+            <p className="mt-1 text-xs text-[color:var(--color-text-strong)]">
+              Las excepciones mostradas se conservarán salvo que elijas volver a heredar. Las
+              entradas sin resolver no se pueden reiniciar desde aquí.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="h-9 rounded-full border-2 border-[color:var(--color-warn)] px-4 text-xs font-bold text-[color:var(--color-text-strong)] transition-all hover:bg-[color:var(--color-warning-soft)] disabled:opacity-50"
+              disabled={isBusy}
+              onClick={() => confirm(false)}
+            >
+              Cambiar conservando excepciones
+            </button>
+            <button
+              type="button"
+              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+              disabled={isBusy}
+              onClick={() => confirm(true)}
+            >
+              Cambiar y volver a heredar
+            </button>
+            <button
+              type="button"
+              className="h-9 px-3 text-xs font-semibold text-[color:var(--color-text-strong)] underline underline-offset-2 disabled:opacity-50"
+              disabled={isBusy}
+              onClick={() => {
+                setConfirmationOpen(false);
+                setReviewRequest(null);
+              }}
+            >
+              Cancelar
+            </button>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

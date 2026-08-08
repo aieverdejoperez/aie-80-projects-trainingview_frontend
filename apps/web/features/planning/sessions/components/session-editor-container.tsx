@@ -11,7 +11,6 @@
 // vuelca el recurso en el store con `hydrate`. Sin id el store se queda con su
 // draft local y el guardado no se ofrece: no hay nada que persistir todavía.
 
-import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { toSessionDraft } from '@/lib/data/session-editor-mappers';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
@@ -36,7 +35,6 @@ interface SessionEditorContainerProps {
  */
 export function SessionEditorContainer(props: SessionEditorContainerProps) {
   const subject = useSubject();
-  if (subject.kind === 'group') return <GroupSubjectNotice screen="El editor de sesión" />;
   return <SessionEditorBoard {...props} />;
 }
 

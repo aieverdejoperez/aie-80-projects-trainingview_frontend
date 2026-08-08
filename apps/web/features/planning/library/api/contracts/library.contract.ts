@@ -1,4 +1,4 @@
-﻿// API contract — BIBLIOTECA DE PLANIFICACIÓN (R017 · biblioteca de actividades/sesiones).
+// API contract — BIBLIOTECA DE PLANIFICACIÓN (R017 · biblioteca de actividades/sesiones).
 //
 // ⚠️ FRONTEND-FIRST (TV-699) · GAP BACKEND ⚠️
 // El AppApi NO expone hoy ningún endpoint de biblioteca reutilizable. Sólo existen
@@ -229,4 +229,20 @@ export async function getLibrary(params?: LibraryParams): Promise<LibraryRespons
 
   const response = await apiClient.get('planning/library', { searchParams }).json();
   return LibraryResponseSchema.parse(response);
+}
+
+export const SaveLibrarySessionRequestSchema = z
+  .object({
+    sourceSessionId: z.string().uuid(),
+    name: z.string().min(1),
+    scope: z.enum(['own', 'team']).optional(),
+  })
+  .strict();
+export type SaveLibrarySessionRequest = z.infer<typeof SaveLibrarySessionRequestSchema>;
+
+/** POST planning/library/sessions → guarda una sesión en la biblioteca. */
+export async function saveLibrarySession(request: SaveLibrarySessionRequest): Promise<LibrarySession> {
+  const payload = SaveLibrarySessionRequestSchema.parse(request);
+  const response = await apiClient.post('planning/library/sessions', { json: payload }).json();
+  return LibrarySessionSchema.parse(response);
 }

@@ -15,14 +15,24 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { AutoSkeleton, Button, Card, Heading, Icon, SportGlyph, Text } from '@/shared/ui';
-import { getChipStyle } from './calendar-view-props';
+import {
+  Button,
+  Card,
+  Heading,
+  Icon,
+  SessionCard,
+  SessionDayColumn,
+  SportGlyph,
+  Text,
+} from '@/shared/ui';
+import { calendarChipToSessionCard } from './calendar-view-props';
 import type {
   CalendarDayCell,
   CalendarDayChip,
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
+  CalendarSeasonSummaryVM,
   CalendarViewProps,
   CalendarViewTab,
 } from './calendar-view-props';
@@ -33,21 +43,6 @@ const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   baja: 'neutral',
 };
 
-function getSportName(sport: string | null): string {
-  if (!sport) return '';
-  const names: Record<string, string> = {
-    running: 'Running',
-    cycling: 'Ciclismo',
-    swimming: 'Natación',
-    strength: 'Fuerza',
-    trail: 'Trail',
-    triathlon: 'Triatlón',
-    yoga: 'Yoga',
-    climbing: 'Escalada',
-  };
-  return names[sport] || sport;
-}
-
 export function CalendarView(props: CalendarViewProps) {
   const {
     dateRangeLabel,
@@ -57,6 +52,7 @@ export function CalendarView(props: CalendarViewProps) {
     dayLoading,
     apiSync,
     apiEventCount,
+    seasonSummary,
     onChangeTab,
     onSelectDay,
     onOpenSession,
@@ -71,7 +67,6 @@ export function CalendarView(props: CalendarViewProps) {
     activityVisibilityChanging,
     activityVisibilityError,
     onChangeActivityVisibility,
-    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -97,40 +92,32 @@ export function CalendarView(props: CalendarViewProps) {
           {t.sync_error}
         </div>
       ) : (
-        <div
-          className={cn(
-            'grid grid-cols-1 gap-6 items-start w-full',
-            dayDetail ? 'lg:grid-cols-[1fr_380px]' : '',
-          )}
-        >
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha (si hay día seleccionado) */}
-          {/* Columna izquierda: Grid de mes */}
-          <div className="flex flex-col gap-6 w-full">
-            {apiSync === 'loading' ? (
-              <AutoSkeleton variant="calendar" />
-            ) : (
-              <MonthGrid
-                grid={monthGrid}
-                dayDetail={dayDetail}
-                onSelectDay={onSelectDay}
-                onExpandDay={onExpandDay}
-                onCreate={onCreate}
-                onOpenSession={onOpenSession}
-                onMoveEvent={onMoveEvent}
-                onSelectActivity={onSelectActivity}
-              />
-            )}
-          </div>
+        <div className="flex flex-col gap-6 w-full">
+          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+            {/* Columna izquierda: Grid de mes */}
+            <div className="flex flex-col gap-6 w-full">
+              {apiSync === 'loading' ? (
+                <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
+                  {t.sync_loading}
+                </div>
+              ) : (
+                <MonthGrid
+                  grid={monthGrid}
+                  dayDetail={dayDetail}
+                  onSelectDay={onSelectDay}
+                  onExpandDay={onExpandDay}
+                  onCreate={onCreate}
+                  onOpenSession={onOpenSession}
+                  onMoveEvent={onMoveEvent}
+                  onSelectActivity={onSelectActivity}
+                />
+              )}
+            </div>
 
-          {/* Columna derecha: Sidebar de detalle del día (solo si se ha seleccionado un día) */}
-          {dayDetail && (
+            {/* Columna derecha: Sidebar de detalle del día */}
             <div className="flex flex-col gap-4 w-full">
-              <DayDetail
-                detail={dayDetail}
-                loading={dayLoading}
-                onOpenSession={onOpenSession}
-                onClose={onCloseDayDetail}
-              />
+              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
                   visibility={activityVisibility}
@@ -160,7 +147,7 @@ export function CalendarView(props: CalendarViewProps) {
                 <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
               </div>
             </div>
-          )}
+          </div>
         </div>
       )}
     </div>
@@ -284,6 +271,98 @@ const TAB_ICON: Record<CalendarViewTab, string> = {
   month: 'calendar-check',
 };
 
+// ── Resumen de temporada ─────────────────────────────────────────────────────────
+
+function getSportName(sport: string | null): string {
+  if (!sport) return '';
+  const names: Record<string, string> = {
+    running: 'Running',
+    cycling: 'Ciclismo',
+    swimming: 'Natación',
+    strength: 'Fuerza',
+    trail: 'Trail',
+    triathlon: 'Triatlón',
+    yoga: 'Yoga',
+    climbing: 'Escalada',
+  };
+  return names[sport] || sport;
+}
+
+function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
+      {/* Column 1: Title (Left) */}
+      <div className="flex flex-col gap-0.5 justify-center">
+        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
+          Resumen de temporada
+        </span>
+        <span className="text-2xs font-semibold text-slate-400">
+          {seasonSummary.totalSessions > 0
+            ? '4 semanas · bloque de carga'
+            : 'Sin sesiones en este periodo'}
+        </span>
+      </div>
+
+      {/* Column 2: Metrics (Center) */}
+      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
+        <div className="flex flex-col justify-center">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
+            Volumen
+          </span>
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
+            {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
+          </span>
+        </div>
+        <div className="flex flex-col justify-center">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
+            Distancia
+          </span>
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
+            {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
+          </span>
+        </div>
+        <div className="flex flex-col justify-center">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
+            Sesiones
+          </span>
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
+            {seasonSummary.totalSessions}
+          </span>
+        </div>
+        <div className="flex flex-col justify-center">
+          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
+            Carga Media
+          </span>
+          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
+            {seasonSummary.averageLoad}
+          </span>
+        </div>
+      </div>
+
+      {/* Column 3: Sport Distribution (Right) */}
+      <div className="flex flex-col justify-center gap-1.5">
+        <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
+          Distribución por deporte
+        </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
+          {seasonSummary.sports.map(({ sport, label, color, percent }, i) => (
+            <span key={`${label || sport || 'sport'}-${i}`} className="flex items-center gap-1.5">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{
+                  backgroundColor: color || 'var(--color-primary)',
+                }}
+              />
+              <span className="capitalize">{label || getSportName(sport)}</span>
+              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
 function MonthGrid({
@@ -368,29 +447,13 @@ function DayCell({
   const chipsToRender = cell.chips;
 
   return (
-    // La CELDA ENTERA selecciona el día, no sólo el número. Antes había que acertar en un
-    // objetivo de 28×28 px dentro de una caja de 100 px de alto: el resto de la celda no
-    // hacía nada al clicarla, que es justo lo contrario de lo que promete una casilla de
-    // calendario.
-    //
-    // El `div` no lleva `role="button"` ni `tabIndex` a propósito. Ya contiene controles
-    // enfocables (el número del día, los chips, "+"), y anidar un botón dentro de otro es
-    // HTML inválido; además, 42 celdas tabulables convertirían el recorrido de teclado del
-    // mes en una travesía. El acceso por teclado sigue siendo el botón del número: esto es
-    // una ampliación del área de clic para ratón y táctil, no un control nuevo.
-    <div
+    <SessionDayColumn
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
-      onClick={() => onSelectDay(cell.dateISO)}
-      className={cn(
-        'flex cursor-pointer flex-col gap-1.5 min-h-[100px] transition-colors duration-150 group bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
-        isSelected
-          ? 'border-[color:var(--color-surface-inverse)]'
-          : 'border-[color:var(--color-card-border)]',
-        isMuted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
-        isDragOver &&
-          'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
-      )}
+      className="group"
+      selected={isSelected}
+      muted={isMuted}
+      dropActive={isDragOver}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -405,9 +468,7 @@ function DayCell({
           onMoveEvent?.(eventId, cell.dateISO);
         }
       }}
-    >
-      {/* Cabecera del día (Número) */}
-      <div className="flex items-center mb-0.5 px-0.5 pt-0.5">
+      header={
         <button
           type="button"
           onClick={() => onSelectDay(cell.dateISO)}
@@ -420,80 +481,86 @@ function DayCell({
         >
           {cell.dayNumber}
         </button>
-      </div>
-
-      {/* Lista de chips de sesión */}
-      <div className="flex flex-col gap-1.5 px-0.5">
-        {chipsToRender.map((chip) => (
-          <SessionChip
-            key={chip.eventId}
-            chip={chip}
-            isSelected={isSelected}
-            dayDetail={dayDetail}
-            onClick={() => {
-              onSelectDay(cell.dateISO);
-              if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
-                onSelectActivity?.(chip.activityId ?? chip.eventId);
-            }}
-            onOpenSession={onOpenSession}
-            onSelectActivity={onSelectActivity}
-          />
-        ))}
-        {cell.overflowCount > 0 && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectDay(cell.dateISO);
-            }}
-            className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
-            title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
-          >
-            <span className="truncate">
-              + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
-            </span>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
-            >
-              <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
-              <path
-                d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
-                fill="white"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
-
-      {/* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */}
-      <button
-        type="button"
-        onClick={() => onCreate(cell.dateISO)}
-        className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
-      >
-        <svg
-          width="9"
-          height="9"
-          viewBox="0 0 8 8"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="shrink-0"
+      }
+      footer={
+        /* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */
+        <button
+          type="button"
+          onClick={() => onCreate(cell.dateISO)}
+          className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
         >
-          <path
-            d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
-            fill="currentColor"
-          />
-        </svg>
-      </button>
-    </div>
+          <svg
+            width="9"
+            height="9"
+            viewBox="0 0 8 8"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0"
+          >
+            <path
+              d="M3.365 7.215V4.185H0.335V3.03H3.365V0H4.535V3.03H7.565V4.185H4.535V7.215H3.365Z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      }
+    >
+      {chipsToRender.map((chip) => (
+        <SessionChip
+          key={chip.eventId}
+          chip={chip}
+          isSelected={isSelected}
+          dayDetail={dayDetail}
+          onClick={() => {
+            onSelectDay(cell.dateISO);
+            if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
+              onSelectActivity?.(chip.activityId ?? chip.eventId);
+          }}
+          onOpenSession={onOpenSession}
+          onSelectActivity={onSelectActivity}
+        />
+      ))}
+      {cell.overflowCount > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
+          className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
+          title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}
+        >
+          <span className="truncate">
+            + {cell.overflowCount} {cell.overflowCount === 1 ? 'sesión' : 'sesiones'}
+          </span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0 transition-transform group-hover/overflow:translate-x-0.5"
+          >
+            <rect width="24" height="24" rx="12" fill="var(--color-surface-inverse)" />
+            <path
+              d="M10.308 15.314V13.662L11.904 12.458L10.308 11.282V9.616L13.738 12.458L10.308 15.314Z"
+              fill="white"
+            />
+          </svg>
+        </button>
+      )}
+    </SessionDayColumn>
   );
 }
 
+/**
+ * La cajita de sesión del calendario = la cajita COMPARTIDA (`shared/ui`) más el arrastre.
+ *
+ * El drag-and-drop se queda aquí y no baja al componente compartido a propósito: mover una
+ * sesión de día es una operación de la REJILLA del calendario —hay un origen y un destino, y
+ * el destino es la celda—, no algo que una cajita sepa hacer por sí sola. La ficha del
+ * atleta enseña las mismas cajitas y ahí no se arrastra nada.
+ */
 function SessionChip({
   chip,
   onClick,
@@ -506,125 +573,21 @@ function SessionChip({
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
-  const styles = getChipStyle(chip);
-
   return (
-    <button
-      type="button"
+    <SessionCard
+      session={calendarChipToSessionCard(chip, chip.title || getSportName(chip.sport))}
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
         onOpenSession?.(chip.eventId);
       }}
-      draggable={true}
+      draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className={cn(styles.className, 'cursor-grab active:cursor-grabbing')}
-      style={styles.style}
-    >
-      {styles.useTileBadge ? (
-        <div
-          className="flex size-7 shrink-0 items-center justify-center rounded-md shadow-2xs"
-          style={{ backgroundColor: styles.tileBg }}
-        >
-          <SportGlyph name={chip.sport!} size={16} className="text-white" />
-        </div>
-      ) : (
-        <SportGlyph
-          name={chip.sport!}
-          size={24}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
-          style={styles.iconStyle}
-        />
-      )}
-      <div className="flex flex-col min-w-0 flex-1">
-        <span
-          className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
-          style={styles.titleStyle}
-        >
-          {chip.title || getSportName(chip.sport)}
-        </span>
-        <span
-          className={cn('truncate leading-snug', styles.labelClassName)}
-          style={styles.labelStyle}
-        >
-          {chip.primaryLabel}
-        </span>
-      </div>
-    </button>
-  );
-}
-
-function SessionLegend() {
-  const sportColor = '#7e5335'; // Color from screenshot
-
-  const chipProgramada: CalendarDayChip = {
-    eventId: 'legend-1',
-    sport: 'strength',
-    sportColor,
-    primaryLabel: '50 min',
-    secondaryLabel: '',
-    title: 'Fuerza',
-    startAtUtc: '',
-    durationMin: 50,
-    status: 'planned',
-  };
-
-  const chipRealizada: CalendarDayChip = {
-    eventId: 'legend-2',
-    sport: 'strength',
-    sportColor,
-    primaryLabel: '50 min',
-    secondaryLabel: '',
-    title: 'Fuerza',
-    startAtUtc: '',
-    durationMin: 50,
-    status: 'completed',
-  };
-
-  const chipPlanificada: CalendarDayChip = {
-    eventId: 'legend-3',
-    sport: 'strength',
-    sportColor,
-    primaryLabel: '50 min',
-    secondaryLabel: '',
-    title: 'Fuerza',
-    startAtUtc: '',
-    durationMin: 50,
-    status: 'draft',
-  };
-
-  return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
-      <div className="flex items-center gap-3">
-        <div className="w-[90px] shrink-0 pointer-events-none">
-          <SessionChip chip={chipProgramada} onClick={() => {}} />
-        </div>
-        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Programada
-        </Text>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="w-[90px] shrink-0 pointer-events-none">
-          <SessionChip chip={chipRealizada} onClick={() => {}} />
-        </div>
-        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Realizada
-        </Text>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="w-[90px] shrink-0 pointer-events-none">
-          <SessionChip chip={chipPlanificada} onClick={() => {}} />
-        </div>
-        <Text className="text-xs font-medium text-[color:var(--color-text-strong)] leading-tight">
-          Planificada
-        </Text>
-      </div>
-    </div>
+      className="cursor-grab active:cursor-grabbing"
+    />
   );
 }
 
@@ -635,25 +598,19 @@ export function DayDetail({
   loading,
   onOpenSession,
   onSelectActivity,
-  onClose,
 }: {
   detail: CalendarDayDetailVM | null;
   loading: boolean;
   onOpenSession: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
-  onClose?: () => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   if (loading || !detail) {
     return (
       <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
-        {loading ? (
-          <AutoSkeleton variant="card" lines={4} />
-        ) : (
-          <Text tone="muted" className="text-sm">
-            {t.day_empty}
-          </Text>
-        )}
+        <Text tone="muted" className="text-sm">
+          {loading ? t.day_loading : t.day_empty}
+        </Text>
       </Card>
     );
   }
@@ -681,18 +638,19 @@ export function DayDetail({
               {detail.header.longDateLabel}
             </Text>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/80 transition-colors focus:outline-none"
-            title="Ocultar panel derecho"
+          <span
+            className={cn(
+              'ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
+              detail.header.loadLevel === 'alta'
+                ? 'bg-rose-50 text-rose-700'
+                : detail.header.loadLevel === 'media'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-emerald-50 text-emerald-700',
+            )}
           >
-            <Icon name="panel-right-close" size={14} className="text-[color:var(--color-text-faint)]" />
-            Ocultar
-          </button>
+            {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
+          </span>
         </div>
-
-        <SessionLegend />
 
         {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
@@ -837,9 +795,7 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  // El sidebar y el chip de la rejilla pintan la MISMA sesión y leen el mismo color del
-  // catálogo: dos colores distintos para una misma sesión es peor que ninguno.
-  const sportColor = session.sportColor ?? undefined;
+  const sportColor = session.sportColor || 'var(--color-primary)';
 
   return (
     <button
@@ -847,7 +803,7 @@ function SessionRow({
       onClick={() => onOpen(session.sessionId)}
       className="flex items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] w-full"
     >
-      {session.sport === null ? (
+      {session.sport === null && !session.sportColor ? (
         <span
           aria-hidden
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
@@ -859,7 +815,7 @@ function SessionRow({
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
           style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={session.sport} size={18} className="text-black" />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-black" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
@@ -872,7 +828,7 @@ function SessionRow({
             color: sportColor,
           }}
         >
-          <SportGlyph name={session.sport} size={18} style={{ color: sportColor }} />
+          <SportGlyph name={session.sport ?? undefined} size={18} style={{ color: sportColor }} />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
@@ -881,7 +837,7 @@ function SessionRow({
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={session.sport} size={18} className="text-white" />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">

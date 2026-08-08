@@ -13,8 +13,8 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
-import { NEUTRAL_SPORT_COLOR, defaultSportColor } from '@/shared/sports-catalog';
-import type { SportGlyphName } from '@/shared/ui';
+import type { SessionCardStyle, SessionCardVM, SportGlyphName } from '@/shared/ui';
+import { getSessionCardStyle } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
 /** Estado del fetch de los contratos del calendario (capa API-ready). */
@@ -51,7 +51,7 @@ export type CalendarViewTab = 'schedule' | 'week' | 'month';
 export type CalendarSport = SportGlyphName;
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
-export type CalendarSportGlyph = SportGlyphName;
+export type CalendarSportGlyph = SportGlyphName | null;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
@@ -59,20 +59,9 @@ export interface CalendarDayChip {
   activityId?: string;
   sourceModule?: string;
   eventType?: string;
-  /**
-   * Pictograma del deporte padre, o `null` si el frontend no lo reconoce (entonces el chip
-   * va sin icono). El COLOR no sale de aquí: viaja aparte en `sportColor`, con el
-   * `colorHex` del catálogo.
-   */
-  sport: SportGlyphName | null;
-  /**
-   * Color con el que se tiñe el chip: el `colorHex` del deporte en el catálogo, o el
-   * neutro si el deporte no tiene color asignado.
-   *
-   * `null`/ausente = todavía no se sabe (catálogo en vuelo, o evento sin deporte) → el
-   * chip se pinta SIN color. Nunca se rellena con una aproximación ni con el color de
-   * otro deporte.
-   */
+  /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
+  sport: CalendarSport | null;
+  /** ColorHex del catálogo deportivo (opcional) */
   sportColor?: string | null;
   /** Custom SVG representation of the sport/event icon from database */
   customIconSvg?: string;
@@ -93,87 +82,39 @@ export interface CalendarDayChip {
 }
 
 /**
- * Resuelve las clases CSS y estilos dinámicos para los tres diseños de cajitas (caja de
- * sesión).
+ * Traduce un chip del calendario al view-model de la cajita compartida (`shared/ui`).
  *
- * El color SIEMPRE sale de `chip.sportColor` — el `colorHex` del catálogo, o el neutro.
- * Antes componía sobre la marcha el nombre de un token `--color-sport-*` a partir del
- * deporte y lo leía con `var(…)`. Esa paleta escrita a mano en theme.css se retiró y esos
- * tokens ya no existen, así que cada cajita pedía un color inexistente y se quedaba sin
- * teñir. (El nombre se escribe aquí partido a propósito: el guard
- * `sport-palette-tokens.test.ts` prohíbe el patrón completo hasta en los comentarios, y
- * con razón — así nadie lo copia y lo pega.) El `color-mix(in oklch, …)` de los
- * tintes funciona igual con un hex que con un token: lo único que cambia es de dónde
- * sale el color, no cómo se compone. Contrato fijado en `calendar-chip-color.test.ts`.
+ * El mapeo vive aquí y no en `shared/ui` porque la dirección de la dependencia solo puede ir
+ * en este sentido: `shared/**` no conoce —ni puede conocer, guard B3— el contrato del
+ * calendario. El `title` entra ya resuelto por el view, que es quien sabe traducir el
+ * deporte a nombre visible cuando la sesión no trae título propio.
  */
-export function getChipStyle(chip: CalendarDayChip) {
-  const sportColor = chip.sportColor ?? null;
-  const status = chip.status ?? 'planned';
-
-  if (sportColor === null) {
-    // Sin color todavía: evento no deportivo, o catálogo en vuelo. Estilo sin identidad
-    // cromática — no se inventa un color provisional que un instante después cambie.
-    return {
-      className:
-        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] flex items-center gap-3 transition-colors hover:bg-[color:var(--color-surface-muted)]/80 focus:outline-none',
-      style: {},
-      useTileBadge: true,
-      tileBg: undefined,
-      iconClassName: 'text-[color:var(--color-text-strong)]',
-      titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
-      labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
-    };
-  }
-
-  if (status === 'completed') {
-    // REALIZADA (Diseño Biblioteca/Figma: Tarjeta Blanca + Borde SÓLIDO 2px del deporte + Tile SÓLIDO con Icono Blanco + Texto Ónix)
-    return {
-      className:
-        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] bg-[color:var(--color-surface)] border-2 flex items-center gap-3 transition-all hover:shadow-md focus:outline-none shadow-xs text-[color:var(--color-text-strong)]',
-      style: {
-        borderColor: sportColor,
-      },
-      useTileBadge: true,
-      tileBg: sportColor,
-      iconClassName: 'text-white',
-      titleClassName: 'text-sm font-extrabold leading-snug text-[color:var(--color-text-strong)]',
-      labelClassName: 'text-xs font-semibold text-[color:var(--color-text-muted)] leading-snug',
-    };
-  }
-
-  if (status === 'draft') {
-    // PLANIFICADA (Figma 18652-19692: Borde PUNTEADO 1.5px [3 2] + Tinte Suave + Texto/Icono en sportColor)
-    return {
-      className:
-        'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] border-[1.5px] border-dashed flex items-center gap-3 transition-all hover:opacity-90 focus:outline-none shadow-xs',
-      style: {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
-        borderColor: sportColor,
-      },
-      useTileBadge: false,
-      tileBg: undefined,
-      iconClassName: '',
-      iconStyle: { color: sportColor },
-      titleClassName: 'text-sm font-extrabold leading-snug',
-      titleStyle: { color: sportColor },
-      labelClassName: 'text-xs font-semibold leading-snug opacity-90',
-      labelStyle: { color: sportColor },
-    };
-  }
-
-  // PROGRAMADA (Figma 17152-25412: Fondo SÓLIDO del deporte + Icono Blanco + Texto Blanco)
+export function calendarChipToSessionCard(chip: CalendarDayChip, title: string): SessionCardVM {
   return {
-    className:
-      'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] text-white flex items-center gap-3 transition-all hover:brightness-105 focus:outline-none shadow-xs',
-    style: {
-      backgroundColor: sportColor,
-    },
-    useTileBadge: false,
-    tileBg: undefined,
-    iconClassName: 'text-white',
-    titleClassName: 'text-sm font-extrabold leading-snug text-white',
-    labelClassName: 'text-xs font-semibold text-white/90 leading-snug',
+    id: chip.eventId,
+    title,
+    subtitle: chip.primaryLabel,
+    sport: chip.sport,
+    colorHex: chip.sportColor,
+    status: chip.status,
   };
+}
+
+/**
+ * Estilo de la cajita de sesión del calendario.
+ *
+ * El diseño (los tres tratamientos: programada, realizada, planificada) se movió a
+ * `shared/ui/primitives/session-card` cuando la ficha del atleta pasó a enseñar las MISMAS
+ * cajitas: dejarlo aquí obligaba a `features/athletes` a importar de `features/planning`,
+ * que es justo lo que la regla B1 prohíbe. Esto queda como adaptador —el calendario habla de
+ * «chips», la cajita habla de sesiones— y para no romper a sus consumidores.
+ */
+export function getChipStyle(chip: CalendarDayChip): SessionCardStyle {
+  return getSessionCardStyle({
+    sport: chip.sport,
+    colorHex: chip.sportColor,
+    status: chip.status,
+  });
 }
 
 /** Una celda de día de la grid de mes. */
@@ -229,11 +170,7 @@ export interface CalendarDaySessionVM {
    * tener icono.
    */
   sport: SportGlyphName | null;
-  /**
-   * Color del catálogo (o el neutro); `null` mientras el catálogo no ha llegado.
-   * El sidebar y el chip de la rejilla pintan la MISMA sesión: los dos leen este color,
-   * porque dos colores distintos para una misma sesión es peor que ninguno.
-   */
+  /** ColorHex del catálogo deportivo (opcional) */
   sportColor?: string | null;
   title: string;
   /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */

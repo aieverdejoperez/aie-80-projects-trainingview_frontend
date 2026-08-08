@@ -516,6 +516,26 @@ export const Events = {
     category: 'analytics',
     description: 'Coach opened the full report of an athlete.',
   },
+  'athletes.detail.close': {
+    category: 'analytics',
+    description: 'Coach collapsed the expanded athlete record.',
+  },
+  'athletes.requests.view_group': {
+    category: 'analytics',
+    description: 'Coach opened the group an incoming request is aimed at.',
+  },
+  'athletes.requests.view_mutuals': {
+    category: 'analytics',
+    description: 'Coach opened the member list of the group they share with a requester.',
+  },
+  'athletes.detail.week_range': {
+    category: 'analytics',
+    description: 'Coach switched the athlete week strip between one and two weeks.',
+  },
+  'athletes.detail.open_session': {
+    category: 'analytics',
+    description: 'Coach opened a session of the athlete week strip in the session editor.',
+  },
   'athletes.detail.create_season': {
     category: 'analytics',
     description: 'Coach started planning a season for an athlete without one.',
@@ -665,6 +685,35 @@ export const Events = {
   'planning.calendar.session_detail.close': {
     category: 'analytics',
     description: 'User closed the session detail modal.',
+  },
+  // ── Pestaña MATERIAL de la sesión: la lista de "qué me llevo" ────────
+  'planning.calendar.session_detail.material_toggle': {
+    category: 'analytics',
+    description: 'User ticked/unticked a material item in the session checklist.',
+  },
+  'planning.calendar.session_detail.material_qty': {
+    category: 'analytics',
+    description: 'User changed the quantity of a material item.',
+  },
+  'planning.calendar.session_detail.material_ready_all': {
+    category: 'analytics',
+    description: 'User marked the whole material checklist as ready.',
+  },
+  'planning.calendar.session_detail.material_add_open': {
+    category: 'analytics',
+    description: 'User opened the add-extra-material form.',
+  },
+  'planning.calendar.session_detail.material_add_submit': {
+    category: 'analytics',
+    description: 'User added an extra material item to the session checklist.',
+  },
+  'planning.calendar.session_detail.material_add_cancel': {
+    category: 'analytics',
+    description: 'User dismissed the add-extra-material form.',
+  },
+  'planning.calendar.session_detail.material_remove': {
+    category: 'analytics',
+    description: 'User removed an extra material item they had added.',
   },
   'planning.calendar.session_detail.add_comment': {
     category: 'analytics',
@@ -841,9 +890,33 @@ export const Events = {
   },
 
   // ── Business (coach, R029-R035) ─────────────────────────────────────
+  'business.dashboard.payment.remind': {
+    category: 'necessary',
+    description: 'Coach chased an overdue payment from the business summary.',
+  },
+  'business.dashboard.clients.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to the client portfolio.',
+  },
+  'business.dashboard.billing.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to billing.',
+  },
+  'business.dashboard.reports.open': {
+    category: 'analytics',
+    description: 'Coach jumped from the business summary to reports.',
+  },
   'business.clients.open': {
     category: 'analytics',
     description: 'Coach opened a client.',
+  },
+  'business.clients.new': {
+    category: 'analytics',
+    description: 'Coach started creating a client.',
+  },
+  'business.clients.lifecycle.filter': {
+    category: 'analytics',
+    description: 'Coach filtered the client portfolio by lifecycle stage.',
   },
   'business.services.create': {
     category: 'analytics',
@@ -860,6 +933,34 @@ export const Events = {
   'business.invoices.create': {
     category: 'necessary',
     description: 'Coach created an invoice.',
+  },
+  'business.invoices.filter': {
+    category: 'analytics',
+    description: 'Coach filtered the invoice list by status.',
+  },
+  'business.invoices.open': {
+    category: 'analytics',
+    description: 'Coach opened the detail panel of an invoice.',
+  },
+  'business.invoices.close': {
+    category: 'analytics',
+    description: 'Coach closed the invoice detail panel.',
+  },
+  'business.invoices.download': {
+    category: 'necessary',
+    description: 'Coach downloaded the PDF of an invoice.',
+  },
+  'business.invoices.send': {
+    category: 'necessary',
+    description: 'Coach sent an invoice to the client.',
+  },
+  'business.invoices.mark_paid': {
+    category: 'necessary',
+    description: 'Coach registered the payment of an invoice.',
+  },
+  'business.invoices.rectify': {
+    category: 'necessary',
+    description: 'Coach issued a corrective invoice (rectificativa) for an existing one.',
   },
   'business.marketing.campaign.create': {
     category: 'analytics',
@@ -987,9 +1088,109 @@ export const Events = {
     category: 'analytics',
     description: 'User invited a coach.',
   },
+  'planning.coaches.invite.submit': {
+    category: 'analytics',
+    description: 'Athlete sent the coach invitation from the modal (R014).',
+  },
+  'planning.coaches.invite.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the invite-coach modal (R014).',
+  },
+  'planning.coaches.invite.resend': {
+    category: 'analytics',
+    description: 'Athlete resent a pending coach invitation (R014).',
+  },
+  'planning.coaches.request.accept': {
+    category: 'analytics',
+    description: 'Athlete accepted an incoming coaching request (R014).',
+  },
+  'planning.coaches.request.reject': {
+    category: 'analytics',
+    description: 'Athlete rejected an incoming coaching request (R014).',
+  },
+  'planning.coaches.access.open': {
+    category: 'analytics',
+    description: 'Athlete opened the data-access permissions of a coach (R014).',
+  },
+  'planning.coaches.access.save': {
+    category: 'necessary',
+    description: 'Athlete changed what a coach can see of their data (R014). Consent change.',
+  },
+  'planning.coaches.access.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the coach permissions modal (R014).',
+  },
+  'planning.coaches.end.open': {
+    category: 'analytics',
+    description: 'Athlete opened the end-relationship confirmation of a coach (R014).',
+  },
+  'planning.coaches.end.submit': {
+    category: 'necessary',
+    description: 'Athlete ended a coaching relationship or cancelled its invite (R014).',
+  },
+  'planning.coaches.end.cancel': {
+    category: 'analytics',
+    description: 'Athlete dismissed the end-relationship confirmation (R014).',
+  },
+  'planning.coaches.message': {
+    category: 'analytics',
+    description: 'Athlete started a message to one of their coaches (R014).',
+  },
+  'planning.coaches.retry': {
+    category: 'analytics',
+    description: 'Athlete retried loading the coaches list after an error (R014).',
+  },
   'planning.team.invite': {
     category: 'analytics',
     description: 'User invited a team member.',
+  },
+  'planning.team.invite.submit': {
+    category: 'analytics',
+    description: 'Coach sent the team invitation from the modal (R015).',
+  },
+  'planning.team.invite.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the invite-member modal (R015).',
+  },
+  'planning.team.invite.resend': {
+    category: 'analytics',
+    description: 'Coach resent a pending team invitation (R015).',
+  },
+  'planning.team.permissions.open': {
+    category: 'analytics',
+    description: 'Coach opened the plan permissions of an assistant (R015).',
+  },
+  'planning.team.permissions.save': {
+    category: 'necessary',
+    description: 'Coach changed what an assistant can do with the plan (R015).',
+  },
+  'planning.team.permissions.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the assistant permissions modal (R015).',
+  },
+  'planning.team.remove.open': {
+    category: 'analytics',
+    description: 'Coach opened the remove-member confirmation (R015).',
+  },
+  'planning.team.remove.submit': {
+    category: 'necessary',
+    description: 'Coach removed a member from the team or cancelled their invite (R015).',
+  },
+  'planning.team.remove.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the remove-member confirmation (R015).',
+  },
+  'planning.team.message': {
+    category: 'analytics',
+    description: 'Coach started a message to a team member (R015).',
+  },
+  'planning.team.calendar': {
+    category: 'analytics',
+    description: "Coach jumped to an athlete's calendar from the roster (R015).",
+  },
+  'planning.team.retry': {
+    category: 'analytics',
+    description: 'Coach retried loading the team roster after an error (R015).',
   },
 
   // ── Settings (R048-R052) ────────────────────────────────────────────

@@ -20,7 +20,10 @@ import {
   secondsUntilMidnightUtc,
 } from '../../../../siku-service/app/api/siku/_lib/token-budget';
 
-function poolReturningSpent(spent: number): { pool: BudgetDb; queries: unknown[][] } {
+function poolReturningSpent(spent: number): {
+  pool: BudgetDb;
+  queries: unknown[][];
+} {
   const queries: unknown[][] = [];
   const pool: BudgetDb = {
     query: async (text: string, values?: unknown[]) => {

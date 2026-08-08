@@ -132,7 +132,10 @@ describe('GET /api/siku/daily — camino fresco + caché diaria (§4.2)', () => 
     expect(response.headers.get('cache-control')).toBe('private, no-store');
 
     const body = await response.json();
-    expect(body).toMatchObject({ ...RUN_RESULT.recommendation, model_tier: 'T1' });
+    expect(body).toMatchObject({
+      ...RUN_RESULT.recommendation,
+      model_tier: 'T1',
+    });
     expect(typeof body.turn_id).toBe('string');
     expect(typeof body.generated_at).toBe('string');
     expect(runMock).toHaveBeenCalledTimes(1);

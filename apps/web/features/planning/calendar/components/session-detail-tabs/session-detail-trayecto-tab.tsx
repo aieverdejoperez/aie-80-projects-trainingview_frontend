@@ -44,17 +44,19 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
           <div className="flex items-center gap-2">
             <Button
-              eventId="planning.calendar.session_detail.complete"
+              eventId="planning.calendar.session_detail.copy_route_link"
               variant="ghost"
               size="sm"
+              disabled
               className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
             >
               Exportar GPX
             </Button>
             <Button
-              eventId="planning.calendar.session_detail.complete"
+              eventId="planning.calendar.session_detail.invite_route"
               variant="ghost"
               size="sm"
+              disabled
               className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-xs"
             >
               Enviar a Garmin
@@ -64,12 +66,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
         {/* Map Visualization SVG Box */}
         <div className="relative h-64 w-full rounded-2xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] overflow-hidden">
-          <svg
-            className="h-full w-full"
-            viewBox="0 0 900 240"
-            fill="none"
-            preserveAspectRatio="none"
-          >
+          <svg className="h-full w-full" viewBox="0 0 900 240" fill="none">
             {/* Background Grid Lines */}
             <line
               x1="0"
@@ -102,7 +99,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
             {/* Circuit Vector Polyline */}
             <path
               d="M 60 180 C 180 140, 240 200, 340 100 C 440 40, 520 80, 600 130 C 680 170, 780 110, 840 70"
-              stroke="var(--color-primary)"
+              stroke="var(--color-olive)"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -136,9 +133,8 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             {/* Start Pin */}
             <circle cx="60" cy="180" r="6" fill="var(--color-text-strong)" />
-            {/* Finish Pin: se tiñe con el color del deporte de ESTA sesión (el que llega
-                por prop desde el catálogo), no con el de ciclismo escrito a mano. */}
-            <circle cx="840" cy="70" r="6" style={{ fill: sportColor }} />
+            {/* Finish Pin */}
+            <circle cx="840" cy="70" r="6" fill="var(--color-olive)" />
           </svg>
 
           {/* Floating Elevation Marker */}
@@ -323,17 +319,19 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
             <div className="flex items-center gap-2">
               <Button
-                eventId="planning.calendar.session_detail.complete"
+                eventId="planning.calendar.session_detail.create_session"
                 variant="ghost"
                 size="sm"
+                disabled
                 className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface)] h-auto"
               >
                 <RefreshCw size={12} /> Generar otra
               </Button>
               <Button
-                eventId="planning.calendar.session_detail.complete"
+                eventId="planning.calendar.session_detail.use_session"
                 variant="ghost"
                 size="sm"
+                disabled
                 className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] h-auto"
               >
                 <Plus size={12} /> Crear ruta

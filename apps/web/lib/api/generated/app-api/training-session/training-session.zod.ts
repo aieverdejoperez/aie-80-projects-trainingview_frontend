@@ -4,8 +4,7 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const postApiV1ActivitiesBodyBlocksItemLabelMin = 0;
 export const postApiV1ActivitiesBodyBlocksItemLabelMax = 120;
@@ -16,75 +15,95 @@ export const postApiV1ActivitiesBodyBlocksItemSetsItemGoalMax = 160;
 export const postApiV1ActivitiesBodyTitleMin = 0;
 export const postApiV1ActivitiesBodyTitleMax = 200;
 
-
-
 export const PostApiV1ActivitiesBody = zod.object({
-  "blocks": zod.array(zod.object({
-  "label": zod.string().min(postApiV1ActivitiesBodyBlocksItemLabelMin).max(postApiV1ActivitiesBodyBlocksItemLabelMax),
-  "order": zod.number().optional(),
-  "sets": zod.array(zod.object({
-  "goal": zod.string().min(postApiV1ActivitiesBodyBlocksItemSetsItemGoalMin).max(postApiV1ActivitiesBodyBlocksItemSetsItemGoalMax),
-  "iterations": zod.array(zod.object({
-  "performedExercises": zod.array(zod.object({
-  "exerciseId": zod.string().uuid().optional(),
-  "measurements": zod.array(zod.object({
-  "factorId": zod.string().uuid().optional(),
-  "value": zod.number().optional()
-}))
-})),
-  "sequence": zod.number().optional()
-})),
-  "order": zod.number().optional()
-}))
-})),
-  "title": zod.string().min(postApiV1ActivitiesBodyTitleMin).max(postApiV1ActivitiesBodyTitleMax)
-})
+	blocks: zod.array(
+		zod.object({
+			label: zod
+				.string()
+				.min(postApiV1ActivitiesBodyBlocksItemLabelMin)
+				.max(postApiV1ActivitiesBodyBlocksItemLabelMax),
+			order: zod.number().optional(),
+			sets: zod.array(
+				zod.object({
+					goal: zod
+						.string()
+						.min(postApiV1ActivitiesBodyBlocksItemSetsItemGoalMin)
+						.max(postApiV1ActivitiesBodyBlocksItemSetsItemGoalMax),
+					iterations: zod.array(
+						zod.object({
+							performedExercises: zod.array(
+								zod.object({
+									exerciseId: zod.string().uuid().optional(),
+									measurements: zod.array(
+										zod.object({
+											factorId: zod.string().uuid().optional(),
+											value: zod.number().optional(),
+										}),
+									),
+								}),
+							),
+							sequence: zod.number().optional(),
+						}),
+					),
+					order: zod.number().optional(),
+				}),
+			),
+		}),
+	),
+	title: zod
+		.string()
+		.min(postApiV1ActivitiesBodyTitleMin)
+		.max(postApiV1ActivitiesBodyTitleMax),
+});
 
 export const PostApiV1ActivitiesResponse = zod.object({
-  "activityId": zod.string().uuid().optional(),
-  "blockCount": zod.number().optional(),
-  "title": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
+	activityId: zod.string().uuid().optional(),
+	blockCount: zod.number().optional(),
+	title: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
 
 export const GetApiV1ActivitiesCalendarQueryParams = zod.object({
-  "fromUtc": zod.string().datetime({"offset":true}),
-  "toUtc": zod.string().datetime({"offset":true})
-})
+	fromUtc: zod.string().datetime({ offset: true }),
+	toUtc: zod.string().datetime({ offset: true }),
+});
 
 export const GetApiV1ActivitiesCalendarResponseItem = zod.object({
-  "endAtUtc": zod.string().datetime({"offset":true}).optional(),
-  "eventId": zod.string().uuid().optional(),
-  "eventType": zod.string().nullish(),
-  "sourceModule": zod.string().nullish(),
-  "startAtUtc": zod.string().datetime({"offset":true}).optional(),
-  "subtitle": zod.string().nullish(),
-  "title": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
-export const GetApiV1ActivitiesCalendarResponse = zod.array(GetApiV1ActivitiesCalendarResponseItem)
+	endAtUtc: zod.string().datetime({ offset: true }).optional(),
+	eventId: zod.string().uuid().optional(),
+	eventType: zod.string().nullish(),
+	sourceModule: zod.string().nullish(),
+	startAtUtc: zod.string().datetime({ offset: true }).optional(),
+	subtitle: zod.string().nullish(),
+	title: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});
+export const GetApiV1ActivitiesCalendarResponse = zod.array(
+	GetApiV1ActivitiesCalendarResponseItem,
+);
 
 export const PostApiV1ActivitiesActivityIdScheduleParams = zod.object({
-  "activityId": zod.string().uuid()
-})
+	activityId: zod.string().uuid(),
+});
 
 export const postApiV1ActivitiesActivityIdScheduleBodyDurationMinutesMax = 2147483647;
 
-
-
 export const PostApiV1ActivitiesActivityIdScheduleBody = zod.object({
-  "durationMinutes": zod.number().min(1).max(postApiV1ActivitiesActivityIdScheduleBodyDurationMinutesMax).optional(),
-  "startAtUtc": zod.string().datetime({"offset":true}).optional()
-})
+	durationMinutes: zod
+		.number()
+		.min(1)
+		.max(postApiV1ActivitiesActivityIdScheduleBodyDurationMinutesMax)
+		.optional(),
+	startAtUtc: zod.string().datetime({ offset: true }).optional(),
+});
 
 export const PostApiV1ActivitiesActivityIdScheduleResponse = zod.object({
-  "endAtUtc": zod.string().datetime({"offset":true}).optional(),
-  "eventId": zod.string().uuid().optional(),
-  "eventType": zod.string().nullish(),
-  "sourceModule": zod.string().nullish(),
-  "startAtUtc": zod.string().datetime({"offset":true}).optional(),
-  "subtitle": zod.string().nullish(),
-  "title": zod.string().nullish(),
-  "userId": zod.string().uuid().optional()
-})
-
+	endAtUtc: zod.string().datetime({ offset: true }).optional(),
+	eventId: zod.string().uuid().optional(),
+	eventType: zod.string().nullish(),
+	sourceModule: zod.string().nullish(),
+	startAtUtc: zod.string().datetime({ offset: true }).optional(),
+	subtitle: zod.string().nullish(),
+	title: zod.string().nullish(),
+	userId: zod.string().uuid().optional(),
+});

@@ -1,2 +1,10 @@
 // planning/my-coaches — TanStack Query hooks (barrel).
-export { useMyCoachesQuery } from './use-my-coaches';
+export {
+  MY_COACHES_QUERY_KEY,
+  useMyCoachesQuery,
+  useInviteCoachMutation,
+  useResendCoachInviteMutation,
+  useDecideCoachRequestMutation,
+  useUpdateCoachAccessMutation,
+  useEndCoachRelationshipMutation,
+} from './use-my-coaches';

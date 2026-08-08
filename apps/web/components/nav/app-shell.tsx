@@ -82,7 +82,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenAvMenu={setAvAnchor}
       />
 
-      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-surface)] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
+      {/* El lienzo de la app es GRIS (`--color-bg`), no blanco: es lo que separa unas
+          "ventanas" de otras (Figma 18308:12948). Con `--color-surface` aquí, las tarjetas
+          blancas de cada pantalla quedaban blanco sobre blanco y no se distinguían. */}
+      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-[color:var(--color-bg)]">
         <div className="px-4 py-5 lg:px-6">{children}</div>
       </main>
 

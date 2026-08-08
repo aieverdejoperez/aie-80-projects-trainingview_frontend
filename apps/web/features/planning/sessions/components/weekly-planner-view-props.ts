@@ -69,7 +69,7 @@ export interface WeeklyPlannerLibrarySportVM {
 // La temporada activa NO entra aquí: la manda el selector del top-nav (sub-nav de la
 // sección Temporada) y el planificador solo pinta lo que le llega del slug de la ruta.
 export interface WeeklyPlannerViewProps {
-  nextSession: WeeklyPlannerNextSessionVM[] | null;
+  nextSession: WeeklyPlannerNextSessionVM | null;
   load: WeeklyPlannerLoadVM | null;
   sessions: WeeklyPlannerSessionItemVM[];
   /** Datos por día de la semana actual (índice 0=lunes…6=domingo). */

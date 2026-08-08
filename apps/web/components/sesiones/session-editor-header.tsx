@@ -11,7 +11,7 @@ import { useUpdateSessionMutation } from '@/features/planning/sessions/api/queri
 import { toSessionDraft, toUpdateSessionRequest } from '@/lib/data/session-editor-mappers';
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR as defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
+import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import { SportGlyph } from '@/shared/ui';
 import {
   Activity,
@@ -186,7 +186,7 @@ export function SessionEditorHeader() {
   const totalMinutes = totals.durationMin;
   const estimatedTss = totals.tss;
   const whenLabel = whenLabelFor(draft.date);
-  const sportColor = defaultSportColor;
+  const sportColor = defaultSportColor(draft.sportId);
   const sportGlyphName = sportGlyphFor(draft.sportId);
 
   return (

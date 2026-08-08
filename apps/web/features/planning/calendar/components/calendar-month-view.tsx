@@ -3,7 +3,8 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton, Button, Icon, SportGlyph, Text } from '@/shared/ui';
+import { defaultSportColor } from '@/shared/sports-catalog';
+import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
 import { useState } from 'react';
 import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
@@ -290,11 +291,7 @@ function SessionChip({
 }) {
   const isCompleted = chip.status === 'completed';
   const isDraft = chip.status === 'draft';
-  // El color sale del catálogo (`colorHex`), que es donde vive: viaja ya resuelto en
-  // `chip.sportColor`. Antes se componía el nombre de un token de deporte a partir del
-  // pictograma, contra una paleta escrita a mano en theme.css que ya no existe — así que
-  // la cajita pedía un color inexistente y se quedaba sin teñir.
-  const sportColor = chip.sportColor ?? undefined;
+  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
   return (
     <button
@@ -314,7 +311,7 @@ function SessionChip({
       }}
       className="flex items-center gap-3 w-full text-left py-1.5 px-1 rounded-xl transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus:outline-none cursor-grab active:cursor-grabbing group/chip"
     >
-      {chip.sport === null ? (
+      {chip.sport === null && !chip.sportColor ? (
         <span
           aria-hidden
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)]"
@@ -326,7 +323,7 @@ function SessionChip({
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
           style={{ borderColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={22} className="text-black" />
+          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-black" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
@@ -339,7 +336,7 @@ function SessionChip({
             color: sportColor,
           }}
         >
-          <SportGlyph name={chip.sport} size={22} style={{ color: sportColor }} />
+          <SportGlyph name={chip.sport ?? undefined} size={22} style={{ color: sportColor }} />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
@@ -348,7 +345,7 @@ function SessionChip({
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={chip.sport} size={22} className="text-white" />
+          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-white" />
         </span>
       )}
 

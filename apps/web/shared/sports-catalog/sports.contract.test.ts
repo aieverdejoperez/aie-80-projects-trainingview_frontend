@@ -38,7 +38,10 @@ describe('contrato sports-catalog · sports (GET sports-catalog/sports)', () => 
   it('rechaza un deporte con la forma de una disciplina (sportId de más)', () => {
     const valid = SportSchema.parse(sportsFx[0]);
     expect(() =>
-      SportSchema.parse({ ...valid, sportId: 'a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b' }),
+      SportSchema.parse({
+        ...valid,
+        sportId: 'a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b',
+      }),
     ).toThrow();
   });
 

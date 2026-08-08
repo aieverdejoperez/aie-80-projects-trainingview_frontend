@@ -24,7 +24,11 @@ describe('visibility review MSW handlers', () => {
 
     expect(response.status).toBe(200);
     expect(body.review_token).toBe('visibility-review:sample-1:public');
-    expect(body.counts).toEqual({ public_count: 2, private_count: 2, unresolved_count: 2 });
+    expect(body.counts).toEqual({
+      public_count: 2,
+      private_count: 2,
+      unresolved_count: 2,
+    });
     expect(body.planifications[0].activities).toHaveLength(3);
   });
 

@@ -8,6 +8,7 @@
 export * from './dashboard';
 export * from './clients';
 export * from './services';
+export * from './subscriptions';
 export * from './billing';
 export * from './reports';
 export * from './marketing';

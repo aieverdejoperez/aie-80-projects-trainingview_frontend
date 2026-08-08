@@ -60,14 +60,7 @@ export const SportsDisciplinesResponseSchema = z.array(SportDisciplineSchema);
 export type SportsDisciplinesResponse = z.infer<typeof SportsDisciplinesResponseSchema>;
 
 /** GET sports-catalog/disciplines → disciplinas activas del catálogo real. */
-export async function getSportsDisciplines(
-  includeInactive: boolean,
-): Promise<SportsDisciplinesResponse> {
-  const response = await apiClient
-    .get(
-      'sports-catalog/disciplines',
-      includeInactive ? { searchParams: { includeInactive: true } } : {},
-    )
-    .json();
+export async function getSportsDisciplines(): Promise<SportsDisciplinesResponse> {
+  const response = await apiClient.get('sports-catalog/disciplines').json();
   return SportsDisciplinesResponseSchema.parse(response);
 }

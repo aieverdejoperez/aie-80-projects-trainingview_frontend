@@ -20,7 +20,6 @@
 
 import { apiClient } from '@/lib/api/client';
 import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
-import { HTTPError } from 'ky';
 import { z } from 'zod';
 
 import { PlanningSchema } from './_shared';
@@ -99,18 +98,8 @@ export async function createPlan(
   body: PlanCreateRequest,
 ): Promise<PlanCreateResponse> {
   const parsed = PlanCreateRequestSchema.parse(body);
-  try {
-    const response = await apiClient
-      .post(`season/${seasonId}/plan/create`, { json: parsed })
-      .json();
-    return PlanCreateResponseSchema.parse(response);
-  } catch (error) {
-    if (error instanceof HTTPError) {
-      const errBody = await error.response.text();
-      console.error('Create plan failed:', errBody);
-    }
-    throw error;
-  }
+  const response = await apiClient.post(`season/${seasonId}/plan/create`, { json: parsed }).json();
+  return PlanCreateResponseSchema.parse(response);
 }
 
 // ─── GET season/:seasonId/plan/active ─────────────────────────────────

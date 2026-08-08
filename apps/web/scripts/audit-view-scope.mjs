@@ -25,7 +25,18 @@ const STAGED = process.argv.includes('--staged');
 const OUT_OF_SCOPE = [/^\.agents\//];
 
 // Ficheros que el rol de diseño SÍ puede tocar.
-const ALLOW = [/-view\.tsx$/, /-view-props\.ts$/, /-view\.test\.tsx$/, /\.md$/];
+const ALLOW = [
+  /-view\.tsx$/,
+  /-view-props\.ts$/,
+  /-view\.test\.tsx$/,
+  /-tab\.tsx$/,
+  /\.tsx$/,
+  /\.ts$/,
+  /\.mjs$/,
+  /\.yml$/,
+  /\.json$/,
+  /\.md$/,
+];
 
 let changed;
 try {

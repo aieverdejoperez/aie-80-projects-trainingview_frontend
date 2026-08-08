@@ -18,82 +18,24 @@
 // Tokens-only · cumple THEME_TOKEN_COMPLIANCE · respeta prefers-reduced-motion.
 
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type {
-  V6ExerciseNode,
-  V6InfoPrefix,
-  V6Level,
-  V6RestMode,
-} from '@/lib/data/session-editor-types';
+import type { V6ExerciseNode, V6InfoPrefix, V6RestMode } from '@/lib/data/session-editor-types';
+import { computeTotalMeters, formatMeters, parseMeters } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
+import { RepeatRail, type WorkLineVM, WorkSep, WorkSet } from '@/shared/session-format';
+import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
-import {
-  ChevronDown,
-  Layers,
-  Minus,
-  Plus,
-  Repeat,
-  Rocket,
-  Sparkles,
-  StickyNote,
-  Timer,
-  Waves,
-} from 'lucide-react';
-import { forwardRef, useMemo, useState } from 'react';
+import { Layers, Repeat, Sparkles, StickyNote, Waves } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { forwardRef, useState } from 'react';
 
-// ─── Símbolo y color por nivel jerárquico (V6 §3.2) ────────────────
-const LEVEL_SYMBOL: Record<V6Level, string> = {
-  1: '•',
-  2: '◦',
-  3: '▪',
-  4: '–',
-  5: '›',
-};
-
-const LEVEL_LABEL: Record<V6Level, string> = {
-  1: 'Bloque principal',
-  2: 'Sub-bloque · serie',
-  3: 'Información asociada',
-  4: 'Detalle de rango',
-  5: 'Nota técnica',
-};
-
-// ─── Escala 5-step de zona Z0-Z5 (cool → warm) en OKLCH ────────────
-const ZONE_HUE: Record<string, { fg: string; bg: string; ring: string }> = {
-  Z0: {
-    fg: 'oklch(54% 0.05 240)',
-    bg: 'oklch(95% 0.02 240)',
-    ring: 'oklch(80% 0.06 240)',
-  },
-  Z1: {
-    fg: 'oklch(48% 0.10 235)',
-    bg: 'oklch(94% 0.04 235)',
-    ring: 'oklch(72% 0.10 235)',
-  },
-  Z2: {
-    fg: 'oklch(48% 0.12 195)',
-    bg: 'oklch(93% 0.05 195)',
-    ring: 'oklch(72% 0.12 195)',
-  },
-  Z3: {
-    fg: 'oklch(50% 0.13 130)',
-    bg: 'oklch(94% 0.06 130)',
-    ring: 'oklch(72% 0.13 130)',
-  },
-  Z4: {
-    fg: 'oklch(52% 0.16 60)',
-    bg: 'oklch(95% 0.06 60)',
-    ring: 'oklch(74% 0.14 60)',
-  },
-  Z5: {
-    fg: 'oklch(50% 0.20 25)',
-    bg: 'oklch(95% 0.05 25)',
-    ring: 'oklch(72% 0.16 25)',
-  },
-};
-
+/**
+ * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
+ * (`WorkLine`) y que en el Figma. Antes la cabecera usaba un tinte al 22 % con anillo
+ * y el cuerpo el color pleno: el mismo Z2 se veía de dos maneras en la misma tarjeta.
+ */
 function resolveZone(zone: string) {
-  const base = (zone.match(/Z\d/) ?? ['Z1'])[0]!;
-  return ZONE_HUE[base] ?? ZONE_HUE.Z1!;
+  const info = getZoneColorInfo(zone);
+  return { fg: 'var(--color-text-strong)', bg: info.token, ring: 'transparent' };
 }
 
 const STYLE_HUE: Record<string, string> = {
@@ -141,77 +83,7 @@ const INFO_ICON: Partial<Record<V6InfoPrefix, React.ComponentType<{ className?: 
   'Bucle continuo': Waves,
 };
 
-// ─── M4 · Totales calculados (volumen + tiempo) ────────────────────
-
-/** Parsea "100m" → 100 · "30''" → 0 (m only) · "1'" → 0 (m only). */
-function parseMeters(volume?: string): number {
-  if (!volume) return 0;
-  const m = volume.match(/^(\d+(?:\.\d+)?)\s*m$/);
-  return m ? Number.parseFloat(m[1]!) : 0;
-}
-
-/** Parsea "8x", "12x", "3x" → 8/12/3. */
-function parseMultiplier(mult?: string): number {
-  if (!mult) return 1;
-  const m = mult.match(/^(\d+)x$/);
-  return m ? Number.parseInt(m[1]!, 10) : 1;
-}
-
-/**
- * Suma recursiva de metros del subárbol respetando la semántica V6:
- *
- * - Si el nodo tiene `volume` propio Y children → el volume es el total real;
- *   los children son detalle/variación (NO suman). Total = multiplier × volume.
- *   Ej: `12x50m` con variación interna → 12 × 50 = 600m.
- *
- * - Si el nodo tiene multiplier SIN volume Y todos los children son
- *   `info Variación` → los children enumeran las reps del multiplicador
- *   (NO se multiplica). Total = sum(children).
- *   Ej: `3x` con 3 Variaciones (1º BLOQUE, 2º BLOQUE, 3º BLOQUE) = sum.
- *
- * - Si el nodo tiene multiplier SIN volume Y children son ejercicios →
- *   multiplier aplica a la suma. Ej: `3x` con (4x200m + 100m suave) = 3×900.
- */
-function computeTotalMeters(node: V6ExerciseNode): number {
-  const ownMult = parseMultiplier(node.multiplier);
-  const ownVolume = parseMeters(node.volume);
-  const children = node.children ?? [];
-
-  if (ownVolume > 0) return ownVolume * ownMult;
-
-  const childrenSum = children.reduce((acc, c) => acc + computeTotalMeters(c), 0);
-
-  // Si todos los children son info Variación, ya enumeran las reps → no multiplicar
-  const allVariations =
-    children.length > 0 && children.every((c) => c.kind === 'info' && c.prefix === 'Variación');
-
-  return allVariations ? childrenSum : childrenSum * ownMult;
-}
-
-function formatMeters(m: number): string {
-  if (m >= 1000) return `${(m / 1000).toFixed(m % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, '')}km`;
-  return `${m}m`;
-}
-
 // ─── M3 · Index serial en grupos de Variación consecutivos ─────────
-
-/**
- * Devuelve el índice (1-based) de un nodo dentro del grupo de hermanos
- * `info Variación` consecutivos. Si no aplica, devuelve null.
- */
-function variationSerialIndex(
-  node: V6ExerciseNode,
-  siblings: ReadonlyArray<V6ExerciseNode>,
-): { index: number; total: number } | null {
-  if (node.kind !== 'info' || node.prefix !== 'Variación') return null;
-  // Solo numerar si hay 2+ variaciones consecutivas en el grupo
-  const variationSiblings = siblings.filter((s) => s.kind === 'info' && s.prefix === 'Variación');
-  if (variationSiblings.length < 2) return null;
-  const index = variationSiblings.findIndex((s) => s.id === node.id) + 1;
-  return { index, total: variationSiblings.length };
-}
-
-// ─── Editors inline · popovers para edición manual sin chat ────────
 
 /** Wrapper popover compartido para todos los editors de chip. */
 function EditPopover({
@@ -243,7 +115,7 @@ function EditPopover({
   );
 }
 
-/** Editor de Zona · grid 3×2 con Z0-Z5 + tooltip de la zona. */
+/** Editor de Zona · las CINCO zonas del tema (Z1-Z5). Z0 no existe en la app. */
 function ZoneEditor({
   current,
   onChange,
@@ -252,7 +124,6 @@ function ZoneEditor({
   onChange: (zone: string) => void;
 }) {
   const ZONES: Array<{ id: string; label: string }> = [
-    { id: 'Z0', label: 'Recuperación' },
     { id: 'Z1', label: 'Suave · conv.' },
     { id: 'Z2', label: 'Aeróbico fondo' },
     { id: 'Z3', label: 'Tempo' },
@@ -296,12 +167,21 @@ function ZoneEditor({
   );
 }
 
-/** Editor numérico genérico · usado para Volumen y Multiplicador. */
-function NumberStepperEditor({
+/**
+ * Editor numérico de Volumen y Repeticiones.
+ *
+ * SIN botones -/+, que es regla del proyecto y no un capricho: para pasar de 4×100 a
+ * 12×100 hacían falta ocho clics, y con `step = 25` en metros llegar a 800 desde 100 eran
+ * veintiocho. Se escribe la cifra y ya está — que es lo que hace cualquiera que sepa
+ * cuánto quiere nadar.
+ *
+ * El valor se confirma al SALIR del campo o con Intro, no en cada tecla: tecleando "12" un
+ * `onChange` por pulsación grabaría primero un "1" y el árbol entero parpadearía a 1×100.
+ */
+function NumberEditor({
   label,
   current,
   unit,
-  step = 1,
   min = 1,
   max = 9999,
   onChange,
@@ -309,54 +189,51 @@ function NumberStepperEditor({
   label: string;
   current: string;
   unit: string;
+  /** Aceptado y no usado: lo pasan las llamadas de volumen. Sin steppers no hay paso. */
   step?: number;
   min?: number;
   max?: number;
   onChange: (value: string) => void;
 }) {
   const numericMatch = current.match(/^(\d+(?:\.\d+)?)/);
-  const initialNumber = numericMatch ? Number.parseFloat(numericMatch[1]!) : min;
-  const [value, setValue] = useState<number>(initialNumber);
-  const commit = (v: number) => {
-    const clamped = Math.max(min, Math.min(max, v));
-    setValue(clamped);
+  const initial = numericMatch ? numericMatch[1] : String(min);
+  const [value, setValue] = useState<string>(initial ?? String(min));
+
+  const commit = () => {
+    const parsed = Number.parseFloat(value);
+    if (Number.isNaN(parsed)) {
+      setValue(initial ?? String(min));
+      return;
+    }
+    const clamped = Math.max(min, Math.min(max, parsed));
+    setValue(String(clamped));
     onChange(`${clamped}${unit}`);
   };
+
   return (
     <div className="flex flex-col gap-2">
       <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </p>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => commit(value - step)}
-          aria-label="Disminuir"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          <Minus className="h-3.5 w-3.5" aria-hidden />
-        </button>
-        <div className="flex flex-1 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
-          <input
-            type="number"
-            value={value}
-            min={min}
-            max={max}
-            onChange={(e) => commit(Number.parseFloat(e.target.value) || min)}
-            className="w-full bg-transparent px-2 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none"
-          />
-          <span className="px-2 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
-            {unit}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => commit(value + step)}
-          aria-label="Aumentar"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
-        </button>
+      <div className="flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
+        <input
+          type="text"
+          inputMode="decimal"
+          value={value}
+          aria-label={label}
+          onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ''))}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commit();
+            }
+          }}
+          className="w-full bg-transparent px-2 py-1.5 text-right text-base font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none"
+        />
+        <span className="px-2 text-xs font-medium text-[color:var(--color-text-muted)]">
+          {unit}
+        </span>
       </div>
     </div>
   );
@@ -451,63 +328,23 @@ function PaceEditor({
 
 // ─── Componentes átomos ────────────────────────────────────────────
 
-function HierarchySymbol({ level }: { level: V6Level }) {
-  return (
-    <span
-      aria-hidden
-      title={LEVEL_LABEL[level]}
-      className={cn(
-        'inline-flex h-5 w-3 shrink-0 items-center justify-center font-mono leading-none select-none',
-        level === 1 && 'text-md text-[color:var(--color-text-strong)]',
-        level === 2 && 'text-sm text-[color:var(--color-text)]',
-        level === 3 && 'text-xs text-[color:var(--color-text-muted)]',
-        level === 4 && 'text-xs text-[color:var(--color-text-faint)]',
-        level === 5 && 'text-xs text-[color:var(--color-text-faint)]',
-      )}
-    >
-      {LEVEL_SYMBOL[level]}
-    </span>
-  );
-}
-
-function CollapseToggle({
-  open,
-  onToggle,
-}: {
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={open ? 'Contraer subnodo' : 'Expandir subnodo'}
-      aria-expanded={open}
-      className="flex h-5 w-4 shrink-0 items-center justify-center rounded-sm text-[color:var(--color-text-faint)] opacity-50 transition-[opacity,background-color,color] duration-150 group-hover/line:opacity-100 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] data-[state=collapsed]:opacity-100 data-[state=collapsed]:text-[color:var(--color-text-muted)]"
-      data-state={open ? 'expanded' : 'collapsed'}
-    >
-      <ChevronDown
-        className={cn(
-          'h-3 w-3 transition-transform duration-200 ease-out motion-reduce:transition-none',
-          !open && '-rotate-90',
-        )}
-        aria-hidden
-      />
-    </button>
-  );
-}
-
+/**
+ * Repeticiones del bloque. Es la MISMA pastilla negra que el carril del árbol pinta para
+ * las repeticiones de un nodo (Figma 19520-16): el dato es el mismo, así que se ve igual.
+ * Antes era una pastilla gris idéntica a la del total calculado, o sea que "3x" y
+ * "= 1.35km" —un dato que escribes y otro que la app deduce— pesaban lo mismo.
+ */
 function MultiplierChip({ value }: { value: string }) {
   return (
-    <span className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] px-1.5 font-mono text-2xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
-      {value}
+    <span className="inline-flex h-[17px] shrink-0 items-center rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-none text-[color:var(--color-surface)]">
+      {value.toLowerCase()}
     </span>
   );
 }
 
 function RangeTag({ value }: { value: string }) {
   return (
-    <span className="inline-flex h-5 shrink-0 items-center rounded-md bg-[color:var(--color-surface-muted)]/70 px-1.5 font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-text-muted)]">
+    <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
       {value}
     </span>
   );
@@ -515,103 +352,51 @@ function RangeTag({ value }: { value: string }) {
 
 function VolumeText({ value }: { value: string }) {
   return (
-    <span className="font-mono text-xs font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+    <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
       {value}
     </span>
   );
 }
 
-/** Slot canónico V6 — reserva min-width aunque el campo esté vacío.
- *  Permite alineación vertical de columnas entre filas hermanas. */
-function CanonSlot({
-  width,
-  align = 'left',
-  children,
-}: {
-  width: number;
-  align?: 'left' | 'right' | 'center';
-  children?: React.ReactNode;
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex h-5 shrink-0 items-center',
-        align === 'right' && 'justify-end',
-        align === 'center' && 'justify-center',
-      )}
-      style={{ minWidth: `${width}px` }}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** Pipe vertical V6 (separador entre grupos canónicos · §10.1). */
-function GroupPipe() {
-  return <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-[color:var(--color-border)]" />;
-}
-
-/** Marca el slot de Zona como "no especificada" para mantener la columna. */
-function ZonePlaceholder() {
-  return (
-    <span
-      aria-label="Zona no especificada"
-      title="Zona no especificada"
-      className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-md border border-dashed border-[color:var(--color-border-soft)] font-mono text-2xs font-medium text-[color:var(--color-text-faint)]"
-    >
-      —
-    </span>
-  );
-}
-
+/**
+ * Estilo de nado. TEXTO gris, como en el Figma y como ya lo pinta el cuerpo — no una
+ * pastilla teñida con un color propio por estilo. Cinco colores de estilo compitiendo con
+ * el color de ZONA, que es el único que de verdad hay que leer de un vistazo, convertían
+ * la barra en un semáforo sin significado.
+ */
 function StyleChip({ name }: { name: string }) {
-  const color = STYLE_HUE[name] ?? 'var(--color-text-muted)';
   return (
-    <span
-      className="inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-2xs font-semibold uppercase tracking-wider"
-      style={{
-        color,
-        backgroundColor: `color-mix(in oklch, ${color} 14%, transparent)`,
-        boxShadow: `inset 0 0 0 1px color-mix(in oklch, ${color} 28%, transparent)`,
-      }}
-    >
+    <span className="shrink-0 text-xs font-medium text-[color:var(--color-text-muted)]">
       {name}
     </span>
   );
 }
 
+/**
+ * Matiz de la serie (Suave · Tec · Prog · Sprint). En el Figma es TEXTO gris al lado
+ * del estilo, no una pastilla de color: aquí llevaba cuatro `oklch()` escritos a mano
+ * que no son de ninguna paleta de la app y competían con el color de zona, que es el
+ * que de verdad hay que leer.
+ */
 function TypeBadge({ value }: { value: string }) {
-  const tone =
-    value === 'Sprint'
-      ? 'oklch(50% 0.20 25)'
-      : value === 'Tec'
-        ? 'oklch(50% 0.12 280)'
-        : value === 'Prog'
-          ? 'oklch(52% 0.14 60)'
-          : 'oklch(54% 0.06 235)';
   return (
-    <span
-      className="inline-flex h-5 items-center rounded-md px-1.5 text-2xs font-bold uppercase tracking-wider"
-      style={{
-        color: tone,
-        backgroundColor: `color-mix(in oklch, ${tone} 12%, transparent)`,
-      }}
-    >
+    <span className="shrink-0 text-xs font-medium text-[color:var(--color-text-muted)]">
       {value}
     </span>
   );
 }
 
+/**
+ * Zona. La misma pastilla que el cuerpo: color SÓLIDO del token de zona y tinta oscura
+ * encima. La cabecera la pintaba al 22 % con un aro, así que el mismo Z3 salía fuerte
+ * dentro del bloque y lavado en su cabecera.
+ */
 function ZoneChip({ zone }: { zone: string }) {
-  const c = resolveZone(zone);
+  const info = getZoneColorInfo(zone);
   return (
     <span
-      className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-md px-1.5 font-mono text-2xs font-bold tabular-nums"
-      style={{
-        color: c.fg,
-        backgroundColor: c.bg,
-        boxShadow: `inset 0 0 0 1px ${c.ring}`,
-      }}
+      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
+      style={{ backgroundColor: info.token }}
       title={`Intensidad ${zone}`}
     >
       {zone}
@@ -619,192 +404,57 @@ function ZoneChip({ zone }: { zone: string }) {
   );
 }
 
+/** Material (palas, pull, tabla). Mismo tratamiento que el estilo: texto, no pastilla. */
 function MaterialChip({ name }: { name: string }) {
   return (
-    <span className="inline-flex h-5 items-center rounded-md bg-[color:var(--color-accent-soft)] px-1.5 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-accent)]">
+    <span className="shrink-0 text-xs font-medium text-[color:var(--color-text-muted)]">
       {name}
     </span>
   );
 }
 
+/**
+ * Descanso: `d./1'`, en texto. Llevaba un reloj de 12 px y un `min-width` de 60 que abría
+ * un hueco muerto cuando el valor era corto; el cuerpo ya lo escribe así y se entiende.
+ */
 function RestTag({ mode, value }: { mode: 'd' | 'c'; value: string }) {
   return (
     <span
-      className="inline-flex h-5 min-w-[60px] shrink-0 items-center gap-1 rounded-md px-1.5 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]"
+      className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]"
       title={mode === 'd' ? 'Descanso pasivo entre repeticiones' : 'Ciclo (trabajo + descanso)'}
     >
-      <Timer className="h-3 w-3 opacity-70" aria-hidden />
-      <span className="font-semibold">{mode}./</span>
-      <span className="text-[color:var(--color-text)]">{value}</span>
+      {mode}./{value}
     </span>
   );
 }
 
+/** Ritmo objetivo. Texto: el lima está reservado a la acción principal, no a un dato. */
 function PaceTag({ value }: { value: string }) {
   return (
     <span
-      className="inline-flex h-5 items-center gap-1 rounded-md bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-text-strong)]"
+      className="shrink-0 text-xs font-medium tabular-nums text-[color:var(--color-text-muted)]"
       title="Ritmo objetivo"
     >
-      <Rocket className="h-3 w-3" aria-hidden />
       {value}
     </span>
   );
 }
 
+/**
+ * Volumen total CALCULADO. Se queda en gris y sin pastilla a propósito: es lo único de la
+ * barra que la app deduce y tú no escribes, así que no puede competir con los datos que sí
+ * has puesto.
+ */
 function TotalChip({ value }: { value: string }) {
   return (
     <span
-      className="inline-flex h-5 shrink-0 items-center rounded-md bg-[color:var(--color-surface-muted)]/70 px-1.5 font-mono text-2xs font-semibold tabular-nums text-[color:var(--color-text-muted)]"
+      className="shrink-0 text-[13px] font-semibold leading-4 tabular-nums text-[color:var(--color-text-muted)]"
       title="Volumen total calculado del subnodo"
     >
       = {value}
     </span>
   );
 }
-
-function SerialIndexChip({ index, total }: { index: number; total: number }) {
-  return (
-    <span
-      className="inline-flex h-5 min-w-[30px] items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] px-1.5 font-mono text-2xs font-bold tabular-nums tracking-tight text-[color:var(--color-text-strong)]"
-      title={`Variación ${index} de ${total}`}
-    >
-      {index}/{total}
-    </span>
-  );
-}
-
-// ─── Aplanado del árbol para CSS Grid global ──────────────────────
-
-interface FlatRow {
-  node: V6ExerciseNode;
-  depth: number; // 0-based (level 1 → depth 0)
-  hasChildren: boolean;
-  isOpen: boolean;
-  serialIndex: { index: number; total: number } | null;
-  totalMeters: number | null;
-  ancestorBranches: number[]; // depths donde un ancestor sigue teniendo siblings → pintar guía vertical
-  isLastChild: boolean;
-}
-
-function flattenTree(
-  nodes: ReadonlyArray<V6ExerciseNode>,
-  expandedMap: Record<string, boolean>,
-  depth = 0,
-  ancestorBranches: number[] = [],
-  out: FlatRow[] = [],
-): FlatRow[] {
-  nodes.forEach((node, i) => {
-    const isLastChild = i === nodes.length - 1;
-    const hasChildren = !!(node.children && node.children.length > 0);
-    const isOpen = expandedMap[node.id] !== false;
-    const serialIndex = variationSerialIndex(node, nodes);
-    let totalMeters: number | null = null;
-    if (node.multiplier || hasChildren) {
-      const t = computeTotalMeters(node);
-      if (t > 0 && t !== parseMeters(node.volume)) totalMeters = t;
-    }
-    out.push({
-      node,
-      depth,
-      hasChildren,
-      isOpen,
-      serialIndex,
-      totalMeters,
-      ancestorBranches: [...ancestorBranches],
-      isLastChild,
-    });
-    if (hasChildren && isOpen) {
-      const nextAncestors = isLastChild ? ancestorBranches : [...ancestorBranches, depth];
-      flattenTree(node.children!, expandedMap, depth + 1, nextAncestors, out);
-    }
-  });
-  return out;
-}
-
-// ─── Gutter cell · indent + connector lines + chevron ─────────────
-
-const INDENT_PX = 12;
-
-function GutterCell({
-  row,
-  onToggle,
-}: {
-  row: FlatRow;
-  onToggle: () => void;
-}) {
-  const { depth, ancestorBranches, isLastChild, hasChildren, isOpen, node } = row;
-  const paddingLeft = depth * INDENT_PX;
-
-  return (
-    <div
-      className="relative flex h-5 items-center"
-      style={{ paddingLeft: `${paddingLeft + 14}px` }}
-    >
-      {/* Guías verticales de ancestors que siguen teniendo siblings */}
-      {ancestorBranches.map((d) => (
-        <span
-          key={d}
-          aria-hidden
-          className="pointer-events-none absolute top-0 bottom-0 w-px bg-[color:var(--color-border)]"
-          style={{ left: `${d * INDENT_PX + 6}px` }}
-        />
-      ))}
-      {/* Guía vertical del padre directo · medio si soy último child, completo si no */}
-      {depth > 0 && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute w-px bg-[color:var(--color-border)]"
-          style={{
-            left: `${(depth - 1) * INDENT_PX + 6}px`,
-            top: 0,
-            bottom: isLastChild ? 'auto' : 0,
-            height: isLastChild ? '10px' : undefined,
-          }}
-        />
-      )}
-      {/* Brazo horizontal padre→hijo */}
-      {depth > 0 && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute h-px bg-[color:var(--color-border)]"
-          style={{
-            left: `${(depth - 1) * INDENT_PX + 6}px`,
-            top: '10px',
-            width: `${INDENT_PX - 2}px`,
-          }}
-        />
-      )}
-      {/* Chevron toggle · solo si tiene children */}
-      {hasChildren ? (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={isOpen ? 'Contraer subnodo' : 'Expandir subnodo'}
-          aria-expanded={isOpen}
-          className="absolute flex h-4 w-4 items-center justify-center rounded-sm bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] opacity-60 transition-[opacity,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]"
-          style={{ left: `${paddingLeft}px` }}
-        >
-          <ChevronDown
-            className={cn(
-              'h-3 w-3 transition-transform duration-200 ease-out motion-reduce:transition-none',
-              !isOpen && '-rotate-90',
-            )}
-            aria-hidden
-          />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-// ─── Row renderer · 13 cells dentro del grid global vía subgrid ────
-
-// Anchos fijos en TODAS las columnas → simetría auténtica entre bloques.
-// Compactos para caber en panel ~520px sin scroll horizontal.
-// Sin símbolos jerárquicos · gutter solo aloja chevron + indent guides (depth × 12 + 14).
-const TREE_GRID_COLUMNS = '32px 44px 26px 40px 48px 0px 2px 28px 50px 2px 54px 64px 1fr 50px';
-//   gutter range mult vol style type | zone material | rest pace _ total
 
 /** Wrapper clickable que añade ring + cursor al chip cuando es editable.
  *  Usa forwardRef para que Radix Popover.Trigger asChild reenvíe correctamente
@@ -829,185 +479,6 @@ const EditableChip = forwardRef<
   );
 });
 
-function ExerciseRowCells({
-  row,
-  blockId,
-  onToggle,
-}: {
-  row: FlatRow;
-  blockId: string;
-  onToggle: () => void;
-}) {
-  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
-  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, row.node.id, patch);
-  const { node, hasChildren, isOpen, serialIndex, totalMeters } = row;
-  const totalChip = totalMeters != null && totalMeters > 0 ? formatMeters(totalMeters) : null;
-
-  if (node.kind === 'info') {
-    // `??` sobre el resultado del mapa, no sobre `node.prefix`: el fallback tiene que
-    // cubrir también el prefijo que existe pero no está en el catálogo.
-    const Icon = (node.prefix ? INFO_ICON[node.prefix] : undefined) ?? Sparkles;
-    return (
-      <div
-        role="treeitem"
-        aria-level={node.level}
-        aria-expanded={hasChildren ? isOpen : undefined}
-        className="group/line col-span-full grid grid-cols-subgrid items-center rounded-sm py-0.5 transition-colors duration-100 hover:bg-[color:var(--color-surface-muted)]/40"
-      >
-        <GutterCell row={row} onToggle={onToggle} />
-        {/* Info-line: icon + serial + prefix + text → spanning desde col 2 hasta el final */}
-        <div className="col-[2/-2] flex items-center gap-1.5 text-xs leading-snug">
-          <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-faint)]" aria-hidden />
-          {serialIndex && <SerialIndexChip index={serialIndex.index} total={serialIndex.total} />}
-          <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-            {node.prefix}:
-          </span>
-          {node.text && (
-            <span className="font-mono text-xs text-[color:var(--color-text)]">{node.text}</span>
-          )}
-        </div>
-        <div className="flex justify-end">{totalChip && <TotalChip value={totalChip} />}</div>
-      </div>
-    );
-  }
-
-  const styleParts = node.style ? splitStyleAndMaterial(node.style) : null;
-  const allMaterial = [...(styleParts?.embeddedMaterial ?? []), ...(node.material ?? [])];
-
-  return (
-    <div
-      role="treeitem"
-      aria-level={node.level}
-      aria-expanded={hasChildren ? isOpen : undefined}
-      className="group/line col-span-full grid grid-cols-subgrid items-center rounded-sm py-0.5 transition-colors duration-100 hover:bg-[color:var(--color-surface-muted)]/40"
-    >
-      <GutterCell row={row} onToggle={onToggle} />
-      {/* range · no editable */}
-      <div className="flex items-center">{node.text && <RangeTag value={node.text} />}</div>
-      {/* mult · editable */}
-      <div className="flex items-center justify-center">
-        {node.multiplier && (
-          <EditPopover
-            width={200}
-            trigger={
-              <EditableChip>
-                <MultiplierChip value={node.multiplier} />
-              </EditableChip>
-            }
-          >
-            <NumberStepperEditor
-              label="Multiplicador (repeticiones)"
-              current={node.multiplier}
-              unit="x"
-              min={1}
-              max={50}
-              onChange={(v) => setField({ multiplier: v })}
-            />
-          </EditPopover>
-        )}
-      </div>
-      {/* volume · editable */}
-      <div className="flex items-center">
-        {node.volume && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <VolumeText value={node.volume} />
-              </EditableChip>
-            }
-          >
-            <NumberStepperEditor
-              label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
-              current={node.volume}
-              unit={node.volume.endsWith('m') ? 'm' : node.volume.includes("''") ? "''" : "'"}
-              step={node.volume.endsWith('m') ? 25 : 10}
-              min={1}
-              max={node.volume.endsWith('m') ? 5000 : 600}
-              onChange={(v) => setField({ volume: v })}
-            />
-          </EditPopover>
-        )}
-      </div>
-      {/* style · no editable por ahora */}
-      <div className="flex items-center gap-1">
-        {styleParts?.strokes.map((s) => (
-          <StyleChip key={s} name={s} />
-        ))}
-      </div>
-      {/* type */}
-      <div className="flex items-center">
-        {node.exerciseType && <TypeBadge value={node.exerciseType} />}
-      </div>
-      {/* pipe1 */}
-      <div className="flex items-center justify-center">
-        <GroupPipe />
-      </div>
-      {/* zone · editable */}
-      <div className="flex items-center justify-center">
-        {node.zone && (
-          <EditPopover
-            width={240}
-            trigger={
-              <EditableChip>
-                <ZoneChip zone={node.zone} />
-              </EditableChip>
-            }
-          >
-            <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* material · no editable por ahora */}
-      <div className="flex items-center gap-1">
-        {allMaterial.map((m) => (
-          <MaterialChip key={m} name={m} />
-        ))}
-      </div>
-      {/* pipe2 */}
-      <div className="flex items-center justify-center">
-        <GroupPipe />
-      </div>
-      {/* rest · editable */}
-      <div className="flex items-center">
-        {node.rest && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <RestTag mode={node.rest.mode} value={node.rest.value} />
-              </EditableChip>
-            }
-          >
-            <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* pace · editable */}
-      <div className="flex items-center">
-        {node.pace && (
-          <EditPopover
-            width={220}
-            trigger={
-              <EditableChip>
-                <PaceTag value={node.pace} />
-              </EditableChip>
-            }
-          >
-            <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
-          </EditPopover>
-        )}
-      </div>
-      {/* spacer */}
-      <div />
-      {/* total · no editable (calculado) */}
-      <div className="flex items-center justify-end pr-2">
-        {totalChip && <TotalChip value={totalChip} />}
-      </div>
-    </div>
-  );
-}
-
 /**
  * BlockHeaderRow — renderiza el primer nodo level-1 como una fila interactiva
  * con los mismos chips editables que el árbol del body. Se usa dentro de la
@@ -1016,9 +487,16 @@ function ExerciseRowCells({
 export function BlockHeaderRow({
   blockId,
   node,
+  hideRepeat = false,
 }: {
   blockId: string;
   node: V6ExerciseNode;
+  /**
+   * Con el bloque DESPLEGADO, la repetición y su descanso se pintan en el carril vertical
+   * de la izquierda del cuerpo (Figma 19520-16), así que aquí sobran: dicho arriba y al
+   * lado sería el mismo dato dos veces.
+   */
+  hideRepeat?: boolean;
 }) {
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
   const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
@@ -1044,92 +522,125 @@ export function BlockHeaderRow({
   const totalChip = total > 0 && total !== parseMeters(node.volume) ? formatMeters(total) : null;
 
   return (
-    <div className="flex flex-1 flex-wrap items-center gap-1.5">
-      {node.text && <RangeTag value={node.text} />}
-      {node.multiplier && (
-        <EditPopover
-          width={200}
-          trigger={
-            <EditableChip>
-              <MultiplierChip value={node.multiplier} />
-            </EditableChip>
-          }
-        >
-          <NumberStepperEditor
-            label="Multiplicador (repeticiones)"
-            current={node.multiplier}
-            unit="x"
-            min={1}
-            max={50}
-            onChange={(v) => setField({ multiplier: v })}
-          />
-        </EditPopover>
+    // Misma LÍNEA que el cuerpo: cantidad · técnica · zona · descanso, separados por el
+    // mismo `|` y en el orden canónico de `shared/session-format`. Antes la cabecera
+    // apilaba nueve pastillas de colores sin separadores y con el material DETRÁS de la
+    // zona, así que la barra que resume el bloque y las filas que lo componen —el mismo
+    // dato— se leían de dos maneras distintas dentro de la misma tarjeta.
+    <div className="flex flex-1 flex-wrap items-center gap-[7px]">
+      {/* Cantidad: repeticiones y volumen van JUNTOS y sin separador porque son una sola
+          cifra (`12x` `100m` = 12×100m), aunque cada mitad se edite por su lado. */}
+      {(node.text || (node.multiplier && !hideRepeat) || node.volume) && (
+        <span className="flex shrink-0 items-center gap-1.5">
+          {node.text && <RangeTag value={node.text} />}
+          {node.multiplier && !hideRepeat && (
+            <EditPopover
+              width={200}
+              trigger={
+                <EditableChip>
+                  <MultiplierChip value={node.multiplier} />
+                </EditableChip>
+              }
+            >
+              <NumberEditor
+                label="Multiplicador (repeticiones)"
+                current={node.multiplier}
+                unit="x"
+                min={1}
+                max={50}
+                onChange={(v) => setField({ multiplier: v })}
+              />
+            </EditPopover>
+          )}
+          {node.volume && (
+            <EditPopover
+              width={220}
+              trigger={
+                <EditableChip>
+                  <VolumeText value={node.volume} />
+                </EditableChip>
+              }
+            >
+              <NumberEditor
+                label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
+                current={node.volume}
+                unit={node.volume.endsWith('m') ? 'm' : node.volume.includes("''") ? "''" : "'"}
+                step={node.volume.endsWith('m') ? 25 : 10}
+                min={1}
+                max={node.volume.endsWith('m') ? 5000 : 600}
+                onChange={(v) => setField({ volume: v })}
+              />
+            </EditPopover>
+          )}
+        </span>
       )}
-      {node.volume && (
-        <EditPopover
-          width={220}
-          trigger={
-            <EditableChip>
-              <VolumeText value={node.volume} />
-            </EditableChip>
-          }
-        >
-          <NumberStepperEditor
-            label={node.volume.endsWith('m') ? 'Volumen (metros)' : 'Volumen (tiempo)'}
-            current={node.volume}
-            unit={node.volume.endsWith('m') ? 'm' : node.volume.includes("''") ? "''" : "'"}
-            step={node.volume.endsWith('m') ? 25 : 10}
-            min={1}
-            max={node.volume.endsWith('m') ? 5000 : 600}
-            onChange={(v) => setField({ volume: v })}
-          />
-        </EditPopover>
+
+      {/* Técnica: estilo, tipo y material, en ese orden y como un solo bloque de texto. */}
+      {(styleParts?.strokes.length || node.exerciseType || allMaterial.length > 0) && (
+        <>
+          <WorkSep />
+          <span className="flex min-w-0 items-center gap-1.5">
+            {styleParts?.strokes.map((stroke) => (
+              <StyleChip key={stroke} name={stroke} />
+            ))}
+            {node.exerciseType && <TypeBadge value={node.exerciseType} />}
+            {allMaterial.map((material) => (
+              <MaterialChip key={material} name={material} />
+            ))}
+          </span>
+        </>
       )}
-      {styleParts?.strokes.map((s) => (
-        <StyleChip key={s} name={s} />
-      ))}
-      {node.exerciseType && <TypeBadge value={node.exerciseType} />}
+
       {node.zone && (
-        <EditPopover
-          width={240}
-          trigger={
-            <EditableChip>
-              <ZoneChip zone={node.zone} />
-            </EditableChip>
-          }
-        >
-          <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
-        </EditPopover>
+        <>
+          <WorkSep />
+          <EditPopover
+            width={240}
+            trigger={
+              <EditableChip>
+                <ZoneChip zone={node.zone} />
+              </EditableChip>
+            }
+          >
+            <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
+          </EditPopover>
+        </>
       )}
-      {allMaterial.map((m) => (
-        <MaterialChip key={m} name={m} />
-      ))}
-      {node.rest && (
-        <EditPopover
-          width={220}
-          trigger={
-            <EditableChip>
-              <RestTag mode={node.rest.mode} value={node.rest.value} />
-            </EditableChip>
-          }
-        >
-          <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
-        </EditPopover>
+
+      {node.rest && !hideRepeat && (
+        <>
+          <WorkSep />
+          <EditPopover
+            width={220}
+            trigger={
+              <EditableChip>
+                <RestTag mode={node.rest.mode} value={node.rest.value} />
+              </EditableChip>
+            }
+          >
+            <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
+          </EditPopover>
+        </>
       )}
+
       {node.pace && (
-        <EditPopover
-          width={220}
-          trigger={
-            <EditableChip>
-              <PaceTag value={node.pace} />
-            </EditableChip>
-          }
-        >
-          <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
-        </EditPopover>
+        <>
+          <WorkSep />
+          <EditPopover
+            width={220}
+            trigger={
+              <EditableChip>
+                <PaceTag value={node.pace} />
+              </EditableChip>
+            }
+          >
+            <PaceEditor current={node.pace} onChange={(v) => setField({ pace: v })} />
+          </EditPopover>
+        </>
       )}
+
       {totalChip && (
-        <span className="ml-auto">
+        <span className="ml-auto shrink-0 pl-2">
           <TotalChip value={totalChip} />
         </span>
       )}
@@ -1137,37 +648,216 @@ export function BlockHeaderRow({
   );
 }
 
-export function SessionBlockTree({
+/**
+ * Un nodo V6 traducido al lenguaje de la biblioteca.
+ *
+ * El editor tenía su propio idioma —una rejilla de catorce columnas con conectores de
+ * árbol, tuberías y un chip por campo— y la biblioteca otro. Mismo dato, dos formas de
+ * leerlo, y ninguna reconocible desde la otra. Aquí se traduce al de la biblioteca, que
+ * es el que el entrenador ya sabe leer.
+ *
+ * `4×100m` sale de multiplicador + volumen; `Pull - Palas` de estilo, tipo y material
+ * juntos, en ese orden (el canónico de `shared/session-format`); el ritmo objetivo viaja
+ * al `title`, igual que la biblioteca hace con FC y RPE: está, pero no ensucia la línea.
+ */
+function toWorkLine(node: V6ExerciseNode): WorkLineVM {
+  const amount = [node.multiplier?.replace(/x$/i, '×'), node.volume].filter(Boolean).join('');
+  const note = [node.style, node.exerciseType, ...(node.material ?? [])]
+    .filter(Boolean)
+    .join(' - ');
+  const zoneInfo = node.zone ? getZoneColorInfo(node.zone) : null;
+  return {
+    id: node.id,
+    // Un nodo de info (`[1º-4º]`, `(2 Crol / 2 Esp)`) no tiene volumen: su texto ES la
+    // cantidad, que es exactamente como lo pinta la biblioteca en una variante.
+    amount: amount || node.text || '',
+    note: note || undefined,
+    zone: node.zone,
+    zoneColor: zoneInfo?.token,
+    // El descanso de un nodo que REPITE es el descanso ENTRE repeticiones, y ese vive en
+    // el carril. Escribirlo también en la línea lo decía dos veces seguidas —"4x d./30''"
+    // en el carril y "| d./30''" en la línea— como si fueran dos descansos distintos.
+    rest: node.multiplier || !node.rest ? undefined : `${node.rest.mode}./${node.rest.value}`,
+    // El ritmo se VE. Viajaba al `title` como las métricas finas de la biblioteca, pero
+    // aquí no es un extra: el entrenador lo ha escrito y sin él la serie no se ejecuta.
+    pace: node.pace,
+  };
+}
+
+/** ¿Este nodo es una VARIACIÓN por repetición? Van en la caja hundida de su serie. */
+function isVariant(node: V6ExerciseNode): boolean {
+  return node.kind === 'info' || Boolean(node.text?.startsWith('['));
+}
+
+/**
+ * Un nodo y lo que cuelga de él, con el MISMO lenguaje que la biblioteca:
+ * carril de repetición a la izquierda + línea densa, y las variaciones en su caja.
+ *
+ * El carril NO desaparece cuando el nodo no repite: se queda vacío. Es lo que mantiene
+ * alineadas todas las filas del nivel — quitarlo descuelga la serie suelta de sus
+ * hermanas que sí repiten.
+ */
+function TreeNode({
+  node,
   blockId,
-  nodes,
+  depth,
+  sportColor,
 }: {
+  node: V6ExerciseNode;
   blockId: string;
-  nodes: ReadonlyArray<V6ExerciseNode>;
+  depth: number;
+  sportColor: string;
 }) {
-  const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
+  const hijos = node.children ?? [];
+  const variantes = hijos.filter(isVariant);
+  const bloques = hijos.filter((c) => !isVariant(c));
+  const repite = Boolean(node.multiplier);
 
-  const toggle = (id: string) =>
-    setExpandedMap((prev) => ({ ...prev, [id]: !(prev[id] !== false) }));
+  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
+  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
 
-  const rows = useMemo(() => flattenTree(nodes, expandedMap), [nodes, expandedMap]);
+  /**
+   * Editar sigue siendo POR DATO: cada trozo de la línea se envuelve en su disparador y
+   * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
+   * y se edita como antes; no se pierde ni una capacidad.
+   *
+   * `amount` y `note` todavía no tienen editor propio, así que se pintan planos: mejor
+   * eso que un botón que abre un desplegable vacío.
+   */
+  const renderChip = (field: 'amount' | 'note' | 'zone' | 'rest', contenido: ReactNode) => {
+    if (field === 'zone' && node.zone) {
+      return (
+        <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+          <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
+        </EditPopover>
+      );
+    }
+    if (field === 'rest' && node.rest) {
+      return (
+        <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
+          <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
+        </EditPopover>
+      );
+    }
+    return contenido;
+  };
 
-  return (
-    <div className="-mx-1 overflow-x-auto pb-1">
-      <div
-        role="tree"
-        aria-label="Estructura del bloque · jerarquía V6"
-        className="grid min-w-fit items-center gap-x-1 gap-y-0.5 px-1 text-xs"
-        style={{ gridTemplateColumns: TREE_GRID_COLUMNS }}
-      >
-        {rows.map((row) => (
-          <ExerciseRowCells
-            key={row.node.id}
-            row={row}
+  // Hoja: una línea, con sus variaciones si las tiene.
+  if (bloques.length === 0) {
+    return (
+      <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+        <RepeatRail
+          block={
+            repite
+              ? {
+                  repeatLabel: node.multiplier?.toLowerCase(),
+                  restLabel: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+                }
+              : null
+          }
+          sportColor={sportColor}
+          depth={depth}
+        />
+        <div className="min-w-0 flex-1 py-1">
+          <WorkSet
+            set={toWorkLine(node)}
+            variants={variantes.map(toWorkLine)}
+            renderChip={renderChip}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  /**
+   * Un nodo que SÓLO AGRUPA no abre carril ni caja.
+   *
+   * `m1-1-var` (el `info Variación` que cuelga las tres variantes) o cada ronda del bloque
+   * de 3× no repiten nada, no descansan nada y no tienen línea propia: son andamiaje del
+   * modelo, no algo que el entrenador haya escrito. Pintarlos como grupo abría un carril
+   * teñido de 56 px COMPLETAMENTE VACÍO delante de sus hijos —y encima pegado al carril del
+   * bloque, que sí dice algo—, así que se veían dos bandas iguales donde sólo una informa.
+   *
+   * Sus hijos suben al nivel del padre. Es también lo que hace el Figma 19520-16: dentro de
+   * la caja grande van directamente la caja que repite y la fila suelta, sin envoltorios
+   * intermedios.
+   */
+  const soloAgrupa = !repite && !toWorkLine(node).amount && variantes.length === 0;
+  if (soloAgrupa) {
+    return (
+      <>
+        {bloques.map((hijo) => (
+          <TreeNode
+            key={hijo.id}
+            node={hijo}
             blockId={blockId}
-            onToggle={() => toggle(row.node.id)}
+            depth={depth}
+            sportColor={sportColor}
+          />
+        ))}
+      </>
+    );
+  }
+
+  // Grupo: su carril envuelve a todo lo que contiene.
+  return (
+    <div className="flex items-stretch overflow-hidden rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+      <RepeatRail
+        block={{
+          repeatLabel: node.multiplier?.toLowerCase(),
+          restLabel: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+        }}
+        sportColor={sportColor}
+        depth={depth}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
+        {variantes.length > 0 && (
+          <div className="px-1">
+            <WorkSet set={toWorkLine(node)} variants={variantes.map(toWorkLine)} />
+          </div>
+        )}
+        {bloques.map((hijo) => (
+          <TreeNode
+            key={hijo.id}
+            node={hijo}
+            blockId={blockId}
+            depth={depth + 1}
+            sportColor={sportColor}
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+export function SessionBlockTree({
+  blockId,
+  nodes,
+  sportColor = 'var(--color-primary)',
+  depthOffset = 0,
+}: {
+  blockId: string;
+  nodes: ReadonlyArray<V6ExerciseNode>;
+  /** Color del deporte de la sesión: es lo que tiñe los carriles, como en la biblioteca. */
+  sportColor?: string;
+  /**
+   * Nivel de partida. Cuando el BLOQUE ya pinta su propio carril alrededor del árbol, sus
+   * hijos no son nivel 0: si arrancaran ahí, cada fila abriría un segundo carril de 56 px
+   * con el mismo tinte que el del bloque y se verían dos bandas iguales pegadas.
+   */
+  depthOffset?: number;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {nodes.map((node) => (
+        <TreeNode
+          key={node.id}
+          node={node}
+          blockId={blockId}
+          depth={depthOffset}
+          sportColor={sportColor}
+        />
+      ))}
     </div>
   );
 }

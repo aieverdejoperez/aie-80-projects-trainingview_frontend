@@ -11,6 +11,8 @@
 // → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
 // El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
+import { ROUTES } from '@/lib/routes/gen';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';
@@ -61,11 +63,37 @@ export function HomeContainer() {
     sendSikuLoad(deriveAthleteLoad(trainingLoad, stats));
   }, [trainingLoad, stats]);
 
+  // Los CTA del dashboard son NAVEGACIÓN, no mutaciones: cada uno lleva a la pantalla
+  // donde esa acción existe de verdad. Un botón que no va a ninguna parte es peor que
+  // no tener el botón.
+  const router = useRouter();
+  const handleNewSession = useCallback(() => {
+    router.push(ROUTES.app.season.sessions.editor());
+  }, [router]);
+  const handleStartSession = useCallback(() => {
+    router.push(ROUTES.app.season.sessions());
+  }, [router]);
+  const handleAthleteAction = useCallback(
+    (_athleteId: string, action: 'adjust' | 'message') => {
+      router.push(action === 'message' ? ROUTES.app.messages() : ROUTES.app.athletes());
+    },
+    [router],
+  );
+  const handleSendMessage = useCallback(() => {
+    // El composer de la home es un atajo: el envío real vive en /messages, con su
+    // hilo, sus adjuntos y su bandeja de salida. Llevar ahí es lo honesto.
+    router.push(ROUTES.app.messages());
+  }, [router]);
+
   return (
     <HomeView
       dashboard={dashboardWithDaily}
       loading={isPending}
       onSikuApply={turnId ? handleSikuApply : undefined}
+      onNewSession={handleNewSession}
+      onStartSession={handleStartSession}
+      onAthleteAction={handleAthleteAction}
+      onSendMessage={handleSendMessage}
     />
   );
 }

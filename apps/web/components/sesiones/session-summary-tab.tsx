@@ -28,11 +28,27 @@ export function SessionSummaryTab() {
       value: formatDistance(totals.distanceM),
       icon: <MapIcon className="w-4 h-4" />,
     },
-    { label: 'TIEMPO', value: formatTime(totals.durationMin), icon: <Timer className="w-4 h-4" /> },
-    { label: 'VEL. MEDIA', value: '25,5 km/h', icon: <Activity className="w-4 h-4" /> },
+    {
+      label: 'TIEMPO',
+      value: formatTime(totals.durationMin),
+      icon: <Timer className="w-4 h-4" />,
+    },
+    {
+      label: 'VEL. MEDIA',
+      value: '25,5 km/h',
+      icon: <Activity className="w-4 h-4" />,
+    },
     { label: 'POTENCIA', value: '167 W', icon: <Zap className="w-4 h-4" /> },
-    { label: 'FC MEDIA', value: '148 ppm', icon: <Flame className="w-4 h-4" /> },
-    { label: 'TSS', value: totals.tss.toString(), icon: <Battery className="w-4 h-4" /> },
+    {
+      label: 'FC MEDIA',
+      value: '148 ppm',
+      icon: <Flame className="w-4 h-4" />,
+    },
+    {
+      label: 'TSS',
+      value: totals.tss.toString(),
+      icon: <Battery className="w-4 h-4" />,
+    },
   ];
 
   return (
@@ -84,10 +100,25 @@ export function SessionSummaryTab() {
           </h3>
           <div className="flex flex-col gap-3 p-4 border border-[color:var(--color-border-soft)] rounded-[var(--radius-xl)] shadow-[var(--shadow-sm)]">
             {[
-              { zone: 'Z1', name: 'Recuperación', percent: 15, color: 'bg-gray-400' },
-              { zone: 'Z2', name: 'Resistencia', percent: 60, color: 'bg-blue-400' },
+              {
+                zone: 'Z1',
+                name: 'Recuperación',
+                percent: 15,
+                color: 'bg-gray-400',
+              },
+              {
+                zone: 'Z2',
+                name: 'Resistencia',
+                percent: 60,
+                color: 'bg-blue-400',
+              },
               { zone: 'Z3', name: 'Tempo', percent: 15, color: 'bg-green-400' },
-              { zone: 'Z4', name: 'Umbral', percent: 10, color: 'bg-orange-400' },
+              {
+                zone: 'Z4',
+                name: 'Umbral',
+                percent: 10,
+                color: 'bg-orange-400',
+              },
               { zone: 'Z5', name: 'Vo2 Max', percent: 0, color: 'bg-red-500' },
             ].map((z) => (
               <div key={z.zone} className="flex items-center gap-3">

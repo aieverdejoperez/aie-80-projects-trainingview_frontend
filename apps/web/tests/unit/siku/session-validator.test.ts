@@ -25,7 +25,14 @@ describe('validateSessionBlocks — regla 1: coherencia material-estilo', () => 
     const blocks = [
       block({
         id: 'b1',
-        nodes: [exerciseNode({ id: 'n1', style: 'Mariposa', material: ['PB'], volume: '100m' })],
+        nodes: [
+          exerciseNode({
+            id: 'n1',
+            style: 'Mariposa',
+            material: ['PB'],
+            volume: '100m',
+          }),
+        ],
       }),
     ];
     const result = validateSessionBlocks(blocks, 'swimming');
@@ -43,7 +50,14 @@ describe('validateSessionBlocks — regla 1: coherencia material-estilo', () => 
     const blocks = [
       block({
         id: 'b1',
-        nodes: [exerciseNode({ id: 'n1', style: 'Mariposa', material: ['Pal'], volume: '100m' })],
+        nodes: [
+          exerciseNode({
+            id: 'n1',
+            style: 'Mariposa',
+            material: ['Pal'],
+            volume: '100m',
+          }),
+        ],
       }),
     ];
     const result = validateSessionBlocks(blocks, 'swimming');
@@ -59,12 +73,21 @@ describe('validateSessionBlocks — regla 2: equilibrio asimétrico', () => {
     const blocks = [
       block({
         id: 'b1',
-        nodes: [exerciseNode({ id: 'n1', text: 'Brazo derecho, 4x25m', volume: '100m' })],
+        nodes: [
+          exerciseNode({
+            id: 'n1',
+            text: 'Brazo derecho, 4x25m',
+            volume: '100m',
+          }),
+        ],
       }),
     ];
     const result = validateSessionBlocks(blocks, 'swimming');
     expect(result.validations).toContainEqual(
-      expect.objectContaining({ node_id: 'n1', code: 'UNILATERAL_WITHOUT_COUNTERPART' }),
+      expect.objectContaining({
+        node_id: 'n1',
+        code: 'UNILATERAL_WITHOUT_COUNTERPART',
+      }),
     );
   });
 
@@ -73,8 +96,16 @@ describe('validateSessionBlocks — regla 2: equilibrio asimétrico', () => {
       block({
         id: 'b1',
         nodes: [
-          exerciseNode({ id: 'n1', text: 'Brazo derecho, 4x25m', volume: '100m' }),
-          exerciseNode({ id: 'n2', text: 'Brazo izquierdo, 4x25m', volume: '100m' }),
+          exerciseNode({
+            id: 'n1',
+            text: 'Brazo derecho, 4x25m',
+            volume: '100m',
+          }),
+          exerciseNode({
+            id: 'n2',
+            text: 'Brazo izquierdo, 4x25m',
+            volume: '100m',
+          }),
         ],
       }),
     ];
@@ -114,12 +145,21 @@ describe('validateSessionBlocks — regla 4: tiempo de ciclo insuficiente', () =
     const blocks = [
       block({
         id: 'b1',
-        nodes: [exerciseNode({ id: 'n1', volume: '100m', rest: { mode: 'c', value: "5''" } })],
+        nodes: [
+          exerciseNode({
+            id: 'n1',
+            volume: '100m',
+            rest: { mode: 'c', value: "5''" },
+          }),
+        ],
       }),
     ];
     const result = validateSessionBlocks(blocks, 'swimming');
     expect(result.validations).toContainEqual(
-      expect.objectContaining({ node_id: 'n1', code: 'CYCLE_TIME_TOO_SHORT_FOR_LENGTH' }),
+      expect.objectContaining({
+        node_id: 'n1',
+        code: 'CYCLE_TIME_TOO_SHORT_FOR_LENGTH',
+      }),
     );
   });
 
@@ -127,7 +167,13 @@ describe('validateSessionBlocks — regla 4: tiempo de ciclo insuficiente', () =
     const blocks = [
       block({
         id: 'b1',
-        nodes: [exerciseNode({ id: 'n1', volume: '100m', rest: { mode: 'c', value: "2'" } })],
+        nodes: [
+          exerciseNode({
+            id: 'n1',
+            volume: '100m',
+            rest: { mode: 'c', value: "2'" },
+          }),
+        ],
       }),
     ];
     const result = validateSessionBlocks(blocks, 'swimming');
@@ -187,9 +233,14 @@ describe('validateSessionBlocks — regla 5: volumen vs patrón exacto', () => {
 describe('validateSessionBlocks — regla 6: compatibilidad piscina-distancia', () => {
   it('avisa cuando la distancia no es múltiplo de la piscina', () => {
     const blocks = [block({ id: 'b1', nodes: [exerciseNode({ id: 'n1', volume: '75m' })] })];
-    const result = validateSessionBlocks(blocks, 'swimming', { poolLengthM: 50 });
+    const result = validateSessionBlocks(blocks, 'swimming', {
+      poolLengthM: 50,
+    });
     expect(result.validations).toContainEqual(
-      expect.objectContaining({ node_id: 'n1', code: 'POOL_LENGTH_INCOMPATIBLE_DISTANCE' }),
+      expect.objectContaining({
+        node_id: 'n1',
+        code: 'POOL_LENGTH_INCOMPATIBLE_DISTANCE',
+      }),
     );
   });
 

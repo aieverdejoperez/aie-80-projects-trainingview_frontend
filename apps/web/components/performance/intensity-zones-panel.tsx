@@ -235,7 +235,11 @@ export function IntensityZonesPanel() {
       const { [zone.zoneId]: _cleared, ...rest } = prev;
       return rest;
     });
-    mutation.mutate({ sportProfileId, zoneId: zone.zoneId, body: validation.body });
+    mutation.mutate({
+      sportProfileId,
+      zoneId: zone.zoneId,
+      body: validation.body,
+    });
   };
 
   // ── Estados de carga / vacío / error (estado, nunca excepción) ─────────────
