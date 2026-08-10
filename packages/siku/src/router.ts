@@ -20,9 +20,9 @@ import { type RoutingPolicyVersion, allowsOpenModelForTier } from './routing-pol
 import type { RoutingDecision, SikuSurface, Tier } from './types';
 
 const MODELS: Record<Tier, RoutingDecision> = {
-  T1: { model: 'gemini-1.5-flash', maxTokens: 4096, provider: 'gemini' },
-  T2: { model: 'gemini-1.5-pro', maxTokens: 4096, provider: 'gemini' },
-  T3: { model: 'gemini-1.5-pro', maxTokens: 8192, provider: 'gemini' },
+  T1: { model: 'gemini-3.5-flash', maxTokens: 4096, provider: 'gemini' },
+  T2: { model: 'gemini-3.5-flash', maxTokens: 4096, provider: 'gemini' },
+  T3: { model: 'gemini-3.5-flash', maxTokens: 8192, provider: 'gemini' },
 };
 
 /**
