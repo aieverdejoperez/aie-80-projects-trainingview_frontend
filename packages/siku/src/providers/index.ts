@@ -4,7 +4,7 @@
 // `./anthropic`; el provider abierto lo inyecta apps/siku-service).
 
 export { ProviderRequestError, type ProviderErrorKind } from './errors';
-export { AnthropicProvider } from './anthropic';
+export { GeminiProvider } from './gemini';
 export { OpenAiCompatibleProvider, toOpenAiMessages } from './openai-compatible';
 export type {
   LoopContentBlock,

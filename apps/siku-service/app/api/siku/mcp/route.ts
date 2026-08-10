@@ -24,11 +24,11 @@ import {
   runDailyRecommendation,
 } from '@tv/siku/daily';
 import { buildSystemPrompt } from '@tv/siku/prompt';
-import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
+import { GeminiProvider, ProviderRequestError } from '@tv/siku/providers';
 import { type SikuContext, SportSlugSchema } from '@tv/siku/schemas';
 import { SSEWriter, runSikuLoop } from '@tv/siku/streaming';
 import { isKillSwitchOn } from '../_lib/admin-settings';
-import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { handlePreflight, withCors } from '../_lib/cors';
 import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
@@ -65,12 +65,12 @@ function discardingWriter(): SSEWriter {
   return new SSEWriter(noop);
 }
 
-/** Ejecuta un Anthropic client o traduce la falta de key a un error MCP honesto. */
-function requireAnthropic(): ReturnType<typeof getAnthropicClient> {
+/** Ejecuta un Gemini client o traduce la falta de key a un error MCP honesto. */
+function requireGemini(): ReturnType<typeof getGeminiClient> {
   try {
-    return getAnthropicClient();
+    return getGeminiClient();
   } catch (err) {
-    if (err instanceof MissingAnthropicKeyError) {
+    if (err instanceof MissingGeminiKeyError) {
       throw new McpToolUnavailableError(
         'SIKU no está configurado para generar (falta acceso al modelo).',
       );
@@ -109,9 +109,9 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
         return { ...communityHit.recommendation, model_tier: 'cached' };
       }
 
-      const anthropic = requireAnthropic();
+      const geminiClient = requireGemini();
+      const geminiProvider = new GeminiProvider(geminiClient);
       const openModel = getOpenModelSetup();
-      const anthropicProvider = new AnthropicProvider(anthropic);
       const t1 = selectModel('T1', 'daily_recommender', {
         policyVersion: getRoutingPolicyVersion(),
         openModelIds: openModel?.modelIds ?? null,
@@ -123,12 +123,12 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
             provider:
               t1.provider === 'openai-compatible' && openModel
                 ? openModel.provider
-                : anthropicProvider,
+                : geminiProvider,
             model: t1.model,
             maxTokens: t1.maxTokens,
           },
           t2: {
-            provider: anthropicProvider,
+            provider: geminiProvider,
             model: t2.model,
             maxTokens: t2.maxTokens,
           },
@@ -151,7 +151,7 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
       if (await isKillSwitchOn()) {
         throw new McpToolUnavailableError('SIKU está desactivado por administración.');
       }
-      const anthropic = requireAnthropic();
+      const geminiClient = requireGemini();
       const sportSlug = SportSlugSchema.safeParse(sport);
       const context: SikuContext = {
         surface: 'session_generator',
@@ -165,7 +165,7 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
       let outputBlocks: unknown[] | null = null;
       const openModel = getOpenModelSetup();
       await runSikuLoop({
-        anthropic,
+        geminiClient,
         openModel: openModel ?? undefined,
         policyVersion: getRoutingPolicyVersion(),
         systemPrompt,

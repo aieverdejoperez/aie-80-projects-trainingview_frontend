@@ -18,7 +18,6 @@
     "./tools/platform-info": "./src/tools/platform-info.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.109.0",
     "openai": "^6.45.0",
     "zod": "^3.23.8"
   }

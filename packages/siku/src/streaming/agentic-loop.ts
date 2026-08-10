@@ -9,10 +9,10 @@
 // Server tools (session.generate/refine/validate) run inline and the loop continues
 // automatically without a network round-trip to the client.
 
-import type Anthropic from '@anthropic-ai/sdk';
+import type OpenAI from 'openai';
 import type { z } from 'zod';
 import type { SystemPromptParts } from '../prompt/system-parts';
-import { AnthropicProvider } from '../providers/anthropic';
+import { GeminiProvider } from '../providers/gemini';
 import { ProviderRequestError } from '../providers/errors';
 import type {
   LoopContentBlock,
@@ -61,7 +61,7 @@ import type { SSEWriter } from './sse';
 const MAX_TOOL_ROUNDTRIPS = 8;
 
 export interface RunSikuLoopOptions {
-  anthropic: Anthropic;
+  geminiClient: OpenAI;
   /**
    * [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional
    * (Groq/Together/DeepInfra/vLLM). Lo inyecta el servicio cuando las 3 envs están
@@ -127,7 +127,7 @@ function resolveTierProvider(
   tier: Tier,
   surface: SikuContext['surface'],
   options: RunSikuLoopOptions,
-  anthropicProvider: SikuModelProvider,
+  geminiProvider: SikuModelProvider,
 ): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
   const resolution: TierResolutionOptions = {
     policyVersion: options.policyVersion,
@@ -137,7 +137,7 @@ function resolveTierProvider(
   const provider =
     decision.provider === 'openai-compatible' && options.openModel
       ? options.openModel.provider
-      : anthropicProvider;
+      : geminiProvider;
   return { decision, provider };
 }
 
@@ -387,9 +387,9 @@ async function runSikuLoopRounds(
   ];
   const toolDefsByName = new Map(toolDefs.map((t) => [t.name, t]));
 
-  // [Nivel 1, §6.3] Adapter Anthropic sobre el cliente inyectado — envuelve el
-  // messages.stream de siempre sin cambiar ni un parámetro (ver providers/anthropic.ts).
-  const anthropicProvider: SikuModelProvider = new AnthropicProvider(options.anthropic);
+  // [Nivel 1, §6.3] Adapter Gemini sobre el cliente inyectado — envuelve el
+  // messages.stream de siempre sin cambiar ni un parámetro (ver providers/gemini.ts).
+  const geminiProvider: SikuModelProvider = new GeminiProvider(options.geminiClient);
 
   // [F2, SIKU_LEARNING_SPEC.md §6.1] Router v2: tier/model son MUTABLES dentro del
   // turno. El 1er fallo de un tipo se devuelve al modelo como tool_result is_error
@@ -402,7 +402,7 @@ async function runSikuLoopRounds(
     currentTier,
     context.surface,
     options,
-    anthropicProvider,
+    geminiProvider,
   );
   const failuresByKind: Record<FailureKind, number> = {
     malformed_tool_input: 0,
@@ -432,13 +432,13 @@ async function runSikuLoopRounds(
 
       // [Nivel 1, §6.3] Resiliencia cross-provider: si el que falla es el modelo
       // abierto (vLLM caído, rate limit de Groq…), NO se mata el turno — se escala al
-      // tier Anthropic (T1→T2) y se rehace la ronda. Nota: para Anthropic el
+      // tier Gemini (T1→T2) y se rehace la ronda. Nota: para Gemini el
       // provider_error sigue siendo terminal (decideFallback: no es señal de
-      // capacidad), pero aquí el proveedor entero es opcional y Anthropic ES el
+      // capacidad), pero aquí el proveedor entero es opcional y Gemini ES el
       // camino de respaldo garantizado.
-      if (provider.name !== 'anthropic' && currentTier !== 'T3') {
+      if (provider.name !== 'gemini' && currentTier !== 'T3') {
         console.error(
-          '[siku] agentic-loop: el proveedor abierto falló — escalando al tier Anthropic',
+          '[siku] agentic-loop: el proveedor abierto falló — escalando al tier Gemini',
           err instanceof ProviderRequestError ? (err.cause ?? err) : err,
         );
         currentTier = currentTier === 'T1' ? 'T2' : 'T3';
@@ -446,7 +446,7 @@ async function runSikuLoopRounds(
           currentTier,
           context.surface,
           options,
-          anthropicProvider,
+          geminiProvider,
         ));
         telemetry.escalated = true;
         continue;
@@ -617,7 +617,7 @@ async function runSikuLoopRounds(
           currentTier,
           context.surface,
           options,
-          anthropicProvider,
+          geminiProvider,
         ));
         failuresByKind[kind] = 0;
         telemetry.escalated = true;

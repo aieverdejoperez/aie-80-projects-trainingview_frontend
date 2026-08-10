@@ -79,6 +79,6 @@ export interface ProviderStreamParams {
  * cualquier cosa — el loop comprueba `signal.aborted` ANTES de examinar el error.
  */
 export interface SikuModelProvider {
-  readonly name: 'anthropic' | 'openai-compatible';
+  readonly name: 'openai-compatible' | 'gemini';
   streamTurn(params: ProviderStreamParams): Promise<ProviderTurn>;
 }

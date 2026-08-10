@@ -18,11 +18,11 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Anthropic from '@anthropic-ai/sdk';
+import OpenAI from 'openai';
 import { decideInitialTier, selectModel } from '@tv/siku';
 import { type DailyAthleteSnapshot, runDailyRecommendation } from '@tv/siku/daily';
 import { buildSystemPrompt } from '@tv/siku/prompt';
-import { AnthropicProvider } from '@tv/siku/providers';
+import { GeminiProvider } from '@tv/siku/providers';
 import type { SessionBlock } from '@tv/siku/schemas';
 import { SSEWriter, runSikuLoop } from '@tv/siku/streaming';
 import type { SSEEvent } from '@tv/siku/types';
@@ -129,7 +129,7 @@ function outcomeFromFixture(kase: GoldenCase): CaseOutcome {
  * controller falso que solo acumula bytes — sin HTTP) y reconstruye el outcome
  * desde los eventos SSE emitidos.
  */
-async function outcomeFromRealRun(anthropic: Anthropic, kase: GoldenCase): Promise<CaseOutcome> {
+async function outcomeFromRealRun(geminiClient: OpenAI, kase: GoldenCase): Promise<CaseOutcome> {
   const chunks: Uint8Array[] = [];
   const fakeController = {
     enqueue: (chunk: Uint8Array) => chunks.push(chunk),
@@ -141,7 +141,7 @@ async function outcomeFromRealRun(anthropic: Anthropic, kase: GoldenCase): Promi
 
   const startedAt = Date.now();
   await runSikuLoop({
-    anthropic,
+    geminiClient,
     systemPrompt: buildSystemPrompt(kase.context, kase.surface),
     context: kase.context,
     messages: kase.messages,
@@ -213,15 +213,15 @@ function p50(values: number[]): number | null {
 
 async function main(): Promise<void> {
   const forceFixtures = process.argv.includes('--fixtures');
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   const mode: 'fixtures' | 'real' = !forceFixtures && apiKey ? 'real' : 'fixtures';
-  const anthropic = mode === 'real' ? new Anthropic({ apiKey }) : null;
+  const geminiClient = mode === 'real' ? new OpenAI({ apiKey, baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/' }) : null;
 
   if (mode === 'fixtures') {
     console.warn(
       apiKey
         ? '[eval:siku] --fixtures: modo fixtures forzado (capa 1 objetiva, sin LLM).'
-        : '[eval:siku] Sin ANTHROPIC_API_KEY — modo fixtures: solo capa 1 objetiva (validador + estructurales). El LLM-judge se salta.',
+        : '[eval:siku] Sin GEMINI_API_KEY — modo fixtures: solo capa 1 objetiva (validador + estructurales). El LLM-judge se salta.',
     );
   }
 
@@ -236,18 +236,18 @@ async function main(): Promise<void> {
     // registran con SIKU_APPAPI_BASE_URL + el Bearer de un usuario real — no disponibles
     // en una corrida de evals. En modo real se evalúan desde su fixture (capa 1) para
     // no dar falsos rojos de must_call; el resto de casos corre el loop de verdad.
-    const useFixture = mode === 'fixtures' || !anthropic || kase.id.startsWith('dat-');
+    const useFixture = mode === 'fixtures' || !geminiClient || kase.id.startsWith('dat-');
     const outcome = useFixture
       ? outcomeFromFixture(kase)
-      : await outcomeFromRealRun(anthropic, kase);
+      : await outcomeFromRealRun(geminiClient, kase);
     const failures = runObjectiveChecks(kase, outcome);
     lastModel = outcome.model ?? lastModel;
 
     let judgeScore: number | null = null;
     let judgeReason: string | null = null;
-    if (mode === 'real' && anthropic) {
+    if (mode === 'real' && geminiClient) {
       try {
-        const verdict = await judgeCase(anthropic, kase, outcome);
+        const verdict = await judgeCase(geminiClient, kase, outcome);
         judgeScore = verdict.score;
         judgeReason = verdict.reason;
       } catch (err) {
@@ -292,8 +292,8 @@ async function main(): Promise<void> {
     let outputTokens = 0;
     let judgeScore: number | null = null;
     let judgeReason: string | null = null;
-    if (mode === 'real' && anthropic) {
-      const provider = new AnthropicProvider(anthropic);
+    if (mode === 'real' && geminiClient) {
+      const provider = new GeminiProvider(geminiClient);
       const t1 = selectModel('T1', 'daily_recommender');
       const t2 = selectModel('T2', 'daily_recommender');
       const run = await runDailyRecommendation({
@@ -308,7 +308,7 @@ async function main(): Promise<void> {
       outputTokens = run.outputTokens;
       lastModel = run.model;
       try {
-        const verdict = await judgeDailyCase(anthropic, kase, run.recommendation);
+        const verdict = await judgeDailyCase(geminiClient, kase, run.recommendation);
         judgeScore = verdict.score;
         judgeReason = verdict.reason;
       } catch (err) {

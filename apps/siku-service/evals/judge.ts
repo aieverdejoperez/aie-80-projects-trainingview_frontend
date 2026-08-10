@@ -6,7 +6,7 @@
 // `judge_rubric` específica del caso. Los bloques se le enseñan en notación SIKU V5
 // (9× más densa que el JSON crudo — §10.2 del LEARNING_SPEC), nunca como JSON.
 
-import type Anthropic from '@anthropic-ai/sdk';
+import type OpenAI from 'openai';
 import { buildDailyUserMessage } from '@tv/siku/daily';
 import { selectModel } from '@tv/siku/router';
 import type { DailyRecommendation } from '@tv/siku/schemas';
@@ -53,7 +53,7 @@ function parseVerdict(raw: string): JudgeVerdict {
 }
 
 export async function judgeCase(
-  anthropic: Anthropic,
+  geminiClient: OpenAI,
   kase: GoldenCase,
   outcome: CaseOutcome,
 ): Promise<JudgeVerdict> {
@@ -61,11 +61,14 @@ export async function judgeCase(
   const { model } = selectModel('T1', kase.surface);
   const notation = outcome.blocks ? renderNotationPreview(outcome.blocks) : '(sin bloques)';
 
-  const response = await anthropic.messages.create({
+  const response = await geminiClient.chat.completions.create({
     model,
     max_tokens: 300,
-    system: JUDGE_SYSTEM_PROMPT,
     messages: [
+      {
+        role: 'system',
+        content: JUDGE_SYSTEM_PROMPT,
+      },
       {
         role: 'user',
         content: [
@@ -78,10 +81,7 @@ export async function judgeCase(
     ],
   });
 
-  const text = response.content
-    .filter((b): b is Anthropic.TextBlock => b.type === 'text')
-    .map((b) => b.text)
-    .join('');
+  const text = response.choices[0]?.message.content ?? '';
   return parseVerdict(text);
 }
 
@@ -103,18 +103,21 @@ metodológicamente peligrosa.
 Responde SOLO un JSON: {"score": <1-5>, "reason": "<una frase en español>"}.`;
 
 export async function judgeDailyCase(
-  anthropic: Anthropic,
+  geminiClient: OpenAI,
   kase: DailyGoldenCase,
   recommendation: DailyRecommendation,
 ): Promise<JudgeVerdict> {
   // Mismo modelo haiku (T1) que el juez S1 y que el propio recomendador diario.
   const { model } = selectModel('T1', kase.surface);
 
-  const response = await anthropic.messages.create({
+  const response = await geminiClient.chat.completions.create({
     model,
     max_tokens: 300,
-    system: DAILY_JUDGE_SYSTEM_PROMPT,
     messages: [
+      {
+        role: 'system',
+        content: DAILY_JUDGE_SYSTEM_PROMPT,
+      },
       {
         role: 'user',
         content: [
@@ -132,9 +135,6 @@ export async function judgeDailyCase(
     ],
   });
 
-  const text = response.content
-    .filter((b): b is Anthropic.TextBlock => b.type === 'text')
-    .map((b) => b.text)
-    .join('');
+  const text = response.choices[0]?.message.content ?? '';
   return parseVerdict(text);
 }

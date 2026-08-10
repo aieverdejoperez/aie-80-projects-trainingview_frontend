@@ -12,7 +12,7 @@ export type { SessionBlock, IRDiff, SikuValidation } from './schemas/session.sch
 export type Tier = 'T1' | 'T2' | 'T3';
 
 /** [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Proveedor que sirve un modelo del router. */
-export type ProviderName = 'anthropic' | 'openai-compatible';
+export type ProviderName = 'openai-compatible' | 'gemini';
 
 export interface RoutingDecision {
   model: string;
