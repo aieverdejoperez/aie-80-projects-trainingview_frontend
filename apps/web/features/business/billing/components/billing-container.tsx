@@ -8,6 +8,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useBusinessClientsQuery } from '../../clients/api/queries';
+import { useBusinessServicesQuery } from '../../services/api/queries';
 import {
   BUSINESS_INVOICES_QUERY_KEY,
   useBusinessInvoiceQuery,
@@ -17,8 +19,10 @@ import {
   useRegisterInvoicePaymentMutation,
   useSendInvoiceMutation,
 } from '../api/queries';
+import { useCreateInvoiceMutation } from '../api/queries';
 import { BillingView } from './billing-view';
-import type { InvoiceAction } from './billing-view-props';
+import type { InvoiceAction, NewInvoiceSubmit } from './billing-view-props';
+import { NewInvoiceModal } from './new-invoice-modal';
 
 export function BillingContainer() {
   const queryClient = useQueryClient();
@@ -27,6 +31,8 @@ export function BillingContainer() {
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<InvoiceAction | null>(null);
   const [actionError, setActionError] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createError, setCreateError] = useState(false);
 
   const detailQuery = useBusinessInvoiceQuery(selectedInvoiceId);
 
@@ -108,25 +114,53 @@ export function BillingContainer() {
     setSelectedInvoiceId(invoiceId);
   };
 
+  // Cartera y catálogo: el formulario los necesita para poder asociar la factura a
+  // alguien y traerse el precio de un servicio en vez de teclearlo a mano.
+  const clientsQuery = useBusinessClientsQuery();
+  const servicesQuery = useBusinessServicesQuery();
+  const createInvoice = useCreateInvoiceMutation({
+    onSuccess: () => {
+      setCreateOpen(false);
+      setCreateError(false);
+    },
+    onError: () => setCreateError(true),
+  });
+
   const handleCreate = () => {
-    // Emisión de factura: el flujo completo llega con el mockup. La analítica
-    // (business.invoices.create) ya la emite el <Button> del view.
+    setCreateError(false);
+    setCreateOpen(true);
+  };
+
+  const handleSubmitInvoice = (draft: NewInvoiceSubmit) => {
+    setCreateError(false);
+    createInvoice.mutate(draft);
   };
 
   return (
-    <BillingView
-      invoices={data?.invoices ?? []}
-      loading={isPending}
-      error={isError}
-      onCreate={handleCreate}
-      selectedInvoiceId={selectedInvoiceId}
-      onSelectInvoice={handleSelectInvoice}
-      detail={detailQuery.data ?? null}
-      detailLoading={selectedInvoiceId !== null && detailQuery.isPending}
-      detailError={detailQuery.isError}
-      pendingAction={pendingAction}
-      actionError={actionError}
-      onInvoiceAction={handleInvoiceAction}
-    />
+    <>
+      <BillingView
+        invoices={data?.invoices ?? []}
+        loading={isPending}
+        error={isError}
+        onCreate={handleCreate}
+        selectedInvoiceId={selectedInvoiceId}
+        onSelectInvoice={handleSelectInvoice}
+        detail={detailQuery.data ?? null}
+        detailLoading={selectedInvoiceId !== null && detailQuery.isPending}
+        detailError={detailQuery.isError}
+        pendingAction={pendingAction}
+        actionError={actionError}
+        onInvoiceAction={handleInvoiceAction}
+      />
+      <NewInvoiceModal
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        clients={clientsQuery.data?.clients ?? []}
+        services={servicesQuery.data?.services ?? []}
+        submitting={createInvoice.isPending}
+        submitError={createError}
+        onSubmit={handleSubmitInvoice}
+      />
+    </>
   );
 }

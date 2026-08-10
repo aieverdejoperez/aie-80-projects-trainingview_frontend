@@ -1,3 +1,4 @@
+import type { CreateInvoiceRequest } from '../api/contracts/invoice-draft.contract';
 // billing-view-props.ts — contrato visual de la pantalla business/billing (R032).
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin
 // pisar el contrato.
@@ -36,3 +37,6 @@ export interface BillingViewProps {
   actionError: boolean;
   onInvoiceAction: (action: InvoiceAction, invoiceId: string) => void;
 }
+
+/** Lo que emite el modal de nueva factura. Es el cuerpo del POST, ya validado por forma. */
+export type NewInvoiceSubmit = CreateInvoiceRequest;

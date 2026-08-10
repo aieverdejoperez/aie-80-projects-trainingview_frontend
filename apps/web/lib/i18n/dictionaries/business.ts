@@ -238,6 +238,32 @@ export type BusinessDict = {
     action_rectify: string;
     action_error: string;
     no_delete_note: string;
+    recurrence_one_off: string;
+    recurrence_monthly: string;
+    recurrence_quarterly: string;
+    recurrence_yearly: string;
+    form_client: string;
+    form_no_clients: string;
+    form_service: string;
+    form_service_hint: string;
+    form_service_none: string;
+    form_concept: string;
+    form_concept_placeholder: string;
+    form_quantity: string;
+    form_unit_price: string;
+    form_vat: string;
+    form_withholding: string;
+    form_recurrence: string;
+    form_recurrence_hint: string;
+    form_due: string;
+    form_due_now: string;
+    form_due_days: string;
+    form_notes: string;
+    form_error: string;
+    form_issue_hint: string;
+    form_save_draft: string;
+    form_issue: string;
+    form_submitting: string;
   };
   marketing: {
     referral_code_title: string;
@@ -479,6 +505,32 @@ const es: BusinessDict = {
     action_error: 'No se pudo completar la acción. Reintenta en unos segundos.',
     no_delete_note:
       'Una factura emitida no se borra ni se edita: se corrige emitiendo una rectificativa.',
+    recurrence_one_off: 'Cobro único',
+    recurrence_monthly: 'Mensual',
+    recurrence_quarterly: 'Trimestral',
+    recurrence_yearly: 'Anual',
+    form_client: 'Cliente',
+    form_no_clients: 'Aún no tienes clientes',
+    form_service: 'Servicio del catálogo',
+    form_service_hint: 'Rellena el concepto, el precio y la periodicidad. Luego puedes cambiarlos.',
+    form_service_none: 'Sin servicio (concepto libre)',
+    form_concept: 'Concepto',
+    form_concept_placeholder: 'Ej. Coaching mensual · agosto',
+    form_quantity: 'Cantidad',
+    form_unit_price: 'Precio unidad (€)',
+    form_vat: 'IVA',
+    form_withholding: 'Retención IRPF',
+    form_recurrence: 'Periodicidad del cobro',
+    form_recurrence_hint: 'Si es recurrente, ésta es la primera de la serie.',
+    form_due: 'Vencimiento',
+    form_due_now: 'Al emitir',
+    form_due_days: 'días',
+    form_notes: 'Notas para el cliente',
+    form_error: 'No se pudo crear la factura. Inténtalo otra vez.',
+    form_issue_hint: 'Un borrador se puede editar y borrar; una factura emitida sólo se rectifica.',
+    form_save_draft: 'Guardar borrador',
+    form_issue: 'Emitir factura',
+    form_submitting: 'Emitiendo…',
   },
   marketing: {
     referral_code_title: 'Código de referido',
