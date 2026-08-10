@@ -14,9 +14,6 @@ import type { PerformancePeriodId, SportSlug } from '@/lib/data/performance-mock
 /** Pestañas de la pantalla performance. */
 export type PerformanceTabId = 'performance' | 'zones' | 'goals' | 'achievements';
 
-/** Estado del fetch del contrato GET performance/summary (capa API-ready). */
-export type PerformanceApiSync = 'loading' | 'ready' | 'error';
-
 export interface PerformanceViewProps {
   /** Pestaña activa (rendimiento/zonas/objetivos/logros). */
   tab: PerformanceTabId;
@@ -26,10 +23,9 @@ export interface PerformanceViewProps {
   period: PerformancePeriodId;
   /** Comparación con el período anterior activada. */
   compare: boolean;
-  /** Estado del contrato GET performance/summary (MSW en dev, backend real con flag). */
-  apiSync: PerformanceApiSync;
-  /** Nº de KPIs devueltos por el contrato (señal de salud de la sincronización). */
-  apiKpiCount: number;
+  // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
+  // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
+  // El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.
 
   /** Cambia de pestaña. */
   onTabChange: (tab: PerformanceTabId) => void;

@@ -13,6 +13,7 @@ import { compliancePct } from '../lib/athlete-health';
 import {
   assignPlanHref,
   athleteHref,
+  invoicesHref,
   nextMondayISO,
   reportHref,
   scheduleHref,
@@ -20,6 +21,7 @@ import {
 } from '../lib/athlete-links';
 import { AthleteGroupDetailView } from './athlete-group-detail-view';
 import type { MemberSort } from './athlete-group-detail-view-props';
+import { AthleteGroupSettingsDialog } from './athlete-group-settings-dialog';
 import { AthleteInviteDialog } from './athlete-invite-dialog';
 import type { WeekRange } from './athletes-view-props';
 
@@ -41,6 +43,14 @@ export interface AthleteGroupDetailContainerProps {
   onMessageAthlete?: (athleteId: string) => void;
   isMessageBusy?: boolean;
   messageError?: boolean;
+  /**
+   * Abre el MURO del grupo. Se inyecta desde la capa de composición igual que
+   * `onMessageAthlete` (guard B1) porque también acaba en `POST messaging/threads`,
+   * pero con `{ groupId }` en vez de `{ participantId }`.
+   */
+  onMessageGroup?: (groupId: string) => void;
+  isGroupMessageBusy?: boolean;
+  groupMessageError?: boolean;
 }
 
 export function AthleteGroupDetailContainer({
@@ -48,12 +58,16 @@ export function AthleteGroupDetailContainer({
   onMessageAthlete,
   isMessageBusy = false,
   messageError = false,
+  onMessageGroup,
+  isGroupMessageBusy = false,
+  groupMessageError = false,
 }: AthleteGroupDetailContainerProps) {
   const query = useAthleteGroupDetailQuery(groupId);
   const [sort, setSort] = useState<MemberSort>('volume');
   const [search, setSearch] = useState('');
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const now = useMemo(() => new Date(), []);
 
   const all = query.data?.members ?? [];
@@ -152,9 +166,16 @@ export function AthleteGroupDetailContainer({
         assignPlanHref={assignPlanHref}
         scheduleHref={(id) => scheduleHref(id, now.toISOString().slice(0, 10))}
         reportHref={reportHref}
+        invoicesHref={invoicesHref}
         onMessageAthlete={onMessageAthlete ?? null}
         isMessageBusy={isMessageBusy}
         messageError={messageError}
+        onMessageGroup={onMessageGroup ? () => onMessageGroup(groupId) : null}
+        isGroupMessageBusy={isGroupMessageBusy}
+        groupMessageError={groupMessageError}
+        // Los ajustes son del PROPIETARIO. Si no lo eres el botón no se pinta: es más
+        // honesto que ofrecerlo y contestar 403 cuando ya has escrito el nombre nuevo.
+        onOpenSettings={query.data?.membership === 'owner' ? () => setSettingsOpen(true) : null}
         onChangeMemberWeekCount={setMemberWeekCount}
         onToggleMember={toggleMember}
         onChangeSort={setSort}
@@ -169,6 +190,11 @@ export function AthleteGroupDetailContainer({
         onClose={() => setInviteOpen(false)}
         groups={query.data ? [query.data] : []}
         initialGroupId={groupId}
+      />
+      <AthleteGroupSettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        group={query.data ?? null}
       />
     </>
   );

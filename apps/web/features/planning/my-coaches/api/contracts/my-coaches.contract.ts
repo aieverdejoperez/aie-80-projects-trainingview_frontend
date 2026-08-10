@@ -34,6 +34,7 @@
 // invitación pendiente no tiene `since`; una relación viva no tiene `endedAtUtc`).
 
 import { apiClient } from '@/lib/api/client';
+import { AccessScopeSchema } from '@/shared/permissions';
 import { z } from 'zod';
 
 // ─── Enum del estado de la relación atleta↔coach ───────────────────
@@ -61,6 +62,38 @@ export type CoachAccess = z.infer<typeof CoachAccessSchema>;
 /** Claves de `access`, para pintar la lista de permisos sin escribirla a mano. */
 export const COACH_ACCESS_KEYS = ['plan', 'activities', 'metrics', 'health'] as const;
 export type CoachAccessKey = (typeof COACH_ACCESS_KEYS)[number];
+
+/**
+ * A QUÉ se invita al coach. Mismo vocabulario que `RequestTarget` de la feature de
+ * atletas —`kind` + el id de aquello a lo que se entra— aplicado a este lado: allí el
+ * contenedor es un grupo, aquí es una temporada.
+ *
+ * POR QUÉ HACÍA FALTA. Se invitaba a un coach indicando deportes, permisos y un mensaje,
+ * y la persona invitada NO QUEDABA LIGADA A NADA: al aceptar no había dónde caer. Un
+ * atleta con tres temporadas —la de triatlón, la de fuerza, la del año pasado— no podía
+ * decir cuál iba a entrenar ese coach, y el coach al entrar no sabía qué mirar.
+ *
+ *  · `coaching` — todo mi entrenamiento: las temporadas de ahora y las que vengan. Es lo
+ *    que se quiere con el entrenador principal.
+ *  · `season`   — UNA temporada concreta. Es lo que se quiere con el preparador de
+ *    fuerza o con quien entra sólo para un bloque.
+ *
+ * `seasonName` viaja además del id para que la confirmación y la lista de invitaciones
+ * pendientes puedan decir a qué invitaste sin volver a pedir la lista de temporadas.
+ */
+export const CoachInvitationTargetSchema = z
+  .object({
+    kind: z.enum(['coaching', 'season']),
+    /** Obligatorio cuando `kind` es `season`; ignorado si no. */
+    seasonId: z.string().min(1).nullable().default(null),
+    seasonName: z.string().min(1).nullable().default(null),
+  })
+  .strict()
+  .refine((target) => target.kind !== 'season' || Boolean(target.seasonId), {
+    message: 'Una invitación a una temporada tiene que decir a qué temporada',
+    path: ['seasonId'],
+  });
+export type CoachInvitationTarget = z.infer<typeof CoachInvitationTargetSchema>;
 
 // ─── Coach del atleta ──────────────────────────────────────────────
 export const CoachSchema = z
@@ -93,6 +126,12 @@ export const CoachSchema = z
     expiresAtUtc: z.string().datetime({ offset: true }).optional(),
     /** Correo al que se envió la invitación. Sólo en `invited`. */
     email: z.string().email().optional(),
+    /**
+     * A qué se le invitó (o qué entrena). `.optional()` para que las relaciones antiguas
+     * del backend sigan parseando; cuando falta, la pantalla dice "todo mi entrenamiento",
+     * que es lo que significaba no declarar nada.
+     */
+    target: CoachInvitationTargetSchema.optional(),
   })
   .strict();
 export type Coach = z.infer<typeof CoachSchema>;
@@ -114,6 +153,25 @@ export const CoachRequestSchema = z
     mutualCount: z.number().int().nonnegative(),
     /** Ciudad, para saber si puede verte en persona. */
     city: z.string().nullable(),
+    /**
+     * QUÉ ACCESO PIDE. Es el hueco más grave que había en esta pantalla: aceptar la
+     * solicitud de un coach le daba acceso a tu plan y a tus actividades sin que en
+     * ningún momento se dijera qué se estaba concediendo — el mock lo fijaba a mano en
+     * `{plan, activities}` y la interfaz no lo mencionaba.
+     *
+     * Ahora la solicitud DECLARA lo que pide y la pantalla lo enseña junto al botón de
+     * aceptar, que es donde se consiente. Lo que se acepta es esto, ni más ni menos: el
+     * servidor crea la concesión con exactamente estos ámbitos (`origin: 'request'`).
+     *
+     * `.default([])` = "no pide nada", que es la suposición segura para las solicitudes
+     * que el backend antiguo no marque.
+     */
+    requestedScopes: z.array(AccessScopeSchema).default([]),
+    /**
+     * Caducidad de la solicitud. `null` = no caduca — y hoy NINGUNA caduca, que es
+     * justamente lo que este campo permite empezar a arreglar.
+     */
+    expiresAtUtc: z.string().datetime({ offset: true }).nullable().default(null),
   })
   .strict();
 export type CoachRequest = z.infer<typeof CoachRequestSchema>;
@@ -140,7 +198,18 @@ export const InviteCoachRequestSchema = z
     email: z.string().email(),
     /** Disciplinas que le pido que entrene. Al menos una. */
     sports: z.array(z.string()).min(1),
-    /** Acceso que se le concede de entrada; luego se ajusta desde la ficha. */
+    /** DÓNDE aterriza al aceptar. Ver `CoachInvitationTargetSchema`. */
+    target: CoachInvitationTargetSchema,
+    /**
+     * Acceso que se le concede de entrada; luego se ajusta desde la ficha.
+     *
+     * ⚠️ BACKEND: aceptar la invitación es el momento en que se OTORGA. El servidor debe
+     * crear entonces la concesión correspondiente (`POST access/grants` con
+     * `origin: 'invitation'`, `originRef` = id de esta invitación y `scopes` = estos
+     * cuatro booleanos traducidos al vocabulario de `shared/permissions`), y ligarla al
+     * `target`: con `kind: 'season'` el acceso al plan alcanza SÓLO esa temporada.
+     * Sin eso, "Plan" concede el plan de todas y el selector de destino es decorativo.
+     */
     access: CoachAccessSchema,
     message: z.string().optional(),
   })

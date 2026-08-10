@@ -18,6 +18,7 @@ import { compliancePct } from '../lib/athlete-health';
 import {
   assignPlanHref,
   groupHref,
+  invoicesHref,
   nextMondayISO,
   reportHref,
   scheduleHref,
@@ -217,6 +218,7 @@ export function AthletesContainer({
         // precarga el modal no puede caer en otro día que la tira semanal de al lado.
         scheduleHref={(athleteId) => scheduleHref(athleteId, now.toISOString().slice(0, 10))}
         reportHref={reportHref}
+        invoicesHref={invoicesHref}
         onMessageAthlete={onMessageAthlete ?? null}
         isMessageBusy={isMessageBusy}
         messageError={messageError}

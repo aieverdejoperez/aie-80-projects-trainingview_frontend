@@ -59,6 +59,15 @@
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
+  /* Fondos semánticos. Existen para que un aviso NO se pinte sobre el gris de sistema:
+     un banner de riesgo y una etiqueta neutra sobre --color-surface-inset se ven igual,
+     así que el color deja de significar nada. Son el tono claro de cada semántico, con
+     contraste suficiente para llevar encima su propio --color-danger/warn/success/info. */
+  --color-danger-soft: oklch(95.5% 0.028 22);
+  --color-warn-soft: oklch(96% 0.045 80);
+  --color-success-soft: oklch(95.5% 0.04 150);
+  --color-info-soft: oklch(96% 0.033 237);
+
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
@@ -68,6 +77,20 @@
   --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
   --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+  /* Tiers de insignia de logro (R016 · pestaña Logros). Estaban escritos a mano dentro
+     del componente, que es donde los colores del producto se pierden: aquí se ven, se
+     comparan entre sí y se pueden cambiar desde el tema. El `-ring` es el mismo color
+     al 30 %, que es el halo que rodea la medalla desbloqueada. */
+  --color-tier-unique: oklch(70% 0.12 250);
+  --color-tier-unique-ring: oklch(70% 0.12 250 / 0.3);
+  --color-tier-bronze: oklch(58% 0.1 50);
+  --color-tier-bronze-ring: oklch(58% 0.1 50 / 0.3);
+  --color-tier-silver: oklch(75% 0.02 250);
+  --color-tier-silver-ring: oklch(75% 0.02 250 / 0.3);
+  --color-tier-gold: oklch(78% 0.13 90);
+  --color-tier-gold-ring: oklch(78% 0.13 90 / 0.3);
+  --color-tier-diamond: oklch(75% 0.1 200);
+  --color-tier-diamond-ring: oklch(75% 0.1 200 / 0.3);
   /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
   --color-planning-pill: oklch(47% 0.277 264);

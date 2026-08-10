@@ -41,6 +41,8 @@ export const athleteInvitationsHandlers = [
     const body = (await request.json()) as {
       identifier?: string;
       target?: { kind?: 'coaching' | 'group'; groupId?: string | null };
+      requestedScopes?: string[];
+      expiresAtUtc?: string | null;
       message?: string | null;
     };
 
@@ -92,6 +94,10 @@ export const athleteInvitationsHandlers = [
         message: body.message ?? null,
         mutuals: [],
         activityLabel: null,
+        // El acceso pedido VIAJA DE VUELTA: es lo que la persona invitada verá antes de
+        // aceptar, y lo que el servidor convertirá en concesión cuando acepte.
+        requestedScopes: body.requestedScopes ?? [],
+        expiresAtUtc: body.expiresAtUtc ?? null,
       },
       { status: 201 },
     );

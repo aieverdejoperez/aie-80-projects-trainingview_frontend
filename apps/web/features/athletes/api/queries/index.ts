@@ -13,4 +13,5 @@ export {
   useAthletesQuery,
   useDecideAthleteRequestMutation,
   useSendAthleteInvitationMutation,
+  useUpdateAthleteGroupMutation,
 } from './use-athletes';

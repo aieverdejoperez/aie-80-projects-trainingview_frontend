@@ -6,11 +6,16 @@
 // (solicitudes) eran el MISMO gesto y los tres no hacían nada. Aquí hay uno solo: los tres
 // abren este diálogo y sólo cambia con qué destino viene precargado.
 //
-// DOS DECISIONES QUE NO SON DE MAQUETACIÓN
+// TRES DECISIONES QUE NO SON DE MAQUETACIÓN
 //
 // · "Añadir atleta" no añade un atleta: manda una INVITACIÓN. Nadie entra en el roster de
 //   otro sin aceptar, así que el botón no puede prometer un alta inmediata. El título, el
 //   verbo del botón y la confirmación lo dicen los tres igual.
+// · SE DICE QUÉ ACCESO SE PIDE, y aceptar es el momento en que se concede. Invitar a
+//   alguien a entrenar contigo es pedirle que te deje ver su plan, sus actividades, sus
+//   umbrales o su salud; hasta ahora eso no aparecía por ningún sitio y el entrenador
+//   pasaba a verlo todo sin que nadie hubiera consentido nada. La SALUD sale apagada:
+//   el permiso más sensible se marca a mano, nunca por omisión.
 // · LOS CUATRO RECHAZOS SE CUENTAN POR SEPARADO —no existe, ya le invitaste, ya entrena
 //   contigo, eres tú—. Cada uno tiene una salida distinta: en el primero se corrige el
 //   correo, en el segundo se espera, en el tercero no hay nada que hacer. Un "algo ha ido
@@ -19,9 +24,15 @@
 // Radix Dialog trae el foco atrapado y Escape; el resto es del diseño de la app: botones
 // sin color salvo el de confirmar, que es el único primario de la pantalla.
 
-import { ATHLETES_DICTIONARIES } from '@/lib/i18n/dictionaries/athletes';
+import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import {
+  ACCESS_SCOPES,
+  type AccessScope,
+  DEFAULT_ACCESS_SCOPES,
+  isSensitiveScope,
+} from '@/shared/permissions';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Check, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -30,6 +41,8 @@ import type { InviteCandidate } from '../api/contracts/athlete-invite-candidates
 import type { AthleteGroup } from '../api/contracts/athletes.contract';
 import { useSendAthleteInvitationMutation } from '../api/queries';
 import { AthleteInviteSearch } from './athlete-invite-search';
+
+type InviteDict = AthletesDict['invite'];
 
 export interface AthleteInviteDialogProps {
   open: boolean;
@@ -63,6 +76,7 @@ export function AthleteInviteDialog({
   const [kind, setKind] = useState<'coaching' | 'group'>(initialGroupId ? 'group' : 'coaching');
   const [groupId, setGroupId] = useState<string | null>(initialGroupId);
   const [message, setMessage] = useState('');
+  const [scopes, setScopes] = useState<AccessScope[]>([...DEFAULT_ACCESS_SCOPES]);
   const [touched, setTouched] = useState(false);
   /** Buzón del manejador de Escape del buscador. Ver `AthleteInviteSearchProps`. */
   const escapeHandlerRef = useRef<(() => boolean) | null>(null);
@@ -74,6 +88,7 @@ export function AthleteInviteDialog({
     setIdentifier('');
     setPicked(null);
     setMessage('');
+    setScopes([...DEFAULT_ACCESS_SCOPES]);
     setTouched(false);
     setKind(initialGroupId ? 'group' : 'coaching');
     setGroupId(initialGroupId);
@@ -88,6 +103,7 @@ export function AthleteInviteDialog({
     invitar.mutate({
       identifier: identifier.trim(),
       target: { kind, groupId: kind === 'group' ? groupId : null },
+      requestedScopes: scopes,
       message: message.trim() || null,
     });
   };
@@ -189,6 +205,36 @@ export function AthleteInviteDialog({
                   </Campo>
                 )}
 
+                {/* QUÉ SE PIDE. Va antes del mensaje porque es parte de la petición, no
+                    un detalle: lo que la otra persona va a leer y decidir. */}
+                <Campo label={t.access_label}>
+                  <div className="flex flex-col gap-1.5">
+                    {ACCESS_SCOPES.map((scope) => (
+                      <Ambito
+                        key={scope}
+                        scope={scope}
+                        activo={scopes.includes(scope)}
+                        t={t}
+                        onToggle={() =>
+                          setScopes((prev) =>
+                            prev.includes(scope)
+                              ? prev.filter((s) => s !== scope)
+                              : [...prev, scope],
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                  <span className="text-2xs text-[color:var(--color-text-muted)]">
+                    {t.access_hint}
+                  </span>
+                  {/* Y a dónde aterriza: una invitación que no dice a dónde lleva no es
+                      una invitación. */}
+                  <span className="text-2xs text-[color:var(--color-text-muted)]">
+                    {kind === 'group' ? t.landing_hint_group : t.landing_hint_coaching}
+                  </span>
+                </Campo>
+
                 <Campo label={t.message_label}>
                   <textarea
                     value={message}
@@ -244,6 +290,77 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
       </span>
       {children}
     </label>
+  );
+}
+
+/**
+ * Un ámbito de acceso: casilla, nombre y QUÉ CONCEDE. La explicación no es ayuda
+ * opcional — "Salud" a secas no dice que ahí dentro están el peso, el sueño y las
+ * lesiones, y sin saberlo nadie puede pedir ni conceder de verdad.
+ *
+ * Los ámbitos sensibles llevan además su marca: son categoría especial y el backend
+ * registra quién los lee (`GET access/grants/{id}/audit`).
+ */
+function Ambito({
+  scope,
+  activo,
+  t,
+  onToggle,
+}: {
+  scope: AccessScope;
+  activo: boolean;
+  t: InviteDict;
+  onToggle: () => void;
+}) {
+  const titulo = {
+    plan: t.access_plan,
+    activities: t.access_activities,
+    metrics: t.access_metrics,
+    health: t.access_health,
+  }[scope];
+  const hint = {
+    plan: t.access_plan_hint,
+    activities: t.access_activities_hint,
+    metrics: t.access_metrics_hint,
+    health: t.access_health_hint,
+  }[scope];
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={activo}
+      onClick={onToggle}
+      className={cn(
+        'flex w-full items-start gap-2.5 rounded-[10px] border px-3 py-2 text-left transition-colors',
+        activo
+          ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-inset)]'
+          : 'border-[color:var(--color-border)] hover:border-[color:var(--color-label)]',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[4px] border',
+          activo
+            ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+            : 'border-[color:var(--color-border)]',
+        )}
+      >
+        {activo && <Check size={11} strokeWidth={3} />}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-1.5 text-xs font-bold text-[color:var(--color-text-strong)]">
+          {titulo}
+          {isSensitiveScope(scope) && (
+            <span className="rounded-full bg-[color:var(--color-warn-soft,var(--color-surface-muted))] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-muted)]">
+              {t.access_sensitive}
+            </span>
+          )}
+        </span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>
+      </span>
+    </button>
   );
 }
 

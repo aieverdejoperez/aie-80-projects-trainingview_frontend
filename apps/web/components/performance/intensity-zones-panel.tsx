@@ -1,88 +1,115 @@
 'use client';
 
-// intensity-zones-panel.tsx — zonas de intensidad REALES, editables y persistidas.
+// intensity-zones-panel.tsx — «Configuración de zonas de intensidad» (Figma 19742:38).
 //
 // Vive en `components/` (capa de composición) y no dentro de `features/performance`
 // porque cablea OTRA feature: los datos son de `features/user-profile`
-// (GET/PUT /users/me/sports/{sportProfileId}/zones) y la regla B1 prohíbe el import
-// cruzado entre features. Mismo patrón que components/monitoring/siku-monitoring-chat.
+// (GET/PUT/POST/DELETE /users/me/sports/{sportProfileId}/zones…) y la regla B1
+// prohíbe el import cruzado entre features. Mismo patrón que
+// components/monitoring/siku-monitoring-chat.
 //
-// ── REDISEÑO (Figma 19742:38 «ZONAS · Configuración de zonas de intensidad») ──
-// El diseño PIVOTA la tabla: antes había una sección por métrica con una fila por
-// zona; ahora hay UNA fila por zona y UNA COLUMNA por métrica, con edición inline
-// del rango (DESDE → HASTA) dentro de cada celda y un guardado explícito al pie.
-// Ese giro es el valor real del rediseño: un entrenador compara Z3 en pulso y en
-// potencia de un vistazo, que es como se leen las zonas en la vida real.
+// ── QUÉ ES ────────────────────────────────────────────────────────────────────
+// Un MODAL a pantalla completa, no una tarjeta incrustada: el diseño lo dibuja como
+// overlay de 1120 px con su propia cabecera, su regla, su tabla, su pie y su ✕. Su
+// disparador vive en la pestaña «Zonas y perfil» de performance-view.
 //
-// Lo que el diseño pide y el BACKEND NO puede dar hoy — se OMITE en vez de pintar
-// botones decorativos (misma doctrina que ya regía este panel):
-//  · «Añadir zona» / papelera: no existen POST ni DELETE de zonas. Solo hay PUT de
-//    una zona existente. Un botón que no persiste es peor que ningún botón.
-//  · «+ Subzona» y las letras A/B/C: el modelo del backend es (metricCode,
-//    zoneNumber) — `zoneNumber` es un entero y no hay concepto de subzona. La
-//    estructura de datos de aquí ya agrupa por zona, así que si el backend añade
-//    subzonas la tabla las absorbe sin rediseño.
-//  · Columna «Factor de carga»: el glosario es explícito y el contrato lo repite
-//    (Z4 en zones.contract.ts) — la carga es SIEMPRE derivada y jamás se persiste.
-//    Inventar aquí un campo persistido la contradiría.
-// Las columnas salen de las métricas que DEVUELVE el backend, no de las cuatro
-// fijas del mockup: si un deporte solo tiene pulso y potencia, salen dos columnas.
+// La tabla está PIVOTADA: una fila por SUBZONA y una columna por MÉTRICA (factor de
+// carga, pulso, potencia, velocidad). Un entrenador compara Z3 en pulso y en potencia
+// de un vistazo, que es como se leen las zonas en la vida real. Las filas se agrupan
+// bajo una BANDA por zona con su pastilla de color y su recuento de subzonas.
+//
+// ── LAS LETRAS SE PONEN SOLAS ─────────────────────────────────────────────────
+// A/B/C no son un dato: son una función de la posición (`subzoneLabel` en el
+// contrato). Una zona con una sola subzona se muestra «Z1»; al añadir la segunda,
+// las dos pasan a «Z1A» y «Z1B» sin que nadie renombre nada, y al borrar una vuelven
+// a ser «Z1». El backend guarda `subzoneIndex`, jamás la letra (Z6 del contrato).
+//
+// ── FRONTEND-FIRST ────────────────────────────────────────────────────────────
+// Alta/baja de zona, subzonas, la métrica «factor de carga» y el guardado en lote
+// NO existen todavía en el backend. Aquí NO se recortan: se construyen contra el
+// contrato declarado en `zones.contract.ts` y servido por los handlers MSW, que son
+// su especificación ejecutable. El encargo para backend está en
+// `apps/web/docs/specs/ZONES_BACKEND_ALIGNMENT.md`.
 //
 // Decisiones que conviene no deshacer sin leer antes:
-//  · El PUT devuelve el SET COMPLETO ya persistido (ver Z1 en zones.contract.ts). La
-//    mutación siembra la caché con esa respuesta: lo que ves tras guardar viene de la
-//    base de datos, no de un optimismo local.
-//  · «Guardar zonas» = N PUT secuenciales (uno por zona tocada), porque no existe un
-//    endpoint de guardado en lote. Secuencial y no en paralelo a propósito: cada PUT
-//    devuelve la lista completa y dos respuestas concurrentes se pisarían en caché.
-//  · El PUT exige `zoneName` y `zoneColorHex` no vacíos aunque solo cambie el rango:
-//    se reenvían tal cual venían del servidor. Por eso el panel ya no edita nombre ni
-//    color — el diseño los saca de la tabla y el color de la pastilla pasa a los
-//    tokens `--color-zone-N`, que son la paleta de zona del producto.
-//  · Los errores son ESTADO (por fila y de carga), nunca excepciones que tumben la
-//    pantalla — CLAUDE.md §3: un 500 del backend no puede dejar la vista en blanco.
-//  · El label humano de la métrica ('hr' → "Frecuencia cardiaca") se resuelve aquí:
-//    el AppApi no expone hoy ningún catálogo de métricas para el producto
-//    (sports-catalog solo publica /metrics/volume). Código desconocido → se muestra
-//    el propio código, sin inventar traducción ni unidad.
+//  · TODOS los verbos devuelven el SET COMPLETO ya persistido (Z1 del contrato). Las
+//    mutaciones siembran la caché con esa respuesta: lo que ves tras guardar —o tras
+//    añadir o borrar— viene de la base de datos, no de un optimismo local.
+//  · EDITAR es diferido (borrador local + «Guardar zonas» en lote); la ESTRUCTURA
+//    —añadir zona, añadir subzona, borrar fila— viaja al instante. Diferir la
+//    estructura obligaría a inventar ids de filas que aún no existen y a resolver
+//    conflictos contra la renumeración del servidor: mucho riesgo para cero ganancia.
+//  · Los borradores sobreviven a un cambio de estructura porque van indexados por
+//    `zoneId`, que es estable; solo se podan los de las filas que dejan de existir.
+//  · Solapes y rangos invertidos son AVISO, no bloqueo — lo dice el pie del diseño.
+//    El backend tampoco impone la invariante (Z3 del contrato) y bloquear aquí lo
+//    que allí se acepta deja al entrenador sin poder guardar un estado legítimo.
+//  · Los errores son ESTADO, nunca excepciones que tumben la pantalla — CLAUDE.md §3.
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import {
-  type UpdateIntensityZoneRequest,
+  type SaveZonesBatchRequest,
   type UserIntensityZone,
   type UserSportProfile,
   pickDefaultSportProfile,
+  subzoneLabel,
+  useCreateSubzoneMutation,
+  useCreateZoneGroupMutation,
+  useDeleteSubzoneMutation,
+  useDeleteZoneGroupMutation,
+  useSaveZonesBatchMutation,
   useSportProfilesQuery,
   useSportZonesQuery,
-  useUpdateSportZoneMutation,
 } from '@/features/user-profile';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { AlertCircle, Check, Loader2, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-// ─── Helpers de dominio ──────────────────────────────────────────────────────
+type ZonesDict = (typeof PERFORMANCE_DICTIONARIES)['es'];
 
-/** Etiquetas conocidas; lo demás se muestra con su código crudo (no se inventa). */
-const METRIC_LABELS: Record<string, string> = {
-  hr: 'Frecuencia cardiaca',
-  heart_rate: 'Frecuencia cardiaca',
-  power: 'Potencia',
-  pace: 'Ritmo',
-  pace_100m: 'Ritmo /100 m',
-  speed: 'Velocidad',
-  cadence: 'Cadencia',
-  rpe: 'RPE',
+// ─── Métricas ────────────────────────────────────────────────────────────────
+
+/**
+ * Orden de columnas del diseño: factor de carga → pulso → potencia → velocidad. El
+ * backend ordena por `metricCode` ALFABÉTICAMENTE, que deja 'hr' detrás de 'cadence'
+ * y delante de 'pace': legible para una máquina, absurdo para un entrenador.
+ */
+const METRIC_ORDER = [
+  'load_factor',
+  'hr',
+  'heart_rate',
+  'power',
+  'speed',
+  'pace',
+  'pace_100m',
+  'cadence',
+  'rpe',
+];
+
+/** Claves de diccionario por métrica. Sin entrada = se muestra el código crudo. */
+const METRIC_DICT_KEYS: Record<string, keyof ZonesDict> = {
+  load_factor: 'zones_metric_load_factor',
+  hr: 'zones_metric_hr',
+  heart_rate: 'zones_metric_hr',
+  power: 'zones_metric_power',
+  speed: 'zones_metric_speed',
+  pace: 'zones_metric_pace',
+  pace_100m: 'zones_metric_pace_100m',
+  cadence: 'zones_metric_cadence',
+  rpe: 'zones_metric_rpe',
 };
 
 /**
  * Unidad de cada métrica, tal y como la pinta la cabecera de columna del diseño
- * (ppm, W, km/h…). Sin entrada = sin unidad: preferimos una columna sin sufijo a
- * una unidad inventada que el entrenador lea como verdad.
+ * (uds, ppm, W, km/h). Sin entrada = sin unidad: preferimos una columna sin sufijo a
+ * una unidad inventada que el entrenador lea como verdad. No van por i18n: 'ppm' y
+ * 'W' son símbolos, no copy.
  */
 const METRIC_UNITS: Record<string, string> = {
+  load_factor: 'uds',
   hr: 'ppm',
   heart_rate: 'ppm',
   power: 'W',
@@ -92,15 +119,9 @@ const METRIC_UNITS: Record<string, string> = {
   cadence: 'rpm',
 };
 
-/**
- * Orden de columnas del diseño (pulso → potencia → velocidad → ritmo…). El backend
- * ordena por `metricCode` ALFABÉTICAMENTE, que deja 'hr' detrás de 'cadence' y
- * delante de 'pace': legible para una máquina, absurdo para un entrenador.
- */
-const METRIC_ORDER = ['hr', 'heart_rate', 'power', 'speed', 'pace', 'pace_100m', 'cadence', 'rpe'];
-
-function metricLabel(metricCode: string): string {
-  return METRIC_LABELS[metricCode] ?? metricCode;
+function metricLabel(metricCode: string, dict: ZonesDict): string {
+  const key = METRIC_DICT_KEYS[metricCode];
+  return key ? dict[key] : metricCode;
 }
 
 function metricUnit(metricCode: string): string | null {
@@ -114,8 +135,8 @@ function sportProfileLabel(sport: UserSportProfile): string {
 /**
  * Paleta de zona del producto (tokens `--color-zone-1..5`, ya alineados con el Figma:
  * Z1 verde, Z2 ámbar, Z3 naranja, Z4 rojo, Z5 morado). Fuera de ese rango — Z0 y
- * cualquier zona que el backend numere por encima de 5 — pastilla neutra: es mejor
- * un gris honesto que reciclar un color que en el resto del producto significa otra
+ * cualquier zona que el backend numere por encima de 5 — pastilla neutra: es mejor un
+ * gris honesto que reciclar un color que en el resto del producto significa otra
  * intensidad.
  */
 function zonePillStyle(zoneNumber: number): React.CSSProperties {
@@ -127,23 +148,34 @@ function zonePillStyle(zoneNumber: number): React.CSSProperties {
   };
 }
 
-// ─── Pivote: filas = zona, columnas = métrica ────────────────────────────────
+// ─── Pivote: grupos de zona → filas de subzona → celdas por métrica ──────────
 
-/** Una fila de la tabla: la zona N con su celda por métrica (puede faltar alguna). */
-interface ZoneRowModel {
+/** Una fila de la tabla: la subzona `subzoneIndex` de la zona `zoneNumber`. */
+export interface SubzoneRowModel {
   zoneNumber: number;
-  /** Nombre humano de la zona. El backend lo guarda POR MÉTRICA y pueden diferir
-   *  ("Recuperación" en pulso, "Recuperación activa" en potencia): se muestra el de
-   *  la primera columna, que es la métrica más representativa del deporte. */
-  zoneName: string;
+  subzoneIndex: number;
+  /** «Z1», «Z1A»… — derivado, nunca persistido (Z6 del contrato). */
+  label: string;
   cells: Record<string, UserIntensityZone | undefined>;
 }
 
-interface PivotedZones {
-  metrics: string[];
-  rows: ZoneRowModel[];
+/** Un grupo: la banda de la zona + sus filas hijas. */
+export interface ZoneGroupModel {
+  zoneNumber: number;
+  rows: SubzoneRowModel[];
 }
 
+export interface PivotedZones {
+  metrics: string[];
+  groups: ZoneGroupModel[];
+  subzoneCount: number;
+}
+
+/**
+ * Pivota la lista plana del backend a la estructura del diseño. Es exportada porque
+ * es la única lógica de esta pantalla que merece test unitario propio: si alguien
+ * vuelve a agrupar por métrica, el pivote es lo que se rompe.
+ */
 export function pivotZones(zones: readonly UserIntensityZone[]): PivotedZones {
   const metrics = [...new Set(zones.map((zone) => zone.metricCode))].sort((a, b) => {
     const ia = METRIC_ORDER.indexOf(a);
@@ -155,26 +187,43 @@ export function pivotZones(zones: readonly UserIntensityZone[]): PivotedZones {
     return ia - ib;
   });
 
-  const byZone = new Map<number, ZoneRowModel>();
+  const byZone = new Map<number, Map<number, SubzoneRowModel>>();
   for (const zone of zones) {
-    let row = byZone.get(zone.zoneNumber);
+    let subzones = byZone.get(zone.zoneNumber);
+    if (!subzones) {
+      subzones = new Map();
+      byZone.set(zone.zoneNumber, subzones);
+    }
+    let row = subzones.get(zone.subzoneIndex);
     if (!row) {
-      row = { zoneNumber: zone.zoneNumber, zoneName: '', cells: {} };
-      byZone.set(zone.zoneNumber, row);
+      row = {
+        zoneNumber: zone.zoneNumber,
+        subzoneIndex: zone.subzoneIndex,
+        label: '',
+        cells: {},
+      };
+      subzones.set(zone.subzoneIndex, row);
     }
     row.cells[zone.metricCode] = zone;
   }
 
-  const rows = [...byZone.values()].sort((a, b) => a.zoneNumber - b.zoneNumber);
-  for (const row of rows) {
-    const first = metrics.map((metric) => row.cells[metric]).find(Boolean);
-    row.zoneName = first?.zoneName ?? '';
-  }
+  const groups: ZoneGroupModel[] = [...byZone.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([zoneNumber, subzones]) => {
+      const rows = [...subzones.values()].sort((a, b) => a.subzoneIndex - b.subzoneIndex);
+      // La letra depende del TOTAL de hermanas, así que solo se puede resolver aquí.
+      for (const row of rows) row.label = subzoneLabel(zoneNumber, row.subzoneIndex, rows.length);
+      return { zoneNumber, rows };
+    });
 
-  return { metrics, rows };
+  return {
+    metrics,
+    groups,
+    subzoneCount: groups.reduce((total, group) => total + group.rows.length, 0),
+  };
 }
 
-// ─── Borrador de rango (lo único editable) ───────────────────────────────────
+// ─── Borrador de rango ───────────────────────────────────────────────────────
 
 interface RangeDraft {
   lowerValue: string;
@@ -201,47 +250,108 @@ function parseBoundary(raw: string): number | null | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-/**
- * Cuerpo del PUT. Nombre y color viajan TAL CUAL vinieron del servidor: son
- * obligatorios en el request aunque el rediseño ya no los edite (ver cabecera).
- * Valida FORMA, no reglas de dominio: el backend no impone lower <= upper ni
- * continuidad entre zonas, así que aquí tampoco se inventan (ver Z3 del contrato).
- */
-function buildBody(
-  zone: UserIntensityZone,
-  draft: RangeDraft,
-): UpdateIntensityZoneRequest | undefined {
-  const lowerValue = parseBoundary(draft.lowerValue);
-  const upperValue = parseBoundary(draft.upperValue);
-  if (lowerValue === undefined || upperValue === undefined) return undefined;
-  return {
-    zoneName: zone.zoneName,
-    zoneColorHex: zone.zoneColorHex.trim().toUpperCase(),
-    lowerValue,
-    upperValue,
-  };
-}
-
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message.trim().length > 0 ? error.message : fallback;
 }
 
 /** Rango legible para la celda en reposo: «120 – 145», «≥ 169», «< 113», «—». */
 export function formatRange(zone: UserIntensityZone | undefined, draft?: RangeDraft): string {
-  const lower = draft ? draft.lowerValue.trim() : (zone?.lowerValue?.toString() ?? '');
-  const upper = draft ? draft.upperValue.trim() : (zone?.upperValue?.toString() ?? '');
   if (!zone) return '';
+  const lower = draft ? draft.lowerValue.trim() : (zone.lowerValue?.toString() ?? '');
+  const upper = draft ? draft.upperValue.trim() : (zone.upperValue?.toString() ?? '');
   if (lower === '' && upper === '') return '—';
   if (lower === '') return `< ${upper}`;
   if (upper === '') return `≥ ${lower}`;
   return `${lower} – ${upper}`;
 }
 
+/**
+ * ¿Hay rangos invertidos o solapes dentro de una misma métrica? Es un AVISO, no un
+ * bloqueo (ver cabecera): se calcula sobre lo que el usuario está a punto de guardar
+ * —lo persistido más sus borradores—, no sobre lo que hay en la base de datos.
+ */
+export function hasRangeWarnings(
+  zones: readonly UserIntensityZone[],
+  drafts: Record<string, RangeDraft>,
+): boolean {
+  const effective = zones.map((zone) => {
+    const draft = drafts[zone.zoneId];
+    return {
+      metricCode: zone.metricCode,
+      zoneNumber: zone.zoneNumber,
+      subzoneIndex: zone.subzoneIndex,
+      lower: draft ? parseBoundary(draft.lowerValue) : zone.lowerValue,
+      upper: draft ? parseBoundary(draft.upperValue) : zone.upperValue,
+    };
+  });
+
+  for (const row of effective) {
+    if (typeof row.lower === 'number' && typeof row.upper === 'number' && row.lower > row.upper) {
+      return true;
+    }
+  }
+
+  const byMetric = new Map<string, typeof effective>();
+  for (const row of effective) {
+    const bucket = byMetric.get(row.metricCode) ?? [];
+    bucket.push(row);
+    byMetric.set(row.metricCode, bucket);
+  }
+  for (const bucket of byMetric.values()) {
+    const ordered = [...bucket].sort(
+      (a, b) => a.zoneNumber - b.zoneNumber || a.subzoneIndex - b.subzoneIndex,
+    );
+    for (let index = 1; index < ordered.length; index += 1) {
+      const previous = ordered[index - 1]!;
+      const current = ordered[index]!;
+      // Se compara el techo de la anterior con el suelo de la siguiente. Tocarse
+      // (145 → 145) es lo normal en zonas; PISARSE (150 → 145) es lo que se avisa.
+      if (
+        typeof previous.upper === 'number' &&
+        typeof current.lower === 'number' &&
+        current.lower < previous.upper
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 // ─── Panel ───────────────────────────────────────────────────────────────────
 
+/**
+ * Las zonas de intensidad, DESPLEGADAS en la pestaña. No es un modal y no hay botón que
+ * lo abra.
+ *
+ * Antes había un botón —"Configurar zonas · Zonas, subzonas y valores de cada métrica"—
+ * que abría un overlay de 1120 px. Estaba mal por tres motivos:
+ *
+ *  · Escondía detrás de un clic el contenido PRINCIPAL de la pestaña. La pestaña se llama
+ *    "Zonas y perfil": si entras ahí es porque vienes a ver las zonas, y lo que te
+ *    encontrabas era un enlace a las zonas.
+ *  · Un modal es para lo que interrumpe —confirmar, decidir, no volver—. Esto es una
+ *    tabla que se consulta y se ajusta a ratos, y encima tapaba el resto del perfil, que
+ *    es justo lo que hay que mirar para decidir un umbral.
+ *  · Duplicaba cabecera, pie y aspa de cierre para no decir nada nuevo: el título ya lo
+ *    pone la pestaña.
+ *
+ * Sin `open`, sin `onOpenChange` y sin `Dialog`: se monta y está.
+ */
 export function IntensityZonesPanel() {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
 
+  return (
+    <section
+      data-component-id="CMP-R016-IntensityZonesPanel"
+      className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]"
+    >
+      <PanelBody dict={dict} />
+    </section>
+  );
+}
+
+function PanelBody({ dict }: { dict: ZonesDict }) {
   const sportsQuery = useSportProfilesQuery();
   const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
 
@@ -253,9 +363,9 @@ export function IntensityZonesPanel() {
 
   const zonesQuery = useSportZonesQuery(sportProfileId);
   const zones = useMemo(() => zonesQuery.data ?? [], [zonesQuery.data]);
-  const { metrics, rows } = useMemo(() => pivotZones(zones), [zones]);
+  const { metrics, groups, subzoneCount } = useMemo(() => pivotZones(zones), [zones]);
 
-  // Borradores por zona: SOLO existen mientras el rango difiere de lo persistido.
+  // Borradores por zoneId: SOLO existen mientras el rango difiere de lo persistido.
   // Al guardar se eliminan y la celda vuelve a leer del servidor — sin copias
   // divergentes que hagan creer al usuario que guardó algo que no guardó.
   const [drafts, setDrafts] = useState<Record<string, RangeDraft>>({});
@@ -263,29 +373,52 @@ export function IntensityZonesPanel() {
   // `drafts` para que ✕ cancele la edición SIN tirar un cambio ya aceptado con ✓.
   const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<RangeDraft>({ lowerValue: '', upperValue: '' });
-  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
-  const [savedZoneIds, setSavedZoneIds] = useState<string[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [cellError, setCellError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<number[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const mutation = useUpdateSportZoneMutation();
+  const saveMutation = useSaveZonesBatchMutation();
+  const addZoneMutation = useCreateZoneGroupMutation();
+  const addSubzoneMutation = useCreateSubzoneMutation();
+  const deleteZoneMutation = useDeleteZoneGroupMutation();
+  const deleteSubzoneMutation = useDeleteSubzoneMutation();
 
-  const dirtyZoneIds = Object.keys(drafts);
-  const dirtyCount = dirtyZoneIds.length;
+  const structuralBusy =
+    addZoneMutation.isPending ||
+    addSubzoneMutation.isPending ||
+    deleteZoneMutation.isPending ||
+    deleteSubzoneMutation.isPending;
+  const busy = structuralBusy || saveMutation.isPending;
+
+  // Los borradores van por `zoneId`; tras una baja hay ids que ya no existen. Se
+  // podan aquí en vez de vaciarlos todos: perder ediciones ajenas a la fila borrada
+  // sería castigar al usuario por reorganizar la tabla.
+  const liveDrafts = useMemo(() => {
+    const alive: Record<string, RangeDraft> = {};
+    for (const zone of zones) {
+      const draft = drafts[zone.zoneId];
+      if (draft && !sameRange(zone, draft)) alive[zone.zoneId] = draft;
+    }
+    return alive;
+  }, [zones, drafts]);
+
+  const dirtyCount = Object.keys(liveDrafts).length;
+  const warn = useMemo(() => hasRangeWarnings(zones, liveDrafts), [zones, liveDrafts]);
 
   const resetEditingState = () => {
     setDrafts({});
-    setRowErrors({});
-    setSavedZoneIds([]);
     setEditingZoneId(null);
-    setSaveError(null);
+    setCellError(null);
+    setSaved(false);
+    setActionError(null);
   };
 
   const openCell = (zone: UserIntensityZone) => {
-    setSavedZoneIds([]);
-    setSaveError(null);
+    setSaved(false);
+    setCellError(null);
     setEditingZoneId(zone.zoneId);
-    setEditValue(drafts[zone.zoneId] ?? toDraft(zone));
+    setEditValue(liveDrafts[zone.zoneId] ?? toDraft(zone));
   };
 
   /** ✓ — acepta el rango en el borrador local. Todavía NO viaja al backend. */
@@ -294,13 +427,10 @@ export function IntensityZonesPanel() {
       parseBoundary(editValue.lowerValue) === undefined ||
       parseBoundary(editValue.upperValue) === undefined
     ) {
-      setRowErrors((prev) => ({ ...prev, [zone.zoneId]: dict.zones_number_invalid }));
+      setCellError(dict.zones_number_invalid);
       return;
     }
-    setRowErrors((prev) => {
-      const { [zone.zoneId]: _cleared, ...rest } = prev;
-      return rest;
-    });
+    setCellError(null);
     setDrafts((prev) => {
       const next = { ...prev };
       // Volver al valor original NO deja un borrador colgando: si no cambia nada,
@@ -312,186 +442,172 @@ export function IntensityZonesPanel() {
     setEditingZoneId(null);
   };
 
-  /**
-   * «Guardar zonas» — N PUT SECUENCIALES (no hay endpoint en lote). Secuencial a
-   * propósito: cada PUT responde con la lista completa y la mutación siembra la
-   * caché con ella; en paralelo, dos respuestas se pisarían y la tabla mostraría
-   * un estado que nunca existió en la base de datos.
-   */
-  const saveAll = async () => {
-    if (!sportProfileId || dirtyCount === 0 || saving) return;
-    setSaving(true);
-    setSaveError(null);
-    setSavedZoneIds([]);
-
-    const saved: string[] = [];
-    const failures: Record<string, string> = {};
-
-    for (const zoneId of dirtyZoneIds) {
-      const zone = zones.find((candidate) => candidate.zoneId === zoneId);
-      const draft = drafts[zoneId];
-      if (!zone || !draft) continue;
-
-      const body = buildBody(zone, draft);
-      if (!body) {
-        failures[zoneId] = dict.zones_number_invalid;
-        continue;
-      }
-
-      try {
-        await mutation.mutateAsync({ sportProfileId, zoneId, body });
-        saved.push(zoneId);
-      } catch (error) {
-        failures[zoneId] = errorMessage(error, dict.zones_load_error_title);
-      }
+  /** Envuelve una mutación estructural para que su fallo sea ESTADO, no excepción. */
+  const runStructural = async (action: () => Promise<unknown>) => {
+    setActionError(null);
+    setSaved(false);
+    try {
+      await action();
+    } catch (error) {
+      setActionError(errorMessage(error, dict.zones_structure_error));
     }
+  };
 
-    setDrafts((prev) => {
-      const next = { ...prev };
-      for (const zoneId of saved) delete next[zoneId];
-      return next;
-    });
-    setRowErrors(failures);
-    setSavedZoneIds(saved);
-    setSaveError(Object.keys(failures).length > 0 ? dict.zones_save_partial_error : null);
-    setSaving(false);
+  /** «Guardar zonas» — UN solo PUT en lote con las filas tocadas (ver contrato). */
+  const saveAll = async () => {
+    if (!sportProfileId || dirtyCount === 0 || busy) return;
+    const rows: SaveZonesBatchRequest['rows'] = [];
+    for (const zone of zones) {
+      const draft = liveDrafts[zone.zoneId];
+      if (!draft) continue;
+      const lowerValue = parseBoundary(draft.lowerValue);
+      const upperValue = parseBoundary(draft.upperValue);
+      if (lowerValue === undefined || upperValue === undefined) {
+        setActionError(dict.zones_number_invalid);
+        return;
+      }
+      rows.push({
+        zoneId: zone.zoneId,
+        // Nombre y color viajan TAL CUAL vinieron del servidor: son obligatorios en
+        // el request aunque el diseño ya no los edite (ver informe de capacidades).
+        zoneName: zone.zoneName,
+        zoneColorHex: zone.zoneColorHex.trim().toUpperCase(),
+        lowerValue,
+        upperValue,
+      });
+    }
+    if (rows.length === 0) return;
+
+    setActionError(null);
+    try {
+      await saveMutation.mutateAsync({ sportProfileId, body: { rows } });
+      setDrafts({});
+      setSaved(true);
+    } catch (error) {
+      setSaved(false);
+      setActionError(errorMessage(error, dict.zones_save_error));
+    }
   };
 
   // ── Estados de carga / vacío / error (estado, nunca excepción) ─────────────
 
-  if (sportsQuery.isPending || (Boolean(sportProfileId) && zonesQuery.isPending)) {
-    return <PanelShell>{<PanelNotice>{dict.zones_loading}</PanelNotice>}</PanelShell>;
-  }
+  const loading = sportsQuery.isPending || (Boolean(sportProfileId) && zonesQuery.isPending);
 
-  if (sportsQuery.isError) {
-    return (
-      <PanelShell>
-        <LoadFailure
-          title={dict.zones_load_error_title}
-          message={errorMessage(sportsQuery.error, dict.zones_load_error_title)}
-          retryLabel={dict.zones_retry}
-          onRetry={() => void sportsQuery.refetch()}
-        />
-      </PanelShell>
-    );
-  }
+  const summary = [
+    `${groups.length} ${groups.length === 1 ? dict.zones_summary_zone : dict.zones_summary_zones}`,
+    `${subzoneCount} ${subzoneCount === 1 ? dict.zones_summary_subzone : dict.zones_summary_subzones}`,
+    `${metrics.length} ${metrics.length === 1 ? dict.zones_summary_metric : dict.zones_summary_metrics}`,
+  ].join(' · ');
 
-  if (sports.length === 0) {
-    return <PanelShell>{<PanelNotice>{dict.zones_no_sports}</PanelNotice>}</PanelShell>;
-  }
-
-  // Cabecera + filas comparten plantilla de columnas para que la rejilla case:
-  // ZONA · una columna por métrica · columna de estado (el hueco que en el diseño
-  // ocupa la papelera, aquí con el feedback de guardado de la fila) · sobrante.
-  //
-  // Las columnas van ACOTADAS (max 250px, como los 208px del Figma) en vez de a
-  // `1fr`: con dos métricas, repartir 1300px deja un «113 – 132» flotando en una
-  // caja de 350px y la tabla deja de leerse como tabla. El sobrante se va a una
-  // última columna vacía, así la banda de cabecera sigue ocupando todo el ancho.
-  const metricCount = Math.max(metrics.length, 1);
-  const gridTemplate = `minmax(140px, 220px) repeat(${metricCount}, minmax(150px, 250px)) 76px minmax(0, 1fr)`;
-  const tableMinWidth = 226 + metricCount * 165;
+  // Rejilla del diseño: ZONA 150 px · una columna de 208 px por métrica · 52 px de
+  // acciones. Anchos FIJOS a propósito (no `1fr`): con dos métricas, repartir el
+  // ancho deja un «113 – 132» flotando en una caja de 400 px y la tabla deja de
+  // leerse como tabla. El sobrante se absorbe con el ancho mínimo del contenedor.
+  // La columna de la zona mide lo que mide "Z1A" y nada más. Con 150 px, la etiqueta se
+  // quedaba pegada al borde izquierdo y a más de cien píxeles de la primera celda: había
+  // que cruzar un vacío para saber a qué fila pertenecía el rango que estabas leyendo.
+  // Estrecha y alineada a la derecha, la etiqueta toca su primera celda y la fila se lee
+  // de una vez. Los 100 px que sobraban se los queda la tabla.
+  const gridTemplate = `48px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
 
   return (
-    <section
-      data-component-id="CMP-R016-IntensityZonesPanel"
-      className="flex flex-col overflow-hidden rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]"
-    >
-      {/* cabecera — título + deporte activo (Figma 19742:39) */}
-      <header className="flex items-center gap-4 px-6 pb-4 pt-5">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="text-lg font-black leading-tight text-[color:var(--color-text-strong)]">
-            {dict.zones_panel_title}
-          </h3>
-          <p className="truncate text-sm text-[color:var(--color-text-muted)]">
-            {activeProfile ? sportProfileLabel(activeProfile) : ''}
-          </p>
-        </div>
+    <>
+      {/* cabecera — título + deporte activo + ✕ (Figma 19742:39) */}
+      <header className="flex flex-col gap-[3px] px-7 pb-3 pt-4">
+        <h3 className="truncate text-[17px] font-black leading-[1.4] text-[color:var(--color-text-strong)]">
+          {dict.zones_panel_title}
+        </h3>
+        <p className="truncate text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
+          {activeProfile ? sportProfileLabel(activeProfile) : ''}
+        </p>
       </header>
 
-      {/* regla — explica la mecánica de edición antes de que el usuario la descubra */}
-      <p className="bg-[color:var(--color-surface-muted)] px-6 py-3 text-xs text-[color:var(--color-text-muted)]">
+      {/* regla — la mecánica de las letras, tal cual la escribe el diseño */}
+      <p className="bg-[color:var(--color-surface-muted)] px-7 py-2 text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
         {dict.zones_rule_hint}
       </p>
 
-      {/* barra de herramientas — resumen + selector de deporte */}
-      <div className="flex flex-wrap items-center gap-3 px-6 pb-3 pt-4">
+      {/* barra de herramientas — resumen + selector de deporte + «Añadir zona» */}
+      <div className="flex flex-wrap items-center gap-3 px-7 pb-2.5 pt-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-base font-bold text-[color:var(--color-text-strong)]">
+          <span className="text-sm font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
             {dict.zones_table_title}
           </span>
-          <span className="text-xs text-[color:var(--color-text-muted)]">
-            {`${rows.length} ${dict.zones_summary_zones} · ${metrics.length} ${dict.zones_summary_metrics}`}
-            {dirtyCount > 0 && ` · ${dirtyCount} ${dict.zones_summary_pending}`}
+          <span className="text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
+            {summary}
+            {dirtyCount > 0 ? ` · ${dirtyCount} ${dict.zones_summary_pending}` : ''}
           </span>
         </div>
 
         {sports.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-label)]">
-              {dict.zones_sport_profile_label}
-            </span>
-            <ul className="flex flex-wrap gap-1.5">
-              {sports.map((sport) => {
-                const isActive = sport.sportProfileId === sportProfileId;
-                return (
-                  <li key={sport.sportProfileId}>
-                    <button
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => {
-                        setPickedProfileId(sport.sportProfileId);
-                        resetEditingState();
-                      }}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors',
-                        isActive
-                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                          : 'border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-                      )}
-                    >
-                      {sportProfileLabel(sport)}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <SportSwitch
+            sports={sports}
+            activeId={sportProfileId}
+            dict={dict}
+            onPick={(id) => {
+              setPickedProfileId(id);
+              resetEditingState();
+            }}
+          />
         )}
+
+        <button
+          type="button"
+          data-event-id="performance.zones.zone.add"
+          disabled={!sportProfileId || busy}
+          onClick={() =>
+            void runStructural(() =>
+              addZoneMutation.mutateAsync({ sportProfileId: sportProfileId as string }),
+            )
+          }
+          className="inline-flex shrink-0 items-center gap-[7px] rounded-full border border-[color:var(--color-text-strong)] py-2 pl-3.5 pr-4 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45"
+        >
+          <Icon name="plus" size={14} strokeWidth={2.6} />
+          <span className="text-[12.5px] font-bold leading-[1.4]">{dict.zones_add_zone}</span>
+        </button>
       </div>
 
-      {/* tabla */}
-      <div className="px-6 pb-1">
-        {zonesQuery.isError ? (
+      {/* tabla — scrollea DENTRO de su caja, en los dos ejes */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-1">
+        {loading ? (
+          <PanelNotice>{dict.zones_loading}</PanelNotice>
+        ) : sportsQuery.isError ? (
+          <LoadFailure
+            title={dict.zones_load_error_title}
+            message={errorMessage(sportsQuery.error, dict.zones_load_error_title)}
+            retryLabel={dict.zones_retry}
+            onRetry={() => void sportsQuery.refetch()}
+          />
+        ) : sports.length === 0 ? (
+          <PanelNotice>{dict.zones_no_sports}</PanelNotice>
+        ) : zonesQuery.isError ? (
           <LoadFailure
             title={dict.zones_load_error_title}
             message={errorMessage(zonesQuery.error, dict.zones_load_error_title)}
             retryLabel={dict.zones_retry}
             onRetry={() => void zonesQuery.refetch()}
           />
-        ) : rows.length === 0 ? (
+        ) : groups.length === 0 ? (
           <PanelNotice>{dict.zones_empty}</PanelNotice>
         ) : (
-          // La tabla scrolla DENTRO de su caja: la página nunca desborda en horizontal
-          // por muchas métricas que tenga el deporte.
           <div className="overflow-x-auto">
-            <div style={{ minWidth: `${tableMinWidth}px` }}>
+            <div className="min-w-max">
               <div
-                className="grid items-center rounded-md bg-[color:var(--color-surface-muted)] px-3 py-2"
+                className="grid items-center rounded-[10px] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
                 style={{ gridTemplateColumns: gridTemplate }}
               >
-                <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+                <span className="justify-self-end pr-2 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
                   {dict.zones_column_zone}
                 </span>
                 {metrics.map((metric) => {
                   const unit = metricUnit(metric);
                   return (
-                    <span key={metric} className="flex items-baseline gap-1 pr-2.5">
-                      <span className="truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-                        {metricLabel(metric)}
+                    <span key={metric} className="flex items-center gap-1 pr-2.5">
+                      <span className="truncate text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
+                        {metricLabel(metric, dict)}
                       </span>
                       {unit && (
-                        <span className="shrink-0 font-mono text-2xs text-[color:var(--color-label)]">
+                        <span className="shrink-0 font-mono text-[10px] leading-[1.4] text-[color:var(--color-label)]">
                           {unit}
                         </span>
                       )}
@@ -499,98 +615,165 @@ export function IntensityZonesPanel() {
                   );
                 })}
                 <span aria-hidden />
-                <span aria-hidden />
               </div>
 
-              <ul>
-                {rows.map((row) => (
-                  <ZoneRow
-                    key={row.zoneNumber}
-                    row={row}
-                    metrics={metrics}
-                    gridTemplate={gridTemplate}
-                    drafts={drafts}
-                    rowErrors={rowErrors}
-                    savedZoneIds={savedZoneIds}
-                    editingZoneId={editingZoneId}
-                    editValue={editValue}
-                    saving={saving}
-                    dict={dict}
-                    onOpenCell={openCell}
-                    onEditValue={setEditValue}
-                    onCommitCell={commitCell}
-                    onCancelCell={() => setEditingZoneId(null)}
-                  />
-                ))}
-              </ul>
+              {groups.map((group) => (
+                <ZoneGroup
+                  key={group.zoneNumber}
+                  group={group}
+                  metrics={metrics}
+                  gridTemplate={gridTemplate}
+                  collapsed={collapsed.includes(group.zoneNumber)}
+                  drafts={liveDrafts}
+                  editingZoneId={editingZoneId}
+                  editValue={editValue}
+                  cellError={cellError}
+                  busy={busy}
+                  dict={dict}
+                  onToggle={() =>
+                    setCollapsed((prev) =>
+                      prev.includes(group.zoneNumber)
+                        ? prev.filter((zoneNumber) => zoneNumber !== group.zoneNumber)
+                        : [...prev, group.zoneNumber],
+                    )
+                  }
+                  onAddSubzone={() =>
+                    void runStructural(() =>
+                      addSubzoneMutation.mutateAsync({
+                        sportProfileId: sportProfileId as string,
+                        zoneNumber: group.zoneNumber,
+                      }),
+                    )
+                  }
+                  onDeleteRow={(row) =>
+                    void runStructural(() =>
+                      // Última subzona = la zona entera se va. Dejar una zona sin
+                      // filas sería un estado que la tabla no sabe pintar.
+                      group.rows.length === 1
+                        ? deleteZoneMutation.mutateAsync({
+                            sportProfileId: sportProfileId as string,
+                            zoneNumber: group.zoneNumber,
+                          })
+                        : deleteSubzoneMutation.mutateAsync({
+                            sportProfileId: sportProfileId as string,
+                            zoneNumber: group.zoneNumber,
+                            subzoneIndex: row.subzoneIndex,
+                          }),
+                    )
+                  }
+                  onOpenCell={openCell}
+                  onEditValue={setEditValue}
+                  onCommitCell={commitCell}
+                  onCancelCell={() => {
+                    setEditingZoneId(null);
+                    setCellError(null);
+                  }}
+                />
+              ))}
             </div>
           </div>
         )}
       </div>
 
       {/* pie — el guardado es explícito, como dice el diseño */}
-      <footer className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-[color:var(--color-border-soft)] px-6 pb-4 pt-4">
+      <footer className="flex flex-wrap items-center gap-2.5 border-t border-[color:var(--color-border-soft)] px-7 pb-3 pt-3">
         <p
           aria-live="polite"
           className={cn(
-            'min-w-0 flex-1 text-xs',
-            saveError
+            'min-w-0 flex-1 text-xs leading-[1.4]',
+            actionError
               ? 'text-[color:var(--color-danger)]'
-              : savedZoneIds.length > 0
+              : saved
                 ? 'text-[color:var(--color-success)]'
-                : 'text-[color:var(--color-text-faint)]',
+                : warn
+                  ? 'text-[color:var(--color-warn)]'
+                  : 'text-[color:var(--color-label)]',
           )}
         >
-          {saveError ??
-            (savedZoneIds.length > 0
+          {actionError ??
+            (saved
               ? dict.zones_saved
-              : dirtyCount > 0
-                ? dict.zones_unsaved
-                : dict.zones_footer_hint)}
+              : warn
+                ? dict.zones_overlap_warning
+                : dirtyCount > 0
+                  ? dict.zones_unsaved
+                  : dict.zones_footer_hint)}
         </p>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          disabled={dirtyCount === 0 || saving}
-          onClick={resetEditingState}
-        >
-          {dict.zones_discard_all}
-        </Button>
+        {dirtyCount > 0 && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            data-event-id="performance.zones.discard"
+            disabled={busy}
+            onClick={resetEditingState}
+          >
+            {dict.zones_discard_all}
+          </Button>
+        )}
         <Button
           type="button"
           size="sm"
           variant="primary"
-          disabled={dirtyCount === 0 || saving}
+          data-event-id="performance.zones.save"
+          disabled={dirtyCount === 0 || busy}
           onClick={() => void saveAll()}
         >
-          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
-          {saving ? dict.zones_saving : dict.zones_save_all}
+          {saveMutation.isPending ? dict.zones_saving : dict.zones_save_all}
         </Button>
       </footer>
-    </section>
+    </>
   );
 }
 
 // ─── Sub-componentes ─────────────────────────────────────────────────────────
 
-type ZonesDict = (typeof PERFORMANCE_DICTIONARIES)['es'];
-
-/** Carcasa del panel para los estados en los que aún no hay tabla que pintar. */
-function PanelShell({ children }: { children: React.ReactNode }) {
+/** Chapas de deporte. Solo aparece si el usuario tiene más de un perfil deportivo. */
+function SportSwitch({
+  sports,
+  activeId,
+  dict,
+  onPick,
+}: {
+  sports: readonly UserSportProfile[];
+  activeId: string | null;
+  dict: ZonesDict;
+  onPick: (sportProfileId: string) => void;
+}) {
   return (
-    <section
-      data-component-id="CMP-R016-IntensityZonesPanel"
-      className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] p-6"
-    >
-      {children}
-    </section>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-[10px] font-bold uppercase tracking-wide text-[color:var(--color-label)]">
+        {dict.zones_sport_profile_label}
+      </span>
+      <ul className="flex flex-wrap gap-1.5">
+        {sports.map((sport) => {
+          const isActive = sport.sportProfileId === activeId;
+          return (
+            <li key={sport.sportProfileId}>
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onPick(sport.sportProfileId)}
+                className={cn(
+                  'inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold transition-colors',
+                  isActive
+                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                    : 'border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+                )}
+              >
+                {sportProfileLabel(sport)}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 function PanelNotice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-md border border-dashed border-[color:var(--color-border)] px-3 py-6 text-center text-xs text-[color:var(--color-text-muted)]">
+    <p className="rounded-[10px] border border-dashed border-[color:var(--color-card-border)] px-3 py-6 text-center text-xs text-[color:var(--color-text-muted)]">
       {children}
     </p>
   );
@@ -619,139 +802,213 @@ function LoadFailure({
   );
 }
 
-function ZoneRow({
-  row,
+/** Banda de la zona + sus filas hijas, cerrada por una línea de 1 px. */
+function ZoneGroup({
+  group,
   metrics,
   gridTemplate,
+  collapsed,
   drafts,
-  rowErrors,
-  savedZoneIds,
   editingZoneId,
   editValue,
-  saving,
+  cellError,
+  busy,
   dict,
+  onToggle,
+  onAddSubzone,
+  onDeleteRow,
   onOpenCell,
   onEditValue,
   onCommitCell,
   onCancelCell,
 }: {
-  row: ZoneRowModel;
+  group: ZoneGroupModel;
   metrics: string[];
   gridTemplate: string;
+  collapsed: boolean;
   drafts: Record<string, RangeDraft>;
-  rowErrors: Record<string, string>;
-  savedZoneIds: string[];
   editingZoneId: string | null;
   editValue: RangeDraft;
-  saving: boolean;
+  cellError: string | null;
+  busy: boolean;
   dict: ZonesDict;
+  onToggle: () => void;
+  onAddSubzone: () => void;
+  onDeleteRow: (row: SubzoneRowModel) => void;
   onOpenCell: (zone: UserIntensityZone) => void;
   onEditValue: (value: RangeDraft) => void;
   onCommitCell: (zone: UserIntensityZone) => void;
   onCancelCell: () => void;
 }) {
-  // Estado de la FILA = agregado de sus celdas; la columna de estado es una sola.
-  const rowZones = metrics
-    .map((metric) => row.cells[metric])
-    .filter(Boolean) as UserIntensityZone[];
-  const rowError = rowZones.map((zone) => rowErrors[zone.zoneId]).find(Boolean);
-  const rowDirty = rowZones.some((zone) => zone.zoneId in drafts);
-  const rowSaved = rowZones.some((zone) => savedZoneIds.includes(zone.zoneId));
+  const count = group.rows.length;
+  const countLabel = `${count} ${count === 1 ? dict.zones_summary_subzone : dict.zones_summary_subzones}`;
 
   return (
-    <li className="border-b border-[color:var(--color-border-soft)] last:border-b-0">
-      <div
-        className="grid items-start px-3 py-2.5"
-        style={{ gridTemplateColumns: gridTemplate }}
-        data-zone-number={row.zoneNumber}
-      >
-        <div className="flex min-w-0 items-center gap-2.5 self-center pr-3">
-          <span
-            style={zonePillStyle(row.zoneNumber)}
-            className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-md text-xs font-black"
-          >
-            {`Z${row.zoneNumber}`}
-          </span>
-          <span className="min-w-0 truncate text-sm font-bold text-[color:var(--color-text-strong)]">
-            {row.zoneName}
-          </span>
-        </div>
+    <section data-zone-group={group.zoneNumber}>
+      <div className="flex items-center gap-2.5 px-3 pb-1.5 pt-2">
+        <button
+          type="button"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? dict.zones_expand_zone : dict.zones_collapse_zone}
+          onClick={onToggle}
+          className="inline-flex size-5 shrink-0 items-center justify-center text-[color:var(--color-label)] transition-colors hover:text-[color:var(--color-text-strong)]"
+        >
+          <Icon name={collapsed ? 'chevron-right' : 'chevron-down'} size={18} strokeWidth={2.2} />
+        </button>
+        <span
+          style={zonePillStyle(group.zoneNumber)}
+          className="inline-flex h-[26px] w-[34px] shrink-0 items-center justify-center rounded-lg text-[12.5px] font-black leading-[1.4]"
+        >
+          {`Z${group.zoneNumber}`}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
+          {countLabel}
+        </span>
+        <button
+          type="button"
+          data-event-id="performance.zones.subzone.add"
+          disabled={busy}
+          onClick={onAddSubzone}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] py-1 pl-2.5 pr-3 text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45"
+        >
+          <Icon name="plus" size={16} strokeWidth={2.2} />
+          <span className="text-[11.5px] font-bold leading-[1.4]">{dict.zones_add_subzone}</span>
+        </button>
+      </div>
 
-        {metrics.map((metric) => {
-          const zone = row.cells[metric];
-          if (!zone) {
-            // El deporte no define esa zona para esa métrica: hueco explícito, no
-            // una celda vacía que parezca un fallo de carga.
-            return (
-              <span
-                key={metric}
-                className="mr-2.5 flex h-9 items-center justify-center rounded-md border border-dashed border-[color:var(--color-border)] font-mono text-xs text-[color:var(--color-text-faint)]"
-              >
-                —
-              </span>
-            );
-          }
-          return (
-            <div key={metric} className="mr-2.5">
+      {!collapsed &&
+        group.rows.map((row) => (
+          <SubzoneRow
+            key={`${row.zoneNumber}-${row.subzoneIndex}`}
+            row={row}
+            metrics={metrics}
+            gridTemplate={gridTemplate}
+            lastOfZone={count === 1}
+            drafts={drafts}
+            editingZoneId={editingZoneId}
+            editValue={editValue}
+            cellError={cellError}
+            busy={busy}
+            dict={dict}
+            onDelete={() => onDeleteRow(row)}
+            onOpenCell={onOpenCell}
+            onEditValue={onEditValue}
+            onCommitCell={onCommitCell}
+            onCancelCell={onCancelCell}
+          />
+        ))}
+
+      <div className="h-px bg-[color:var(--color-border-soft)]" aria-hidden />
+    </section>
+  );
+}
+
+function SubzoneRow({
+  row,
+  metrics,
+  gridTemplate,
+  lastOfZone,
+  drafts,
+  editingZoneId,
+  editValue,
+  cellError,
+  busy,
+  dict,
+  onDelete,
+  onOpenCell,
+  onEditValue,
+  onCommitCell,
+  onCancelCell,
+}: {
+  row: SubzoneRowModel;
+  metrics: string[];
+  gridTemplate: string;
+  lastOfZone: boolean;
+  drafts: Record<string, RangeDraft>;
+  editingZoneId: string | null;
+  editValue: RangeDraft;
+  cellError: string | null;
+  busy: boolean;
+  dict: ZonesDict;
+  onDelete: () => void;
+  onOpenCell: (zone: UserIntensityZone) => void;
+  onEditValue: (value: RangeDraft) => void;
+  onCommitCell: (zone: UserIntensityZone) => void;
+  onCancelCell: () => void;
+}) {
+  return (
+    <div
+      className="grid items-center px-3 py-[3px]"
+      style={{ gridTemplateColumns: gridTemplate }}
+      data-zone-number={row.zoneNumber}
+      data-subzone-index={row.subzoneIndex}
+      data-subzone-label={row.label}
+    >
+      <span className="justify-self-end truncate pr-2 text-[13px] font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
+        {row.label}
+      </span>
+
+      {metrics.map((metric) => {
+        const zone = row.cells[metric];
+        return (
+          <div key={metric} className="self-start pr-2.5">
+            {zone ? (
               <MetricCell
                 zone={zone}
                 unit={metricUnit(metric)}
-                metricName={metricLabel(metric)}
+                cellLabel={`${metricLabel(metric, dict)} · ${row.label}`}
                 draft={drafts[zone.zoneId]}
                 editing={editingZoneId === zone.zoneId}
                 editValue={editValue}
-                disabled={saving}
+                cellError={cellError}
+                disabled={busy}
                 dict={dict}
                 onOpen={() => onOpenCell(zone)}
                 onEditValue={onEditValue}
                 onCommit={() => onCommitCell(zone)}
                 onCancel={onCancelCell}
               />
-            </div>
-          );
-        })}
+            ) : (
+              // El deporte no define esa zona para esa métrica: hueco explícito, no
+              // una celda vacía que parezca un fallo de carga.
+              <span className="flex h-[30px] items-center justify-center rounded-[9px] border border-dashed border-[color:var(--color-card-border)] font-mono text-[13px] text-[color:var(--color-label)]">
+                —
+              </span>
+            )}
+          </div>
+        );
+      })}
 
-        <span className="flex h-9 items-center justify-end self-center gap-1.5">
-          {rowError ? (
-            <span
-              title={rowError}
-              className="inline-flex items-center gap-1 text-[color:var(--color-danger)]"
-            >
-              <AlertCircle className="h-4 w-4" aria-hidden />
-              <span className="sr-only">{rowError}</span>
-            </span>
-          ) : rowSaved ? (
-            <span className="inline-flex items-center gap-1 text-[color:var(--color-success)]">
-              <Check className="h-4 w-4" aria-hidden />
-              <span className="sr-only">{dict.zones_saved}</span>
-            </span>
-          ) : rowDirty ? (
-            <span className="inline-flex items-center gap-1 text-[color:var(--color-text-faint)]">
-              <Pencil className="h-3.5 w-3.5" aria-hidden />
-              <span className="sr-only">{dict.zones_unsaved}</span>
-            </span>
-          ) : null}
-        </span>
-        {/* Sobrante de la rejilla: mantiene las columnas acotadas sin romper la
-            alineación entre cabecera y filas. */}
-        <span aria-hidden />
-      </div>
-    </li>
+      <span className="flex h-7 items-center justify-end">
+        <button
+          type="button"
+          data-event-id="performance.zones.row.delete"
+          disabled={busy}
+          onClick={onDelete}
+          aria-label={`${dict.zones_delete_row} · ${row.label}`}
+          title={lastOfZone ? dict.zones_delete_zone_confirm : undefined}
+          className="inline-flex size-7 items-center justify-center rounded-lg border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)] disabled:opacity-45"
+        >
+          <Icon name="trash" size={16} strokeWidth={2} />
+        </button>
+      </span>
+    </div>
   );
 }
 
 /**
  * Celda de métrica. Dos estados, tal cual el diseño:
  *  · reposo — pastilla gris con el rango en mono, clicable para editar;
- *  · edición — caja con borde fuerte, DESDE → HASTA, unidad y ✓ / ✕.
+ *  · edición — caja con borde fuerte, DESDE → HASTA, unidad abajo y ✓ / ✕.
  */
 function MetricCell({
   zone,
   unit,
-  metricName,
+  cellLabel,
   draft,
   editing,
   editValue,
+  cellError,
   disabled,
   dict,
   onOpen,
@@ -761,10 +1018,11 @@ function MetricCell({
 }: {
   zone: UserIntensityZone;
   unit: string | null;
-  metricName: string;
+  cellLabel: string;
   draft?: RangeDraft;
   editing: boolean;
   editValue: RangeDraft;
+  cellError: string | null;
   disabled: boolean;
   dict: ZonesDict;
   onOpen: () => void;
@@ -772,9 +1030,8 @@ function MetricCell({
   onCommit: () => void;
   onCancel: () => void;
 }) {
-  const cellLabel = `${metricName} · Z${zone.zoneNumber}`;
   const inputClass =
-    'w-full min-w-0 rounded-sm border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] px-2 py-1.5 font-mono text-sm font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-text-strong)]';
+    'w-full min-w-0 rounded-[7px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] px-[9px] py-1 font-mono text-[13px] font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-text-strong)]';
 
   if (!editing) {
     return (
@@ -785,7 +1042,7 @@ function MetricCell({
         aria-label={`${dict.zones_edit_cell} · ${cellLabel}`}
         title={dict.zones_open_boundary_hint}
         className={cn(
-          'flex h-9 w-full items-center rounded-md border px-3 text-left font-mono text-sm tabular-nums transition-colors',
+          'flex h-[30px] w-full items-center rounded-[9px] border pl-3 pr-2.5 text-left font-mono text-[13px] tabular-nums transition-colors',
           draft
             ? // Tocada pero sin guardar: el borde de marca lo dice sin gritar.
               'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
@@ -798,10 +1055,15 @@ function MetricCell({
   }
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border-2 border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] px-2.5 py-2">
-      <div className="flex items-end gap-2">
-        <label className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+    // SIN MARCO. La celda en edición se envolvía en una caja de 1,5 px en onyx que no
+    // pinta nadie más en el panel: dentro de una tabla de celdas iguales, ese borde grueso
+    // leía como un estado de error y además metía 20 px de alto en una fila que ya estaba
+    // alineada con sus hermanas, así que la fila entera daba un salto al abrirse. Lo que
+    // dice "esto se está editando" son los propios campos, que ya tienen su borde.
+    <div className="flex flex-col gap-1">
+      <div className="flex items-end gap-1.5">
+        <label className="flex min-w-0 flex-1 flex-col gap-[3px]">
+          <span className="text-[8.5px] font-bold uppercase leading-[1.4] tracking-[0.6px] text-[color:var(--color-label)]">
             {dict.zones_lower_label}
           </span>
           <input
@@ -814,11 +1076,11 @@ function MetricCell({
             className={inputClass}
           />
         </label>
-        <span aria-hidden className="pb-2 text-xs text-[color:var(--color-label)]">
+        <span aria-hidden className="pb-1.5 text-xs text-[color:var(--color-label)]">
           →
         </span>
-        <label className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+        <label className="flex min-w-0 flex-1 flex-col gap-[3px]">
+          <span className="text-[8.5px] font-bold uppercase leading-[1.4] tracking-[0.6px] text-[color:var(--color-label)]">
             {dict.zones_upper_label}
           </span>
           <input
@@ -830,28 +1092,39 @@ function MetricCell({
             className={inputClass}
           />
         </label>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <span className="min-w-0 flex-1 truncate font-mono text-2xs text-[color:var(--color-label)]">
-          {unit ?? ''}
+
+        {/* Confirmar y cancelar van EN LA MISMA LÍNEA que los campos. Debajo ocupaban una
+            fila entera y sólo para eso: la celda en edición medía tres renglones donde sus
+            hermanas miden uno, y la tabla daba un salto cada vez que abrías una. */}
+        <span className="flex shrink-0 items-center gap-1 pb-[1px]">
+          <button
+            type="button"
+            onClick={onCommit}
+            aria-label={`${dict.zones_apply_cell} · ${cellLabel}`}
+            className="inline-flex size-[26px] items-center justify-center rounded-[7px] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]"
+          >
+            <Icon name="check" size={15} strokeWidth={2.4} />
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label={`${dict.zones_cancel_cell} · ${cellLabel}`}
+            className="inline-flex size-[26px] items-center justify-center rounded-[7px] border border-[color:var(--color-card-border)] text-[color:var(--color-text-muted)]"
+          >
+            <Icon name="x" size={15} strokeWidth={2.4} />
+          </button>
         </span>
-        <button
-          type="button"
-          onClick={onCommit}
-          aria-label={`${dict.zones_apply_cell} · ${cellLabel}`}
-          className="inline-flex h-6 w-7 items-center justify-center rounded-sm bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]"
-        >
-          <Check className="h-3.5 w-3.5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          aria-label={`${dict.zones_cancel_cell} · ${cellLabel}`}
-          className="inline-flex h-6 w-7 items-center justify-center rounded-sm border border-[color:var(--color-card-border)] text-[color:var(--color-text-muted)]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden />
-        </button>
       </div>
+
+      {/* La unidad NO se repite aquí: ya está en la cabecera de la columna ("FACTOR DE
+          CARGA uds"), y reservarle un renglón fijo a un dato que ya se lee arriba es
+          justo el hueco que sobraba. Este renglón sólo aparece cuando hay algo que
+          decir, que es cuando el rango no cuadra. */}
+      {cellError && (
+        <span className="truncate font-mono text-[10.5px] leading-[1.4] text-[color:var(--color-danger)]">
+          {cellError}
+        </span>
+      )}
     </div>
   );
 }

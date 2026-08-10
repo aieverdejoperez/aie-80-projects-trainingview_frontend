@@ -57,6 +57,38 @@ function useMessageAthlete() {
   };
 }
 
+/**
+ * El cableado de "Mensaje al grupo". Mismo endpoint que el de arriba y misma navegación,
+ * pero con `{ groupId }`: el hilo del grupo es UNO SOLO y queda ligado al grupo, así que
+ * dos entrenadores del mismo club caen en la misma conversación.
+ *
+ * Es un hook aparte y no un parámetro del de arriba porque los dos estados de "en curso"
+ * son distintos: abrir el muro no puede deshabilitar el botón "Mensaje" de la ficha de un
+ * atleta que hay tres filas más abajo.
+ */
+function useMessageGroup() {
+  const router = useRouter();
+
+  const openThread = useOpenThreadMutation({
+    onSuccess: ({ thread }) => {
+      router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
+    },
+  });
+
+  const handleMessageGroup = useCallback(
+    (groupId: string) => {
+      openThread.mutate({ groupId });
+    },
+    [openThread],
+  );
+
+  return {
+    onMessageGroup: handleMessageGroup,
+    isGroupMessageBusy: openThread.isPending,
+    groupMessageError: openThread.isError,
+  };
+}
+
 export function AthletesWithMessaging() {
   return <AthletesContainer {...useMessageAthlete()} />;
 }
@@ -67,5 +99,11 @@ export function AthletesWithMessaging() {
  * "Mensaje" tiene que escribir igual que desde el roster: al mismo hilo y por la misma vía.
  */
 export function AthleteGroupDetailWithMessaging({ groupId }: { groupId: string }) {
-  return <AthleteGroupDetailContainer groupId={groupId} {...useMessageAthlete()} />;
+  return (
+    <AthleteGroupDetailContainer
+      groupId={groupId}
+      {...useMessageAthlete()}
+      {...useMessageGroup()}
+    />
+  );
 }

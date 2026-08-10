@@ -55,11 +55,29 @@ export interface AthleteGroupDetailViewProps {
   assignPlanHref: (athleteId: string) => string;
   scheduleHref: (athleteId: string) => string;
   reportHref: (athleteId: string) => string;
+  /** Facturación filtrada por el cliente de ese atleta (`AthleteDetail.clientId`). */
+  invoicesHref: (clientId: string) => string;
 
   /** Abre la conversación. Lo inyecta la capa de composición: mensajería es otra feature (B1). */
   onMessageAthlete: ((athleteId: string) => void) | null;
   isMessageBusy: boolean;
   messageError: boolean;
+
+  /**
+   * Abre EL MURO DEL GRUPO (`POST messaging/threads {groupId}`). Se inyecta igual que
+   * `onMessageAthlete` y por el mismo motivo (B1), pero es otra acción: aquel escribe a
+   * UNA persona y éste al grupo entero, cuyos destinatarios los decide la membresía del
+   * grupo en cada envío y no una lista copiada al crear la conversación.
+   *
+   * `null` mientras no haya capa de mensajería montada: el botón se deshabilita en vez
+   * de fingir, que es lo que hacía antes.
+   */
+  onMessageGroup: (() => void) | null;
+  isGroupMessageBusy: boolean;
+  groupMessageError: boolean;
+
+  /** Abre los ajustes del grupo (`PATCH athletes/groups/{id}`). `null` si no eres propietario. */
+  onOpenSettings: (() => void) | null;
 
   onChangeMemberWeekCount: (count: WeekRange) => void;
   onToggleMember: (memberId: string) => void;

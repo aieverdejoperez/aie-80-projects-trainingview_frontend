@@ -77,6 +77,11 @@ export const myCoachesHandlers = [
       email: string;
       sports: string[];
       access: CoachAccess;
+      target?: {
+        kind: 'coaching' | 'season';
+        seasonId?: string | null;
+        seasonName?: string | null;
+      };
       message?: string;
     };
     // Nombre provisional a partir del correo: el coach todavía no ha aceptado, así que
@@ -101,6 +106,9 @@ export const myCoachesHandlers = [
       invitedAtUtc: new Date().toISOString(),
       expiresAtUtc: inDays(14),
       email: body.email,
+      // El destino VIAJA DE VUELTA: la fila de la invitación pendiente tiene que poder
+      // decir a qué se invitó, que es lo que antes no quedaba registrado en ningún sitio.
+      target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
     } as unknown as CoachFx;
     state.coaches = [...state.coaches, invited];
     return HttpResponse.json(serializeCoach(invited), { status: 201 });
@@ -141,9 +149,16 @@ export const myCoachesHandlers = [
         sportLabels: found.sportLabels,
         role: null,
         relationship: 'active',
-        // Acceso mínimo al aceptar: el plan y poco más. Que la salud entre sola por
-        // aceptar una solicitud sería justo lo que esta pantalla existe para evitar.
-        access: { plan: true, activities: true, health: false, metrics: false },
+        // EL ACCESO QUE SE CONCEDE ES EL QUE LA SOLICITUD PEDÍA, ni más ni menos.
+        // Antes estaba escrito a mano aquí (`{plan, activities}` fijo), así que aceptar
+        // concedía algo que nadie había declarado ni podía ver antes de pulsar. Ahora
+        // sale de `requestedScopes`, que es lo que la pantalla enseña junto al botón.
+        access: {
+          plan: (found.requestedScopes ?? []).includes('plan'),
+          activities: (found.requestedScopes ?? []).includes('activities'),
+          health: (found.requestedScopes ?? []).includes('health'),
+          metrics: (found.requestedScopes ?? []).includes('metrics'),
+        },
         sessionsPlanned: 0,
         since: new Date().toISOString(),
       } as unknown as CoachFx;

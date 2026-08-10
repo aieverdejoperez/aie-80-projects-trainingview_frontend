@@ -12,10 +12,15 @@
 // (capa de dominio del cliente, no api/). El contrato GET performance/summary se
 // cablea en el container como capa API-ready; su swap a la UI es trabajo aparte
 // (ver nota en performance-container.tsx).
+//
+// ICONOS: todos salen del sistema (`components/ui/icon`) o de los wrappers de deporte
+// (`SportIcon`). Nada de glifos de lucide importados a mano: la pantalla llegó a tener
+// veinte, cada uno con su tamaño, y ninguno pasaba por el mapa de la casa.
 
 import { IntensityZonesPanel } from '@/components/performance/intensity-zones-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
   ADHERENCE_DATA,
@@ -37,40 +42,20 @@ import {
 } from '@/lib/data/performance-mocks';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
-import {
-  Activity,
-  AlertTriangle,
-  Award,
-  CheckCircle2,
-  ChevronDown,
-  Edit3,
-  Flag,
-  Flame,
-  HeartPulse,
-  Info,
-  Medal,
-  Minus,
-  Plus,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  TrendingDown,
-  TrendingUp,
-  Trophy,
-  Zap,
-} from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
-import type { PerformanceApiSync, PerformanceViewProps } from './performance-view-props';
+import type { PerformanceViewProps } from './performance-view-props';
 
+// Los iconos son NOMBRES del sistema (components/ui/icon), no componentes sueltos de
+// lucide: así una pestaña nueva no puede colar un glifo que no existe en la casa.
 const TABS = [
-  { id: 'performance', label: 'Rendimiento', icon: TrendingUp },
-  { id: 'zones', label: 'Zonas y perfil', icon: HeartPulse },
-  { id: 'goals', label: 'Objetivos', icon: Target },
-  { id: 'achievements', label: 'Logros', icon: Trophy },
-] as const;
+  { id: 'performance', label: 'Rendimiento', icon: 'trending' },
+  { id: 'zones', label: 'Zonas y perfil', icon: 'heart' },
+  { id: 'goals', label: 'Objetivos', icon: 'flag' },
+  { id: 'achievements', label: 'Logros', icon: 'trophy' },
+] as const satisfies readonly { id: string; label: string; icon: IconName }[];
 
 type TabId = (typeof TABS)[number]['id'];
 
@@ -89,8 +74,6 @@ export function PerformanceView(props: PerformanceViewProps) {
     sport,
     period,
     compare,
-    apiSync,
-    apiKpiCount,
     onTabChange,
     onSportChange,
     onPeriodChange,
@@ -118,33 +101,6 @@ export function PerformanceView(props: PerformanceViewProps) {
       {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
       {tab === 'goals' && <GoalsTab />}
       {tab === 'achievements' && <AchievementsTab />}
-
-      <PerformanceApiSyncHint apiSync={apiSync} apiKpiCount={apiKpiCount} />
-    </div>
-  );
-}
-
-function PerformanceApiSyncHint({
-  apiSync,
-  apiKpiCount,
-}: {
-  apiSync: PerformanceApiSync;
-  apiKpiCount: number;
-}) {
-  const label =
-    apiSync === 'loading'
-      ? 'Sincronizando con el contrato…'
-      : apiSync === 'error'
-        ? 'Contrato performance no disponible'
-        : `Contrato performance OK · ${apiKpiCount} KPIs`;
-  return (
-    <div className="flex justify-center pt-1 pb-3">
-      <span
-        className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]"
-        title="Estado del endpoint GET performance/summary (MSW en dev)"
-      >
-        {label}
-      </span>
     </div>
   );
 }
@@ -173,16 +129,13 @@ function PageHeader({
     >
       <div className="flex items-center gap-2">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-          <Sparkles className="h-4 w-4" />
+          <Icon name="sparkles" size={16} />
         </span>
-        <div className="flex flex-col">
-          <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-            R016 · Performance
-          </span>
-          <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
-            Tu rendimiento en un vistazo
-          </span>
-        </div>
+        {/* El código interno de requisito (R016) NO se le enseña al usuario: es
+            trazabilidad nuestra y ya viaja en `data-page-id`. */}
+        <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          Tu rendimiento en un vistazo
+        </span>
       </div>
 
       <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -199,11 +152,11 @@ function PageHeader({
               : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
           )}
         >
-          <Activity className="h-3.5 w-3.5" />
+          <Icon name="perf" size={14} />
           Comparar período
         </button>
         <Button size="sm" variant="secondary">
-          <ShieldCheck className="h-3.5 w-3.5" /> Exportar PDF
+          <Icon name="shield" size={14} /> Exportar PDF
         </Button>
       </div>
     </header>
@@ -228,11 +181,13 @@ function SportPicker({
         aria-expanded={open}
         className="group/sport inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-xs font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
       >
-        {current ? <SportIcon sport={current.slug} /> : <Activity className="h-3.5 w-3.5" />}
+        {current ? <SportIcon sport={current.slug} /> : <Icon name="perf" size={14} />}
         <span className="capitalize">{labelForSport(sport)}</span>
-        <ChevronDown
+        <Icon
+          name="chevron-down"
+          size={14}
           className={cn(
-            'h-3.5 w-3.5 text-[color:var(--color-text-muted)] transition-transform duration-150',
+            'text-[color:var(--color-text-muted)] transition-transform duration-150',
             open && 'rotate-180',
           )}
         />
@@ -265,7 +220,11 @@ function SportPicker({
                     {entry && <SportIcon sport={entry.slug} />}
                     <span className="capitalize">{labelForSport(s)}</span>
                     {isActive && (
-                      <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-[color:var(--color-text-strong)]" />
+                      <Icon
+                        name="check-circle"
+                        size={14}
+                        className="ml-auto text-[color:var(--color-text-strong)]"
+                      />
                     )}
                   </button>
                 </li>
@@ -320,7 +279,6 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
       className="flex items-end border-b border-[color:var(--color-border)]"
     >
       {TABS.map((t) => {
-        const Icon = t.icon;
         const isActive = t.id === tab;
         return (
           <button
@@ -336,7 +294,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
             )}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon name={t.icon} size={14} />
             <span>{t.label}</span>
             <span
               aria-hidden
@@ -360,7 +318,7 @@ function AlertBanner() {
       className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-warning)]/30 bg-[color:var(--color-warning)]/8 p-3"
     >
       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-warning)]/15 text-[color:var(--color-warning)]">
-        <AlertTriangle className="h-3.5 w-3.5" />
+        <Icon name="alert-triangle" size={14} />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
         <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
@@ -476,7 +434,7 @@ function KPIBand({
       {kpis.map((kpi) => {
         const isUp = kpi.trend === 'up';
         const isDown = kpi.trend === 'down';
-        const TrendIcon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
+        const trendIcon: IconName | null = isUp ? 'trending' : isDown ? 'trending-down' : null;
         return (
           <div
             key={kpi.label}
@@ -505,7 +463,7 @@ function KPIBand({
                     !isUp && !isDown && 'text-[color:var(--color-text-muted)]',
                   )}
                 >
-                  <TrendIcon className="h-3 w-3" />
+                  {trendIcon && <Icon name={trendIcon} size={12} />}
                   {kpi.delta > 0 ? '+' : ''}
                   {kpi.delta}%
                 </span>
@@ -1176,7 +1134,7 @@ function PRWidget({
           className="group flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2 transition-colors hover:bg-[color:var(--color-surface-muted)]/60"
         >
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-            <Award className="h-3.5 w-3.5" />
+            <Icon name="star" size={14} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-center gap-1.5">
@@ -1184,14 +1142,20 @@ function PRWidget({
                 {e.distance}
               </span>
               {e.source === 'activity' ? (
-                <ShieldCheck
-                  className="h-3 w-3 text-[color:var(--color-success)]"
+                <Icon
+                  name="shield"
+                  size={12}
+                  className="text-[color:var(--color-success)]"
                   aria-label={dict.verified_aria}
+                  aria-hidden={false}
                 />
               ) : (
-                <Edit3
-                  className="h-3 w-3 text-[color:var(--color-text-faint)]"
+                <Icon
+                  name="sliders"
+                  size={12}
+                  className="text-[color:var(--color-text-faint)]"
                   aria-label={dict.manual_aria}
+                  aria-hidden={false}
                 />
               )}
             </div>
@@ -1247,7 +1211,7 @@ function IntensityProfileHeader({
     >
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-          <HeartPulse className="h-4 w-4" />
+          <Icon name="heart" size={16} />
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -1269,7 +1233,7 @@ function IntensityProfileHeader({
 
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" variant="primary">
-            <Plus className="h-3.5 w-3.5" /> Nuevo perfil
+            <Icon name="plus" size={14} /> Nuevo perfil
           </Button>
         </div>
       </div>
@@ -1336,9 +1300,11 @@ function ProfileDropdown({
         data-state={open ? 'open' : 'closed'}
       >
         <span className="truncate">{active.name}</span>
-        <ChevronDown
+        <Icon
+          name="chevron-down"
+          size={14}
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-150',
+            'text-[color:var(--color-text-muted)] transition-transform duration-150',
             open && 'rotate-180',
           )}
         />
@@ -1372,11 +1338,12 @@ function ProfileDropdown({
                     )}
                   >
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle2
-                        className={cn(
-                          'h-3.5 w-3.5 shrink-0',
-                          isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
-                        )}
+                      <Icon
+                        name="check-circle"
+                        size={14}
+                        className={
+                          isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent'
+                        }
                       />
                       <span
                         className={cn(
@@ -1410,7 +1377,7 @@ function ProfileDropdown({
                 type="button"
                 className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Icon name="plus" size={14} />
                 Nuevo perfil de intensidad
               </button>
             </li>
@@ -1451,14 +1418,12 @@ function ZonesTab({
       currentSport={effectiveSport}
       onSportChange={onSportChange}
     >
-      {/* Zonas REALES: GET/PUT /users/me/sports/{sportProfileId}/zones. El panel vive en
-          components/ porque los datos son de features/user-profile y B1 prohíbe el import
-          cruzado entre features. Aquí ya no hay matriz mock ni botones decorativos: la
-          tabla se edita y se guarda contra el backend, con su propio feedback y su propio
-          estado de error.
-          Tras el rediseño (Figma 19742:38) el panel trae SU PROPIA carcasa —cabecera con
-          título y deporte, regla de uso y pie de guardado—, así que envolverlo en un
-          <Card> volvía a pintar el título dos veces. Se renderiza pelado a propósito. */}
+      {/* Zonas REALES: el panel vive en components/ porque los datos son de
+          features/user-profile y B1 prohíbe el import cruzado entre features.
+          El diseño (Figma 19742:38) lo dibuja como OVERLAY de 1120 px con su propia
+          cabecera, su regla y su pie, no como una tarjeta más de esta pestaña: aquí
+          solo queda su disparador. Incrustarlo obligaba a duplicar el título y dejaba
+          una tabla de 32 filas empujando hacia abajo todo lo demás. */}
       <IntensityZonesPanel />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
@@ -1467,7 +1432,7 @@ function ZonesTab({
           subtitle={`Valores de referencia · ${labelForSport(sport)}`}
           action={
             <Button size="sm" variant="ghost">
-              <Edit3 className="h-3.5 w-3.5" /> Editar todo
+              <Icon name="sliders" size={14} /> Editar todo
             </Button>
           }
         >
@@ -1504,34 +1469,28 @@ function ZonesTab({
 
         <Card title="Tests recientes" subtitle="Cooper · FTP · CSS · 1RM">
           <ul className="flex flex-col gap-1.5">
-            <TestRow icon={Zap} title="FTP test 20’" date="2026-04-04" value="282 W" delta="+4 W" />
+            <TestRow icon="zap" title="FTP test 20’" date="2026-04-04" value="282 W" delta="+4 W" />
             <TestRow
-              icon={Activity}
+              icon="perf"
               title="Cooper 12’"
               date="2026-03-21"
               value="3 240 m"
               delta="+120 m"
             />
             <TestRow
-              icon={Activity}
+              icon="perf"
               title="Test CSS 400+200"
               date="2026-03-28"
               value="1:32 /100m"
               delta="-2 s"
             />
-            <TestRow
-              icon={Activity}
-              title="Squat 1RM"
-              date="2026-02-08"
-              value="142 kg"
-              delta="+6 kg"
-            />
+            <TestRow icon="perf" title="Squat 1RM" date="2026-02-08" value="142 kg" delta="+6 kg" />
           </ul>
           <button
             type="button"
             className="mt-2 inline-flex items-center gap-1.5 self-start rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]"
           >
-            <Plus className="h-3.5 w-3.5" /> Registrar test
+            <Icon name="plus" size={14} /> Registrar test
           </button>
         </Card>
       </div>
@@ -1540,13 +1499,13 @@ function ZonesTab({
 }
 
 function TestRow({
-  icon: Icon,
+  icon,
   title,
   date,
   value,
   delta,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: IconName;
   title: string;
   date: string;
   value: string;
@@ -1555,7 +1514,7 @@ function TestRow({
   return (
     <li className="flex items-center gap-2 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-2">
       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-        <Icon className="h-3.5 w-3.5" />
+        <Icon name={icon} size={14} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{title}</span>
@@ -1574,7 +1533,7 @@ function TestRow({
 function EmptyHint({ message }: { message: string }) {
   return (
     <div className="flex items-center gap-2 rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-4 text-xs text-[color:var(--color-text-muted)]">
-      <Info className="h-3.5 w-3.5 shrink-0" />
+      <Icon name="help" size={14} />
       <span>{message}</span>
     </div>
   );
@@ -1595,7 +1554,7 @@ function GoalsTab() {
           </Badge>
         </div>
         <Button size="sm" variant="primary">
-          <Plus className="h-3.5 w-3.5" /> Crear objetivo
+          <Icon name="plus" size={14} /> Crear objetivo
         </Button>
       </div>
 
@@ -1622,7 +1581,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-          <Flag className="h-4 w-4" />
+          <Icon name="flag" size={16} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-1.5">
@@ -1753,7 +1712,7 @@ function StreakCard() {
     <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
       <div className="flex items-center gap-2">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-warning)]/12 text-[color:var(--color-warning)]">
-          <Flame className="h-4 w-4" />
+          <Icon name="flame" size={16} />
         </span>
         <div className="flex flex-col">
           <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
@@ -1780,31 +1739,37 @@ function StreakCard() {
   );
 }
 
+/**
+ * Colores de tier de insignia. Antes eran cinco `oklch(...)` escritos a mano dentro
+ * del componente: cinco colores del producto que no existían en ningún sitio más y
+ * que nadie podía cambiar desde el tema. Ahora son tokens (`--color-tier-*`,
+ * declarados en app/theme.css) y aquí solo queda su nombre.
+ */
 const TIER_TOKENS: Record<string, { bg: string; text: string; ring: string }> = {
   unique: {
-    bg: 'oklch(70% 0.12 250)',
-    text: 'white',
-    ring: 'oklch(70% 0.12 250 / 0.3)',
+    bg: 'var(--color-tier-unique)',
+    text: 'var(--color-surface)',
+    ring: 'var(--color-tier-unique-ring)',
   },
   bronze: {
-    bg: 'oklch(58% 0.10 50)',
-    text: 'white',
-    ring: 'oklch(58% 0.10 50 / 0.3)',
+    bg: 'var(--color-tier-bronze)',
+    text: 'var(--color-surface)',
+    ring: 'var(--color-tier-bronze-ring)',
   },
   silver: {
-    bg: 'oklch(75% 0.02 250)',
-    text: 'white',
-    ring: 'oklch(75% 0.02 250 / 0.3)',
+    bg: 'var(--color-tier-silver)',
+    text: 'var(--color-surface)',
+    ring: 'var(--color-tier-silver-ring)',
   },
   gold: {
-    bg: 'oklch(78% 0.13 90)',
-    text: 'white',
-    ring: 'oklch(78% 0.13 90 / 0.3)',
+    bg: 'var(--color-tier-gold)',
+    text: 'var(--color-surface)',
+    ring: 'var(--color-tier-gold-ring)',
   },
   diamond: {
-    bg: 'oklch(75% 0.10 200)',
-    text: 'white',
-    ring: 'oklch(75% 0.10 200 / 0.3)',
+    bg: 'var(--color-tier-diamond)',
+    text: 'var(--color-surface)',
+    ring: 'var(--color-tier-diamond-ring)',
   },
 };
 
@@ -1826,7 +1791,7 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
           boxShadow: locked ? 'none' : `0 0 0 4px ${tier.ring}`,
         }}
       >
-        <Medal className="h-5 w-5" />
+        <Icon name="trophy" size={20} />
       </span>
       <div className="flex flex-col gap-0.5">
         <span className="text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">

@@ -12,6 +12,7 @@
 import { useMemo, useState } from 'react';
 
 import { ROUTES } from '@/lib/routes/gen';
+import { useSeasonListQuery } from '../../seasons/api/queries';
 import type {
   CoachAccess,
   CoachRequestDecision,
@@ -46,6 +47,20 @@ export function MyCoachesContainer() {
   const decide = useDecideCoachRequestMutation();
   const updateAccess = useUpdateCoachAccessMutation();
   const endRelationship = useEndCoachRelationshipMutation();
+
+  /**
+   * Temporadas a las que se puede invitar a un coach. Se leen de `planning/seasons`, que
+   * es la MISMA sub-feature de `planning` (no cruza la frontera B1: el guard mira el
+   * primer segmento, y ya hay precedente en `library-container.tsx`).
+   *
+   * Sólo se pasa `id` y `name`: el modal no necesita saber nada más de una temporada, y
+   * darle el objeto entero lo ataría a un contrato que no es suyo.
+   */
+  const seasonsQuery = useSeasonListQuery();
+  const seasonOptions = useMemo(
+    () => (seasonsQuery.data?.seasons ?? []).map((s) => ({ id: s.id, name: s.name })),
+    [seasonsQuery.data],
+  );
 
   const coaches = data?.coaches ?? [];
   const accessCoach = coaches.find((c) => c.id === accessCoachId) ?? null;
@@ -96,6 +111,7 @@ export function MyCoachesContainer() {
         onOpenChange={setInviteOpen}
         submitting={invite.isPending}
         submitError={invite.isError}
+        seasons={seasonOptions}
         onSubmit={handleInviteSubmit}
       />
 

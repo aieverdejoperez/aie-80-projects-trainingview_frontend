@@ -64,7 +64,9 @@
       "message": "Vi tu progresión en el medio de Calella. Trabajo la transición bici-carrera con grupo reducido en Barcelona y creo que puedo ayudarte a bajar de 4:45 en el próximo.",
       "athleteCount": 14,
       "mutualCount": 3,
-      "city": "Barcelona"
+      "city": "Barcelona",
+      "requestedScopes": ["plan", "activities", "metrics"],
+      "expiresAtUtc": "2026-09-04T08:30:00+00:00"
     }
   ]
 }

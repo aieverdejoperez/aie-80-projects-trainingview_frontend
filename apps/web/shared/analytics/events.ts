@@ -1290,6 +1290,29 @@ export const Events = {
     props: { action: ['follow', 'unfollow'] },
   },
 
+  // ── Performance · panel de zonas de intensidad (R016, Figma 19742:38) ──
+  'performance.zones.zone.add': {
+    category: 'necessary',
+    description: 'User added an intensity zone.',
+  },
+  'performance.zones.subzone.add': {
+    category: 'necessary',
+    description: 'User added a subzone to an intensity zone.',
+  },
+  'performance.zones.row.delete': {
+    category: 'necessary',
+    description: 'User deleted a zone row (a subzone, or the whole zone if it was the last one).',
+    props: { target: ['zone', 'subzone'] },
+  },
+  'performance.zones.save': {
+    category: 'necessary',
+    description: 'User saved the intensity-zones table in a single batch.',
+  },
+  'performance.zones.discard': {
+    category: 'analytics',
+    description: 'User discarded the pending edits of the intensity-zones table.',
+  },
+
   // ── SIKU session editor tool-bridge modal (S1, SIKU_SPEC.md §9.4) ──────
   'siku.diff_modal.confirm': {
     category: 'analytics',

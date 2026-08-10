@@ -111,9 +111,14 @@ export function AthleteGroupDetailView({
   assignPlanHref,
   scheduleHref,
   reportHref,
+  invoicesHref,
   onMessageAthlete,
   isMessageBusy,
   messageError,
+  onMessageGroup,
+  isGroupMessageBusy,
+  groupMessageError,
+  onOpenSettings,
   onChangeMemberWeekCount,
   onToggleMember,
   onOpenInvite,
@@ -202,23 +207,36 @@ export function AthleteGroupDetailView({
           )}
         </div>
 
-        {/* PENDIENTE — las tres acciones del grupo siguen sin destino:
-            · Mensaje al grupo: `POST messaging/threads` ya abre la conversación con UNA
-              persona (buscar-o-crear por participante), pero un hilo de grupo no es lo
-              mismo: su `kind` es `group`, no tiene un participante sino N, y el backend
-              tendría que ligarlo al grupo para que entrar y salir del club cambie
-              quién lo recibe. Falta decidir eso; mandarle el `groupId` al endpoint de
-              hilos 1:1 crearía una conversación con un fantasma llamado como el grupo.
-            · Ajustes: falta `PATCH athletes/groups/{id}` (nombre, deporte,
-              visibilidad, quién puede invitar) — el contrato de grupos es de lectura.
-            · Invitar: mismo hueco que en Solicitudes, `POST athletes/invitations`. */}
+        {/* Las tres acciones del grupo YA tienen destino:
+            · Mensaje al grupo → `POST messaging/threads { groupId }`. El hilo queda
+              LIGADO al grupo (`Thread.groupId`), así que las altas y bajas cambian solas
+              quién lo recibe: no es una lista de destinatarios copiada el día que se abrió.
+            · Ajustes → `PATCH athletes/groups/{id}` (nombre, descripción, visibilidad).
+              Sólo para el propietario: por eso el botón no existe si no lo eres, en vez
+              de existir y contestar 403.
+            · Invitar → `POST athletes/invitations` con el grupo precargado. */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <HeaderAction
             Icon={MessageCircle}
-            label={t.message_all}
+            label={isGroupMessageBusy ? t.message_all_opening : t.message_all}
             eventId="athletes.group.message_all"
+            onClick={onMessageGroup}
+            busy={isGroupMessageBusy}
           />
-          <HeaderAction Icon={Settings} label={t.settings} eventId="athletes.group.settings" />
+          {/* El fallo se dice junto al botón que lo produjo, no en un aviso global. */}
+          {groupMessageError && (
+            <span role="alert" className="text-2xs font-bold text-[color:var(--color-danger)]">
+              {t.message_all_error}
+            </span>
+          )}
+          {onOpenSettings && (
+            <HeaderAction
+              Icon={Settings}
+              label={t.settings}
+              eventId="athletes.group.settings"
+              onClick={onOpenSettings}
+            />
+          )}
           <button
             type="button"
             data-event-id="athletes.group.invite"
@@ -307,6 +325,7 @@ export function AthleteGroupDetailView({
                 assignPlanHref,
                 scheduleHref,
                 reportHref,
+                invoicesHref,
                 onMessageAthlete,
                 isMessageBusy,
                 messageError,
@@ -335,22 +354,40 @@ function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/**
+ * Acción de la cabecera del grupo.
+ *
+ * `onClick` es OBLIGATORIO en el tipo (aunque admita `null`): antes el componente ni
+ * siquiera aceptaba manejador, así que "Mensaje al grupo" y "Ajustes" se pintaban vivos,
+ * se pulsaban, emitían su evento de analítica y no hacían nada. Un botón que no puede
+ * hacer nada se DESHABILITA; nunca se pinta como si pudiera.
+ */
 function HeaderAction({
   Icon,
   label,
   eventId,
+  onClick,
+  busy = false,
 }: {
   Icon: typeof Settings;
   label: string;
   eventId: string;
+  onClick: (() => void) | null;
+  busy?: boolean;
 }) {
   return (
     <button
       type="button"
       data-event-id={eventId}
-      className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+      disabled={!onClick || busy}
+      onClick={() => onClick?.()}
+      className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <Icon size={14} strokeWidth={1.9} />
+      {busy ? (
+        <Spinner size="sm" className="text-[color:var(--color-text-strong)]" />
+      ) : (
+        <Icon size={14} strokeWidth={1.9} />
+      )}
       {label}
     </button>
   );
@@ -398,6 +435,7 @@ interface FichaDeMiembro {
   assignPlanHref: (athleteId: string) => string;
   scheduleHref: (athleteId: string) => string;
   reportHref: (athleteId: string) => string;
+  invoicesHref: (clientId: string) => string;
   onMessageAthlete: ((athleteId: string) => void) | null;
   isMessageBusy: boolean;
   messageError: boolean;
@@ -590,6 +628,7 @@ function MemberRecord({
           assignPlanHref={ficha.assignPlanHref}
           scheduleHref={ficha.scheduleHref}
           reportHref={ficha.reportHref}
+          invoicesHref={ficha.invoicesHref}
           onMessageAthlete={ficha.onMessageAthlete}
           isMessageBusy={ficha.isMessageBusy}
           messageError={ficha.messageError}

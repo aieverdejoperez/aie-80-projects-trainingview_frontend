@@ -120,6 +120,8 @@ export type AthletesDict = {
     action_assign_plan: string;
     action_schedule: string;
     action_report: string;
+    /** Facturas de ESTE atleta (Facturación filtrada por su cliente). */
+    action_invoices: string;
   };
   groups: {
     title: string;
@@ -177,6 +179,28 @@ export type AthletesDict = {
     invite: string;
     settings: string;
     message_all: string;
+    /** Mientras el servidor busca-o-crea el muro del grupo. */
+    message_all_opening: string;
+    message_all_error: string;
+    // ── Ajustes del grupo (PATCH athletes/groups/{id}) ──
+    settings_title: string;
+    settings_subtitle: string;
+    settings_name: string;
+    settings_description: string;
+    settings_description_hint: string;
+    settings_visibility: string;
+    settings_private: string;
+    settings_public: string;
+    settings_public_hint: string;
+    settings_private_hint: string;
+    settings_save: string;
+    settings_saving: string;
+    settings_cancel: string;
+    settings_error_name: string;
+    settings_error_taken: string;
+    settings_error_forbidden: string;
+    settings_error_generic: string;
+    settings_no_changes: string;
     empty_search: string;
     not_found_title: string;
     not_found_body: string;
@@ -194,6 +218,20 @@ export type AthletesDict = {
     target_group: string;
     target_group_hint: string;
     group_label: string;
+    // ── Qué acceso se pide (aceptar es el momento en que se concede) ──
+    access_label: string;
+    access_hint: string;
+    access_plan: string;
+    access_plan_hint: string;
+    access_activities: string;
+    access_activities_hint: string;
+    access_metrics: string;
+    access_metrics_hint: string;
+    access_health: string;
+    access_health_hint: string;
+    access_sensitive: string;
+    landing_hint_coaching: string;
+    landing_hint_group: string;
     message_label: string;
     message_placeholder: string;
     submit: string;
@@ -375,6 +413,7 @@ const es: AthletesDict = {
     action_assign_plan: 'Asignar plan',
     action_schedule: 'Programar sesión',
     action_report: 'Ver informe',
+    action_invoices: 'Facturas',
   },
   groups: {
     title: 'Grupos',
@@ -431,6 +470,26 @@ const es: AthletesDict = {
     invite: 'Invitar',
     settings: 'Ajustes',
     message_all: 'Mensaje al grupo',
+    message_all_opening: 'Abriendo…',
+    message_all_error: 'No se pudo abrir el muro del grupo. Inténtalo otra vez.',
+    settings_title: 'Ajustes del grupo',
+    settings_subtitle: 'Lo que cambies aquí lo ven todos sus miembros.',
+    settings_name: 'Nombre',
+    settings_description: 'Descripción',
+    settings_description_hint: 'Para qué es el grupo y cómo se entrena en él.',
+    settings_visibility: 'Visibilidad',
+    settings_private: 'Privado',
+    settings_public: 'Público',
+    settings_public_hint: 'Aparece en Descubrir: cualquiera puede pedir entrar.',
+    settings_private_hint: 'No aparece en Descubrir: sólo se entra por invitación.',
+    settings_save: 'Guardar',
+    settings_saving: 'Guardando…',
+    settings_cancel: 'Cancelar',
+    settings_error_name: 'El grupo necesita un nombre.',
+    settings_error_taken: 'Ya tienes otro grupo con ese nombre.',
+    settings_error_forbidden: 'Sólo el propietario del grupo puede cambiar sus ajustes.',
+    settings_error_generic: 'No se pudieron guardar los ajustes. Inténtalo otra vez.',
+    settings_no_changes: 'No has cambiado nada todavía.',
     empty_search: 'Ningún miembro coincide con la búsqueda',
     not_found_title: 'Este grupo ya no existe',
     not_found_body: 'Puede que lo hayan eliminado o que hayas salido de él.',
@@ -448,6 +507,20 @@ const es: AthletesDict = {
     target_group: 'A un grupo',
     target_group_hint: 'Entra sólo en ese grupo',
     group_label: 'Grupo',
+    access_label: 'Qué necesitarás ver',
+    access_hint: 'Lo concede al aceptar, y puede retirártelo cuando quiera.',
+    access_plan: 'Plan',
+    access_plan_hint: 'Programarle sesiones y ver su temporada.',
+    access_activities: 'Actividades',
+    access_activities_hint: 'Ver lo que ha entrenado y cómo lo ejecutó.',
+    access_metrics: 'Métricas',
+    access_metrics_hint: 'Sus umbrales y curvas de rendimiento.',
+    access_health: 'Salud',
+    access_health_hint: 'Su peso, su sueño, su fatiga y sus lesiones.',
+    access_sensitive: 'Dato sensible',
+    landing_hint_coaching:
+      'Al aceptar entra en tu lista de atletas. La temporada la creas tú desde su ficha.',
+    landing_hint_group: 'Al aceptar entra en el grupo y empieza a recibir su muro.',
     message_label: 'Mensaje (opcional)',
     message_placeholder: 'Escríbele dos líneas: se lee antes de aceptar.',
     submit: 'Enviar invitación',

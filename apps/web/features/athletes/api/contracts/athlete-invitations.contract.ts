@@ -25,6 +25,7 @@
 //    invitación de un desconocido.
 
 import { apiClient } from '@/lib/api/client';
+import { AccessScopeSchema, DEFAULT_ACCESS_SCOPES } from '@/shared/permissions';
 import { z } from 'zod';
 import { AthleteRequestSchema } from './athletes.contract';
 
@@ -51,11 +52,41 @@ export const AthleteInvitationDraftSchema = z
      */
     identifier: z.string().min(3),
     target: InvitationTargetSchema,
+    /**
+     * QUÉ ACCESO SE PIDE. Invitar a alguien a entrenar contigo es pedirle que te deje ver
+     * su plan, sus actividades, sus umbrales o su salud — y hasta ahora eso no se decía en
+     * ninguna parte: se aceptaba la invitación y el entrenador pasaba a verlo todo sin que
+     * nadie hubiera consentido nada.
+     *
+     * Aceptar la invitación es el momento en que se OTORGA: el servidor crea entonces la
+     * concesión (`POST access/grants` con `origin: 'invitation'` y `originRef` = el id de
+     * esta invitación), y a partir de ahí el atleta puede recortarla o retirarla. Ver
+     * `features/permissions/api/contracts/access-grants.contract.ts`.
+     *
+     * Por defecto, el ACCESO MÍNIMO (`DEFAULT_ACCESS_SCOPES`: plan y actividades). La
+     * salud nunca entra por omisión.
+     */
+    requestedScopes: z.array(AccessScopeSchema).default([...DEFAULT_ACCESS_SCOPES]),
+    /**
+     * Caducidad de la INVITACIÓN (no del acceso). `null` = no caduca, y hay que decirlo:
+     * una invitación sin caducidad es una puerta abierta para siempre, y hoy las
+     * invitaciones a deportistas no caducan nunca (ver el informe de auditoría).
+     */
+    expiresAtUtc: z.string().datetime({ offset: true }).nullable().default(null),
     /** Nota para quien la recibe. Vacío se manda como `null`, no como cadena vacía. */
     message: z.string().max(500).nullable().default(null),
   })
   .strict();
 export type AthleteInvitationDraft = z.infer<typeof AthleteInvitationDraftSchema>;
+/**
+ * Lo que ESCRIBE quien invita, antes de que Zod aplique los `.default()`.
+ *
+ * Se exporta aparte porque `z.infer` da la forma de SALIDA —con `requestedScopes` y
+ * `expiresAtUtc` ya rellenos— y obligar a la pantalla a mandarlos siempre anularía el
+ * valor por defecto, que es justo lo que evita que alguien invite sin acceso mínimo o,
+ * peor, escribiendo `health` sin pensarlo.
+ */
+export type AthleteInvitationDraftInput = z.input<typeof AthleteInvitationDraftSchema>;
 
 /**
  * Motivos por los que el servidor puede rechazar una invitación. Se enumeran para que la
@@ -96,7 +127,7 @@ export class AthleteInvitationError extends Error {
  * pueda decidir el mensaje. Cualquier otro fallo sube tal cual: un 500 no es "ya le has
  * invitado", y taparlo con un texto amable esconde una caída del servidor.
  */
-export async function sendAthleteInvitation(draft: AthleteInvitationDraft) {
+export async function sendAthleteInvitation(draft: AthleteInvitationDraftInput) {
   const body = AthleteInvitationDraftSchema.parse(draft);
   const response = await apiClient
     .post('athletes/invitations', { json: body, throwHttpErrors: false })
@@ -112,4 +143,47 @@ export async function sendAthleteInvitation(draft: AthleteInvitationDraft) {
   }
 
   return AthleteRequestSchema.parse(await response.json());
+}
+
+// ─── Ciclo de vida de la invitación ENVIADA ─────────────────────────
+//
+// ⚠️ LO QUE FALTABA, Y ERA UNA ASIMETRÍA. Las invitaciones a coaches
+// (`planning/my-coaches`) y a miembros del equipo (`planning/my-team`) SÍ tienen
+// caducidad, reenvío y cancelación desde el primer día. Las invitaciones a deportistas no
+// tenían ninguna de las tres: una vez enviada, se quedaba pendiente para siempre y no
+// había forma de retirarla. Aquí se declaran las dos que faltan.
+
+/**
+ * POST athletes/invitations/{id}/resend → nueva fecha de caducidad.
+ *
+ * ⚠️ BACKEND: 409 si la invitación ya fue aceptada o rechazada — reenviar algo que ya se
+ * contestó volvería a preguntar por una decisión que ya se tomó.
+ */
+export const ResendInvitationResponseSchema = z
+  .object({
+    createdAtUtc: z.string().datetime({ offset: true }),
+    expiresAtUtc: z.string().datetime({ offset: true }).nullable(),
+  })
+  .strict();
+export type ResendInvitationResponse = z.infer<typeof ResendInvitationResponseSchema>;
+
+export async function resendAthleteInvitation(
+  invitationId: string,
+): Promise<ResendInvitationResponse> {
+  const response = await apiClient.post(`athletes/invitations/${invitationId}/resend`).json();
+  return ResendInvitationResponseSchema.parse(response);
+}
+
+/**
+ * DELETE athletes/invitations/{id} → 204. CANCELAR una invitación que sigue pendiente.
+ *
+ * Es la salida que faltaba: quien se equivoca de correo no tenía forma de retirar la
+ * invitación, y quedaba una petición viva a nombre de un desconocido.
+ *
+ * ⚠️ BACKEND: 409 si ya fue aceptada. Una invitación aceptada no se cancela — lo que se
+ * termina entonces es la RELACIÓN, y eso revoca su concesión de acceso
+ * (`DELETE access/grants/{id}`), que es una operación distinta y con otras consecuencias.
+ */
+export async function cancelAthleteInvitation(invitationId: string): Promise<void> {
+  await apiClient.delete(`athletes/invitations/${invitationId}`);
 }

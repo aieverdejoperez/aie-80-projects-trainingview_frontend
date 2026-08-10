@@ -73,6 +73,27 @@ export function reportHref(athleteId: string): string {
 }
 
 /**
+ * SUS FACTURAS: Facturación con el cliente ya seleccionado.
+ *
+ * POR QUÉ SE NAVEGA Y NO SE PINTAN AQUÍ. Las facturas viven en `features/business/billing`
+ * y una feature no importa de otra (regla B1). Se podría haber cruzado en la capa de
+ * composición —como se hizo con "Mensaje"—, pero ahí el motivo era otro: abrir un hilo es
+ * una ESCRITURA que la ficha necesita hacer. Aquí no hay nada que escribir: la pantalla de
+ * Facturación ya existe, ya sabe pintar una factura entera con su base, su IVA y su
+ * retención, y ya tiene el panel de detalle y las cuatro acciones del ciclo de vida.
+ * Duplicar aquí una lista de facturas sería un segundo sitio donde se leen los mismos
+ * documentos, y el día que cambie el desglose sólo cambiará uno de los dos.
+ *
+ * El id que viaja es el del CLIENTE (`AthleteDetail.clientId`), no el del atleta: quien
+ * factura es el cliente de la cartera y es la clave que `GET business/invoices` filtra
+ * (`?clientId=`). Cruzar por nombre sería garantizar que un día se abren las facturas del
+ * otro Marc Ferrer.
+ */
+export function invoicesHref(clientId: string): string {
+  return `${ROUTES.app.business.billing()}?client=${encodeURIComponent(clientId)}`;
+}
+
+/**
  * Lunes de la semana SIGUIENTE a la que contiene `from`, en `YYYY-MM-DD`.
  *
  * Se calcula en UTC igual que lo hace el contrato (`weekStartUtc`): con horas locales, un
