@@ -49,6 +49,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: "users",
 				requires: "users.read",
 			},
+			/*
 			{
 				id: "moderation",
 				label: "Moderación",
@@ -63,6 +64,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: "contract",
 				requires: "disputes.read",
 			},
+			*/
 		],
 	},
 	{
@@ -160,6 +162,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: "bookopen",
 				requires: "kb.read",
 			},
+			/*
 			{
 				id: "tickets",
 				label: "Tickets",
@@ -174,6 +177,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: "event",
 				requires: "events.read",
 			},
+			*/
 			{
 				id: "tokens-mkt",
 				label: "Tokens y mercado",

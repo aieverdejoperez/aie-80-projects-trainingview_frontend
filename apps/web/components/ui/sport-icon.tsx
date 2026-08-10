@@ -3,15 +3,15 @@
 // Los iconos NO se tiñen con el color del deporte: son ilustraciones con identidad
 // cromática propia. El color del catálogo (`colorHex`) va al contenedor, no al SVG.
 
-import type { SportSlug } from '@/features/onboarding/api/contracts';
-import { CUSTOM_ICONS, SPORT_CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';
-import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
+import { CUSTOM_ICONS } from '@/lib/sport-icons/custom-icon-assets';
+import { sportGlyphForCode } from '@/shared/sports-catalog';
+import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { cn } from '@/lib/utils/cn';
 import type { LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 
 interface SportIconProps {
-  sport: SportSlug;
+  sport: string;
   size?: number;
   /** Si true, el asset custom ocupa 100% del contenedor padre (w-full h-full object-contain).
    *  Útil en chips/cards con slot fijo (e.g. w-[36px] self-stretch). El padre debe tener dimensiones definidas. */
@@ -34,7 +34,7 @@ export function SportIcon({
   decorative = true,
   ariaLabel,
 }: SportIconProps) {
-  const customSrc = SPORT_CUSTOM_ICONS[sport];
+  const customSrc = CUSTOM_ICONS[sport];
 
   if (customSrc) {
     if (fill) {
@@ -65,12 +65,12 @@ export function SportIcon({
     );
   }
 
-  const entry = SPORTS_CATALOG.find((s) => s.slug === sport);
-  if (!entry) return null;
-  const LucideCmp = entry.icon;
+  const glyph = sportGlyphForCode(sport);
+  if (!glyph) return null;
 
   return (
-    <LucideCmp
+    <SportGlyph
+      name={glyph}
       size={size}
       style={style}
       aria-hidden={decorative ? 'true' : undefined}
