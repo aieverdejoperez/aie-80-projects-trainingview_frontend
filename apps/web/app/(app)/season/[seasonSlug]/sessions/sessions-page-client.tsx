@@ -19,7 +19,7 @@ import {
 } from '@/features/planning/sessions';
 import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { ROUTES } from '@/lib/routes/gen';
-import { AutoSkeleton, Text } from '@/shared/ui';
+import { AutoSkeleton, Spinner, Text } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -35,6 +35,8 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   );
 
   const { data: sessions, isLoading, isError } = useSessionsQuery({ seasonId });
+
+  const athleteProfileQuery = useAthleteProfileQuery();
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
