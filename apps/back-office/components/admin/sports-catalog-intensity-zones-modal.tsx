@@ -304,8 +304,14 @@ export function SportsCatalogIntensityZonesModal({
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-            <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12.5px] text-[color:var(--color-text-muted)]">
-              {t.intensityZones.listSubtitle}
+            {/* La regla de las letras se explica AQUÍ, una vez. Antes se repetía debajo
+                de cada subzona, tantas veces como filas hubiera. */}
+            <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
+              {t.intensityZones.listSubtitle}{' '}
+              <span className="text-[color:var(--color-text-strong)]">
+                Las letras (A, B, C…) se ponen solas al añadir subzonas: si una zona tiene una sola,
+                se guarda sin letra.
+              </span>
             </div>
 
             {loading ? (
@@ -354,21 +360,59 @@ export function SportsCatalogIntensityZonesModal({
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-                    {t.intensityZones.listTitle}
-                  </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
+                      {t.intensityZones.listTitle}
+                    </p>
+                    {/* El recuento real sustituye al rótulo decorativo: dice de un vistazo
+                        cuánto hay montado sin bajar a contar filas. */}
+                    <p className="text-[12px] text-[color:var(--color-text-muted)]">
+                      {groupedRows.length} zona{groupedRows.length === 1 ? '' : 's'} ·{' '}
+                      {orderedRows.length} subzona{orderedRows.length === 1 ? '' : 's'} ·{' '}
+                      {metrics.length} métrica{metrics.length === 1 ? '' : 's'}
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={() => addZoneGroup()}
                     disabled={isBusy}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
                     style={{ color: 'var(--color-on-primary)' }}
                   >
                     <Icon name="plus" size={13} strokeWidth={2.5} />
                     {t.intensityZones.addZone}
                   </button>
                 </div>
+
+                {/*
+                  HUECOS Y SOLAPES. Una tabla de zonas donde Z1 acaba en 20 y Z2 empieza
+                  en 30 tiene un agujero: un valor de 25 no cae en ninguna zona y el
+                  cálculo lo descarta en silencio. Antes esto no se veía hasta que los
+                  números salían mal semanas después; ahora se dice aquí, con nombre y
+                  apellidos, sin bloquear el guardado — puede ser intencionado.
+                */}
+                {(() => {
+                  const issues = findRangeIssues(groupedRows, metrics, metricDisplayById);
+                  if (issues.length === 0) return null;
+                  return (
+                    <div className="flex flex-col gap-1.5 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-3">
+                      <p className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+                        Revisa estos saltos entre zonas
+                      </p>
+                      <ul className="flex flex-col gap-0.5">
+                        {issues.map((issue) => (
+                          <li
+                            key={issue}
+                            className="text-[12px] text-[color:var(--color-text-muted)]"
+                          >
+                            · {issue}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })()}
 
                 {orderedRows.length === 0 ? (
                   <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-8 text-center">
@@ -414,21 +458,30 @@ export function SportsCatalogIntensityZonesModal({
                               >
                                 <Icon name="chevron" size={13} strokeWidth={2.2} />
                               </span>
+                              {/*
+                                La zona se identifica por una pastilla con RAMPA DE
+                                INTENSIDAD: cuanto más alta la zona, más oscura. Se deriva
+                                de un token existente con color-mix, así que no inventa
+                                colores nuevos ni pinta un arcoíris de cinco tonos — el
+                                dato es la intensidad, y la intensidad es una escala.
+                              */}
+                              <span
+                                className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[12px] font-bold"
+                                style={{
+                                  backgroundColor: zoneRamp(group.zoneNumber),
+                                  color:
+                                    group.zoneNumber >= 4
+                                      ? 'var(--color-surface)'
+                                      : 'var(--color-text-strong)',
+                                }}
+                              >
+                                {zoneLabel}
+                              </span>
                               <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                                    {zoneLabel}
-                                  </span>
-                                  <span className="text-[12.5px] text-[color:var(--color-text-muted)]">
-                                    {group.rows.length} subzona
-                                    {group.rows.length === 1 ? '' : 's'}
-                                  </span>
-                                </div>
-                                <p className="mt-0.5 text-[12px] text-[color:var(--color-text-muted)]">
-                                  {expanded
-                                    ? 'Click para contraer la zona'
-                                    : 'Click para desplegar las subzonas'}
-                                </p>
+                                <span className="text-[12.5px] text-[color:var(--color-text-muted)]">
+                                  {group.rows.length} subzona
+                                  {group.rows.length === 1 ? '' : 's'}
+                                </span>
                               </div>
                             </button>
                             <div className="flex items-center px-4 py-3">
@@ -480,20 +533,17 @@ export function SportsCatalogIntensityZonesModal({
                                       className="border-t border-[color:var(--color-border-soft)]"
                                     >
                                       <td className="px-4 py-3 align-top">
-                                        <div className="flex flex-col gap-1">
-                                          <span className="font-semibold text-[color:var(--color-text-strong)]">
-                                            {formatRowLabel(row.zoneNumber, row.subzoneCode)}
-                                          </span>
-                                          <span className="inline-flex w-fit rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-                                            {row.subzoneCode
-                                              ? `Subzona ${row.subzoneCode}`
-                                              : 'Sin identificador'}
-                                          </span>
-                                          <p className="text-[10.5px] leading-snug text-[color:var(--color-text-faint)]">
-                                            Se asigna automáticamente. Una sola fila se guarda sin
-                                            letra.
-                                          </p>
-                                        </div>
+                                        {/*
+                                          Antes cada fila repetía su chapa ("Subzona A") y la
+                                          MISMA explicación de cómo se asigna la letra. Con
+                                          siete subzonas, la aclaración salía siete veces y la
+                                          columna pesaba más que los datos. La letra ya está en
+                                          el nombre (Z1A), así que la chapa sobra; la
+                                          explicación se dice una vez, arriba.
+                                        */}
+                                        <span className="font-semibold text-[color:var(--color-text-strong)]">
+                                          {formatRowLabel(row.zoneNumber, row.subzoneCode)}
+                                        </span>
                                       </td>
                                       {metrics.map((metric) => {
                                         const isActive =
@@ -520,12 +570,20 @@ export function SportsCatalogIntensityZonesModal({
                                         );
                                       })}
                                       <td className="px-3 py-3 text-right align-top">
+                                        {/* Icono con nombre accesible: "Eliminar fila" repetido en
+                                            cada línea robaba una columna entera de ancho a los
+                                            datos, que es lo que se viene a leer. */}
                                         <button
                                           type="button"
                                           onClick={() => removeRow(row.id)}
-                                          className="inline-flex h-8 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)]"
+                                          title={t.intensityZones.form.removeRow}
+                                          aria-label={`${t.intensityZones.form.removeRow} ${formatRowLabel(
+                                            row.zoneNumber,
+                                            row.subzoneCode,
+                                          )}`}
+                                          className="inline-flex size-8 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)]"
                                         >
-                                          {t.intensityZones.form.removeRow}
+                                          <Icon name="trash" size={13} strokeWidth={2.2} />
                                         </button>
                                       </td>
                                     </tr>
@@ -796,8 +854,67 @@ function normalizeRows(rows: ZoneDraftRow[]): ZoneDraftRow[] {
   return normalized;
 }
 
+/** `Z3`. Va dentro de una pastilla estrecha: "Zona Z3" no cabía y decía lo mismo. */
 function formatZoneHeader(zoneNumber: number): string {
-  return `Zona Z${zoneNumber}`;
+  return `Z${zoneNumber}`;
+}
+
+/**
+ * Fondo de la pastilla de zona: rampa de intensidad, no paleta.
+ *
+ * Se mezcla el token de texto fuerte sobre la superficie, de 12 % en Z0 hasta 100 %
+ * en Z5+. Así la escala se ve como lo que es —de suave a duro— sin inventar cinco
+ * colores nuevos ni depender de tokens `--color-zone-*`, que el back-office no tiene.
+ */
+function zoneRamp(zoneNumber: number): string {
+  const step = Math.min(Math.max(zoneNumber, 0), 5);
+  const weight = 12 + step * 17;
+  return `color-mix(in oklch, var(--color-text-strong) ${weight}%, var(--color-surface))`;
+}
+
+/**
+ * Huecos y solapes entre zonas consecutivas, por métrica.
+ *
+ * Una tabla donde Z1 acaba en 20 y Z2 empieza en 30 tiene un agujero: un valor de 25
+ * no cae en ninguna zona. Y si Z2 empieza en 18, dos zonas se pelean por el mismo
+ * valor. Las dos cosas son invisibles mirando la tabla —hay que ir restando de dos en
+ * dos— y las dos ensucian cualquier cálculo posterior. Se avisa, no se bloquea: en
+ * algunos deportes el salto es deliberado.
+ */
+function findRangeIssues(
+  groups: Array<{ zoneNumber: number; rows: ZoneDraftRow[] }>,
+  metrics: Metric[],
+  displayById: Map<string, string>,
+): string[] {
+  const issues: string[] = [];
+  const flat = groups.flatMap((g) => g.rows);
+
+  for (const metric of metrics) {
+    const unit = displayById.get(metric.id) ?? metric.measure;
+    let previous: { label: string; to: number } | null = null;
+
+    for (const row of flat) {
+      const value = row.metricValues[metric.id];
+      const from = Number.parseFloat((value?.from ?? '').replace(',', '.'));
+      const to = Number.parseFloat((value?.to ?? '').replace(',', '.'));
+      if (!Number.isFinite(from) || !Number.isFinite(to)) continue;
+      const label = formatRowLabel(row.zoneNumber, row.subzoneCode);
+
+      if (previous) {
+        if (from > previous.to) {
+          issues.push(
+            `${metric.name}: entre ${previous.label} y ${label} quedan valores sueltos (${previous.to} → ${from} ${unit}).`,
+          );
+        } else if (from < previous.to) {
+          issues.push(
+            `${metric.name}: ${previous.label} y ${label} se solapan (${from} → ${previous.to} ${unit}).`,
+          );
+        }
+      }
+      previous = { label, to };
+    }
+  }
+  return issues.slice(0, 6);
 }
 
 function formatRowLabel(zoneNumber: number, subzoneCode: string | null): string {
