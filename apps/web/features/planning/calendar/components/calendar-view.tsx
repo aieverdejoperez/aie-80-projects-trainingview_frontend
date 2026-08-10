@@ -451,10 +451,11 @@ function DayCell({
     <SessionDayColumn
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
-      className="group"
+      className="group cursor-pointer"
       selected={isSelected}
       muted={isMuted}
       dropActive={isDragOver}
+      onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -472,7 +473,10 @@ function DayCell({
       header={
         <button
           type="button"
-          onClick={() => onSelectDay(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
@@ -487,7 +491,10 @@ function DayCell({
         /* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */
         <button
           type="button"
-          onClick={() => onCreate(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onCreate(cell.dateISO);
+          }}
           className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
         >
           <svg
