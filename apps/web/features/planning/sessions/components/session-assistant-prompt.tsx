@@ -14,6 +14,14 @@
 //     `text-primary`, o sea verde sobre verde.
 //   · El icono de SIKU va NEGRO sobre pastilla gris, nunca tintado ni en blanco. Y si el
 //     fondo ya es gris, la pastilla va blanca con borde: gris sobre gris no se ve.
+//   · Al ENFOCAR el cuadro de texto no se pinta NADA de lima. El lima es CTA, y un marco
+//     verde alrededor del sitio donde escribes compite con el único botón verde de la
+//     pantalla, que es el que genera. El foco lo marca el borde de la tarjeta, en gris.
+//
+// AJUSTES (duración e intención): son atajos de REDACCIÓN, no campos de un formulario.
+// Pulsarlos añade la frase al final del texto y se puede borrar a mano. Están porque
+// duración e intención son los dos datos que más se olvidan al dictar una sesión, y sin
+// ellos SIKU deja la estructura a medias y hay que corregirla en el editor.
 
 'use client';
 
@@ -65,6 +73,29 @@ const PROMPT_PRESETS: Partial<Record<SportGlyphName, string[]>> = {
   ],
 };
 
+/** Duraciones típicas. Atajo de redacción, no un campo obligatorio. */
+const DURACIONES = ['30 min', '45 min', '1 h', '1 h 30', '2 h'];
+
+/** Intención de la sesión, en el vocabulario con el que un entrenador la dicta. */
+const INTENCIONES = [
+  'rodaje suave en zona 2',
+  'series de umbral',
+  'intervalos de VO2 max',
+  'trabajo tecnico',
+  'fuerza especifica',
+  'recuperacion activa',
+];
+
+/**
+ * Donde acaba SIKU. Esta escrito porque un asistente que no dice sus limites se los
+ * inventa quien lo usa, y luego corrige a mano lo que creia que iba a salir hecho.
+ */
+const NO_HACE = [
+  'Elegir el dia: eso lo programas tu',
+  'Ajustar la carga al resto de tu semana',
+  'Inventarse ritmos que no le hayas dado',
+];
+
 const GENERIC_PRESETS = [
   'Sesión suave de 45 min en zona 2',
   'Entrenamiento de series cortas de alta intensidad',
@@ -96,6 +127,17 @@ export function SessionAssistantPrompt({
   });
 
   const canGenerate = Boolean(prompt.trim()) && !isGenerating;
+
+  /** Anade un trozo al final sin pisar lo ya escrito. */
+  const append = (fragment: string) => {
+    setPrompt((current) => {
+      const base = current.trimEnd();
+      if (!base) return fragment.charAt(0).toUpperCase() + fragment.slice(1);
+      return base.endsWith(',') || base.endsWith('.')
+        ? `${base} ${fragment}`
+        : `${base}, ${fragment}`;
+    });
+  };
 
   const handleGenerate = () => {
     if (!canGenerate) return;
@@ -139,7 +181,7 @@ export function SessionAssistantPrompt({
 
       <div className="grid flex-1 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Redacción */}
-        <div className="flex flex-col rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs">
+        <div className="flex flex-col rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors focus-within:border-[color:var(--color-label)]">
           {/* Presentación de SIKU: pastilla GRIS con el glifo NEGRO sobre tarjeta blanca. */}
           <div className="flex items-start gap-3 border-b border-[color:var(--color-border-soft)] px-4 py-3.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)]">
@@ -177,10 +219,31 @@ export function SessionAssistantPrompt({
             className="min-h-[180px] w-full flex-1 resize-none bg-transparent px-4 py-3.5 text-sm leading-relaxed text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] disabled:opacity-60"
           />
 
+          {/* Los dos datos que mas se olvidan al dictar una sesion. */}
+          <div className="flex flex-col gap-2 border-t border-[color:var(--color-border-soft)] px-4 py-3">
+            <ChipRow
+              label="Duracion"
+              options={DURACIONES}
+              disabled={isGenerating}
+              onPick={(value) => append(`de ${value}`)}
+            />
+            <ChipRow
+              label="Intencion"
+              options={INTENCIONES}
+              disabled={isGenerating}
+              onPick={append}
+            />
+          </div>
+
           <div className="flex items-center justify-between gap-3 border-t border-[color:var(--color-border-soft)] px-4 py-3">
-            <span className="flex items-center gap-1.5 text-2xs text-[color:var(--color-label)]">
-              <CornerDownLeft size={12} strokeWidth={2} />
-              Ctrl + Intro para generar
+            <span className="flex items-center gap-2.5 text-2xs text-[color:var(--color-label)]">
+              <span className="flex items-center gap-1.5">
+                <CornerDownLeft size={12} strokeWidth={2} />
+                Ctrl + Intro para generar
+              </span>
+              {prompt.trim() !== '' && (
+                <span className="tabular-nums">{prompt.trim().length} caracteres</span>
+              )}
             </span>
             <button
               type="button"
@@ -246,8 +309,65 @@ export function SessionAssistantPrompt({
               ))}
             </ul>
           </section>
+
+          <section className="flex flex-col gap-2 rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3.5 shadow-2xs">
+            <h3 className="font-[family-name:var(--font-body)] text-xs font-semibold uppercase tracking-[0.8px] text-[color:var(--color-label)]">
+              Que no hace
+            </h3>
+            <ul className="flex flex-col gap-1.5">
+              {NO_HACE.map((linea) => (
+                <li
+                  key={linea}
+                  className="flex items-start gap-2 text-xs leading-snug text-[color:var(--color-text-muted)]"
+                >
+                  <span
+                    aria-hidden
+                    className="mt-1.5 size-1 shrink-0 rounded-full bg-[color:var(--color-label)]"
+                  />
+                  {linea}
+                </li>
+              ))}
+            </ul>
+            <p className="pt-1 text-2xs leading-snug text-[color:var(--color-label)]">
+              La propuesta se abre en el editor: nada entra en el calendario hasta que tu lo
+              programes.
+            </p>
+          </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Fila de atajos de redaccion. Chapas neutras: no son estado, son botones de texto. */
+function ChipRow({
+  label,
+  options,
+  disabled,
+  onPick,
+}: {
+  label: string;
+  options: string[];
+  disabled: boolean;
+  onPick: (value: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+        {label}
+      </span>
+      {options.map((value) => (
+        <button
+          key={value}
+          type="button"
+          data-event-id="planning.session.assistant.suggestion"
+          onClick={() => onPick(value)}
+          disabled={disabled}
+          className="rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-50"
+        >
+          {value}
+        </button>
+      ))}
     </div>
   );
 }

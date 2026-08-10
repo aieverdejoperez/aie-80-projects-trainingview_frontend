@@ -18,13 +18,18 @@
 // /messages con la conversación abierta tiene que sobrevivir a un F5 y funcionar si
 // alguien pega el enlace, igual que el sujeto de las pantallas de temporada.
 
-import { AthletesContainer } from '@/features/athletes';
+import { AthleteGroupDetailContainer, AthletesContainer } from '@/features/athletes';
 import { useOpenThreadMutation } from '@/features/messaging';
 import { ROUTES } from '@/lib/routes/gen';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 
-export function AthletesWithMessaging() {
+/**
+ * El cableado de "Mensaje", en un hook: lo usan el roster y el detalle de grupo, que
+ * enseñan la MISMA ficha de la MISMA persona con el mismo botón. Duplicarlo era garantizar
+ * que dentro de un mes uno navegue con `push` y el otro con `replace`.
+ */
+function useMessageAthlete() {
   const router = useRouter();
 
   const openThread = useOpenThreadMutation({
@@ -45,11 +50,22 @@ export function AthletesWithMessaging() {
     [openThread],
   );
 
-  return (
-    <AthletesContainer
-      onMessageAthlete={handleMessageAthlete}
-      isMessageBusy={openThread.isPending}
-      messageError={openThread.isError}
-    />
-  );
+  return {
+    onMessageAthlete: handleMessageAthlete,
+    isMessageBusy: openThread.isPending,
+    messageError: openThread.isError,
+  };
+}
+
+export function AthletesWithMessaging() {
+  return <AthletesContainer {...useMessageAthlete()} />;
+}
+
+/**
+ * El detalle de grupo, con el mismo botón vivo. Un miembro que además es atleta tuyo
+ * enseña su ficha entera ahí dentro —semana, temporada, plan y acciones—, así que
+ * "Mensaje" tiene que escribir igual que desde el roster: al mismo hilo y por la misma vía.
+ */
+export function AthleteGroupDetailWithMessaging({ groupId }: { groupId: string }) {
+  return <AthleteGroupDetailContainer groupId={groupId} {...useMessageAthlete()} />;
 }

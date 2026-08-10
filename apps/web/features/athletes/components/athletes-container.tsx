@@ -2,7 +2,6 @@
 
 'use client';
 
-import { subjectHref } from '@/lib/coaching/subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { normalizeSportCode, sportGlyphForCode } from '@/shared/sports-catalog';
 import { useSearchParams } from 'next/navigation';
@@ -16,6 +15,14 @@ import {
 } from '../api/queries';
 import { buildAttentionList } from '../lib/athlete-attention';
 import { compliancePct } from '../lib/athlete-health';
+import {
+  assignPlanHref,
+  groupHref,
+  nextMondayISO,
+  reportHref,
+  scheduleHref,
+  sessionHref,
+} from '../lib/athlete-links';
 import { AthletesView } from './athletes-view';
 import type { AthleteSort, SportFilterOption, WeekRange } from './athletes-view-props';
 
@@ -31,82 +38,6 @@ const SPORT_LABEL: Record<string, string> = {
 
 /** Cuántas solicitudes y grupos caben en la barra lateral antes de mandar a su pantalla. */
 const SIDEBAR_PREVIEW = 3;
-
-/**
- * Mismo empalme que usa la pantalla de solicitudes: el builder da la raíz y el id se
- * cuelga detrás. La ruta literal no se escribe en ningún sitio (regla B9).
- */
-function groupHref(groupId: string): string {
-  return `${ROUTES.app.athletes.groups()}/${groupId}`;
-}
-
-/**
- * Editor de una sesión. Se usa el builder SIN slug de temporada —el que redirige a la
- * temporada activa— porque desde Atletas no se sabe en qué temporada vive esa sesión: el
- * roster es transversal a las temporadas y forzar un slug aquí sería inventárselo. La
- * sesión se identifica por `?id`, que es lo que lee el editor.
- *
- * El path no se escribe ni en el comentario: el guard B9 también lo caza ahí (CLAUDE.md §2).
- */
-function sessionHref(sessionId: string): string {
-  return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
-}
-
-/**
- * Las tres pantallas a las que lleva la fila de acciones de la ficha, con el atleta
- * como SUJETO (`?athlete=<id>`, lib/coaching/subject.ts).
- *
- * SIN ENDPOINTS NUEVOS y sin pantallas nuevas: plan de temporada, calendario y
- * rendimiento ya leen ese parámetro y pintan los datos de esa persona. Lo único que
- * hace falta desde aquí es abrirlas apuntando a quien toca.
- *
- * Builders SIN slug de temporada, igual que `sessionHref` y por el mismo motivo: el
- * roster es transversal a las temporadas y desde Atletas no se sabe en cuál vive el
- * atleta. Los puentes sin slug redirigen a la temporada activa CONSERVANDO el query
- * string, así que el sujeto sobrevive al salto.
- */
-function subjectSearchHref(pathname: string, athleteId: string, extra?: URLSearchParams): string {
-  return subjectHref(pathname, extra ?? new URLSearchParams(), {
-    kind: 'athlete',
-    id: athleteId,
-  });
-}
-
-function assignPlanHref(athleteId: string): string {
-  return subjectSearchHref(ROUTES.app.season.plan(), athleteId);
-}
-
-/**
- * Calendario del atleta CON el modal de nueva sesión ya abierto: `new=1` es lo que el
- * board mira para montarlo y `date` la fecha que precarga (los mismos dos parámetros
- * que usa su propio botón "+", ver calendar-container). Se manda hoy porque es la
- * suposición que el propio calendario hace cuando no hay `date`, y así el modal abre
- * con una fecha visible en vez de vacío.
- */
-function scheduleHref(athleteId: string, todayISO: string): string {
-  return subjectSearchHref(
-    ROUTES.app.season.calendar(),
-    athleteId,
-    new URLSearchParams({ new: '1', date: todayISO }),
-  );
-}
-
-function reportHref(athleteId: string): string {
-  return subjectSearchHref(ROUTES.app.season.performance(), athleteId);
-}
-
-/**
- * Lunes de la semana SIGUIENTE a la que contiene `from`, en `YYYY-MM-DD`.
- *
- * Se calcula en UTC igual que lo hace el contrato (`weekStartUtc`): con horas locales, un
- * domingo por la noche en Madrid ya es lunes en UTC y la "semana siguiente" se saltaría una.
- */
-function nextMondayISO(from: Date): string {
-  const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
-  const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
-  d.setUTCDate(d.getUTCDate() - dow + 7);
-  return d.toISOString().slice(0, 10);
-}
 
 export interface AthletesContainerProps {
   /**

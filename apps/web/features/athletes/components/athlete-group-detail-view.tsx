@@ -21,7 +21,6 @@ import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
   ArrowLeft,
   ChevronDown,
-  ChevronRight,
   Globe,
   Lock,
   MessageCircle,
@@ -30,7 +29,12 @@ import {
   UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { GroupMember, GroupMemberRole } from '../api/contracts/athletes.contract';
+import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
+import type {
+  AthleteDetail,
+  GroupMember,
+  GroupMemberRole,
+} from '../api/contracts/athletes.contract';
 import {
   HEALTH_COLOR,
   complianceLevel,
@@ -42,6 +46,8 @@ import {
 } from '../lib/athlete-health';
 import { AthleteAvatar } from './athlete-avatar';
 import type { AthleteGroupDetailViewProps, MemberSort } from './athlete-group-detail-view-props';
+import { AthleteRecord } from './athlete-record-panel';
+import type { WeekRange } from './athletes-view-props';
 
 type GDict = AthletesDict['group_detail'];
 
@@ -96,6 +102,19 @@ export function AthleteGroupDetailView({
   backHref,
   expandedMemberId,
   athleteHref,
+  memberDetail,
+  memberWeeks,
+  memberWeekCount,
+  isMemberDetailLoading,
+  isMemberWeekLoading,
+  sessionHref,
+  assignPlanHref,
+  scheduleHref,
+  reportHref,
+  onMessageAthlete,
+  isMessageBusy,
+  messageError,
+  onChangeMemberWeekCount,
   onToggleMember,
   onChangeSort,
   onChangeQuery,
@@ -275,6 +294,22 @@ export function AthleteGroupDetailView({
               athleteHref={athleteHref}
               onToggleMember={onToggleMember}
               t={t}
+              ficha={{
+                detail: memberDetail,
+                weeks: memberWeeks,
+                weekCount: memberWeekCount,
+                isDetailLoading: isMemberDetailLoading,
+                isWeekLoading: isMemberWeekLoading,
+                detailDict: dict.detail,
+                sessionHref,
+                assignPlanHref,
+                scheduleHref,
+                reportHref,
+                onMessageAthlete,
+                isMessageBusy,
+                messageError,
+                onChangeWeekCount: onChangeMemberWeekCount,
+              }}
             />
           )}
         </div>
@@ -344,6 +379,30 @@ function GroupStat({ label, value, tone }: { label: string; value: string; tone?
 const MEMBER_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_120px_140px_140px_24px] md:gap-4';
 
 /**
+ * Todo lo que hace falta para pintar la FICHA COMPLETA de un miembro, en un solo objeto.
+ *
+ * Va junto y no como catorce props sueltas porque es una sola cosa —la ficha del atleta—
+ * y porque así la tabla no tiene que saber qué lleva dentro: sólo pasarla al componente
+ * que la pinta, que es el mismo que usa el roster.
+ */
+interface FichaDeMiembro {
+  detail: AthleteDetail | null;
+  weeks: AthleteWeek[];
+  weekCount: WeekRange;
+  isDetailLoading: boolean;
+  isWeekLoading: boolean;
+  detailDict: AthletesDict['detail'];
+  sessionHref: (sessionId: string) => string;
+  assignPlanHref: (athleteId: string) => string;
+  scheduleHref: (athleteId: string) => string;
+  reportHref: (athleteId: string) => string;
+  onMessageAthlete: ((athleteId: string) => void) | null;
+  isMessageBusy: boolean;
+  messageError: boolean;
+  onChangeWeekCount: (count: WeekRange) => void;
+}
+
+/**
  * Tabla real: cabecera de columnas una vez y una fila por miembro. Pulsar una fila
  * despliega BAJO ella la ficha de esa persona —el mismo gesto y el mismo lenguaje que en
  * el roster—, porque un grupo de 42 personas del que solo se ve nombre y volumen no se
@@ -357,6 +416,7 @@ function MembersTable({
   athleteHref,
   onToggleMember,
   t,
+  ficha,
 }: {
   members: GroupMember[];
   unit: string;
@@ -365,6 +425,7 @@ function MembersTable({
   athleteHref: (athleteId: string) => string;
   onToggleMember: (memberId: string) => void;
   t: GDict;
+  ficha: FichaDeMiembro;
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
@@ -461,6 +522,7 @@ function MembersTable({
                   athleteHref={athleteHref}
                   onClose={() => onToggleMember(m.id)}
                   t={t}
+                  ficha={ficha}
                 />
               )}
             </li>
@@ -486,6 +548,7 @@ function MemberRecord({
   athleteHref,
   onClose,
   t,
+  ficha,
 }: {
   member: GroupMember;
   unit: string;
@@ -493,7 +556,50 @@ function MemberRecord({
   athleteHref: (athleteId: string) => string;
   onClose: () => void;
   t: GDict;
+  ficha: FichaDeMiembro;
 }) {
+  /**
+   * SI ES ATLETA TUYO, LA FICHA ENTERA — la misma que el roster y con el mismo componente:
+   * su semana con las sesiones, la temporada, el plan, los pagos y las cuatro acciones.
+   *
+   * Es la misma persona en dos pantallas. Enseñarle aquí media ficha obligaba a saltar al
+   * roster para ver qué le toca el jueves, que es justo lo que se pregunta uno mirando la
+   * tabla de un grupo. Y si el entrenador le añade algo por su cuenta —una sesión suelta,
+   * otra temporada— aparece aquí solo, porque es el mismo dato leído del mismo sitio.
+   */
+  if (member.athleteId) {
+    if (ficha.isDetailLoading || !ficha.detail) {
+      return (
+        <div className="flex min-h-[180px] items-center justify-center border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)]">
+          <Spinner size="md" className="text-[color:var(--color-primary)]" />
+        </div>
+      );
+    }
+    return (
+      <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
+        <AthleteRecord
+          detail={ficha.detail}
+          weeks={ficha.weeks}
+          weekCount={ficha.weekCount}
+          isWeekLoading={ficha.isWeekLoading}
+          now={now}
+          t={ficha.detailDict}
+          sessionHref={ficha.sessionHref}
+          assignPlanHref={ficha.assignPlanHref}
+          scheduleHref={ficha.scheduleHref}
+          reportHref={ficha.reportHref}
+          onMessageAthlete={ficha.onMessageAthlete}
+          isMessageBusy={ficha.isMessageBusy}
+          messageError={ficha.messageError}
+          onClose={onClose}
+          onChangeWeekCount={ficha.onChangeWeekCount}
+        />
+      </div>
+    );
+  }
+
+  // Y si NO entrena contigo, lo que el grupo sí sabe de él y nada más. No se rellena con
+  // una temporada ni unos pagos que no existen.
   const deviation = formatLoadDeviation(member.weeklyLoad, member.plannedLoad);
   const devLevel = loadDeviationLevel(member.weeklyLoad, member.plannedLoad);
   const next = formatNextSession(member.nextSessionAtUtc, now);
@@ -555,20 +661,7 @@ function MemberRecord({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          {member.athleteId ? (
-            <Link
-              href={athleteHref(member.athleteId)}
-              data-event-id="athletes.group.open_athlete"
-              className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 text-2xs font-bold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
-            >
-              {t.view_athlete}
-              <ChevronRight size={13} strokeWidth={2.4} />
-            </Link>
-          ) : (
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
-              {t.external_member}
-            </span>
-          )}
+          <span className="text-2xs text-[color:var(--color-text-muted)]">{t.external_member}</span>
           <button
             type="button"
             onClick={onClose}

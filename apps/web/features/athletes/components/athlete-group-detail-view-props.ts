@@ -1,6 +1,12 @@
 // Props del detalle de grupo.
 
-import type { AthleteGroupDetail, GroupMember } from '../api/contracts/athletes.contract';
+import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
+import type {
+  AthleteDetail,
+  AthleteGroupDetail,
+  GroupMember,
+} from '../api/contracts/athletes.contract';
+import type { WeekRange } from './athletes-view-props';
 
 /** Orden de la tabla de miembros. `volume` es el de por defecto: es la tabla del club. */
 export type MemberSort = 'volume' | 'compliance' | 'name' | 'recent';
@@ -25,6 +31,37 @@ export interface AthleteGroupDetailViewProps {
   expandedMemberId: string | null;
   /** Ficha del atleta en tu roster. Solo se ofrece para quien tiene `athleteId`. */
   athleteHref: (athleteId: string) => string;
+
+  /**
+   * LA FICHA COMPLETA del miembro desplegado, cuando además es atleta tuyo.
+   *
+   * Es el mismo `AthleteDetail` y la misma `AthleteWeek` que pinta el roster, y se
+   * renderiza con el MISMO componente (`AthleteRecord`). No es una decisión estética: un
+   * miembro de tu grupo y un atleta de tu lista son la misma persona, y enseñarle media
+   * ficha aquí y la entera allí obliga a saltar de pantalla para ver su semana.
+   *
+   * `null` para quien NO entrena contigo: de ese sólo sabemos lo que el grupo registra
+   * (volumen, cumplimiento, última actividad), y eso es lo que se enseña. No se rellena
+   * con nada inventado.
+   */
+  memberDetail: AthleteDetail | null;
+  memberWeeks: AthleteWeek[];
+  memberWeekCount: WeekRange;
+  isMemberDetailLoading: boolean;
+  isMemberWeekLoading: boolean;
+
+  /** Destinos de la fila de acciones de la ficha, ya resueltos (regla B9). */
+  sessionHref: (sessionId: string) => string;
+  assignPlanHref: (athleteId: string) => string;
+  scheduleHref: (athleteId: string) => string;
+  reportHref: (athleteId: string) => string;
+
+  /** Abre la conversación. Lo inyecta la capa de composición: mensajería es otra feature (B1). */
+  onMessageAthlete: ((athleteId: string) => void) | null;
+  isMessageBusy: boolean;
+  messageError: boolean;
+
+  onChangeMemberWeekCount: (count: WeekRange) => void;
   onToggleMember: (memberId: string) => void;
   onChangeSort: (sort: MemberSort) => void;
   onChangeQuery: (value: string) => void;

@@ -4,19 +4,23 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useMemo, useState } from 'react';
-import { useAthleteGroupDetailQuery } from '../api/queries';
+import {
+  useAthleteDetailQuery,
+  useAthleteGroupDetailQuery,
+  useAthleteWeekQuery,
+} from '../api/queries';
 import { compliancePct } from '../lib/athlete-health';
+import {
+  assignPlanHref,
+  athleteHref,
+  nextMondayISO,
+  reportHref,
+  scheduleHref,
+  sessionHref,
+} from '../lib/athlete-links';
 import { AthleteGroupDetailView } from './athlete-group-detail-view';
 import type { MemberSort } from './athlete-group-detail-view-props';
-
-/**
- * Enlace a la ficha del atleta en el roster. El roster despliega en la propia lista, así
- * que el destino no es una pantalla distinta sino la misma con esa fila ya abierta: por
- * eso el id viaja en la query y no en el path.
- */
-function athleteHref(athleteId: string): string {
-  return `${ROUTES.app.athletes()}?athlete=${athleteId}`;
-}
+import type { WeekRange } from './athletes-view-props';
 
 /** Normaliza para buscar sin tildes ni mayúsculas. */
 function fold(value: string): string {
@@ -26,7 +30,24 @@ function fold(value: string): string {
     .toLowerCase();
 }
 
-export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
+export interface AthleteGroupDetailContainerProps {
+  groupId: string;
+  /**
+   * Abre la conversación con un miembro. Lo inyecta la capa de composición porque
+   * mensajería vive en otra feature y una feature no importa de otra (guard B1). Sin él
+   * el botón aparece deshabilitado, que es la verdad.
+   */
+  onMessageAthlete?: (athleteId: string) => void;
+  isMessageBusy?: boolean;
+  messageError?: boolean;
+}
+
+export function AthleteGroupDetailContainer({
+  groupId,
+  onMessageAthlete,
+  isMessageBusy = false,
+  messageError = false,
+}: AthleteGroupDetailContainerProps) {
   const query = useAthleteGroupDetailQuery(groupId);
   const [sort, setSort] = useState<MemberSort>('volume');
   const [search, setSearch] = useState('');
@@ -74,6 +95,35 @@ export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
     setExpandedMemberId((current) => (current === memberId ? null : memberId));
   }, []);
 
+  /**
+   * El miembro desplegado, y su `athleteId` si además entrena contigo. Es lo que decide si
+   * se puede pedir su ficha completa: un miembro externo no tiene detalle que pedir, y
+   * lanzar `athletes/undefined` sería un 404 garantizado.
+   */
+  const expandido = useMemo(
+    () => all.find((m) => m.id === expandedMemberId) ?? null,
+    [all, expandedMemberId],
+  );
+  const athleteId = expandido?.athleteId ?? null;
+
+  const [memberWeekCount, setMemberWeekCount] = useState<WeekRange>(1);
+
+  // Detalle y semana SÓLO del miembro abierto y sólo si es atleta tuyo: son dos peticiones
+  // por persona y nadie las mira con la fila cerrada.
+  const memberDetail = useAthleteDetailQuery(athleteId);
+  const memberWeek = useAthleteWeekQuery(athleteId ? 'athlete' : null, athleteId, null);
+  const memberNextWeek = useAthleteWeekQuery(
+    athleteId && memberWeekCount === 2 ? 'athlete' : null,
+    athleteId,
+    nextMondayISO(now),
+  );
+
+  const memberWeeks = useMemo(() => {
+    const cargadas = [memberWeek.data];
+    if (memberWeekCount === 2) cargadas.push(memberNextWeek.data);
+    return cargadas.filter((w) => w !== undefined);
+  }, [memberWeek.data, memberNextWeek.data, memberWeekCount]);
+
   const status = (query.error as { response?: { status?: number } } | null)?.response?.status;
 
   return (
@@ -90,6 +140,19 @@ export function AthleteGroupDetailContainer({ groupId }: { groupId: string }) {
       backHref={ROUTES.app.athletes.groups()}
       expandedMemberId={expandedMemberId}
       athleteHref={athleteHref}
+      memberDetail={memberDetail.data ?? null}
+      memberWeeks={memberWeeks}
+      memberWeekCount={memberWeekCount}
+      isMemberDetailLoading={Boolean(athleteId) && memberDetail.isPending}
+      isMemberWeekLoading={Boolean(athleteId) && memberWeek.isPending}
+      sessionHref={sessionHref}
+      assignPlanHref={assignPlanHref}
+      scheduleHref={(id) => scheduleHref(id, now.toISOString().slice(0, 10))}
+      reportHref={reportHref}
+      onMessageAthlete={onMessageAthlete ?? null}
+      isMessageBusy={isMessageBusy}
+      messageError={messageError}
+      onChangeMemberWeekCount={setMemberWeekCount}
       onToggleMember={toggleMember}
       onChangeSort={setSort}
       onChangeQuery={setSearch}
