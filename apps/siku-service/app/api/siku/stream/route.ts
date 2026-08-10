@@ -19,7 +19,7 @@ import {
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
 import { isKillSwitchOn } from '../_lib/admin-settings';
-import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
@@ -77,7 +77,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (err instanceof MissingJwtSecretError) {
       // Fallo de configuración del despliegue, no del cliente — mismo patrón que
-      // MissingAnthropicKeyError más abajo.
+      // MissingGeminiKeyError más abajo.
       return withCors(Response.json({ error: err.message }, { status: 503 }), request);
     }
     throw err;
@@ -205,11 +205,11 @@ export async function POST(request: Request): Promise<Response> {
   // refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
   const tier = decideInitialTier(surface, messages.length);
 
-  let anthropic: ReturnType<typeof getAnthropicClient>;
+  let geminiClient: ReturnType<typeof getGeminiClient>;
   try {
-    anthropic = getAnthropicClient();
+    geminiClient = getGeminiClient();
   } catch (err) {
-    if (err instanceof MissingAnthropicKeyError) {
+    if (err instanceof MissingGeminiKeyError) {
       return withCors(Response.json({ error: err.message }, { status: 503 }), request);
     }
     throw err;
@@ -234,7 +234,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
-      anthropic,
+      geminiClient,
       openModel: openModel ?? undefined,
       policyVersion,
       appApi: appApi ?? undefined,
