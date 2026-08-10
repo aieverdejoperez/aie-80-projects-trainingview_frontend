@@ -66,6 +66,42 @@ export function railTint(sportColor: string, depth: number): string {
   return `color-mix(in oklch, ${sportColor} ${pct}%, transparent)`;
 }
 
+/** La chapa de una zona. Aquí y no suelta por ahí: la pintan la línea y el resumen. */
+function ZoneChip({ zone, color }: { zone: string; color?: string }) {
+  return (
+    <span
+      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
+      style={{ backgroundColor: color }}
+    >
+      {zone}
+    </span>
+  );
+}
+
+/** Los datos de una línea en el orden en que se pintan. Para `title` y lectores de pantalla. */
+function textoDe(line: WorkLineVM): string {
+  return [line.amount, line.note, line.zone, line.rest, line.pace].filter(Boolean).join(' ');
+}
+
+/**
+ * Las zonas que tocan unas variaciones, sin repetir y en orden de aparición.
+ *
+ * Es lo que queda de una variación cuando se minimiza: `1º-4º Z1 d./10"` en una tira no es
+ * un dato, es una fila de tabla metida donde no cabe. La zona sí: dice lo duro que es el
+ * bloque, que es lo único que se le pide a un resumen.
+ */
+function zonasDistintas(variants: ReadonlyArray<WorkLineVM>): (WorkLineVM & { zone: string })[] {
+  const vistas = new Set<string>();
+  const out: (WorkLineVM & { zone: string })[] = [];
+  for (const variant of variants) {
+    const { zone } = variant;
+    if (!zone || vistas.has(zone)) continue;
+    vistas.add(zone);
+    out.push({ ...variant, zone });
+  }
+  return out;
+}
+
 /** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
 export function WorkSep() {
   return (
@@ -95,14 +131,7 @@ export function WorkLine({
   const wrap = (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) =>
     renderChip ? renderChip(field, node) : node;
 
-  const zoneChip = line.zone ? (
-    <span
-      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
-      style={{ backgroundColor: line.zoneColor }}
-    >
-      {line.zone}
-    </span>
-  ) : null;
+  const zoneChip = line.zone ? <ZoneChip zone={line.zone} color={line.zoneColor} /> : null;
 
   const tail: { key: string; node: ReactNode }[] = [];
   if (line.note) {
@@ -131,7 +160,11 @@ export function WorkLine({
     });
   }
 
-  if (line.pace) {
+  // El ritmo objetivo NO va en el minimizado. Es el dato más fino de la línea y en una tira
+  // de tres series seguidas son tres cifras casi idénticas (1'40/100, 1'35/100, 1'30/100)
+  // que se leen como ruido: ocupan el ancho que necesita la estructura y no dicen nada que
+  // no diga ya la zona. Se ve al desplegar, que es donde se ajusta.
+  if (line.pace && !dense) {
     tail.push({
       key: 'pace',
       node: (
@@ -257,6 +290,38 @@ export function WorkSet({
   // que decir en su propia línea. Pintarla igual dejaba una franja gris vacía encima
   // de las variantes, que es lo que se veía en "Bloque principal".
   const hasOwnLine = Boolean(set.amount || set.note || set.zone || set.rest);
+
+  // MINIMIZADO: las variaciones COLAPSAN a las zonas que tocan; no se pintan como filas.
+  //
+  // Es lo que hacía ilegible tanto la tira de la sesión como la cabecera de un bloque
+  // cerrado: una caja hundida de cuatro filas —el enunciado, y `1º-4º Z1 d./10"`,
+  // `5º-10º Z2 d./20"`, `11º-12º Z3 d./30"`— incrustada en mitad de una línea. La fila
+  // pasaba a medir cinco renglones, empujaba fuera todo lo que venía detrás y la cabecera
+  // "de una línea" del bloque acababa siendo más alta que el bloque desplegado. Un resumen
+  // que enseña lo mismo que el detalle no resume: duplica.
+  //
+  // `12×100m Z1 Z2 Z3` dice cuánto y cómo de duro, que es la pregunta de un minimizado. El
+  // reparto exacto por repetición está a un clic —el bloque despliega— y entero en el
+  // `title`, así que no se pierde nada por el camino: se aparta.
+  //
+  // Si NINGUNA variación trae zona no hay nada a lo que colapsar (son texto: "Impares
+  // Estilos / Pares Crol"), y ahí la caja sí se gana su sitio: se cae al render de siempre.
+  const zonas = dense && variants ? zonasDistintas(variants) : [];
+  if (zonas.length > 0) {
+    return (
+      <span
+        className="flex min-w-0 items-center gap-[7px]"
+        title={[set, ...(variants ?? [])].map(textoDe).filter(Boolean).join(' + ')}
+      >
+        {hasOwnLine && <WorkLine line={set} dense renderChip={renderChip} />}
+        <span className="flex shrink-0 items-center gap-[3px]">
+          {zonas.map((variant) => (
+            <ZoneChip key={variant.id} zone={variant.zone} color={variant.zoneColor} />
+          ))}
+        </span>
+      </span>
+    );
+  }
 
   return (
     // 16 px de sangría, que es la del Figma: con 10 la cifra se pegaba al carril y las dos
