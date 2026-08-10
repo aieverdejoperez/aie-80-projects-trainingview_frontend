@@ -116,6 +116,7 @@ export function AthleteGroupDetailView({
   messageError,
   onChangeMemberWeekCount,
   onToggleMember,
+  onOpenInvite,
   onChangeSort,
   onChangeQuery,
   onRetry,
@@ -221,6 +222,7 @@ export function AthleteGroupDetailView({
           <button
             type="button"
             data-event-id="athletes.group.invite"
+            onClick={onOpenInvite}
             className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
           >
             <UserPlus size={15} strokeWidth={2} />

@@ -113,5 +113,7 @@ export interface AthletesViewProps {
   onChangeSport: (code: string | null) => void;
   onChangeSort: (sort: AthleteSort) => void;
   onChangeWeekCount: (count: WeekRange) => void;
+  /** Abre el diálogo de invitación. Los tres botones de "invitar" son el mismo gesto. */
+  onOpenInvite: () => void;
   onRetry: () => void;
 }

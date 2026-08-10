@@ -20,6 +20,7 @@ import {
 } from '../lib/athlete-links';
 import { AthleteGroupDetailView } from './athlete-group-detail-view';
 import type { MemberSort } from './athlete-group-detail-view-props';
+import { AthleteInviteDialog } from './athlete-invite-dialog';
 import type { WeekRange } from './athletes-view-props';
 
 /** Normaliza para buscar sin tildes ni mayúsculas. */
@@ -52,6 +53,7 @@ export function AthleteGroupDetailContainer({
   const [sort, setSort] = useState<MemberSort>('volume');
   const [search, setSearch] = useState('');
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const now = useMemo(() => new Date(), []);
 
   const all = query.data?.members ?? [];
@@ -127,36 +129,47 @@ export function AthleteGroupDetailContainer({
   const status = (query.error as { response?: { status?: number } } | null)?.response?.status;
 
   return (
-    <AthleteGroupDetailView
-      group={query.data ?? null}
-      members={members}
-      leaderboard={leaderboard}
-      sort={sort}
-      query={search}
-      isLoading={query.isPending}
-      isError={query.isError && status !== 404}
-      isNotFound={status === 404}
-      now={now}
-      backHref={ROUTES.app.athletes.groups()}
-      expandedMemberId={expandedMemberId}
-      athleteHref={athleteHref}
-      memberDetail={memberDetail.data ?? null}
-      memberWeeks={memberWeeks}
-      memberWeekCount={memberWeekCount}
-      isMemberDetailLoading={Boolean(athleteId) && memberDetail.isPending}
-      isMemberWeekLoading={Boolean(athleteId) && memberWeek.isPending}
-      sessionHref={sessionHref}
-      assignPlanHref={assignPlanHref}
-      scheduleHref={(id) => scheduleHref(id, now.toISOString().slice(0, 10))}
-      reportHref={reportHref}
-      onMessageAthlete={onMessageAthlete ?? null}
-      isMessageBusy={isMessageBusy}
-      messageError={messageError}
-      onChangeMemberWeekCount={setMemberWeekCount}
-      onToggleMember={toggleMember}
-      onChangeSort={setSort}
-      onChangeQuery={setSearch}
-      onRetry={() => void query.refetch()}
-    />
+    <>
+      <AthleteGroupDetailView
+        group={query.data ?? null}
+        members={members}
+        leaderboard={leaderboard}
+        sort={sort}
+        query={search}
+        isLoading={query.isPending}
+        isError={query.isError && status !== 404}
+        isNotFound={status === 404}
+        now={now}
+        backHref={ROUTES.app.athletes.groups()}
+        expandedMemberId={expandedMemberId}
+        athleteHref={athleteHref}
+        memberDetail={memberDetail.data ?? null}
+        memberWeeks={memberWeeks}
+        memberWeekCount={memberWeekCount}
+        isMemberDetailLoading={Boolean(athleteId) && memberDetail.isPending}
+        isMemberWeekLoading={Boolean(athleteId) && memberWeek.isPending}
+        sessionHref={sessionHref}
+        assignPlanHref={assignPlanHref}
+        scheduleHref={(id) => scheduleHref(id, now.toISOString().slice(0, 10))}
+        reportHref={reportHref}
+        onMessageAthlete={onMessageAthlete ?? null}
+        isMessageBusy={isMessageBusy}
+        messageError={messageError}
+        onChangeMemberWeekCount={setMemberWeekCount}
+        onToggleMember={toggleMember}
+        onChangeSort={setSort}
+        onChangeQuery={setSearch}
+        onRetry={() => void query.refetch()}
+        onOpenInvite={() => setInviteOpen(true)}
+      />
+      {/* Precargado con ESTE grupo: quien pulsa "Invitar" desde aquí quiere meter a
+          alguien en él, no en el roster general. */}
+      <AthleteInviteDialog
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        groups={query.data ? [query.data] : []}
+        initialGroupId={groupId}
+      />
+    </>
   );
 }

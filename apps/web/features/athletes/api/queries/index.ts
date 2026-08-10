@@ -7,4 +7,5 @@ export {
   useAthleteRequestsQuery,
   useAthletesQuery,
   useDecideAthleteRequestMutation,
+  useSendAthleteInvitationMutation,
 } from './use-athletes';

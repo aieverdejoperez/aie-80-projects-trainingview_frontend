@@ -5,6 +5,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  type AthleteInvitationDraft,
+  sendAthleteInvitation,
+} from '../contracts/athlete-invitations.contract';
+import {
   type AthleteDetail,
   type AthleteGroupDetail,
   type AthleteGroupsResponse,
@@ -69,6 +73,21 @@ export function useAthleteRequestsQuery() {
     queryKey: [...ATHLETES_QUERY_KEY, 'requests'],
     queryFn: getAthleteRequests,
     staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+/**
+ * Invitar a un deportista. Al resolverse invalida TODO el namespace: la invitación aparece
+ * en "Invitaciones enviadas" y el contador de la sub-navegación sube, así que refrescar
+ * sólo una de las dos listas dejaría a la otra mintiendo.
+ */
+export function useSendAthleteInvitationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (draft: AthleteInvitationDraft) => sendAthleteInvitation(draft),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ATHLETES_QUERY_KEY });
+    },
   });
 }
 

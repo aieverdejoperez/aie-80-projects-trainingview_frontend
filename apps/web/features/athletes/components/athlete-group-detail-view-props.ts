@@ -65,5 +65,7 @@ export interface AthleteGroupDetailViewProps {
   onToggleMember: (memberId: string) => void;
   onChangeSort: (sort: MemberSort) => void;
   onChangeQuery: (value: string) => void;
+  /** Abre el diálogo de invitación. Los tres botones de "invitar" son el mismo gesto. */
+  onOpenInvite: () => void;
   onRetry: () => void;
 }

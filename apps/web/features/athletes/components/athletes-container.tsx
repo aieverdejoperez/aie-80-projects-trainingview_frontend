@@ -23,6 +23,7 @@ import {
   scheduleHref,
   sessionHref,
 } from '../lib/athlete-links';
+import { AthleteInviteDialog } from './athlete-invite-dialog';
 import { AthletesView } from './athletes-view';
 import type { AthleteSort, SportFilterOption, WeekRange } from './athletes-view-props';
 
@@ -180,46 +181,58 @@ export function AthletesContainer({
     setExpandedId((current) => (current === athleteId ? null : athleteId));
   }, []);
 
+  // Un único diálogo por pantalla: los botones de "invitar" son el mismo gesto.
+  const [inviteOpen, setInviteOpen] = useState(false);
+
   return (
-    <AthletesView
-      athletes={visible}
-      stats={list.data?.stats ?? null}
-      sportFilters={sportFilters}
-      activeSport={activeSport}
-      sort={sort}
-      expandedAthleteId={expandedId}
-      detail={detail.data ?? null}
-      weeks={weeks}
-      weekCount={weekCount}
-      attention={attention}
-      pendingRequests={pendingRequests}
-      ownedGroups={ownedGroups}
-      isLoading={list.isPending}
-      isError={list.isError}
-      isDetailLoading={Boolean(expandedId) && detail.isPending}
-      isWeekLoading={
-        Boolean(expandedId) && (week.isPending || (weekCount === 2 && nextWeek.isPending))
-      }
-      isFiltered={Boolean(activeSport) && athletes.length > 0}
-      now={now}
-      requestsHref={ROUTES.app.athletes.requests()}
-      groupsHref={ROUTES.app.athletes.groups()}
-      billingHref={ROUTES.app.business.billing()}
-      groupHref={groupHref}
-      sessionHref={sessionHref}
-      assignPlanHref={assignPlanHref}
-      // `now` es el mismo instante que usa el resto de la pantalla: la fecha que
-      // precarga el modal no puede caer en otro día que la tira semanal de al lado.
-      scheduleHref={(athleteId) => scheduleHref(athleteId, now.toISOString().slice(0, 10))}
-      reportHref={reportHref}
-      onMessageAthlete={onMessageAthlete ?? null}
-      isMessageBusy={isMessageBusy}
-      messageError={messageError}
-      onToggleAthlete={toggle}
-      onChangeSport={setActiveSport}
-      onChangeSort={setSort}
-      onChangeWeekCount={setWeekCount}
-      onRetry={() => void list.refetch()}
-    />
+    <>
+      <AthletesView
+        athletes={visible}
+        stats={list.data?.stats ?? null}
+        sportFilters={sportFilters}
+        activeSport={activeSport}
+        sort={sort}
+        expandedAthleteId={expandedId}
+        detail={detail.data ?? null}
+        weeks={weeks}
+        weekCount={weekCount}
+        attention={attention}
+        pendingRequests={pendingRequests}
+        ownedGroups={ownedGroups}
+        isLoading={list.isPending}
+        isError={list.isError}
+        isDetailLoading={Boolean(expandedId) && detail.isPending}
+        isWeekLoading={
+          Boolean(expandedId) && (week.isPending || (weekCount === 2 && nextWeek.isPending))
+        }
+        isFiltered={Boolean(activeSport) && athletes.length > 0}
+        now={now}
+        requestsHref={ROUTES.app.athletes.requests()}
+        groupsHref={ROUTES.app.athletes.groups()}
+        billingHref={ROUTES.app.business.billing()}
+        groupHref={groupHref}
+        sessionHref={sessionHref}
+        assignPlanHref={assignPlanHref}
+        // `now` es el mismo instante que usa el resto de la pantalla: la fecha que
+        // precarga el modal no puede caer en otro día que la tira semanal de al lado.
+        scheduleHref={(athleteId) => scheduleHref(athleteId, now.toISOString().slice(0, 10))}
+        reportHref={reportHref}
+        onMessageAthlete={onMessageAthlete ?? null}
+        isMessageBusy={isMessageBusy}
+        messageError={messageError}
+        onToggleAthlete={toggle}
+        onChangeSport={setActiveSport}
+        onChangeSort={setSort}
+        onChangeWeekCount={setWeekCount}
+        onOpenInvite={() => setInviteOpen(true)}
+        onRetry={() => void list.refetch()}
+      />
+      <AthleteInviteDialog
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        groups={groups.data?.groups.filter((g) => g.membership === 'owner') ?? []}
+        initialGroupId={null}
+      />
+    </>
   );
 }

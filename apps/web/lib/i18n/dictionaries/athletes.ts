@@ -177,6 +177,34 @@ export type AthletesDict = {
     error_body: string;
     retry: string;
   };
+  invite: {
+    title: string;
+    subtitle: string;
+    identifier_label: string;
+    identifier_hint: string;
+    identifier_placeholder: string;
+    target_label: string;
+    target_coaching: string;
+    target_coaching_hint: string;
+    target_group: string;
+    target_group_hint: string;
+    group_label: string;
+    message_label: string;
+    message_placeholder: string;
+    submit: string;
+    submitting: string;
+    cancel: string;
+    close: string;
+    sent_title: string;
+    sent_body: string;
+    sent_another: string;
+    error_not_found: string;
+    error_already_invited: string;
+    error_already_member: string;
+    error_self: string;
+    error_generic: string;
+    error_required: string;
+  };
   requests: {
     title: string;
     subtitle_zero: string;
@@ -377,6 +405,34 @@ const es: AthletesDict = {
     not_found_body: 'Puede que lo hayan eliminado o que hayas salido de él.',
     error_body: 'No se pudo cargar el grupo.',
     retry: 'Reintentar',
+  },
+  invite: {
+    title: 'Invitar a un deportista',
+    subtitle: 'Le llegará una invitación y entrará en tu roster cuando la acepte.',
+    identifier_label: 'Correo o usuario',
+    identifier_hint: 'Si todavía no está en TrainingView, le llega por correo.',
+    identifier_placeholder: 'nombre@correo.com o @usuario',
+    target_label: 'A qué le invitas',
+    target_coaching: 'A entrenar contigo',
+    target_coaching_hint: 'Entra en tu lista de atletas',
+    target_group: 'A un grupo',
+    target_group_hint: 'Entra sólo en ese grupo',
+    group_label: 'Grupo',
+    message_label: 'Mensaje (opcional)',
+    message_placeholder: 'Escríbele dos líneas: se lee antes de aceptar.',
+    submit: 'Enviar invitación',
+    submitting: 'Enviando…',
+    cancel: 'Cancelar',
+    close: 'Cerrar',
+    sent_title: 'Invitación enviada',
+    sent_body: 'La verás en Solicitudes, en "Invitaciones enviadas", hasta que conteste.',
+    sent_another: 'Invitar a otro',
+    error_not_found: 'No encontramos a nadie con ese correo o usuario. Revísalo.',
+    error_already_invited: 'Ya le has invitado y todavía no ha contestado.',
+    error_already_member: 'Ya entrena contigo.',
+    error_self: 'Ese eres tú.',
+    error_generic: 'No se pudo enviar la invitación. Inténtalo otra vez.',
+    error_required: 'Escribe un correo o un usuario.',
   },
   requests: {
     title: 'Solicitudes',
