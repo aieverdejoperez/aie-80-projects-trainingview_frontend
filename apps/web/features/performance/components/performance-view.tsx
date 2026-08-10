@@ -457,10 +457,13 @@ function KPIBand({
               {kpi.delta !== undefined && (
                 <span
                   className={cn(
+                    // Subir NO se pinta de verde. Con cinco KPIs a la vez, cinco flechas
+                    // verdes son una guirnalda: el color deja de señalar y pasa a ser
+                    // decoración. Aquí lo normal va en gris y sólo se tiñe lo que es una
+                    // mala noticia, que es lo único sobre lo que hay que actuar.
                     'inline-flex items-center gap-0.5 font-semibold',
-                    isUp && 'text-[color:var(--color-success)]',
                     isDown && 'text-[color:var(--color-danger)]',
-                    !isUp && !isDown && 'text-[color:var(--color-text-muted)]',
+                    !isDown && 'text-[color:var(--color-text-muted)]',
                   )}
                 >
                   {trendIcon && <Icon name={trendIcon} size={12} />}
@@ -567,7 +570,12 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
                 width={barW}
                 height={Math.max(2, h)}
                 rx={3}
-                fill="var(--color-primary)"
+                // Onyx, no lima. El lima es el color del CTA —el único botón sobre el
+                // que se pulsa en la pantalla— y usarlo también para rellenar barras hace
+                // que deje de significar "aquí se actúa": pasa a ser el color de la casa y
+                // ya no dirige la vista a ningún sitio. Los datos se pintan en la tinta de
+                // la marca.
+                fill="var(--color-text-strong)"
                 opacity={0.85}
               >
                 <title>{`${w.weekLabel}: ${w.distance_km} km · ${w.sessions} sesiones`}</title>
@@ -873,9 +881,16 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
   const y = (v: number) => padT + innerH - ((v - min) / range) * innerH;
 
   const series: { key: 'ctl' | 'atl' | 'tsb'; color: string; label: string }[] = [
-    { key: 'ctl', color: 'var(--color-primary)', label: 'CTL · Fitness' },
+    // CTL es la línea de fondo, la que se lee primero: va en la tinta de la marca, no en
+    // el lima del CTA. ATL en ámbar sí dice algo —la fatiga avisa—.
+    //
+    // Y TSB DEJA DE SER VERDE. La forma no es "buena" cuanto más alta: un TSB muy positivo
+    // significa que llevas semanas sin cargar, que es exactamente lo que un entrenador no
+    // quiere ver antes de una competición. Pintarla de verde afirmaba que subir es mejor,
+    // que es falso en las dos direcciones. En azul es un dato, no una nota.
+    { key: 'ctl', color: 'var(--color-text-strong)', label: 'CTL · Fitness' },
     { key: 'atl', color: 'var(--color-warning)', label: 'ATL · Fatiga' },
-    { key: 'tsb', color: 'var(--color-success)', label: 'TSB · Forma' },
+    { key: 'tsb', color: 'var(--color-info)', label: 'TSB · Forma' },
   ];
 
   const yTicks = 5;
@@ -1036,8 +1051,8 @@ function EvolutionLineChart({
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[200px] w-full">
       <defs>
         <linearGradient id="evo-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--color-text-strong)" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="var(--color-text-strong)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#evo-grad)" />
@@ -1050,7 +1065,7 @@ function EvolutionLineChart({
         strokeWidth={1}
         strokeDasharray="4 3"
       />
-      <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth={2} />
+      <path d={path} fill="none" stroke="var(--color-text-strong)" strokeWidth={2} />
       {points.map((p, i) =>
         p.isPR ? (
           <g key={i}>
