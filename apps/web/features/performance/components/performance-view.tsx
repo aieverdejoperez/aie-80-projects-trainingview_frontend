@@ -636,7 +636,10 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
               width={barW}
               height={Math.max(2, h)}
               rx={2}
-              fill="var(--color-accent)"
+              // Onyx como el resto de las series. En lima estas barras eran lo más
+              // llamativo de la pantalla sin ser lo más importante, y encima repetían el
+              // color del único botón sobre el que se pulsa.
+              fill="var(--color-text-strong)"
               opacity={i === weekly.length - 1 ? 1 : 0.55}
             >
               <title>{`${w.weekLabel}: load ${w.loadScore} · ACWR ${w.acwr}`}</title>
