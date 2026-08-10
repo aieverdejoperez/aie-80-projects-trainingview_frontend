@@ -214,6 +214,74 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
   });
 
+  describe('POST threads — hilo DE GRUPO (ligado al grupo, no a sus miembros)', () => {
+    it('devuelve 200 y el hilo EXISTENTE del grupo, sin crear otro muro', async () => {
+      // `grp-triatlon-elite` es el id del grupo en el roster; la fixture de mensajería
+      // ya tiene su hilo (ver GROUP_ALIAS: las dos fixtures son independientes por B1).
+      const { thread, created } = await threads.openThread({ groupId: 'grp-triatlon-elite' });
+
+      expect(created).toBe(false);
+      expect(thread.kind).toBe('group');
+      expect(thread.groupId).toBe('grp-triatlon');
+      expect(() => threads.ThreadSchema.parse(thread)).not.toThrow();
+    });
+
+    it('crea (201) el muro del grupo la primera vez, vacío y LIGADO al grupo', async () => {
+      const { thread, created } = await threads.openThread({ groupId: 'grp-running-madrid' });
+
+      expect(created).toBe(true);
+      expect(thread.kind).toBe('group');
+      // Lo que hace que las altas y bajas cambien quién lo recibe: el hilo apunta al
+      // grupo en vez de guardar una foto congelada de sus miembros.
+      expect(thread.groupId).toBe('grp-running-madrid');
+      expect(thread.lastMessage).toBeNull();
+      // Un grupo no tiene presencia: ni punto verde ni "responde en ~15 min".
+      expect(thread.participant.online).toBe(false);
+      expect(thread.participant.presenceLabel).toBeNull();
+    });
+
+    it('IDEMPOTENTE POR GRUPO: dos entrenadores caen en el MISMO muro', async () => {
+      const groupId = 'grp-natacion-master';
+
+      const first = await threads.openThread({ groupId });
+      const second = await threads.openThread({ groupId });
+
+      expect(first.created).toBe(true);
+      expect(second.created).toBe(false);
+      expect(second.thread.id).toBe(first.thread.id);
+
+      const list = await threads.getThreads();
+      expect(list.filter((t) => t.groupId === groupId)).toHaveLength(1);
+    });
+
+    it('el muro recién abierto tiene histórico vacío, no 404', async () => {
+      const { thread } = await threads.openThread({ groupId: 'grp-fuerza' });
+      const page = await messages.getThreadMessages(thread.id);
+
+      expect(page.messages).toEqual([]);
+      expect(page.hasMore).toBe(false);
+    });
+
+    it('una conversación 1:1 NO lleva groupId', async () => {
+      const list = await threads.getThreads();
+      for (const thread of list.filter((t) => t.kind === 'dm')) {
+        expect(thread.groupId).toBeNull();
+      }
+    });
+
+    it('rechaza el cuerpo vacío y el que manda las dos formas a la vez', async () => {
+      // La unión del contrato para esto antes de salir a la red: `{}` y
+      // `{participantId, groupId}` son peticiones sin sentido, no dudas del servidor.
+      await expect(threads.openThread({ groupId: '' })).rejects.toThrow();
+      await expect(
+        threads.openThread({
+          participantId: 'ath-ana-serrano',
+          groupId: 'grp-fuerza',
+        } as never),
+      ).rejects.toThrow();
+    });
+  });
+
   describe('POST read / typing', () => {
     it('read responde { ok: true }', async () => {
       await expect(messages.postThreadRead(firstThreadId)).resolves.toEqual({ ok: true });

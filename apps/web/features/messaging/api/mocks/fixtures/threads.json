@@ -83,6 +83,7 @@
       "online": false,
       "presenceLabel": "38 miembros"
     },
+    "groupId": "grp-club-natacion",
     "lastMessage": {
       "text": "Nuevo horario para las sesiones de tarde",
       "sentAtUtc": "2026-06-04T18:20:00Z",
@@ -155,6 +156,7 @@
       "online": false,
       "presenceLabel": "12 miembros"
     },
+    "groupId": "grp-triatlon",
     "lastMessage": {
       "text": "Marc: ¿Quién se apunta al sábado?",
       "sentAtUtc": "2026-06-02T09:30:00Z",

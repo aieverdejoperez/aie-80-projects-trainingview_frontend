@@ -146,6 +146,8 @@ interface MockThread {
     presenceLabel: string | null;
   };
   lastMessage: unknown;
+  /** Grupo al que está ligado el hilo (sólo en `kind: 'group'`). Ver ThreadSchema. */
+  groupId?: string | null;
   unreadCount: number;
   muted: boolean;
   updatedAtUtc: string;
@@ -174,6 +176,19 @@ const openedThreads: MockThread[] = [];
 const PARTICIPANT_ALIAS: Record<string, string> = {
   'ath-ana-serrano': 'usr-ana',
   'ath-javier-martinez': 'usr-javier',
+};
+
+/**
+ * Lo mismo para los GRUPOS: id del grupo en el roster (`GET athletes/groups`) → id del
+ * grupo tal y como lo conoce la fixture de mensajería.
+ *
+ * Existe por el mismo motivo que `PARTICIPANT_ALIAS` —las dos fixtures son independientes
+ * y tienen que serlo (guard B1)— y basta con una entrada para poder probar LAS DOS ramas:
+ * "Triatlón Élite" ya tiene muro → 200 con `thr-equipo`; cualquier otro grupo → 201 y
+ * hilo nuevo ligado a él. En el backend real no hay traducción: el grupo es el grupo.
+ */
+const GROUP_ALIAS: Record<string, string> = {
+  'grp-triatlon-elite': 'grp-triatlon',
 };
 
 /**
@@ -220,12 +235,53 @@ export const messagingHandlers = [
   // no un 201 fijo: un 201 siempre haría pasar por bueno un backend que abre una
   // conversación nueva cada vez que se pulsa el botón.
   http.post(`${API}/messaging/threads`, async ({ request }) => {
-    const body = (await request.json()) as { participantId?: string };
+    const body = (await request.json()) as { participantId?: string; groupId?: string };
+    const rawGroup = body.groupId?.trim();
     const raw = body.participantId?.trim();
-    if (!raw) {
-      // Sin participante no hay conversación que abrir. 400, no 500.
-      return HttpResponse.json({ message: 'participantId is required' }, { status: 400 });
+    if (!raw && !rawGroup) {
+      // Sin destinatario no hay conversación que abrir. 400, no 500.
+      return HttpResponse.json(
+        { message: 'participantId or groupId is required' },
+        { status: 400 },
+      );
     }
+
+    // ── Hilo DE GRUPO ──────────────────────────────────────────────────────
+    // Se resuelve por `groupId` y no por el participante: el hilo del grupo es UNO
+    // SOLO y lo comparten todos sus miembros, así que la idempotencia es por grupo.
+    if (rawGroup) {
+      const groupId = GROUP_ALIAS[rawGroup] ?? rawGroup;
+      const existingGroup = allThreads().find((t) => t.groupId === groupId);
+      if (existingGroup) return HttpResponse.json(existingGroup, { status: 200 });
+
+      const groupName = humanizeParticipantId(groupId);
+      const createdGroup: MockThread = {
+        id: `thr-${groupId}`,
+        kind: 'group',
+        participant: {
+          id: groupId,
+          name: groupName,
+          initials: initialsOf(groupName),
+          avatarUrl: null,
+          // Un grupo no tiene presencia: ni punto verde ni "responde en ~15 min".
+          roleLabel: null,
+          verifiedLabel: null,
+          online: false,
+          presenceLabel: null,
+        },
+        groupId,
+        lastMessage: null,
+        unreadCount: 0,
+        muted: false,
+        updatedAtUtc: new Date().toISOString(),
+      };
+      openedThreads.unshift(createdGroup);
+      return HttpResponse.json(createdGroup, { status: 201 });
+    }
+
+    // Aquí `raw` ya existe (la guarda de arriba cubre el cuerpo vacío), pero el
+    // narrowing de TS no lo sabe con dos ramas: se reafirma en vez de silenciarlo.
+    if (!raw) return HttpResponse.json({ message: 'participantId is required' }, { status: 400 });
 
     // El servidor resuelve el id recibido a la persona que conoce (ver el comentario
     // de PARTICIPANT_ALIAS): el cliente manda el id con el que la conoce él.
