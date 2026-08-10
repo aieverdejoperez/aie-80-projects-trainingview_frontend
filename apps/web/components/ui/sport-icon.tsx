@@ -1,12 +1,34 @@
-// CMP-SPORT-ICON — render del icono de un deporte.
-// Decide entre asset SVG custom (ilustración multicolor con paleta fija) y fallback lucide-react.
-// Los iconos NO se tiñen con el color del deporte: son ilustraciones con identidad
-// cromática propia. El color del catálogo (`colorHex`) va al contenedor, no al SVG.
+// CMP-SPORT-ICON — el icono de un deporte. UN solo lenguaje: pictograma de línea.
+//
+// QUÉ ESTABA ROTO Y POR QUÉ NO ERA UN DESCUIDO DE ESTILO
+//
+// Este componente elegía entre DOS cosas que no se parecen en nada según si existía o no
+// un archivo en `SPORT_CUSTOM_ICONS`: una ilustración multicolor (`<img>`) cuando el
+// asset estaba, y un icono de línea de lucide cuando faltaba. Como el set de assets tiene
+// `running`, `cycling`, `triathlon` y `strength` pero NO `swimming`, la fila de chips de
+// deporte salía con cuatro ilustraciones de colores y Natación en trazo gris. En la misma
+// fila, a la misma altura. No era un icono mal elegido: era el componente cayéndose a otro
+// sistema por un archivo que no existe.
+//
+// Y las ilustraciones contradicen la marca. El comentario que había aquí lo decía sin
+// darse cuenta —«son ilustraciones con identidad cromática propia»—: una identidad que no
+// es la nuestra. La regla de la casa es icono NEUTRO, el color sólo como señal.
+//
+// AHORA: `SportGlyph` (`shared/ui`), monocromo y heredando `currentColor`, que además ya
+// era el sistema mayoritario del producto (27 archivos frente a 11). Cuando una disciplina
+// no tiene pictograma —triatlón, escalada— se cae al icono de lucide del catálogo, y eso
+// SÍ vale como respaldo porque los dos son trazo monocromo al mismo grosor: el relevo no
+// se nota. El salto de antes se notaba porque iba de ilustración a trazo.
+//
+// El color del deporte se aplica en el CONTENEDOR (`colorHex` del catálogo), nunca al
+// glifo: así el mismo icono sirve en una chapa neutra y en una pastilla teñida.
 
 import type { SportSlug } from '@/features/onboarding/api/contracts';
-import { CUSTOM_ICONS, SPORT_CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';
+import { CUSTOM_ICONS } from '@/lib/onboarding/sport-icon-assets';
 import { SPORTS_CATALOG } from '@/lib/onboarding/sports-catalog';
 import { cn } from '@/lib/utils/cn';
+import { sportGlyphForCode } from '@/shared/sports-catalog';
+import { SportGlyph } from '@/shared/ui';
 import type { LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 
@@ -34,33 +56,24 @@ export function SportIcon({
   decorative = true,
   ariaLabel,
 }: SportIconProps) {
-  const customSrc = SPORT_CUSTOM_ICONS[sport];
+  const glyph = sportGlyphForCode(sport);
 
-  if (customSrc) {
-    if (fill) {
-      return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={customSrc}
-          alt={decorative ? '' : (ariaLabel ?? sport)}
-          aria-hidden={decorative ? 'true' : undefined}
-          data-component-id="CMP-SPORT-ICON"
-          data-sport={sport}
-          className={cn('h-full w-full object-contain', className)}
-        />
-      );
-    }
+  if (glyph) {
     return (
-      <Image
-        src={customSrc}
-        alt={decorative ? '' : (ariaLabel ?? sport)}
-        width={size}
-        height={size}
-        unoptimized
+      <SportGlyph
+        name={glyph}
+        size={size}
+        // `fill` ya no recorta un bitmap: estira el SVG al hueco que le den. Se mantiene
+        // porque las tarjetas de onboarding reservan un slot fijo y esperan que el icono
+        // lo llene.
+        {...(fill ? { width: '100%', height: '100%' } : {})}
+        style={style}
         aria-hidden={decorative ? 'true' : undefined}
+        aria-label={decorative ? undefined : ariaLabel}
+        role={decorative ? undefined : 'img'}
         data-component-id="CMP-SPORT-ICON"
         data-sport={sport}
-        className={cn('shrink-0 object-contain', className)}
+        className={cn('shrink-0', className)}
       />
     );
   }
