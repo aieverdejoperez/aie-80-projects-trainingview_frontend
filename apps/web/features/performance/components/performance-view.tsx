@@ -1455,10 +1455,11 @@ function ZonesTab({
           components/ porque los datos son de features/user-profile y B1 prohíbe el import
           cruzado entre features. Aquí ya no hay matriz mock ni botones decorativos: la
           tabla se edita y se guarda contra el backend, con su propio feedback y su propio
-          estado de error. */}
-      <Card title={dict.intensity_zones_title}>
-        <IntensityZonesPanel />
-      </Card>
+          estado de error.
+          Tras el rediseño (Figma 19742:38) el panel trae SU PROPIA carcasa —cabecera con
+          título y deporte, regla de uso y pie de guardado—, así que envolverlo en un
+          <Card> volvía a pintar el título dos veces. Se renderiza pelado a propósito. */}
+      <IntensityZonesPanel />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Card

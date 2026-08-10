@@ -45,6 +45,22 @@ export type PerformanceDict = {
   zones_number_invalid: string;
   zones_source_user: string;
   zones_source_template: string;
+  // ── Rediseño del panel de zonas (Figma 19742:38): tabla pivotada, edición
+  //    inline por celda y guardado explícito al pie. ──────────────────────────
+  zones_panel_title: string;
+  zones_rule_hint: string;
+  zones_table_title: string;
+  zones_summary_zones: string;
+  zones_summary_metrics: string;
+  zones_summary_pending: string;
+  zones_column_zone: string;
+  zones_edit_cell: string;
+  zones_apply_cell: string;
+  zones_cancel_cell: string;
+  zones_save_all: string;
+  zones_discard_all: string;
+  zones_footer_hint: string;
+  zones_save_partial_error: string;
 };
 
 const es: PerformanceDict = {
@@ -84,6 +100,21 @@ const es: PerformanceDict = {
     'Los límites tienen que ser números. Deja el campo vacío para no poner límite.',
   zones_source_user: 'Editada por ti',
   zones_source_template: 'Valor de plantilla',
+  zones_panel_title: 'Configuración de zonas de intensidad',
+  zones_rule_hint:
+    'Pulsa cualquier celda para cambiar el rango de esa zona en esa métrica. Nada viaja al servidor hasta que guardas.',
+  zones_table_title: 'Tabla de zonas',
+  zones_summary_zones: 'zonas',
+  zones_summary_metrics: 'métricas',
+  zones_summary_pending: 'sin guardar',
+  zones_column_zone: 'Zona',
+  zones_edit_cell: 'Editar rango',
+  zones_apply_cell: 'Aplicar rango',
+  zones_cancel_cell: 'Cancelar edición',
+  zones_save_all: 'Guardar zonas',
+  zones_discard_all: 'Descartar cambios',
+  zones_footer_hint: 'Los cambios se guardan al pulsar «Guardar zonas».',
+  zones_save_partial_error: 'Algunas zonas no se han podido guardar. Revisa las marcadas.',
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).
