@@ -15,7 +15,8 @@
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import servicesFx from '../../../services/api/mocks/fixtures/business-services.json';
+import { readClients } from '../../../clients/api/mocks/clients-store';
+import { readServices } from '../../../services/api/mocks/services-store';
 import { nextChargeAfter, summarize } from '../../lib/subscription-billing';
 import type { Subscription } from '../contracts/business-subscriptions.contract';
 import subscriptionsFx from './fixtures/business-subscriptions.json';
@@ -75,13 +76,17 @@ export const businessSubscriptionsHandlers = [
     const clientId = String(body.clientId ?? '');
     const serviceId = String(body.serviceId ?? '');
 
-    const service = servicesFx.services.find((svc) => svc.id === serviceId);
+    // El catálogo se lee del ALMACÉN, no del JSON: un servicio recién creado tiene que
+    // poder contratarse en el mismo minuto en que se crea.
+    const service = readServices().find((svc) => svc.id === serviceId);
     if (!service) return notFound('Service');
 
-    // El nombre del cliente se toma de una suscripción previa suya; si es su primer
-    // contrato, el backend real lo leería de business/clients.
-    const known = subscriptions.find((sub) => sub.clientId === clientId);
-    if (!known) return notFound('Client');
+    // Y el nombre del cliente, de la cartera de clientes. Antes se sacaba de una
+    // suscripción previa suya, lo que hacía imposible el caso que más importa: contratarle
+    // el PRIMER servicio a alguien recién dado de alta —justo el gesto que convierte un
+    // lead en un cliente que paga— porque todavía no tenía ninguna de la que copiar.
+    const client = readClients().find((item) => item.id === clientId);
+    if (!client) return notFound('Client');
 
     const duplicated = subscriptions.some(
       (sub) =>
@@ -100,7 +105,7 @@ export const businessSubscriptionsHandlers = [
     const created: Subscription = {
       id: `sub_${String(subscriptions.length + 1).padStart(3, '0')}_new`,
       clientId,
-      clientName: known.clientName,
+      clientName: client.name,
       serviceId,
       serviceName: service.name,
       listPriceCents: service.priceCents,

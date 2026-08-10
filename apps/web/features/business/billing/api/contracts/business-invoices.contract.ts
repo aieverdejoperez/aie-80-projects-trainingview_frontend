@@ -7,8 +7,9 @@
 //
 // RUTAS PREVISTAS (el prefijo /api/v1 lo añade apiClient):
 //
-//   GET    business/invoices                    → listado (fila lean para la tabla)
-//                                                 200
+//   GET    business/invoices?clientId={id}      → listado (fila lean para la tabla)
+//                                                 200 · `clientId` OPCIONAL: filtra por
+//                                                 cliente (ver `getBusinessInvoices`)
 //   GET    business/invoices/{id}               → DETALLE: partes con datos fiscales,
 //                                                 líneas y desglose de impuestos
 //                                                 200 · 404 si no existe
@@ -264,9 +265,35 @@ export type RegisterPaymentRequest = z.infer<typeof RegisterPaymentRequestSchema
 
 // ─── Llamadas ──────────────────────────────────────────────────────────────
 
-/** GET business/invoices → listado de facturas del coach. */
-export async function getBusinessInvoices(): Promise<BusinessInvoicesResponse> {
-  const response = await apiClient.get('business/invoices').json();
+/** Filtros del listado. Hoy sólo por cliente; se ampliará con estado y rango de fechas. */
+export interface BusinessInvoicesQuery {
+  /** Cliente de la cartera. Ausente = todas las facturas del coach. */
+  clientId?: string | null;
+}
+
+/**
+ * GET business/invoices[?clientId=…] → listado de facturas del coach.
+ *
+ * POR QUÉ EL FILTRO ES DEL SERVIDOR Y NO DEL CLIENTE. Desde la ficha de un atleta se
+ * llega aquí para ver LAS FACTURAS DE ESA PERSONA. Filtrar en el navegador obligaría a
+ * traerse las facturas de toda la cartera —que crecen para siempre y se paginarán— para
+ * enseñar tres, y en cuanto haya paginación el filtro mentiría: enseñaría "las de Ana
+ * que están en la página 1", no "las de Ana".
+ *
+ * ⚠️ BACKEND: `clientId` es un query param OPCIONAL. Sin él, comportamiento actual
+ * (todas). Con él, sólo las de ese cliente; si el cliente no existe o no es tuyo,
+ * **200 con la lista vacía, no 404**: la pantalla tiene que poder decir "este cliente no
+ * tiene facturas" sin tratarlo como un error. Y por supuesto acotado al coach
+ * autenticado — el parámetro filtra, no autoriza (ver PERMISSIONS_BACKEND_ALIGNMENT.md).
+ */
+export async function getBusinessInvoices(
+  query: BusinessInvoicesQuery = {},
+): Promise<BusinessInvoicesResponse> {
+  const response = await apiClient
+    .get('business/invoices', {
+      searchParams: query.clientId ? { clientId: query.clientId } : undefined,
+    })
+    .json();
   return BusinessInvoicesResponseSchema.parse(response);
 }
 

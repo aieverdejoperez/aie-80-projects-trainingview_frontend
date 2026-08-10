@@ -13,8 +13,8 @@
   "clients": [
     {
       "id": "cli_001",
-      "name": "Marta Ferrer",
-      "email": "marta.ferrer@example.com",
+      "name": "Ana Serrano",
+      "email": "ana.serrano@example.com",
       "avatarUrl": "https://i.pravatar.cc/150?u=cli_001",
       "status": "active",
       "plan": "Plan Maratón 12 semanas",
@@ -29,8 +29,8 @@
     },
     {
       "id": "cli_002",
-      "name": "Jordi Salas",
-      "email": "jordi.salas@example.com",
+      "name": "Sara Ruiz",
+      "email": "sara.ruiz@example.com",
       "avatarUrl": "https://i.pravatar.cc/150?u=cli_002",
       "status": "active",
       "plan": "Plan Trail trimestral",
@@ -45,8 +45,8 @@
     },
     {
       "id": "cli_003",
-      "name": "Lucía Moreno",
-      "email": "lucia.moreno@example.com",
+      "name": "Marc Vidal",
+      "email": "marc.vidal@example.com",
       "avatarUrl": null,
       "status": "paused",
       "plan": "Coaching mensual",
@@ -77,8 +77,8 @@
     },
     {
       "id": "cli_005",
-      "name": "Aina Roca",
-      "email": "aina.roca@example.com",
+      "name": "Diego Torres",
+      "email": "diego.torres@example.com",
       "avatarUrl": null,
       "status": "active",
       "plan": "Plan Trail trimestral",
@@ -109,8 +109,8 @@
     },
     {
       "id": "cli_007",
-      "name": "Iker Salgado",
-      "email": "iker.salgado@example.com",
+      "name": "Pablo Ruiz",
+      "email": "pablo.ruiz@example.com",
       "avatarUrl": null,
       "status": "active",
       "plan": "Coaching mensual",
@@ -157,8 +157,8 @@
     },
     {
       "id": "cli_010",
-      "name": "Sara Iglesias",
-      "email": "sara.iglesias@example.com",
+      "name": "Javier Martínez",
+      "email": "javier.martinez@example.com",
       "avatarUrl": "https://i.pravatar.cc/150?u=cli_010",
       "status": "active",
       "plan": "Coaching premium",
@@ -253,8 +253,8 @@
     },
     {
       "id": "cli_016",
-      "name": "Toni Bassas",
-      "email": "toni.bassas@example.com",
+      "name": "Lucía Gómez",
+      "email": "lucia.gomez@example.com",
       "avatarUrl": null,
       "status": "active",
       "plan": "Coaching premium",

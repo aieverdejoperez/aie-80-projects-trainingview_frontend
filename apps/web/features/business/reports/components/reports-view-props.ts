@@ -5,7 +5,6 @@
 import type { BusinessReports } from '../api/contracts/business-reports.contract';
 
 export interface ReportsViewProps {
-  /** Series agregadas para los charts (o null mientras carga / si falla). */
   data: BusinessReports | null;
   loading: boolean;
   error: boolean;

@@ -157,6 +157,75 @@ export type BusinessDict = {
     error: string;
     empty: string;
     empty_filtered: string;
+    /** Formulario de alta de cliente. */
+    form_title: string;
+    form_close: string;
+    form_cancel: string;
+    form_create: string;
+    form_name: string;
+    form_name_placeholder: string;
+    form_email: string;
+    form_email_placeholder: string;
+    form_email_hint: string;
+    form_email_invalid: string;
+    form_email_taken: string;
+    form_invite: string;
+    form_invite_label: string;
+    form_invite_on: string;
+    form_invite_off: string;
+    form_born_lead: string;
+    form_next_step: string;
+    form_error: string;
+    /** Ficha del cliente. */
+    back_to_clients: string;
+    detail_not_found: string;
+    detail_lifecycle: string;
+    detail_current_stage: string;
+    detail_ltv: string;
+    detail_plan: string;
+    detail_seniority: string;
+    detail_renews: string;
+    detail_sessions: string;
+    detail_sessions_hint: string;
+    detail_subscriptions: string;
+    detail_mrr_hint: string;
+    detail_subscribe: string;
+    detail_no_subscriptions: string;
+    detail_action_error: string;
+    risk_high_notice: string;
+    /** Estado y acciones de una suscripción. */
+    sub_status_active: string;
+    sub_status_past_due: string;
+    sub_status_paused: string;
+    sub_status_canceled: string;
+    sub_automatic: string;
+    sub_manual: string;
+    sub_payment_broken: string;
+    sub_next: string;
+    sub_pause: string;
+    sub_resume: string;
+    sub_cancel: string;
+    /** Métodos de cobro (mismo vocabulario que el Resumen). */
+    method_direct_debit: string;
+    method_card: string;
+    method_transfer: string;
+    method_cash: string;
+    /** Alta de suscripción (contratarle un servicio al cliente). */
+    subscribe_title: string;
+    subscribe_confirm: string;
+    subscribe_service: string;
+    subscribe_price: string;
+    subscribe_list_price: string;
+    subscribe_first_charge: string;
+    subscribe_discount_reason: string;
+    subscribe_discount_hint: string;
+    subscribe_discount_placeholder: string;
+    subscribe_method: string;
+    subscribe_automatic: string;
+    subscribe_automatic_on: string;
+    subscribe_automatic_off: string;
+    subscribe_no_services: string;
+    subscribe_error: string;
   };
   services: {
     title: string;
@@ -171,9 +240,53 @@ export type BusinessDict = {
     actions_label: string;
     edit: string;
     delete: string;
+    archive: string;
+    publish: string;
     summary_catalog: string;
     summary_active: string;
     summary_recurring: string;
+    /** Cuánta gente hay dentro del servicio y cuántas plazas quedan. */
+    subscribers: string;
+    subscribers_of: string;
+    places: string;
+    full: string;
+    /** Borrado rechazado: el servicio tiene suscripciones detrás. */
+    delete_blocked_title: string;
+    delete_blocked_body: string;
+    delete_blocked_dismiss: string;
+    /** Formulario de alta/edición. */
+    form_title_new: string;
+    form_title_edit: string;
+    form_close: string;
+    form_cancel: string;
+    form_create: string;
+    form_save: string;
+    form_name: string;
+    form_name_placeholder: string;
+    form_description: string;
+    form_description_hint: string;
+    form_price: string;
+    form_price_monthly_equiv: string;
+    form_currency: string;
+    form_period: string;
+    form_capacity: string;
+    form_capacity_hint: string;
+    form_capacity_limited: string;
+    form_capacity_places: string;
+    form_capacity_taken: string;
+    form_capacity_error: string;
+    form_published: string;
+    form_published_on: string;
+    form_published_off: string;
+    form_hint_published: string;
+    form_hint_draft: string;
+    /** La decisión de qué hacer con quien ya paga cuando cambia el precio. */
+    form_price_change_title: string;
+    form_price_change_body: string;
+    form_price_only_new: string;
+    form_price_also_existing: string;
+    form_price_warning: string;
+    form_error: string;
     error: string;
     empty: string;
   };
@@ -237,6 +350,10 @@ export type BusinessDict = {
     action_mark_paid: string;
     action_rectify: string;
     action_error: string;
+    /** Llegada desde la ficha de un atleta: el listado viene filtrado por su cliente. */
+    client_filter_label: string;
+    client_filter_clear: string;
+    empty_client: string;
     no_delete_note: string;
     recurrence_one_off: string;
     recurrence_monthly: string;
@@ -271,17 +388,66 @@ export type BusinessDict = {
   reports: {
     title: string;
     subtitle: string;
-    revenue_by_month_title: string;
-    client_growth_title: string;
-    top_services_title: string;
+    period: string;
+    months: string;
+    /** Cinta de cifras de cabecera. */
     kpi_total: string;
     kpi_months: string;
     kpi_average: string;
-    kpi_best_month: string;
+    kpi_average_hint: string;
     kpi_delta: string;
-    kpi_clients: string;
-    growth_hint: string;
-    of_total: string;
+    kpi_delta_hint: string;
+    kpi_mrr: string;
+    kpi_mrr_hint: string;
+    kpi_collected: string;
+    kpi_collected_hint: string;
+    /** 1 — cómo evoluciona el ingreso. */
+    revenue_title: string;
+    revenue_hint: string;
+    chart_average: string;
+    chart_forecast: string;
+    chart_open_month: string;
+    chart_legend_open: string;
+    chart_legend_average: string;
+    col_month: string;
+    col_amount: string;
+    /** 2 — previsión. */
+    forecast_title: string;
+    forecast_hint: string;
+    forecast_risk_title: string;
+    forecast_risk_empty: string;
+    forecast_risk_of_mrr: string;
+    forecast_risk_subs: string;
+    /** 3 — facturado frente a cobrado. */
+    collection_title: string;
+    collection_invoiced: string;
+    collection_collected: string;
+    collection_outstanding: string;
+    collection_overdue: string;
+    collection_rectified: string;
+    collection_rectified_hint: string;
+    collection_invoices: string;
+    collection_meter_label: string;
+    collection_meter_collected: string;
+    collection_meter_hint: string;
+    /** 4 — quién se va. */
+    churn_title: string;
+    churn_new: string;
+    churn_lost: string;
+    churn_net: string;
+    churn_total_new: string;
+    churn_total_lost: string;
+    churn_retention: string;
+    churn_avg_retention: string;
+    /** 5 — qué servicio compensa. */
+    services_title: string;
+    services_hint: string;
+    services_archived: string;
+    col_service: string;
+    col_clients: string;
+    col_ticket: string;
+    col_mrr: string;
+    col_share: string;
     error: string;
     empty: string;
     empty_series: string;
@@ -425,6 +591,74 @@ const es: BusinessDict = {
     error: 'No se pudieron cargar los clientes. Reintenta en unos segundos.',
     empty: 'Aún no tienes clientes en tu cartera.',
     empty_filtered: 'Ningún cliente encaja con lo que buscas.',
+    form_title: 'Nuevo cliente',
+    form_close: 'Cerrar',
+    form_cancel: 'Cancelar',
+    form_create: 'Crear cliente',
+    form_name: 'Nombre y apellidos',
+    form_name_placeholder: 'Marta Ferrer',
+    form_email: 'Correo',
+    form_email_placeholder: 'marta@ejemplo.com',
+    form_email_hint: 'Por aquí le llegan la invitación y las facturas.',
+    form_email_invalid: 'Ese correo no tiene una forma válida.',
+    form_email_taken: 'Ya tienes un cliente con ese correo. Búscalo en la cartera.',
+    form_invite: 'Invitación',
+    form_invite_label: 'Invitarle a la plataforma',
+    form_invite_on: 'Le enviamos un correo para que se registre y complete su ficha.',
+    form_invite_off: 'Alta manual: los datos son los que has escrito tú.',
+    form_born_lead: 'Entra como contacto hasta que contrate algo.',
+    form_next_step:
+      'Al guardarlo se abrirá su ficha: es donde le contratas un servicio y deja de ser un contacto para pasar a ser un cliente que paga.',
+    form_error: 'No se pudo crear el cliente. Reintenta en unos segundos.',
+    back_to_clients: 'Cartera de clientes',
+    detail_not_found: 'Este cliente no existe o ya no está en tu cartera.',
+    detail_lifecycle: 'Ciclo de vida',
+    detail_current_stage: 'Ahora:',
+    detail_ltv: 'Valor total',
+    detail_plan: 'Plan',
+    detail_seniority: 'Antigüedad',
+    detail_renews: 'Renueva',
+    detail_sessions: 'Sesiones',
+    detail_sessions_hint: 'últimos 30 días',
+    detail_subscriptions: 'Servicios contratados',
+    detail_mrr_hint: 'al mes',
+    detail_subscribe: 'Contratar servicio',
+    detail_no_subscriptions: 'Todavía no tiene nada contratado. Hasta que lo tenga, no factura.',
+    detail_action_error: 'No se pudo completar la acción. Reintenta en unos segundos.',
+    risk_high_notice: 'Riesgo alto de fuga',
+    sub_status_active: 'Activa',
+    sub_status_past_due: 'Impagada',
+    sub_status_paused: 'En pausa',
+    sub_status_canceled: 'De baja',
+    sub_automatic: 'se cobra sola',
+    sub_manual: 'cobro manual',
+    sub_payment_broken: 'Medio de pago roto',
+    sub_next: 'Próximo',
+    sub_pause: 'Pausar',
+    sub_resume: 'Reanudar',
+    sub_cancel: 'Dar de baja',
+    method_direct_debit: 'Domiciliación',
+    method_card: 'Tarjeta',
+    method_transfer: 'Transferencia',
+    method_cash: 'Efectivo',
+    subscribe_title: 'Contratar servicio a',
+    subscribe_confirm: 'Contratar',
+    subscribe_service: 'Servicio',
+    subscribe_price: 'Precio pactado',
+    subscribe_list_price: 'En catálogo:',
+    subscribe_first_charge: 'Primer cargo',
+    subscribe_discount_reason: 'Motivo del descuento',
+    subscribe_discount_hint:
+      'Obligatorio: un precio por debajo del catálogo sin motivo es una rebaja que dentro de un año nadie sabrá explicar.',
+    subscribe_discount_placeholder: 'Precio de lanzamiento',
+    subscribe_method: 'Cómo se cobra',
+    subscribe_automatic: 'Cobro automático',
+    subscribe_automatic_on: 'El dinero entra solo cada ciclo.',
+    subscribe_automatic_off:
+      'La transferencia y el efectivo no se cobran solos: hay que ir a por ellos.',
+    subscribe_no_services:
+      'No hay servicios que contratarle: o no tienes ninguno a la venta, o ya tiene todos los que ofreces.',
+    subscribe_error: 'No se pudo contratar el servicio. Reintenta en unos segundos.',
   },
   services: {
     title: 'Servicios',
@@ -439,9 +673,50 @@ const es: BusinessDict = {
     actions_label: 'Acciones del servicio',
     edit: 'Editar',
     delete: 'Borrar',
+    archive: 'Archivar',
+    publish: 'Volver a publicar',
     summary_catalog: 'en catálogo',
     summary_active: 'a la venta',
     summary_recurring: 'recurrentes',
+    subscribers: 'contratados',
+    subscribers_of: 'de',
+    places: 'plazas',
+    full: 'Completo',
+    delete_blocked_title: 'Este servicio no se puede borrar:',
+    delete_blocked_body:
+      'personas lo tienen o lo han tenido contratado y sus facturas lo referencian. Archívalo para dejar de venderlo sin tocar a quien ya paga.',
+    delete_blocked_dismiss: 'Entendido',
+    form_title_new: 'Nuevo servicio',
+    form_title_edit: 'Editar servicio',
+    form_close: 'Cerrar',
+    form_cancel: 'Cancelar',
+    form_create: 'Crear servicio',
+    form_save: 'Guardar cambios',
+    form_name: 'Nombre',
+    form_name_placeholder: 'Plan Maratón 12 semanas',
+    form_description: 'Descripción',
+    form_description_hint: 'Lo que el cliente lee antes de contratarlo.',
+    form_price: 'Precio',
+    form_price_monthly_equiv: 'al mes equivalente',
+    form_currency: 'Moneda',
+    form_period: 'Periodicidad de cobro',
+    form_capacity: 'Plazas',
+    form_capacity_hint: 'Sin límite: puede contratarlo cualquiera.',
+    form_capacity_limited: 'Limitar plazas',
+    form_capacity_places: 'Número de plazas',
+    form_capacity_taken: 'ocupadas ahora',
+    form_capacity_error: 'No puedes dejar menos plazas de las que ya están ocupadas:',
+    form_published: 'Disponibilidad',
+    form_published_on: 'A la venta',
+    form_published_off: 'Archivado',
+    form_hint_published: 'Se podrá contratar en cuanto lo guardes.',
+    form_hint_draft: 'Nadie podrá contratarlo, pero quien ya lo tenga sigue igual.',
+    form_price_change_title: 'Estás cambiando el precio',
+    form_price_change_body: 'personas lo tienen contratado ahora mismo a',
+    form_price_only_new: 'Solo para nuevos',
+    form_price_also_existing: 'También a los actuales',
+    form_price_warning: 'Se les avisará del cambio y su próximo cargo pasará a ser de',
+    form_error: 'No se pudo guardar el servicio. Reintenta en unos segundos.',
     error: 'No se pudieron cargar los servicios. Reintenta en unos segundos.',
     empty: 'Tu catálogo está vacío. Crea el primer servicio.',
   },
@@ -503,6 +778,9 @@ const es: BusinessDict = {
     action_mark_paid: 'Marcar cobrada',
     action_rectify: 'Emitir rectificativa',
     action_error: 'No se pudo completar la acción. Reintenta en unos segundos.',
+    client_filter_label: 'Facturas de',
+    client_filter_clear: 'Ver todas',
+    empty_client: 'Este cliente todavía no tiene facturas emitidas.',
     no_delete_note:
       'Una factura emitida no se borra ni se edita: se corrige emitiendo una rectificativa.',
     recurrence_one_off: 'Cobro único',
@@ -536,21 +814,67 @@ const es: BusinessDict = {
     referral_code_title: 'Código de referido',
   },
   reports: {
-    title: 'Reportes',
-    subtitle: 'Evolución de tu negocio: ingresos, crecimiento de clientes y servicios top.',
-    revenue_by_month_title: 'Ingresos por mes',
-    client_growth_title: 'Crecimiento de clientes',
-    top_services_title: 'Servicios top por ingresos',
+    // «Reportes» era un calco del inglés en una app en español, y además no es lo que dice
+    // la pestaña de navegación. Un rótulo, un nombre.
+    title: 'Informes',
+    subtitle: 'De dónde viene tu ingreso, quién se va y qué vas a cobrar el mes que viene.',
+    period: 'Periodo:',
+    months: 'meses',
     kpi_total: 'Facturado',
     kpi_months: 'meses',
-    kpi_average: 'Media por mes',
-    kpi_best_month: 'Mejor mes',
+    kpi_average: 'Media mensual',
+    kpi_average_hint: 'Solo meses cerrados',
     kpi_delta: 'Último mes',
-    kpi_clients: 'clientes',
-    growth_hint: 'La columna de la derecha es el alta neta de cada mes.',
-    of_total: 'del total',
-    error: 'No se pudieron cargar los reportes. Reintenta en unos segundos.',
-    empty: 'Aún no hay datos suficientes para generar reportes.',
+    kpi_delta_hint: 'Frente al anterior',
+    kpi_mrr: 'Recurrente',
+    kpi_mrr_hint: 'Ya contratado, al mes',
+    kpi_collected: 'Cobrado',
+    kpi_collected_hint: 'De lo que has emitido',
+    revenue_title: 'Cómo evoluciona el ingreso',
+    revenue_hint: 'El mes en curso y el siguiente son previsión',
+    chart_average: 'Media',
+    chart_forecast: 'previsión',
+    chart_open_month: 'mes sin cerrar',
+    chart_legend_open: 'Mes abierto o previsión',
+    chart_legend_average: 'Media del periodo',
+    col_month: 'Mes',
+    col_amount: 'Importe',
+    forecast_title: 'Previsión de',
+    forecast_hint:
+      'No es una proyección de la curva: es el ingreso que ya tienes contratado y que volverá salvo baja.',
+    forecast_risk_title: 'Lo que puede fallar',
+    forecast_risk_empty: 'Ningún medio de pago roto: la previsión no tiene grietas.',
+    forecast_risk_of_mrr: 'del recurrente',
+    forecast_risk_subs: 'suscripciones con el medio de pago roto o por caducar.',
+    collection_title: 'Facturado frente a cobrado',
+    collection_invoiced: 'emitido',
+    collection_collected: 'Cobrado',
+    collection_outstanding: 'Pendiente en plazo',
+    collection_overdue: 'Vencido',
+    collection_rectified: 'Rectificado',
+    collection_rectified_hint: 'anulado, no es deuda',
+    collection_invoices: 'facturas',
+    collection_meter_label: 'Parte de lo emitido que ya se ha cobrado',
+    collection_meter_collected: 'cobrado',
+    collection_meter_hint: 'Emitir no es cobrar: el resto sigue fuera.',
+    churn_title: 'Quién entra y quién se va',
+    churn_new: 'Altas',
+    churn_lost: 'Bajas',
+    churn_net: 'neto',
+    churn_total_new: 'altas',
+    churn_total_lost: 'bajas',
+    churn_retention: 'Retención',
+    churn_avg_retention: 'de retención media',
+    services_title: 'Qué servicio compensa',
+    services_hint: 'Medido en ingreso recurrente al mes, para poder comparar mensuales con anuales',
+    services_archived: 'Archivado',
+    col_service: 'Servicio',
+    col_clients: 'Clientes',
+    col_ticket: 'Ticket medio',
+    col_mrr: 'Al mes',
+    col_share: 'Cuota',
+    error: 'No se pudieron cargar los informes. Reintenta en unos segundos.',
+    empty: 'Aún no hay datos suficientes para generar informes.',
     empty_series: 'Sin datos en esta serie todavía.',
   },
 };

@@ -38,11 +38,20 @@ const ISSUER = {
 export const invoiceDraftHandlers = [
   // El LISTADO tiene que incluir lo creado en esta sesión. Va antes que el handler del
   // fixture para poder mezclar; devuelve fixture + creadas, las nuevas primero.
-  http.get(`${API}/business/invoices`, () =>
-    HttpResponse.json({
-      invoices: [...createdInvoiceRows(), ...businessInvoicesFx.invoices],
-    }),
-  ),
+  //
+  // Y APLICA EL FILTRO `clientId` aquí, no sólo en el handler del fixture: como éste va
+  // primero, es el único que llega a contestar. Filtrar sólo allí dejaba el parámetro sin
+  // efecto y la pantalla enseñaba la cartera entera diciendo "Facturas de Marc Vidal" —
+  // exactamente la clase de mentira que estos mocks existen para no cometer.
+  http.get(`${API}/business/invoices`, ({ request }) => {
+    const clientId = new URL(request.url).searchParams.get('clientId');
+    const all = [...createdInvoiceRows(), ...businessInvoicesFx.invoices];
+    return HttpResponse.json({
+      // Cliente desconocido → 200 con la lista vacía, nunca 404: "este cliente no tiene
+      // facturas" es una respuesta, no un error de la pantalla.
+      invoices: clientId ? all.filter((invoice) => invoice.clientId === clientId) : all,
+    });
+  }),
 
   // Detalle de una factura creada aquí. Si el id no es de esta sesión no devuelve nada y
   // MSW cae al handler del fixture, que es quien sabe de las de siempre.

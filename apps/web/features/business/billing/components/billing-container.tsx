@@ -6,6 +6,7 @@
 // toca el DOM para descargar: eso también es wiring y vive aquí.
 
 import { useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useBusinessClientsQuery } from '../../clients/api/queries';
@@ -24,9 +25,33 @@ import { BillingView } from './billing-view';
 import type { InvoiceAction, NewInvoiceSubmit } from './billing-view-props';
 import { NewInvoiceModal } from './new-invoice-modal';
 
+/**
+ * Parámetro con el que se llega desde la ficha de un atleta ("Facturas"). Va en la URL y
+ * no en un store porque tiene que sobrevivir a un F5 y funcionar si alguien pega el
+ * enlace — igual que el sujeto (`?athlete=`) de las pantallas de temporada.
+ */
+const CLIENT_PARAM = 'client';
+
 export function BillingContainer() {
   const queryClient = useQueryClient();
-  const { data, isPending, isError } = useBusinessInvoicesQuery();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const clientId = searchParams.get(CLIENT_PARAM);
+  const { data, isPending, isError } = useBusinessInvoicesQuery(clientId);
+
+  /**
+   * Quitar el filtro es NAVEGAR, no cambiar un estado local: si sólo se limpiara en
+   * memoria, la URL seguiría diciendo `?client=…` y recargar volvería a filtrar.
+   * `replace` y no `push`: quitar un filtro no merece una entrada en el historial.
+   */
+  const handleClearClientFilter = () => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete(CLIENT_PARAM);
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  };
 
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<InvoiceAction | null>(null);
@@ -151,6 +176,16 @@ export function BillingContainer() {
         pendingAction={pendingAction}
         actionError={actionError}
         onInvoiceAction={handleInvoiceAction}
+        clientFilter={
+          clientId
+            ? // El nombre sale de las propias facturas: es el único dato de cliente que
+              // esta pantalla tiene. Sin facturas no hay nombre y se dice el id, que al
+              // menos es verdad (la alternativa sería pedir `business/clients/{id}` sólo
+              // para pintar un rótulo).
+              { id: clientId, name: data?.invoices[0]?.clientName ?? null }
+            : null
+        }
+        onClearClientFilter={handleClearClientFilter}
       />
       <NewInvoiceModal
         open={createOpen}

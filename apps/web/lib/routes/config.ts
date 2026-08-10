@@ -699,6 +699,18 @@ export const routesConfig = {
               kind: 'app-screen',
               slice: { feature: 'business/clients', screen: 'clients' },
               analytics: 'app.business.clients.view',
+              children: {
+                // Ficha del cliente: quién es, cuánto vale y qué tiene contratado. Es
+                // además el único sitio de la app desde el que se gestionan suscripciones
+                // (contratar, pausar, reanudar, dar de baja).
+                byClient: {
+                  path: '[clientId]',
+                  kind: 'app-screen',
+                  analytics: 'app.business.clients.detail.view',
+                  slice: { feature: 'business/clients', screen: 'client-detail' },
+                  params: ['clientId'],
+                },
+              },
             },
             billing: {
               path: 'billing',

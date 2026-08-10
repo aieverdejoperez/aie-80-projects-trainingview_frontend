@@ -98,7 +98,16 @@ function buildPlaceholderPdf(lines: string[]): Uint8Array {
 
 export const businessInvoicesHandlers = [
   // GET business/invoices → { invoices: BusinessInvoice[] }.
-  http.get(`${API}/business/invoices`, () => HttpResponse.json(businessInvoicesFx)),
+  http.get(`${API}/business/invoices`, ({ request }) => {
+    // `clientId` OPCIONAL: es como se llega desde la ficha de un atleta ("Facturas").
+    // Un cliente desconocido devuelve 200 con la lista vacía, nunca 404: "este cliente
+    // no tiene facturas" es una respuesta, no un error de la pantalla.
+    const clientId = new URL(request.url).searchParams.get('clientId');
+    if (!clientId) return HttpResponse.json(businessInvoicesFx);
+    return HttpResponse.json({
+      invoices: businessInvoicesFx.invoices.filter((invoice) => invoice.clientId === clientId),
+    });
+  }),
 
   // GET business/invoices/:id/pdf → application/pdf.
   // 409 en un borrador: sin número asignado no hay documento que entregar.

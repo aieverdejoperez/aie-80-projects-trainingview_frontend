@@ -7,7 +7,8 @@
       "priceCents": 18000,
       "currency": "EUR",
       "billingPeriod": "quarterly",
-      "active": true
+      "active": true,
+      "capacity": 12
     },
     {
       "id": "svc_002",
@@ -16,7 +17,8 @@
       "priceCents": 9000,
       "currency": "EUR",
       "billingPeriod": "monthly",
-      "active": true
+      "active": true,
+      "capacity": null
     },
     {
       "id": "svc_003",
@@ -25,7 +27,8 @@
       "priceCents": 24000,
       "currency": "EUR",
       "billingPeriod": "quarterly",
-      "active": true
+      "active": true,
+      "capacity": 10
     },
     {
       "id": "svc_004",
@@ -34,7 +37,8 @@
       "priceCents": 4500,
       "currency": "EUR",
       "billingPeriod": "one_time",
-      "active": false
+      "active": false,
+      "capacity": null
     },
     {
       "id": "svc_005",
@@ -43,7 +47,8 @@
       "priceCents": 15000,
       "currency": "EUR",
       "billingPeriod": "monthly",
-      "active": true
+      "active": true,
+      "capacity": 6
     },
     {
       "id": "svc_006",
@@ -52,7 +57,8 @@
       "priceCents": 96000,
       "currency": "EUR",
       "billingPeriod": "yearly",
-      "active": true
+      "active": true,
+      "capacity": 3
     }
   ]
 }

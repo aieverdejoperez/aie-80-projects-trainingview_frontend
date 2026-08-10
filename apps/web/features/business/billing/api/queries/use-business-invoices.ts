@@ -22,10 +22,18 @@ import {
 /** Clave del listado. Exportada para invalidarla tras cualquier cambio de estado. */
 export const BUSINESS_INVOICES_QUERY_KEY = ['business', 'invoices', 'list'] as const;
 
-export function useBusinessInvoicesQuery() {
+/**
+ * Listado de facturas, opcionalmente filtrado por cliente. Se llega así desde la ficha de
+ * un atleta, con el id del cliente en el parámetro `client` de la URL (el destino lo
+ * construye `invoicesHref`, que sale de los builders de ROUTES — regla B9).
+ *
+ * El `clientId` va DENTRO de la queryKey: sin él, la lista filtrada y la completa
+ * compartirían caché y la pantalla enseñaría la de la última que se pidió.
+ */
+export function useBusinessInvoicesQuery(clientId: string | null = null) {
   return useQuery<BusinessInvoicesResponse>({
-    queryKey: BUSINESS_INVOICES_QUERY_KEY,
-    queryFn: getBusinessInvoices,
+    queryKey: [...BUSINESS_INVOICES_QUERY_KEY, clientId],
+    queryFn: () => getBusinessInvoices({ clientId }),
     staleTime: 30 * 1000,
   });
 }

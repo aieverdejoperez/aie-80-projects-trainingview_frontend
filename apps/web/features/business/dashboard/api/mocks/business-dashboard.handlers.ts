@@ -26,7 +26,9 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import invoicesFx from '../../../billing/api/mocks/fixtures/business-invoices.json';
-import clientsFx from '../../../clients/api/mocks/fixtures/business-clients.json';
+// La cartera se lee del ALMACÉN y no del JSON: si el coach da de alta a alguien en prueba,
+// el contador de pruebas abiertas del Resumen tiene que moverse con él.
+import { readClients } from '../../../clients/api/mocks/clients-store';
 import type {
   Subscription,
   SubscriptionPaymentMethod,
@@ -266,7 +268,7 @@ function buildDashboard(): BusinessDashboard {
       churnedThisMonth: subscriptions.filter(
         (sub) => sub.status === 'canceled' && monthKey(sub.statusSinceUtc) === currentMonth,
       ).length,
-      trialsOpen: clientsFx.clients.filter((client) => client.status === 'trial').length,
+      trialsOpen: readClients().filter((client) => client.status === 'trial').length,
     },
     collections: box,
     overduePayments: overduePayments(),

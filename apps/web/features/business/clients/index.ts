@@ -7,3 +7,10 @@ export * from './lib/client-lifecycle';
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
 export type { ClientsViewProps, ClientSort } from './components/clients-view-props';
 export { ClientsContainer } from './components/clients-container';
+// Ficha del cliente (/business/clients/[clientId]): su valor, su ciclo de vida y —lo que
+// no existía en ninguna otra pantalla— la gestión de sus suscripciones.
+export type {
+  ClientDetailViewProps,
+  SubscriptionAction,
+} from './components/client-detail-view-props';
+export { ClientDetailContainer } from './components/client-detail-container';
