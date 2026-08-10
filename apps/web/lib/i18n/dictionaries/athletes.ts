@@ -31,10 +31,16 @@ export type AthletesDict = {
     stat_risk: string;
     stat_risk_hint: string;
     stat_payment: string;
+    col_athlete: string;
+    col_signal: string;
     card_load: string;
     card_load_plan: string;
+    card_load_unit: string;
+    card_sessions: string;
     card_compliance: string;
     card_next: string;
+    row_message: string;
+    row_schedule: string;
     card_no_next: string;
     card_no_next_short: string;
     card_per_month: string;
@@ -181,7 +187,6 @@ export type AthletesDict = {
     title: string;
     subtitle: string;
     identifier_label: string;
-    identifier_hint: string;
     identifier_placeholder: string;
     target_label: string;
     target_coaching: string;
@@ -204,6 +209,26 @@ export type AthletesDict = {
     error_self: string;
     error_generic: string;
     error_required: string;
+    // ── Buscador de personas del campo "Correo o usuario" ──
+    /** Instrucción del combobox, leída por el lector de pantalla al enfocar. */
+    search_hint: string;
+    search_loading: string;
+    search_empty_title: string;
+    search_empty_body: string;
+    search_error: string;
+    /** Se enseña cuando el servidor recortó: hay más gente, hay que precisar. */
+    search_more: string;
+    /** Rótulo de la lista de sugerencias (aria-label del listbox). */
+    search_results_label: string;
+    /** Etiqueta de relación en la fila: por qué no se puede volver a invitar. */
+    search_already_athlete: string;
+    search_already_invited: string;
+    search_self: string;
+    /** Confirmación bajo el campo cuando se ha elegido a alguien de la lista. */
+    picked_label: string;
+    picked_clear: string;
+    /** Aviso cuando lo escrito NO es nadie conocido pero sí un correo: se invita igual. */
+    free_email_hint: string;
   };
   requests: {
     title: string;
@@ -263,10 +288,16 @@ const es: AthletesDict = {
     stat_risk: 'En riesgo',
     stat_risk_hint: 'Carga muy por encima del plan',
     stat_payment: 'Pendiente de pago',
+    col_athlete: 'Atleta',
+    col_signal: 'Qué le pasa',
     card_load: 'Carga 7 días',
     card_load_plan: 'plan',
+    card_load_unit: 'TSS',
+    card_sessions: 'sesiones',
     card_compliance: 'Cumplimiento',
     card_next: 'Próxima',
+    row_message: 'Escribir',
+    row_schedule: 'Programar sesión',
     card_no_next: 'Sin sesiones programadas',
     card_no_next_short: 'Sin plan',
     card_per_month: '/mes',
@@ -410,7 +441,6 @@ const es: AthletesDict = {
     title: 'Invitar a un deportista',
     subtitle: 'Le llegará una invitación y entrará en tu roster cuando la acepte.',
     identifier_label: 'Correo o usuario',
-    identifier_hint: 'Si todavía no está en TrainingView, le llega por correo.',
     identifier_placeholder: 'nombre@correo.com o @usuario',
     target_label: 'A qué le invitas',
     target_coaching: 'A entrenar contigo',
@@ -433,6 +463,19 @@ const es: AthletesDict = {
     error_self: 'Ese eres tú.',
     error_generic: 'No se pudo enviar la invitación. Inténtalo otra vez.',
     error_required: 'Escribe un correo o un usuario.',
+    search_hint: 'Escribe un nombre y elige de la lista, o pega un correo entero.',
+    search_loading: 'Buscando…',
+    search_empty_title: 'Nadie con ese nombre',
+    search_empty_body: 'Si tienes su correo entero, escríbelo: le invitamos igual.',
+    search_error: 'No se pudo buscar. Puedes escribir el correo entero y enviar igual.',
+    search_more: 'Hay más gente. Escribe alguna letra más.',
+    search_results_label: 'Personas encontradas',
+    search_already_athlete: 'Ya entrena contigo',
+    search_already_invited: 'Invitación pendiente',
+    search_self: 'Eres tú',
+    picked_label: 'Invitarás a',
+    picked_clear: 'Quitar',
+    free_email_hint: 'No está en TrainingView: le llegará una invitación por correo.',
   },
   requests: {
     title: 'Solicitudes',

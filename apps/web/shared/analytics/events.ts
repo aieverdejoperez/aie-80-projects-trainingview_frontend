@@ -548,6 +548,17 @@ export const Events = {
     category: 'analytics',
     description: 'Coach retried loading requests after an error.',
   },
+  // Buscador del diálogo de invitar. Los dos eventos juntos contestan la pregunta que
+  // decide si el buscador merece existir: ¿se invita eligiendo de la lista o pegando un
+  // correo a mano? Si nadie elige de la lista, el buscador sobra.
+  'athletes.invite.pick_suggestion': {
+    category: 'analytics',
+    description: 'Coach picked a person from the invite search suggestions.',
+  },
+  'athletes.invite.clear_suggestion': {
+    category: 'analytics',
+    description: 'Coach cleared the person picked from the invite search suggestions.',
+  },
   // F2: editor jerárquico
   'planning.season.back': {
     category: 'analytics',

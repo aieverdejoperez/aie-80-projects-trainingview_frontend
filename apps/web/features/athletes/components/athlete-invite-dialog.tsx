@@ -24,10 +24,12 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Check, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AthleteInvitationError } from '../api/contracts/athlete-invitations.contract';
+import type { InviteCandidate } from '../api/contracts/athlete-invite-candidates.contract';
 import type { AthleteGroup } from '../api/contracts/athletes.contract';
 import { useSendAthleteInvitationMutation } from '../api/queries';
+import { AthleteInviteSearch } from './athlete-invite-search';
 
 export interface AthleteInviteDialogProps {
   open: boolean;
@@ -48,16 +50,29 @@ export function AthleteInviteDialog({
   const invitar = useSendAthleteInvitationMutation();
 
   const [identifier, setIdentifier] = useState('');
+  /**
+   * Persona elegida del buscador, o `null` si lo escrito es texto libre. Se guarda ENTERA
+   * y no sólo su id porque la confirmación de debajo del campo enseña su nombre: con el
+   * id habría que volver a buscarla para poder escribir "Invitarás a Lucía Pons".
+   *
+   * Lo que se manda al servidor sigue siendo `identifier` (correo o handle), no el id:
+   * `POST athletes/invitations` no acepta ids todavía y hay que poder invitar a quien no
+   * está en el directorio. El buscador rellena el campo, no lo sustituye.
+   */
+  const [picked, setPicked] = useState<InviteCandidate | null>(null);
   const [kind, setKind] = useState<'coaching' | 'group'>(initialGroupId ? 'group' : 'coaching');
   const [groupId, setGroupId] = useState<string | null>(initialGroupId);
   const [message, setMessage] = useState('');
   const [touched, setTouched] = useState(false);
+  /** Buzón del manejador de Escape del buscador. Ver `AthleteInviteSearchProps`. */
+  const escapeHandlerRef = useRef<(() => boolean) | null>(null);
 
   // Al abrir se vuelve al estado inicial: reabrir con lo que escribiste la vez anterior
   // hace que confirmes sin leer y acabes invitando dos veces a la misma persona.
   useEffect(() => {
     if (!open) return;
     setIdentifier('');
+    setPicked(null);
     setMessage('');
     setTouched(false);
     setKind(initialGroupId ? 'group' : 'coaching');
@@ -94,7 +109,15 @@ export function AthleteInviteDialog({
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(94vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-lg)]">
+        <Dialog.Content
+          // Escape es de dos dueños: con el desplegable de sugerencias abierto lo cierra
+          // SÓLO a él; si no hay desplegable, cierra el diálogo. Perder media invitación
+          // escrita por descartar una sugerencia sería un castigo desproporcionado.
+          onEscapeKeyDown={(event) => {
+            if (escapeHandlerRef.current?.()) event.preventDefault();
+          }}
+          className="fixed left-1/2 top-1/2 z-50 w-[min(94vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-lg)]"
+        >
           {invitar.isSuccess ? (
             <Enviada t={t} onClose={onClose} onOtra={() => invitar.reset()} />
           ) : (
@@ -117,18 +140,16 @@ export function AthleteInviteDialog({
               </div>
 
               <div className="mt-4 flex flex-col gap-4">
-                <Campo label={t.identifier_label} hint={t.identifier_hint}>
-                  <input
-                    autoFocus
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && enviar()}
-                    placeholder={t.identifier_placeholder}
-                    aria-label={t.identifier_label}
-                    aria-invalid={Boolean(errorTexto)}
-                    className="w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-                  />
-                </Campo>
+                <AthleteInviteSearch
+                  t={t}
+                  value={identifier}
+                  onChange={setIdentifier}
+                  picked={picked}
+                  onPick={setPicked}
+                  onSubmit={enviar}
+                  invalid={Boolean(errorTexto)}
+                  escapeHandlerRef={escapeHandlerRef}
+                />
 
                 {/* El destino sólo se pregunta si hay grupos: con cero, la única respuesta
                     posible es "a entrenar contigo" y preguntarlo es ruido. */}
@@ -215,22 +236,13 @@ export function AthleteInviteDialog({
   );
 }
 
-function Campo({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
+function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
         {label}
       </span>
       {children}
-      {hint && <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>}
     </label>
   );
 }
