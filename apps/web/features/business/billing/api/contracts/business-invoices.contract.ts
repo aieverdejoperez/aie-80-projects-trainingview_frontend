@@ -12,6 +12,10 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
+/** Método de pago de la factura. */
+export const PaymentMethodSchema = z.enum(['card', 'direct_debit', 'cash', 'transfer', 'other']);
+export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
+
 /** Estado de la factura. */
 export const InvoiceStatusSchema = z.enum(['draft', 'sent', 'paid', 'overdue']);
 export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;
