@@ -4,51 +4,48 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 export const postApiV1Auth2faDisableBodyCurrentPasswordMin = 0;
 export const postApiV1Auth2faDisableBodyCurrentPasswordMax = 200;
 
-export const postApiV1Auth2faDisableBodyTotpCodeRegExp = new RegExp("^\\d{6}$");
+
+
+export const postApiV1Auth2faDisableBodyTotpCodeRegExp = new RegExp('^\\d{6}$');
+
 
 export const PostApiV1Auth2faDisableBody = zod.object({
-	current_password: zod
-		.string()
-		.min(postApiV1Auth2faDisableBodyCurrentPasswordMin)
-		.max(postApiV1Auth2faDisableBodyCurrentPasswordMax),
-	totp_code: zod
-		.string()
-		.min(1)
-		.regex(postApiV1Auth2faDisableBodyTotpCodeRegExp),
-});
+  "current_password": zod.string().min(postApiV1Auth2faDisableBodyCurrentPasswordMin).max(postApiV1Auth2faDisableBodyCurrentPasswordMax),
+  "totp_code": zod.string().min(1).regex(postApiV1Auth2faDisableBodyTotpCodeRegExp)
+})
 
-export const PostApiV1Auth2faDisableResponse = zod.unknown();
+export const PostApiV1Auth2faDisableResponse = zod.unknown()
 
 export const PostApiV1Auth2faEnrollStartResponse = zod.object({
-	enrollment_id: zod.string().nullish(),
-	qr_code_data_url: zod.string().nullish(),
-	secret: zod.string().nullish(),
-	uri: zod.string().nullish(),
-});
+  "enrollment_id": zod.string().nullish(),
+  "qr_code_data_url": zod.string().nullish(),
+  "secret": zod.string().nullish(),
+  "uri": zod.string().nullish()
+})
 
-export const postApiV1Auth2faEnrollVerifyBodyCodeRegExp = new RegExp(
-	"^\\d{6}$",
-);
+
+
+export const postApiV1Auth2faEnrollVerifyBodyCodeRegExp = new RegExp('^\\d{6}$');
 export const postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMin = 0;
 export const postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMax = 400;
 
+
+
 export const PostApiV1Auth2faEnrollVerifyBody = zod.object({
-	code: zod.string().min(1).regex(postApiV1Auth2faEnrollVerifyBodyCodeRegExp),
-	enrollment_id: zod
-		.string()
-		.min(postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMin)
-		.max(postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMax),
-});
+  "code": zod.string().min(1).regex(postApiV1Auth2faEnrollVerifyBodyCodeRegExp),
+  "enrollment_id": zod.string().min(postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMin).max(postApiV1Auth2faEnrollVerifyBodyEnrollmentIdMax)
+})
 
 export const PostApiV1Auth2faEnrollVerifyResponse = zod.object({
-	enrolled: zod.boolean().optional(),
-	recovery_codes: zod.array(zod.string()).nullish(),
-});
+  "enrolled": zod.boolean().optional(),
+  "recovery_codes": zod.array(zod.string()).nullish()
+})
 
 export const postApiV1Auth2faRecoveryBodyChallengeTokenMin = 0;
 export const postApiV1Auth2faRecoveryBodyChallengeTokenMax = 512;
@@ -56,103 +53,83 @@ export const postApiV1Auth2faRecoveryBodyChallengeTokenMax = 512;
 export const postApiV1Auth2faRecoveryBodyRecoveryCodeMin = 0;
 export const postApiV1Auth2faRecoveryBodyRecoveryCodeMax = 128;
 
+
+
 export const PostApiV1Auth2faRecoveryBody = zod.object({
-	challenge_token: zod
-		.string()
-		.min(postApiV1Auth2faRecoveryBodyChallengeTokenMin)
-		.max(postApiV1Auth2faRecoveryBodyChallengeTokenMax),
-	recovery_code: zod
-		.string()
-		.min(postApiV1Auth2faRecoveryBodyRecoveryCodeMin)
-		.max(postApiV1Auth2faRecoveryBodyRecoveryCodeMax),
-});
+  "challenge_token": zod.string().min(postApiV1Auth2faRecoveryBodyChallengeTokenMin).max(postApiV1Auth2faRecoveryBodyChallengeTokenMax),
+  "recovery_code": zod.string().min(postApiV1Auth2faRecoveryBodyRecoveryCodeMin).max(postApiV1Auth2faRecoveryBodyRecoveryCodeMax)
+})
 
 export const PostApiV1Auth2faRecoveryResponse = zod.object({
-	token: zod
-		.object({
-			access: zod.string().nullish(),
-			expires_at: zod.string().datetime({ offset: true }).optional(),
-			refresh: zod.string().nullish(),
-		})
-		.optional(),
-	user: zod
-		.object({
-			accountStatus: zod.string().nullish(),
-			assignments: zod
-				.array(
-					zod.object({
-						isActive: zod.boolean().optional(),
-						isVerified: zod.boolean().optional(),
-						roleCode: zod.string().nullish(),
-					}),
-				)
-				.nullish(),
-			email: zod.string().nullish(),
-			emailVerified: zod.boolean().optional(),
-			hasBackofficeAccess: zod.boolean().optional(),
-			isSuperAdmin: zod.boolean().optional(),
-			userId: zod.string().uuid().optional(),
-			username: zod.string().nullish(),
-		})
-		.optional(),
-	verified: zod.boolean().optional(),
-});
+  "token": zod.object({
+  "access": zod.string().nullish(),
+  "expires_at": zod.string().datetime({"offset":true}).optional(),
+  "refresh": zod.string().nullish()
+}).optional(),
+  "user": zod.object({
+  "accountStatus": zod.string().nullish(),
+  "assignments": zod.array(zod.object({
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
+})).nullish(),
+  "email": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
+  "userId": zod.string().uuid().optional(),
+  "username": zod.string().nullish()
+}).optional(),
+  "verified": zod.boolean().optional()
+})
 
 export const PostApiV1Auth2faRegenerateRecoveryResponse = zod.object({
-	enrolled: zod.boolean().optional(),
-	recovery_codes: zod.array(zod.string()).nullish(),
-});
+  "enrolled": zod.boolean().optional(),
+  "recovery_codes": zod.array(zod.string()).nullish()
+})
 
 export const GetApiV1Auth2faStatusResponse = zod.object({
-	enabledAt: zod.string().datetime({ offset: true }).nullish(),
-	enrollmentExpiresAt: zod.string().datetime({ offset: true }).nullish(),
-	isEnabled: zod.boolean().optional(),
-	status: zod.string().nullish(),
-});
+  "enabledAt": zod.string().datetime({"offset":true}).nullish(),
+  "enrollmentExpiresAt": zod.string().datetime({"offset":true}).nullish(),
+  "isEnabled": zod.boolean().optional(),
+  "status": zod.string().nullish()
+})
 
 export const postApiV1Auth2faVerifyBodyChallengeTokenMin = 0;
 export const postApiV1Auth2faVerifyBodyChallengeTokenMax = 512;
 
-export const postApiV1Auth2faVerifyBodyCodeRegExp = new RegExp("^\\d{6}$");
+
+
+export const postApiV1Auth2faVerifyBodyCodeRegExp = new RegExp('^\\d{6}$');
+
 
 export const PostApiV1Auth2faVerifyBody = zod.object({
-	challenge_token: zod
-		.string()
-		.min(postApiV1Auth2faVerifyBodyChallengeTokenMin)
-		.max(postApiV1Auth2faVerifyBodyChallengeTokenMax),
-	code: zod.string().min(1).regex(postApiV1Auth2faVerifyBodyCodeRegExp),
-});
+  "challenge_token": zod.string().min(postApiV1Auth2faVerifyBodyChallengeTokenMin).max(postApiV1Auth2faVerifyBodyChallengeTokenMax),
+  "code": zod.string().min(1).regex(postApiV1Auth2faVerifyBodyCodeRegExp)
+})
 
 export const PostApiV1Auth2faVerifyResponse = zod.object({
-	token: zod
-		.object({
-			access: zod.string().nullish(),
-			expires_at: zod.string().datetime({ offset: true }).optional(),
-			refresh: zod.string().nullish(),
-		})
-		.optional(),
-	user: zod
-		.object({
-			accountStatus: zod.string().nullish(),
-			assignments: zod
-				.array(
-					zod.object({
-						isActive: zod.boolean().optional(),
-						isVerified: zod.boolean().optional(),
-						roleCode: zod.string().nullish(),
-					}),
-				)
-				.nullish(),
-			email: zod.string().nullish(),
-			emailVerified: zod.boolean().optional(),
-			hasBackofficeAccess: zod.boolean().optional(),
-			isSuperAdmin: zod.boolean().optional(),
-			userId: zod.string().uuid().optional(),
-			username: zod.string().nullish(),
-		})
-		.optional(),
-	verified: zod.boolean().optional(),
-});
+  "token": zod.object({
+  "access": zod.string().nullish(),
+  "expires_at": zod.string().datetime({"offset":true}).optional(),
+  "refresh": zod.string().nullish()
+}).optional(),
+  "user": zod.object({
+  "accountStatus": zod.string().nullish(),
+  "assignments": zod.array(zod.object({
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
+})).nullish(),
+  "email": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
+  "userId": zod.string().uuid().optional(),
+  "username": zod.string().nullish()
+}).optional(),
+  "verified": zod.boolean().optional()
+})
 
 export const postApiV1AuthChangePasswordBodyCurrentPasswordMin = 0;
 export const postApiV1AuthChangePasswordBodyCurrentPasswordMax = 200;
@@ -160,112 +137,115 @@ export const postApiV1AuthChangePasswordBodyCurrentPasswordMax = 200;
 export const postApiV1AuthChangePasswordBodyNewPasswordMin = 0;
 export const postApiV1AuthChangePasswordBodyNewPasswordMax = 200;
 
+
+
 export const PostApiV1AuthChangePasswordBody = zod.object({
-	currentPassword: zod
-		.string()
-		.min(postApiV1AuthChangePasswordBodyCurrentPasswordMin)
-		.max(postApiV1AuthChangePasswordBodyCurrentPasswordMax),
-	newPassword: zod
-		.string()
-		.min(postApiV1AuthChangePasswordBodyNewPasswordMin)
-		.max(postApiV1AuthChangePasswordBodyNewPasswordMax),
-});
+  "currentPassword": zod.string().min(postApiV1AuthChangePasswordBodyCurrentPasswordMin).max(postApiV1AuthChangePasswordBodyCurrentPasswordMax),
+  "newPassword": zod.string().min(postApiV1AuthChangePasswordBodyNewPasswordMin).max(postApiV1AuthChangePasswordBodyNewPasswordMax)
+})
 
 export const PostApiV1AuthChangePasswordResponse = zod.object({
-	ok: zod.boolean().optional(),
-	sessionsInvalidated: zod.number().optional(),
-});
+  "ok": zod.boolean().optional(),
+  "sessionsInvalidated": zod.number().optional()
+})
+
+
+
 
 export const PostApiV1AuthForgotPasswordBody = zod.object({
-	email: zod.string().email().min(1),
-	frontendTarget: zod.union([zod.literal(0), zod.literal(1)]).optional(),
-});
+  "email": zod.string().email().min(1),
+  "frontendTarget": zod.union([zod.literal(0),zod.literal(1)]).optional()
+})
 
-export const PostApiV1AuthForgotPasswordResponse = zod.unknown();
+export const PostApiV1AuthForgotPasswordResponse = zod.unknown()
+
+
+
+
 
 export const PostApiV1AuthLoginBody = zod.object({
-	email: zod.string().min(1),
-	password: zod.string().min(1),
-	remember: zod.boolean().optional(),
-});
+  "email": zod.string().min(1),
+  "password": zod.string().min(1),
+  "remember": zod.boolean().optional()
+})
 
 export const PostApiV1AuthLoginResponse = zod.object({
-	challengeToken: zod.string().nullish(),
-	requires2fa: zod.boolean().optional(),
-});
+  "challengeToken": zod.string().nullish(),
+  "requires2fa": zod.boolean().optional()
+})
 
 export const PostApiV1AuthLogoutResponse = zod.object({
-	ok: zod.boolean().optional(),
-});
+  "ok": zod.boolean().optional()
+})
 
 export const PostApiV1AuthMagicLinkBody = zod.object({
-	email: zod.string().nullish(),
-	frontendTarget: zod.union([zod.literal(0), zod.literal(1)]).optional(),
-});
+  "email": zod.string().nullish(),
+  "frontendTarget": zod.union([zod.literal(0),zod.literal(1)]).optional()
+})
 
 export const PostApiV1AuthMagicLinkResponse = zod.object({
-	cooldown_seconds: zod.number().optional(),
-	expires_at: zod.string().datetime({ offset: true }).optional(),
-	sent: zod.boolean().optional(),
-});
+  "cooldown_seconds": zod.number().optional(),
+  "expires_at": zod.string().datetime({"offset":true}).optional(),
+  "sent": zod.boolean().optional()
+})
 
 export const PostApiV1AuthMagicVerifyBody = zod.object({
-	token: zod.string().nullish(),
-});
+  "token": zod.string().nullish()
+})
 
 export const PostApiV1AuthMagicVerifyResponse = zod.object({
-	challengeToken: zod.string().nullish(),
-	requires2fa: zod.boolean().optional(),
-});
+  "challengeToken": zod.string().nullish(),
+  "requires2fa": zod.boolean().optional()
+})
 
 export const GetApiV1AuthMeResponse = zod.object({
-	accountStatus: zod.string().nullish(),
-	assignments: zod
-		.array(
-			zod.object({
-				isActive: zod.boolean().optional(),
-				isVerified: zod.boolean().optional(),
-				roleCode: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	email: zod.string().nullish(),
-	emailVerified: zod.boolean().optional(),
-	hasBackofficeAccess: zod.boolean().optional(),
-	isSuperAdmin: zod.boolean().optional(),
-	userId: zod.string().uuid().optional(),
-	username: zod.string().nullish(),
-});
+  "accountStatus": zod.string().nullish(),
+  "assignments": zod.array(zod.object({
+  "isActive": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "roleCode": zod.string().nullish()
+})).nullish(),
+  "email": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "hasBackofficeAccess": zod.boolean().optional(),
+  "isSuperAdmin": zod.boolean().optional(),
+  "userId": zod.string().uuid().optional(),
+  "username": zod.string().nullish()
+})
 
 export const postApiV1AuthRecoveryConfirmBodyNewPasswordMin = 12;
 export const postApiV1AuthRecoveryConfirmBodyNewPasswordMax = 128;
 
-export const PostApiV1AuthRecoveryConfirmBody = zod.object({
-	new_password: zod
-		.string()
-		.min(postApiV1AuthRecoveryConfirmBodyNewPasswordMin)
-		.max(postApiV1AuthRecoveryConfirmBodyNewPasswordMax),
-	token: zod.string().min(1),
-});
 
-export const PostApiV1AuthRecoveryConfirmResponse = zod.unknown();
+
+
+export const PostApiV1AuthRecoveryConfirmBody = zod.object({
+  "new_password": zod.string().min(postApiV1AuthRecoveryConfirmBodyNewPasswordMin).max(postApiV1AuthRecoveryConfirmBodyNewPasswordMax),
+  "token": zod.string().min(1)
+})
+
+export const PostApiV1AuthRecoveryConfirmResponse = zod.unknown()
+
+
+
 
 export const PostApiV1AuthRecoveryConfirmVerifyBody = zod.object({
-	token: zod.string().min(1),
-});
+  "token": zod.string().min(1)
+})
 
 export const PostApiV1AuthRecoveryConfirmVerifyResponse = zod.object({
-	email: zod.string().nullish(),
-	valid: zod.boolean().optional(),
-});
+  "email": zod.string().nullish(),
+  "valid": zod.boolean().optional()
+})
 
 export const PostApiV1AuthRefreshResponse = zod.object({
-	accessToken: zod.string().nullish(),
-	accessTokenExpiresAt: zod.string().datetime({ offset: true }).optional(),
-	refreshTokenExpiresAt: zod.string().datetime({ offset: true }).optional(),
-	sessionId: zod.string().uuid().optional(),
-	userId: zod.string().uuid().optional(),
-});
+  "accessToken": zod.string().nullish(),
+  "accessTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "refreshTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "sessionId": zod.string().uuid().optional(),
+  "userId": zod.string().uuid().optional()
+})
+
 
 export const postApiV1AuthRegisterBodyInitialIntentMin = 0;
 export const postApiV1AuthRegisterBodyInitialIntentMax = 80;
@@ -276,39 +256,36 @@ export const postApiV1AuthRegisterBodyPasswordMax = 200;
 export const postApiV1AuthRegisterBodyUsernameMin = 0;
 export const postApiV1AuthRegisterBodyUsernameMax = 50;
 
+
+
 export const PostApiV1AuthRegisterBody = zod.object({
-	acceptedCommercialCommunications: zod.boolean().optional(),
-	acceptedTerms: zod.boolean().optional(),
-	email: zod.string().email().min(1),
-	initialIntent: zod
-		.string()
-		.min(postApiV1AuthRegisterBodyInitialIntentMin)
-		.max(postApiV1AuthRegisterBodyInitialIntentMax),
-	password: zod
-		.string()
-		.min(postApiV1AuthRegisterBodyPasswordMin)
-		.max(postApiV1AuthRegisterBodyPasswordMax),
-	username: zod
-		.string()
-		.min(postApiV1AuthRegisterBodyUsernameMin)
-		.max(postApiV1AuthRegisterBodyUsernameMax),
-});
+  "acceptedCommercialCommunications": zod.boolean().optional(),
+  "acceptedTerms": zod.boolean().optional(),
+  "email": zod.string().email().min(1),
+  "initialIntent": zod.string().min(postApiV1AuthRegisterBodyInitialIntentMin).max(postApiV1AuthRegisterBodyInitialIntentMax),
+  "password": zod.string().min(postApiV1AuthRegisterBodyPasswordMin).max(postApiV1AuthRegisterBodyPasswordMax),
+  "username": zod.string().min(postApiV1AuthRegisterBodyUsernameMin).max(postApiV1AuthRegisterBodyUsernameMax)
+})
 
 export const PostApiV1AuthRegisterResponse = zod.object({
-	email: zod.string().nullish(),
-	userId: zod.string().uuid().optional(),
-	verificationCode: zod.string().nullish(),
-	verificationRequired: zod.boolean().optional(),
-});
+  "email": zod.string().nullish(),
+  "userId": zod.string().uuid().optional(),
+  "verificationCode": zod.string().nullish(),
+  "verificationRequired": zod.boolean().optional()
+})
+
+
+
 
 export const PostApiV1AuthResendVerificationBody = zod.object({
-	email: zod.string().email().min(1),
-});
+  "email": zod.string().email().min(1)
+})
 
 export const PostApiV1AuthResendVerificationResponse = zod.object({
-	cooldown_seconds: zod.number().optional(),
-	sent: zod.boolean().optional(),
-});
+  "cooldown_seconds": zod.number().optional(),
+  "sent": zod.boolean().optional()
+})
+
 
 export const postApiV1AuthResetPasswordBodyNewPasswordMin = 0;
 export const postApiV1AuthResetPasswordBodyNewPasswordMax = 200;
@@ -316,88 +293,90 @@ export const postApiV1AuthResetPasswordBodyNewPasswordMax = 200;
 export const postApiV1AuthResetPasswordBodyTemporaryPasswordMin = 0;
 export const postApiV1AuthResetPasswordBodyTemporaryPasswordMax = 200;
 
-export const PostApiV1AuthResetPasswordBody = zod.object({
-	email: zod.string().email().min(1),
-	newPassword: zod
-		.string()
-		.min(postApiV1AuthResetPasswordBodyNewPasswordMin)
-		.max(postApiV1AuthResetPasswordBodyNewPasswordMax),
-	temporaryPassword: zod
-		.string()
-		.min(postApiV1AuthResetPasswordBodyTemporaryPasswordMin)
-		.max(postApiV1AuthResetPasswordBodyTemporaryPasswordMax),
-});
 
-export const PostApiV1AuthResetPasswordResponse = zod.unknown();
+
+export const PostApiV1AuthResetPasswordBody = zod.object({
+  "email": zod.string().email().min(1),
+  "newPassword": zod.string().min(postApiV1AuthResetPasswordBodyNewPasswordMin).max(postApiV1AuthResetPasswordBodyNewPasswordMax),
+  "temporaryPassword": zod.string().min(postApiV1AuthResetPasswordBodyTemporaryPasswordMin).max(postApiV1AuthResetPasswordBodyTemporaryPasswordMax)
+})
+
+export const PostApiV1AuthResetPasswordResponse = zod.unknown()
 
 export const GetApiV1AuthSessionsResponseItem = zod.object({
-	createdAt: zod.string().datetime({ offset: true }).optional(),
-	expiresAt: zod.string().datetime({ offset: true }).optional(),
-	ipAddress: zod.string().nullish(),
-	isCurrentSession: zod.boolean().optional(),
-	isRevoked: zod.boolean().optional(),
-	sessionId: zod.string().uuid().optional(),
-	userAgent: zod.string().nullish(),
-});
-export const GetApiV1AuthSessionsResponse = zod.array(
-	GetApiV1AuthSessionsResponseItem,
-);
+  "createdAt": zod.string().datetime({"offset":true}).optional(),
+  "expiresAt": zod.string().datetime({"offset":true}).optional(),
+  "ipAddress": zod.string().nullish(),
+  "isCurrentSession": zod.boolean().optional(),
+  "isRevoked": zod.boolean().optional(),
+  "sessionId": zod.string().uuid().optional(),
+  "userAgent": zod.string().nullish()
+})
+export const GetApiV1AuthSessionsResponse = zod.array(GetApiV1AuthSessionsResponseItem)
 
 export const DeleteApiV1AuthSessionsSessionIdParams = zod.object({
-	sessionId: zod.string().uuid(),
-});
+  "sessionId": zod.string().uuid()
+})
 
-export const DeleteApiV1AuthSessionsSessionIdResponse = zod.unknown();
+export const DeleteApiV1AuthSessionsSessionIdResponse = zod.unknown()
 
 export const PostApiV1AuthSsoCallbackBody = zod.object({
-	code: zod.string().nullish(),
-	intent: zod.string().nullish(),
-	provider: zod.string().nullish(),
-	state: zod.string().nullish(),
-});
+  "code": zod.string().nullish(),
+  "intent": zod.string().nullish(),
+  "provider": zod.string().nullish(),
+  "state": zod.string().nullish()
+})
 
-export const PostApiV1AuthSsoCallbackResponse = zod.unknown();
+export const PostApiV1AuthSsoCallbackResponse = zod.unknown()
 
 export const PostApiV1AuthSsoCompleteBody = zod.object({
-	acceptedPrivacy: zod.boolean().optional(),
-	acceptedTerms: zod.boolean().optional(),
-	couponCode: zod.string().nullish(),
-	fullName: zod.string().nullish(),
-	licenseCode: zod.string().nullish(),
-	locale: zod.string().nullish(),
-	marketingOptIn: zod.boolean().optional(),
-	signupToken: zod.string().nullish(),
-	username: zod.string().nullish(),
-});
+  "acceptedPrivacy": zod.boolean().optional(),
+  "acceptedTerms": zod.boolean().optional(),
+  "couponCode": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "licenseCode": zod.string().nullish(),
+  "locale": zod.string().nullish(),
+  "marketingOptIn": zod.boolean().optional(),
+  "signupToken": zod.string().nullish(),
+  "username": zod.string().nullish()
+})
 
-export const PostApiV1AuthSsoCompleteResponse = zod.unknown();
+export const PostApiV1AuthSsoCompleteResponse = zod.unknown()
 
 export const PostApiV1AuthSsoStartBody = zod.object({
-	intent: zod.string().nullish(),
-	provider: zod.string().nullish(),
-	returnTo: zod.string().nullish(),
-});
+  "intent": zod.string().nullish(),
+  "provider": zod.string().nullish(),
+  "returnTo": zod.string().nullish()
+})
 
 export const PostApiV1AuthSsoStartResponse = zod.object({
-	redirectUrl: zod.string().nullish(),
-	state: zod.string().nullish(),
-});
+  "redirectUrl": zod.string().nullish(),
+  "state": zod.string().nullish()
+})
 
 export const postApiV1AuthVerifyEmailBodyCodeMin = 0;
 export const postApiV1AuthVerifyEmailBodyCodeMax = 200;
 
+
+
+
 export const PostApiV1AuthVerifyEmailBody = zod.object({
-	code: zod
-		.string()
-		.min(postApiV1AuthVerifyEmailBodyCodeMin)
-		.max(postApiV1AuthVerifyEmailBodyCodeMax),
-	email: zod.string().email().min(1),
-});
+  "code": zod.string().min(postApiV1AuthVerifyEmailBodyCodeMin).max(postApiV1AuthVerifyEmailBodyCodeMax),
+  "email": zod.string().email().min(1)
+})
 
 export const PostApiV1AuthVerifyEmailResponse = zod.object({
-	accessToken: zod.string().nullish(),
-	accessTokenExpiresAt: zod.string().datetime({ offset: true }).optional(),
-	refreshTokenExpiresAt: zod.string().datetime({ offset: true }).optional(),
-	sessionId: zod.string().uuid().optional(),
-	userId: zod.string().uuid().optional(),
-});
+  "accessToken": zod.string().nullish(),
+  "accessTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "refreshTokenExpiresAt": zod.string().datetime({"offset":true}).optional(),
+  "sessionId": zod.string().uuid().optional(),
+  "userId": zod.string().uuid().optional()
+})
+
+export const GetApiV1UsersSearchQueryParams = zod.object({
+  "q": zod.string().optional(),
+  "take": zod.number().optional()
+})
+
+export const GetApiV1UsersSearchResponse = zod.unknown()
+

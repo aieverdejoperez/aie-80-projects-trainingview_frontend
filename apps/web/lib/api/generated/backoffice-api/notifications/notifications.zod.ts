@@ -4,76 +4,58 @@
  * TrainingView.BackofficeApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
 
-export const GetApiV1BackofficeNotificationsTemplatesTypesResponseItem =
-	zod.object({
-		availablePlaceholders: zod.array(zod.string()).nullish(),
-		label: zod.string().nullish(),
-		notificationType: zod.string().nullish(),
-	});
-export const GetApiV1BackofficeNotificationsTemplatesTypesResponse = zod.array(
-	GetApiV1BackofficeNotificationsTemplatesTypesResponseItem,
-);
 
-export const GetApiV1BackofficeNotificationsTemplatesNotificationTypeParams =
-	zod.object({
-		notificationType: zod.string(),
-	});
+export const GetApiV1BackofficeNotificationsTemplatesTypesResponseItem = zod.object({
+  "availablePlaceholders": zod.array(zod.string()).nullish(),
+  "label": zod.string().nullish(),
+  "notificationType": zod.string().nullish()
+})
+export const GetApiV1BackofficeNotificationsTemplatesTypesResponse = zod.array(GetApiV1BackofficeNotificationsTemplatesTypesResponseItem)
 
-export const GetApiV1BackofficeNotificationsTemplatesNotificationTypeResponse =
-	zod.object({
-		availablePlaceholders: zod.array(zod.string()).nullish(),
-		body: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		notificationType: zod.string().nullish(),
-		subject: zod.string().nullish(),
-		translations: zod
-			.array(
-				zod.object({
-					body: zod.string().nullish(),
-					locale: zod.string().nullish(),
-					subject: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const GetApiV1BackofficeNotificationsTemplatesNotificationTypeParams = zod.object({
+  "notificationType": zod.string()
+})
 
-export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeParams =
-	zod.object({
-		notificationType: zod.string(),
-	});
+export const GetApiV1BackofficeNotificationsTemplatesNotificationTypeResponse = zod.object({
+  "availablePlaceholders": zod.array(zod.string()).nullish(),
+  "body": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "notificationType": zod.string().nullish(),
+  "subject": zod.string().nullish(),
+  "translations": zod.array(zod.object({
+  "body": zod.string().nullish(),
+  "locale": zod.string().nullish(),
+  "subject": zod.string().nullish()
+})).nullish()
+})
 
-export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeBody =
-	zod.object({
-		body: zod.string().nullish(),
-		notificationType: zod.string().nullish(),
-		subject: zod.string().nullish(),
-		translations: zod
-			.array(
-				zod.object({
-					body: zod.string().nullish(),
-					locale: zod.string().nullish(),
-					subject: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeParams = zod.object({
+  "notificationType": zod.string()
+})
 
-export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeResponse =
-	zod.object({
-		availablePlaceholders: zod.array(zod.string()).nullish(),
-		body: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		notificationType: zod.string().nullish(),
-		subject: zod.string().nullish(),
-		translations: zod
-			.array(
-				zod.object({
-					body: zod.string().nullish(),
-					locale: zod.string().nullish(),
-					subject: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeBody = zod.object({
+  "body": zod.string().nullish(),
+  "notificationType": zod.string().nullish(),
+  "subject": zod.string().nullish(),
+  "translations": zod.array(zod.object({
+  "body": zod.string().nullish(),
+  "locale": zod.string().nullish(),
+  "subject": zod.string().nullish()
+})).nullish()
+})
+
+export const PutApiV1BackofficeNotificationsTemplatesNotificationTypeResponse = zod.object({
+  "availablePlaceholders": zod.array(zod.string()).nullish(),
+  "body": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "notificationType": zod.string().nullish(),
+  "subject": zod.string().nullish(),
+  "translations": zod.array(zod.object({
+  "body": zod.string().nullish(),
+  "locale": zod.string().nullish(),
+  "subject": zod.string().nullish()
+})).nullish()
+})
+

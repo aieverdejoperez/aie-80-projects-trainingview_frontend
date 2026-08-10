@@ -4,126 +4,94 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 export const GetApiV1PerformanceSummaryQueryParams = zod.object({
-	sport: zod.string().optional(),
-	period: zod.string().optional(),
-});
+  "sport": zod.string().optional(),
+  "period": zod.string().optional()
+})
 
 export const GetApiV1PerformanceSummaryResponse = zod.object({
-	achievements: zod
-		.array(
-			zod.object({
-				category: zod.string().nullish(),
-				description: zod.string().nullish(),
-				id: zod.string().nullish(),
-				progressPct: zod.number().nullish(),
-				tier: zod.string().nullish(),
-				title: zod.string().nullish(),
-				unlocked: zod.boolean().optional(),
-				unlockedAt: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	adherence: zod
-		.object({
-			adherencePct: zod.number().optional(),
-			completedSessions: zod.number().optional(),
-			consistencyPct: zod.number().optional(),
-			daysActive: zod.number().optional(),
-			daysTotal: zod.number().optional(),
-			missedSessions: zod.number().optional(),
-			plannedSessions: zod.number().optional(),
-		})
-		.optional(),
-	bestEfforts: zod
-		.array(
-			zod.object({
-				bestPace: zod.string().nullish(),
-				bestTime: zod.string().nullish(),
-				date: zod.string().nullish(),
-				delta: zod.number().nullish(),
-				distance: zod.string().nullish(),
-				id: zod.string().nullish(),
-				sessionId: zod.string().nullish(),
-				source: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	evolution: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				isPr: zod.boolean().nullish(),
-				value: zod.number().optional(),
-			}),
-		)
-		.nullish(),
-	goals: zod
-		.array(
-			zod.object({
-				currentValue: zod.string().nullish(),
-				deadline: zod.string().nullish(),
-				description: zod.string().nullish(),
-				id: zod.string().nullish(),
-				progressPct: zod.number().optional(),
-				source: zod.string().nullish(),
-				sport: zod.string().nullish(),
-				status: zod.string().nullish(),
-				targetValue: zod.string().nullish(),
-				title: zod.string().nullish(),
-				type: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	kpis: zod
-		.array(
-			zod.object({
-				delta: zod.number().nullish(),
-				hint: zod.string().nullish(),
-				label: zod.string().nullish(),
-				trend: zod.string().nullish(),
-				unit: zod.string().nullish(),
-				value: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	period: zod.string().nullish(),
-	pmc: zod
-		.array(
-			zod.object({
-				atl: zod.number().optional(),
-				ctl: zod.number().optional(),
-				date: zod.string().nullish(),
-				tsb: zod.number().optional(),
-			}),
-		)
-		.nullish(),
-	sport: zod.string().nullish(),
-	streakBest: zod.number().optional(),
-	streakDays: zod.number().optional(),
-	weeklySeries: zod
-		.array(
-			zod.object({
-				acwr: zod.number().optional(),
-				distanceKm: zod.number().optional(),
-				durationMin: zod.number().optional(),
-				loadScore: zod.number().optional(),
-				sessions: zod.number().optional(),
-				weekLabel: zod.string().nullish(),
-				weekStartIso: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	zoneDistribution: zod
-		.array(
-			zod.object({
-				colorVar: zod.string().nullish(),
-				id: zod.string().nullish(),
-				label: zod.string().nullish(),
-				pct: zod.number().optional(),
-			}),
-		)
-		.nullish(),
-});
+  "achievements": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "progressPct": zod.number().nullish(),
+  "tier": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "unlocked": zod.boolean().optional(),
+  "unlockedAt": zod.string().nullish()
+})).nullish(),
+  "adherence": zod.object({
+  "adherencePct": zod.number().optional(),
+  "completedSessions": zod.number().optional(),
+  "consistencyPct": zod.number().optional(),
+  "daysActive": zod.number().optional(),
+  "daysTotal": zod.number().optional(),
+  "missedSessions": zod.number().optional(),
+  "plannedSessions": zod.number().optional()
+}).optional(),
+  "bestEfforts": zod.array(zod.object({
+  "bestPace": zod.string().nullish(),
+  "bestTime": zod.string().nullish(),
+  "date": zod.string().nullish(),
+  "delta": zod.number().nullish(),
+  "distance": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "sessionId": zod.string().nullish(),
+  "source": zod.string().nullish()
+})).nullish(),
+  "evolution": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "isPr": zod.boolean().nullish(),
+  "value": zod.number().optional()
+})).nullish(),
+  "goals": zod.array(zod.object({
+  "currentValue": zod.string().nullish(),
+  "deadline": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "progressPct": zod.number().optional(),
+  "source": zod.string().nullish(),
+  "sport": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "targetValue": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "kpis": zod.array(zod.object({
+  "delta": zod.number().nullish(),
+  "hint": zod.string().nullish(),
+  "label": zod.string().nullish(),
+  "trend": zod.string().nullish(),
+  "unit": zod.string().nullish(),
+  "value": zod.string().nullish()
+})).nullish(),
+  "period": zod.string().nullish(),
+  "pmc": zod.array(zod.object({
+  "atl": zod.number().optional(),
+  "ctl": zod.number().optional(),
+  "date": zod.string().nullish(),
+  "tsb": zod.number().optional()
+})).nullish(),
+  "sport": zod.string().nullish(),
+  "streakBest": zod.number().optional(),
+  "streakDays": zod.number().optional(),
+  "weeklySeries": zod.array(zod.object({
+  "acwr": zod.number().optional(),
+  "distanceKm": zod.number().optional(),
+  "durationMin": zod.number().optional(),
+  "loadScore": zod.number().optional(),
+  "sessions": zod.number().optional(),
+  "weekLabel": zod.string().nullish(),
+  "weekStartIso": zod.string().nullish()
+})).nullish(),
+  "zoneDistribution": zod.array(zod.object({
+  "colorVar": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "label": zod.string().nullish(),
+  "pct": zod.number().optional()
+})).nullish()
+})
+

@@ -4,6 +4,24 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
 
-export const GetResponse = zod.unknown();
+
+export const GetResponse = zod.unknown()
+
+export const PostApiBillingCheckoutBody = zod.object({
+  "cancelUrl": zod.string().nullish(),
+  "planId": zod.string().nullish(),
+  "successUrl": zod.string().nullish()
+})
+
+export const PostApiBillingCheckoutResponse = zod.unknown()
+
+export const PostApiBillingPortalBody = zod.object({
+  "returnUrl": zod.string().nullish()
+})
+
+export const PostApiBillingPortalResponse = zod.unknown()
+
+export const PostApiBillingWebhookResponse = zod.unknown()
+
