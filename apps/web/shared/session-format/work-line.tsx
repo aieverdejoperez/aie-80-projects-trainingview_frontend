@@ -217,15 +217,27 @@ export function RepeatRail({
   );
 }
 
-/** Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida. */
+/**
+ * Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida.
+ *
+ * `dense` es la MISMA serie encogida para un resumen de una línea (el bloque minimizado del
+ * editor): mismas piezas, mismo orden y la misma caja hundida para las variantes; sólo se
+ * van los 16 px de sangría y el centrado vertical, que existen para llenar el alto de una
+ * fila del árbol desplegado y en una tira dejarían un hueco enorme.
+ *
+ * Es OPT-IN: quien no lo pasa —la Biblioteca y el árbol desplegado del editor— renderiza
+ * exactamente lo de antes, byte por byte.
+ */
 export function WorkSet({
   set,
   variants,
   renderChip,
+  dense = false,
 }: {
   set: WorkLineVM;
   variants?: WorkLineVM[];
   renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
+  dense?: boolean;
 }) {
   // Un nodo que solo agrupa (su volumen vive en la cabecera del bloque) no tiene nada
   // que decir en su propia línea. Pintarla igual dejaba una franja gris vacía encima
@@ -240,12 +252,22 @@ export function WorkSet({
     // —chapa, hueco y descanso— y la línea 16, así que arrimada arriba dejaba 33 px de
     // vacío debajo y la fila parecía cortada por la mitad. En el Figma las filas simples
     // llevan el mismo aire arriba que abajo: 7 px y 7 px en la de 30, 15 y 15 en la de 46.
-    <div className="flex h-full min-w-0 flex-col justify-center gap-1.5 px-4 py-1">
-      {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
+    <div
+      className={cn(
+        'flex min-w-0 flex-col',
+        dense ? 'gap-1' : 'h-full justify-center gap-1.5 px-4 py-1',
+      )}
+    >
+      {hasOwnLine && <WorkLine line={set} dense={dense} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-[30px] pr-2">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col rounded-[6px] bg-[color:var(--color-surface-inset)]',
+            dense ? 'gap-0.5 px-1.5 py-1' : 'gap-1 py-1.5 pl-[30px] pr-2',
+          )}
+        >
           {variants.map((variant) => (
-            <WorkLine key={variant.id} line={variant} renderChip={renderChip} />
+            <WorkLine key={variant.id} line={variant} dense={dense} renderChip={renderChip} />
           ))}
         </div>
       )}

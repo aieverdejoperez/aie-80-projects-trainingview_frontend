@@ -22,9 +22,9 @@ import {
 } from '@/shared/session-format/work-line';
 import { Button, Input, SportGlyph, Text } from '@/shared/ui';
 import { ChevronDown, GripVertical, Plus, Repeat2, Sparkles } from 'lucide-react';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
-import { flattenWork, workSummaryText } from '../lib/work-summary';
+import { type WorkSummaryNode, groupWork, workSummaryText } from '../lib/work-summary';
 import type {
   LibraryActivityVM,
   LibraryMetricVM,
@@ -105,52 +105,101 @@ function WorkSet({ set }: { set: LibraryWorkSetVM }) {
   return <SharedWorkSet set={set} variants={set.variants} />;
 }
 
+/** El `+` que separa dos tramos consecutivos del resumen. */
+function SummaryPlus() {
+  return (
+    <span aria-hidden className="shrink-0 text-xs text-[color:var(--color-label)]">
+      +
+    </span>
+  );
+}
+
 /**
- * Resumen de la estructura de una sesión en una línea, con el MISMO lenguaje que la tira
- * del editor: cantidad · técnica · zona · descanso, `+` entre tramos y la marca de
- * repetición del bloque delante de lo que multiplica.
+ * Una caja del resumen: la marca de repetición del bloque y, DENTRO, lo que multiplica.
+ *
+ * El `2x` iba suelto al principio de la tira, como un tramo más y despegado de las líneas
+ * que multiplica: no había forma de saber si multiplicaba la serie siguiente o las cinco.
+ *
+ * `max-w-full` + `flex-wrap` es lo que impide que la caja se salga: cuando su contenido no
+ * cabe salta de línea DENTRO de la caja, así que la unidad se conserva aunque ocupe dos
+ * filas. La caja anidada se distingue por su filo, no por otro fondo: encima del mismo
+ * hundido, un segundo hundido no se ve.
+ */
+function SummaryGroup({
+  node,
+  depth,
+}: {
+  node: Extract<WorkSummaryNode, { kind: 'group' }>;
+  depth: number;
+}) {
+  return (
+    <span
+      className={cn(
+        'flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 rounded-[var(--radius-sm)] px-2 py-1',
+        depth === 0
+          ? 'bg-[color:var(--color-surface-inset)]'
+          : 'bg-[color:var(--color-surface)] ring-1 ring-inset ring-[color:var(--color-border)]',
+      )}
+    >
+      {node.repeatLabel && (
+        <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-4 text-[color:var(--color-surface)]">
+          {node.repeatLabel}
+        </span>
+      )}
+      {node.restLabel && (
+        <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
+          {node.restLabel}
+        </span>
+      )}
+      {summaryNodes(node.children, depth + 1)}
+    </span>
+  );
+}
+
+/**
+ * Pinta una lista de nodos del resumen como HERMANOS del flujo que los envuelve (devuelve
+ * un array, no un contenedor propio): si cada lista abriera su propio `flex`, sus tramos no
+ * podrían repartirse entre las líneas del `wrap` de fuera y volveríamos a desbordar.
+ */
+function summaryNodes(nodes: ReadonlyArray<WorkSummaryNode>, depth: number): ReactNode[] {
+  return nodes.flatMap((node, index) => {
+    const pieza =
+      node.kind === 'group' ? (
+        <SummaryGroup key={node.id} node={node} depth={depth} />
+      ) : node.variants.length > 0 ? (
+        // Serie con variantes: la caja hundida es la MISMA del bloque desplegado, así que
+        // "estas variantes son de esta serie" se lee igual esté el bloque abierto o no.
+        <SharedWorkSet key={node.id} set={node.line} variants={node.variants} dense />
+      ) : (
+        <WorkLine key={node.id} line={node.line} dense />
+      );
+    const primero = index === 0;
+    return primero ? [pieza] : [<SummaryPlus key={`${node.id}-mas`} />, pieza];
+  });
+}
+
+/**
+ * Resumen de la estructura de una sesión, con el MISMO lenguaje que el bloque desplegado:
+ * cantidad · técnica · zona · descanso, `+` entre tramos y cada bloque que repite metido en
+ * su caja con la marca delante de lo que multiplica.
+ *
+ * El contenedor ENVUELVE. Era `overflow-x-auto` con la barra de scroll oculta, y lo que no
+ * cabía se salía sin dejar rastro: la primera fila terminaba literalmente en una "E" a media
+ * palabra, y encima un scroll horizontal escondido no se alcanza con teclado. La fila crece
+ * a lo alto, que es exactamente lo que hacía antes y lo que hace el bloque colapsado de más
+ * abajo.
  */
 function WorkSummary({ nodes }: { nodes: ReadonlyArray<LibraryWorkNodeVM> }) {
-  const segments = flattenWork(nodes);
-  if (segments.length === 0) return null;
+  const items = groupWork(nodes);
+  if (items.length === 0) return null;
 
-  let previa = false;
   return (
     <span
       role="img"
-      aria-label={workSummaryText(segments)}
-      className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      aria-label={workSummaryText(items)}
+      className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1"
     >
-      {segments.map((seg) => {
-        if (seg.kind === 'repeat') {
-          previa = false;
-          return (
-            <span
-              key={seg.id}
-              className="flex shrink-0 items-center gap-1.5 self-stretch rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-2"
-            >
-              {seg.repeatLabel && (
-                <span className="shrink-0 rounded-[5px] bg-[color:var(--color-text-strong)] px-2 text-[11px] font-black leading-4 text-[color:var(--color-surface)]">
-                  {seg.repeatLabel}
-                </span>
-              )}
-              {seg.restLabel && (
-                <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
-                  {seg.restLabel}
-                </span>
-              )}
-            </span>
-          );
-        }
-        const conMas = previa;
-        previa = true;
-        return (
-          <span key={seg.id} className="flex shrink-0 items-center gap-1.5">
-            {conMas && <span className="text-xs text-[color:var(--color-label)]">+</span>}
-            <WorkLine line={seg.line} dense />
-          </span>
-        );
-      })}
+      {summaryNodes(items, 0)}
     </span>
   );
 }
@@ -302,23 +351,18 @@ function ActivityRow({
         </span>
         <SportTile sport={activity.sport} />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex min-w-0 flex-wrap items-start gap-x-5 gap-y-2">
-            {activity.metrics.map((m) => (
-              <div key={m.id} className="min-w-[74px]">
-                <Metric metric={m} />
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center gap-2.5">
-            <ZoneBar zones={activity.zones} className="max-w-[320px]" />
-            {activity.progression && (
-              <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                {activity.progression}
-              </span>
-            )}
-          </div>
-        </div>
+        {/* La cabecera NOMBRA la actividad y ya está. Llevaba una tira técnica —Distancia,
+            Duración, Volumen, Ritmo objetivo, barra de zonas y chip de progresión— que
+            sobra por dos motivos: DURACIÓN se repetía tres divs más a la derecha
+            (`durationLabel`, en grande), y VOLUMEN ("2×(2×100 + 300)") y DISTANCIA eran un
+            resumen peor del que la fila del bloque ya da en detalle y remata con su total
+            ("3800 m"). Cada dato en un único sitio, y el sitio bueno es el bloque.
+
+            Además ocupaba el alto que necesitaban los bloques: la cabecera pesaba más que
+            el contenido que encabeza. */}
+        <span className="min-w-0 flex-1 truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+          {activity.sport.label}
+        </span>
 
         <div className="flex shrink-0 flex-col items-end gap-0.5">
           <span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">

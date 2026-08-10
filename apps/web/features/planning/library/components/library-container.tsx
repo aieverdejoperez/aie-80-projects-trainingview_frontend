@@ -437,6 +437,25 @@ export function LibraryContainer() {
   const toggle = (id: string, list: string[]) =>
     list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
+  /**
+   * Abrir una sesión abre TAMBIÉN sus actividades.
+   *
+   * Con la lista de actividades desplegadas vacía, al abrir una sesión sólo se veían tres
+   * cabeceras y ningún bloque: la estructura —que es lo que se viene a leer, y lo único
+   * que lleva el carril teñido con el color del deporte— quedaba detrás de un segundo clic
+   * por actividad. Una sesión abierta enseña su contenido; si no, no está abierta.
+   *
+   * Los BLOQUES siguen arrancando en su forma simplificada (`expandedWorkIds` vacío): esa
+   * fila ya lo cuenta todo en una línea y es el nivel de detalle que se aprobó.
+   */
+  const abrirSesion = (id: string) => {
+    const abrir = expandedSessionId !== id;
+    setExpandedSessionId(abrir ? id : null);
+    setExpandedActivityIds(
+      abrir ? (sessions.find((s) => s.id === id)?.activities.map((a) => a.id) ?? []) : [],
+    );
+  };
+
   const loading =
     tab === 'sessions'
       ? sessionsQuery.isPending
@@ -464,7 +483,7 @@ export function LibraryContainer() {
       onSelectSport={setSelectedSport}
       sessions={sessions}
       expandedSessionId={expandedSessionId}
-      onToggleSession={(id) => setExpandedSessionId((prev) => (prev === id ? null : id))}
+      onToggleSession={abrirSesion}
       expandedActivityIds={expandedActivityIds}
       onToggleActivity={(id) => setExpandedActivityIds((prev) => toggle(id, prev))}
       expandedWorkIds={expandedWorkIds}

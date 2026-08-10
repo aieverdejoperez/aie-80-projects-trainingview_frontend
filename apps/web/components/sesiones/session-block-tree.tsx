@@ -27,6 +27,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { Layers, Repeat, Sparkles, StickyNote, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { forwardRef, useState } from 'react';
+import { isVariantNode } from './session-structure-summary';
 
 /**
  * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
@@ -684,10 +685,10 @@ function toWorkLine(node: V6ExerciseNode): WorkLineVM {
   };
 }
 
-/** ¿Este nodo es una VARIACIÓN por repetición? Van en la caja hundida de su serie. */
-function isVariant(node: V6ExerciseNode): boolean {
-  return node.kind === 'info' || Boolean(node.text?.startsWith('['));
-}
+// ¿Qué hijo es una VARIACIÓN por repetición y cuál es estructura? La regla vive en
+// `session-structure-summary` y se importa: con una copia local, el mismo nodo salía como
+// fila propia con el bloque abierto y como variante con el bloque minimizado.
+const isVariant = isVariantNode;
 
 /**
  * Un nodo y lo que cuelga de él, con el MISMO lenguaje que la biblioteca:

@@ -9,6 +9,7 @@
 import { resolveBlockRail } from '@/lib/data/session-block-rail';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { SessionBlock, V6ExerciseNode } from '@/lib/data/session-editor-types';
+import { computeTotalMeters, formatMeters, parseMeters } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
 import { RepeatRail } from '@/shared/session-format';
 import { defaultSportColor } from '@/shared/sports-catalog';
@@ -16,7 +17,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
-import { StructureSummary } from './session-structure-summary';
+import { StructureSummary, summaryText } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
 export const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
@@ -88,6 +89,36 @@ export function SessionBlockCard({ block, index, total }: Props) {
   // una función pura y sus tests. La vista sólo pinta lo que le devuelve.
   const { rail, nodes: railNodes, hoisted } = resolveBlockRail(headerNode, bodyNodes);
 
+  /**
+   * Qué entra en el resumen del bloque MINIMIZADO, y por qué no es simplemente "todo".
+   *
+   * El bloque contraído se pinta como la fila cerrada de la Biblioteca: carril con la
+   * repetición · contenido · total a la derecha. Para eso hay que repartir los nodos con la
+   * MISMA regla que usa el bloque desplegado, o los dos estados dicen cosas distintas:
+   *
+   *  · Repetición IZADA de un hijo (`800m` con un `2x (200/100/100)` dentro): el volumen del
+   *    raíz es el TOTAL del bloque, no un tramo más. Va a la derecha como total; si se
+   *    pintara en línea, el resumen diría "800m + 2x(200+100+100)" y contaría el doble.
+   *  · Repetición PROPIA del raíz (`12×100m`): su línea es contenido y va la primera, pero
+   *    sin su `12x`, que ya está en el carril — dicho dos veces parecerían dos repeticiones.
+   */
+  const summaryNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
+    if (!headerNode || !rail) return allNodes;
+    if (hoisted) return railNodes;
+    return [{ ...headerNode, multiplier: undefined, rest: undefined }, ...allNodes.slice(1)];
+  }, [headerNode, rail, hoisted, railNodes, allNodes]);
+
+  // El total del bloque, que es lo que remata la fila cerrada en la Biblioteca. Sale de
+  // `computeTotalMeters`, la misma función que pinta el "= 1.2km" de la cabecera abierta:
+  // dos cuentas distintas para el mismo bloque acabarían dando dos números distintos.
+  //
+  // No se pinta cuando la propia línea YA lo dice: un bloque de "200m" sin repeticiones
+  // saldría como "200m … 200m", el mismo dato dos veces en la misma fila. Es la misma regla
+  // que aplica `BlockHeaderRow` a su chip de total.
+  const totalBloque = headerNode ? computeTotalMeters(headerNode) : 0;
+  const totalYaVisible =
+    !hoisted && Boolean(headerNode?.volume) && totalBloque === parseMeters(headerNode?.volume);
+
   return (
     <article
       data-component-id="CMP-R012.C001-EDITOR-BlockCard"
@@ -126,23 +157,23 @@ export function SessionBlockCard({ block, index, total }: Props) {
             type="button"
             onClick={() => toggleExpanded(block.id)}
             aria-controls={`block-body-${block.id}`}
-            className="flex min-w-0 flex-1 items-center overflow-hidden text-left outline-none"
+            aria-label={`Ver el detalle del bloque: ${summaryText(summaryNodes)}`}
+            // Sin `overflow-hidden`: lo que sobraba se recortaba sin dejar rastro. Ahora el
+            // resumen ENVUELVE y la fila crece lo que haga falta, que es lo que hace la fila
+            // cerrada de la Biblioteca.
+            className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none"
           >
             <StructureSummary
-              nodes={allNodes}
-              rail={
-                headerNode?.multiplier || headerNode?.rest
-                  ? {
-                      repeatLabel: headerNode.multiplier?.replace(/x$/i, '×'),
-                      restLabel: headerNode.rest
-                        ? `${headerNode.rest.mode}./${headerNode.rest.value}`
-                        : undefined,
-                    }
-                  : null
-              }
+              nodes={summaryNodes}
+              rail={rail}
               sportColor={sportColor}
-              className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex-1"
             />
+            {totalBloque > 0 && !totalYaVisible && (
+              <span className="shrink-0 text-xs font-black text-[color:var(--color-text-strong)]">
+                {formatMeters(totalBloque)}
+              </span>
+            )}
           </button>
         ) : headerNode && !headerMudo ? (
           <BlockHeaderRow
