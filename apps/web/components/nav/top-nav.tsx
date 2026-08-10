@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { Icon } from '@/components/ui/icon';
@@ -28,6 +27,7 @@ import {
   NAV_ROLE_LABEL,
   type NavRole,
   type TopNavSection,
+  isRouteActive,
   navRoleFromUserRole,
   resolveActiveSection,
   resolveActiveSubItemId,
@@ -125,83 +125,83 @@ export function TopNav({
         className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
         data-component-id="CMP-R007-NAV-TopNav"
       >
-      {/* FILA 1 — logo · secciones primarias · acciones */}
-      <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
-        <Link
-          href="/"
-          aria-label="TrainingView, ir a inicio"
-          className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
-          <BrandLockup wordmarkClassName="hidden sm:inline" />
-        </Link>
-
-        {/* Secciones primarias — centradas, scroll horizontal si no caben */}
-        <nav
-          className="hidden md:flex flex-1 items-center justify-center"
-          aria-label="Navegación principal"
-          data-component-id="CMP-R007-NAV-Primary"
-        >
-          <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <PrimaryItem
-                  section={section}
-                  active={active?.id === section.id}
-                  onClick={() => router.push(resolveNavRoute(section.route))}
-                />
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex-1 md:hidden" />
-
-        {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
-        <div className="flex shrink-0 items-center gap-2">
-          <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
-          <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
-          <RoleSwitcher role={role} onChange={setRole} />
-          <button
-            ref={avRef}
-            type="button"
-            onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
-            aria-label="Menú de usuario"
-            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-            style={{
-              background:
-                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-            }}
-            data-component-id="CMP-R007-NAV-UserTrigger"
+        {/* FILA 1 — logo · secciones primarias · acciones */}
+        <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            {profile?.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt={displayName}
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              initials
-            )}
-          </button>
-        </div>
-      </div>
+            {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
+            <BrandLockup wordmarkClassName="hidden sm:inline" />
+          </Link>
 
-      {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
-          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
-      {showSubNav && active?.sub && (
-        <div
-          className="relative hidden h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 md:flex lg:px-6"
-          data-component-id="CMP-R007-NAV-SubNav"
-        >
-          {/* Selector de temporada (Figma 17213:17199) — solo en la sección
-              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
-          {isSeasonSection && <SeasonSelector userId={currentUserId} />}
-          {/* Un único activo: el match MÁS específico. Ver `resolveActiveSubItemId`. */}
-          <SubNavList items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+          {/* Secciones primarias — centradas, scroll horizontal si no caben */}
+          <nav
+            className="hidden md:flex flex-1 items-center justify-center"
+            aria-label="Navegación principal"
+            data-component-id="CMP-R007-NAV-Primary"
+          >
+            <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <PrimaryItem
+                    section={section}
+                    active={active?.id === section.id}
+                    onClick={() => router.push(resolveNavRoute(section.route))}
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex-1 md:hidden" />
+
+          {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
+          <div className="flex shrink-0 items-center gap-2">
+            <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
+            <RoleSwitcher role={role} onChange={setRole} />
+            <button
+              ref={avRef}
+              type="button"
+              onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
+              aria-label="Menú de usuario"
+              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+              }}
+              data-component-id="CMP-R007-NAV-UserTrigger"
+            >
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={displayName}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                initials
+              )}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
+          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
+        {showSubNav && active?.sub && (
+          <div
+            className="relative hidden h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 md:flex lg:px-6"
+            data-component-id="CMP-R007-NAV-SubNav"
+          >
+            {/* Selector de temporada (Figma 17213:17199) — solo en la sección
+              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
+            {isSeasonSection && <SeasonSelector userId={currentUserId} />}
+            {/* Un único activo: el match MÁS específico. Ver `resolveActiveSubItemId`. */}
+            <SubNavList items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+          </div>
+        )}
+      </header>
 
       {/* MOBILE BOTTOM NAV */}
       <nav
@@ -257,7 +257,11 @@ function SubNavListMobile({
               name={item.icon}
               size={20}
               strokeWidth={1.75}
-              className={isActive ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-strong)]'}
+              className={
+                isActive
+                  ? 'text-[color:var(--color-primary)]'
+                  : 'text-[color:var(--color-text-strong)]'
+              }
             />
             <span
               className={cn(
