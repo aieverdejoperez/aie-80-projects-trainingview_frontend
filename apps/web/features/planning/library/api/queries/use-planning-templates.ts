@@ -17,6 +17,7 @@ export function useCreatePlanningTemplateMutation() {
   });
 }
 export function useApplyPlanningTemplateMutation() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: ({
       templateId,
@@ -25,5 +26,10 @@ export function useApplyPlanningTemplateMutation() {
       name,
     }: { templateId: string; seasonId: string; startDate: string; name?: string }) =>
       applyPlanningTemplate(templateId, seasonId, startDate, name),
+    onSuccess: () => {
+      // Invalidate the entire planning cache because applying a template touches
+      // macrocycles, mesocycles, sessions, scheduled activities and calendar views.
+      void client.invalidateQueries({ queryKey: ['planning'] });
+    },
   });
 }
