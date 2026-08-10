@@ -16,8 +16,8 @@ import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
-import { BlockHeaderRow, SessionBlockTree } from './session-block-tree';
-import { StructureSummary, summaryText } from './session-structure-summary';
+import { BlockHeaderRow, NodeWorkSet, SessionBlockTree } from './session-block-tree';
+import { StructureSummary, splitVariantChildren, summaryText } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
 export const KIND_OPACITY: Record<SessionBlock['kind'], number> = {
@@ -55,15 +55,25 @@ export function SessionBlockCard({ block, index, total }: Props) {
   // nadie le pasaba nada: por eso toda la estructura salía lima.
   const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
-  // El primer nodo top-level se promueve a la cabecera con sus chips editables; sus
-  // children + el resto de top-level van al cuerpo. NO es un reparto cosmético: las
-  // variaciones ("1º-4º | Estilos | Z1") solo se pintan como filas propias si llegan
-  // al cuerpo. Metiendo el árbol entero al cuerpo, el padre se las come y salen mudas.
+  /**
+   * El primer nodo top-level se promueve a la cabecera con sus chips editables; su ESTRUCTURA
+   * (los hijos que son trabajo aparte) + el resto de top-level van al cuerpo.
+   *
+   * Sus VARIACIONES, en cambio, NO bajan: cuelgan de su línea, que es justamente la que se
+   * acaba de promover. Bajándolas también, las cuatro variaciones de un `12×100m` llegaban al
+   * cuerpo como nodos de primer nivel, sin nada que dijera de quién eran, y el árbol —que sólo
+   * puede agrupar lo que le llega agrupado— pintaba cuatro tarjetas hermanas, cada una con su
+   * marco y su carril vacío. Un bloque partido en cuatro trozos.
+   */
   const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
-  const bodyNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => {
-    if (!block.nodes || block.nodes.length === 0) return [];
-    const [first, ...rest] = block.nodes;
-    return [...(first?.children ?? []), ...rest];
+  const { bodyNodes, tieneVariaciones } = useMemo(() => {
+    const [first, ...rest] = block.nodes ?? [];
+    if (!first) return { bodyNodes: [] as ReadonlyArray<V6ExerciseNode>, tieneVariaciones: false };
+    const { variants, blocks } = splitVariantChildren(first);
+    return {
+      bodyNodes: [...blocks, ...rest] as ReadonlyArray<V6ExerciseNode>,
+      tieneVariaciones: variants.length > 0,
+    };
   }, [block.nodes]);
   const allNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => block.nodes ?? [], [block.nodes]);
   const hasNodes = allNodes.length > 0;
@@ -278,16 +288,24 @@ export function SessionBlockCard({ block, index, total }: Props) {
           // que se ve en el Figma 19520-16 que NO existe: allí la caja del bloque es una,
           // y dentro van directamente las filas.
         >
-          {railNodes.length > 0 && (
+          {(railNodes.length > 0 || tieneVariaciones) && (
             <div className="flex items-stretch border-t border-[color:var(--color-border)]">
               <RepeatRail block={rail} sportColor={sportColor} depth={0} />
               <div className="min-w-0 flex-1 p-1.5">
-                <SessionBlockTree
-                  blockId={block.id}
-                  nodes={railNodes}
-                  sportColor={sportColor}
-                  depthOffset={1}
-                />
+                {/* Las variaciones del nodo raíz, en la MISMA caja hundida que usa el árbol:
+                    la tarjeta es el bloque, su carril lleva el `12x` y su cabecera la línea
+                    `100m`, así que aquí sólo falta lo que la serie hace por repetición. */}
+                {tieneVariaciones && headerNode && (
+                  <NodeWorkSet blockId={block.id} node={headerNode} withOwnLine={false} />
+                )}
+                {railNodes.length > 0 && (
+                  <SessionBlockTree
+                    blockId={block.id}
+                    nodes={railNodes}
+                    sportColor={sportColor}
+                    depthOffset={1}
+                  />
+                )}
               </div>
             </div>
           )}

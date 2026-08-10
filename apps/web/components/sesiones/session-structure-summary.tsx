@@ -103,24 +103,76 @@ function tieneAlgoQueDecir(line: WorkLineVM): boolean {
   return Boolean(line.amount || line.note || line.zone || line.rest || line.pace);
 }
 
+/** Una variación, con la clave estable de su ruta en el árbol. */
+export interface VariantEntry {
+  node: V6ExerciseNode;
+  key: string;
+}
+
 /**
- * Las variaciones de una serie, aplanadas a líneas.
+ * ¿El nodo tiene LÍNEA PROPIA? Es la condición para que pueda tener variaciones: una
+ * variación es "esta serie según la repetición", así que hace falta una serie de la que
+ * colgar. Un nodo que sólo repite —el `3x` que envuelve tres rondas— cuelga RONDAS, no
+ * variaciones, aunque el modelo las envuelva en el mismo `info Variación`.
+ */
+function tieneLineaPropia(node: V6ExerciseNode): boolean {
+  return Boolean(node.volume || node.text);
+}
+
+/** ¿Este nodo aporta algo a una línea? Mismo criterio que `tieneAlgoQueDecir`, sobre el nodo. */
+function nodoDiceAlgo(node: V6ExerciseNode): boolean {
+  return Boolean(
+    node.multiplier ||
+      node.volume ||
+      node.text ||
+      node.style ||
+      node.exerciseType ||
+      node.material?.length ||
+      node.zone ||
+      node.rest ||
+      node.pace,
+  );
+}
+
+/**
+ * Las variaciones de una serie, APLANADAS.
  *
- * Se BAJA por los hijos porque el modelo mete un envoltorio: `12×100m` no cuelga sus tres
- * variantes directamente, sino de un nodo `info Variación` sin texto propio —que existe para
+ * Se BAJA por los hijos porque el modelo mete un envoltorio: `12×100m` no cuelga sus cuatro
+ * variaciones directamente, sino de un nodo `info Variación` sin texto propio —que existe para
  * que `computeTotalMeters` sepa que enumeran repeticiones y no las multiplique otra vez—.
  * Quedándose en el primer nivel, ese envoltorio no dice nada, se descarta por vacío y con él
- * se van las tres zonas del bloque: un `12×100m` minimizado no declaraba ni una intensidad.
+ * se van las cuatro zonas del bloque.
  */
-function collectVariants(nodes: ReadonlyArray<V6ExerciseNode>, prefix: string): WorkLineVM[] {
-  const out: WorkLineVM[] = [];
+function flattenVariants(nodes: ReadonlyArray<V6ExerciseNode>, prefix: string): VariantEntry[] {
+  const out: VariantEntry[] = [];
   for (const node of nodes) {
     const key = `${prefix}${node.id}`;
-    const line = lineOf(node, key);
-    if (tieneAlgoQueDecir(line)) out.push(line);
-    if (node.children?.length) out.push(...collectVariants(node.children, `${key}-`));
+    if (nodoDiceAlgo(node)) out.push({ node, key });
+    if (node.children?.length) out.push(...flattenVariants(node.children, `${key}-`));
   }
   return out;
+}
+
+/**
+ * Reparte los hijos de un nodo entre VARIACIONES y ESTRUCTURA — regla ÚNICA, la misma para
+ * el resumen minimizado, para el árbol desplegado y para la tarjeta del bloque.
+ *
+ * Existe porque la relación variación↔serie se estaba perdiendo por el camino: la tarjeta
+ * bajaba al cuerpo los hijos del nodo raíz como nodos de primer nivel, y ahí las cuatro
+ * variaciones de un `12×100m` ya no eran variaciones de nada — cada una abría su propia
+ * tarjeta con su marco y su carril vacío. Con el reparto en una función pura, quien pinta
+ * recibe las dos listas ya separadas y no puede confundirlas.
+ */
+export function splitVariantChildren(
+  node: V6ExerciseNode,
+  prefix = '',
+): { variants: VariantEntry[]; blocks: V6ExerciseNode[] } {
+  const hijos = node.children ?? [];
+  if (!tieneLineaPropia(node)) return { variants: [], blocks: [...hijos] };
+  return {
+    variants: flattenVariants(hijos.filter(isVariantNode), prefix),
+    blocks: hijos.filter((hijo) => !isVariantNode(hijo)),
+  };
 }
 
 /**
@@ -140,15 +192,14 @@ export function toStructure(nodes: ReadonlyArray<V6ExerciseNode>, prefix = ''): 
     if (node.volume) {
       // Serie con volumen propio: sus variaciones cuelgan de ella y lo que NO sea variación
       // es estructura de verdad y sigue detrás, al mismo nivel.
-      const variantes = hijos.filter(isVariantNode);
-      const bloques = hijos.filter((hijo) => !isVariantNode(hijo));
+      const { variants, blocks } = splitVariantChildren(node, `${key}-`);
       out.push({
         kind: 'line',
         key,
         line: lineOf(node, key),
-        variants: collectVariants(variantes, `${key}-`),
+        variants: variants.map((v) => lineOf(v.node, v.key)),
       });
-      out.push(...toStructure(bloques, `${key}-`));
+      out.push(...toStructure(blocks, `${key}-`));
       continue;
     }
 

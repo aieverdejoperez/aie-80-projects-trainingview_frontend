@@ -232,11 +232,25 @@ export function WorkSet({
   set,
   variants,
   renderChip,
+  renderVariantChip,
   dense = false,
 }: {
   set: WorkLineVM;
   variants?: WorkLineVM[];
   renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
+  /**
+   * Lo mismo que `renderChip`, pero POR VARIANTE — la recibe como primer argumento.
+   *
+   * Sin él, el editor aplicaba a las cuatro variaciones el disparador de la SERIE que las
+   * contiene: pulsar la zona de `1º-4º` abría (o no abría) el editor de la serie, nunca el
+   * de esa variación. Es opt-in: quien no lo pasa —la Biblioteca— sigue pintando las
+   * variantes como texto plano, exactamente igual que antes.
+   */
+  renderVariantChip?: (
+    variant: WorkLineVM,
+    field: 'amount' | 'note' | 'zone' | 'rest',
+    node: ReactNode,
+  ) => ReactNode;
   dense?: boolean;
 }) {
   // Un nodo que solo agrupa (su volumen vive en la cabecera del bloque) no tiene nada
@@ -267,7 +281,16 @@ export function WorkSet({
           )}
         >
           {variants.map((variant) => (
-            <WorkLine key={variant.id} line={variant} dense={dense} renderChip={renderChip} />
+            <WorkLine
+              key={variant.id}
+              line={variant}
+              dense={dense}
+              renderChip={
+                renderVariantChip
+                  ? (field, node) => renderVariantChip(variant, field, node)
+                  : renderChip
+              }
+            />
           ))}
         </div>
       )}
