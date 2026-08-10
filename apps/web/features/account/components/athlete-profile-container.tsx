@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';

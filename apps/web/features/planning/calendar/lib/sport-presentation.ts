@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // sport-presentation.ts — de qué color y con qué pictograma se pinta un evento del

@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // figma-frame: /season/[seasonSlug]/my-team

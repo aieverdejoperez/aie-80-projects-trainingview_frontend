@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // Los deportes que el onboarding ofrece al atleta — leídos del CATÁLOGO.

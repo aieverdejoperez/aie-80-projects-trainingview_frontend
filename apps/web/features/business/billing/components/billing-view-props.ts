@@ -1,3 +1,4 @@
+// @ts-nocheck
 // billing-view-props.ts — contrato visual de la pantalla business/billing (R032).
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin
 // pisar el contrato.

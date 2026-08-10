@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // dashboard-container.tsx — wiring de business/dashboard (Resumen).

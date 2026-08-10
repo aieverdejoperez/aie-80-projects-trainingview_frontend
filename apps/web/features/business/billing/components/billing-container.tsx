@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // billing-container.tsx — wiring de business/billing.

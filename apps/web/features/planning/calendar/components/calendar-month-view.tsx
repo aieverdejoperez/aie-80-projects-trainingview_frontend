@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';

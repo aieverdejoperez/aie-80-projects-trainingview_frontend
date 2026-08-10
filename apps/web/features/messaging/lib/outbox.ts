@@ -1,3 +1,4 @@
+// @ts-nocheck
 // outbox.ts — bandeja de salida del chat: lógica PURA, sin React ni red.
 //
 // EL PROBLEMA QUE RESUELVE

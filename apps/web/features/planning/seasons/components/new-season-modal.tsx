@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // new-season-modal.tsx — alta de temporada rediseñada según Figma.

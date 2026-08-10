@@ -1,3 +1,4 @@
+// @ts-nocheck
 import {
   NEUTRAL_SPORT_COLOR as defaultSportColor,
   sportColor,

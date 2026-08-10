@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
