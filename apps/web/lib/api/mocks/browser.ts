@@ -14,6 +14,7 @@ import { messagingHandlers } from '@/features/messaging/mocks';
 import { monitoringHandlers } from '@/features/monitoring/mocks';
 import { onboardingHandlers } from '@/features/onboarding/api/mocks';
 import { performanceHandlers } from '@/features/performance/api/mocks';
+import { accessGrantsHandlers } from '@/features/permissions/mocks';
 import { planningHandlers } from '@/features/planning/mocks';
 import { relationshipsHandlers } from '@/features/relationships/api/mocks';
 import { sikuHandlers } from '@/features/siku/api/mocks';
@@ -45,6 +46,7 @@ const ALL_APP_HANDLERS = [
   ...marketplaceHandlers,
   ...homeHandlers,
   ...athletesHandlers,
+  ...accessGrantsHandlers,
 ];
 
 // Mock SELECTIVO: descarta los handlers de endpoints marcados como REALES en

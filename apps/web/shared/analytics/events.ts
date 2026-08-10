@@ -512,6 +512,10 @@ export const Events = {
     category: 'analytics',
     description: 'Coach opened the schedule-session flow for an athlete.',
   },
+  'athletes.detail.invoices': {
+    category: 'analytics',
+    description: "Coach opened Billing filtered by this athlete's client.",
+  },
   'athletes.detail.report': {
     category: 'analytics',
     description: 'Coach opened the full report of an athlete.',
@@ -584,6 +588,14 @@ export const Events = {
     category: 'analytics',
     description: 'Coach opened the settings of a group.',
   },
+  'athletes.group.settings.save': {
+    category: 'necessary',
+    description: 'Coach saved the settings of a group (PATCH athletes/groups/{id}).',
+  },
+  'athletes.group.settings.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the group settings dialog without saving.',
+  },
   'athletes.group.message_all': {
     category: 'analytics',
     description: 'Coach started a message to the whole group.',
@@ -611,6 +623,17 @@ export const Events = {
   'athletes.requests.retry': {
     category: 'analytics',
     description: 'Coach retried loading requests after an error.',
+  },
+  // Buscador del diálogo de invitar. Los dos eventos juntos contestan la pregunta que
+  // decide si el buscador merece existir: ¿se invita eligiendo de la lista o pegando un
+  // correo a mano? Si nadie elige de la lista, el buscador sobra.
+  'athletes.invite.pick_suggestion': {
+    category: 'analytics',
+    description: 'Coach picked a person from the invite search suggestions.',
+  },
+  'athletes.invite.clear_suggestion': {
+    category: 'analytics',
+    description: 'Coach cleared the person picked from the invite search suggestions.',
   },
   // F2: editor jerárquico
   'planning.season.back': {
@@ -918,6 +941,54 @@ export const Events = {
     category: 'analytics',
     description: 'Coach filtered the client portfolio by lifecycle stage.',
   },
+  'business.clients.create': {
+    category: 'necessary',
+    description: 'Coach created a client (born as a lead).',
+  },
+  'business.clients.back': {
+    category: 'analytics',
+    description: 'Coach went back from a client file to the portfolio.',
+  },
+  'business.clients.status.change': {
+    category: 'necessary',
+    description: 'Coach moved a client to another lifecycle stage from their file.',
+  },
+  'business.clients.form.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed a client dialog without saving.',
+  },
+  'business.clients.form.invite': {
+    category: 'analytics',
+    description: 'Coach toggled whether the new client gets an invitation email.',
+  },
+  'business.clients.form.method': {
+    category: 'analytics',
+    description: 'Coach picked the payment method while subscribing a client to a service.',
+  },
+  'business.clients.form.automatic': {
+    category: 'analytics',
+    description: 'Coach toggled automatic charging while subscribing a client to a service.',
+  },
+  'business.subscriptions.new': {
+    category: 'analytics',
+    description: 'Coach opened the dialog to subscribe a client to a service.',
+  },
+  'business.subscriptions.create': {
+    category: 'necessary',
+    description: 'Coach subscribed a client to a service.',
+  },
+  'business.subscriptions.pause': {
+    category: 'necessary',
+    description: 'Coach paused a subscription (leaves MRR, stops generating charges).',
+  },
+  'business.subscriptions.resume': {
+    category: 'necessary',
+    description: 'Coach resumed a paused subscription.',
+  },
+  'business.subscriptions.cancel': {
+    category: 'necessary',
+    description: 'Coach cancelled a subscription (kept as history, never deleted).',
+  },
   'business.services.create': {
     category: 'analytics',
     description: 'Coach created a service.',
@@ -930,6 +1001,36 @@ export const Events = {
     category: 'analytics',
     description: 'Coach deleted a service.',
   },
+  'business.services.archive': {
+    category: 'analytics',
+    description:
+      'Coach archived or re-published a service (stops new sign-ups, keeps current ones).',
+  },
+  'business.services.form.cancel': {
+    category: 'analytics',
+    description: 'Coach dismissed the service form without saving.',
+  },
+  'business.services.form.period': {
+    category: 'analytics',
+    description: 'Coach picked the billing period in the service form.',
+  },
+  'business.services.form.capacity': {
+    category: 'analytics',
+    description: 'Coach toggled the seat limit in the service form.',
+  },
+  'business.services.form.published': {
+    category: 'analytics',
+    description: 'Coach toggled whether the service is on sale in the service form.',
+  },
+  'business.services.form.price_policy': {
+    category: 'analytics',
+    description: 'Coach chose whether a price change applies to existing subscriptions.',
+  },
+  'business.services.delete_blocked.dismiss': {
+    category: 'analytics',
+    description:
+      'Coach dismissed the notice explaining a service with subscriptions cannot be deleted.',
+  },
   'business.invoices.create': {
     category: 'necessary',
     description: 'Coach created an invoice.',
@@ -937,6 +1038,10 @@ export const Events = {
   'business.invoices.filter': {
     category: 'analytics',
     description: 'Coach filtered the invoice list by status.',
+  },
+  'business.invoices.filter_client_clear': {
+    category: 'analytics',
+    description: 'Coach cleared the client filter reached from an athlete record.',
   },
   'business.invoices.open': {
     category: 'analytics',
@@ -1087,6 +1192,10 @@ export const Events = {
   'planning.coaches.invite': {
     category: 'analytics',
     description: 'User invited a coach.',
+  },
+  'planning.coaches.invite.target': {
+    category: 'analytics',
+    description: 'Athlete chose what they are inviting a coach to (all training vs one season).',
   },
   'planning.coaches.invite.submit': {
     category: 'analytics',
@@ -1269,6 +1378,29 @@ export const Events = {
     category: 'analytics',
     description: 'User followed/unfollowed a public profile.',
     props: { action: ['follow', 'unfollow'] },
+  },
+
+  // ── Performance · panel de zonas de intensidad (R016, Figma 19742:38) ──
+  'performance.zones.zone.add': {
+    category: 'necessary',
+    description: 'User added an intensity zone.',
+  },
+  'performance.zones.subzone.add': {
+    category: 'necessary',
+    description: 'User added a subzone to an intensity zone.',
+  },
+  'performance.zones.row.delete': {
+    category: 'necessary',
+    description: 'User deleted a zone row (a subzone, or the whole zone if it was the last one).',
+    props: { target: ['zone', 'subzone'] },
+  },
+  'performance.zones.save': {
+    category: 'necessary',
+    description: 'User saved the intensity-zones table in a single batch.',
+  },
+  'performance.zones.discard': {
+    category: 'analytics',
+    description: 'User discarded the pending edits of the intensity-zones table.',
   },
 
   // ── SIKU session editor tool-bridge modal (S1, SIKU_SPEC.md §9.4) ──────

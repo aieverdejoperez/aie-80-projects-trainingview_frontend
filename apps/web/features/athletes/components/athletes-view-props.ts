@@ -94,6 +94,8 @@ export interface AthletesViewProps {
   assignPlanHref: (athleteId: string) => string;
   scheduleHref: (athleteId: string) => string;
   reportHref: (athleteId: string) => string;
+  /** Facturación filtrada por el cliente de ese atleta (`AthleteDetail.clientId`). */
+  invoicesHref: (clientId: string) => string;
   /**
    * Abre la conversación con ese atleta. ÉSTA no es navegación: hay que resolver
    * antes cuál es el hilo con esa persona (`POST messaging/threads`, buscar-o-crear),
@@ -113,5 +115,7 @@ export interface AthletesViewProps {
   onChangeSport: (code: string | null) => void;
   onChangeSort: (sort: AthleteSort) => void;
   onChangeWeekCount: (count: WeekRange) => void;
+  /** Abre el diálogo de invitación. Los tres botones de "invitar" son el mismo gesto. */
+  onOpenInvite: () => void;
   onRetry: () => void;
 }

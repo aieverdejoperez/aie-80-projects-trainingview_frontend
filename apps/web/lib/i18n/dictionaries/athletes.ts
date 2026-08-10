@@ -31,10 +31,16 @@ export type AthletesDict = {
     stat_risk: string;
     stat_risk_hint: string;
     stat_payment: string;
+    col_athlete: string;
+    col_signal: string;
     card_load: string;
     card_load_plan: string;
+    card_load_unit: string;
+    card_sessions: string;
     card_compliance: string;
     card_next: string;
+    row_message: string;
+    row_schedule: string;
     card_no_next: string;
     card_no_next_short: string;
     card_per_month: string;
@@ -114,6 +120,8 @@ export type AthletesDict = {
     action_assign_plan: string;
     action_schedule: string;
     action_report: string;
+    /** Facturas de ESTE atleta (Facturación filtrada por su cliente). */
+    action_invoices: string;
   };
   groups: {
     title: string;
@@ -171,11 +179,94 @@ export type AthletesDict = {
     invite: string;
     settings: string;
     message_all: string;
+    /** Mientras el servidor busca-o-crea el muro del grupo. */
+    message_all_opening: string;
+    message_all_error: string;
+    // ── Ajustes del grupo (PATCH athletes/groups/{id}) ──
+    settings_title: string;
+    settings_subtitle: string;
+    settings_name: string;
+    settings_description: string;
+    settings_description_hint: string;
+    settings_visibility: string;
+    settings_private: string;
+    settings_public: string;
+    settings_public_hint: string;
+    settings_private_hint: string;
+    settings_save: string;
+    settings_saving: string;
+    settings_cancel: string;
+    settings_error_name: string;
+    settings_error_taken: string;
+    settings_error_forbidden: string;
+    settings_error_generic: string;
+    settings_no_changes: string;
     empty_search: string;
     not_found_title: string;
     not_found_body: string;
     error_body: string;
     retry: string;
+  };
+  invite: {
+    title: string;
+    subtitle: string;
+    identifier_label: string;
+    identifier_placeholder: string;
+    target_label: string;
+    target_coaching: string;
+    target_coaching_hint: string;
+    target_group: string;
+    target_group_hint: string;
+    group_label: string;
+    // ── Qué acceso se pide (aceptar es el momento en que se concede) ──
+    access_label: string;
+    access_hint: string;
+    access_plan: string;
+    access_plan_hint: string;
+    access_activities: string;
+    access_activities_hint: string;
+    access_metrics: string;
+    access_metrics_hint: string;
+    access_health: string;
+    access_health_hint: string;
+    access_sensitive: string;
+    landing_hint_coaching: string;
+    landing_hint_group: string;
+    message_label: string;
+    message_placeholder: string;
+    submit: string;
+    submitting: string;
+    cancel: string;
+    close: string;
+    sent_title: string;
+    sent_body: string;
+    sent_another: string;
+    error_not_found: string;
+    error_already_invited: string;
+    error_already_member: string;
+    error_self: string;
+    error_generic: string;
+    error_required: string;
+    // ── Buscador de personas del campo "Correo o usuario" ──
+    /** Instrucción del combobox, leída por el lector de pantalla al enfocar. */
+    search_hint: string;
+    search_loading: string;
+    search_empty_title: string;
+    search_empty_body: string;
+    search_error: string;
+    /** Se enseña cuando el servidor recortó: hay más gente, hay que precisar. */
+    search_more: string;
+    /** Rótulo de la lista de sugerencias (aria-label del listbox). */
+    search_results_label: string;
+    /** Etiqueta de relación en la fila: por qué no se puede volver a invitar. */
+    search_already_athlete: string;
+    search_already_invited: string;
+    search_self: string;
+    /** Confirmación bajo el campo cuando se ha elegido a alguien de la lista. */
+    picked_label: string;
+    picked_clear: string;
+    /** Aviso cuando lo escrito NO es nadie conocido pero sí un correo: se invita igual. */
+    free_email_hint: string;
   };
   requests: {
     title: string;
@@ -235,10 +326,16 @@ const es: AthletesDict = {
     stat_risk: 'En riesgo',
     stat_risk_hint: 'Carga muy por encima del plan',
     stat_payment: 'Pendiente de pago',
+    col_athlete: 'Atleta',
+    col_signal: 'Qué le pasa',
     card_load: 'Carga 7 días',
     card_load_plan: 'plan',
+    card_load_unit: 'TSS',
+    card_sessions: 'sesiones',
     card_compliance: 'Cumplimiento',
     card_next: 'Próxima',
+    row_message: 'Escribir',
+    row_schedule: 'Programar sesión',
     card_no_next: 'Sin sesiones programadas',
     card_no_next_short: 'Sin plan',
     card_per_month: '/mes',
@@ -316,6 +413,7 @@ const es: AthletesDict = {
     action_assign_plan: 'Asignar plan',
     action_schedule: 'Programar sesión',
     action_report: 'Ver informe',
+    action_invoices: 'Facturas',
   },
   groups: {
     title: 'Grupos',
@@ -372,11 +470,85 @@ const es: AthletesDict = {
     invite: 'Invitar',
     settings: 'Ajustes',
     message_all: 'Mensaje al grupo',
+    message_all_opening: 'Abriendo…',
+    message_all_error: 'No se pudo abrir el muro del grupo. Inténtalo otra vez.',
+    settings_title: 'Ajustes del grupo',
+    settings_subtitle: 'Lo que cambies aquí lo ven todos sus miembros.',
+    settings_name: 'Nombre',
+    settings_description: 'Descripción',
+    settings_description_hint: 'Para qué es el grupo y cómo se entrena en él.',
+    settings_visibility: 'Visibilidad',
+    settings_private: 'Privado',
+    settings_public: 'Público',
+    settings_public_hint: 'Aparece en Descubrir: cualquiera puede pedir entrar.',
+    settings_private_hint: 'No aparece en Descubrir: sólo se entra por invitación.',
+    settings_save: 'Guardar',
+    settings_saving: 'Guardando…',
+    settings_cancel: 'Cancelar',
+    settings_error_name: 'El grupo necesita un nombre.',
+    settings_error_taken: 'Ya tienes otro grupo con ese nombre.',
+    settings_error_forbidden: 'Sólo el propietario del grupo puede cambiar sus ajustes.',
+    settings_error_generic: 'No se pudieron guardar los ajustes. Inténtalo otra vez.',
+    settings_no_changes: 'No has cambiado nada todavía.',
     empty_search: 'Ningún miembro coincide con la búsqueda',
     not_found_title: 'Este grupo ya no existe',
     not_found_body: 'Puede que lo hayan eliminado o que hayas salido de él.',
     error_body: 'No se pudo cargar el grupo.',
     retry: 'Reintentar',
+  },
+  invite: {
+    title: 'Invitar a un deportista',
+    subtitle: 'Le llegará una invitación y entrará en tu roster cuando la acepte.',
+    identifier_label: 'Correo o usuario',
+    identifier_placeholder: 'nombre@correo.com o @usuario',
+    target_label: 'A qué le invitas',
+    target_coaching: 'A entrenar contigo',
+    target_coaching_hint: 'Entra en tu lista de atletas',
+    target_group: 'A un grupo',
+    target_group_hint: 'Entra sólo en ese grupo',
+    group_label: 'Grupo',
+    access_label: 'Qué necesitarás ver',
+    access_hint: 'Lo concede al aceptar, y puede retirártelo cuando quiera.',
+    access_plan: 'Plan',
+    access_plan_hint: 'Programarle sesiones y ver su temporada.',
+    access_activities: 'Actividades',
+    access_activities_hint: 'Ver lo que ha entrenado y cómo lo ejecutó.',
+    access_metrics: 'Métricas',
+    access_metrics_hint: 'Sus umbrales y curvas de rendimiento.',
+    access_health: 'Salud',
+    access_health_hint: 'Su peso, su sueño, su fatiga y sus lesiones.',
+    access_sensitive: 'Dato sensible',
+    landing_hint_coaching:
+      'Al aceptar entra en tu lista de atletas. La temporada la creas tú desde su ficha.',
+    landing_hint_group: 'Al aceptar entra en el grupo y empieza a recibir su muro.',
+    message_label: 'Mensaje (opcional)',
+    message_placeholder: 'Escríbele dos líneas: se lee antes de aceptar.',
+    submit: 'Enviar invitación',
+    submitting: 'Enviando…',
+    cancel: 'Cancelar',
+    close: 'Cerrar',
+    sent_title: 'Invitación enviada',
+    sent_body: 'La verás en Solicitudes, en "Invitaciones enviadas", hasta que conteste.',
+    sent_another: 'Invitar a otro',
+    error_not_found: 'No encontramos a nadie con ese correo o usuario. Revísalo.',
+    error_already_invited: 'Ya le has invitado y todavía no ha contestado.',
+    error_already_member: 'Ya entrena contigo.',
+    error_self: 'Ese eres tú.',
+    error_generic: 'No se pudo enviar la invitación. Inténtalo otra vez.',
+    error_required: 'Escribe un correo o un usuario.',
+    search_hint: 'Escribe un nombre y elige de la lista, o pega un correo entero.',
+    search_loading: 'Buscando…',
+    search_empty_title: 'Nadie con ese nombre',
+    search_empty_body: 'Si tienes su correo entero, escríbelo: le invitamos igual.',
+    search_error: 'No se pudo buscar. Puedes escribir el correo entero y enviar igual.',
+    search_more: 'Hay más gente. Escribe alguna letra más.',
+    search_results_label: 'Personas encontradas',
+    search_already_athlete: 'Ya entrena contigo',
+    search_already_invited: 'Invitación pendiente',
+    search_self: 'Eres tú',
+    picked_label: 'Invitarás a',
+    picked_clear: 'Quitar',
+    free_email_hint: 'No está en TrainingView: le llegará una invitación por correo.',
   },
   requests: {
     title: 'Solicitudes',

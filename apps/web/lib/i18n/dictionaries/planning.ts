@@ -225,7 +225,19 @@ export type PlanningDict = {
       email_label: string;
       email_placeholder: string;
       sports_label: string;
+      /** A QUÉ se le invita: todo mi entrenamiento o una temporada concreta. */
+      target_label: string;
+      target_coaching: string;
+      target_coaching_hint: string;
+      target_season: string;
+      target_season_hint: string;
+      season_label: string;
+      season_none: string;
+      error_season: string;
       access_label: string;
+      /** Lo que pasa al aceptar: sin esto la invitación no dice a dónde lleva. */
+      landing_hint_coaching: string;
+      landing_hint_season: string;
       message_label: string;
       message_placeholder: string;
       cancel: string;
@@ -831,7 +843,19 @@ const es: PlanningDict = {
       email_label: 'Correo del coach',
       email_placeholder: 'nombre@ejemplo.com',
       sports_label: 'Qué quieres que te entrene',
+      target_label: 'A qué le invitas',
+      target_coaching: 'Todo mi entrenamiento',
+      target_coaching_hint: 'Tus temporadas de ahora y las que vengan.',
+      target_season: 'Una temporada',
+      target_season_hint: 'Sólo la que elijas. El resto no las ve.',
+      season_label: 'Temporada',
+      season_none: 'Todavía no tienes ninguna temporada: te entrenará en todas las que crees.',
+      error_season: 'Elige a qué temporada le invitas.',
       access_label: 'Qué podrá ver de ti',
+      landing_hint_coaching:
+        'Al aceptar entrará en tu equipo técnico con estos permisos, sobre todas tus temporadas.',
+      landing_hint_season:
+        'Al aceptar entrará en esa temporada con estos permisos. No verá las demás.',
       message_label: 'Mensaje (opcional)',
       message_placeholder: 'Cuéntale en qué estás y qué buscas.',
       cancel: 'Cancelar',

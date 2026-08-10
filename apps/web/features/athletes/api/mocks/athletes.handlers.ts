@@ -33,6 +33,42 @@ const GROUP_DETAILS: Record<string, { description: string; volumeUnit: string }>
   'grp-fuerza': { description: 'Fuerza aplicada al deporte de resistencia.', volumeUnit: 'min' },
 };
 
+/**
+ * Atleta del roster → cliente de la CARTERA (`business/clients`). Es lo que hace que
+ * "Facturas" en la ficha lleve a LAS FACTURAS DE ESA PERSONA y no al listado entero.
+ *
+ * Existe sólo en el mock y por el mismo motivo que `PARTICIPANT_ALIAS` en mensajería:
+ * las dos fixtures son independientes y tienen que serlo (una feature no importa de
+ * otra, guard B1). En el backend real esta traducción no es una tabla aparte — el
+ * servidor sabe qué cliente hay detrás de un atleta y lo devuelve en `clientId`.
+ *
+ * `ath-elena-cano` se queda FUERA a propósito: un atleta sin cliente de facturación es
+ * un caso real (alguien a quien entrenas gratis o en pruebas) y la ficha tiene que
+ * saber no ofrecer un enlace que llevaría a una lista vacía.
+ */
+const ATHLETE_CLIENT_ALIAS: Record<string, string> = {
+  'ath-ana-serrano': 'cli_001',
+  'ath-javier-martinez': 'cli_010',
+  'ath-lucia-gomez': 'cli_016',
+  'ath-marc-vidal': 'cli_003',
+  'ath-sara-ruiz': 'cli_002',
+  'ath-diego-torres': 'cli_005',
+  'ath-pablo-ruiz': 'cli_007',
+};
+
+/**
+ * Ajustes de grupo guardados con `PATCH athletes/groups/{id}` durante esta sesión.
+ *
+ * En memoria y se pierden al recargar, como corresponde a un mock; lo que NO se pierde
+ * dentro de la sesión es el cambio, que es justo lo que hay que poder comprobar: si el
+ * PATCH devolviera el fixture sin tocar, la pantalla enseñaría el nombre nuevo un
+ * instante y volvería al viejo al refrescar, y el ajuste parecería funcionar sin hacerlo.
+ */
+const groupOverrides: Record<
+  string,
+  { name?: string; description?: string | null; visibility?: string }
+> = {};
+
 const NOMBRES = [
   'Laura Pons',
   'Ana Ribas',
@@ -206,6 +242,30 @@ function fallbackDetail(summary: (typeof athletesFx)['athletes'][number]): Detai
   } as DetailExtras;
 }
 
+/**
+ * Detalle de un grupo con los ajustes de la sesión ya aplicados. Una sola función para
+ * el GET y para la respuesta del PATCH: si cada uno compusiera el suyo, guardar
+ * devolvería una forma y recargar otra.
+ */
+function groupDetail(groupId: string) {
+  const group = groupsFx.groups.find((g) => g.id === groupId);
+  if (!group) return null;
+  const meta = (GROUP_DETAILS as Record<string, { description: string; volumeUnit: string }>)[
+    group.id
+  ] ?? { description: null as unknown as string, volumeUnit: 'km' };
+  const override = groupOverrides[group.id] ?? {};
+  return {
+    ...withDate(group, 'lastActivityAtUtc'),
+    ...(override.name ? { name: override.name } : {}),
+    ...(override.visibility ? { visibility: override.visibility } : {}),
+    description:
+      override.description !== undefined ? override.description : (meta.description ?? null),
+    volumeUnit: meta.volumeUnit,
+    weeklyActivityCount: Math.round(group.memberCount / 3),
+    members: buildMembers(group),
+  };
+}
+
 export const athletesHandlers = [
   // GET athletes → { athletes, stats }
   http.get(`${API}/athletes`, () =>
@@ -231,18 +291,47 @@ export const athletesHandlers = [
   // GET athletes/groups/{id} → detalle con miembros. Va ANTES de `athletes/:athleteId`
   // por el mismo motivo que las otras rutas fijas: el comodín se lo comería.
   http.get(`${API}/athletes/groups/:groupId`, ({ params }) => {
-    const group = groupsFx.groups.find((g) => g.id === params.groupId);
+    const detail = groupDetail(String(params.groupId));
+    if (!detail) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json(detail);
+  }),
+
+  // PATCH athletes/groups/{id} → el grupo YA ACTUALIZADO, entero (ver el contrato).
+  http.patch(`${API}/athletes/groups/:groupId`, async ({ params, request }) => {
+    const groupId = String(params.groupId);
+    const group = groupsFx.groups.find((g) => g.id === groupId);
     if (!group) return new HttpResponse(null, { status: 404 });
-    const meta = (GROUP_DETAILS as Record<string, { description: string; volumeUnit: string }>)[
-      group.id
-    ] ?? { description: null as unknown as string, volumeUnit: 'km' };
-    return HttpResponse.json({
-      ...withDate(group, 'lastActivityAtUtc'),
-      description: meta.description ?? null,
-      volumeUnit: meta.volumeUnit,
-      weeklyActivityCount: Math.round(group.memberCount / 3),
-      members: buildMembers(group),
-    });
+
+    const patch = (await request.json()) as {
+      name?: string;
+      description?: string | null;
+      visibility?: string;
+    };
+
+    // 403 antes que nada: sólo el propietario ajusta el grupo. Un miembro que abre
+    // "Ajustes" no puede renombrarle el club a los demás.
+    if (group.membership !== 'owner') {
+      return HttpResponse.json({ code: 'not_owner' }, { status: 403 });
+    }
+
+    // 409 por nombre repetido: dos grupos tuyos con el mismo nombre son indistinguibles
+    // en el selector de la invitación, que es donde se acaba mandando gente al que no era.
+    const nombre = patch.name?.trim();
+    if (nombre && groupsFx.groups.some((g) => g.id !== groupId && g.name === nombre)) {
+      return HttpResponse.json({ code: 'name_taken' }, { status: 409 });
+    }
+
+    const previo = groupOverrides[groupId] ?? {};
+    groupOverrides[groupId] = {
+      ...previo,
+      ...(nombre ? { name: nombre } : {}),
+      ...(patch.description !== undefined
+        ? { description: patch.description?.trim() || null }
+        : {}),
+      ...(patch.visibility ? { visibility: patch.visibility } : {}),
+    };
+
+    return HttpResponse.json(groupDetail(groupId));
   }),
 
   // POST athletes/requests/{id}/decision → solicitud resuelta
@@ -264,6 +353,11 @@ export const athletesHandlers = [
     if (!summary) return new HttpResponse(null, { status: 404 });
     const extras =
       (athletesFx.details as Record<string, DetailExtras>)[summary.id] ?? fallbackDetail(summary);
-    return HttpResponse.json({ ...summary, ...extras, season: seasonFor(summary) });
+    return HttpResponse.json({
+      ...summary,
+      ...extras,
+      season: seasonFor(summary),
+      clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
+    });
   }),
 ];

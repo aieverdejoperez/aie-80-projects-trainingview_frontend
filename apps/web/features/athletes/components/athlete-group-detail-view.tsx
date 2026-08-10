@@ -21,7 +21,6 @@ import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
   ArrowLeft,
   ChevronDown,
-  ChevronRight,
   Globe,
   Lock,
   MessageCircle,
@@ -30,7 +29,12 @@ import {
   UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { GroupMember, GroupMemberRole } from '../api/contracts/athletes.contract';
+import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
+import type {
+  AthleteDetail,
+  GroupMember,
+  GroupMemberRole,
+} from '../api/contracts/athletes.contract';
 import {
   HEALTH_COLOR,
   complianceLevel,
@@ -42,6 +46,8 @@ import {
 } from '../lib/athlete-health';
 import { AthleteAvatar } from './athlete-avatar';
 import type { AthleteGroupDetailViewProps, MemberSort } from './athlete-group-detail-view-props';
+import { AthleteRecord } from './athlete-record-panel';
+import type { WeekRange } from './athletes-view-props';
 
 type GDict = AthletesDict['group_detail'];
 
@@ -96,7 +102,26 @@ export function AthleteGroupDetailView({
   backHref,
   expandedMemberId,
   athleteHref,
+  memberDetail,
+  memberWeeks,
+  memberWeekCount,
+  isMemberDetailLoading,
+  isMemberWeekLoading,
+  sessionHref,
+  assignPlanHref,
+  scheduleHref,
+  reportHref,
+  invoicesHref,
+  onMessageAthlete,
+  isMessageBusy,
+  messageError,
+  onMessageGroup,
+  isGroupMessageBusy,
+  groupMessageError,
+  onOpenSettings,
+  onChangeMemberWeekCount,
   onToggleMember,
+  onOpenInvite,
   onChangeSort,
   onChangeQuery,
   onRetry,
@@ -182,26 +207,40 @@ export function AthleteGroupDetailView({
           )}
         </div>
 
-        {/* PENDIENTE — las tres acciones del grupo siguen sin destino:
-            · Mensaje al grupo: `POST messaging/threads` ya abre la conversación con UNA
-              persona (buscar-o-crear por participante), pero un hilo de grupo no es lo
-              mismo: su `kind` es `group`, no tiene un participante sino N, y el backend
-              tendría que ligarlo al grupo para que entrar y salir del club cambie
-              quién lo recibe. Falta decidir eso; mandarle el `groupId` al endpoint de
-              hilos 1:1 crearía una conversación con un fantasma llamado como el grupo.
-            · Ajustes: falta `PATCH athletes/groups/{id}` (nombre, deporte,
-              visibilidad, quién puede invitar) — el contrato de grupos es de lectura.
-            · Invitar: mismo hueco que en Solicitudes, `POST athletes/invitations`. */}
+        {/* Las tres acciones del grupo YA tienen destino:
+            · Mensaje al grupo → `POST messaging/threads { groupId }`. El hilo queda
+              LIGADO al grupo (`Thread.groupId`), así que las altas y bajas cambian solas
+              quién lo recibe: no es una lista de destinatarios copiada el día que se abrió.
+            · Ajustes → `PATCH athletes/groups/{id}` (nombre, descripción, visibilidad).
+              Sólo para el propietario: por eso el botón no existe si no lo eres, en vez
+              de existir y contestar 403.
+            · Invitar → `POST athletes/invitations` con el grupo precargado. */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <HeaderAction
             Icon={MessageCircle}
-            label={t.message_all}
+            label={isGroupMessageBusy ? t.message_all_opening : t.message_all}
             eventId="athletes.group.message_all"
+            onClick={onMessageGroup}
+            busy={isGroupMessageBusy}
           />
-          <HeaderAction Icon={Settings} label={t.settings} eventId="athletes.group.settings" />
+          {/* El fallo se dice junto al botón que lo produjo, no en un aviso global. */}
+          {groupMessageError && (
+            <span role="alert" className="text-2xs font-bold text-[color:var(--color-danger)]">
+              {t.message_all_error}
+            </span>
+          )}
+          {onOpenSettings && (
+            <HeaderAction
+              Icon={Settings}
+              label={t.settings}
+              eventId="athletes.group.settings"
+              onClick={onOpenSettings}
+            />
+          )}
           <button
             type="button"
             data-event-id="athletes.group.invite"
+            onClick={onOpenInvite}
             className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
           >
             <UserPlus size={15} strokeWidth={2} />
@@ -275,6 +314,23 @@ export function AthleteGroupDetailView({
               athleteHref={athleteHref}
               onToggleMember={onToggleMember}
               t={t}
+              ficha={{
+                detail: memberDetail,
+                weeks: memberWeeks,
+                weekCount: memberWeekCount,
+                isDetailLoading: isMemberDetailLoading,
+                isWeekLoading: isMemberWeekLoading,
+                detailDict: dict.detail,
+                sessionHref,
+                assignPlanHref,
+                scheduleHref,
+                reportHref,
+                invoicesHref,
+                onMessageAthlete,
+                isMessageBusy,
+                messageError,
+                onChangeWeekCount: onChangeMemberWeekCount,
+              }}
             />
           )}
         </div>
@@ -298,22 +354,40 @@ function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/**
+ * Acción de la cabecera del grupo.
+ *
+ * `onClick` es OBLIGATORIO en el tipo (aunque admita `null`): antes el componente ni
+ * siquiera aceptaba manejador, así que "Mensaje al grupo" y "Ajustes" se pintaban vivos,
+ * se pulsaban, emitían su evento de analítica y no hacían nada. Un botón que no puede
+ * hacer nada se DESHABILITA; nunca se pinta como si pudiera.
+ */
 function HeaderAction({
   Icon,
   label,
   eventId,
+  onClick,
+  busy = false,
 }: {
   Icon: typeof Settings;
   label: string;
   eventId: string;
+  onClick: (() => void) | null;
+  busy?: boolean;
 }) {
   return (
     <button
       type="button"
       data-event-id={eventId}
-      className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+      disabled={!onClick || busy}
+      onClick={() => onClick?.()}
+      className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <Icon size={14} strokeWidth={1.9} />
+      {busy ? (
+        <Spinner size="sm" className="text-[color:var(--color-text-strong)]" />
+      ) : (
+        <Icon size={14} strokeWidth={1.9} />
+      )}
       {label}
     </button>
   );
@@ -344,6 +418,31 @@ function GroupStat({ label, value, tone }: { label: string; value: string; tone?
 const MEMBER_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_120px_140px_140px_24px] md:gap-4';
 
 /**
+ * Todo lo que hace falta para pintar la FICHA COMPLETA de un miembro, en un solo objeto.
+ *
+ * Va junto y no como catorce props sueltas porque es una sola cosa —la ficha del atleta—
+ * y porque así la tabla no tiene que saber qué lleva dentro: sólo pasarla al componente
+ * que la pinta, que es el mismo que usa el roster.
+ */
+interface FichaDeMiembro {
+  detail: AthleteDetail | null;
+  weeks: AthleteWeek[];
+  weekCount: WeekRange;
+  isDetailLoading: boolean;
+  isWeekLoading: boolean;
+  detailDict: AthletesDict['detail'];
+  sessionHref: (sessionId: string) => string;
+  assignPlanHref: (athleteId: string) => string;
+  scheduleHref: (athleteId: string) => string;
+  reportHref: (athleteId: string) => string;
+  invoicesHref: (clientId: string) => string;
+  onMessageAthlete: ((athleteId: string) => void) | null;
+  isMessageBusy: boolean;
+  messageError: boolean;
+  onChangeWeekCount: (count: WeekRange) => void;
+}
+
+/**
  * Tabla real: cabecera de columnas una vez y una fila por miembro. Pulsar una fila
  * despliega BAJO ella la ficha de esa persona —el mismo gesto y el mismo lenguaje que en
  * el roster—, porque un grupo de 42 personas del que solo se ve nombre y volumen no se
@@ -357,6 +456,7 @@ function MembersTable({
   athleteHref,
   onToggleMember,
   t,
+  ficha,
 }: {
   members: GroupMember[];
   unit: string;
@@ -365,6 +465,7 @@ function MembersTable({
   athleteHref: (athleteId: string) => string;
   onToggleMember: (memberId: string) => void;
   t: GDict;
+  ficha: FichaDeMiembro;
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
@@ -461,6 +562,7 @@ function MembersTable({
                   athleteHref={athleteHref}
                   onClose={() => onToggleMember(m.id)}
                   t={t}
+                  ficha={ficha}
                 />
               )}
             </li>
@@ -486,6 +588,7 @@ function MemberRecord({
   athleteHref,
   onClose,
   t,
+  ficha,
 }: {
   member: GroupMember;
   unit: string;
@@ -493,7 +596,51 @@ function MemberRecord({
   athleteHref: (athleteId: string) => string;
   onClose: () => void;
   t: GDict;
+  ficha: FichaDeMiembro;
 }) {
+  /**
+   * SI ES ATLETA TUYO, LA FICHA ENTERA — la misma que el roster y con el mismo componente:
+   * su semana con las sesiones, la temporada, el plan, los pagos y las cuatro acciones.
+   *
+   * Es la misma persona en dos pantallas. Enseñarle aquí media ficha obligaba a saltar al
+   * roster para ver qué le toca el jueves, que es justo lo que se pregunta uno mirando la
+   * tabla de un grupo. Y si el entrenador le añade algo por su cuenta —una sesión suelta,
+   * otra temporada— aparece aquí solo, porque es el mismo dato leído del mismo sitio.
+   */
+  if (member.athleteId) {
+    if (ficha.isDetailLoading || !ficha.detail) {
+      return (
+        <div className="flex min-h-[180px] items-center justify-center border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)]">
+          <Spinner size="md" className="text-[color:var(--color-primary)]" />
+        </div>
+      );
+    }
+    return (
+      <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
+        <AthleteRecord
+          detail={ficha.detail}
+          weeks={ficha.weeks}
+          weekCount={ficha.weekCount}
+          isWeekLoading={ficha.isWeekLoading}
+          now={now}
+          t={ficha.detailDict}
+          sessionHref={ficha.sessionHref}
+          assignPlanHref={ficha.assignPlanHref}
+          scheduleHref={ficha.scheduleHref}
+          reportHref={ficha.reportHref}
+          invoicesHref={ficha.invoicesHref}
+          onMessageAthlete={ficha.onMessageAthlete}
+          isMessageBusy={ficha.isMessageBusy}
+          messageError={ficha.messageError}
+          onClose={onClose}
+          onChangeWeekCount={ficha.onChangeWeekCount}
+        />
+      </div>
+    );
+  }
+
+  // Y si NO entrena contigo, lo que el grupo sí sabe de él y nada más. No se rellena con
+  // una temporada ni unos pagos que no existen.
   const deviation = formatLoadDeviation(member.weeklyLoad, member.plannedLoad);
   const devLevel = loadDeviationLevel(member.weeklyLoad, member.plannedLoad);
   const next = formatNextSession(member.nextSessionAtUtc, now);
@@ -555,20 +702,7 @@ function MemberRecord({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          {member.athleteId ? (
-            <Link
-              href={athleteHref(member.athleteId)}
-              data-event-id="athletes.group.open_athlete"
-              className="flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2 text-2xs font-bold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
-            >
-              {t.view_athlete}
-              <ChevronRight size={13} strokeWidth={2.4} />
-            </Link>
-          ) : (
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
-              {t.external_member}
-            </span>
-          )}
+          <span className="text-2xs text-[color:var(--color-text-muted)]">{t.external_member}</span>
           <button
             type="button"
             onClick={onClose}

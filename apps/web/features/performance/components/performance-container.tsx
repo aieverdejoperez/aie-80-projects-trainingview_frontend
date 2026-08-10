@@ -27,7 +27,7 @@ import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mock
 
 import { usePerformanceQuery } from '../api/queries';
 import { PerformanceView } from './performance-view';
-import type { PerformanceApiSync, PerformanceTabId } from './performance-view-props';
+import type { PerformanceTabId } from './performance-view-props';
 
 export function PerformanceContainer() {
   const [tab, setTab] = useState<PerformanceTabId>('performance');
@@ -37,14 +37,10 @@ export function PerformanceContainer() {
 
   // Contrato GET performance/summary (MSW en dev, backend real con NEXT_PUBLIC_MOCK_API=false).
   // Los params siguen el estado de UI (deporte + período) para que la sincronización sea
-  // coherente cuando se conecte la respuesta real a la vista.
-  const performanceApi = usePerformanceQuery({ sport, period });
-  const apiSync: PerformanceApiSync = performanceApi.isPending
-    ? 'loading'
-    : performanceApi.isError
-      ? 'error'
-      : 'ready';
-  const apiKpiCount = performanceApi.data?.kpis.length ?? 0;
+  // coherente cuando se conecte la respuesta real a la vista. Su estado YA NO se pinta:
+  // la banda «Contrato performance OK · N KPIs» era andamiaje de desarrollo enseñado al
+  // usuario final. La llamada se mantiene porque es el cableado API-ready de la ruta.
+  usePerformanceQuery({ sport, period });
 
   return (
     <>
@@ -53,8 +49,6 @@ export function PerformanceContainer() {
         sport={sport}
         period={period}
         compare={compare}
-        apiSync={apiSync}
-        apiKpiCount={apiKpiCount}
         onTabChange={setTab}
         onSportChange={setSport}
         onPeriodChange={setPeriod}

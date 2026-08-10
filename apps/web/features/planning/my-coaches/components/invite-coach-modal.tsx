@@ -5,16 +5,23 @@
 // Modal canónico (Radix Dialog: focus-trap + Escape + portal automáticos), mismo
 // patrón que delete-season-modal.
 //
-// Pide TRES cosas y no sólo el correo:
+// Pide CUATRO cosas y no sólo el correo:
 //   · a quién              → el correo,
+//   · A QUÉ                → todo tu entrenamiento o UNA temporada concreta,
 //   · para qué             → las disciplinas, que salen del CATÁLOGO real y no de una
 //                            lista escrita a mano (regla del catálogo: el FE no decide
 //                            qué deportes existen),
 //   · con cuánto acceso    → los cuatro permisos, con `salud` APAGADO de salida.
 //
-// Ese último punto es la decisión de diseño que sostiene la pantalla: invitar a
-// alguien no puede significar entregarle tu peso y tu sueño sin haberlo mirado. El
-// permiso más sensible se concede a mano, nunca por omisión.
+// EL DESTINO ES LO QUE FALTABA. Se invitaba indicando deportes, permisos y un mensaje, y
+// la persona invitada no quedaba ligada a nada: al aceptar no había dónde caer. Un atleta
+// con tres temporadas no podía decir cuál iba a entrenar ese coach. Ahora se dice, viaja
+// en el cuerpo (`target`) y el pie del diálogo explica qué pasa al aceptar — porque una
+// invitación que no dice a dónde lleva no es una invitación, es un correo.
+//
+// El acceso es la otra decisión de diseño que sostiene la pantalla: invitar a alguien no
+// puede significar entregarle tu peso y tu sueño sin haberlo mirado. El permiso más
+// sensible se concede a mano, nunca por omisión.
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
@@ -30,6 +37,12 @@ export interface InviteCoachModalProps {
   onOpenChange: (open: boolean) => void;
   submitting: boolean;
   submitError: boolean;
+  /**
+   * Temporadas a las que se puede invitar, ya resueltas por el container. Vienen como
+   * props y no de una query aquí dentro porque el modal es presentación: la lista la pide
+   * el contenedor, que es quien sabe de react-query.
+   */
+  seasons: Array<{ id: string; name: string }>;
   onSubmit: (body: InviteCoachRequest) => void;
 }
 
@@ -48,6 +61,7 @@ export function InviteCoachModal({
   onOpenChange,
   submitting,
   submitError,
+  seasons,
   onSubmit,
 }: InviteCoachModalProps) {
   const t = useDict(PLANNING_DICTIONARIES).my_coaches;
@@ -59,6 +73,8 @@ export function InviteCoachModal({
   const [access, setAccess] = useState<CoachAccess>(DEFAULT_ACCESS);
   const [message, setMessage] = useState('');
   const [touched, setTouched] = useState(false);
+  const [targetKind, setTargetKind] = useState<'coaching' | 'season'>('coaching');
+  const [seasonId, setSeasonId] = useState<string | null>(null);
 
   // Al cerrar se vacía: si no, reabrir el modal enseña la invitación anterior y se
   // acaba enviando dos veces al mismo correo.
@@ -69,18 +85,30 @@ export function InviteCoachModal({
       setAccess(DEFAULT_ACCESS);
       setMessage('');
       setTouched(false);
+      setTargetKind('coaching');
+      setSeasonId(null);
     }
   }, [open]);
 
   const emailError = touched && !EMAIL_RE.test(email.trim()) ? tm.error_email : null;
   const sportsError = touched && selected.length === 0 ? tm.error_sports : null;
+  const destinoIncompleto = targetKind === 'season' && !seasonId;
+  const seasonError = touched && destinoIncompleto ? tm.error_season : null;
 
   function handleSubmit() {
     setTouched(true);
-    if (!EMAIL_RE.test(email.trim()) || selected.length === 0) return;
+    if (!EMAIL_RE.test(email.trim()) || selected.length === 0 || destinoIncompleto) return;
     onSubmit({
       email: email.trim(),
       sports: selected,
+      // El nombre viaja junto al id para que la lista de invitaciones pendientes pueda
+      // decir a qué invitaste sin volver a pedir la lista de temporadas.
+      target: {
+        kind: targetKind,
+        seasonId: targetKind === 'season' ? seasonId : null,
+        seasonName:
+          targetKind === 'season' ? (seasons.find((s) => s.id === seasonId)?.name ?? null) : null,
+      },
       access,
       ...(message.trim() ? { message: message.trim() } : {}),
     });
@@ -131,6 +159,52 @@ export function InviteCoachModal({
               {emailError && (
                 <Text as="p" size="xs" tone="danger">
                   {emailError}
+                </Text>
+              )}
+            </div>
+
+            {/* A QUÉ se invita. Va aquí arriba y no al final porque cambia el
+                significado de todo lo de debajo: los permisos de "una temporada"
+                alcanzan sólo esa temporada. */}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="invite-coach-target">{tm.target_label}</Label>
+              <div id="invite-coach-target" className="grid grid-cols-2 gap-2">
+                <TargetOption
+                  active={targetKind === 'coaching'}
+                  title={tm.target_coaching}
+                  hint={tm.target_coaching_hint}
+                  onClick={() => setTargetKind('coaching')}
+                />
+                <TargetOption
+                  active={targetKind === 'season'}
+                  // Sin temporadas no hay a qué invitar: la opción se apaga en vez de
+                  // abrir un desplegable vacío.
+                  disabled={seasons.length === 0}
+                  title={tm.target_season}
+                  hint={seasons.length === 0 ? tm.season_none : tm.target_season_hint}
+                  onClick={() => {
+                    setTargetKind('season');
+                    if (!seasonId) setSeasonId(seasons[0]?.id ?? null);
+                  }}
+                />
+              </div>
+              {targetKind === 'season' && seasons.length > 0 && (
+                <select
+                  value={seasonId ?? ''}
+                  onChange={(e) => setSeasonId(e.target.value)}
+                  aria-label={tm.season_label}
+                  className="w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-primary)]"
+                >
+                  {seasons.map((season) => (
+                    <option key={season.id} value={season.id}>
+                      {season.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {seasonError && (
+                <Text as="p" size="xs" tone="danger">
+                  {seasonError}
                 </Text>
               )}
             </div>
@@ -193,6 +267,11 @@ export function InviteCoachModal({
                   onToggle={() => setAccess((prev) => ({ ...prev, [row.key]: !prev[row.key] }))}
                 />
               ))}
+              {/* Qué pasa al aceptar. Es la frase que convierte una lista de
+                  interruptores en una consecuencia. */}
+              <Text as="p" size="xs" tone="muted">
+                {targetKind === 'season' ? tm.landing_hint_season : tm.landing_hint_coaching}
+              </Text>
             </fieldset>
 
             <div className="flex flex-col gap-1.5">
@@ -307,6 +386,50 @@ export function AccessToggle({
           {hint}
         </Text>
       </span>
+    </Button>
+  );
+}
+
+/**
+ * Opción de destino de la invitación. Se marca con el BORDE y no con color de fondo,
+ * igual que el destino del diálogo de invitar deportistas: los dos son la misma pregunta
+ * en las dos direcciones y tienen que verse igual.
+ */
+function TargetOption({
+  active,
+  title,
+  hint,
+  disabled,
+  onClick,
+}: {
+  active: boolean;
+  title: string;
+  hint: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      eventId="planning.coaches.invite.target"
+      type="button"
+      variant="ghost"
+      size="md"
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        'h-auto w-full flex-col items-start gap-0.5 rounded-[var(--radius-lg)] border px-3.5 py-2.5 text-left normal-case',
+        active
+          ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-inset)]'
+          : 'border-[color:var(--color-border-soft)]',
+      )}
+    >
+      <Text as="span" size="sm" weight="semibold" tone="strong">
+        {title}
+      </Text>
+      <Text as="span" size="xs" tone="muted" className="font-normal">
+        {hint}
+      </Text>
     </Button>
   );
 }

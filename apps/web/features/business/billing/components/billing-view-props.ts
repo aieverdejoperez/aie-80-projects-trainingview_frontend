@@ -1,4 +1,4 @@
-// @ts-nocheck
+import type { CreateInvoiceRequest } from '../api/contracts/invoice-draft.contract';
 // billing-view-props.ts — contrato visual de la pantalla business/billing (R032).
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin
 // pisar el contrato.
@@ -22,6 +22,20 @@ export interface BillingViewProps {
   /** Crear una factura nueva (delegado al container). */
   onCreate: () => void;
 
+  /**
+   * Cliente por el que viene FILTRADO el listado, o `null` si se ven todas.
+   *
+   * Se llega así desde la ficha de un atleta ("Facturas" → `?client=<clientId>`), y por
+   * eso el filtro tiene que ser VISIBLE y REVERSIBLE: una pantalla que enseña tres
+   * facturas de doce sin decir por qué parece que ha perdido las otras nueve.
+   *
+   * `name` puede ser `null`: si ese cliente no tiene ninguna factura no hay de dónde
+   * sacar su nombre, y la vista no se lo inventa.
+   */
+  clientFilter: { id: string; name: string | null } | null;
+  /** Quitar el filtro de cliente y volver a la cartera entera. */
+  onClearClientFilter: () => void;
+
   /** Factura abierta en el panel de detalle, o null si el panel está cerrado. */
   selectedInvoiceId: string | null;
   /** Abrir (id) o cerrar (null) el panel de detalle. */
@@ -37,3 +51,6 @@ export interface BillingViewProps {
   actionError: boolean;
   onInvoiceAction: (action: InvoiceAction, invoiceId: string) => void;
 }
+
+/** Lo que emite el modal de nueva factura. Es el cuerpo del POST, ya validado por forma. */
+export type NewInvoiceSubmit = CreateInvoiceRequest;

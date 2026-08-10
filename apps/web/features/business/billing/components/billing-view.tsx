@@ -110,6 +110,8 @@ export function BillingView({
   pendingAction,
   actionError,
   onInvoiceAction,
+  clientFilter,
+  onClearClientFilter,
 }: BillingViewProps) {
   const t = useDict(BUSINESS_DICTIONARIES).billing;
   const [filter, setFilter] = useState<InvoiceStatus | null>(null);
@@ -162,12 +164,36 @@ export function BillingView({
         </Button>
       </header>
 
+      {/* El filtro por cliente se declara ARRIBA y con su salida al lado. Viene de otra
+          pantalla (la ficha del atleta), así que quien llega aquí no ha pulsado nada en
+          esta: si no se dice, la lista recortada parece una lista rota. */}
+      {clientFilter && (
+        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-3.5 py-2.5">
+          <Text size="sm" tone="muted">
+            {t.client_filter_label}
+          </Text>
+          <Text size="sm" weight="bold" tone="strong">
+            {clientFilter.name ?? clientFilter.id}
+          </Text>
+          <Button
+            eventId="business.invoices.filter_client_clear"
+            variant="ghost"
+            size="sm"
+            className="ml-auto"
+            onClick={onClearClientFilter}
+            iconLeft={<X size={13} strokeWidth={2.4} />}
+          >
+            {t.client_filter_clear}
+          </Button>
+        </div>
+      )}
+
       {loading ? (
         <BillingSkeleton />
       ) : error ? (
         <Notice>{t.error}</Notice>
       ) : invoices.length === 0 ? (
-        <Notice>{t.empty}</Notice>
+        <Notice>{clientFilter ? t.empty_client : t.empty}</Notice>
       ) : (
         <>
           <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] sm:grid-cols-3">

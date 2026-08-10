@@ -11,17 +11,36 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   type BusinessClient,
   type BusinessClientsResponse,
+  type CreateClientRequest,
   type UpdateClientRequest,
+  createBusinessClient,
   getBusinessClient,
   getBusinessClients,
   updateBusinessClient,
 } from '../contracts/business-clients.contract';
 
+/** Clave del listado. Exportada para invalidarla tras un alta o un cambio de estado. */
+export const BUSINESS_CLIENTS_QUERY_KEY = ['business', 'clients', 'list'] as const;
+
 export function useBusinessClientsQuery() {
   return useQuery<BusinessClientsResponse>({
-    queryKey: ['business', 'clients', 'list'],
+    queryKey: BUSINESS_CLIENTS_QUERY_KEY,
     queryFn: getBusinessClients,
     staleTime: 30 * 1000,
+  });
+}
+
+export interface UseCreateClientMutationOptions {
+  onSuccess?: (data: BusinessClient) => void;
+  onError?: (error: unknown) => void;
+}
+
+/** POST — alta de cliente. Nace `lead`: el estado no se elige (ver contrato). */
+export function useCreateClientMutation(options: UseCreateClientMutationOptions = {}) {
+  return useMutation<BusinessClient, unknown, CreateClientRequest>({
+    mutationFn: (input) => createBusinessClient(input),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
   });
 }
 

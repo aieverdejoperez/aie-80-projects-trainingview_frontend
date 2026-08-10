@@ -16,5 +16,7 @@ export interface AthleteRequestsViewProps {
   now: Date;
   onAccept: (requestId: string) => void;
   onReject: (requestId: string) => void;
+  /** Abre el diálogo de invitación. Los tres botones de "invitar" son el mismo gesto. */
+  onOpenInvite: () => void;
   onRetry: () => void;
 }

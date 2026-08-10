@@ -66,6 +66,42 @@ export function railTint(sportColor: string, depth: number): string {
   return `color-mix(in oklch, ${sportColor} ${pct}%, transparent)`;
 }
 
+/** La chapa de una zona. Aquí y no suelta por ahí: la pintan la línea y el resumen. */
+function ZoneChip({ zone, color }: { zone: string; color?: string }) {
+  return (
+    <span
+      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
+      style={{ backgroundColor: color }}
+    >
+      {zone}
+    </span>
+  );
+}
+
+/** Los datos de una línea en el orden en que se pintan. Para `title` y lectores de pantalla. */
+function textoDe(line: WorkLineVM): string {
+  return [line.amount, line.note, line.zone, line.rest, line.pace].filter(Boolean).join(' ');
+}
+
+/**
+ * Las zonas que tocan unas variaciones, sin repetir y en orden de aparición.
+ *
+ * Es lo que queda de una variación cuando se minimiza: `1º-4º Z1 d./10"` en una tira no es
+ * un dato, es una fila de tabla metida donde no cabe. La zona sí: dice lo duro que es el
+ * bloque, que es lo único que se le pide a un resumen.
+ */
+function zonasDistintas(variants: ReadonlyArray<WorkLineVM>): (WorkLineVM & { zone: string })[] {
+  const vistas = new Set<string>();
+  const out: (WorkLineVM & { zone: string })[] = [];
+  for (const variant of variants) {
+    const { zone } = variant;
+    if (!zone || vistas.has(zone)) continue;
+    vistas.add(zone);
+    out.push({ ...variant, zone });
+  }
+  return out;
+}
+
 /** Separador entre datos de una fila. Aparece por hueco existente, no por formato fijo. */
 export function WorkSep() {
   return (
@@ -95,14 +131,7 @@ export function WorkLine({
   const wrap = (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) =>
     renderChip ? renderChip(field, node) : node;
 
-  const zoneChip = line.zone ? (
-    <span
-      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
-      style={{ backgroundColor: line.zoneColor }}
-    >
-      {line.zone}
-    </span>
-  ) : null;
+  const zoneChip = line.zone ? <ZoneChip zone={line.zone} color={line.zoneColor} /> : null;
 
   const tail: { key: string; node: ReactNode }[] = [];
   if (line.note) {
@@ -131,7 +160,11 @@ export function WorkLine({
     });
   }
 
-  if (line.pace) {
+  // El ritmo objetivo NO va en el minimizado. Es el dato más fino de la línea y en una tira
+  // de tres series seguidas son tres cifras casi idénticas (1'40/100, 1'35/100, 1'30/100)
+  // que se leen como ruido: ocupan el ancho que necesita la estructura y no dicen nada que
+  // no diga ya la zona. Se ve al desplegar, que es donde se ajusta.
+  if (line.pace && !dense) {
     tail.push({
       key: 'pace',
       node: (
@@ -217,20 +250,78 @@ export function RepeatRail({
   );
 }
 
-/** Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida. */
+/**
+ * Serie: su línea y, si las tiene, las variantes por repetición en su caja hundida.
+ *
+ * `dense` es la MISMA serie encogida para un resumen de una línea (el bloque minimizado del
+ * editor): mismas piezas, mismo orden y la misma caja hundida para las variantes; sólo se
+ * van los 16 px de sangría y el centrado vertical, que existen para llenar el alto de una
+ * fila del árbol desplegado y en una tira dejarían un hueco enorme.
+ *
+ * Es OPT-IN: quien no lo pasa —la Biblioteca y el árbol desplegado del editor— renderiza
+ * exactamente lo de antes, byte por byte.
+ */
 export function WorkSet({
   set,
   variants,
   renderChip,
+  renderVariantChip,
+  dense = false,
 }: {
   set: WorkLineVM;
   variants?: WorkLineVM[];
   renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
+  /**
+   * Lo mismo que `renderChip`, pero POR VARIANTE — la recibe como primer argumento.
+   *
+   * Sin él, el editor aplicaba a las cuatro variaciones el disparador de la SERIE que las
+   * contiene: pulsar la zona de `1º-4º` abría (o no abría) el editor de la serie, nunca el
+   * de esa variación. Es opt-in: quien no lo pasa —la Biblioteca— sigue pintando las
+   * variantes como texto plano, exactamente igual que antes.
+   */
+  renderVariantChip?: (
+    variant: WorkLineVM,
+    field: 'amount' | 'note' | 'zone' | 'rest',
+    node: ReactNode,
+  ) => ReactNode;
+  dense?: boolean;
 }) {
   // Un nodo que solo agrupa (su volumen vive en la cabecera del bloque) no tiene nada
   // que decir en su propia línea. Pintarla igual dejaba una franja gris vacía encima
   // de las variantes, que es lo que se veía en "Bloque principal".
   const hasOwnLine = Boolean(set.amount || set.note || set.zone || set.rest);
+
+  // MINIMIZADO: las variaciones COLAPSAN a las zonas que tocan; no se pintan como filas.
+  //
+  // Es lo que hacía ilegible tanto la tira de la sesión como la cabecera de un bloque
+  // cerrado: una caja hundida de cuatro filas —el enunciado, y `1º-4º Z1 d./10"`,
+  // `5º-10º Z2 d./20"`, `11º-12º Z3 d./30"`— incrustada en mitad de una línea. La fila
+  // pasaba a medir cinco renglones, empujaba fuera todo lo que venía detrás y la cabecera
+  // "de una línea" del bloque acababa siendo más alta que el bloque desplegado. Un resumen
+  // que enseña lo mismo que el detalle no resume: duplica.
+  //
+  // `12×100m Z1 Z2 Z3` dice cuánto y cómo de duro, que es la pregunta de un minimizado. El
+  // reparto exacto por repetición está a un clic —el bloque despliega— y entero en el
+  // `title`, así que no se pierde nada por el camino: se aparta.
+  //
+  // Si NINGUNA variación trae zona no hay nada a lo que colapsar (son texto: "Impares
+  // Estilos / Pares Crol"), y ahí la caja sí se gana su sitio: se cae al render de siempre.
+  const zonas = dense && variants ? zonasDistintas(variants) : [];
+  if (zonas.length > 0) {
+    return (
+      <span
+        className="flex min-w-0 items-center gap-[7px]"
+        title={[set, ...(variants ?? [])].map(textoDe).filter(Boolean).join(' + ')}
+      >
+        {hasOwnLine && <WorkLine line={set} dense renderChip={renderChip} />}
+        <span className="flex shrink-0 items-center gap-[3px]">
+          {zonas.map((variant) => (
+            <ZoneChip key={variant.id} zone={variant.zone} color={variant.zoneColor} />
+          ))}
+        </span>
+      </span>
+    );
+  }
 
   return (
     // 16 px de sangría, que es la del Figma: con 10 la cifra se pegaba al carril y las dos
@@ -240,12 +331,31 @@ export function WorkSet({
     // —chapa, hueco y descanso— y la línea 16, así que arrimada arriba dejaba 33 px de
     // vacío debajo y la fila parecía cortada por la mitad. En el Figma las filas simples
     // llevan el mismo aire arriba que abajo: 7 px y 7 px en la de 30, 15 y 15 en la de 46.
-    <div className="flex h-full min-w-0 flex-col justify-center gap-1.5 px-4 py-1">
-      {hasOwnLine && <WorkLine line={set} renderChip={renderChip} />}
+    <div
+      className={cn(
+        'flex min-w-0 flex-col',
+        dense ? 'gap-1' : 'h-full justify-center gap-1.5 px-4 py-1',
+      )}
+    >
+      {hasOwnLine && <WorkLine line={set} dense={dense} renderChip={renderChip} />}
       {variants && variants.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-1 rounded-[6px] bg-[color:var(--color-surface-inset)] py-1.5 pl-[30px] pr-2">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col rounded-[6px] bg-[color:var(--color-surface-inset)]',
+            dense ? 'gap-0.5 px-1.5 py-1' : 'gap-1 py-1.5 pl-[30px] pr-2',
+          )}
+        >
           {variants.map((variant) => (
-            <WorkLine key={variant.id} line={variant} renderChip={renderChip} />
+            <WorkLine
+              key={variant.id}
+              line={variant}
+              dense={dense}
+              renderChip={
+                renderVariantChip
+                  ? (field, node) => renderVariantChip(variant, field, node)
+                  : renderChip
+              }
+            />
           ))}
         </div>
       )}

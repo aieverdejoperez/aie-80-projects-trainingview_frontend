@@ -344,6 +344,21 @@ export const SETTINGS_NAV: NavLeaf[] = [
     rId: 'R047',
   },
   {
+    /**
+     * Integraciones va SEGUNDA, justo detrás del perfil, y no enterrada entre suscripción
+     * y preferencias como estaba. Aquí se conectan el reloj, el potenciómetro y las
+     * plataformas de las que sale TODO el dato de entrenamiento: si esto no está
+     * enchufado, media app no tiene nada que enseñar. Es lo primero que se toca al abrir
+     * la cuenta y lo primero que se revisa cuando dejan de entrar actividades, así que
+     * era el ajuste con más tráfico en el sitio menos visible de la lista.
+     */
+    id: 'integraciones',
+    label: 'Integraciones',
+    icon: 'plug',
+    route: ROUTES.app.settings.integrations(),
+    rId: 'R050',
+  },
+  {
     id: 'seguridad',
     label: 'Seguridad',
     icon: 'shield',
@@ -363,13 +378,6 @@ export const SETTINGS_NAV: NavLeaf[] = [
     icon: 'bell',
     route: ROUTES.app.settings.notifications(),
     rId: 'R049',
-  },
-  {
-    id: 'integraciones',
-    label: 'Integraciones',
-    icon: 'plug',
-    route: ROUTES.app.settings.integrations(),
-    rId: 'R050',
   },
   {
     id: 'suscripcion',

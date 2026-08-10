@@ -5,8 +5,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  type AthleteInvitationDraftInput,
+  sendAthleteInvitation,
+} from '../contracts/athlete-invitations.contract';
+import {
   type AthleteDetail,
   type AthleteGroupDetail,
+  type AthleteGroupUpdate,
   type AthleteGroupsResponse,
   type AthleteListResponse,
   type AthleteRequestsResponse,
@@ -17,6 +22,7 @@ import {
   getAthleteGroups,
   getAthleteRequests,
   getAthletes,
+  updateAthleteGroup,
 } from '../contracts/athletes.contract';
 
 /** Raíz de claves: invalida roster, grupos y solicitudes de un golpe. */
@@ -69,6 +75,41 @@ export function useAthleteRequestsQuery() {
     queryKey: [...ATHLETES_QUERY_KEY, 'requests'],
     queryFn: getAthleteRequests,
     staleTime: ROSTER_STALE_TIME,
+  });
+}
+
+/**
+ * Invitar a un deportista. Al resolverse invalida TODO el namespace: la invitación aparece
+ * en "Invitaciones enviadas" y el contador de la sub-navegación sube, así que refrescar
+ * sólo una de las dos listas dejaría a la otra mintiendo.
+ */
+export function useSendAthleteInvitationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (draft: AthleteInvitationDraftInput) => sendAthleteInvitation(draft),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ATHLETES_QUERY_KEY });
+    },
+  });
+}
+
+/**
+ * Ajustes del grupo (`PATCH athletes/groups/{id}`).
+ *
+ * Escribe la respuesta DIRECTAMENTE en la caché del detalle además de invalidar: el
+ * servidor ya ha devuelto el grupo entero y actualizado, así que esperar a que llegue el
+ * refetch sólo produce un parpadeo en el que la cabecera enseña el nombre viejo. La
+ * invalidación de la raíz sigue porque la REJILLA de grupos también lo enseña.
+ */
+export function useUpdateAthleteGroupMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ groupId, patch }: { groupId: string; patch: AthleteGroupUpdate }) =>
+      updateAthleteGroup(groupId, patch),
+    onSuccess: (group) => {
+      queryClient.setQueryData([...ATHLETES_QUERY_KEY, 'group', group.id], group);
+      void queryClient.invalidateQueries({ queryKey: ATHLETES_QUERY_KEY });
+    },
   });
 }
 

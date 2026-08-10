@@ -18,14 +18,7 @@
 import type { AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { cn } from '@/lib/utils/cn';
 import { SessionCard, SessionDayColumn, Spinner } from '@/shared/ui';
-import {
-  CalendarPlus,
-  ChevronRight,
-  ClipboardList,
-  Flag,
-  LineChart,
-  MessageCircle,
-} from 'lucide-react';
+import { CalendarPlus, ChevronRight, Flag, LineChart, MessageCircle, Receipt } from 'lucide-react';
 import Link from 'next/link';
 import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
 
@@ -62,6 +55,7 @@ export function AthleteRecord({
   assignPlanHref,
   scheduleHref,
   reportHref,
+  invoicesHref,
   onMessageAthlete,
   isMessageBusy,
   messageError,
@@ -78,6 +72,8 @@ export function AthleteRecord({
   assignPlanHref: (athleteId: string) => string;
   scheduleHref: (athleteId: string) => string;
   reportHref: (athleteId: string) => string;
+  /** Facturación filtrada por el cliente de este atleta. Ver `lib/athlete-links.ts`. */
+  invoicesHref: (clientId: string) => string;
   onMessageAthlete: ((athleteId: string) => void) | null;
   isMessageBusy: boolean;
   messageError: boolean;
@@ -107,13 +103,14 @@ export function AthleteRecord({
         </div>
       </div>
 
+      {/* LA FILA DE ACCIONES SÓLO LLEVA LO QUE NO ESTÁ YA A LA VISTA.
+          Se cayó "Asignar plan": apuntaba EXACTAMENTE al mismo sitio que el enlace del
+          bloque Temporada ("Ver plan" / "Crear temporada"), a treinta píxeles de aquí.
+          Dos botones al mismo destino en el mismo panel no dan dos caminos, dan una duda.
+          Y se añadió "Facturas", que era lo único de esta persona a lo que no se llegaba
+          desde ningún sitio: la ficha enseña sus últimos cobros, pero sus FACTURAS
+          —con número, base, IVA y retención— viven en Facturación. */}
       <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--color-border)] pt-3">
-        <RecordLink
-          Icon={ClipboardList}
-          label={t.action_assign_plan}
-          eventId="athletes.detail.assign_plan"
-          href={assignPlanHref(detail.id)}
-        />
         <RecordLink
           Icon={CalendarPlus}
           label={t.action_schedule}
@@ -126,6 +123,17 @@ export function AthleteRecord({
           eventId="athletes.detail.report"
           href={reportHref(detail.id)}
         />
+        {/* Sin cliente de facturación no hay facturas que enseñar, así que no se pinta un
+            enlace que llevaría a una lista vacía. Es un caso real: a alguien se le puede
+            entrenar sin cobrarle. */}
+        {detail.clientId && (
+          <RecordLink
+            Icon={Receipt}
+            label={t.action_invoices}
+            eventId="athletes.detail.invoices"
+            href={invoicesHref(detail.clientId)}
+          />
+        )}
         <button
           type="button"
           data-event-id="athletes.detail.message"
@@ -499,7 +507,7 @@ function RecordLink({
   eventId,
   href,
 }: {
-  Icon: typeof ClipboardList;
+  Icon: typeof CalendarPlus;
   label: string;
   eventId: string;
   href: string;

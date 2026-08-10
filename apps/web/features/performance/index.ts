@@ -11,7 +11,6 @@ export * from './api/queries';
 // Capa UI (split view/container): el view es puro (B8); el container cablea el
 // contrato performance. El page renderiza el container.
 export type {
-  PerformanceApiSync,
   PerformanceTabId,
   PerformanceViewProps,
 } from './components/performance-view-props';

@@ -16,11 +16,15 @@ import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { V6ExerciseNode } from '@/lib/data/session-editor-types';
 import { computeTotalMeters, formatMeters } from '@/lib/data/session-volume';
 import { zoneDistribution } from '@/lib/data/session-zones';
+import { defaultSportColor } from '@/shared/sports-catalog';
 import { useMemo } from 'react';
 import { StructureSummary, summaryText } from './session-structure-summary';
 
 export function SessionZoneBar() {
   const blocks = useSessionEditorStore((s) => s.draft.blocks);
+  // El carril de un grupo va teñido con el color del DEPORTE, igual que en la Biblioteca y
+  // que en el árbol desplegado. Sin esto salía lima, que es el acento de marca y no un dato.
+  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
 
   const { nodes, metres, shares, unzoned } = useMemo(() => {
     const nodes = blocks.flatMap((b) => (b.nodes ?? []) as ReadonlyArray<V6ExerciseNode>);
@@ -38,19 +42,17 @@ export function SessionZoneBar() {
   if (!summary) return null;
 
   return (
-    <div
-      data-component-id="CMP-R012.C001-EDITOR-ZoneBar"
-      className="flex shrink-0 flex-col overflow-hidden"
-    >
+    <div data-component-id="CMP-R012.C001-EDITOR-ZoneBar" className="flex shrink-0 flex-col">
       <div
         role="img"
         aria-label={`Resumen de la estructura: ${summary}. Total ${formatMeters(metres)}`}
-        className="flex h-[34px] items-center gap-3 px-1"
+        // `min-h` y no `h`: la tira ENVUELVE. Con alto fijo de 34 px y `overflow-x-auto` con
+        // la barra oculta, la estructura de la sesión se cortaba a media palabra —terminaba
+        // literalmente en "Su"— y el resto quedaba tras un scroll invisible e inalcanzable
+        // con teclado. Aquí no sobra nada que recortar: es LA sesión.
+        className="flex min-h-[34px] items-center gap-3 px-1 py-1"
       >
-        <StructureSummary
-          nodes={nodes}
-          className="flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        />
+        <StructureSummary nodes={nodes} sportColor={sportColor} className="flex-1" />
 
         <span className="shrink-0 text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
           {formatMeters(metres)}

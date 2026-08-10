@@ -11,6 +11,7 @@
 //   GET athletes/groups     → { groups: AthleteGroup[] }
 //   GET athletes/groups/{id}→ AthleteGroupDetail
 //   GET athletes/requests   → { incoming: AthleteRequest[], sent: AthleteRequest[] }
+//   PATCH athletes/groups/{id} → AthleteGroupDetail (ajustes del grupo)
 //
 // Decisiones de forma que NO son cosméticas:
 //
@@ -35,6 +36,7 @@
 // todos los objetos `.strict()`, camelCase end-to-end, fechas ISO 8601 con offset.
 
 import { apiClient } from '@/lib/api/client';
+import { AccessScopeSchema } from '@/shared/permissions';
 import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
@@ -158,6 +160,25 @@ export type AthleteSeason = z.infer<typeof AthleteSeasonSchema>;
 
 export const AthleteDetailSchema = AthleteSummarySchema.extend({
   season: AthleteSeasonSchema.nullable(),
+  /**
+   * Cliente de la CARTERA (`business/clients`) que corresponde a este atleta, o `null`
+   * si todavía no se le ha dado de alta como cliente (un atleta de prueba, o alguien a
+   * quien entrenas gratis).
+   *
+   * POR QUÉ ESTE CAMPO Y NO UNA LISTA DE FACTURAS AQUÍ. La ficha ya enseña los últimos
+   * cobros (`payments`), que es contexto; sus FACTURAS —documentos con número, base,
+   * IVA y retención— son de Facturación y no se duplican en el roster. Lo único que
+   * hace falta desde aquí es poder ABRIR Facturación filtrada por esta persona, y para
+   * eso basta el id del cliente. Ver `invoicesHref` en `lib/athlete-links.ts`.
+   *
+   * Es también la única forma de cruzar las dos mitades del producto sin que una
+   * feature importe de otra (regla B1): el enlace es una URL, no un import.
+   *
+   * ⚠️ BACKEND: hoy `GET athletes/{id}` no existe y el AppApi tampoco expone
+   * `business/clients`. Cuando existan, la relación atleta↔cliente la resuelve el
+   * servidor: el frontend NO puede cruzarlos por nombre (hay dos Marc Ferrer).
+   */
+  clientId: z.string().min(1).nullable(),
   monthlySessions: z.number().int().nonnegative(),
   streakDays: z.number().int().nonnegative(),
   /** Ingresos acumulados de este atleta, en céntimos. */
@@ -312,6 +333,28 @@ export const AthleteRequestSchema = z
     mutuals: z.array(MutualContactSchema).default([]),
     /** Señal de actividad ya formateada: "12 actividades · últimos 30 días". */
     activityLabel: z.string().nullable().default(null),
+    /**
+     * QUÉ ACCESO SE CONCEDE AL ACEPTAR. Es lo que faltaba: hasta ahora aceptar una
+     * solicitud te dejaba dentro del roster de alguien sin que en ningún momento se
+     * dijera qué iba a poder ver de ti. Se pinta junto al botón de aceptar, porque
+     * aceptar ES el consentimiento.
+     *
+     * Al aceptar, el servidor crea la concesión correspondiente (`POST access/grants`,
+     * `origin: 'request'` o `'invitation'`, `originRef` = el id de esta solicitud) y a
+     * partir de ahí se puede recortar o retirar desde la pantalla de permisos.
+     *
+     * `.default([])` para que las solicitudes antiguas del backend sigan parseando: una
+     * lista vacía significa "no pide nada", que es más seguro que suponer.
+     */
+    requestedScopes: z.array(AccessScopeSchema).default([]),
+    /**
+     * Caducidad de la solicitud/invitación. `null` = no caduca.
+     *
+     * Se declara aunque hoy no lo mande nadie porque el hecho de que HOY NO CADUQUEN es
+     * justamente el problema: una invitación pendiente desde hace ocho meses sigue siendo
+     * una puerta abierta, y sin el campo la pantalla ni siquiera puede decirlo.
+     */
+    expiresAtUtc: z.string().datetime({ offset: true }).nullable().default(null),
   })
   .strict();
 export type AthleteRequest = z.infer<typeof AthleteRequestSchema>;
@@ -356,7 +399,78 @@ export async function getAthleteRequests(): Promise<AthleteRequestsResponse> {
 export const RequestDecisionSchema = z.object({ decision: z.enum(['accept', 'reject']) }).strict();
 export type RequestDecision = z.infer<typeof RequestDecisionSchema>;
 
-/** POST athletes/requests/{id}/decision → resuelve una solicitud entrante. */
+/**
+ * Cuerpo de `PATCH athletes/groups/{id}` — LOS AJUSTES DEL GRUPO.
+ *
+ * Existe porque el botón "Ajustes" del detalle de grupo no hacía nada: el contrato de
+ * grupos era de sólo lectura, así que un grupo mal nombrado o abierto por error se
+ * quedaba así para siempre.
+ *
+ * PATCH y no PUT, y todos los campos opcionales: la pantalla manda SÓLO lo que ha
+ * cambiado. Con un PUT, guardar el nombre obligaría a reenviar la visibilidad, y dos
+ * pestañas abiertas se pisarían el ajuste que la otra acaba de tocar.
+ *
+ * QUÉ NO SE PUEDE CAMBIAR AQUÍ, y no es un olvido:
+ *  · `sport` — el deporte define la unidad de volumen del grupo (`volumeUnit`) y las
+ *    cifras ya registradas. Cambiarlo convertiría 420 km en 420 m sin avisar a nadie.
+ *    Si hace falta, es otra operación (migración), no un campo de un formulario.
+ *  · `membership` / `memberCount` — son consecuencia de quién entra y sale, no un
+ *    valor que el propietario declare.
+ *
+ * `description` es `nullable`: vaciar la descripción es un cambio legítimo y se manda
+ * como `null`, nunca como cadena vacía (si no, el grupo acaba con una descripción que
+ * ocupa sitio y no dice nada).
+ */
+export const AthleteGroupUpdateSchema = z
+  .object({
+    name: z.string().min(1).max(80).optional(),
+    description: z.string().max(280).nullable().optional(),
+    visibility: GroupVisibilitySchema.optional(),
+  })
+  .strict()
+  .refine((patch) => Object.keys(patch).length > 0, {
+    message: 'Un PATCH sin cambios no es una petición: no se manda',
+  });
+export type AthleteGroupUpdate = z.infer<typeof AthleteGroupUpdateSchema>;
+
+/**
+ * PATCH athletes/groups/{id} → el grupo YA ACTUALIZADO, entero.
+ *
+ * Devuelve el detalle completo y no un 204: la pantalla que acaba de guardar es la que
+ * enseña el grupo, y con un 204 tendría que volver a pedirlo o —peor— fusionar el
+ * parche a mano contra lo que tenía en caché y arriesgarse a divergir del servidor.
+ *
+ * Códigos: 200 · 403 si no eres propietario · 404 si el grupo no existe ·
+ * 409 si el nombre choca con otro grupo tuyo.
+ */
+export async function updateAthleteGroup(
+  groupId: string,
+  patch: AthleteGroupUpdate,
+): Promise<AthleteGroupDetail> {
+  const response = await apiClient
+    .patch(`athletes/groups/${groupId}`, { json: AthleteGroupUpdateSchema.parse(patch) })
+    .json();
+  return AthleteGroupDetailSchema.parse(response);
+}
+
+/**
+ * POST athletes/requests/{id}/decision → resuelve una solicitud entrante.
+ *
+ * QUÉ PASA AL ACEPTAR — lo decide `target` y por eso `target` no es decorativo:
+ *
+ *  · `target.kind = 'group'` → la persona ENTRA en `target.groupId`. Sube
+ *    `memberCount`, aparece en la tabla de miembros y, si el hilo del grupo existe
+ *    (`POST messaging/threads {groupId}`), pasa a recibirlo. No entra en tu roster:
+ *    compartir grupo no es entrenar contigo.
+ *  · `target.kind = 'coaching'` → entra en TU ROSTER (`GET athletes`) con
+ *    `status: 'active'` y SIN temporada (`season: null`).
+ *
+ * LO QUE NO HACE, y es deliberado: aceptar **no crea temporada ni asigna plan**. Una
+ * temporada tiene fechas, objetivo y modelo de periodización, y esas cuatro decisiones
+ * son del entrenador, no de un botón de "Aceptar". Por eso la ficha del atleta trata
+ * `season: null` como un estado de primera clase con su propia salida ("Crear
+ * temporada"): el destino existe desde el minuto uno aunque esté vacío.
+ */
 export async function decideAthleteRequest(
   requestId: string,
   decision: RequestDecision,

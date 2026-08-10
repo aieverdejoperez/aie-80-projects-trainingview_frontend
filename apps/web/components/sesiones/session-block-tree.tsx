@@ -27,6 +27,10 @@ import * as Popover from '@radix-ui/react-popover';
 import { Layers, Repeat, Sparkles, StickyNote, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { forwardRef, useState } from 'react';
+// ¿Qué hijo es una VARIACIÓN por repetición y cuál es estructura? La regla vive en
+// `session-structure-summary` y se importa: con una copia local, el mismo nodo salía como
+// fila propia con el bloque abierto y como variante con el bloque minimizado.
+import { splitVariantChildren } from './session-structure-summary';
 
 /**
  * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
@@ -684,9 +688,74 @@ function toWorkLine(node: V6ExerciseNode): WorkLineVM {
   };
 }
 
-/** ¿Este nodo es una VARIACIÓN por repetición? Van en la caja hundida de su serie. */
-function isVariant(node: V6ExerciseNode): boolean {
-  return node.kind === 'info' || Boolean(node.text?.startsWith('['));
+/**
+ * Una serie con SUS variaciones, en la caja hundida de `WorkSet`, y cada dato editable donde
+ * está: la línea edita el nodo, y cada variación edita el suyo.
+ *
+ * Vive suelto y EXPORTADO porque lo necesitan dos sitios: el árbol desplegado y la tarjeta
+ * del bloque, cuyo nodo raíz se promueve a la cabecera. La tarjeta bajaba las variaciones de
+ * ese raíz al cuerpo como nodos de primer nivel y ahí ya no eran variaciones de nada: cada
+ * una abría su propia tarjeta con su marco y su carril vacío —cuatro marcos para un solo
+ * bloque— y el `12×100m` del que dependen no aparecía por ningún lado.
+ */
+export function NodeWorkSet({
+  blockId,
+  node,
+  withOwnLine = true,
+}: {
+  blockId: string;
+  node: V6ExerciseNode;
+  /** `false` cuando la línea del nodo ya la pinta quien llama (la cabecera del bloque). */
+  withOwnLine?: boolean;
+}) {
+  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
+  const { variants } = splitVariantChildren(node);
+
+  /**
+   * Editar sigue siendo POR DATO: cada trozo de la línea se envuelve en su disparador y
+   * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
+   * y se edita como antes; no se pierde ni una capacidad.
+   *
+   * `amount` y `note` todavía no tienen editor propio, así que se pintan planos: mejor
+   * eso que un botón que abre un desplegable vacío.
+   */
+  const chipDe =
+    (target: V6ExerciseNode) =>
+    (field: 'amount' | 'note' | 'zone' | 'rest', contenido: ReactNode) => {
+      const setField = (patch: Partial<V6ExerciseNode>) =>
+        updateNodeField(blockId, target.id, patch);
+      if (field === 'zone' && target.zone) {
+        return (
+          <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+            <ZoneEditor current={target.zone} onChange={(v) => setField({ zone: v })} />
+          </EditPopover>
+        );
+      }
+      if (field === 'rest' && target.rest) {
+        return (
+          <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
+            <RestEditor current={target.rest} onChange={(v) => setField({ rest: v })} />
+          </EditPopover>
+        );
+      }
+      return contenido;
+    };
+
+  // La clave de ruta identifica a la variante que se está pintando: el `id` de la línea es
+  // lo único que `renderVariantChip` recibe de vuelta, así que tiene que llevar a su nodo.
+  const porClave = new Map(variants.map((v) => [v.key, v.node]));
+
+  return (
+    <WorkSet
+      set={withOwnLine ? toWorkLine(node) : { id: `${node.id}-variaciones`, amount: '' }}
+      variants={variants.map((v) => ({ ...toWorkLine(v.node), id: v.key }))}
+      renderChip={withOwnLine ? chipDe(node) : undefined}
+      renderVariantChip={(linea, field, contenido) => {
+        const target = porClave.get(linea.id);
+        return target ? chipDe(target)(field, contenido) : contenido;
+      }}
+    />
+  );
 }
 
 /**
@@ -708,39 +777,10 @@ function TreeNode({
   depth: number;
   sportColor: string;
 }) {
-  const hijos = node.children ?? [];
-  const variantes = hijos.filter(isVariant);
-  const bloques = hijos.filter((c) => !isVariant(c));
+  // El reparto entre VARIACIONES y estructura sale de `splitVariantChildren`: una regla,
+  // una función pura, compartida con el resumen minimizado y con la tarjeta del bloque.
+  const { variants: variantes, blocks: bloques } = splitVariantChildren(node);
   const repite = Boolean(node.multiplier);
-
-  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
-  const setField = (patch: Partial<V6ExerciseNode>) => updateNodeField(blockId, node.id, patch);
-
-  /**
-   * Editar sigue siendo POR DATO: cada trozo de la línea se envuelve en su disparador y
-   * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
-   * y se edita como antes; no se pierde ni una capacidad.
-   *
-   * `amount` y `note` todavía no tienen editor propio, así que se pintan planos: mejor
-   * eso que un botón que abre un desplegable vacío.
-   */
-  const renderChip = (field: 'amount' | 'note' | 'zone' | 'rest', contenido: ReactNode) => {
-    if (field === 'zone' && node.zone) {
-      return (
-        <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
-          <ZoneEditor current={node.zone} onChange={(v) => setField({ zone: v })} />
-        </EditPopover>
-      );
-    }
-    if (field === 'rest' && node.rest) {
-      return (
-        <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
-          <RestEditor current={node.rest} onChange={(v) => setField({ rest: v })} />
-        </EditPopover>
-      );
-    }
-    return contenido;
-  };
 
   // Hoja: una línea, con sus variaciones si las tiene.
   if (bloques.length === 0) {
@@ -759,11 +799,7 @@ function TreeNode({
           depth={depth}
         />
         <div className="min-w-0 flex-1 py-1">
-          <WorkSet
-            set={toWorkLine(node)}
-            variants={variantes.map(toWorkLine)}
-            renderChip={renderChip}
-          />
+          <NodeWorkSet blockId={blockId} node={node} />
         </div>
       </div>
     );
@@ -813,7 +849,7 @@ function TreeNode({
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
         {variantes.length > 0 && (
           <div className="px-1">
-            <WorkSet set={toWorkLine(node)} variants={variantes.map(toWorkLine)} />
+            <NodeWorkSet blockId={blockId} node={node} />
           </div>
         )}
         {bloques.map((hijo) => (

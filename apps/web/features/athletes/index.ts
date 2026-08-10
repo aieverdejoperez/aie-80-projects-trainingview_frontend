@@ -2,6 +2,7 @@
 // FRONTEND-FIRST: contrato strict + mock = spec ejecutable (el AppApi aún no tiene
 // endpoints de roster).
 export * from './api/contracts/athletes.contract';
+export * from './api/contracts/athlete-invite-candidates.contract';
 export * from './api/queries';
 
 export { AthletesContainer } from './components/athletes-container';

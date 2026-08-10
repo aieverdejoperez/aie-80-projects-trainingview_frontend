@@ -35,10 +35,12 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
+  CalendarPlus,
   ChevronDown,
   ChevronRight,
   CreditCard,
   Filter,
+  MessageCircle,
   Plus,
   Upload,
   UserPlus,
@@ -49,6 +51,7 @@ import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
 import type { AttentionItem, AttentionReason } from '../lib/athlete-attention';
 import {
   HEALTH_COLOR,
+  type HealthLevel,
   STATUS_PRESENTATION,
   complianceLevel,
   compliancePct,
@@ -74,7 +77,8 @@ const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
  * Es lo que mantiene las cifras en columna: si cada fila calculara su reparto, la de
  * abajo no estaría alineada con la de arriba y la tabla dejaría de ser tabla.
  */
-const ROW_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_116px_116px_128px_112px_26px] md:gap-3';
+const ROW_GRID =
+  'md:grid md:grid-cols-[minmax(0,1.3fr)_128px_128px_100px_minmax(148px,1fr)_84px] md:gap-3';
 
 function sortLabel(sort: AthleteSort, t: RosterDict): string {
   if (sort === 'compliance') return t.sort_compliance;
@@ -91,17 +95,196 @@ function reasonLabel(reason: AttentionReason, t: RosterDict): string {
   return t.reason_payment;
 }
 
+/**
+ * El estado cuando NO hay nada que reportar. Va en gris y sin pastilla a propósito.
+ *
+ * Con pastilla rellena, "Activo" pesaba más que "Carga por encima del plan", que iba en texto
+ * pelado: la columna gritaba en las filas donde no pasa nada y susurraba en las que sí. Aquí
+ * lo normal tiene que desaparecer para que se vea lo que no lo es.
+ */
 function StatusChip({ status }: { status: keyof typeof STATUS_PRESENTATION }) {
   const { label, level } = STATUS_PRESENTATION[status];
   return (
-    <span className="flex w-fit items-center gap-1.5 rounded-full bg-[color:var(--color-surface-inset)] px-2.5 py-1 text-2xs font-bold text-[color:var(--color-text-strong)]">
+    <span className="flex w-fit items-center gap-1.5 text-2xs font-semibold text-[color:var(--color-label)]">
       <span
         aria-hidden
         className="size-1.5 rounded-full"
-        style={{ background: level === 'neutral' ? 'var(--color-label)' : HEALTH_COLOR[level] }}
+        style={{
+          background:
+            level === 'good' || level === 'neutral' ? 'var(--color-label)' : HEALTH_COLOR[level],
+        }}
       />
       {label}
     </span>
+  );
+}
+
+/**
+ * Una celda de cifra con su BARRA. La barra es la razón de ser de la celda: comparar
+ * veinticuatro filas leyendo dígitos obliga a hacer aritmética mental fila por fila,
+ * mientras que veinticuatro barras se comparan de un vistazo sin leer nada. La cifra sigue
+ * ahí para quien necesite el dato exacto; la barra es para quien está buscando el caso raro.
+ *
+ * `ratio` es la posición del relleno (0-1) y `mark` la del listón de referencia —el plan—
+ * cuando lo hay. Un relleno que pasa del listón es exactamente lo que significa pasarse de
+ * carga, y así se ve sin necesidad de leer el `+38 %`.
+ *
+ * El relleno va NEUTRO mientras la cosa está en su sitio y sólo se tiñe cuando se sale.
+ * Pintar de verde a quien va bien llena la columna de color y deja de señalar nada: lo que
+ * tiene que saltar a la vista es lo que se desvía, no lo que cumple.
+ */
+function MeterCell({
+  value,
+  aside,
+  ratio,
+  mark,
+  level,
+  foot,
+}: {
+  value: string;
+  /** Cifra secundaria pegada a la principal: la desviación. */
+  aside?: string | null;
+  ratio: number;
+  mark?: number;
+  level: HealthLevel;
+  foot: ReactNode;
+}) {
+  const color = level === 'good' ? 'var(--color-text-strong)' : HEALTH_COLOR[level];
+
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex items-baseline gap-1.5">
+        <span className="font-[family-name:var(--font-display)] text-[19px] font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
+          {value}
+        </span>
+        {aside && (
+          <span className="text-2xs font-extrabold leading-none" style={{ color }}>
+            {aside}
+          </span>
+        )}
+      </span>
+
+      <span
+        aria-hidden
+        className="relative h-[3px] w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
+      >
+        <span
+          className="absolute inset-y-0 left-0 rounded-full"
+          style={{ width: `${Math.min(100, Math.max(2, ratio * 100))}%`, background: color }}
+        />
+        {/* El listón del plan. Va por encima del relleno para que se vea cuándo se rebasa. */}
+        {/* Orden invertido a propósito: con `mark > 0 && mark <` el guard de
+            view-authoring lee `> 0 && mark <` como texto JSX y lo denuncia como copy
+            hardcodeada. Es un falso positivo, pero bloquea verify:all para todos. */}
+        {mark !== undefined && mark < 1 && mark > 0 && (
+          <span
+            className="absolute inset-y-0 w-[2px] bg-[color:var(--color-surface)]"
+            style={{ left: `${mark * 100}%` }}
+          />
+        )}
+      </span>
+
+      <span className="truncate text-2xs text-[color:var(--color-label)]">{foot}</span>
+    </span>
+  );
+}
+
+/**
+ * La columna que dice QUÉ LE PASA a esta persona.
+ *
+ * Antes decía "En riesgo" y se quedaba tan ancha. El motivo ya estaba calculado —la fila
+ * recibe el aviso entero, con su causa, su cifra y cuántos motivos más tiene— y se usaba
+ * sólo para pintar tres píxeles de carril de color. O sea que la pantalla sabía que Marc
+ * está un 38 % por encima del plan y en su lugar mostraba la palabra "riesgo", obligando a
+ * desplegar la ficha para averiguar algo que ya tenía en la mano.
+ *
+ * Un veredicto sin causa no se puede accionar: "en riesgo" no dice si hay que llamar al
+ * atleta, bajarle la carga o cobrarle. "Carga por encima del plan · +38 %" sí.
+ *
+ * Sin aviso se cae al estado normal, que ahí sí es todo lo que hay que decir.
+ */
+function RowSignal({
+  alert,
+  status,
+  t,
+}: {
+  alert: AttentionItem | null;
+  status: keyof typeof STATUS_PRESENTATION;
+  t: RosterDict;
+}) {
+  if (!alert) return <StatusChip status={status} />;
+
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span
+          aria-hidden
+          className="size-1.5 shrink-0 rounded-full"
+          style={{ background: HEALTH_COLOR[alert.level] }}
+        />
+        <span className="truncate text-2xs font-bold text-[color:var(--color-text-strong)]">
+          {reasonLabel(alert.reason, t)}
+        </span>
+        {alert.value && (
+          <span
+            className="shrink-0 text-2xs font-extrabold tabular-nums"
+            style={{ color: HEALTH_COLOR[alert.level] }}
+          >
+            {alert.value}
+          </span>
+        )}
+      </span>
+      {alert.alsoCount > 0 && (
+        <span className="pl-3 text-2xs text-[color:var(--color-label)]">
+          +{alert.alsoCount} {alert.alsoCount === 1 ? t.reason_also_one : t.reason_also_many}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Un botón de acción de la fila. Icono a secas, con el rótulo en `aria-label` y en el
+ * `title`: en una tabla de veinticuatro filas dos palabras por fila son cuarenta y ocho
+ * palabras compitiendo con los datos.
+ *
+ * Es un ENLACE cuando el destino es una URL y un botón cuando es una operación. No es un
+ * detalle: lo que es navegación tiene que poder abrirse en otra pestaña y copiarse.
+ */
+function RowAction({
+  label,
+  icon,
+  href,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  icon: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  const shape =
+    'flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface-inset)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-text-strong)] disabled:opacity-40';
+
+  if (href) {
+    return (
+      <Link href={href} aria-label={label} title={label} className={shape}>
+        {icon}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={shape}
+    >
+      {icon}
+    </button>
   );
 }
 
@@ -146,10 +329,12 @@ export function AthletesView({
   assignPlanHref,
   scheduleHref,
   reportHref,
+  invoicesHref,
   onMessageAthlete,
   isMessageBusy,
   messageError,
   onToggleAthlete,
+  onOpenInvite,
   onChangeSport,
   onChangeSort,
   onChangeWeekCount,
@@ -221,6 +406,7 @@ export function AthletesView({
             <button
               type="button"
               data-event-id="athletes.create.open"
+              onClick={onOpenInvite}
               className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
             >
               <Plus size={15} strokeWidth={2.2} />
@@ -259,11 +445,11 @@ export function AthletesView({
           <div className="flex flex-col gap-2">
             {/* Cabecera de columnas: los rótulos se dicen UNA vez. */}
             <div className={cn('hidden px-4', ROW_GRID)}>
-              <ColLabel>{t.stat_total}</ColLabel>
+              <ColLabel>{t.col_athlete}</ColLabel>
               <ColLabel>{t.card_load}</ColLabel>
               <ColLabel>{t.card_compliance}</ColLabel>
               <ColLabel>{t.card_next}</ColLabel>
-              <ColLabel>{t.stat_active}</ColLabel>
+              <ColLabel>{t.col_signal}</ColLabel>
               <span />
             </div>
 
@@ -286,6 +472,7 @@ export function AthletesView({
                   assignPlanHref={assignPlanHref}
                   scheduleHref={scheduleHref}
                   reportHref={reportHref}
+                  invoicesHref={invoicesHref}
                   onMessageAthlete={onMessageAthlete}
                   isMessageBusy={isMessageBusy}
                   messageError={messageError}
@@ -407,6 +594,7 @@ function AthleteRow({
   assignPlanHref,
   scheduleHref,
   reportHref,
+  invoicesHref,
   onMessageAthlete,
   isMessageBusy,
   messageError,
@@ -428,6 +616,7 @@ function AthleteRow({
   assignPlanHref: (athleteId: string) => string;
   scheduleHref: (athleteId: string) => string;
   reportHref: (athleteId: string) => string;
+  invoicesHref: (clientId: string) => string;
   onMessageAthlete: ((athleteId: string) => void) | null;
   isMessageBusy: boolean;
   messageError: boolean;
@@ -438,11 +627,23 @@ function AthleteRow({
   const deviation = formatLoadDeviation(athlete.weeklyLoad, athlete.plannedLoad);
   const devLevel = loadDeviationLevel(athlete.weeklyLoad, athlete.plannedLoad);
   const next = formatNextSession(athlete.nextSessionAtUtc, now);
+  const nextDate = athlete.nextSessionAtUtc
+    ? new Date(athlete.nextSessionAtUtc).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+      })
+    : null;
+
+  // La barra de carga se escala sobre lo MÁS ALTO de las dos cifras, no sobre el plan: si se
+  // escalara sobre el plan, cualquiera que se pase lo llenaría del todo y un +10 % se vería
+  // igual que un +80 %. El 8 % de aire deja que el listón del plan no quede pegado al borde
+  // cuando el atleta va justo.
+  const loadScale = Math.max(athlete.weeklyLoad, athlete.plannedLoad, 1) * 1.08;
 
   return (
     <li
       className={cn(
-        'relative overflow-hidden rounded-[14px] border bg-[color:var(--color-surface)] transition-colors',
+        'group/row relative overflow-hidden rounded-[14px] border bg-[color:var(--color-surface)] transition-colors',
         expanded
           ? 'border-[color:var(--color-text-strong)]'
           : 'border-[color:var(--color-border)] hover:border-[color:var(--color-label)]',
@@ -456,19 +657,31 @@ function AthleteRow({
         />
       )}
 
-      <button
-        type="button"
-        aria-expanded={expanded}
-        data-event-id="athletes.list.select"
-        onClick={onToggle}
+      <div
         className={cn(
-          'w-full px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]',
+          'relative w-full px-4 py-3 text-left',
           'flex flex-col gap-3 md:items-center md:gap-3',
           ROW_GRID,
         )}
       >
+        {/*
+          El disparador cubre la fila entera por DEBAJO del contenido en vez de envolverlo.
+          Envolviéndolo no caben las acciones: un botón dentro de otro botón no es HTML
+          válido y el navegador se lo inventa. Así la fila se sigue pulsando en cualquier
+          punto —el contenido deja pasar el clic— y "Escribir" y "Programar" son botones de
+          verdad, alcanzables con el tabulador.
+        */}
+        <button
+          type="button"
+          aria-expanded={expanded}
+          data-event-id="athletes.list.select"
+          onClick={onToggle}
+          aria-label={athlete.name}
+          className="absolute inset-0 rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-text-strong)]"
+        />
+
         {/* Identidad */}
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="pointer-events-none relative flex min-w-0 items-center gap-3">
           <AthleteAvatar name={athlete.name} sport={athlete.sport} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-[15px] font-extrabold leading-tight text-[color:var(--color-text-strong)]">
@@ -494,60 +707,95 @@ function AthleteRow({
           </span>
         </span>
 
-        {/* Carga: la cifra grande, el plan pequeño debajo y la desviación en color. */}
-        <span className="flex items-baseline gap-1.5 md:flex-col md:items-start md:gap-0">
-          <span className="flex items-baseline gap-1">
-            <span className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
-              {athlete.weeklyLoad}
-            </span>
-            {deviation && (
-              <span
-                className="text-2xs font-extrabold leading-none"
-                style={{ color: HEALTH_COLOR[devLevel] }}
-              >
-                {deviation}
+        {/*
+          CARGA. Antes eran tres cifras —600, +38 %, y "435 plan" debajo— para decir una sola
+          frase: "está entrenando un 38 % por encima de lo previsto". Y el 600 iba suelto, sin
+          unidad: seiscientos de qué. Ahora el listón de la barra ES el plan, así que rebasarlo
+          se ve antes de leer nada, y el pie dice `600 / 435 TSS`, que es el dato con su unidad
+          y su referencia en el mismo sitio.
+        */}
+        <span className="pointer-events-none relative">
+          <MeterCell
+            value={String(athlete.weeklyLoad)}
+            aside={deviation}
+            ratio={athlete.weeklyLoad / loadScale}
+            mark={athlete.plannedLoad / loadScale}
+            level={devLevel}
+            foot={`${athlete.weeklyLoad} / ${athlete.plannedLoad} ${t.card_load_unit}`}
+          />
+        </span>
+
+        {/*
+          CUMPLIMIENTO. `79 %` y `19/24` son el mismo hecho contado dos veces, y las dos veces
+          en cifras que hay que leer. La barra dice lo mismo sin leer; el pie se queda con el
+          recuento en bruto, que es el que se usa para hablar con el atleta ("te faltan cinco").
+        */}
+        <span className="pointer-events-none relative">
+          <MeterCell
+            value={`${pct} %`}
+            ratio={pct / 100}
+            level={complianceLevel(pct)}
+            foot={`${athlete.completedSessions}/${athlete.plannedSessions} ${t.card_sessions}`}
+          />
+        </span>
+
+        {/* PRÓXIMA. Con la fecha debajo: "Vie 17:00" no dice qué viernes. */}
+        <span className="pointer-events-none relative flex min-w-0 flex-col gap-0.5">
+          {next ? (
+            <>
+              <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                {next}
               </span>
-            )}
-          </span>
-          <span className="text-2xs text-[color:var(--color-label)] md:mt-1">
-            {athlete.plannedLoad} {t.card_load_plan}
-          </span>
-        </span>
-
-        {/* Cumplimiento */}
-        <span className="flex items-baseline gap-1.5 md:flex-col md:items-start md:gap-0">
-          <span
-            className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums"
-            style={{ color: HEALTH_COLOR[complianceLevel(pct)] }}
-          >
-            {pct} %
-          </span>
-          <span className="text-2xs text-[color:var(--color-label)] md:mt-1">
-            {athlete.completedSessions}/{athlete.plannedSessions}
-          </span>
-        </span>
-
-        {/* Próxima sesión */}
-        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
-          {next ?? (
-            <span className="font-semibold text-[color:var(--color-label)]">
+              <span className="text-2xs text-[color:var(--color-label)]">{nextDate}</span>
+            </>
+          ) : (
+            <span className="text-xs font-semibold text-[color:var(--color-label)]">
               {t.card_no_next_short}
             </span>
           )}
         </span>
 
-        <StatusChip status={athlete.status} />
+        <span className="pointer-events-none relative min-w-0">
+          <RowSignal alert={alert} status={athlete.status} t={t} />
+        </span>
 
-        <ChevronDown
-          size={16}
-          strokeWidth={2.2}
-          aria-hidden
-          className={cn(
-            'hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
-            expanded && 'rotate-180',
-          )}
-        />
-      </button>
+        {/*
+          ACCIONES. Escribir a alguien y programarle una sesión son los dos gestos que un
+          entrenador repite todo el día, y hasta ahora los dos exigían desplegar la ficha
+          primero. Un roster es una lista de trabajo: si para trabajar hay que abrir, la lista
+          sólo sirve para mirar.
+
+          Aparecen al pasar por encima para no llenar la tabla de iconos, pero están SIEMPRE en
+          el DOM y salen también con el tabulador (`focus-within`): esconderlas de verdad las
+          haría inalcanzables sin ratón.
+        */}
+        <span className="relative flex shrink-0 items-center justify-end gap-0.5">
+          <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
+            {onMessageAthlete && (
+              <RowAction
+                label={t.row_message}
+                icon={<MessageCircle size={16} strokeWidth={2.2} aria-hidden />}
+                disabled={isMessageBusy}
+                onClick={() => onMessageAthlete(athlete.id)}
+              />
+            )}
+            <RowAction
+              label={t.row_schedule}
+              icon={<CalendarPlus size={16} strokeWidth={2.2} aria-hidden />}
+              href={scheduleHref(athlete.id)}
+            />
+          </span>
+          <ChevronDown
+            size={16}
+            strokeWidth={2.2}
+            aria-hidden
+            className={cn(
+              'pointer-events-none hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
+              expanded && 'rotate-180',
+            )}
+          />
+        </span>
+      </div>
 
       {expanded && (
         <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
@@ -567,6 +815,7 @@ function AthleteRow({
               assignPlanHref={assignPlanHref}
               scheduleHref={scheduleHref}
               reportHref={reportHref}
+              invoicesHref={invoicesHref}
               onMessageAthlete={onMessageAthlete}
               isMessageBusy={isMessageBusy}
               messageError={messageError}

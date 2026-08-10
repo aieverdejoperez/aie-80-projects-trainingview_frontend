@@ -38,7 +38,7 @@ function SportCard({
       data-event-id="planning.session.assistant.select_sport"
       onClick={onSelect}
       className={cn(
-        'flex h-[120px] w-[150px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-[18px] px-2.5 py-3.5 transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2',
+        'flex h-[120px] w-[150px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-[18px] px-2.5 py-3.5 transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-text-strong)] focus-visible:ring-offset-2',
         selected
           ? 'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
           : 'border border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)]',
@@ -90,7 +90,7 @@ export function SessionAssistantView({
         <h2 className="shrink-0 font-[family-name:var(--font-display)] text-[19px] font-semibold text-[color:var(--color-text-strong)]">
           {t.question}
         </h2>
-        <div className="flex flex-1 items-center gap-2.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-[11px] focus-within:border-[color:var(--color-primary)]">
+        <div className="flex flex-1 items-center gap-2.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-[11px] focus-within:border-[color:var(--color-label)]">
           <Search size={16} strokeWidth={2} className="shrink-0 text-[color:var(--color-label)]" />
           <input
             type="search"

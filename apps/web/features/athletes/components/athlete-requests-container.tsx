@@ -3,11 +3,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useAthleteRequestsQuery, useDecideAthleteRequestMutation } from '../api/queries';
+import {
+  useAthleteGroupsQuery,
+  useAthleteRequestsQuery,
+  useDecideAthleteRequestMutation,
+} from '../api/queries';
+import { AthleteInviteDialog } from './athlete-invite-dialog';
 import { AthleteRequestsView } from './athlete-requests-view';
 
 export function AthleteRequestsContainer() {
   const query = useAthleteRequestsQuery();
+  const groups = useAthleteGroupsQuery();
+  const [inviteOpen, setInviteOpen] = useState(false);
   const decide = useDecideAthleteRequestMutation();
   const [decidingId, setDecidingId] = useState<string | null>(null);
   const [decisionError, setDecisionError] = useState<string | null>(null);
@@ -34,17 +41,26 @@ export function AthleteRequestsContainer() {
   };
 
   return (
-    <AthleteRequestsView
-      incoming={incoming}
-      sent={sent}
-      isLoading={query.isPending}
-      isError={query.isError}
-      decidingId={decidingId}
-      decisionError={decisionError}
-      now={now}
-      onAccept={(id) => run(id, 'accept')}
-      onReject={(id) => run(id, 'reject')}
-      onRetry={() => void query.refetch()}
-    />
+    <>
+      <AthleteRequestsView
+        incoming={incoming}
+        sent={sent}
+        isLoading={query.isPending}
+        isError={query.isError}
+        decidingId={decidingId}
+        decisionError={decisionError}
+        now={now}
+        onAccept={(id) => run(id, 'accept')}
+        onReject={(id) => run(id, 'reject')}
+        onRetry={() => void query.refetch()}
+        onOpenInvite={() => setInviteOpen(true)}
+      />
+      <AthleteInviteDialog
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        groups={groups.data?.groups.filter((g) => g.membership === 'owner') ?? []}
+        initialGroupId={null}
+      />
+    </>
   );
 }

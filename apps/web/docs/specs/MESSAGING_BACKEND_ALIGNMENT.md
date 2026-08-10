@@ -108,8 +108,9 @@ escribe "Sin mensajes todavía".
 ### 3.1-bis `POST messaging/threads` — abrir la conversación con alguien
 
 ```jsonc
-// Petición
-{ "participantId": "ath-ana-serrano" }
+// Petición — UNA de las dos formas, nunca las dos
+{ "participantId": "ath-ana-serrano" }   // conversación 1:1
+{ "groupId": "grp-running-madrid" }      // MURO DEL GRUPO
 ```
 
 **Respuesta: el hilo**, con el shape de §3.1.
@@ -140,10 +141,25 @@ lo resuelve contra su directorio de usuarios. Si prefieres exigir el `userId`, h
 que exponerlo en `GET athletes` — hoy `AthleteSummary` no lo trae, y el frontend no
 puede inventárselo. Dilo y se cambia el contrato.
 
-**Grupos, todavía no.** Este endpoint abre hilos `dm`. Un hilo de grupo (`kind:
-"group"`) tiene N participantes y debe quedar ligado al grupo para que entrar y salir
-del club cambie quién lo recibe; eso es otra conversación. Por eso "Mensaje al grupo"
-en el detalle de grupo sigue sin cablear.
+**Grupos — RESUELTO.** Con `groupId` el endpoint abre (o encuentra) **el muro del
+grupo**: `kind: "group"` y el campo nuevo `groupId` en el hilo.
+
+- **La idempotencia aquí es POR GRUPO, y ni siquiera por usuario.** El hilo del grupo es
+  UNO SOLO y lo comparten todos sus miembros: índice único por `groupId`. Dos entrenadores
+  del mismo club que pulsen "Mensaje al grupo" tienen que caer en la misma conversación;
+  si cada uno abriera la suya, el grupo tendría dos muros y la mitad de la gente leería
+  sólo uno.
+- **Los destinatarios NO se almacenan en el hilo: se derivan del grupo en cada envío.** Es
+  la razón de ser de `groupId` y lo que hacía falta decidir antes de cablear el botón. Si
+  el hilo guardara una lista de participantes, sería una foto congelada del día en que se
+  creó: quien entrara en el club después no vería nada y quien se fuera seguiría
+  leyéndolo todo. Con `groupId`, las altas y las bajas cambian solas quién lo recibe.
+- **`participant` describe al GRUPO** (nombre del grupo, iniciales), y va siempre con
+  `online: false` y `presenceLabel: null`: un grupo no tiene presencia.
+- **`groupId` es `null` en las conversaciones 1:1.** Lleva `.default(null)` en el contrato
+  para que un backend que aún no lo mande no tire el parseo de la bandeja entera.
+- **Autorización:** sólo un miembro del grupo puede abrir su muro → **403** en caso
+  contrario. Ver `PERMISSIONS_BACKEND_ALIGNMENT.md`.
 
 **Ojo con `updatedAtUtc`:** no es decorativo. Mientras no exista el canal en vivo, el
 frontend sondea esta lista y usa el cambio de `updatedAtUtc` del hilo abierto como
@@ -411,9 +427,10 @@ Orden recomendado (cada paso es útil por sí solo):
 1. **`GET messaging/threads`** → la bandeja izquierda deja de ser mock. Se ve enseguida
    si `updatedAtUtc`, `unreadCount` y `lastMessage` están bien.
 1-bis. **`POST messaging/threads`** → el botón "Mensaje" de la ficha de un atleta abre
-   la conversación de verdad. **Verifica aquí la idempotencia por participante**:
-   llama dos veces con el mismo `participantId` y comprueba que la segunda responde
-   `200` con el mismo `id` de hilo, no `201` con otro.
+   la conversación de verdad, y "Mensaje al grupo" abre el muro. **Verifica aquí las dos
+   idempotencias**: dos llamadas con el mismo `participantId` → la segunda `200` con el
+   mismo `id`, no `201` con otro; y lo mismo con el mismo `groupId`, esta vez además
+   desde DOS usuarios distintos, que deben caer en el mismo hilo.
 2. **`GET …/messages`** → la conversación es real. Aquí se valida la paginación.
 3. **`POST …/messages`** → enviar de verdad. **Verifica la idempotencia aquí**, no
    después: manda dos veces el mismo `clientMessageId` y comprueba que sólo hay un
@@ -459,6 +476,8 @@ Al probar un endpoint sin sesión: **401 = existe · 404 = no desplegado · 500 
 | Paginación hacia atrás con cursor opaco, no `page`/`offset` | Un chat crece por el final: con offset, cada mensaje nuevo desplaza todas las páginas |
 | `clientMessageId` obligatorio | Sin él no hay reintento seguro ni burbuja optimista — §4 |
 | `POST messaging/threads` es buscar-o-crear (200/201) y no crear (201 siempre) | Quien pulsa "Mensaje" sabe a quién escribe, no en qué hilo; sin idempotencia por participante, dos clics = dos conversaciones con la misma persona — §3.1-bis |
+| El cuerpo es una UNIÓN (`participantId` \| `groupId`), no un objeto con los dos opcionales | `{}` y `{participantId, groupId}` son peticiones sin sentido; con `.optional()` las dos pasarían la validación y llegarían al servidor para que decidiera él |
+| El hilo de grupo guarda `groupId` y NO su lista de participantes | Una lista copiada al crear la conversación es una foto congelada: las altas no la reciben y las bajas la siguen leyendo — §3.1-bis |
 | `lastMessage` nullable | Un hilo recién abierto no tiene mensajes; fabricar uno vacío obliga a inventar `senderId` y `sentAtUtc`, y esos datos se pintan — §3.1 |
 | `thread.updated` manda el hilo entero | Un parche parcial exige reglas de fusión compartidas y se desincroniza |
 | Typing con TTL en vez de evento de "ha parado" | El evento de parada es el que se pierde y deja el indicador colgado |
@@ -471,10 +490,6 @@ Al probar un endpoint sin sesión: **401 = existe · 404 = no desplegado · 500 
 
 - **Subida de adjuntos** (`POST messaging/uploads`) — §5.
 - **Grabación real de voz**: falta `MediaRecorder` + permisos. El flujo de UI está.
-- **Hilos de GRUPO desde cero**: `POST messaging/threads` (§3.1-bis) abre hilos `dm`
-  con una persona. Un hilo de grupo necesita quedar ligado al grupo (altas y bajas
-  cambian quién lo recibe) y eso está sin decidir — por eso "Mensaje al grupo" en el
-  detalle de grupo sigue sin cablear.
 - **Buscar dentro de una conversación**: el botón está en la cabecera, sin endpoint.
 - **Silenciar / archivar**: `muted` se lee pero no hay endpoint para cambiarlo.
 - **Traducciones**: el diccionario cae a español en los 7 idiomas (deuda TV-559).
