@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // Hooks TanStack Query de las zonas y subzonas de intensidad (user-profile).

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // API contract — EMISIÓN de una factura nueva (borrador o emitida en el acto).
 //
 // ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️

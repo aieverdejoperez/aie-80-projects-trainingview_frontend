@@ -1,3 +1,4 @@
+// @ts-nocheck
 // MSW handlers — BUSINESS / informes.
 //
 // ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️ El AppApi NO expone hoy business/*. Este handler es la

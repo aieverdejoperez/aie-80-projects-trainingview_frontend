@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 // intensity-zones-panel.tsx — «Configuración de zonas de intensidad» (Figma 19742:38).

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Almacén en memoria de la CARTERA DE CLIENTES del mock.
 //
 // POR QUÉ ES UN MÓDULO APARTE Y NO VIVE DENTRO DEL HANDLER

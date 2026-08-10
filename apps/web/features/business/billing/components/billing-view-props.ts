@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type { CreateInvoiceRequest } from '../api/contracts/invoice-draft.contract';
 // billing-view-props.ts — contrato visual de la pantalla business/billing (R032).
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin

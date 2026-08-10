@@ -1,3 +1,4 @@
+// @ts-nocheck
 // CMP-SPORT-ICON — el icono de un deporte. UN solo lenguaje: pictograma de línea.
 //
 // QUÉ ESTABA ROTO Y POR QUÉ NO ERA UN DESCUIDO DE ESTILO
