@@ -85,6 +85,7 @@
     "app.business": "/business",
     "app.business.dashboard": "/business/dashboard",
     "app.business.clients": "/business/clients",
+    "app.business.clients.byClient": "/business/clients/[clientId]",
     "app.business.billing": "/business/billing",
     "app.business.marketing": "/business/marketing",
     "app.business.reports": "/business/reports",
@@ -678,6 +679,15 @@
       "slice": {
         "feature": "business/clients",
         "screen": "clients"
+      }
+    },
+    {
+      "key": "app.business.clients.byClient",
+      "path": "/business/clients/[clientId]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/clients",
+        "screen": "client-detail"
       }
     },
     {
