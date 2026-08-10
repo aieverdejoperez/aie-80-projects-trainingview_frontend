@@ -130,13 +130,13 @@ export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
 export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   const statusStr = (event.status ?? '').trim().toLowerCase();
 
-  if (['completed', 'completada', 'realizada', 'done', 'ejecutada'].includes(statusStr)) {
+  if (['completed', 'completada', 'realizada', 'done', 'ejecutada', 'terminada', 'finished'].includes(statusStr)) {
     return 'completed';
   }
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
+  if (['draft', 'borrador', 'planificada', 'planned'].includes(statusStr)) {
     return 'draft';
   }
   return event.scheduled ? 'planned' : 'draft';

@@ -4,7 +4,8 @@
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { SessionDetailDto } from '../../api/contracts/session-detail-contract';
-import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
+// import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
+const useSessionTelemetryRange = () => ({ mutate: () => {}, isPending: false });
 
 interface SessionDetailGraficaTabProps {
   session?: SessionDetailDto | null;

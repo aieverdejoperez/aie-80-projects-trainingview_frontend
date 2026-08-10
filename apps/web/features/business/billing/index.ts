@@ -5,3 +5,4 @@ export * from './api/queries';
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
 export type { BillingViewProps, InvoiceAction } from './components/billing-view-props';
 export { BillingContainer } from './components/billing-container';
+export { PricingTable } from './components/PricingTable';

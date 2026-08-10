@@ -62,6 +62,7 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.1",
     "@radix-ui/react-toast": "^1.2.2",
+    "@stripe/stripe-js": "^9.13.0",
     "@tanstack/react-query": "^5.59.16",
     "@tanstack/react-query-devtools": "^5.59.16",
     "@tv/siku": "*",
@@ -119,13 +120,17 @@
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["biome check --write --no-errors-on-unmatched"],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
+      "biome check --write --no-errors-on-unmatched"
+    ],
     "{features,shared}/**/*.{ts,tsx,jsx}": [
       "node scripts/audit-theme-tokens.mjs --scope=new",
       "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
-    "workerDirectory": ["public"]
+    "workerDirectory": [
+      "public"
+    ]
   }
 }
