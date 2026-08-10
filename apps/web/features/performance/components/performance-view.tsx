@@ -57,6 +57,33 @@ const TABS = [
   { id: 'achievements', label: 'Logros', icon: 'trophy' },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[];
 
+/**
+ * Un icono POR TIPO de logro y de objetivo.
+ *
+ * Las ocho insignias del catálogo se pintaban con el mismo trofeo y los cuatro objetivos
+ * con la misma bandera. Un catálogo en el que todo es el mismo dibujo no es un catálogo:
+ * es una lista con un adorno repetido ocho veces, y obliga a leerse el título de cada
+ * tarjeta para saber de qué va, que es justo lo que un icono existe para ahorrar.
+ *
+ * Y el dato ya lo sabía. Cada logro trae su `category` y cada objetivo su `type` desde el
+ * contrato; la vista los recibía y los tiraba. Aquí sólo se leen.
+ */
+const ACHIEVEMENT_ICON: Record<string, IconName> = {
+  onboarding: 'sparkles',
+  training: 'flame',
+  competition: 'trophy',
+  integration: 'link',
+  social: 'users',
+};
+
+const GOAL_ICON: Record<string, IconName> = {
+  volume: 'perf',
+  frequency: 'calendar-check',
+  intensity: 'zap',
+  personalRecord: 'trophy',
+  eventCompletion: 'flag',
+};
+
 type TabId = (typeof TABS)[number]['id'];
 
 const SPORTS_WITH_DATA: SportSlug[] = [
@@ -128,7 +155,7 @@ function PageHeader({
       className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-sm)]"
     >
       <div className="flex items-center gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
           <Icon name="sparkles" size={16} />
         </span>
         {/* El código interno de requisito (R016) NO se le enseña al usuario: es
@@ -1598,8 +1625,8 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]">
-          <Icon name="flag" size={16} />
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
+          <Icon name={GOAL_ICON[goal.type] ?? 'flag'} size={16} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-1.5">
@@ -1627,7 +1654,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
         </div>
         <div className="relative h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--color-primary)]"
+            className="absolute inset-y-0 left-0 rounded-full bg-[color:var(--color-text-strong)]"
             style={{ width: `${goal.progressPct}%` }}
           />
         </div>
@@ -1694,7 +1721,7 @@ function AchievementsTab() {
             </span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-            <div className="h-full w-3/4 bg-[color:var(--color-primary)]" />
+            <div className="h-full w-3/4 bg-[color:var(--color-text-strong)]" />
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">
             ~ 240 XP para subir a nivel 13
@@ -1809,7 +1836,7 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
           boxShadow: locked ? 'none' : `0 0 0 4px ${tier.ring}`,
         }}
       >
-        <Icon name="trophy" size={20} />
+        <Icon name={ACHIEVEMENT_ICON[achievement.category] ?? 'trophy'} size={20} />
       </span>
       <div className="flex flex-col gap-0.5">
         <span className="text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
