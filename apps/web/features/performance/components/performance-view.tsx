@@ -1691,95 +1691,149 @@ function ChallengeCard({
 
 // ─── Tab 4: Achievements ────────────────────────────────────────────────────
 
+/**
+ * Nivel y XP. Estaban escritos a pelo dentro del JSX —un 12, un `w-3/4` y un «240 XP»
+ * sueltos— así que el porcentaje de la barra y el texto podían dejar de cuadrar sin que
+ * nada avisara. Siguen siendo mock, pero al menos en un solo sitio y con nombre.
+ */
+const LEVEL = 12;
+const LEVEL_PCT = 75;
+const LEVEL_XP_LEFT = 240;
+
+/**
+ * LOGROS. La pantalla contestaba «¿qué insignias existen?» —un catálogo— cuando la
+ * pregunta que se hace quien entra es «¿dónde estoy y qué me falta?».
+ *
+ * Tres cosas cambian de raíz:
+ *
+ * 1. UNA BANDA, NO TRES CAJAS. Racha, desbloqueados y nivel eran tres tarjetas del mismo
+ *    tamaño, o sea sin jerarquía: la vista no sabía dónde empezar. El NIVEL es la espina
+ *    —es lo único que acumula y no se pierde—, así que manda; racha y logros lo acompañan
+ *    como cifras de apoyo, separadas por un filete. Y el 23 de la racha deja de ir en
+ *    naranja a 48 px: era lo más grande de la pantalla sin ser lo más importante.
+ *
+ * 2. PRIMERO LO QUE FALTA. El catálogo mezclaba conseguidas y pendientes en una rejilla
+ *    de ocho cuadrados iguales, ordenados por nada. Lo accionable es lo que está a medias,
+ *    así que va arriba y ordenado por lo cerca que está de caer. Lo conseguido va después:
+ *    ya no se puede hacer nada con ello, sólo mirarlo.
+ *
+ * 3. EL TIER, ARO EN VEZ DE DISCO. Cinco discos saturados —oro, plata, bronce, diamante,
+ *    único— convertían la rejilla en un bodegón de colores donde el rango dejaba de leerse
+ *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
+ *    igual de bien y la rejilla vuelve a ser legible.
+ */
 function AchievementsTab() {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
+  // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una
+  // insignia al 76 % es un empujón; una al 0 % es información de catálogo.
+  const pending = MOCK_ACHIEVEMENTS.filter((a) => !a.unlocked).sort(
+    (a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0),
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <StreakCard />
-        <Card title="Logros desbloqueados" subtitle="Total acumulado">
-          <div className="flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none text-[color:var(--color-text-strong)]">
-              {unlocked.length}
+      <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)] md:flex-row md:items-center md:gap-6">
+        {/* El nivel manda: es lo único que acumula y no se pierde. */}
+        <div className="flex min-w-0 max-w-md flex-1 flex-col gap-2">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-[family-name:var(--font-display)] text-[44px] font-extrabold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {LEVEL}
             </span>
-            <span className="text-xs text-[color:var(--color-text-muted)]">
-              / {MOCK_ACHIEVEMENTS.length}
-            </span>
+            <div className="flex min-w-0 flex-col">
+              <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+                Nivel
+              </span>
+              <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+                {dict.level_veteran_athlete}
+              </span>
+            </div>
           </div>
-          <span className="text-2xs text-[color:var(--color-text-muted)]">
-            Sigue entrenando para desbloquear más insignias.
+          <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+            <div
+              className="h-full rounded-full bg-[color:var(--color-text-strong)]"
+              style={{ width: `${LEVEL_PCT}%` }}
+            />
+          </div>
+          <span className="text-2xs text-[color:var(--color-label)]">
+            ~ {LEVEL_XP_LEFT} XP para subir a nivel {LEVEL + 1}
           </span>
-        </Card>
-        <Card title="Tu nivel" subtitle="XP acumulada">
-          <div className="flex items-baseline gap-2">
-            <span className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none text-[color:var(--color-text-strong)]">
-              12
-            </span>
-            <span className="text-xs text-[color:var(--color-text-muted)]">
-              {dict.level_veteran_athlete}
-            </span>
-          </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-            <div className="h-full w-3/4 bg-[color:var(--color-text-strong)]" />
-          </div>
-          <span className="text-2xs text-[color:var(--color-text-muted)]">
-            ~ 240 XP para subir a nivel 13
-          </span>
-        </Card>
-      </div>
+        </div>
 
-      <Card
-        title="Catálogo de logros"
-        subtitle={`${MOCK_ACHIEVEMENTS.length} insignias · filtra por categoría`}
-      >
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {MOCK_ACHIEVEMENTS.map((a) => (
+        <span
+          aria-hidden
+          className="hidden w-px self-stretch bg-[color:var(--color-border)] md:block"
+        />
+
+        <div className="flex shrink-0 gap-6">
+          <HeroFigure
+            value={String(STREAK_DAYS)}
+            unit={dict.streak_days_unit}
+            label="Racha"
+            foot={`Mejor · ${STREAK_BEST} días`}
+          />
+          <HeroFigure
+            value={String(unlocked.length)}
+            unit={`/ ${MOCK_ACHIEVEMENTS.length}`}
+            label="Insignias"
+            foot={`${pending.length} por conseguir`}
+          />
+        </div>
+      </section>
+
+      {pending.length > 0 && (
+        <Card title="Lo que tienes a medias" subtitle="Ordenado por lo cerca que está">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {pending.map((a) => (
+              <AchievementBadge key={a.id} achievement={a} />
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card title="Conseguidas" subtitle={`${unlocked.length} insignias`}>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+          {unlocked.map((a) => (
             <AchievementBadge key={a.id} achievement={a} />
           ))}
         </ul>
       </Card>
 
       <Card title="Leaderboards" subtitle="Tu posición en distintos contextos">
-        <div className="flex flex-wrap gap-2">
-          <LeaderRow scope="Club" rank="3.º" total="142 atletas" />
-          <LeaderRow scope="Edad 35-44" rank="48.º" total="1 248 atletas" />
-          <LeaderRow scope="Running global" rank="2 044.º" total="38 612 atletas" />
-        </div>
+        <ul className="flex flex-col">
+          <LeaderRow scope="Club" rank={3} total={142} />
+          <LeaderRow scope="Edad 35-44" rank={48} total={1248} />
+          <LeaderRow scope="Running global" rank={2044} total={38612} />
+        </ul>
       </Card>
     </div>
   );
 }
 
-function StreakCard() {
-  const dict = useDict(PERFORMANCE_DICTIONARIES);
+/** Una cifra de apoyo de la banda. Rótulo arriba, cifra, y el contexto debajo. */
+function HeroFigure({
+  value,
+  unit,
+  label,
+  foot,
+}: {
+  value: string;
+  unit: string;
+  label: string;
+  foot: string;
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
-      <div className="flex items-center gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--color-warning)]/12 text-[color:var(--color-warning)]">
-          <Icon name="flame" size={16} />
-        </span>
-        <div className="flex flex-col">
-          <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-            Racha actual
-          </span>
-          <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-            Días consecutivos entrenando
-          </span>
-        </div>
-      </div>
-      <div className="flex items-baseline gap-2">
-        <span className="font-[family-name:var(--font-display)] text-5xl font-bold leading-none text-[color:var(--color-warning)]">
-          {STREAK_DAYS}
-        </span>
-        <span className="text-xs text-[color:var(--color-text-muted)]">
-          {dict.streak_days_unit}
-        </span>
-      </div>
-      <span className="text-2xs text-[color:var(--color-text-muted)]">
-        Mejor racha histórica ·{' '}
-        <strong className="text-[color:var(--color-text)]">{STREAK_BEST} días</strong>
+    <div className="flex flex-col gap-0.5">
+      <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
+        {label}
       </span>
+      <span className="flex items-baseline gap-1">
+        <span className="font-[family-name:var(--font-display)] text-[26px] font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
+          {value}
+        </span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">{unit}</span>
+      </span>
+      <span className="text-2xs text-[color:var(--color-label)]">{foot}</span>
     </div>
   );
 }
@@ -1824,56 +1878,90 @@ function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEME
   return (
     <li
       className={cn(
-        'group flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 text-center transition-shadow duration-150 hover:shadow-[var(--shadow-md)]',
-        locked && 'opacity-65',
+        'group flex items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-colors duration-150 hover:border-[color:var(--color-text-faint)]',
       )}
     >
+      {/*
+        Disco NEUTRO y aro de tier. Antes el disco iba relleno del color del rango, y con
+        cinco rangos —único, oro, plata, bronce, diamante— la rejilla era un bodegón donde
+        el rango dejaba de leerse porque los ocho círculos gritaban a la vez. Como aro se
+        distingue igual y el icono, que es lo que dice DE QUÉ es la insignia, recupera el
+        protagonismo.
+      */}
       <span
-        className="inline-flex h-12 w-12 items-center justify-center rounded-full"
-        style={{
-          backgroundColor: locked ? 'var(--color-surface-muted)' : tier.bg,
-          color: locked ? 'var(--color-text-faint)' : tier.text,
-          boxShadow: locked ? 'none' : `0 0 0 4px ${tier.ring}`,
-        }}
+        className={cn(
+          'inline-flex size-11 shrink-0 items-center justify-center rounded-full',
+          locked
+            ? 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-faint)]'
+            : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]',
+        )}
+        style={locked ? undefined : { boxShadow: `inset 0 0 0 2px ${tier.bg}` }}
       >
-        <Icon name={ACHIEVEMENT_ICON[achievement.category] ?? 'trophy'} size={20} />
+        <Icon name={ACHIEVEMENT_ICON[achievement.category] ?? 'trophy'} size={22} />
       </span>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
+
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span
+          className={cn(
+            'truncate text-[13px] font-bold leading-tight',
+            locked
+              ? 'text-[color:var(--color-text-muted)]'
+              : 'text-[color:var(--color-text-strong)]',
+          )}
+        >
           {achievement.title}
         </span>
-        <span className="text-2xs leading-snug text-[color:var(--color-text-muted)]">
+        <span className="text-2xs leading-snug text-[color:var(--color-label)]">
           {achievement.description}
         </span>
-      </div>
-      {locked && typeof achievement.progressPct === 'number' && (
-        <div className="w-full">
-          <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-            <div
-              className="h-full bg-[color:var(--color-warning)]"
-              style={{ width: `${achievement.progressPct}%` }}
-            />
-          </div>
-          <span className="mt-0.5 block text-2xs font-mono tabular-nums text-[color:var(--color-text-muted)]">
-            {achievement.progressPct}%
+        {locked && typeof achievement.progressPct === 'number' && (
+          <span className="mt-1 flex items-center gap-1.5">
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+              <span
+                className="block h-full rounded-full bg-[color:var(--color-text-strong)]"
+                style={{ width: `${achievement.progressPct}%` }}
+              />
+            </span>
+            <span className="shrink-0 text-2xs font-bold tabular-nums text-[color:var(--color-text-muted)]">
+              {achievement.progressPct}%
+            </span>
           </span>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }
 
-function LeaderRow({ scope, rank, total }: { scope: string; rank: string; total: string }) {
+/**
+ * Una fila de clasificación. Eran tres chapas grises sueltas con el puesto y poco más:
+ * «2 044.º de 38 612» no dice si eso es bueno. El percentil sí, y la barra lo enseña sin
+ * leer — que es lo que convierte un número en una posición.
+ */
+function LeaderRow({ scope, rank, total }: { scope: string; rank: number; total: number }) {
+  const topPct = Math.max(1, Math.round((rank / total) * 100));
+  const fmt = new Intl.NumberFormat('es-ES');
+
   return (
-    <div className="flex items-center gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-3 py-2">
-      <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
+    <li className="flex items-center gap-3 border-b border-[color:var(--color-border-soft)] py-2.5 last:border-b-0">
+      <span className="w-32 shrink-0 truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
         {scope}
       </span>
-      <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
-        {rank}
+      <span className="flex w-20 shrink-0 items-baseline gap-0.5">
+        <span className="font-[family-name:var(--font-display)] text-lg font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
+          {fmt.format(rank)}
+        </span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">.º</span>
       </span>
-      <span className="text-2xs text-[color:var(--color-text-muted)]">de {total}</span>
-    </div>
+      <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+        <span
+          className="block h-full rounded-full bg-[color:var(--color-text-strong)]"
+          style={{ width: `${Math.max(2, 100 - topPct)}%` }}
+        />
+      </span>
+      <span className="w-40 shrink-0 text-right text-2xs text-[color:var(--color-text-muted)]">
+        Top {topPct}% de {fmt.format(total)}
+      </span>
+    </li>
   );
 }
 
