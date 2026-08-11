@@ -725,7 +725,7 @@ function VerticalSessionChip({
             <span
               className={cn(
                 'text-2xs font-semibold truncate leading-tight w-full mt-0.5',
-                isCompleted
+                isCompleted || isDraft
                   ? 'text-[color:var(--color-text-muted)]'
                   : isDraft
                     ? 'opacity-85'
@@ -736,6 +736,21 @@ function VerticalSessionChip({
             </span>
           )}
         </div>
+
+        {isDraft && (
+          <button
+            type="button"
+            className="flex shrink-0 items-center justify-center p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer -mr-1"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenSession?.(chip.sessionId ?? chip.eventId);
+            }}
+            title="Programar sesión"
+          >
+            <Icon name="play" size={16} className="ml-[1px]" />
+          </button>
+        )}
       </div>
 
       {/* Handle bottom */}

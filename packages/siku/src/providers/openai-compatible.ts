@@ -83,6 +83,8 @@ export function toOpenAiMessages(
   messages: LoopMessage[],
 ): ChatCompletionMessageParam[] {
   const out: ChatCompletionMessageParam[] = [{ role: 'system', content: system }];
+  const toolIdToName = new Map<string, string>();
+
   for (const message of messages) {
     if (typeof message.content === 'string') {
       out.push({ role: message.role, content: message.content });
@@ -95,17 +97,21 @@ export function toOpenAiMessages(
         .join('');
       const toolCalls = message.content
         .filter((b): b is Extract<LoopContentBlock, { type: 'tool_use' }> => b.type === 'tool_use')
-        .map((b) => ({
-          id: b.id,
-          type: 'function' as const,
-          function: {
-            name: toOpenAiFunctionName(b.name),
-            arguments: JSON.stringify(b.input ?? {}),
-          },
-        }));
+        .map((b) => {
+          const fnName = toOpenAiFunctionName(b.name);
+          toolIdToName.set(b.id, fnName);
+          return {
+            id: b.id,
+            type: 'function' as const,
+            function: {
+              name: fnName,
+              arguments: JSON.stringify(b.input ?? {}),
+            },
+          };
+        });
       out.push({
         role: 'assistant',
-        content: text || null,
+        ...(text ? { content: text } : {}),
         ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
       });
       continue;
@@ -115,7 +121,10 @@ export function toOpenAiMessages(
     // el texto restante, como mensaje user normal detrás.
     for (const block of message.content) {
       if (block.type === 'tool_result') {
-        out.push({ role: 'tool', tool_call_id: block.tool_use_id, content: block.content });
+        const msg: any = { role: 'tool', tool_call_id: block.tool_use_id, content: block.content };
+        const name = toolIdToName.get(block.tool_use_id);
+        if (name) msg.name = name; // Workaround for Gemini OpenAI wrapper
+        out.push(msg);
       }
     }
     const userText = message.content

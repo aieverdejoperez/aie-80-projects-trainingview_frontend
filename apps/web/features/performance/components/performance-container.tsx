@@ -20,9 +20,6 @@
 
 import { useState } from 'react';
 
-// SIKU S4 (Monitoring Reader) vive en components/ (capa de composición) para cablear
-// features/siku sin cruzar el límite B1 features↔features (igual que S3 en components/seasons/).
-import { SikuMonitoringChat } from '@/components/monitoring/siku-monitoring-chat';
 import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
 
 import { usePerformanceQuery } from '../api/queries';
@@ -54,8 +51,6 @@ export function PerformanceContainer() {
         onPeriodChange={setPeriod}
         onCompareChange={setCompare}
       />
-      {/* SIKU S4 — chat flotante de Q&A sobre forma/carga del atleta. */}
-      <SikuMonitoringChat />
     </>
   );
 }

@@ -754,6 +754,7 @@ export function LibraryView({
     plan: t.kind_plan,
   };
   const tabs: { id: LibraryTab; label: string }[] = [
+    { id: 'all', label: t.filter_all },
     { id: 'activities', label: t.tab_activities },
     { id: 'sessions', label: t.tab_sessions },
     { id: 'plans', label: t.tab_plans },

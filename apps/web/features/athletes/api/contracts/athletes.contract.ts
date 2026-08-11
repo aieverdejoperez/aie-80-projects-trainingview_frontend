@@ -37,6 +37,7 @@
 
 import { apiClient } from '@/lib/api/client';
 import { AccessScopeSchema } from '@/shared/permissions';
+import { HTTPError } from 'ky';
 import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
@@ -382,8 +383,25 @@ export type AthleteRequestsResponse = z.infer<typeof AthleteRequestsResponseSche
 
 // ─── Lecturas ───────────────────────────────────────────────────────
 export async function getAthletes(): Promise<AthleteListResponse> {
-  const response = await apiClient.get('athletes').json();
-  return AthleteListResponseSchema.parse(response);
+  try {
+    const response = await apiClient.get('athletes').json();
+    return AthleteListResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return {
+        athletes: [],
+        stats: {
+          total: 0,
+          active: 0,
+          atRisk: 0,
+          pendingPayment: 0,
+          pendingPaymentCents: 0,
+          newThisMonth: 0,
+        },
+      };
+    }
+    throw error;
+  }
 }
 
 export async function getAthleteDetail(athleteId: string): Promise<AthleteDetail> {
@@ -392,8 +410,15 @@ export async function getAthleteDetail(athleteId: string): Promise<AthleteDetail
 }
 
 export async function getAthleteGroups(): Promise<AthleteGroupsResponse> {
-  const response = await apiClient.get('athletes/groups').json();
-  return AthleteGroupsResponseSchema.parse(response);
+  try {
+    const response = await apiClient.get('athletes/groups').json();
+    return AthleteGroupsResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return { groups: [], totalMembers: 0 };
+    }
+    throw error;
+  }
 }
 
 export async function getAthleteGroupDetail(groupId: string): Promise<AthleteGroupDetail> {
@@ -402,8 +427,15 @@ export async function getAthleteGroupDetail(groupId: string): Promise<AthleteGro
 }
 
 export async function getAthleteRequests(): Promise<AthleteRequestsResponse> {
-  const response = await apiClient.get('athletes/requests').json();
-  return AthleteRequestsResponseSchema.parse(response);
+  try {
+    const response = await apiClient.get('athletes/requests').json();
+    return AthleteRequestsResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return { incoming: [], sent: [] };
+    }
+    throw error;
+  }
 }
 
 // ─── Escrituras ─────────────────────────────────────────────────────
