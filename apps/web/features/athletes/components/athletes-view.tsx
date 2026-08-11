@@ -441,7 +441,7 @@ export function AthletesView({
         </div>
 
         {athletes.length === 0 ? (
-          <EmptyState filtered={isFiltered} onClear={() => onChangeSport(null)} t={t} />
+          <EmptyState filtered={isFiltered} onClear={() => onChangeSport(null)} onInvite={onOpenInvite} t={t} />
         ) : (
           <div className="flex flex-col gap-2">
             {/* Cabecera de columnas: los rótulos se dicen UNA vez. */}
@@ -849,10 +849,12 @@ function AthleteRow({
 function EmptyState({
   filtered,
   onClear,
+  onInvite,
   t,
 }: {
   filtered: boolean;
   onClear: () => void;
+  onInvite: () => void;
   t: RosterDict;
 }) {
   return (
@@ -871,9 +873,20 @@ function EmptyState({
           {t.empty_filtered_action}
         </button>
       ) : (
-        <Text tone="muted" className="max-w-sm text-xs">
-          {t.empty_body}
-        </Text>
+        <div className="flex flex-col items-center gap-4">
+          <Text tone="muted" className="max-w-sm text-xs">
+            {t.empty_body}
+          </Text>
+          <button
+            type="button"
+            onClick={onInvite}
+            data-event-id="athletes.empty.invite"
+            className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
+          >
+            <Plus size={15} strokeWidth={2.2} />
+            {t.action_add}
+          </button>
+        </div>
       )}
     </div>
   );

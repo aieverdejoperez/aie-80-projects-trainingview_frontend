@@ -67,7 +67,7 @@ export const PricingTable = () => {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className={`relative p-8 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm flex flex-col ${
+              className={`relative p-8 bg-[color:var(--color-surface)] border rounded-2xl shadow-sm flex flex-col ${
                 plan.recommended
                   ? 'border-indigo-500 ring-2 ring-indigo-500 transform scale-105 z-10'
                   : 'border-gray-200 dark:border-gray-700'

@@ -612,13 +612,10 @@ function VerticalSessionChip({
         'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
       chipInlineStyle = { borderColor: sportColor };
     } else if (isDraft) {
-      // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
-      chipStyleClass = 'border-[1.5px] border-dashed shadow-2xs hover:shadow-md';
-      chipInlineStyle = {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
-        borderColor: sportColor,
-        color: sportColor,
-      };
+      // PLANIFICADA: Fondo blanco, tile punteado y teñido (igual que vista mensual)
+      chipStyleClass =
+        'bg-[color:var(--color-surface)] border-[1.5px] border-[color:var(--color-card-border)] shadow-2xs hover:shadow-md transition-all hover:bg-[color:var(--color-surface-muted)]/70';
+      chipInlineStyle = {};
     } else {
       // PROGRAMADA: Fondo sólido del deporte, texto blanco
       chipStyleClass = 'border-0 text-white shadow-2xs hover:shadow-md';
@@ -675,13 +672,20 @@ function VerticalSessionChip({
               <SportGlyph name={chip.sport} size={14} className="text-black" />
             </span>
           ) : isDraft ? (
-            // Icono teñido para PLANIFICADA
-            <SportGlyph
-              name={chip.sport}
-              size={15}
-              style={{ color: sportColor }}
-              className="shrink-0"
-            />
+            // Tile punteado para PLANIFICADA
+            <span
+              className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md border-[1.5px] border-dashed shadow-2xs"
+              style={{
+                backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+                borderColor: sportColor,
+              }}
+            >
+              <SportGlyph
+                name={chip.sport}
+                size={14}
+                style={{ color: sportColor }}
+              />
+            </span>
           ) : (
             // Icono blanco para PROGRAMADA
             <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
@@ -698,7 +702,7 @@ function VerticalSessionChip({
           <span
             className={cn(
               'text-xs font-extrabold truncate leading-tight w-full',
-              isCompleted ? 'text-[color:var(--color-text-strong)]' : isDraft ? '' : 'text-white',
+              isCompleted || isDraft ? 'text-[color:var(--color-text-strong)]' : 'text-white',
             )}
           >
             {chip.title || chip.primaryLabel}
@@ -707,17 +711,30 @@ function VerticalSessionChip({
             <span
               className={cn(
                 'text-2xs font-semibold truncate leading-tight w-full mt-0.5',
-                isCompleted
+                isCompleted || isDraft
                   ? 'text-[color:var(--color-text-muted)]'
-                  : isDraft
-                    ? 'opacity-85'
-                    : 'text-white/90',
+                  : 'text-white/90',
               )}
             >
               {chip.primaryLabel && chip.title ? chip.primaryLabel : chip.secondaryLabel}
             </span>
           )}
         </div>
+        
+        {isDraft && (
+          <button
+            type="button"
+            className="flex shrink-0 items-center justify-center p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer -mr-1"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenSession?.(chip.sessionId ?? chip.eventId);
+            }}
+            title="Programar sesión"
+          >
+            <Icon name="play" size={16} className="ml-[1px]" />
+          </button>
+        )}
       </div>
 
       {/* Handle bottom */}
