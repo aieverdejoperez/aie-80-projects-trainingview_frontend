@@ -79,6 +79,12 @@ vi.mock('next/navigation', () => ({
   // Sin sujeto en la URL = el propio usuario (`lib/coaching/subject.ts`), que es el caso
   // que este test cubre: el board lee de aquí a quién se está mirando.
   useSearchParams: () => new URLSearchParams(),
+  // `usePathname` NO estaba, y por eso los cinco tests de este fichero fallaban: el mock
+  // sustituye el módulo ENTERO, así que lo que no se declara aquí deja de existir para
+  // todo el árbol montado — y `renderWithProviders` monta `LocaleProvider`, que lo llama
+  // para saber el idioma de la URL. El fallo no tenía nada que ver con lo que el test
+  // comprueba, que es lo que lo hacía difícil de leer.
+  usePathname: () => '/es/season/temporada/plan',
 }));
 
 vi.mock('../api/queries', () => ({

@@ -85,8 +85,8 @@ export function DeleteCycleModal({
   onConfirm,
 }: DeleteCycleModalProps) {
   const items = collateral(impact);
-  // El día no lleva nombre propio: su etiqueta YA dice «día 3 · lun 4 may», así que
-  // entrecomillarla detrás de «el día» sonaría a tartamudeo.
+  // El día no tiene nombre que el entrenador haya escrito: su identidad es la posición y
+  // la fecha («3 · lun 4 may»). Entrecomillar eso sonaría a etiqueta, y no lo es.
   const heading =
     kind === 'day' ? `¿Eliminar el día ${name}?` : `¿Eliminar el ${NOUN[kind]} «${name}»?`;
 
@@ -101,7 +101,9 @@ export function DeleteCycleModal({
             'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95',
           )}
         >
-          <div className="flex items-start gap-3.5 px-6 pt-6">
+          {/* Sin arrastre no hay bloque de recuento, así que el aire de debajo lo pone la
+              cabecera: si no, el pie se pegaría al párrafo. */}
+          <div className={cn('flex items-start gap-3.5 px-6 pt-6', items.length === 0 && 'pb-6')}>
             <span
               aria-hidden
               className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger)]"
@@ -126,7 +128,7 @@ export function DeleteCycleModal({
 
           {/* El arrastre. Es la razón de ser del diálogo, así que va en su propio bloque
               con fondo, no como una coletilla del párrafo de arriba. */}
-          {items.length > 0 ? (
+          {items.length > 0 && (
             <ul className="mx-6 my-5 flex flex-col gap-2 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] px-4 py-3.5">
               {items.map((item) => (
                 <li key={item.key} className="flex items-center gap-2.5">
@@ -141,8 +143,6 @@ export function DeleteCycleModal({
                 </li>
               ))}
             </ul>
-          ) : (
-            <div className="h-5" />
           )}
 
           <div className="flex flex-wrap justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-6 py-4">
