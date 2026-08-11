@@ -359,11 +359,7 @@
     {
       "key": "app.season.bySeason.programming",
       "path": "/season/[seasonSlug]/programming",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/programming",
-        "screen": "programming"
-      }
+      "kind": "app-screen"
     },
     {
       "key": "app.season.bySeason.calendar",

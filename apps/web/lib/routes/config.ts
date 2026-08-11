@@ -375,10 +375,16 @@ export const routesConfig = {
               kind: 'app-screen',
               analytics: 'app.planning.season.view',
               children: {
+                // Programación NO tiene capa de datos propia: es una segunda lectura de
+                // la del Calendario (`features/planning/calendar/api`), y su view recibe
+                // las mismas props. Por eso se declara SIN `slice`: con él, el gate
+                // route-slice exige contract y mock dentro de
+                // `features/planning/programming/` y el único modo de contentarlo sería
+                // fabricar un contrato falso que duplicaría el del calendario. Cuando la
+                // pantalla tenga datos propios, se le añade el slice aquí.
                 programming: {
                   path: 'programming',
                   kind: 'app-screen',
-                  slice: { feature: 'planning/programming', screen: 'programming' },
                   analytics: 'app.planning.programming.view',
                 },
                 calendar: {
