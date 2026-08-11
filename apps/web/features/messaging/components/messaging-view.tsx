@@ -21,7 +21,7 @@ import { Icon } from '@/components/ui/icon';
 import { MESSAGING_DICTIONARIES } from '@/lib/i18n/dictionaries/messaging';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Spinner, Text } from '@/shared/ui';
+import { Spinner, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import type {
   ChatMessage,
@@ -102,10 +102,12 @@ function ThreadListPane({
   onFilterChange,
 }: MessagingViewProps) {
   const t = useDict(MESSAGING_DICTIONARIES);
-  const FILTERS: Array<{ id: ThreadFilter; label: string; count?: number }> = [
-    { id: 'all', label: t.filter_all },
-    { id: 'unread', label: t.filter_unread, count: unreadThreadCount },
-    { id: 'groups', label: t.filter_groups },
+  const FILTERS: Array<{ key: ThreadFilter; label: string; count?: number }> = [
+    { key: 'all', label: t.filter_all },
+    // El contador sólo aparece si hay algo que contar: «Sin leer 0» es una cifra que
+    // ocupa sitio para decir que no hay nada.
+    { key: 'unread', label: t.filter_unread, count: unreadThreadCount || undefined },
+    { key: 'groups', label: t.filter_groups },
   ];
 
   return (
@@ -124,42 +126,30 @@ function ThreadListPane({
         </div>
       </div>
 
-      {/* Filtros */}
-      <div className="flex h-[43px] shrink-0 items-center gap-2 px-4">
-        {FILTERS.map((f) => {
-          const active = f.id === filter;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => onFilterChange(f.id)}
-              aria-pressed={active}
-              className={cn(
-                'inline-flex h-[30px] items-center gap-1.5 rounded-[var(--radius-pill)] px-3.5 text-xs font-semibold transition',
-                active
-                  ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
-                  : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border-soft)]',
-              )}
-            >
-              {f.label}
-              {typeof f.count === 'number' && f.count > 0 && (
-                <span
-                  className={cn(
-                    'flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-3xs font-bold',
-                    active
-                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]'
-                      : 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]',
-                  )}
-                >
-                  {f.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* TODAS / SIN LEER / GRUPOS. Tres píldoras con la activa en TINTA INVERTIDA —fondo
+          onyx, texto en color de superficie— dentro de un panel donde ese mismo negro es la
+          barra de acento que marca la conversación abierta: dos negros a 40 px de distancia
+          señalando cosas distintas, y el de la pestaña, que es el menos importante, era el
+          más grande. El contador cambiaba además de COLOR según el estado —lima sobre la
+          inactiva, blanco sobre la activa—, así que el número de sin leer se pintaba de
+          marca justo mientras no lo miras y se apagaba al entrar. Con la cápsula, el negro
+          vuelve a ser sólo del hilo abierto y el contador es siempre el mismo.
+          `aria-pressed` tampoco valía: esto no es un conmutador, cambia la lista entera. */}
+      <div className="flex h-[43px] shrink-0 items-center px-4">
+        <TabBar
+          id="messaging"
+          // Rótulo del grupo, literal: el diccionario de mensajería sólo tiene las tres
+          // etiquetas y no una que nombre la barra entera, y ese fichero vive fuera de
+          // esta feature.
+          ariaLabel="Conversaciones"
+          eventId="messaging.tab.select"
+          value={filter}
+          onChange={onFilterChange}
+          tabs={FILTERS}
+        />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div {...tabPanelProps('messaging', filter)} className="min-h-0 flex-1 overflow-y-auto">
         {threadsLoading ? (
           <ul className="flex flex-col">
             {[0, 1, 2, 3, 4].map((i) => (

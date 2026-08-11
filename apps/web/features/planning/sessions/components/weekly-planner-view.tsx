@@ -7,21 +7,8 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
-import { Button, SportGlyph } from '@/shared/ui';
-import {
-  Bell,
-  CalendarCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Columns3,
-  Layers,
-  Moon,
-  Plus,
-  Trash2,
-  X,
-  Zap,
-} from 'lucide-react';
+import { Button, KpiStrip, SportGlyph, TabBar, tabPanelProps } from '@/shared/ui';
+import { Bell, ChevronLeft, ChevronRight, Layers, Moon, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
@@ -1193,48 +1180,23 @@ export function WeeklyPlannerView({
             El selector de temporada NO va aquí: vive una sola vez en la sub-nav del
             top-nav (components/nav/top-nav.tsx), que es quien manda sobre la temporada
             activa. Tenerlo duplicado aquí era un segundo mando para el mismo estado. */}
+        {/* Estas dos pestañas se habían copiado A MANO las clases base del `Button` —el
+            `focus-visible`, la curva de la transición, el `active:scale`— en una cadena de
+            300 caracteres duplicada dos veces. Copiar el interior de un primitivo es
+            garantizar que el día que el primitivo cambie, esto no. Y el icono de cada
+            pestaña repetía lo que ya dice «Semana» y «Mes». */}
         <div className="flex justify-center">
-          <div
-            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-            role="tablist"
-            aria-label={dict.calendar.view_tabs_label}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              eventId="planning.calendar.change_tab"
-              onClick={() => setPlannerViewMode('week')}
-              role="tab"
-              aria-selected={plannerViewMode === 'week'}
-              className={cn(
-                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                plannerViewMode === 'week'
-                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-              )}
-            >
-              <Columns3 size={14} strokeWidth={1.75} className="shrink-0" />
-              Semana
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              eventId="planning.calendar.change_tab"
-              onClick={() => setPlannerViewMode('month')}
-              role="tab"
-              aria-selected={plannerViewMode === 'month'}
-              className={cn(
-                'relative inline-flex items-center justify-center whitespace-nowrap font-[family-name:var(--font-body)] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98] h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                plannerViewMode === 'month'
-                  ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                  : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50 bg-transparent',
-              )}
-            >
-              <CalendarCheck size={14} strokeWidth={1.75} className="shrink-0" />
-              Mes
-            </Button>
-          </div>
+          <TabBar
+            id="weekly"
+            ariaLabel={dict.calendar.view_tabs_label}
+            eventId="planning.weekly.tab.select"
+            value={plannerViewMode}
+            onChange={setPlannerViewMode}
+            tabs={[
+              { key: 'week', label: 'Semana' },
+              { key: 'month', label: 'Mes' },
+            ]}
+          />
         </div>
 
         {/* Right: Nueva sesión */}
@@ -1314,49 +1276,31 @@ export function WeeklyPlannerView({
           />
         </div>
 
-        {/* RIGHT: Stats */}
-        <div className="flex min-w-0 items-center justify-end gap-6">
-          {/* Completadas */}
-          <div className="flex items-center gap-2.5">
-            <Clock
-              size={18}
-              strokeWidth={1.5}
-              className="shrink-0 text-[color:var(--color-text-strong)]"
-            />
-            <div className="flex flex-col">
-              {/* Sin literales de relleno: si el dato no está, no se pinta un número
-                  bonito. Los minutos y el recuento salen de las sesiones de la semana. */}
-              <span className="text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-                {load?.done ?? '—'}
-              </span>
-              <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                {dict.calendar.week_completed}
-              </span>
-              <span className="text-2xs text-[color:var(--color-text-muted)]">
-                {load?.completedCount ?? 0} / {load?.totalCount ?? 0} planificadas
-              </span>
-            </div>
-          </div>
-
-          {/* Carga semanal / TSS */}
-          <div className="flex items-center gap-2.5">
-            <Zap
-              size={18}
-              strokeWidth={1.5}
-              className="shrink-0 text-[color:var(--color-text-strong)]"
-            />
-            <div className="flex flex-col">
-              <span className="text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-                {load?.hint ?? '—'}
-              </span>
-              <span className="text-2xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                {dict.calendar.week_load}
-              </span>
-              <span className="text-2xs text-[color:var(--color-text-muted)]">
-                {load?.hintSubLabel ?? ''}
-              </span>
-            </div>
-          </div>
+        {/* RIGHT: las dos cifras de la semana. Eran dos bloques de icono + tres líneas
+            sueltos en un `flex`, sin caja: el rótulo iba DEBAJO de la cifra —al revés que
+            en Inicio y Rendimiento— y las dos columnas no medían lo mismo, así que «CARGA
+            SEMANAL» y «COMPLETADAS» no se alineaban entre sí. Los iconos se pierden a
+            propósito: en una banda densa duplican el rótulo. Sin literales de relleno: si
+            el dato no está se pinta «—», no un número bonito. */}
+        <div className="flex min-w-0 items-center justify-end">
+          <KpiStrip
+            className="w-full max-w-[340px]"
+            ariaLabel="Resumen de la semana"
+            items={[
+              {
+                key: 'completed',
+                label: dict.calendar.week_completed,
+                value: load?.done ?? '—',
+                hint: `${load?.completedCount ?? 0} / ${load?.totalCount ?? 0} planificadas`,
+              },
+              {
+                key: 'load',
+                label: dict.calendar.week_load,
+                value: load?.hint ?? '—',
+                hint: load?.hintSubLabel ?? undefined,
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -1390,8 +1334,15 @@ export function WeeklyPlannerView({
       <div className="flex min-h-[300px] flex-1 gap-3">
         {plannerViewMode !== 'month' ? (
           /* 7-day grid — `daysAreaRef` marca el hueco que el modo papelera deja sin
-             oscurecer: la semana se sigue viendo con normalidad. */
-          <div ref={daysAreaRef} className="flex min-w-0 flex-1 gap-2">
+             oscurecer: la semana se sigue viendo con normalidad.
+             `tabPanelProps` va AQUÍ y no en un envoltorio nuevo: este div ya es el bloque
+             que la pestaña conmuta, y meter una capa entre él y el `flex` de arriba
+             rompería el reparto de ancho con la biblioteca. */
+          <div
+            ref={daysAreaRef}
+            {...tabPanelProps('weekly', plannerViewMode)}
+            className="flex min-w-0 flex-1 gap-2"
+          >
             {WEEKDAY_LABELS.map((dayLabel, i) => {
               const dayData = weekDays?.[i];
               const daySessions = sessions.filter((s) => s.dayIndex === i);
@@ -1418,7 +1369,11 @@ export function WeeklyPlannerView({
           </div>
         ) : (
           /* Full Month Grid (35 cells) — mismo hueco para el modo papelera. */
-          <div ref={daysAreaRef} className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div
+            ref={daysAreaRef}
+            {...tabPanelProps('weekly', plannerViewMode)}
+            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          >
             <MonthPlannerGrid
               // El mes recibe las sesiones del MES, no las de la semana visible.
               sessions={monthSessions ?? sessions}

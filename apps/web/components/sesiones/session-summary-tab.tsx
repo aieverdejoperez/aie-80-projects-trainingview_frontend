@@ -2,7 +2,14 @@
 
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
 import { cn } from '@/lib/utils/cn';
-import { Activity, Battery, Flame, Map as MapIcon, Timer, Zap } from 'lucide-react';
+import { KpiStrip } from '@/shared/ui';
+
+/** Parte «1,20 km» en cifra y unidad. Si no hay espacio, no hay unidad: no se inventa. */
+function splitUnit(text: string): { value: string; unit?: string } {
+  const space = text.indexOf(' ');
+  if (space < 0) return { value: text };
+  return { value: text.slice(0, space), unit: text.slice(space + 1) };
+}
 
 export function SessionSummaryTab() {
   const draft = useSessionEditorStore((s) => s.draft);
@@ -22,59 +29,30 @@ export function SessionSummaryTab() {
     return `${m} m`;
   };
 
+  /**
+   * Cifra y unidad SEPARADAS en el dato, no partidas al pintar. Antes se guardaban juntas
+   * («25,5 km/h») y la celda hacía `value.split(' ')` para sacar la unidad: cualquier valor
+   * con dos espacios —o sin ninguno— salía a medias y nadie se enteraba.
+   */
   const STATS = [
-    {
-      label: 'DISTANCIA',
-      value: formatDistance(totals.distanceM),
-      icon: <MapIcon className="w-4 h-4" />,
-    },
-    {
-      label: 'TIEMPO',
-      value: formatTime(totals.durationMin),
-      icon: <Timer className="w-4 h-4" />,
-    },
-    {
-      label: 'VEL. MEDIA',
-      value: '25,5 km/h',
-      icon: <Activity className="w-4 h-4" />,
-    },
-    { label: 'POTENCIA', value: '167 W', icon: <Zap className="w-4 h-4" /> },
-    {
-      label: 'FC MEDIA',
-      value: '148 ppm',
-      icon: <Flame className="w-4 h-4" />,
-    },
-    {
-      label: 'TSS',
-      value: totals.tss.toString(),
-      icon: <Battery className="w-4 h-4" />,
-    },
+    { key: 'distance', label: 'Distancia', ...splitUnit(formatDistance(totals.distanceM)) },
+    { key: 'time', label: 'Tiempo', value: formatTime(totals.durationMin) },
+    { key: 'speed', label: 'Vel. media', value: '25,5', unit: 'km/h' },
+    { key: 'power', label: 'Potencia', value: '167', unit: 'W' },
+    { key: 'hr', label: 'FC media', value: '148', unit: 'ppm' },
+    { key: 'tss', label: 'TSS', value: totals.tss.toString() },
   ];
 
   return (
     <div className="flex flex-col flex-1 p-4 md:p-6 gap-8 overflow-y-auto min-h-0 bg-[color:var(--color-surface)]">
-      {/* Stats Hero */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {STATS.map((stat, i) => (
-          <div
-            key={i}
-            className="flex flex-col items-center justify-center gap-2 p-4 bg-muted/20 border border-[color:var(--color-border-soft)] rounded-[var(--radius-xl)] shadow-[var(--shadow-sm)]"
-          >
-            <div className="flex items-center gap-1.5 text-[color:var(--color-text-muted)] text-[10px] font-bold uppercase tracking-wider">
-              {stat.icon}
-              {stat.label}
-            </div>
-            <div className="text-xl font-bold tracking-tight text-[color:var(--color-text-strong)]">
-              {stat.value.split(' ')[0]}
-              {stat.value.includes(' ') && (
-                <span className="text-sm font-medium text-[color:var(--color-text-muted)] ml-1">
-                  {stat.value.split(' ')[1]}
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Las seis cifras de la sesión. ERAN seis cajas con borde, fondo y sombra PROPIOS en
+          una rejilla `2 / 3 / 6`: seis objetos del peso de una tarjeta accionable para enseñar
+          seis números, y en el escalón intermedio (`md`) la última fila quedaba con tres
+          celdas y un hueco. Seis tampoco lo reparte bien ningún número de columnas cuando el
+          panel del editor se estrecha al abrir el chat. Con la banda es UNA caja con filetes
+          de 1 px que reparte cuando caben las seis y desliza cuando no. Los iconos se caen:
+          el rótulo ya nombra la métrica y a 24 px robaban el sitio del número. */}
+      <KpiStrip ariaLabel="Resumen de la sesión" items={STATS} />
 
       {/* Breakdown de Zonas de entrenamiento y Elevación */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

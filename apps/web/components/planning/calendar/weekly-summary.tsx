@@ -7,6 +7,7 @@
 import { getWeekSummary } from '@/lib/data/calendar-mocks';
 import { useCalendarStore } from '@/lib/data/calendar-store';
 import { addDays, formatTotalsHours, startOfWeek } from '@/lib/data/calendar-utils';
+import { KpiStrip } from '@/shared/ui';
 import { ChevronLeft, ChevronRight, PanelRight, Sparkles } from 'lucide-react';
 
 interface WeeklySummaryStackProps {
@@ -102,12 +103,31 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Metric label="Duration" value={formatTotalsHours(summary.totals.durationMin)} unit="hrs" />
-        <Metric label="Distance" value={String(summary.totals.distanceKm)} unit="km" />
-        <Metric label="Load Training" value={String(summary.totals.tss)} unit="TSS" />
-        <Metric label="Sesiones" value={String(summary.totals.sessions)} unit="" />
-      </div>
+      {/* Las cuatro cifras de la semana. ERA una rejilla 2×2 de cifras sueltas, sin caja y sin
+          filete: cuatro números del mismo tamaño flotando dentro de la tarjeta, y a ojo no se
+          sabía si «Distance» iba con el número de su derecha o con el de debajo. La banda
+          compartida los mete en una caja con filetes de 1 px y los pone en UNA fila, que es el
+          orden en el que se leen. Y de paso los rótulos dejan de estar en inglés en mitad de
+          una pantalla en español. */}
+      <KpiStrip
+        ariaLabel={`Semana ${summary.weekNumber}`}
+        items={[
+          {
+            key: 'duration',
+            label: 'Duración',
+            value: formatTotalsHours(summary.totals.durationMin),
+            unit: 'h',
+          },
+          {
+            key: 'distance',
+            label: 'Distancia',
+            value: String(summary.totals.distanceKm),
+            unit: 'km',
+          },
+          { key: 'tss', label: 'Carga', value: String(summary.totals.tss), unit: 'TSS' },
+          { key: 'sessions', label: 'Sesiones', value: String(summary.totals.sessions) },
+        ]}
+      />
 
       <div>
         <div className="mb-2 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
@@ -153,23 +173,5 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
         </div>
       )}
     </article>
-  );
-}
-
-function Metric({ label, value, unit }: { label: string; value: string; unit: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-mono text-3xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-        {label}
-      </span>
-      <div className="flex items-baseline gap-1">
-        <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[color:var(--color-text-strong)]">
-          {value}
-        </span>
-        {unit && (
-          <span className="font-mono text-2xs text-[color:var(--color-text-muted)]">{unit}</span>
-        )}
-      </div>
-    </div>
   );
 }

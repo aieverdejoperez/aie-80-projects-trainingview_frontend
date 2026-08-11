@@ -21,6 +21,7 @@ import {
   Card,
   Heading,
   Icon,
+  KpiStrip,
   SessionCard,
   SessionDayColumn,
   SportGlyph,
@@ -563,22 +564,19 @@ export function DayDetail({
           </div>
         </div>
 
-        {/* KPIs del día (6 Métricas en 2x3 - Figma 18609-33134) */}
-        <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          {detail.kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col gap-0.5">
-              <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
-                {kpi.value}
-              </Text>
-              <Text
-                tone="faint"
-                className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-              >
-                {kpi.label}
-              </Text>
-            </div>
-          ))}
-        </div>
+        {/* KPIs del día. Mismo cambio que en Calendario y por el mismo motivo: este panel
+            es una COPIA LITERAL del de allí, así que las seis celdas sueltas en tres
+            columnas fijas —con la cifra encima del rótulo, al revés que en el resto de la
+            app— estaban escritas dos veces. Ahora la forma vive en un sitio. */}
+        <KpiStrip
+          className="mt-4"
+          ariaLabel="Resumen del día"
+          items={detail.kpis.map((kpi) => ({
+            key: kpi.label,
+            label: kpi.label,
+            value: kpi.value,
+          }))}
+        />
 
         {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
@@ -624,8 +622,10 @@ export function DayDetail({
         </div>
       </Card>
 
-      {/* ESTADO DE FORMA */}
-      <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
+      {/* ESTADO DE FORMA. Tres cifras en `divide-x` metidas en una tarjeta: una caja
+          alrededor de otra. Con el título fuera, la banda ES la caja y queda la misma
+          estructura que el resumen de semana de abajo. */}
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <Text
             tone="faint"
@@ -637,14 +637,19 @@ export function DayDetail({
             {detail.form.statusLabel}
           </Text>
         </div>
-        <div className="grid grid-cols-3 divide-x divide-[color:var(--color-border-soft)]">
-          <FormStat value={detail.form.fitness} label={t.form_fitness} />
-          <FormStat value={detail.form.fatigue} label={t.form_fatigue} className="pl-3" />
-          <FormStat value={detail.form.freshness} label={t.form_freshness} className="pl-3" />
-        </div>
-      </Card>
+        <KpiStrip
+          ariaLabel={t.day_form}
+          items={[
+            { key: 'fitness', label: t.form_fitness, value: detail.form.fitness },
+            { key: 'fatigue', label: t.form_fatigue, value: detail.form.fatigue },
+            { key: 'freshness', label: t.form_freshness, value: detail.form.freshness },
+          ]}
+        />
+      </div>
 
-      {/* RESUMEN · SEMANA N */}
+      {/* RESUMEN · SEMANA N. N tarjetas con borde, fondo y sombra propios para cuatro
+          cifras: pesaban lo mismo que la tarjeta del día entero que hay encima. Los iconos
+          se pierden a propósito: en una banda densa repiten el rótulo. */}
       <div className="flex flex-col gap-3">
         <Text
           tone="faint"
@@ -653,24 +658,14 @@ export function DayDetail({
         >
           {detail.weekTitle}
         </Text>
-        <div className="grid grid-cols-2 gap-3">
-          {detail.weekStats.map((stat) => (
-            <Card
-              key={stat.label}
-              padding="lg"
-              radius="lg"
-              className="items-center gap-1 border-[color:var(--color-card-border)]"
-            >
-              <Icon name={stat.icon} size={18} className="text-[color:var(--color-text-muted)]" />
-              <Text tone="muted" className="text-2xs uppercase tracking-widest">
-                {stat.label}
-              </Text>
-              <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                {stat.value}
-              </Text>
-            </Card>
-          ))}
-        </div>
+        <KpiStrip
+          ariaLabel={detail.weekTitle}
+          items={detail.weekStats.map((stat) => ({
+            key: stat.label,
+            label: stat.label,
+            value: stat.value,
+          }))}
+        />
       </div>
     </>
   );
@@ -750,25 +745,6 @@ function SessionRow({
         {session.timeLabel}
       </Text>
     </button>
-  );
-}
-
-function FormStat({
-  value,
-  label,
-  className,
-}: {
-  value: number;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div className={['flex flex-col gap-0.5', className ?? ''].join(' ')}>
-      <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">{value}</Text>
-      <Text tone="faint" className="text-2xs uppercase tracking-widest">
-        {label}
-      </Text>
-    </div>
   );
 }
 

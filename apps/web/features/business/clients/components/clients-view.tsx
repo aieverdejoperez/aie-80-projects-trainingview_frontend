@@ -27,7 +27,7 @@
 import { BUSINESS_DICTIONARIES, type BusinessDict } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { Button, KpiStrip, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type {
@@ -50,6 +50,12 @@ import type { ClientSort, ClientsViewProps } from './clients-view-props';
 type ClientsDict = BusinessDict['clients'];
 
 const SORTS: ClientSort[] = ['risk', 'ltv', 'renewal', 'name'];
+/**
+ * Clave de la pestaña «todas». El filtro por dentro es `ClientStatus | null`, pero una
+ * pestaña necesita una clave de texto: se nombra aquí una vez para que el `null` no acabe
+ * escrito como `'all'` suelto en tres sitios que puedan separarse.
+ */
+const ALL_STAGES = 'all';
 /** Guion largo para las celdas sin dato. Constante para que no sea copy suelta en el JSX. */
 const EMPTY_CELL = '—';
 
@@ -208,46 +214,74 @@ export function ClientsView({
         <Notice>{t.empty}</Notice>
       ) : (
         <>
-          {/* Las cuatro cifras que resumen la cartera. Dos miran al dinero y dos al trabajo. */}
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] md:grid-cols-4">
-            <SummaryFigure
-              label={t.summary_mrr}
-              value={formatMoney(summary?.mrrCents ?? 0, currency)}
-            />
-            <SummaryFigure label={t.summary_ltv} value={formatMoney(totalLtvCents, currency)} />
-            <SummaryFigure
-              label={t.summary_at_risk}
-              value={String(summary?.atRisk ?? 0)}
-              tone={(summary?.atRisk ?? 0) > 0 ? 'var(--color-danger)' : undefined}
-            />
-            <SummaryFigure label={t.summary_upsell} value={String(upsellCount)} />
-          </dl>
+          {/* Las cuatro cifras que resumen la cartera. Dos miran al dinero y dos al trabajo.
+              ERA una rejilla `md:grid-cols-4` de `gap-px` sobre fondo de borde: el filete lo
+              dibujaba el hueco, así que por debajo de `md` las cuatro celdas se partían en dos
+              filas de dos y la última quedaba estirada a media pantalla para enseñar un número.
+              La banda compartida reparte cuando caben y DESLIZA cuando no, así que nunca hay
+              fila huérfana; y el marco deja de vivir en el hueco, que era un filete que sólo
+              existía por accidente del `gap`. */}
+          <KpiStrip
+            ariaLabel={t.title}
+            items={[
+              {
+                key: 'mrr',
+                label: t.summary_mrr,
+                value: formatMoney(summary?.mrrCents ?? 0, currency),
+              },
+              { key: 'ltv', label: t.summary_ltv, value: formatMoney(totalLtvCents, currency) },
+              {
+                key: 'at_risk',
+                label: t.summary_at_risk,
+                // El rojo sobrevive a la migración porque es la ÚNICA mala noticia de la
+                // banda y es sobre la que hay que actuar hoy; el criterio de la pieza es
+                // exactamente ese («sólo se tiñe la mala noticia»).
+                value:
+                  (summary?.atRisk ?? 0) > 0 ? (
+                    <span style={{ color: 'var(--color-danger)' }}>{summary?.atRisk ?? 0}</span>
+                  ) : (
+                    String(summary?.atRisk ?? 0)
+                  ),
+              },
+              { key: 'upsell', label: t.summary_upsell, value: String(upsellCount) },
+            ]}
+          />
 
-          {/* El embudo. Además de contar, FILTRA: es el índice de la tabla de abajo. */}
+          {/* El embudo. Además de contar, FILTRA: es el índice de la tabla de abajo — y eso
+              es justo lo que hace una pestaña, no un filtro (uno solo a la vez, y el bloque
+              de debajo cambia entero).
+              ERAN píldoras de borde lima con `bg-primary-soft`: gastaban el color de MARCA
+              en decir «estás aquí», que es lo que el relieve de la cápsula ya dice, y en esta
+              pantalla el lima tiene un trabajo —el CTA de alta— con el que competía. Y el
+              punto de color de cada paso se cae: el rótulo YA nombra el estado, así que el
+              punto sólo repetía en color lo que la palabra dice mejor. */}
           <section className="flex flex-col gap-3 rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
                   {t.funnel_title}
                 </span>
-                <StageChip
-                  label={t.funnel_all}
-                  count={summary?.total ?? clients.length}
-                  selected={stage === null}
-                  onSelect={() => setStage(null)}
+                <TabBar
+                  id="clients"
+                  ariaLabel={t.funnel_title}
+                  eventId="business.clients.tab.select"
+                  value={stage ?? ALL_STAGES}
+                  onChange={(key) => setStage(key === ALL_STAGES ? null : key)}
+                  tabs={[
+                    {
+                      key: ALL_STAGES,
+                      label: t.funnel_all,
+                      count: summary?.total ?? clients.length,
+                    },
+                    ...LIFECYCLE_ORDER.map((status) => ({
+                      key: status,
+                      label: stageLabel(status, t),
+                      count: summary
+                        ? summary[status]
+                        : clients.filter((c) => c.status === status).length,
+                    })),
+                  ]}
                 />
-                {LIFECYCLE_ORDER.map((status) => (
-                  <StageChip
-                    key={status}
-                    label={stageLabel(status, t)}
-                    count={
-                      summary ? summary[status] : clients.filter((c) => c.status === status).length
-                    }
-                    dot={STATUS_DOT[status]}
-                    selected={stage === status}
-                    onSelect={() => setStage(status)}
-                  />
-                ))}
               </div>
 
               <div className="flex items-center gap-2">
@@ -278,7 +312,13 @@ export function ClientsView({
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+          {/* La tabla ES el panel del embudo: cambiar de paso la cambia entera. Sin este par
+              declarado, un lector de pantalla anuncia «pestaña 2 de 6» y luego no puede decir
+              qué región acabó de cambiar. */}
+          <section
+            {...tabPanelProps('clients', stage ?? ALL_STAGES)}
+            className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
+          >
             <div className="overflow-x-auto">
               <div className="min-w-[1080px]">
                 <div
@@ -326,60 +366,6 @@ export function ClientsView({
 }
 
 // ─── Piezas ────────────────────────────────────────────────────────────────
-
-function SummaryFigure({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3">
-      <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-        {label}
-      </dt>
-      <dd
-        className="font-[family-name:var(--font-display)] text-[22px] font-extrabold leading-none tabular-nums"
-        style={{ color: tone ?? 'var(--color-text-strong)' }}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-/** Paso del embudo: recuento + rótulo. Seleccionado = lima (es selección, no dato). */
-function StageChip({
-  label,
-  count,
-  dot,
-  selected,
-  onSelect,
-}: {
-  label: string;
-  count: number;
-  dot?: string;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      data-event-id="business.clients.lifecycle.filter"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors',
-        selected
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]'
-          : 'border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-inset)]',
-      )}
-    >
-      {dot ? (
-        <span aria-hidden className="size-1.5 rounded-full" style={{ background: dot }} />
-      ) : null}
-      <strong className="font-extrabold tabular-nums text-[color:var(--color-text-strong)]">
-        {count}
-      </strong>
-      <span className="text-[color:var(--color-text-muted)]">{label}</span>
-    </button>
-  );
-}
 
 function ClientRow({
   client,

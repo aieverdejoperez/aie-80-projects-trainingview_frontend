@@ -4,7 +4,7 @@
 
 import { useDict } from '@/lib/i18n/provider';
 import { useTrack } from '@/shared/analytics';
-import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
+import { Button, Card, CardBody, Pill, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import type { TrainingReadScope } from '../api/contracts/training-scope.contract';
 import { TRAINING_EXPLORER_DICTIONARIES } from './training-explorer-dictionary';
 import type {
@@ -65,23 +65,26 @@ export function TrainingExplorerView({
       </header>
 
       <div className="flex flex-col gap-3" aria-label={t.filters.explorer}>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.filters.resource}>
-          {(Object.keys(resourceLabels) as ExplorerResource[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={resource === value}
-              onClick={() => {
-                track('app.training.explore.resource_change', { resource: value });
-                onResourceChange(value);
-              }}
-              className={`rounded-full border px-4 py-2 text-sm ${resource === value ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] font-semibold' : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)]'}`}
-            >
-              {resourceLabels[value]}
-            </button>
-          ))}
-        </div>
+        {/* QUÉ SE MIRA. Eran píldoras con la activa RELLENA DE LIMA, y ése es el problema
+            concreto: debajo hay una segunda fila —el alcance— que también es una elección
+            entre opciones excluyentes, así que la pantalla tenía dos filas casi iguales y
+            sólo el color decidía cuál mandaba. El lima además es el color de acción de la
+            marca; puesto en la pestaña donde YA estás, dice «púlsame» de lo único que no
+            hace falta pulsar. Con la cápsula gris y el activo en relieve, la fila de arriba
+            se lee como pestaña y la de abajo sigue siendo lo que es, un filtro. */}
+        <TabBar
+          id="explorer"
+          ariaLabel={t.filters.resource}
+          eventId="planning.explorer.tab.select"
+          value={resource}
+          onChange={onResourceChange}
+          tabs={(Object.keys(resourceLabels) as ExplorerResource[]).map((value) => ({
+            key: value,
+            label: resourceLabels[value],
+          }))}
+        />
+        {/* Esta fila NO es una pestaña y se queda como está: el alcance no conmuta el panel,
+            lo filtra. `role="radiogroup"` es lo correcto para eso. */}
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.filters.scope}>
           {(Object.keys(scopeLabels) as TrainingReadScope[]).map((value) => (
             <button
@@ -100,49 +103,54 @@ export function TrainingExplorerView({
         </div>
       </div>
 
-      {loading ? (
-        <ExplorerSkeleton />
-      ) : error ? (
-        <EmptyState text={t.error} actionLabel={t.retry} onAction={onRetry} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          text={
-            scope === 'public'
-              ? 'No hay registros públicos disponibles.'
-              : 'No hay registros para este alcance.'
-          }
-        />
-      ) : (
-        <>
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {items.map((item) => (
-              <li key={item.id}>
-                <ExplorerCard
-                  item={item}
-                  onOpen={onOpen}
-                  ownLabel={t.own}
-                  publicLabel={t.public}
-                  viewDetailLabel={t.viewDetail}
-                  trainingLabel={t.training}
-                  noContextLabel={t.noContext}
-                />
-              </li>
-            ))}
-          </ul>
-          {hasNextPage ? (
-            <div className="flex justify-center">
-              <Button
-                eventId="app.training.explore.load_more"
-                variant="secondary"
-                size="sm"
-                onClick={onLoadMore}
-              >
-                Cargar más
-              </Button>
-            </div>
-          ) : null}
-        </>
-      )}
+      {/* El panel que gobierna la pestaña. Lleva las clases de la columna porque antes sus
+          dos hijos —la rejilla y el botón «Cargar más»— eran hermanos directos del `gap-6`
+          del contenedor y al meter un nivel se habrían quedado pegados. */}
+      <div {...tabPanelProps('explorer', resource)} className="flex flex-col gap-6">
+        {loading ? (
+          <ExplorerSkeleton />
+        ) : error ? (
+          <EmptyState text={t.error} actionLabel={t.retry} onAction={onRetry} />
+        ) : items.length === 0 ? (
+          <EmptyState
+            text={
+              scope === 'public'
+                ? 'No hay registros públicos disponibles.'
+                : 'No hay registros para este alcance.'
+            }
+          />
+        ) : (
+          <>
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <ExplorerCard
+                    item={item}
+                    onOpen={onOpen}
+                    ownLabel={t.own}
+                    publicLabel={t.public}
+                    viewDetailLabel={t.viewDetail}
+                    trainingLabel={t.training}
+                    noContextLabel={t.noContext}
+                  />
+                </li>
+              ))}
+            </ul>
+            {hasNextPage ? (
+              <div className="flex justify-center">
+                <Button
+                  eventId="app.training.explore.load_more"
+                  variant="secondary"
+                  size="sm"
+                  onClick={onLoadMore}
+                >
+                  Cargar más
+                </Button>
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }

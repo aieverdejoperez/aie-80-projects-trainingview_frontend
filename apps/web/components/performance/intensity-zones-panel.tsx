@@ -46,8 +46,16 @@
 //    que allí se acepta deja al entrenador sin poder guardar un estado legítimo.
 //  · Los errores son ESTADO, nunca excepciones que tumben la pantalla — CLAUDE.md §3.
 
-import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+// BOTÓN Y AVISO DEL SISTEMA, NO LOS LEGACY.
+//
+// Este panel es lo que se ve al entrar en Rendimiento → «Zonas y perfil», y montaba el
+// `Button` de `components/ui/button`, que NO declara `eventId`. Sus dos acciones caras
+// —guardar todas las zonas y descartar los cambios— llevaban un `data-event-id` escrito a
+// mano, que es un atributo HTML y no dispara nada: se creía medido lo que no se medía.
+// El `Button` de `@/shared/ui` exige el id y emite el evento al pulsar.
+// Y de paso el legacy tenía radio `rounded-lg` frente a la cápsula del sistema y una
+// variante `outline` que en el resto de la app no existe: dos botones distintos en la
+// misma pantalla.
 import { Icon } from '@/components/ui/icon';
 import {
   type SaveZonesBatchRequest,
@@ -66,6 +74,7 @@ import {
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
+import { Alert, Button } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 
 type ZonesDict = (typeof PERFORMANCE_DICTIONARIES)['es'];
@@ -716,7 +725,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
             type="button"
             size="sm"
             variant="ghost"
-            data-event-id="performance.zones.discard"
+            eventId="performance.zones.discard"
             disabled={busy}
             onClick={resetEditingState}
           >
@@ -727,7 +736,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
           type="button"
           size="sm"
           variant="primary"
-          data-event-id="performance.zones.save"
+          eventId="performance.zones.save"
           disabled={dirtyCount === 0 || busy}
           onClick={() => void saveAll()}
         >
@@ -806,7 +815,13 @@ function LoadFailure({
     <Alert tone="danger" title={title}>
       <span className="flex flex-wrap items-center gap-3">
         <span>{message}</span>
-        <Button type="button" size="sm" variant="secondary" onClick={onRetry}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          eventId="performance.zones.retry"
+          onClick={onRetry}
+        >
           {retryLabel}
         </Button>
       </span>

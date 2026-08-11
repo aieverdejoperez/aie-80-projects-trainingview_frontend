@@ -1,8 +1,12 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+// BOTON DEL SISTEMA, NO EL LEGACY. `components/ui/button` no declara `eventId`, asi
+// que anadir un macrociclo, un mesociclo o un microciclo —las tres acciones que
+// construyen el plan entero— no dejaban rastro en ningun sitio. Ademas ese boton usa
+// `rounded-lg` frente a la capsula del sistema y admite una variante `outline` que en
+// el resto de la app no existe: el editor se veia distinto del producto que lo rodea.
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton } from '@/shared/ui';
+import { AutoSkeleton, Button } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -214,7 +218,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             empty={macrocycles.length === 0 ? 'Empieza creando tu primer macrociclo.' : null}
             emptyAction={
               macrocycles.length === 0 ? (
-                <Button size="sm" variant="primary" onClick={addMacrocycle}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  eventId="planning.plan.macrocycle.add"
+                  eventProps={{ placement: 'empty' }}
+                  onClick={addMacrocycle}
+                >
                   <Plus className="h-3.5 w-3.5" /> Crear macrociclo
                 </Button>
               ) : null
@@ -225,6 +235,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.macrocycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={addMacrocycle}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir macrociclo
@@ -283,7 +295,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             }
             emptyAction={
               selectedMacro && selectedMacro.mesocycles.length === 0 ? (
-                <Button size="sm" variant="primary" onClick={() => addMesocycle(selectedMacro.id)}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  eventId="planning.plan.mesocycle.add"
+                  eventProps={{ placement: 'empty' }}
+                  onClick={() => addMesocycle(selectedMacro.id)}
+                >
                   <Plus className="h-3.5 w-3.5" /> Crear mesociclo
                 </Button>
               ) : null
@@ -294,6 +312,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.mesocycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={() => addMesocycle(selectedMacro.id)}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir mesociclo
@@ -369,6 +389,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 <Button
                   size="sm"
                   variant="primary"
+                  eventId="planning.plan.microcycle.add"
+                  eventProps={{ placement: 'empty' }}
                   onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
                 >
                   <Plus className="h-3.5 w-3.5" /> Crear microciclo
@@ -381,6 +403,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.microcycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir microciclo

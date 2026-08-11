@@ -24,7 +24,7 @@
 
 import type { AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { cn } from '@/lib/utils/cn';
-import { SessionCard, SessionDayColumn, Spinner } from '@/shared/ui';
+import { SessionCard, SessionDayColumn, Spinner, TabBar, tabPanelProps } from '@/shared/ui';
 import { ChevronRight, Flag, LineChart, Receipt, Users } from 'lucide-react';
 import Link from 'next/link';
 import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
@@ -91,13 +91,15 @@ export function AthleteRecord({
             <ColLabel>{t.section_week}</ColLabel>
             <WeekRangeToggle count={weekCount} t={t} onChange={onChangeWeekCount} />
           </div>
-          <WeekStrip
-            weeks={weeks}
-            isLoading={isWeekLoading}
-            now={now}
-            t={t}
-            sessionHref={sessionHref}
-          />
+          <div {...tabPanelProps('athlete-record', String(weekCount))}>
+            <WeekStrip
+              weeks={weeks}
+              isLoading={isWeekLoading}
+              now={now}
+              t={t}
+              sessionHref={sessionHref}
+            />
+          </div>
         </section>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -184,6 +186,19 @@ function BlockEmpty({ label, body }: { label: string; body: string }) {
 /**
  * Control de horizonte: una semana o dos. Dos botones y no un `select` porque son dos
  * opciones y el gesto tiene que costar un clic, no tres.
+ *
+ * QUÉ FORMA TENÍA Y POR QUÉ GANA LA NUEVA. Era ya la cápsula correcta —fondo hundido,
+ * activo en blanco elevado— pero copiada A MANO, con las medidas escritas aquí
+ * (`px-2.5 py-1 text-3xs`) y no las del sistema; era, de hecho, la única de las nueve
+ * barras que había acertado la forma, y aun así se veía distinta de las demás por medio
+ * píxel. Lo que estaba mal de verdad es el ARIA: `aria-pressed` sobre botones crudos
+ * dice «botón conmutado», y esto no conmuta un ajuste sino que CAMBIA el contenido de la
+ * franja de abajo —una semana o dos—, que es la definición de pestaña. Con `aria-pressed`
+ * un lector de pantalla nunca anuncia que la región de debajo acaba de cambiar, y aquí
+ * cambia entera. Además no se navegaba con flechas.
+ *
+ * Las claves van en texto porque `TabBar` las usa para componer los `id` del par
+ * pestaña↔panel; el `WeekRange` numérico se reconstruye al salir.
  */
 function WeekRangeToggle({
   count,
@@ -195,28 +210,17 @@ function WeekRangeToggle({
   onChange: (count: WeekRange) => void;
 }) {
   return (
-    <span
-      className="flex items-center gap-0.5 rounded-full bg-[color:var(--color-surface-inset)] p-0.5"
-      aria-label={t.week_range}
-    >
-      {([1, 2] as const).map((value) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={count === value}
-          data-event-id="athletes.detail.week_range"
-          onClick={() => onChange(value)}
-          className={cn(
-            'rounded-full px-2.5 py-1 text-3xs font-bold transition-colors',
-            count === value
-              ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs'
-              : 'text-[color:var(--color-label)] hover:text-[color:var(--color-text-strong)]',
-          )}
-        >
-          {value === 1 ? t.week_range_one : t.week_range_two}
-        </button>
-      ))}
-    </span>
+    <TabBar
+      id="athlete-record"
+      ariaLabel={t.week_range}
+      eventId="athletes.record.tab.select"
+      value={String(count)}
+      onChange={(key) => onChange(Number(key) as WeekRange)}
+      tabs={[
+        { key: '1', label: t.week_range_one },
+        { key: '2', label: t.week_range_two },
+      ]}
+    />
   );
 }
 

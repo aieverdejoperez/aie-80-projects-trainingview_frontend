@@ -11,10 +11,14 @@
 // el resto de secciones (duración, disponibilidad, integraciones, salud, SIKU) en una
 // tarjeta blanca sobre el shell gris.
 
-import { Alert } from '@/components/ui/alert';
 import type { IntegrationProvider, SessionDuration } from '@/features/onboarding/api/contracts';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
+// AVISO DEL SISTEMA, NO EL LEGACY. `components/ui/alert` pinta sus colores con RGB
+// escritos a mano; el de `@/shared/ui` usa los tokens del tema. Mismo API (`tone`,
+// `title`), asi que el aviso de error del onboarding pasa a verse igual que los otros 16
+// sitios de la app que ya usaban el del sistema.
+import { Alert } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import {
   Apple,

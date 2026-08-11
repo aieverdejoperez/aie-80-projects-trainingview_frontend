@@ -4,7 +4,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
-import { AutoSkeleton, Button, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { useState } from 'react';
 import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
@@ -74,84 +74,88 @@ export function CalendarMonthView(props: CalendarViewProps) {
         onChangeTab={onChangeTab}
       />
 
-      {/* Layout Grid + Sidebar */}
-      {apiSync === 'error' ? (
-        <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
-          {t.sync_error}
-        </div>
-      ) : (
-        <div
-          className={cn(
-            'grid grid-cols-1 gap-6 items-start w-full transition-all duration-300',
-            showSidebar ? 'lg:grid-cols-[1fr_380px]' : 'lg:grid-cols-1',
-          )}
-        >
-          {/* Month Grid */}
-          <div className="flex flex-col w-full gap-4 relative">
-            <div className="grid grid-cols-7 gap-4 px-1">
-              {monthGrid.weekdayLabels.map((label, i) => (
-                <Text
-                  key={`${label}-${i}`}
-                  tone="faint"
-                  className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-                >
-                  {label}
-                </Text>
-              ))}
+      {/* Layout Grid + Sidebar. Va dentro del panel de la pestaña «Mes»: la barra de
+          `CalendarHeader` promete `aria-controls="calendar-panel-month"` y ese id sólo
+          puede existir aquí, porque cambiar de pestaña cambia de ruta. */}
+      <div {...tabPanelProps('calendar', activeTab)} className="flex flex-col gap-6">
+        {apiSync === 'error' ? (
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+            {t.sync_error}
+          </div>
+        ) : (
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-6 items-start w-full transition-all duration-300',
+              showSidebar ? 'lg:grid-cols-[1fr_380px]' : 'lg:grid-cols-1',
+            )}
+          >
+            {/* Month Grid */}
+            <div className="flex flex-col w-full gap-4 relative">
+              <div className="grid grid-cols-7 gap-4 px-1">
+                {monthGrid.weekdayLabels.map((label, i) => (
+                  <Text
+                    key={`${label}-${i}`}
+                    tone="faint"
+                    className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                  >
+                    {label}
+                  </Text>
+                ))}
+              </div>
+
+              {apiSync === 'loading' ? (
+                <AutoSkeleton variant="calendar" />
+              ) : (
+                <div className="grid grid-cols-7 gap-4">
+                  {monthGrid.weeks.flatMap((week) =>
+                    week.map((cell) => (
+                      <DayCell
+                        key={cell.dateISO}
+                        cell={cell}
+                        dayDetail={dayDetail}
+                        onSelectDay={onSelectDay}
+                        onExpandDay={onExpandDay}
+                        onCreate={onCreate}
+                        onOpenSession={onOpenSession}
+                        onMoveEvent={onMoveEvent}
+                      />
+                    )),
+                  )}
+                </div>
+              )}
             </div>
 
-            {apiSync === 'loading' ? (
-              <AutoSkeleton variant="calendar" />
-            ) : (
-              <div className="grid grid-cols-7 gap-4">
-                {monthGrid.weeks.flatMap((week) =>
-                  week.map((cell) => (
-                    <DayCell
-                      key={cell.dateISO}
-                      cell={cell}
-                      dayDetail={dayDetail}
-                      onSelectDay={onSelectDay}
-                      onExpandDay={onExpandDay}
-                      onCreate={onCreate}
-                      onOpenSession={onOpenSession}
-                      onMoveEvent={onMoveEvent}
-                    />
-                  )),
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Panel del día. Se abre AL PULSAR un día y se cierra desde su propia cabecera
+            {/* Panel del día. Se abre AL PULSAR un día y se cierra desde su propia cabecera
               («Ocultar»), igual que en la vista de calendario. Antes tenía un interruptor
               propio —«Ver panel» / «Ocultar panel», con copy escrita a mano y el eventId
               de crear sesión— que decidía por su cuenta si el panel estaba: se abría solo
               al entrar, aunque no hubiera ningún día elegido, y enseñaba una tarjeta que
               sólo decía «selecciona un día». Dos mandos para lo mismo, y ninguno era el
               que el usuario había tocado. */}
-          {showSidebar && (
-            <div className="flex flex-col gap-4 w-full">
-              <DayDetail
-                detail={dayDetail}
-                loading={dayLoading}
-                onOpenSession={onOpenSession}
-                onCloseDayDetail={onCloseDayDetail}
-              />
-              {/* Botón Añadir Sesión (Extra for month view) */}
-              <Button
-                eventId="planning.calendar.create"
-                variant="primary"
-                size="lg"
-                className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-xl"
-                onClick={() => onCreate()}
-              >
-                <Icon name="plus" size={16} className="mr-2" />
-                AÑADIR SESIÓN
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+            {showSidebar && (
+              <div className="flex flex-col gap-4 w-full">
+                <DayDetail
+                  detail={dayDetail}
+                  loading={dayLoading}
+                  onOpenSession={onOpenSession}
+                  onCloseDayDetail={onCloseDayDetail}
+                />
+                {/* Botón Añadir Sesión (Extra for month view) */}
+                <Button
+                  eventId="planning.calendar.create"
+                  variant="primary"
+                  size="lg"
+                  className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-xl"
+                  onClick={() => onCreate()}
+                >
+                  <Icon name="plus" size={16} className="mr-2" />
+                  AÑADIR SESIÓN
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

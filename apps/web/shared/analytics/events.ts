@@ -1620,6 +1620,14 @@ export const Events = {
     category: 'necessary',
     description: 'User saved the intensity-zones table in a single batch.',
   },
+  // El reintento del panel de zonas. Existe porque su botón pasó del `Button` legacy
+  // —que no declaraba `eventId` y por tanto no medía nada— al del sistema, que lo exige.
+  // Que un error de carga se reintente (o no se reintente) es justo lo que hay que poder
+  // contar para saber si la pantalla se abandona ahí.
+  'performance.zones.retry': {
+    category: 'analytics',
+    description: 'Se reintentó la carga del panel de zonas tras un error.',
+  },
   'performance.zones.discard': {
     category: 'analytics',
     description: 'User discarded the pending edits of the intensity-zones table.',
@@ -1665,6 +1673,150 @@ export const Events = {
     category: 'analytics',
     description: 'User picked one of the prompt suggestions offered by the session assistant.',
   },
+  // ── El editor de planificación ──────────────────────────────────────
+  //
+  // Estos nueve no existían porque la pantalla montaba el `Button` de `components/ui`, que
+  // no declara `eventId`. O sea: guardar un plan, deshacer, rehacer y exportar no dejaban
+  // rastro en ningún sitio — y son las acciones más caras de la herramienta. Al migrar al
+  // `Button` del sistema el id pasa a ser obligatorio, y por eso aparecen ahora.
+  'planning.plan.save': {
+    category: 'necessary',
+    description: 'Se guardó la planificación de la temporada.',
+  },
+  'planning.plan.save_menu.open': {
+    category: 'analytics',
+    description: 'Se abrió el menú con las otras formas de guardar el plan.',
+  },
+  'planning.plan.undo': {
+    category: 'analytics',
+    description: 'Se deshizo el último cambio del plan.',
+  },
+  'planning.plan.redo': {
+    category: 'analytics',
+    description: 'Se rehízo el último cambio deshecho del plan.',
+  },
+  'planning.plan.configure': {
+    category: 'analytics',
+    description: 'Se abrió la configuración del plan.',
+  },
+  'planning.plan.share': {
+    category: 'analytics',
+    description: 'Se pulsó compartir el plan.',
+  },
+  'planning.plan.export': {
+    category: 'analytics',
+    description: 'Se pulsó exportar el plan.',
+  },
+  'planning.plan.retry': {
+    category: 'analytics',
+    description: 'Se reintentó cargar o crear la planificación tras un error o una espera larga.',
+  },
+  'planning.plan.recover': {
+    category: 'analytics',
+    description: 'Desde un plan inexistente, se saltó al plan activo o al listado de planes.',
+  },
+  'planning.plan.macrocycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un macrociclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+  'planning.plan.mesocycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un mesociclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+  'planning.plan.microcycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un microciclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+
+  // ── Pestañas ────────────────────────────────────────────────────────
+  //
+  // Un id por BARRA, no por pestaña: cuál se eligió viaja en `eventProps.tab`. Con un id
+  // por pestaña la unión crecía con cada rótulo nuevo y comparar «cuánta gente entra en
+  // cada sección» exigía sumar a mano N eventos distintos.
+  //
+  // Existen porque la barra de pestañas es ahora `shared/ui/patterns/tab-bar.tsx`, que
+  // monta el `Button` del sistema — y ése exige `eventId`. Antes la mitad de estas barras
+  // eran botones nativos escritos a mano: cambiar de pestaña no dejaba rastro en ningún
+  // sitio.
+  'planning.calendar.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de vista en el calendario de planificación.',
+    props: { tab: 'string' },
+  },
+  'planning.weekly.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de vista en el planificador semanal.',
+    props: { tab: 'string' },
+  },
+  'planning.library.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de sección en la biblioteca de entrenamiento.',
+    props: { tab: 'string' },
+  },
+  'planning.explorer.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de sección en el explorador de entrenamiento.',
+    props: { tab: 'string' },
+  },
+  'planning.activities.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de categoría en el catálogo de actividades.',
+    props: { tab: 'string' },
+  },
+  'planning.session.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el detalle de una sesión.',
+    props: { tab: 'string' },
+  },
+  'planning.chart.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de serie en el gráfico de planificación de la temporada.',
+    props: { tab: 'string' },
+  },
+  'planning.seasons.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de temporadas.',
+    props: { tab: 'string' },
+  },
+  'athletes.groups.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de grupos de atletas.',
+    props: { tab: 'string' },
+  },
+  'athletes.record.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el expediente de un atleta.',
+    props: { tab: 'string' },
+  },
+  'settings.profile.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el perfil de la cuenta.',
+    props: { tab: 'string' },
+  },
+  'messaging.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la bandeja de mensajes.',
+    props: { tab: 'string' },
+  },
+  'business.clients.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la lista de clientes.',
+    props: { tab: 'string' },
+  },
+  'business.client.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la ficha de un cliente.',
+    props: { tab: 'string' },
+  },
+  'business.billing.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de facturación.',
+    props: { tab: 'string' },
+  },
+
   // ── App / errores de runtime ────────────────────────────────────────
   // Categoría `necessary`: es logging operativo (interés legítimo), no
   // perfilado. Un error tiene que dejar rastro aunque el usuario rechace

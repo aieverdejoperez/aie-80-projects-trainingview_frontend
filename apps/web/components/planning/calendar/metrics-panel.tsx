@@ -21,6 +21,7 @@ import { useCalendarStore } from '@/lib/data/calendar-store';
 import type { ActivityType, MetricsRange } from '@/lib/data/calendar-types';
 import { formatDuration, getActivityMeta, startOfWeek, zoneColor } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { TabBar, tabPanelProps } from '@/shared/ui';
 import { Flame, TrendingUp } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -59,33 +60,26 @@ export function MetricsPanel() {
         <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-normal text-[color:var(--color-text-strong)]">
           Métricas generales
         </h2>
-        <div
-          role="tablist"
-          aria-label="Rango de métricas"
-          className="ml-auto flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)] p-0.5"
-        >
-          {RANGE_TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={range === t.id}
-              onClick={() => setRange(t.id)}
-              className={cn(
-                'h-7 rounded-sm px-3 text-xs font-medium transition outline-none',
-                range === t.id
-                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
-                'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* Semana · Mes · Temporada · Personalizado. ERA una tercera versión de la cápsula
+            gris —`rounded-md`, `gap-0.5`, pastilla de 28 px—, distinta a la de la barra del
+            calendario que está tres centímetros más arriba en la misma pantalla. Dos cápsulas
+            casi iguales en la misma vista es lo que hace que la app parezca dos productos.
+            Y anunciaba `role="tablist"` sin responder a las flechas; `TabBar` sí. */}
+        <TabBar
+          className="ml-auto"
+          id="metrics"
+          ariaLabel="Rango de métricas"
+          eventId="planning.calendar.tab.select"
+          value={range}
+          onChange={setRange}
+          tabs={RANGE_TABS.map((t) => ({ key: t.id, label: t.label }))}
+        />
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      {/* La rejilla de gráficos ES el panel del rango: al cambiar de pestaña cambia entera.
+          `tabPanelProps` escribe el par id ↔ `aria-labelledby` una sola vez, que es la parte
+          que faltaba aquí: las pestañas se anunciaban sin decir qué región gobiernan. */}
+      <div {...tabPanelProps('metrics', range)} className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Training Load */}
         <article className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
           <header className="mb-3 flex items-center justify-between gap-2">

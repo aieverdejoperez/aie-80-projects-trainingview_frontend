@@ -29,7 +29,18 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { AutoSkeleton, Button, Card, CardBody, Icon, Pill, SportTile, Text } from '@/shared/ui';
+import {
+  AutoSkeleton,
+  Button,
+  Card,
+  CardBody,
+  Icon,
+  Pill,
+  SportTile,
+  TabBar,
+  Text,
+  tabPanelProps,
+} from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { useState } from 'react';
 import {
@@ -273,14 +284,10 @@ export function MyCoachesView({
         <EmptyHint>{t.empty}</EmptyHint>
       ) : (
         <>
-          <TabBar tab={tab} onSelect={setTab} t={t} />
+          <CoachTabs tab={tab} onSelect={setTab} t={t} />
 
           {tab === 'matrix' ? (
-            <div
-              id="my-coaches-panel-matrix"
-              role="tabpanel"
-              aria-labelledby="my-coaches-tab-matrix"
-            >
+            <div {...tabPanelProps('my-coaches', 'matrix')}>
               <AccessMatrix
                 coaches={coaches}
                 t={t}
@@ -289,12 +296,7 @@ export function MyCoachesView({
               />
             </div>
           ) : (
-            <div
-              id="my-coaches-panel-people"
-              role="tabpanel"
-              aria-labelledby="my-coaches-tab-people"
-              className="flex flex-col gap-7"
-            >
+            <div {...tabPanelProps('my-coaches', 'people')} className="flex flex-col gap-7">
               {requests.length > 0 && (
                 <Section title={t.section_requests} count={requests.length} accent>
                   <ul className="flex flex-col gap-3">
@@ -393,11 +395,12 @@ export function MyCoachesView({
  * a otra pantalla obligaría a volver atrás cada vez que hiciera falta saber quién es una
  * de las filas.
  *
- * La pestaña activa se marca con fondo y peso, nunca con el lima de la marca: aquí el
- * único color de dato es el del deporte, y un acento en la pestaña competiría con él por
- * la misma atención.
+ * La FORMA de la barra ya no se escribe aquí. Estaba escrita aquí y también en
+ * Rendimiento, palabra por palabra: dos copias del mismo criterio son dos criterios en
+ * cuanto una de las dos se toca, y eso es exactamente lo que había pasado. Vive en
+ * `shared/ui/patterns/tab-bar.tsx`, con el porqué de cada decisión.
  */
-function TabBar({
+function CoachTabs({
   tab,
   onSelect,
   t,
@@ -406,43 +409,18 @@ function TabBar({
   onSelect: (tab: TabKey) => void;
   t: Dict;
 }) {
-  const tabs: Array<{ key: TabKey; label: string }> = [
-    { key: 'people', label: t.tab_people },
-    { key: 'matrix', label: t.tab_matrix },
-  ];
-
   return (
-    <div
-      role="tablist"
-      aria-label={t.tabs_label}
-      className="flex w-fit items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-inset)] p-1"
-    >
-      {tabs.map((item) => {
-        const selected = item.key === tab;
-        return (
-          <Button
-            key={item.key}
-            id={`my-coaches-tab-${item.key}`}
-            role="tab"
-            aria-selected={selected}
-            aria-controls={`my-coaches-panel-${item.key}`}
-            eventId="planning.coaches.tab.select"
-            eventProps={{ tab: item.key }}
-            variant="ghost"
-            size="sm"
-            onClick={() => onSelect(item.key)}
-            className={cn(
-              'normal-case',
-              selected
-                ? 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]'
-                : 'text-[color:var(--color-text-muted)]',
-            )}
-          >
-            {item.label}
-          </Button>
-        );
-      })}
-    </div>
+    <TabBar
+      id="my-coaches"
+      ariaLabel={t.tabs_label}
+      eventId="planning.coaches.tab.select"
+      value={tab}
+      onChange={onSelect}
+      tabs={[
+        { key: 'people' as TabKey, label: t.tab_people },
+        { key: 'matrix' as TabKey, label: t.tab_matrix },
+      ]}
+    />
   );
 }
 

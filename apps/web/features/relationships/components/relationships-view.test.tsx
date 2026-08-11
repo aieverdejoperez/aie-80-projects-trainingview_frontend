@@ -74,7 +74,10 @@ describe('RelationshipsView', () => {
     expect(onAccept).toHaveBeenCalledWith(relations[0]!.id);
     expect(onReject).toHaveBeenCalledWith(relations[0]!.id);
 
-    await user.click(screen.getByRole('button', { name: 'Enviadas' }));
+    // `role="tab"`, no `button`: las cuatro dejaron de ser botones sueltos dentro de un
+    // `<nav>` y son la barra de pestañas del sistema, que es lo que anuncia el cambio de
+    // panel. Buscarlas por `button` daba verde cuando NO eran pestañas.
+    await user.click(screen.getByRole('tab', { name: 'Enviadas' }));
     view.rerender(<RelationshipsView {...view.props} tab="sent" />);
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument();
@@ -102,7 +105,7 @@ describe('RelationshipsView', () => {
     const user = userEvent.setup();
     const view = renderView();
 
-    await user.click(screen.getByRole('button', { name: 'Activas' }));
+    await user.click(screen.getByRole('tab', { name: 'Activas' }));
     view.rerender(<RelationshipsView {...view.props} tab="active" />);
     expect(screen.getByText('Sin contratos ni accesos')).toBeInTheDocument();
     expect(screen.queryByText(/permiso|acceso concedido|grant/i)).not.toBeInTheDocument();

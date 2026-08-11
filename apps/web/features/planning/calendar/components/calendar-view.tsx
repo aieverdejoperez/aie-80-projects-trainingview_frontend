@@ -20,10 +20,13 @@ import {
   Card,
   Heading,
   Icon,
+  KpiStrip,
   SessionCard,
   SessionDayColumn,
   SportGlyph,
+  TabBar,
   Text,
+  tabPanelProps,
 } from '@/shared/ui';
 import { calendarChipToSessionCard } from './calendar-view-props';
 import type {
@@ -93,88 +96,94 @@ export function CalendarView(props: CalendarViewProps) {
         onFilterChange={onFilterChange}
       />
 
-      {apiSync === 'error' ? (
-        <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
-          {t.sync_error}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-6 w-full">
-          {/* Layout de dos columnas SÓLO cuando hay un día abierto.
+      {/* EL PANEL QUE GOBIERNA LA PESTAÑA. Las tres pestañas cambian de RUTA, así que cada
+          vista (calendario, semana, mes) pinta su propio panel con el mismo par de
+          identificadores; sin esto el `aria-controls` de la barra apuntaría a un id que no
+          existe en el árbol, que es peor que no anunciarlo. */}
+      <div {...tabPanelProps('calendar', activeTab)} className="flex flex-col gap-6">
+        {apiSync === 'error' ? (
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+            {t.sync_error}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6 w-full">
+            {/* Layout de dos columnas SÓLO cuando hay un día abierto.
               Sin día elegido no se pinta una tarjeta vacía diciendo «selecciona un día»:
               esa frase no informa de nada —ya se sabe que hay que pulsar un día— y ocupa
               380 px permanentes que el mes puede usar. Y tampoco se rellena el hueco con
               un resumen de temporada: esa barra repetía cifras que ya cuenta Rendimiento
               y las contaba peor (distancia y carga media a 0 porque nadie las produce).
               El panel aparece AL PULSAR y el calendario recupera el ancho al cerrarlo. */}
-          <div
-            className={cn(
-              'grid grid-cols-1 gap-6 items-start w-full',
-              showDayPanel && 'lg:grid-cols-[1fr_380px]',
-            )}
-          >
-            {/* Columna izquierda: Grid de mes */}
-            <div className="flex flex-col gap-6 w-full">
-              {apiSync === 'loading' ? (
-                <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
-                  {t.sync_loading}
-                </div>
-              ) : (
-                <MonthGrid
-                  grid={monthGrid}
-                  dayDetail={dayDetail}
-                  onSelectDay={onSelectDay}
-                  onExpandDay={onExpandDay}
-                  onCreate={onCreate}
-                  onOpenSession={onOpenSession}
-                  onMoveEvent={onMoveEvent}
-                  onSelectActivity={onSelectActivity}
-                />
+            <div
+              className={cn(
+                'grid grid-cols-1 gap-6 items-start w-full',
+                showDayPanel && 'lg:grid-cols-[1fr_380px]',
               )}
-            </div>
+            >
+              {/* Columna izquierda: Grid de mes */}
+              <div className="flex flex-col gap-6 w-full">
+                {apiSync === 'loading' ? (
+                  <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
+                    {t.sync_loading}
+                  </div>
+                ) : (
+                  <MonthGrid
+                    grid={monthGrid}
+                    dayDetail={dayDetail}
+                    onSelectDay={onSelectDay}
+                    onExpandDay={onExpandDay}
+                    onCreate={onCreate}
+                    onOpenSession={onOpenSession}
+                    onMoveEvent={onMoveEvent}
+                    onSelectActivity={onSelectActivity}
+                  />
+                )}
+              </div>
 
-            {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
-            <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
-              <DayDetail
-                detail={dayDetail}
-                loading={dayLoading}
-                onOpenSession={onOpenSession}
-                onCloseDayDetail={onCloseDayDetail}
-              />
-              {selectedActivityId && onChangeActivityVisibility ? (
-                <ActivityVisibilityControl
-                  visibility={activityVisibility}
-                  loading={activityVisibilityLoading ?? false}
-                  changing={activityVisibilityChanging ?? false}
-                  error={activityVisibilityError ?? false}
-                  labels={{
-                    inherit: t.visibility_inherit,
-                    public: t.visibility_public,
-                    private: t.visibility_private,
-                    loading: t.visibility_loading,
-                    saving: t.visibility_saving,
-                    error: t.visibility_error,
-                    label: t.visibility_activity_label,
-                    origin: {
-                      activity: t.visibility_origin_activity,
-                      planification: t.visibility_origin_planification,
-                      season: t.visibility_origin_season,
-                      safe_default: t.visibility_origin_safe_default,
-                    },
-                    safeDefault: t.visibility_safe_default,
-                  }}
-                  onChange={onChangeActivityVisibility}
+              {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
+              <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
+                <DayDetail
+                  detail={dayDetail}
+                  loading={dayLoading}
+                  onOpenSession={onOpenSession}
+                  onCloseDayDetail={onCloseDayDetail}
                 />
-              ) : null}
+                {selectedActivityId && onChangeActivityVisibility ? (
+                  <ActivityVisibilityControl
+                    visibility={activityVisibility}
+                    loading={activityVisibilityLoading ?? false}
+                    changing={activityVisibilityChanging ?? false}
+                    error={activityVisibilityError ?? false}
+                    labels={{
+                      inherit: t.visibility_inherit,
+                      public: t.visibility_public,
+                      private: t.visibility_private,
+                      loading: t.visibility_loading,
+                      saving: t.visibility_saving,
+                      error: t.visibility_error,
+                      label: t.visibility_activity_label,
+                      origin: {
+                        activity: t.visibility_origin_activity,
+                        planification: t.visibility_origin_planification,
+                        season: t.visibility_origin_season,
+                        safe_default: t.visibility_origin_safe_default,
+                      },
+                      safeDefault: t.visibility_safe_default,
+                    }}
+                    onChange={onChangeActivityVisibility}
+                  />
+                ) : null}
+              </div>
+            </div>
+
+            {/* El estado de sincronización vive FUERA del panel del día: es de la pantalla
+                entera, y colgado del panel desaparecía en cuanto se cerraba el detalle. */}
+            <div className="text-right px-1">
+              <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
             </div>
           </div>
-
-          {/* El estado de sincronización vive FUERA del panel del día: es de la pantalla
-              entera, y colgado del panel desaparecía en cuanto se cerraba el detalle. */}
-          <div className="text-right px-1">
-            <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -262,38 +271,21 @@ export function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Pestañas de vista — en el flujo, entre los dos lados */}
+      {/* Pestañas de vista — en el flujo, entre los dos lados.
+          LA MISMA BARRA QUE EL RESTO DE LA APP. Aquí era una caja con borde y sombra
+          propios y cada pestaña arrastraba su icono: tres glifos que no dicen nada que el
+          rótulo no diga ya y que se comen ancho justo donde esta cabecera no tiene (a
+          820 px pide 1070 px y hay 788). La forma vive ahora en
+          `shared/ui/patterns/tab-bar.tsx`; aquí sólo quedan los datos. */}
       <div className="flex w-full justify-center md:w-auto md:grow z-10">
-        <div
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-          role="tablist"
-          aria-label={t.view_tabs_label}
-        >
-          {VIEW_TABS.map((tab) => {
-            const active = tab === activeTab;
-            return (
-              <Button
-                key={tab}
-                eventId="planning.calendar.change_tab"
-                eventProps={{ tab }}
-                variant="ghost"
-                size="sm"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChangeTab(tab)}
-                className={cn(
-                  'h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  active
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50',
-                )}
-              >
-                <Icon name={TAB_ICON[tab]} size={14} />
-                {tabLabel[tab]}
-              </Button>
-            );
-          })}
-        </div>
+        <TabBar
+          id="calendar"
+          ariaLabel={t.view_tabs_label}
+          eventId="planning.calendar.tab.select"
+          value={activeTab}
+          onChange={onChangeTab}
+          tabs={VIEW_TABS.map((tab) => ({ key: tab, label: tabLabel[tab] }))}
+        />
       </div>
 
       {/* Right side action (filter, etc). `ml-auto` lo pega al canto cuando baja de línea, y
@@ -307,11 +299,6 @@ export function CalendarHeader({
   );
 }
 
-const TAB_ICON: Record<CalendarViewTab, string> = {
-  schedule: 'sliders',
-  week: 'columns',
-  month: 'calendar-check',
-};
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
 function MonthGrid({
@@ -655,22 +642,20 @@ export function DayDetail({
           </div>
         </div>
 
-        {/* KPIs del día (6 Métricas en 2x3 - Figma 18609-33134) */}
-        <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          {detail.kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col gap-0.5">
-              <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
-                {kpi.value}
-              </Text>
-              <Text
-                tone="faint"
-                className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-              >
-                {kpi.label}
-              </Text>
-            </div>
-          ))}
-        </div>
+        {/* KPIs del día. Eran seis celdas sueltas colgando de un `border-t` en tres
+            columnas fijas, con la cifra ENCIMA del rótulo —al revés que en Inicio y en
+            Rendimiento—: el mismo dato se leía en dos órdenes distintos según la pantalla.
+            Y a 380 px de carril, tres columnas dejan 118 px por celda: «2:40:13» no cabe.
+            La banda reparte cuando caben y se desliza cuando no. */}
+        <KpiStrip
+          className="mt-4"
+          ariaLabel="Resumen del día"
+          items={detail.kpis.map((kpi) => ({
+            key: kpi.label,
+            label: kpi.label,
+            value: kpi.value,
+          }))}
+        />
 
         {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
@@ -716,8 +701,12 @@ export function DayDetail({
         </div>
       </Card>
 
-      {/* ESTADO DE FORMA */}
-      <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
+      {/* ESTADO DE FORMA. Eran tres cifras en `divide-x` dentro de una tarjeta: una caja
+          alrededor de otra para enseñar tres números. Sacando el título fuera, la banda ES
+          la caja y queda la misma estructura que el resumen de semana de aquí debajo —
+          rótulo del bloque + fila de cifras—, que es lo que hoy se leía de dos maneras
+          distintas a un centímetro de distancia. */}
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <Text
             tone="faint"
@@ -729,14 +718,20 @@ export function DayDetail({
             {detail.form.statusLabel}
           </Text>
         </div>
-        <div className="grid grid-cols-3 divide-x divide-[color:var(--color-border-soft)]">
-          <FormStat value={detail.form.fitness} label={t.form_fitness} />
-          <FormStat value={detail.form.fatigue} label={t.form_fatigue} className="pl-3" />
-          <FormStat value={detail.form.freshness} label={t.form_freshness} className="pl-3" />
-        </div>
-      </Card>
+        <KpiStrip
+          ariaLabel={t.day_form}
+          items={[
+            { key: 'fitness', label: t.form_fitness, value: detail.form.fitness },
+            { key: 'fatigue', label: t.form_fatigue, value: detail.form.fatigue },
+            { key: 'freshness', label: t.form_freshness, value: detail.form.freshness },
+          ]}
+        />
+      </div>
 
-      {/* RESUMEN · SEMANA N */}
+      {/* RESUMEN · SEMANA N. Aquí había N tarjetas sueltas, cada una con su borde, su
+          fondo y su sombra, para cuatro cifras: pesaban lo mismo que la tarjeta del día
+          entero que hay justo encima. Los iconos se pierden a propósito —en una banda
+          densa duplican el rótulo y roban los píxeles del número. */}
       <div className="flex flex-col gap-3">
         <Text
           tone="faint"
@@ -745,24 +740,14 @@ export function DayDetail({
         >
           {detail.weekTitle}
         </Text>
-        <div className="grid grid-cols-2 gap-3">
-          {detail.weekStats.map((stat) => (
-            <Card
-              key={stat.label}
-              padding="lg"
-              radius="lg"
-              className="items-center gap-1 border-[color:var(--color-card-border)]"
-            >
-              <Icon name={stat.icon} size={18} className="text-[color:var(--color-text-muted)]" />
-              <Text tone="muted" className="text-2xs uppercase tracking-widest">
-                {stat.label}
-              </Text>
-              <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                {stat.value}
-              </Text>
-            </Card>
-          ))}
-        </div>
+        <KpiStrip
+          ariaLabel={detail.weekTitle}
+          items={detail.weekStats.map((stat) => ({
+            key: stat.label,
+            label: stat.label,
+            value: stat.value,
+          }))}
+        />
       </div>
     </>
   );
@@ -874,25 +859,6 @@ function SessionRow({
         </button>
       )}
     </button>
-  );
-}
-
-function FormStat({
-  value,
-  label,
-  className,
-}: {
-  value: number;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div className={['flex flex-col gap-0.5', className ?? ''].join(' ')}>
-      <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">{value}</Text>
-      <Text tone="faint" className="text-2xs uppercase tracking-widest">
-        {label}
-      </Text>
-    </div>
   );
 }
 

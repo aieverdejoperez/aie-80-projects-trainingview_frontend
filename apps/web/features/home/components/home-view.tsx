@@ -21,7 +21,7 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
 import { type ReactNode, useState } from 'react';
 import type {
   HomeAthleteAlert,
@@ -400,87 +400,33 @@ function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
 //
 // Los cinco datos siguen todos: valor, unidad, tendencia, progreso y pie.
 
+/**
+ * LA BANDA DE INDICADORES. La forma —una sola caja, filetes de 1 px, fila que se desliza—
+ * vive en `shared/ui/patterns/kpi-strip.tsx` con el porqué de cada decisión. Aquí sólo se
+ * traduce el contrato de Inicio a esa forma.
+ *
+ * Estaba escrita aquí y otra vez, palabra por palabra, en Rendimiento. Y ya habían empezado
+ * a separarse: Inicio pintaba de VERDE lo que sube y Rendimiento en gris. Gana el gris —con
+ * cinco celdas seguidas, cinco flechas verdes son una guirnalda y el color deja de señalar—,
+ * y sobre todo gana que ahora sólo se pueda cambiar en un sitio.
+ */
 function KpiStrip({ stats }: { stats: HomeStat[] }) {
   const t = useDict(HOME_DICTIONARIES);
   return (
-    // EL RECUADRO VA FUERA, Y LO QUE SE DESLIZA VA DENTRO.
-    //
-    // Estaba al revés: el borde estaba en el mismo bloque que se desplaza, así que al
-    // deslizar la banda el borde se iba con ella y el contenido quedaba cortado contra el
-    // canto de la pantalla, sin caja que lo contuviera. Con el marco en el elemento que NO
-    // se mueve —y `overflow-hidden` para que las esquinas redondas recorten— la caja se
-    // queda quieta y las celdas se desplazan por dentro.
-    <section
-      className="mt-4 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]"
-      // Se rotula para que un lector de pantalla diga qué es esta banda antes de recorrerla.
-      aria-label={t.stats_label}
-    >
-      <div className="flex min-w-full overflow-x-auto">
-        {stats.map((stat, i) => (
-          <KpiCell key={stat.key} stat={stat} first={i === 0} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function KpiCell({ stat, first }: { stat: HomeStat; first: boolean }) {
-  const down = stat.deltaTone === 'down';
-  return (
-    <div
-      className={cn(
-        // `flex-1` reparte el ancho sobrante en pantalla ancha; `min-w` es el suelo por
-        // debajo del cual la banda prefiere desplazarse a estrujar un rótulo.
-        'flex min-w-[148px] flex-1 flex-col gap-0.5 px-3 py-2',
-        !first && 'border-[color:var(--color-card-border)] border-l',
-      )}
-    >
-      <Micro className="truncate">{stat.label}</Micro>
-
-      <span className="flex items-baseline gap-1">
-        <Text
-          as="span"
-          size="xl"
-          weight="bold"
-          tone="strong"
-          family="display"
-          className="leading-none tracking-[-0.3px]"
-        >
-          {stat.value}
-        </Text>
-        {stat.unit && (
-          <Text as="span" size="xs" className="text-[color:var(--color-label)]">
-            {stat.unit}
-          </Text>
-        )}
-        {stat.delta && (
-          // Verde de éxito, no lima: la lima es acción, no "va bien". Va pegado a la cifra
-          // porque es SU variación; suelto en otra esquina había que emparejarlos a ojo.
-          <span
-            className={cn(
-              'ml-auto flex shrink-0 items-center gap-0.5 text-2xs font-bold',
-              down ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-success)]',
-            )}
-          >
-            <Icon name={down ? 'trending-down' : 'trending'} size={9} />
-            {stat.delta}
-          </span>
-        )}
-      </span>
-
-      {(typeof stat.progressPct === 'number' || stat.caption) && (
-        <div className="mt-0.5 flex flex-col gap-1">
-          {typeof stat.progressPct === 'number' && (
-            <Bar pct={stat.progressPct} className="h-[2px]" />
-          )}
-          {stat.caption && (
-            <span className="truncate text-2xs leading-[13px] text-[color:var(--color-label)]">
-              {stat.caption}
-            </span>
-          )}
-        </div>
-      )}
-    </div>
+    <UiKpiStrip
+      className="mt-4"
+      ariaLabel={t.stats_label}
+      items={stats.map((stat) => ({
+        key: stat.key,
+        label: stat.label,
+        value: stat.value,
+        unit: stat.unit,
+        delta: stat.delta ?? undefined,
+        deltaTone: stat.deltaTone === 'neutral' ? 'flat' : stat.deltaTone,
+        hint: stat.caption,
+        progressPct: stat.progressPct,
+      }))}
+    />
   );
 }
 

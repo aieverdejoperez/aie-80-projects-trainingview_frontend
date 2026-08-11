@@ -1,13 +1,16 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCreatePlanningTemplateMutation } from '@/features/planning/library';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton, Icon } from '@/shared/ui';
+// BOTON DEL SISTEMA, NO EL LEGACY. `components/ui/button` no declara `eventId`, asi que
+// guardar el plan, deshacer, rehacer y exportar —las acciones mas caras de la
+// herramienta— no dejaban rastro en ningun sitio. Y el legacy monta `rounded-lg` en vez
+// de la capsula del sistema, asi que la barra del editor se veia de otro producto.
+import { AutoSkeleton, Button, Icon } from '@/shared/ui';
 import { HTTPError } from 'ky';
 import {
   Check,
@@ -335,6 +338,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         <Button
           variant="secondary"
           size="sm"
+          eventId="planning.plan.recover"
           onClick={() => {
             if (activePlan) {
               navigateToPlan(activePlan.id);
@@ -371,6 +375,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         <Button
           variant="secondary"
           size="sm"
+          eventId="planning.plan.retry"
           onClick={() => {
             setHasTimedOut(false);
             createPlanMutation.reset();
@@ -473,11 +478,23 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
               </div>
 
               <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
-                <Button variant="secondary" size="sm" onClick={undo} disabled={past.length === 0}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  eventId="planning.plan.undo"
+                  onClick={undo}
+                  disabled={past.length === 0}
+                >
                   <Undo className="h-4 w-4 sm:mr-1.5" />{' '}
                   <span className="hidden sm:inline">Deshacer</span>
                 </Button>
-                <Button variant="secondary" size="sm" onClick={redo} disabled={future.length === 0}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  eventId="planning.plan.redo"
+                  onClick={redo}
+                  disabled={future.length === 0}
+                >
                   <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
@@ -498,6 +515,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   <Button
                     variant="primary"
                     size="sm"
+                    eventId="planning.plan.save"
                     onClick={() => persistence.savePlan()}
                     disabled={!isDirty || persistence.status === 'saving'}
                     className={cn(
@@ -515,6 +533,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                       <Button
                         variant="primary"
                         size="sm"
+                        eventId="planning.plan.save_menu.open"
                         aria-label="Más formas de guardar"
                         disabled={!planning.id || createTemplate.isPending}
                         className="rounded-l-none border-l border-[color:var(--color-text-strong)]/15 px-2"
@@ -579,13 +598,13 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
             </span>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" eventId="planning.plan.configure">
               <Settings className="h-4 w-4" /> Configurar
             </Button>
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" eventId="planning.plan.share">
               <Share2 className="h-4 w-4" /> Compartir
             </Button>
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" eventId="planning.plan.export">
               <FileText className="h-4 w-4" /> Exportar
             </Button>
           </div>

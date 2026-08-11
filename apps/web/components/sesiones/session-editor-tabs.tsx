@@ -27,6 +27,20 @@ import {
 /**
  * Id del único `role="tabpanel"` del editor. Lo comparten todas las pastillas vía
  * `aria-controls` y lo pone el panel en `session-editor-view.tsx`.
+ *
+ * POR QUÉ ESTA BARRA NO USA `shared/ui/patterns/tab-bar.tsx` (todavía). No es por el
+ * teclado —`TabBar` trae las flechas, Inicio y Fin igual que esto—, es por dónde vive el
+ * panel. `TabBar` nombra el par con una convención: la pestaña es `${id}-tab-${key}` y su
+ * panel `${id}-panel-${key}`, UNO por pestaña. Aquí hay un único panel con id fijo, y quien
+ * lo pinta es `features/planning/sessions/components/session-editor-view.tsx`, que además lo
+ * rotula con `aria-labelledby={`tab-${tab}`}`. Migrar sólo este archivo dejaría las siete
+ * `aria-controls` apuntando a ids que no existen y al panel sin nombre accesible — la misma
+ * promesa rota que se arregló al crear esta constante. Hay que cambiar los dos archivos en el
+ * mismo movimiento (`{...tabPanelProps('session-editor', activeTab)}` en el panel).
+ *
+ * Y hay un segundo detalle que no se puede perder al migrar: el `onMouseDown` de más abajo
+ * enfoca con `preventScroll` y sin él la página pega un brinco al cambiar de pestaña.
+ * `TabBar` enfoca con `.focus()` a secas y no admite `onMouseDown` por pestaña.
  */
 export const EDITOR_TABPANEL_ID = 'session-editor-tabpanel';
 
