@@ -69,7 +69,8 @@ interface SessionDetailSikuTabProps {
   sportName?: string;
   sportColor?: string;
   sessionId?: string;
-  onSaveToLibrary?: (block: any) => void;
+  /** El bloque que se manda a la biblioteca. Es el mismo que edita esta pestaña. */
+  onSaveToLibrary?: (block: IntervalBlock) => void;
 }
 
 export function SessionDetailSikuTab({
@@ -438,7 +439,7 @@ export function SessionDetailSikuTab({
           numSeries: b.numSeries,
         })),
       })
-      .catch((err: any) => console.warn('Persist blocks mutation note:', err));
+      .catch((err: unknown) => console.warn('Persist blocks mutation note:', err));
   };
 
   const handleAddNewBlock = () => {
@@ -582,13 +583,15 @@ export function SessionDetailSikuTab({
         scope: 'own' as const,
       };
 
-      if (onSaveToLibrary && isExerciseMode) {
+      // Sin bloque activo no hay nada que guardar: antes el tipo era `any` y esta llamada
+      // se hacía igual con `undefined` dentro.
+      if (onSaveToLibrary && isExerciseMode && activeBlock) {
         onSaveToLibrary(activeBlock);
       }
 
       saveLibrarySessionMutation
         .mutateAsync(payload)
-        .catch((err: any) => console.warn('Save session mutation note:', err));
+        .catch((err: unknown) => console.warn('Save session mutation note:', err));
 
       setSaveSuccessMsg(
         isExerciseMode

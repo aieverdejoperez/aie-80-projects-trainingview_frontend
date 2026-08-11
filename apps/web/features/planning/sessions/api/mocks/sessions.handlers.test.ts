@@ -135,7 +135,9 @@ describe('PATCH training-sessions/{id} · máquina de estados', () => {
   });
 
   it('responde 409 session_completed_immutable sobre una sesión completada', async () => {
-    const response = await patch('sess-bike-003', { title: 'No debería aplicarse' });
+    const response = await patch('sess-bike-003', {
+      title: 'No debería aplicarse',
+    });
     expect(response.status).toBe(409);
     expect((await response.json()).errorCode).toBe('session_completed_immutable');
   });

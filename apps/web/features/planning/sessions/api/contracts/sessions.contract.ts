@@ -3,12 +3,24 @@
 // BACKEND REAL (R11 · TV-716). El módulo Training implementa las cuatro rutas
 // (backend/src/Apps/AppApi/Endpoints/Sessions/SessionEndpoints.cs). Prefijo /api/v1
 // lo añade apiClient:
-//   POST  training-sessions        → alta; 201 con el recurso ENTERO, siempre en `draft`
-//   GET   training-sessions        → listado (cabeceras), filtros seasonId/status/athleteId
-//   GET   training-sessions/{id}   → detalle editable
-//   PATCH training-sessions/{id}   → guardado parcial + transiciones de estado
+//   POST   training-sessions        → alta; 201 con el recurso ENTERO, siempre en `draft`
+//   GET    training-sessions        → listado (cabeceras), filtros seasonId/status/athleteId/groupId
+//   GET    training-sessions/{id}   → detalle editable
+//   PATCH  training-sessions/{id}   → guardado parcial + transiciones de estado
+//   DELETE training-sessions/{id}   → baja (o EXCLUSIÓN por atleta, ver más abajo)
 // ⚠️ NO desplegado en beta todavía (exige la migración de training.sessions). Hasta
 // entonces MSW sirve estos mismos shapes — ver mocks/sessions.handlers.ts.
+//
+// ── ÁMBITO: una sesión es de una persona O DE UN GRUPO ──────────────────────
+//   El modelo completo —ámbito, procedencia, sobrescritura, exclusión y divergencia—
+//   vive en `session-scope.contract.ts`, con la semántica de cada código de respuesta.
+//   Lo imprescindible para leer este archivo:
+//     · el listado por `athleteId` devuelve el calendario RESUELTO (personales + las de
+//       sus grupos − sobrescritas − excluidas), cada fila con `origin`/`overrideOf`/
+//       `divergedFromGroup`;
+//     · el listado por `groupId` devuelve sólo las de ámbito grupo de ese grupo;
+//     · POST/PATCH/DELETE llevan `scope`, y en ámbito ATLETA sobre una sesión de GRUPO
+//       NO mutan nada: crean una sobrescritura o una exclusión y responden 201.
 //
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3):
 // todos los response schemas `.strict()`, casing único camelCase end-to-end.
@@ -42,6 +54,35 @@ import { type NormalizedApiError, normalizeApiError } from '@/lib/api/api-error'
 import { apiClient } from '@/lib/api/client';
 import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
 import { z } from 'zod';
+import {
+  SESSION_PROVENANCE_SHAPE,
+  type SessionException,
+  SessionExceptionSchema,
+  type SessionScope,
+  SessionScopeSchema,
+  scopeSearchParams,
+} from './session-scope.contract';
+
+// El modelo de ámbito se re-exporta desde aquí: quien consume las sesiones necesita
+// `scope`, `origin` y la excepción en la misma frase, y obligarle a importar de dos
+// contratos distintos sólo consigue que uno de los dos se quede sin usar.
+export {
+  SESSION_PROVENANCE_SHAPE,
+  SessionExceptionSchema,
+  SessionOriginSchema,
+  SessionProvenanceSchema,
+  SessionScopeSchema,
+  scopeId,
+  scopeSearchParams,
+  subjectToScope,
+  writeCreatesException,
+} from './session-scope.contract';
+export type {
+  SessionException,
+  SessionOrigin,
+  SessionProvenance,
+  SessionScope,
+} from './session-scope.contract';
 
 // ─── Enums del dominio sesión ──────────────────────────────────────
 /** Estados canónicos del glosario (prescriptivo). `planned` no existe en el dominio. */
@@ -179,7 +220,21 @@ export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 export const TrainingSessionSchema = z
   .object({
     id: z.string(),
-    athleteId: z.string(),
+    /**
+     * Atleta dueño. Se conserva —el editor y sus mappers llevan años leyéndolo— pero ya
+     * NO es la autoridad: la autoridad es `scope`. Una sesión de ámbito GRUPO no tiene
+     * dueño y el backend la omite; `.default('')` hace que ese caso parsee sin obligar a
+     * cada consumidor a tratar un `undefined` que sólo se da en sesiones de grupo.
+     */
+    athleteId: z.string().default(''),
+    /**
+     * Ámbito de la sesión (`session-scope.contract.ts`). `.optional()` porque el backend
+     * no lo emite todavía: exigirlo tumbaría el detalle entero el día que se despliegue
+     * medio módulo. Cuando `POST/PATCH` estén completos pasa a obligatorio.
+     */
+    scope: SessionScopeSchema.optional(),
+    /** Id de la sesión de grupo que esta sobrescribe. Null/ausente si no sobrescribe. */
+    overrideOf: z.string().nullable().optional(),
     seasonId: z.string(),
     /** Fecha ISO YYYY-MM-DD. */
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
@@ -218,8 +273,25 @@ export const TrainingSessionSummarySchema = z
   .strict();
 export type TrainingSessionSummary = z.infer<typeof TrainingSessionSummarySchema>;
 
-/** La respuesta del listado es un array directo de cabeceras. */
-export const ListSessionsResponseSchema = z.array(TrainingSessionSummarySchema);
+// ─── Listado RESUELTO: la cabecera + de dónde sale ─────────────────
+/**
+ * Lo que devuelven de verdad los dos listados (`?athleteId=` y `?groupId=`).
+ *
+ * `athleteId` DESAPARECE de la fila y lo sustituye `scope`. No es cosmético: en el
+ * calendario resuelto de Ana hay filas que son de Ana y filas que son del grupo, y un
+ * `athleteId: 'ana'` en todas mentiría justo sobre lo que importa —qué pasa si editas
+ * esa fila—. Además el atleta ya viaja en la petición: repetirlo en cada fila es ruido
+ * que invita a leerlo mal.
+ */
+export const ResolvedSessionSummarySchema = TrainingSessionSummarySchema.omit({
+  athleteId: true,
+})
+  .extend(SESSION_PROVENANCE_SHAPE)
+  .strict();
+export type ResolvedSessionSummary = z.infer<typeof ResolvedSessionSummarySchema>;
+
+/** La respuesta del listado es un array directo de cabeceras resueltas. */
+export const ListSessionsResponseSchema = z.array(ResolvedSessionSummarySchema);
 export type ListSessionsResponse = z.infer<typeof ListSessionsResponseSchema>;
 
 export interface ListSessionsParams {
@@ -263,6 +335,15 @@ export const CreateSessionRequestSchema = z
      * atleta — el cliente no es autoridad para asignarle trabajo a nadie.
      */
     athleteId: z.string().min(1).optional(),
+    /**
+     * ÁMBITO en el que se crea. Manda sobre `athleteId` cuando llegan los dos: el
+     * ámbito es la elección explícita del usuario (lo que el carril tiene seleccionado)
+     * y el `athleteId` suelto es el parámetro viejo que se mantiene por compatibilidad.
+     *
+     * Con `{ kind: 'group' }` la sesión nace prescrita: la ven todos los miembros al
+     * instante y no se copia en 24 filas. Ausente = personal del usuario autenticado.
+     */
+    scope: SessionScopeSchema.optional(),
     sportId: z.string().min(1),
     specificSportId: z.string().optional(),
     intensityProfileId: z.string().optional(),
@@ -290,6 +371,17 @@ export const UpdateSessionRequestSchema = z.object({
   title: z.string().max(200).optional(),
   blocks: z.array(SessionBlockSchema).optional(),
   status: SessionTransitionStatusSchema.optional(),
+  /**
+   * DESDE DÓNDE se edita, que no es lo mismo que qué se edita.
+   *
+   * Mirando a un atleta (`{ kind: 'athlete' }`) una edición sobre una sesión de GRUPO no
+   * muta la del grupo: crea la sobrescritura personal y responde 201 con el recurso
+   * nuevo. Mirando al grupo (`{ kind: 'group' }`) sí se muta, y le cambia a todos.
+   *
+   * Sin `scope` el backend edita en el ámbito propio de la sesión, que es el
+   * comportamiento de siempre para quien se planifica a sí mismo.
+   */
+  scope: SessionScopeSchema.optional(),
 });
 export type UpdateSessionRequest = z.infer<typeof UpdateSessionRequestSchema>;
 
@@ -306,6 +398,10 @@ export const SESSION_ERROR_MESSAGES: Record<string, string> = {
   validation_failed: 'Revisa los datos de la sesión: hay algún campo con formato no válido.',
   forbidden: 'No puedes consultar las sesiones de otro atleta.',
   unauthorized: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
+  // Ámbito (session-scope.contract.ts).
+  group_not_found: 'Ese grupo ya no existe.',
+  not_group_member: 'Ese atleta no pertenece al grupo de la sesión.',
+  scope_not_allowed: 'No puedes editar esta sesión desde este ámbito.',
 };
 
 const SESSION_FALLBACK_MESSAGE = 'No se pudo completar la operación sobre la sesión.';
@@ -335,7 +431,9 @@ async function throwSessionError(error: unknown): Promise<never> {
 export async function createSession(body: CreateSessionRequest): Promise<TrainingSession> {
   try {
     const response = await apiClient
-      .post('training-sessions', { json: CreateSessionRequestSchema.parse(body) })
+      .post('training-sessions', {
+        json: CreateSessionRequestSchema.parse(body),
+      })
       .json();
     return TrainingSessionSchema.parse(response);
   } catch (error) {
@@ -370,18 +468,83 @@ export async function listSessions(params?: ListSessionsParams): Promise<ListSes
   }
 }
 
-/** PATCH training-sessions/{id} → guardado parcial; responde el recurso ENTERO. */
+// ─── Escrituras con ámbito ─────────────────────────────────────────
+
+/**
+ * Resultado de un PATCH. El código HTTP es información de negocio, no de transporte:
+ * un 201 significa que NO se editó lo que se pidió editar, se creó una sobrescritura y
+ * el recurso que hay que abrir a partir de ahora es otro. Devolver sólo la sesión
+ * obligaría a cada llamante a adivinarlo comparando ids, y alguno no lo haría.
+ */
+export interface SessionWriteResult {
+  outcome: 'updated' | 'override-created';
+  session: TrainingSession;
+}
+
+/**
+ * PATCH training-sessions/{id} con ÁMBITO.
+ *
+ * 200 → se editó la sesión indicada. 201 → el ámbito era un atleta, la sesión era del
+ * grupo, y lo que hay en la respuesta es la sobrescritura recién creada.
+ */
+export async function updateSessionInScope(
+  id: string,
+  body: UpdateSessionRequest,
+): Promise<SessionWriteResult> {
+  try {
+    const response = await apiClient.patch(`training-sessions/${id}`, {
+      json: UpdateSessionRequestSchema.parse(body),
+    });
+    const session = TrainingSessionSchema.parse(await response.json());
+    return {
+      outcome: response.status === 201 ? 'override-created' : 'updated',
+      session,
+    };
+  } catch (error) {
+    return throwSessionError(error);
+  }
+}
+
+/**
+ * PATCH training-sessions/{id} → guardado parcial; responde el recurso ENTERO.
+ *
+ * Firma de siempre para quien sólo quiere guardar (el editor). Si el ámbito provoca una
+ * sobrescritura, lo que devuelve es la sesión NUEVA — que es lo que hay que pintar—;
+ * quien necesite distinguirlo usa `updateSessionInScope`.
+ */
 export async function updateSession(
   id: string,
   body: UpdateSessionRequest,
 ): Promise<TrainingSession> {
+  const { session } = await updateSessionInScope(id, body);
+  return session;
+}
+
+/**
+ * DELETE training-sessions/{id} con ÁMBITO.
+ *
+ * 204 → se borró de verdad. 201 + `SessionException` → el ámbito era un atleta y la
+ * sesión del grupo: no se ha borrado nada, se ha registrado que ESE atleta no la hace.
+ *
+ * El ámbito viaja en la QUERY y no en el cuerpo porque un DELETE con cuerpo lo
+ * atraviesan mal proxies e intermediarios, y este es el sitio donde perderlo significa
+ * borrarle la sesión a 24 personas en vez de a una.
+ */
+export async function deleteSessionInScope(
+  id: string,
+  scope?: SessionScope | null,
+): Promise<{ outcome: 'deleted' } | { outcome: 'excluded'; exception: SessionException }> {
   try {
-    const response = await apiClient
-      .patch(`training-sessions/${id}`, {
-        json: UpdateSessionRequestSchema.parse(body),
-      })
-      .json();
-    return TrainingSessionSchema.parse(response);
+    const response = await apiClient.delete(`training-sessions/${id}`, {
+      searchParams: scopeSearchParams(scope),
+    });
+    if (response.status === 201) {
+      return {
+        outcome: 'excluded',
+        exception: SessionExceptionSchema.parse(await response.json()),
+      };
+    }
+    return { outcome: 'deleted' };
   } catch (error) {
     return throwSessionError(error);
   }

@@ -4,8 +4,12 @@ export type SikuContextSurface = 'global_assistant' | 'session_generator' | 'coa
 
 export interface SikuContext {
   surface: SikuContextSurface;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
+  /**
+   * Datos sueltos que cada superficie adjunta al contexto (id de sesión, de temporada,
+   * de atleta…). `unknown` y no `any`: quien los lee tiene que decir de qué tipo son,
+   * que es justo la comprobación que hace falta en un saco abierto como éste.
+   */
+  [key: string]: unknown;
 }
 
 interface SikuStore {

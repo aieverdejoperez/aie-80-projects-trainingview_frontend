@@ -2,9 +2,13 @@
 
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { SessionTelemetryRangeArgs } from '../session-detail-ui-mock';
 import type { SessionDetailDto } from '../session-detail-ui-types';
 // import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
-const useSessionTelemetryRange = () => ({ mutate: (args: any) => {}, isPending: false });
+const useSessionTelemetryRange = () => ({
+  mutate: (_args?: SessionTelemetryRangeArgs) => {},
+  isPending: false,
+});
 
 interface SessionDetailGraficaTabProps {
   session?: SessionDetailDto | null;

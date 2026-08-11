@@ -27,7 +27,9 @@ export function useGenerateSessionAssistantMutation(
   return useMutation<GenerateSessionResponse, unknown, GenerateSessionRequest>({
     mutationFn: (body) => generateSessionFromPrompt(body),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'sessions'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'sessions'],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,

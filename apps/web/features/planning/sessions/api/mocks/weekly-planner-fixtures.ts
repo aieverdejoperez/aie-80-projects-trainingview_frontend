@@ -9,7 +9,6 @@
 // Qué tiene que ser, qué falta y las preguntas abiertas para backend (Carles):
 // `docs/BACKEND_GAPS.md` § G10. Cuando llegue el dato, estas dos constantes SE BORRAN.
 
-import sportsCatalog from '@/shared/sports-catalog/fixtures/sports.json';
 import type {
   WeeklyPlannerLibraryItemVM,
   WeeklyPlannerLibrarySportVM,
@@ -101,17 +100,12 @@ export const DEFAULT_FIGMA_SESSIONS: WeeklyPlannerSessionItemVM[] = [
 
 export const DEFAULT_DAY_TSS = [58, 72, 35, undefined, 120, 95, 78];
 
-// SDD Constraint: La biblioteca de sesiones solo debe mostrar tipos de sesiones 'Deportivas'
-// (excluyendo 'Fuerza', 'Descanso', etc. que son 'Generica').
-// Al ser un mock (hasta que exista la API real), derivamos la lista directamente del catálogo
-// de deportes filtrando dinámicamente por la propiedad `type`.
-export const LIBRARY_SPORTS: WeeklyPlannerLibrarySportVM[] = sportsCatalog
-  .filter((s: any) => !s.type || s.type === 'Deportiva')
-  .map((s: any) => ({
-    id: `lib-${s.code}`,
-    label: s.name,
-    sportId: s.code,
-  }));
+export const LIBRARY_SPORTS: WeeklyPlannerLibrarySportVM[] = [
+  { id: 'lib-swimming', label: 'Natación', sportId: 'swimming' },
+  { id: 'lib-running', label: 'Carrera', sportId: 'running' },
+  { id: 'lib-cycling', label: 'Ciclismo', sportId: 'cycling' },
+  { id: 'lib-strength', label: 'Fuerza', sportId: 'strength' },
+];
 
 export const LIBRARY_ITEMS_BY_SPORT: Record<string, WeeklyPlannerLibraryItemVM[]> = {
   swimming: [
