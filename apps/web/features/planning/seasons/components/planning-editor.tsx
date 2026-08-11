@@ -193,9 +193,18 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
 
       <div id="planning-editor-body">
         <div
+          // UN PELDAÑO, NO UN SALTO.
+          //
+          // Pasaba de una columna a TRES (o cuatro) de golpe en `md`, que son 768 px: cada
+          // columna se quedaba en 244 px y ahí no cabe lo que lleva dentro. Medido a 820 px,
+          // la cabecera decía «MESOCICLOS · PREP. ES…» y los campos de fecha del ciclo
+          // abierto enseñaban «20/04/20:». Una columna de ciclos necesita ~300 px porque
+          // lleva dos campos de fecha lado a lado; por debajo de eso no se estrecha, se
+          // rompe. Así que dos columnas en tableta y el reparto completo cuando el ancho da
+          // para las tres (1024) o las cuatro (1280).
           className={cn(
-            'grid grid-cols-1 gap-3 p-4',
-            showDaysColumn ? 'md:grid-cols-4' : 'md:grid-cols-3',
+            'grid grid-cols-1 gap-3 p-4 md:grid-cols-2',
+            showDaysColumn ? 'xl:grid-cols-4' : 'lg:grid-cols-3',
           )}
         >
           {/* Columna 1: Macrociclos */}

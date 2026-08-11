@@ -149,7 +149,9 @@ export function CalendarWeekView(props: CalendarViewProps) {
             <button
               type="button"
               onClick={() => setShowSidebar(!showSidebar)}
-              className="text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
+              // `whitespace-nowrap`: a 390 px «Ocultar Resumen» se partía en dos líneas
+              // DENTRO de su propio botón y lo dejaba el doble de alto que sus vecinos.
+              className="text-xs font-bold whitespace-nowrap text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
             >
               <Icon
                 name={showSidebar ? 'panel-right-close' : 'panel-right-open'}
@@ -231,9 +233,15 @@ export function CalendarWeekView(props: CalendarViewProps) {
               </div>
             </div>
 
-            {/* Columna Derecha: Sidebar de Semana */}
+            {/* Columna Derecha: Sidebar de Semana.
+                DEBAJO DE 1024 px ESTO NO ES UNA COLUMNA, ES UNA BANDA.
+                La rejilla de arriba sólo abre el carril lateral en `lg`, así que entre 768 y
+                1024 los tres widgets caían debajo de la semana a ANCHO COMPLETO: a 820 px
+                «Resumen semana» repartía 788 px entre dos cajas de 390 para enseñar «0m» y
+                «0 km». Un resumen no gana nada estirándose. Apilados de dos en dos miden lo
+                que medirían en el carril y además ocupan la mitad de alto. */}
             {showSidebar && (
-              <div className="flex flex-col gap-4 w-full">
+              <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
                 {/* Resumen semana */}
                 <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
                   <Text className="text-base font-bold text-[color:var(--color-text-strong)] mb-4">

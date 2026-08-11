@@ -434,7 +434,17 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         {plannings.length > 0 && (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* `basis-[500px]` y NO `flex-1` a secas.
+                  `flex-1` deja la base en 0, así que el navegador creía que este bloque no
+                  ocupaba nada, nunca partía la fila y lo estrujaba contra los botones hasta
+                  donde hiciera falta: medido a 820 px, el par de fechas desbordaba 60 px y
+                  «31/12/2026» se leía «31/12/20» pisado por «Deshacer».
+                  El 500 está medido, no elegido: el selector pide 207 px y las dos fechas
+                  con su flecha 269, más los 12 del hueco = 488 de mínimo real. Va en px a
+                  propósito —`rem` aquí NO son 16 px: la raíz de esta app son 14, y
+                  `basis-[30rem]` se quedaba en 420, por debajo del mínimo, así que la fila
+                  seguía sin partirse (probado: mismo desbordamiento de 59 px). */}
+              <div className="grid grow basis-[500px] grid-cols-1 gap-3 sm:grid-cols-2">
                 <PlanningSelector
                   items={selectorItems}
                   activeId={activePlan ? planning.id : ''}

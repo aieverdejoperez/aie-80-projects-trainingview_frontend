@@ -210,7 +210,21 @@ export function CalendarHeader({
   };
 
   return (
-    <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
+    // LAS PESTAÑAS CENTRADAS SE COMÍAN LA FECHA.
+    //
+    // Iban `md:absolute md:left-1/2 md:-translate-x-1/2`: centradas respecto a la cabecera
+    // ENTERA y fuera del flujo, así que no ocupaban sitio y nadie les hacía hueco. En
+    // cuanto los dos lados crecían, el bloque central se les montaba encima. Medido a
+    // 820 px: el título decía «10 ago – 1» y el resto quedaba tapado por «Programación ·
+    // Semana · Mes». No era un caso raro —a 820 px la cabecera pide 1070 y hay 788—, es
+    // que el centrado absoluto no puede provocar el salto de línea que hacía falta.
+    //
+    // Ahora las tres piezas están EN EL FLUJO y en su orden visual. `grow` con base
+    // automática es lo que arregla el salto: con `flex-1` la base sería 0, el navegador
+    // creería que las pestañas no ocupan nada, no partiría la fila y volvería a solaparse.
+    // Con base = su contenido, la suma se mide de verdad y los controles de la derecha
+    // bajan de línea cuando no caben.
+    <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2">
       {/* Left side: Navigation buttons + Date range */}
       <div className="flex items-center gap-4 w-full md:w-auto">
         {/* Control de navegación */}
@@ -248,15 +262,10 @@ export function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
-      <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
-        {rightExtra}
-        <CalendarFilter onFilterChange={onFilterChange} />
-      </div>
-      {/* Center Tabs (Fixed position and size) */}
-      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
+      {/* Pestañas de vista — en el flujo, entre los dos lados */}
+      <div className="flex w-full justify-center md:w-auto md:grow z-10">
         <div
-          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
           role="tablist"
           aria-label={t.view_tabs_label}
         >
@@ -285,6 +294,14 @@ export function CalendarHeader({
             );
           })}
         </div>
+      </div>
+
+      {/* Right side action (filter, etc). `ml-auto` lo pega al canto cuando baja de línea, y
+          `flex-wrap` es para el móvil: a 390 px los cuatro mandos suman 380 y hay 362, así
+          que sin permiso para partirse desbordaban 2 px y «TODOS» se salía de la pantalla. */}
+      <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:ml-auto md:justify-end">
+        {rightExtra}
+        <CalendarFilter onFilterChange={onFilterChange} />
       </div>
     </header>
   );

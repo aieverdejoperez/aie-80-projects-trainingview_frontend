@@ -297,10 +297,16 @@ function PeriodPicker({
 function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
+    // LOS CUATRO RÓTULOS NO CABEN A 390 px, Y NO CABEN POR DISEÑO.
+    //
+    // Sumados miden 448 px y el ancho útil del móvil son 358: la fila desbordaba 41 px, así
+    // que «LOGROS» quedaba cortado contra el canto de la pantalla y «ZONAS Y PERFIL» —el
+    // único rótulo de dos palabras— se partía en tres líneas y estiraba la barra entera.
+    // Un rótulo de pestaña no se parte: o cabe o se desliza. Aquí se desliza.
     <nav
       role="tablist"
       aria-label={dict.tabs_aria}
-      className="flex items-end border-b border-[color:var(--color-border)]"
+      className="scrollbar-none flex items-end overflow-x-auto border-b border-[color:var(--color-border)]"
     >
       {TABS.map((t) => {
         const isActive = t.id === tab;
@@ -312,7 +318,7 @@ function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => 
             type="button"
             onClick={() => onTabChange(t.id)}
             className={cn(
-              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
+              'group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
               isActive
                 ? 'text-[color:var(--color-text-strong)]'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
@@ -454,7 +460,28 @@ function KPIBand({
   }[];
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+    // CINCO ES PRIMO, Y ESE ERA TODO EL PROBLEMA.
+    //
+    // La rejilla iba `grid-cols-2 md:grid-cols-3 xl:grid-cols-5`, así que sólo a partir de
+    // 1280 px las cinco tarjetas formaban una fila. Debajo SIEMPRE sobraba una fila huérfana
+    // —3+2 entre 768 y 1280, 2+2+1 por debajo—, y las tarjetas de esa última fila se
+    // estiraban a su tercio o su mitad de la pantalla: medido a 1100 px, «CARGA» y
+    // «ADHERENCIA» ocupaban 340 px cada una para enseñar un número de 28 px. Ningún número
+    // de columnas entre 1 y 5 reparte cinco tarjetas sin dejar huérfanas: no era cuestión
+    // de elegir mejor el peldaño.
+    //
+    // Una banda de KPIs es UNA FILA. Cuando los cinco no caben, no se apilan: se deslizan.
+    // `min-w-[140px]` es el suelo por debajo del cual la banda prefiere desplazarse a
+    // estrujar el rótulo («CARGA (LOAD)» mide 90 px + 24 de padding), y `flex-1` reparte lo
+    // que sobre cuando sí caben. Cuentas: 5×140 + 4×12 de hueco = 748 px, así que la fila
+    // entra entera desde ~780 px y sólo se desliza en móvil.
+    //
+    // El carril NO sangra fuera del padding de la página. Se probó con `-mx-4 px-4` para
+    // que la última tarjeta se cortara contra el canto de la pantalla, y lo que pasaba es
+    // que un ancestro recortaba los 14 px de la derecha —medido: +14 px de desbordamiento
+    // en tres cajas padre— así que la sangría sólo salía por la izquierda. Dentro del
+    // padding queda simétrico y la tarjeta cortada sigue avisando de que hay más.
+    <div className="scrollbar-none flex gap-3 overflow-x-auto">
       {kpis.map((kpi) => {
         const isUp = kpi.trend === 'up';
         const isDown = kpi.trend === 'down';
@@ -462,7 +489,7 @@ function KPIBand({
         return (
           <div
             key={kpi.label}
-            className="group flex flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
+            className="group flex min-w-[140px] flex-1 flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
           >
             <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
               {kpi.label}
@@ -1256,7 +1283,11 @@ function IntensityProfileHeader({
           <Icon name="heart" size={16} />
         </span>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {/* `basis-[220px]` y NO `min-w-0`: con base 0 este bloque decía medir nada, la fila
+            nunca se partía y el selector de perfil —que no baja de 212 px— se salía 48 px
+            por la derecha a 390 px. Con la base puesta en lo que mide de verdad, es el botón
+            «Nuevo perfil» el que baja de línea. */}
+        <div className="flex flex-1 basis-[220px] flex-col gap-0.5">
           <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Perfil de intensidad activo
           </span>
@@ -1936,7 +1967,18 @@ function LeaderRow({ scope, rank, total }: { scope: string; rank: number; total:
   const fmt = new Intl.NumberFormat('es-ES');
 
   return (
-    <li className="flex items-center gap-3 border-b border-[color:var(--color-border-soft)] py-2.5 last:border-b-0">
+    // TRES ANCHOS FIJOS Y UNA BARRA QUE NO PUEDE ENCOGER MÁS.
+    //
+    // La fila iba `flex` sin permiso para partirse, con `w-32 + w-20 + w-40` en `shrink-0`:
+    // 322 px de anchos fijos más 36 de huecos = 358, y en móvil la tarjeta da 336. La barra
+    // llevaba `flex-1 min-w-0`, así que era la única que cedía —hasta 0— y aun así faltaban
+    // 22 px: la fila desbordaba y «de 38.612» se salía de la tarjeta.
+    //
+    // La barra es lo único de esta fila que no es un dato sino una imagen del dato, así que
+    // es lo que baja de línea: en estrecho ocupa su propio renglón a lo ancho (que además
+    // es donde mejor se lee una proporción) y desde 640 px vuelve a su sitio entre la
+    // posición y el contexto.
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[color:var(--color-border-soft)] py-2.5 last:border-b-0">
       <span className="w-32 shrink-0 truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
         {scope}
       </span>
@@ -1946,13 +1988,13 @@ function LeaderRow({ scope, rank, total }: { scope: string; rank: number; total:
         </span>
         <span className="text-2xs text-[color:var(--color-text-muted)]">.º</span>
       </span>
-      <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+      <span className="order-last h-1 w-full min-w-0 basis-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)] sm:order-none sm:w-auto sm:flex-1 sm:basis-0">
         <span
           className="block h-full rounded-full bg-[color:var(--color-text-strong)]"
           style={{ width: `${Math.max(2, 100 - topPct)}%` }}
         />
       </span>
-      <span className="w-40 shrink-0 text-right text-2xs text-[color:var(--color-text-muted)]">
+      <span className="ml-auto shrink-0 text-right text-2xs text-[color:var(--color-text-muted)] sm:ml-0 sm:w-40">
         Top {topPct}% de {fmt.format(total)}
       </span>
     </li>
