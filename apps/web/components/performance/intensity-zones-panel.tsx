@@ -50,6 +50,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
+  type SaveZonesBatchRequest,
   type UserIntensityZone,
   type UserSportProfile,
   pickDefaultSportProfile,
@@ -66,8 +67,6 @@ import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { useMemo, useState } from 'react';
-
-type SaveZonesBatchRequest = any;
 
 type ZonesDict = (typeof PERFORMANCE_DICTIONARIES)['es'];
 
@@ -195,15 +194,15 @@ export function pivotZones(zones: readonly UserIntensityZone[]): PivotedZones {
       subzones = new Map();
       byZone.set(zone.zoneNumber, subzones);
     }
-    let row = subzones.get((zone as any).subzoneIndex);
+    let row = subzones.get(zone.subzoneIndex);
     if (!row) {
       row = {
         zoneNumber: zone.zoneNumber,
-        subzoneIndex: (zone as any).subzoneIndex,
+        subzoneIndex: zone.subzoneIndex,
         label: '',
         cells: {},
       };
-      subzones.set((zone as any).subzoneIndex, row);
+      subzones.set(zone.subzoneIndex, row);
     }
     row.cells[zone.metricCode] = zone;
   }
@@ -280,7 +279,7 @@ export function hasRangeWarnings(
     return {
       metricCode: zone.metricCode,
       zoneNumber: zone.zoneNumber,
-      subzoneIndex: (zone as any).subzoneIndex,
+      subzoneIndex: zone.subzoneIndex,
       lower: draft ? parseBoundary(draft.lowerValue) : zone.lowerValue,
       upper: draft ? parseBoundary(draft.upperValue) : zone.upperValue,
     };

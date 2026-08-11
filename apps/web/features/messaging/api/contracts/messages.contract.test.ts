@@ -14,6 +14,7 @@ import {
   MessageSchema,
   SendMessageRequestSchema,
   ThreadMessagesResponseSchema,
+  newClientMessageId,
 } from './messages.contract';
 
 const threadBuckets = Object.values(messagesFixture);
@@ -51,16 +52,73 @@ describe('messaging · messages.contract', () => {
   });
 
   describe('SendMessageRequestSchema (request)', () => {
-    it('acepta un body válido { text }', () => {
-      expect(() => SendMessageRequestSchema.parse({ text: 'Hola coach' })).not.toThrow();
+    it('acepta un body válido { clientMessageId, text }', () => {
+      expect(() =>
+        SendMessageRequestSchema.parse({ clientMessageId: 'cmid-1', text: 'Hola coach' }),
+      ).not.toThrow();
     });
 
     it('rechaza texto vacío', () => {
-      expect(() => SendMessageRequestSchema.parse({ text: '' })).toThrow();
+      expect(() =>
+        SendMessageRequestSchema.parse({ clientMessageId: 'cmid-1', text: '' }),
+      ).toThrow();
+    });
+
+    it('exige clientMessageId: sin él el backend no puede ser idempotente', () => {
+      expect(() => SendMessageRequestSchema.parse({ text: 'Hola coach' })).toThrow();
     });
 
     it('rechaza un campo inesperado (`.strict()`)', () => {
-      expect(() => SendMessageRequestSchema.parse({ text: 'Hola', __extra: 1 })).toThrow();
+      expect(() =>
+        SendMessageRequestSchema.parse({ clientMessageId: 'cmid-1', text: 'Hola', __extra: 1 }),
+      ).toThrow();
+    });
+  });
+
+  describe('newClientMessageId', () => {
+    it('genera ids distintos en llamadas sucesivas', () => {
+      expect(newClientMessageId()).not.toBe(newClientMessageId());
+    });
+  });
+
+  describe('paginación', () => {
+    it('tolera una respuesta sin cursores (backend que aún no pagina)', () => {
+      const bucket = threadBuckets[0];
+      if (!bucket) throw new Error('messages.json sin hilos');
+      const parsed = ThreadMessagesResponseSchema.parse(bucket);
+      // Defaults del contrato: sin paginación explícita, no hay más histórico.
+      expect(parsed.nextCursor).toBeNull();
+      expect(parsed.hasMore).toBe(false);
+    });
+
+    it('acepta cursor + hasMore cuando el backend sí pagina', () => {
+      const bucket = threadBuckets[0];
+      if (!bucket) throw new Error('messages.json sin hilos');
+      const parsed = ThreadMessagesResponseSchema.parse({
+        ...bucket,
+        nextCursor: 'msg-abc',
+        hasMore: true,
+      });
+      expect(parsed.nextCursor).toBe('msg-abc');
+      expect(parsed.hasMore).toBe(true);
+    });
+  });
+
+  describe('clientMessageId en el mensaje', () => {
+    it('por defecto es null cuando el servidor no lo manda', () => {
+      const bucket = threadBuckets[0];
+      if (!bucket) throw new Error('messages.json sin hilos');
+      const [first] = bucket.messages;
+      expect(MessageSchema.parse(first).clientMessageId).toBeNull();
+    });
+
+    it('conserva el eco cuando el servidor sí lo manda', () => {
+      const bucket = threadBuckets[0];
+      if (!bucket) throw new Error('messages.json sin hilos');
+      const [first] = bucket.messages;
+      expect(MessageSchema.parse({ ...first, clientMessageId: 'cmid-9' }).clientMessageId).toBe(
+        'cmid-9',
+      );
     });
   });
 });

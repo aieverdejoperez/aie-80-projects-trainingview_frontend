@@ -5,3 +5,4 @@
 
 export * from './threads.contract';
 export * from './messages.contract';
+export * from './stream.contract';

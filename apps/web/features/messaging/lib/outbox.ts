@@ -22,9 +22,7 @@
 // desaparece, simplemente pasa de "enviando" a "enviado". Sin ese id habría que
 // adivinar por texto+timestamp, que falla con dos mensajes iguales seguidos.
 
-import type { Message } from '../api/contracts/messages.contract';
-
-export type SendAttachment = any; // Stub for missing contract feature
+import type { Message, SendAttachment } from '../api/contracts/messages.contract';
 
 /**
  * Estado de entrega de un mensaje MÍO. Los ajenos no tienen: llegan ya entregados.
@@ -39,15 +37,6 @@ export interface ChatMessage extends Message {
   deliveryState: DeliveryState;
   /** true si es una entrada local aún no confirmada (no tiene id de servidor). */
   pending: boolean;
-  clientMessageId?: string;
-  authorKind?: string;
-  authorName?: string | null;
-  authorInitials?: string | null;
-  kind?: string;
-  image?: any;
-  voice?: any;
-  file?: any;
-  plan?: any;
 }
 
 /** Un envío en vuelo o fallido, retenido hasta que el servidor lo confirme. */
@@ -63,8 +52,7 @@ export interface OutboxEntry {
 
 /** Estado de entrega de un mensaje ya confirmado por el servidor. */
 function serverDeliveryState(message: Message): DeliveryState {
-  if ((message as any).authorKind && (message as any).authorKind !== 'me') return 'sent';
-  if (message.senderId !== 'me') return 'sent';
+  if (message.authorKind !== 'me') return 'sent';
   return message.readAtUtc ? 'read' : 'sent';
 }
 
@@ -124,7 +112,7 @@ export function mergeOutbox(
   threadId: string | null,
 ): ChatMessage[] {
   const confirmed = new Set(
-    serverMessages.map((m) => (m as any).clientMessageId).filter((id): id is string => Boolean(id)),
+    serverMessages.map((m) => m.clientMessageId).filter((id): id is string => Boolean(id)),
   );
 
   const merged: ChatMessage[] = serverMessages.map((message) => ({
@@ -151,7 +139,7 @@ export function pruneConfirmed(
   serverMessages: readonly Message[],
 ): OutboxEntry[] {
   const confirmed = new Set(
-    serverMessages.map((m: any) => m.clientMessageId).filter((id): id is string => Boolean(id)),
+    serverMessages.map((m) => m.clientMessageId).filter((id): id is string => Boolean(id)),
   );
   return outbox.filter((entry) => !confirmed.has(entry.clientMessageId));
 }

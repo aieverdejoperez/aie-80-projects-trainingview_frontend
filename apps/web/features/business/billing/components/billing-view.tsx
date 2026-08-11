@@ -40,8 +40,65 @@ import type {
 } from '../api/contracts/business-invoices.contract';
 import type { BillingViewProps, InvoiceAction } from './billing-view-props';
 
+// ─── La factura completa, que el contrato todavía no declara ────────────────
+//
+// `BusinessInvoice` es el resumen que va en la LISTA. El panel de detalle enseña el
+// documento entero —emisor, cliente, líneas y desglose— y eso aún no tiene contrato.
+//
+// Estaba escrito con `any` en seis campos y con `(detail as any).lines` en el cuerpo de
+// la tabla. Una factura es el peor sitio posible para apagar el compilador: si mañana el
+// backend manda `unitPrice` en euros donde aquí se lee `unitPriceCents`, nada avisa y el
+// documento sale con un importe cien veces menor. Se declara la forma que la pantalla
+// pinta, que además es la especificación de lo que hay que pedirle al backend.
+
+/** Emisor o cliente de la factura: los datos fiscales que van en la cabecera. */
+interface InvoiceParty {
+  name: string;
+  taxId: string;
+  address: string;
+  postalCode: string;
+  city: string;
+  country: string;
+}
+
+/** Una línea del documento. Los importes en céntimos, como todo el dinero del producto. */
+interface InvoiceLine {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPriceCents: number;
+  vatRate: number;
+  subtotalCents: number;
+}
+
+/** El desglose del pie. Cuadra por contrato y aquí se demuestra. */
+interface InvoiceTotals {
+  subtotalCents: number;
+  vatCents: number;
+  withholdingRate: number;
+  withholdingCents: number;
+  totalCents: number;
+}
+
+/** Referencia a otra factura: la que ésta rectifica, o la que rectifica a ésta. */
+interface InvoiceReference {
+  id: string;
+  reference: string;
+}
+
+// Lo que el panel de detalle da por seguro va SIN `?`: la pantalla lee `detail.totals`
+// y `detail.issuer` directamente, así que declararlos opcionales sólo desplazaría el
+// problema a un `?.` en cada línea del documento. Opcional queda lo que de verdad puede
+// faltar (una factura sin enviar no tiene `sentAtUtc`).
 type BusinessInvoiceDetail = BusinessInvoice & {
-  items?: any[];
+  lines: InvoiceLine[];
+  totals: InvoiceTotals;
+  issuer: InvoiceParty;
+  customer: InvoiceParty;
+  /** La factura que ésta rectifica, y la que rectifica a ésta. `null` en el caso normal. */
+  rectifies: InvoiceReference | null;
+  rectifiedBy: InvoiceReference | null;
+  items?: InvoiceLine[];
   subtotalCents?: number;
   taxPercent?: number;
   taxCents?: number;
@@ -50,11 +107,6 @@ type BusinessInvoiceDetail = BusinessInvoice & {
   notes?: string;
   invoiceNumber?: string;
   reference?: string;
-  totals?: any;
-  rectifies?: any;
-  rectifiedBy?: any;
-  issuer?: any;
-  customer?: any;
   sentAtUtc?: string | null;
   paidAtUtc?: string | null;
 };
@@ -291,7 +343,11 @@ export function BillingView({
       {selectedInvoiceId !== null && (
         <InvoiceDrawer
           t={t}
-          detail={detail}
+          // El contrato de props todavía declara el RESUMEN de factura (`BusinessInvoice`),
+          // porque el documento completo no tiene endpoint. El panel pinta el documento,
+          // así que la conversión se hace aquí, en un solo sitio y a la vista, en lugar de
+          // repartir `as any` por el cuerpo de la tabla.
+          detail={detail as BusinessInvoiceDetail | null}
           loading={detailLoading}
           error={detailError}
           pendingAction={pendingAction}
@@ -624,7 +680,7 @@ function InvoiceDocument({
             </tr>
           </thead>
           <tbody>
-            {((detail as any).lines || []).map((line: any) => (
+            {(detail.lines ?? []).map((line) => (
               <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
                 <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
                   {line.description}
