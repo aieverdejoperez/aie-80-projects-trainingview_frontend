@@ -686,6 +686,28 @@ export const Events = {
   // ELEGIR a qué temporadas entra alguien. Se mide aparte de `access.save` porque son dos
   // decisiones distintas: una amplía el alcance, la otra ajusta lo que ve dentro de él.
   // `necessary` como el resto de los cambios de consentimiento.
+  // Rendimiento (R016). La pantalla usaba el Button LEGACY, que no declara evento: sus
+  // cinco acciones no se medían. Al pasarla al del sistema de diseño se declaran aquí.
+  'performance.tab.select': {
+    category: 'analytics',
+    description: 'User switched tab in Performance (rendimiento/zonas/objetivos/logros).',
+  },
+  'performance.export_pdf': {
+    category: 'analytics',
+    description: 'User exported the performance report as PDF (R016).',
+  },
+  'performance.zones.profile.new': {
+    category: 'analytics',
+    description: 'User started creating a new sport zone profile (R016).',
+  },
+  'performance.zones.edit_all': {
+    category: 'analytics',
+    description: 'User opened bulk editing of intensity zones (R016).',
+  },
+  'performance.goal.create': {
+    category: 'analytics',
+    description: 'User started creating a performance goal (R016).',
+  },
   'planning.coaches.grant.open': {
     category: 'analytics',
     description: 'User opened the dialog to grant access to another season (R014).',

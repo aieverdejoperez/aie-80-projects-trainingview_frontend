@@ -19,7 +19,6 @@
 
 import { IntensityZonesPanel } from '@/components/performance/intensity-zones-panel';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
@@ -41,6 +40,7 @@ import {
   buildWeeklySeries,
 } from '@/lib/data/performance-mocks';
 import { cn } from '@/lib/utils/cn';
+import { Button } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
@@ -181,7 +181,7 @@ function PageHeader({
           <Icon name="perf" size={14} />
           Comparar período
         </button>
-        <Button size="sm" variant="secondary">
+        <Button size="sm" variant="secondary" eventId="performance.export_pdf">
           <Icon name="shield" size={14} /> Exportar PDF
         </Button>
       </div>
@@ -297,46 +297,48 @@ function PeriodPicker({
 function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
-    // LOS CUATRO RÓTULOS NO CABEN A 390 px, Y NO CABEN POR DISEÑO.
+    // LAS MISMAS PESTAÑAS QUE EL RESTO DE LA APP.
     //
-    // Sumados miden 448 px y el ancho útil del móvil son 358: la fila desbordaba 41 px, así
-    // que «LOGROS» quedaba cortado contra el canto de la pantalla y «ZONAS Y PERFIL» —el
-    // único rótulo de dos palabras— se partía en tres líneas y estiraba la barra entera.
-    // Un rótulo de pestaña no se parte: o cabe o se desliza. Aquí se desliza.
-    <nav
+    // Esta pantalla se había inventado su propio lenguaje: rótulos en VERSALITAS con icono,
+    // solapa de esquinas redondeadas y un subrayado lima sobre una línea divisoria. El
+    // resto de la app —Personal, la ficha de atleta— usa una cápsula gris con el botón del
+    // sistema de diseño dentro y el activo en blanco elevado. Dos gramáticas de pestaña en
+    // el mismo producto se leen como dos productos.
+    //
+    // De lo que había se conserva lo que estaba bien resuelto: los cuatro rótulos suman
+    // 448 px y el ancho útil del móvil son 358, así que la barra SE DESLIZA. Un rótulo de
+    // pestaña no se parte en tres líneas: o cabe o se desplaza.
+    <div
       role="tablist"
       aria-label={dict.tabs_aria}
-      className="scrollbar-none flex items-end overflow-x-auto border-b border-[color:var(--color-border)]"
+      className="scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-[var(--radius-pill)] bg-[color:var(--color-surface-inset)] p-1"
     >
       {TABS.map((t) => {
         const isActive = t.id === tab;
         return (
-          <button
+          <Button
             key={t.id}
+            id={`performance-tab-${t.id}`}
             role="tab"
             aria-selected={isActive}
-            type="button"
+            aria-controls={`performance-panel-${t.id}`}
+            eventId="performance.tab.select"
+            eventProps={{ tab: t.id }}
+            variant="ghost"
+            size="sm"
             onClick={() => onTabChange(t.id)}
             className={cn(
-              'group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
+              'shrink-0 normal-case',
               isActive
-                ? 'text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
+                ? 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]'
+                : 'text-[color:var(--color-text-muted)]',
             )}
           >
-            <Icon name={t.icon} size={14} />
-            <span>{t.label}</span>
-            <span
-              aria-hidden
-              className={cn(
-                'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-[color:var(--color-primary)] transition-opacity duration-200',
-                isActive ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-          </button>
+            {t.label}
+          </Button>
         );
       })}
-    </nav>
+    </div>
   );
 }
 
@@ -481,52 +483,74 @@ function KPIBand({
     // que un ancestro recortaba los 14 px de la derecha —medido: +14 px de desbordamiento
     // en tres cajas padre— así que la sangría sólo salía por la izquierda. Dentro del
     // padding queda simétrico y la tarjeta cortada sigue avisando de que hay más.
-    <div className="scrollbar-none flex gap-3 overflow-x-auto">
-      {kpis.map((kpi) => {
-        const isUp = kpi.trend === 'up';
-        const isDown = kpi.trend === 'down';
-        const trendIcon: IconName | null = isUp ? 'trending' : isDown ? 'trending-down' : null;
-        return (
-          <div
-            key={kpi.label}
-            className="group flex min-w-[140px] flex-1 flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
-          >
-            <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-              {kpi.label}
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none text-[color:var(--color-text-strong)]">
-                {kpi.value}
+    // UNA SOLA CAJA, NO CINCO. Mismo bloque que la banda de Inicio.
+    //
+    // Cada KPI llevaba su propio borde, su fondo y su sombra al pasar por encima: cinco
+    // objetos con el mismo peso visual que la sesión de hoy o el plan de la semana, para
+    // enseñar cinco cifras. Un KPI es un dato de vistazo, no una tarjeta con la que se
+    // hace algo. Con un marco único y filetes de 1 px entre celdas, la vista lee una
+    // línea en vez de cinco objetos — y Inicio y Rendimiento dejan de parecer dos
+    // productos distintos.
+    //
+    // El marco va en el elemento que NO se desplaza y el desbordamiento por dentro: al
+    // revés, el borde se iba con el contenido al deslizar y las celdas quedaban cortadas
+    // contra el canto sin caja que las contuviera.
+    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+      <div className="scrollbar-none flex min-w-full overflow-x-auto">
+        {kpis.map((kpi, i) => {
+          const isUp = kpi.trend === 'up';
+          const isDown = kpi.trend === 'down';
+          const trendIcon: IconName | null = isUp ? 'trending' : isDown ? 'trending-down' : null;
+          return (
+            <div
+              key={kpi.label}
+              className={cn(
+                'flex min-w-[148px] flex-1 flex-col gap-0.5 px-3 py-2',
+                i > 0 && 'border-[color:var(--color-border)] border-l',
+              )}
+            >
+              <span className="truncate text-2xs font-medium uppercase tracking-[0.6px] text-[color:var(--color-text-muted)]">
+                {kpi.label}
               </span>
-              {kpi.unit && (
-                <span className="text-xs font-medium text-[color:var(--color-text-muted)]">
-                  {kpi.unit}
+              <div className="flex items-baseline gap-1">
+                <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none tracking-[-0.3px] text-[color:var(--color-text-strong)]">
+                  {kpi.value}
+                </span>
+                {kpi.unit && (
+                  <span className="text-xs font-medium text-[color:var(--color-text-muted)]">
+                    {kpi.unit}
+                  </span>
+                )}
+                {kpi.delta !== undefined && (
+                  <span
+                    className={cn(
+                      // Subir NO se pinta de verde. Con cinco KPIs a la vez, cinco flechas
+                      // verdes son una guirnalda: el color deja de señalar y pasa a ser
+                      // decoración. Aquí lo normal va en gris y sólo se tiñe lo que es una
+                      // mala noticia, que es lo único sobre lo que hay que actuar.
+                      //
+                      // Va pegado a la cifra —`ml-auto`— porque es SU variación: en su
+                      // propia línea había que emparejarlos a ojo.
+                      'ml-auto inline-flex shrink-0 items-center gap-0.5 text-2xs font-semibold',
+                      isDown && 'text-[color:var(--color-danger)]',
+                      !isDown && 'text-[color:var(--color-text-muted)]',
+                    )}
+                  >
+                    {trendIcon && <Icon name={trendIcon} size={10} />}
+                    {kpi.delta > 0 ? '+' : ''}
+                    {kpi.delta}%
+                  </span>
+                )}
+              </div>
+              {kpi.hint && (
+                <span className="truncate text-2xs leading-[13px] text-[color:var(--color-text-faint)]">
+                  {kpi.hint}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-2xs">
-              {kpi.delta !== undefined && (
-                <span
-                  className={cn(
-                    // Subir NO se pinta de verde. Con cinco KPIs a la vez, cinco flechas
-                    // verdes son una guirnalda: el color deja de señalar y pasa a ser
-                    // decoración. Aquí lo normal va en gris y sólo se tiñe lo que es una
-                    // mala noticia, que es lo único sobre lo que hay que actuar.
-                    'inline-flex items-center gap-0.5 font-semibold',
-                    isDown && 'text-[color:var(--color-danger)]',
-                    !isDown && 'text-[color:var(--color-text-muted)]',
-                  )}
-                >
-                  {trendIcon && <Icon name={trendIcon} size={12} />}
-                  {kpi.delta > 0 ? '+' : ''}
-                  {kpi.delta}%
-                </span>
-              )}
-              {kpi.hint && <span className="text-[color:var(--color-text-faint)]">{kpi.hint}</span>}
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -1305,7 +1329,7 @@ function IntensityProfileHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Button size="sm" variant="primary">
+          <Button size="sm" eventId="performance.zones.profile.new">
             <Icon name="plus" size={14} /> Nuevo perfil
           </Button>
         </div>
@@ -1503,7 +1527,7 @@ function ZonesTab({
           title="Perfil del deporte"
           subtitle={`Valores de referencia · ${labelForSport(sport)}`}
           action={
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="ghost" eventId="performance.zones.edit_all">
               <Icon name="sliders" size={14} /> Editar todo
             </Button>
           }
@@ -1625,7 +1649,7 @@ function GoalsTab() {
             {MOCK_GOALS.filter((g) => g.status === 'active').length} activos
           </Badge>
         </div>
-        <Button size="sm" variant="primary">
+        <Button size="sm" eventId="performance.goal.create">
           <Icon name="plus" size={14} /> Crear objetivo
         </Button>
       </div>
