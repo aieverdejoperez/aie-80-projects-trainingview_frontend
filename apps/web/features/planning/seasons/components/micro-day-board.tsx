@@ -15,10 +15,10 @@ import {
   useAthleteProfileQuery,
 } from '@/shared/athlete-profile';
 import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
-import { AutoSkeleton, Input } from '@/shared/ui';
+import { AutoSkeleton, Input, SportTile } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Activity, Plus, Search, Trash2, X } from 'lucide-react';
+import { Activity, Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type {
   MacrocycleCreator as Macrocycle,
@@ -28,21 +28,34 @@ import type {
 } from '../api/contracts/planning-creator.contract';
 import type { PlanningPersistence } from '../use-planning-persistence';
 
-// Acentos de los TIPOS de sesión (resistencia, fuerza, velocidad…). No son deportes
-// y su color nunca salió del catálogo: son tokens semánticos del tema. Antes tres de
-// ellos usaban la paleta de deportes duplicada que se retiró de theme.css.
-const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
-  {
-    value: 'endurance',
-    label: 'Resistencia',
-    color: 'var(--color-planning-pill)',
-  },
-  { value: 'strength', label: 'Fuerza', color: 'var(--color-bussines)' },
-  { value: 'speed', label: 'Velocidad', color: 'var(--color-warn)' },
-  { value: 'technique', label: 'Técnica', color: 'var(--color-info)' },
-  { value: 'recovery', label: 'Recuperación', color: 'var(--color-success)' },
-  { value: 'test', label: 'Test', color: 'var(--color-primary)' },
-];
+/** «1h 30m», «45m». Sin ceros a la izquierda ni «0h» delante de los minutos. */
+function formatMinutes(total: number): string {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0) return `${m}m`;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+/**
+ * Pastilla de la zona con SU color, el mismo de `--color-zone-1..5` que usan el board de
+ * temporada, el calendario y el panel de zonas. Fuera de ese rango —Z0, o una Z6 que el
+ * backend numere de más— gris honesto: reciclar un color que en el resto del producto
+ * significa otra intensidad es peor que no tener color.
+ *
+ * La tinta es SIEMPRE la invariante (`--color-on-zone`, negro), nunca la del tema: sobre
+ * el verde de Z1, `--color-text-strong` se vuelve blanco en los temas oscuros y la
+ * etiqueta desaparece. Es la regla que persigue `scripts/audit-ink-on-color.mjs`.
+ */
+function zoneChipStyle(code: string): React.CSSProperties {
+  // «Z3A» → 3. Las subzonas comparten el color de su zona madre, que es lo correcto: la
+  // letra distingue la subzona, el color sigue diciendo la intensidad.
+  const n = Number.parseInt(code.replace(/[^0-9]/g, ''), 10);
+  const hasToken = n >= 1 && n <= 5;
+  return {
+    backgroundColor: hasToken ? `var(--color-zone-${n})` : 'var(--color-border)',
+    color: 'var(--color-on-zone)',
+  };
+}
 
 export function MicroDayBoard({
   macro,
@@ -70,6 +83,9 @@ export function MicroDayBoard({
         id: discipline.id,
         label: discipline.name,
         sportName: sport?.name ?? 'Deporte',
+        // El CÓDIGO del deporte, para poder pintar su pictograma. Antes sólo viajaba el
+        // color, que es lo que obligaba a representar el deporte con un cuadrado.
+        sportCode: sport?.code ?? '',
         // Un deporte sin color en el catálogo cae al gris del tema, no a un hex a mano:
         // en oscuro un #888888 fijo se queda flotando sobre el fondo.
         color: sport?.colorHex ?? 'var(--color-text-faint)',
@@ -125,21 +141,33 @@ export function MicroDayBoard({
       <div className="grid grid-cols-1 gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
         {micro.days.map((day) => {
           const date = parseISO(day.date);
+          const dayMinutes = day.sessions.reduce((sum, s) => sum + s.duration_min, 0);
           return (
             <div
               key={day.id}
               className="tv-row-in flex min-h-[180px] flex-col gap-2 bg-[color:var(--color-surface)] p-3"
             >
-              <div className="flex items-baseline justify-between">
+              {/* La cabecera del día dice el día Y SU CARGA. Sin la cifra, las siete
+                  columnas no se pueden comparar entre sí: había que abrir cada tarjeta y
+                  sumar zonas a ojo para saber si el martes pesaba más que el jueves, que
+                  es LA pregunta que se hace uno mirando una semana. */}
+              <div className="flex items-baseline justify-between gap-2">
                 <span className="text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
                   {format(date, 'EEE', { locale: es })}
                 </span>
-                <span className="text-lg font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
-                  {format(date, 'd')}{' '}
-                  <span className="text-sm font-normal text-[color:var(--color-text-muted)]">
-                    {format(date, 'MMM', { locale: es })}
+                <div className="flex items-baseline gap-2">
+                  {dayMinutes > 0 && (
+                    <span className="rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-1.5 py-0.5 text-3xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
+                      {formatMinutes(dayMinutes)}
+                    </span>
+                  )}
+                  <span className="text-lg font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
+                    {format(date, 'd')}{' '}
+                    <span className="text-sm font-normal text-[color:var(--color-text-muted)]">
+                      {format(date, 'MMM', { locale: es })}
+                    </span>
                   </span>
-                </span>
+                </div>
               </div>
 
               <div className="flex flex-1 flex-col gap-1.5">
@@ -154,6 +182,7 @@ export function MicroDayBoard({
                       athleteDiscipline={athleteProfileQuery.data?.disciplines.find(
                         (discipline) => discipline.disciplineId === session.sport_discipline_id,
                       )}
+                      athleteDisciplines={athleteProfileQuery.data?.disciplines}
                       zonesPending={athleteProfileQuery.isPending}
                       onUpdate={(patch) =>
                         updateSession(macro.id, meso.id, micro.id, day.id, session.id, patch)
@@ -190,13 +219,24 @@ function SessionCard({
   session,
   disciplineOptions,
   athleteDiscipline,
+  athleteDisciplines,
   zonesPending,
   onUpdate,
   onRemove,
 }: {
   session: Session;
-  disciplineOptions: Array<{ id: string; label: string; sportName: string; color: string }>;
+  disciplineOptions: Array<{
+    id: string;
+    label: string;
+    sportName: string;
+    sportCode: string;
+    color: string;
+  }>;
   athleteDiscipline: import('@/shared/athlete-profile').AthleteDiscipline | undefined;
+  /** Todas las disciplinas del atleta: son las que suben arriba del selector. */
+  athleteDisciplines:
+    | ReadonlyArray<import('@/shared/athlete-profile').AthleteDiscipline>
+    | undefined;
   zonesPending: boolean;
   onUpdate: (patch: Partial<Session>) => void;
   onRemove: () => void;
@@ -221,21 +261,27 @@ function SessionCard({
   };
 
   return (
-    <div className="group/sess tv-pop-in relative flex flex-col gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
-      <div className="flex items-start gap-1.5">
+    <div className="group/sess tv-pop-in relative flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2.5 transition-[border-color,box-shadow] duration-150 hover:border-[color:var(--color-text-faint)] hover:shadow-[var(--shadow-sm)]">
+      <div className="flex items-start gap-1">
+        {/* El nombre es EL dato de la tarjeta y era lo más ligero que había: sin borde,
+            sin fondo, sin foco visible (`focus:ring-0`) y en el mismo tamaño que todo lo
+            demás. No parecía editable ni cuando lo era. Ahora sube de peso y el foco se
+            ve: al enfocarlo aparece su fondo, que es la señal de «esto se escribe». */}
         <Input
           value={nameDraft}
           onChange={(event) => setNameDraft(event.target.value)}
           onBlur={commitName}
           aria-label="Nombre de la sesión"
-          className="h-6 flex-1 border-0 bg-transparent p-0 text-xs font-semibold leading-tight text-[color:var(--color-text-strong)] focus:ring-0"
+          className="h-6 flex-1 rounded-[var(--radius-sm)] border-0 bg-transparent px-1 text-xs font-bold leading-tight text-[color:var(--color-text-strong)] focus:ring-0 focus-visible:bg-[color:var(--color-surface-muted)]"
           placeholder="Nombre de sesión"
         />
+        {/* Aparecía sólo al pasar el ratón: invisible con teclado y en táctil, y ocupaba
+            el hueco igualmente. Ahora también se ve al enfocarlo. */}
         <button
           type="button"
           onClick={onRemove}
           aria-label="Eliminar sesión"
-          className="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--color-text-faint)] opacity-0 transition group-hover/sess:opacity-100 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-danger)]"
+          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--color-text-faint)] opacity-0 transition group-hover/sess:opacity-100 focus-visible:opacity-100 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-danger)]"
         >
           <Trash2 className="h-3 w-3" />
         </button>
@@ -258,16 +304,32 @@ function SessionCard({
               if (selectedModality) {
                 return (
                   <div className="flex items-center gap-2 overflow-hidden">
-                    <span
-                      className="h-2.5 w-2.5 flex-shrink-0 rounded-sm"
-                      style={{ backgroundColor: selectedModality.color }}
+                    {/* Baldosa de deporte, como en calendario, biblioteca y atletas. Era
+                        un cuadrado de 10 px: la única señal que permite escanear la
+                        semana de un vistazo, emitida al tamaño más pequeño del sistema y
+                        sin decir QUÉ deporte es — cuatro azules parecidos no se
+                        distinguen; un pictograma sí. */}
+                    <SportTile
+                      sport={selectedModality.sportCode}
+                      colorHex={selectedModality.color}
+                      size={18}
+                      label={selectedModality.sportName}
                     />
-                    <span className="truncate">{selectedModality.label}</span>
+                    <span className="truncate font-medium">{selectedModality.label}</span>
                   </div>
                 );
               }
+              // Un borde rojo sin texto no dice QUÉ pasa ni por qué importa. Y aquí
+              // importa mucho: una sesión sin modalidad BLOQUEA el guardado del plan
+              // entero (`use-planning-persistence.ts`). Así que se dice.
               return (
-                <span className="text-[color:var(--color-text-faint)]">Selecciona modalidad</span>
+                <span className="flex items-center gap-1.5 text-[color:var(--color-danger)]">
+                  <span
+                    aria-hidden
+                    className="size-1.5 shrink-0 rounded-full bg-[color:var(--color-danger)]"
+                  />
+                  <span className="truncate font-semibold">Falta la modalidad</span>
+                </span>
               );
             })()}
           </button>
@@ -290,7 +352,7 @@ function SessionCard({
               className="h-6 flex-1 border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
             />
           </div>
-          <div className="max-h-60 overflow-auto py-1">
+          <div className="max-h-64 overflow-auto py-1">
             {(() => {
               const filtered = disciplineOptions.filter(
                 (d) =>
@@ -306,34 +368,90 @@ function SessionCard({
                 );
               }
 
-              return filtered.map((discipline) => (
+              const pick = (id: string) => {
+                onUpdate({ sport_discipline_id: id, zones: [] });
+                setSelectedMetricId('');
+                setModalityOpen(false);
+                setModalitySearch('');
+              };
+
+              /** Una fila: el nombre de la modalidad y nada más. El deporte lo dice su grupo. */
+              const row = (d: (typeof disciplineOptions)[number]) => (
                 <button
-                  key={discipline.id}
+                  key={d.id}
                   type="button"
-                  onClick={() => {
-                    onUpdate({ sport_discipline_id: discipline.id, zones: [] });
-                    setSelectedMetricId('');
-                    setModalityOpen(false);
-                    setModalitySearch('');
-                  }}
+                  onClick={() => pick(d.id)}
                   className={cn(
-                    'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--color-surface-muted)]',
-                    session.sport_discipline_id === discipline.id &&
-                      'bg-[color:var(--color-surface-muted)] font-medium',
+                    'flex w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--color-surface-muted)]',
+                    session.sport_discipline_id === d.id && 'font-bold',
                   )}
                 >
-                  <span
-                    className="h-2.5 w-2.5 flex-shrink-0 rounded-sm"
-                    style={{ backgroundColor: discipline.color }}
-                  />
-                  <div className="flex flex-col overflow-hidden">
-                    <span className="truncate">{discipline.label}</span>
-                    <span className="truncate text-[10px] leading-tight text-[color:var(--color-text-faint)]">
-                      {discipline.sportName}
-                    </span>
-                  </div>
+                  <span className="truncate">{d.label}</span>
+                  {/* La marca de elegido es un CHECK, no un fondo gris: el fondo gris era
+                      el mismo que el hover, así que con el ratón encima no se sabía cuál
+                      estaba seleccionada. */}
+                  {session.sport_discipline_id === d.id && (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-text-strong)]" />
+                  )}
                 </button>
-              ));
+              );
+
+              /** Encabezado de grupo: la baldosa del deporte y su nombre. */
+              const groupHeader = (key: string, code: string, name: string, color: string) => (
+                <div
+                  key={`h-${key}`}
+                  className="flex items-center gap-1.5 px-2 pb-0.5 pt-2 first:pt-1"
+                >
+                  <SportTile sport={code} colorHex={color} size={16} label={name} />
+                  <span className="truncate text-3xs font-bold uppercase tracking-wide text-[color:var(--color-label)]">
+                    {name}
+                  </span>
+                </div>
+              );
+
+              // Las modalidades QUE EL ATLETA PRACTICA, arriba del todo. Son dos o tres y
+              // cubren casi todas las elecciones: el resto de la lista y el buscador pasan
+              // a ser la salida de emergencia, no la vía principal.
+              const athleteIds = new Set((athleteDisciplines ?? []).map((d) => d.disciplineId));
+              const mine = filtered.filter((d) => athleteIds.has(d.id));
+              const rest = filtered.filter((d) => !athleteIds.has(d.id));
+
+              // El resto, AGRUPADO POR DEPORTE. Antes el deporte iba de sufijo en cada
+              // fila —cuatro cuadraditos azules seguidos y el nombre repetido a 10 px—,
+              // usando como adorno justo la clave por la que había que agrupar.
+              const bySport = new Map<string, typeof rest>();
+              for (const d of rest) {
+                const list = bySport.get(d.sportName) ?? [];
+                list.push(d);
+                bySport.set(d.sportName, list);
+              }
+
+              return (
+                <>
+                  {mine.length > 0 && (
+                    <>
+                      <div className="flex items-center gap-1.5 px-2 pb-0.5 pt-1">
+                        <span className="truncate text-3xs font-bold uppercase tracking-wide text-[color:var(--color-label)]">
+                          Lo que entrena
+                        </span>
+                      </div>
+                      {mine.map(row)}
+                      <div aria-hidden className="my-1 h-px bg-[color:var(--color-border-soft)]" />
+                    </>
+                  )}
+                  {[...bySport.entries()].map(([sportName, list]) => (
+                    <div key={sportName}>
+                      {groupHeader(
+                        sportName,
+                        list[0]?.sportCode ?? '',
+                        sportName,
+                        list[0]?.color ?? '',
+                      )}
+                      {list.map(row)}
+                    </div>
+                  ))}
+                </>
+              );
             })()}
           </div>
         </PopoverContent>
@@ -436,50 +554,75 @@ function SessionZonePicker({
     onChange(newZones);
   };
 
+  // El TOTAL de la sesión: se calculaba para guardarlo (`duration_min`) y no se enseñaba
+  // en ninguna parte, así que el entrenador metía horas y minutos zona a zona a ciegas.
+  const sessionMinutes = selectedZones.reduce((sum, z) => sum + (z.minutes ?? 0), 0);
+
   return (
-    <div className="mt-1 space-y-1">
-      <div className="flex items-center text-[10px] font-medium text-[color:var(--color-text-muted)]">
-        <div className="w-10 flex-shrink-0">Zona</div>
-        <div className="flex flex-1 justify-end gap-3 pr-1">
-          <span className="w-10 text-center">hh</span>
-          <span className="w-10 text-center">mm</span>
-        </div>
+    <div className="mt-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface-inset)] p-1.5">
+      {/* Cabecera UNA vez por tarjeta, y con el total al lado. Antes decía «Zona · hh · mm»
+          en cada sesión: con siete días y dos sesiones por día, catorce repeticiones de la
+          misma fila. Se lee una vez; las trece siguientes son ruido. */}
+      <div className="mb-1 flex items-baseline justify-between px-0.5">
+        <span className="text-3xs font-bold uppercase tracking-wide text-[color:var(--color-label)]">
+          Zonas
+        </span>
+        <span className="text-3xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
+          {sessionMinutes > 0 ? formatMinutes(sessionMinutes) : '—'}
+        </span>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-0.5">
         {zonesToRender.map((z) => {
           const totalMin = getMinutesForZone(z.code);
           const h = Math.floor(totalMin / 60);
           const m = totalMin % 60;
+          const filled = totalMin > 0;
           return (
-            <div key={z.code} className="flex items-center gap-2">
+            <div key={z.code} className="flex items-center gap-1.5">
+              {/* La zona con SU color, como en el resto del producto. Era texto gris de
+                  12 px en una columna de 40 px que truncaba las subzonas (Z3A/Z3B),
+                  mientras el sistema ya tiene una paleta de zona con nombre propio. */}
               <span
-                className="w-10 flex-shrink-0 truncate text-xs font-medium text-[color:var(--color-text)]"
+                className="flex h-6 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-3xs font-black leading-none"
+                style={zoneChipStyle(z.code)}
                 title={z.label}
               >
                 {z.code}
               </span>
-              <div className="flex flex-1 justify-end gap-3">
+              {/* Las cifras se atenúan cuando la zona está vacía: así, de un vistazo, se
+                  ve DÓNDE hay trabajo puesto sin tener que leer cada número. */}
+              <div
+                className={cn(
+                  'flex flex-1 items-center justify-end gap-1',
+                  !filled && 'opacity-55',
+                )}
+              >
                 <Input
                   type="number"
                   min={0}
                   max={24}
                   value={h || ''}
                   placeholder="0"
+                  aria-label={`Horas · ${z.code}`}
                   onChange={(e) =>
                     updateZoneTime(z.code, Number.parseInt(e.target.value, 10) || 0, m)
                   }
-                  className="h-7 w-10 px-1 text-center text-xs tabular-nums"
+                  className="h-6 w-9 px-0 text-center text-xs tabular-nums"
                 />
+                <span aria-hidden className="text-3xs font-bold text-[color:var(--color-label)]">
+                  :
+                </span>
                 <Input
                   type="number"
                   min={0}
                   max={59}
                   value={m || ''}
                   placeholder="0"
+                  aria-label={`Minutos · ${z.code}`}
                   onChange={(e) =>
                     updateZoneTime(z.code, h, Number.parseInt(e.target.value, 10) || 0)
                   }
-                  className="h-7 w-10 px-1 text-center text-xs tabular-nums"
+                  className="h-6 w-9 px-0 text-center text-xs tabular-nums"
                 />
               </div>
             </div>

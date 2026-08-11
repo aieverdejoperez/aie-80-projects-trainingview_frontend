@@ -679,6 +679,17 @@ export const Events = {
     category: 'analytics',
     description: 'User saved from the unsaved-changes dialog and continued (R013).',
   },
+  // Borrado de un nivel del editor de periodización (macro/meso/micro/día). Se mide la
+  // pareja porque el diálogo enseña lo que se lleva por delante: si el ratio de cancelados
+  // es alto, el aviso está evitando borrados que el `confirm()` del navegador dejaba pasar.
+  'planning.creator.delete_cycle.cancel': {
+    category: 'analytics',
+    description: 'User cancelled deleting a macro/meso/micro/day from the plan editor (R013).',
+  },
+  'planning.creator.delete_cycle.confirm': {
+    category: 'analytics',
+    description: 'User confirmed deleting a macro/meso/micro/day from the plan editor (R013).',
+  },
   'planning.calendar.day.close': {
     category: 'analytics',
     description: 'User closed the day detail panel of the calendar (R011).',
