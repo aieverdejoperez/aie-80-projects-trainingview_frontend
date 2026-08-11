@@ -15,6 +15,29 @@ antecedente directo y al que este texto actualiza en la parte de estas dos panta
 
 ---
 
+## Qué de esto YA ESTÁ CONSTRUIDO (11-08-2026, misma tarde)
+
+Este documento se escribió por la mañana como diagnóstico. Por la tarde se ejecutó el
+sobre del diseñador (§8). Lo que sigue **describe el estado anterior**: se conserva tal
+cual porque el porqué de cada decisión sigue siendo la justificación de lo construido, y
+porque lo que NO se hizo sigue estando descrito con precisión.
+
+| § | Encargo | Estado |
+|---|---|---|
+| §5.2 | Personal agrupado por ÁMBITO (temporada / todo / sin declarar / pasados colapsados) | ✅ hecho |
+| §1.3(1) | La cabecera dice qué es Personal frente a Teams | ✅ hecho |
+| §6.D | Vocabulario cerrado de tipo de profesional (`shared/people`), y el modal de invitar sólo pide deportes a quien entrena | ✅ hecho — un nutricionista ya se puede dar de alta |
+| §5.2 | Segunda pestaña «Quién ve qué»: matriz personas × 4 ámbitos, salud marcada | ✅ hecho |
+| §4 / §6.F | Contrato y mock de `GET people/{personId}/activity` (`person-activity.contract.ts`) | ✅ declarado y mockeado |
+| §7 #8 | «Mensaje» abre el hilo de esa persona, no el buzón entero | ✅ hecho |
+| §7 #10 | «Volver a invitar» llega precargado | ✅ hecho |
+| §7 #1 | El carril de atletas se retira de Personal y Teams hasta que sepan leer `?athlete=` | ✅ hecho |
+| §2 / §6.B | Bandeja de invitaciones recibidas y landing `/invite/[token]` | 🚧 en curso |
+| §4 | Autoría REAL en sesión, versión de plan y métrica | ❌ sigue siendo un hueco de modelo: es el encargo del ingeniero (§8) |
+| §6.A | `personId` único que cruce coaches, atletas y concesiones | ❌ pendiente — es el hueco raíz |
+
+---
+
 ## 0. Resumen en siete frases
 
 1. **Teams es el roster del entrenador; Personal es el panel de consentimiento del
