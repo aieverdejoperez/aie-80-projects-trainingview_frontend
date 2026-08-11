@@ -375,6 +375,12 @@ export const routesConfig = {
               kind: 'app-screen',
               analytics: 'app.planning.season.view',
               children: {
+                programming: {
+                  path: 'programming',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/programming', screen: 'programming' },
+                  analytics: 'app.planning.programming.view',
+                },
                 calendar: {
                   path: 'calendar',
                   kind: 'app-screen',
@@ -518,6 +524,11 @@ export const routesConfig = {
             // equivalente de la temporada ACTIVA (vive en el store client/localStorage).
             // kind 'static' (redirect sin slice). No borrar mientras existan enlaces
             // antiguos; los views puros (B8, sin acceso al store) siguen enlazando aquí.
+            programming: {
+              path: 'programming',
+              kind: 'static',
+              analytics: 'app.planning.programming.redirect',
+            },
             calendar: {
               path: 'calendar',
               kind: 'static',
