@@ -30,6 +30,7 @@ import {
   usePlanVersionsQuery,
   useUpdatePlanMutation,
 } from '../api/queries';
+import { summarizePlanningChanges } from '../lib/planning-changes';
 import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
@@ -38,6 +39,7 @@ import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
+import { UnsavedChangesModal } from './unsaved-changes-modal';
 import { VolumeTimeSheet } from './volume-time-sheet';
 
 import { MicroDayBoard } from './micro-day-board';
@@ -86,6 +88,10 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   const past = usePlanningCreatorStore((s) => s.past);
   const future = usePlanningCreatorStore((s) => s.future);
   const isDirty = usePlanningCreatorStore((s) => s.isDirty);
+  // La entrada MÁS ANTIGUA del historial es el estado del que se partió: el último
+  // guardado. Comparar contra ella es lo que permite decir QUÉ se va a perder, en vez de
+  // un «tienes cambios» a secas.
+  const lastSaved = usePlanningCreatorStore((s) => s.past[0] ?? null);
   const undo = usePlanningCreatorStore((s) => s.undo);
   const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
@@ -97,6 +103,11 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
   const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+  /** Resultado de guardar como plantilla. Se pinta en la franja de estado, no en un alert. */
+  const [templateFeedback, setTemplateFeedback] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
 
   const saveAsTemplate = () => {
     const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
@@ -104,14 +115,18 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
       createTemplate.mutate(
         { planificationId: planning.id, name: name.trim() },
         {
+          // Ni éxito ni error usan `window.alert`: un cuadro del sistema que hay que
+          // cerrar para seguir, encima de una pantalla que ya tiene su propia franja de
+          // estado. El aviso se pinta AHÍ y se va solo.
           onSuccess: () => {
             setSaveMenuOpen(false);
-            window.alert('Plantilla guardada correctamente');
+            setTemplateFeedback({ kind: 'ok', text: 'Plantilla guardada' });
           },
           onError: (err) => {
-            window.alert(
-              `Error al guardar plantilla: ${err instanceof Error ? err.message : String(err)}`,
-            );
+            setTemplateFeedback({
+              kind: 'error',
+              text: `No se pudo guardar la plantilla: ${err instanceof Error ? err.message : String(err)}`,
+            });
           },
         },
       );
@@ -205,8 +220,16 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
       navigateToPlan(activated.id);
     },
   });
+  // Cambiar de plan con cambios sin guardar los perdía SIN AVISAR: el `beforeunload` del
+  // navegador sólo salta al cerrar la pestaña, no al navegar dentro de la aplicación. Ahora
+  // se para, se enseña QUÉ se va a perder y se decide.
+  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
   const onSelectPlan = (planId: string) => {
     if (planId === planning.id) return;
+    if (isDirty) {
+      setPendingPlanId(planId);
+      return;
+    }
     activatePlanMutation.mutate(planId);
   };
 
@@ -372,6 +395,25 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
+      <UnsavedChangesModal
+        open={pendingPlanId !== null}
+        onOpenChange={(o) => !o && setPendingPlanId(null)}
+        changes={summarizePlanningChanges(lastSaved, planning)}
+        saving={persistence.status === 'saving'}
+        onSave={() => {
+          // Guardar y CONTINUAR con lo que el usuario iba a hacer. Guardar y dejarle en
+          // el mismo sitio le obligaría a volver a pulsar el plan al que iba.
+          const target = pendingPlanId;
+          persistence.savePlan();
+          setPendingPlanId(null);
+          if (target) activatePlanMutation.mutate(target);
+        }}
+        onDiscard={() => {
+          const target = pendingPlanId;
+          setPendingPlanId(null);
+          if (target) activatePlanMutation.mutate(target);
+        }}
+      />
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
         {/* Controls row - Hidden if no plannings exist */}
         {plannings.length > 0 && (
@@ -496,6 +538,21 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   ? 'Hay cambios sin guardar. Pulsa Guardar para conservar las modificaciones.'
                   : 'Todos los cambios están guardados.'}
           </span>
+          {/* El resultado de «guardar como plantilla» aterriza AQUÍ, junto al estado del
+              plan, en vez de en un cuadro del sistema que tapa la pantalla. */}
+          {templateFeedback && (
+            <span
+              role="status"
+              className={cn(
+                'text-2xs font-semibold',
+                templateFeedback.kind === 'error'
+                  ? 'text-[color:var(--color-danger)]'
+                  : 'text-[color:var(--color-success)]',
+              )}
+            >
+              {templateFeedback.text}
+            </span>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" size="sm">
               <Settings className="h-4 w-4" /> Configurar

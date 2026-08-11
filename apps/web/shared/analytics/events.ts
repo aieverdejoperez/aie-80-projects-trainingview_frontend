@@ -664,6 +664,21 @@ export const Events = {
     category: 'analytics',
     description: 'User created a new calendar (multi-calendar CRUD).',
   },
+  // Aviso de cambios sin guardar del creador de planes: qué hace el usuario cuando se le
+  // enseña lo que va a perder. Las tres salidas se miden por separado porque la respuesta
+  // dice si el aviso sirve: si casi todo el mundo sale sin guardar, es que sobra.
+  'planning.creator.unsaved.cancel': {
+    category: 'analytics',
+    description: 'User went back to editing from the unsaved-changes dialog (R013).',
+  },
+  'planning.creator.unsaved.discard': {
+    category: 'analytics',
+    description: 'User left the plan editor discarding unsaved changes (R013).',
+  },
+  'planning.creator.unsaved.save': {
+    category: 'analytics',
+    description: 'User saved from the unsaved-changes dialog and continued (R013).',
+  },
   'planning.calendar.day.close': {
     category: 'analytics',
     description: 'User closed the day detail panel of the calendar (R011).',
