@@ -1,6 +1,4 @@
 'use client';
-
-import NOTIFICATIONS_FIXTURE from '@/components/nav/fixtures/notifications.json';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -14,6 +12,7 @@ import {
 } from '@/shared/sports-catalog';
 import { SportGlyph } from '@/shared/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMarkNotificationsAsReadMutation, useNotificationsQuery } from './use-notifications';
 
 // CMP-R06-FLOAT-NotifPanel — slide-over derecho con el feed de notificaciones.
 //
@@ -40,11 +39,9 @@ interface NotifItem {
   /** `code` del deporte de la sesión a la que se refiere, si la hay. */
   sportCode?: string;
   /** Icono del sistema — solo se usa cuando la notificación no va de un deporte. */
-  icon?: IconName;
+  icon?: string | null;
   unread?: boolean;
 }
-
-const NOTIFICATIONS = NOTIFICATIONS_FIXTURE as NotifItem[];
 
 interface NotifPanelProps {
   open: boolean;
@@ -53,8 +50,27 @@ interface NotifPanelProps {
   items?: NotifItem[];
 }
 
-export function NotifPanel({ open, onClose, items = NOTIFICATIONS }: NotifPanelProps) {
-  const [readIds, setReadIds] = useState<string[]>([]);
+export function NotifPanel({ open, onClose, items }: NotifPanelProps) {
+  const { data: serverItems, isLoading } = useNotificationsQuery();
+  const markReadMutation = useMarkNotificationsAsReadMutation();
+
+  // Use props if provided, else use server data
+  const feedItems = useMemo(() => {
+    if (items) return items;
+    if (!serverItems) return [];
+
+    return serverItems.map((n) => ({
+      id: n.id,
+      title: n.title,
+      desc: n.description,
+      time: n.createdAt, // In real app we would use date-fns to format like 'Hoy', but keeping simple
+      group: n.group,
+      sportCode: n.sportCode ?? undefined,
+      icon: n.icon ?? undefined,
+      unread: !n.isRead,
+    }));
+  }, [items, serverItems]);
+
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
@@ -79,14 +95,11 @@ export function NotifPanel({ open, onClose, items = NOTIFICATIONS }: NotifPanelP
     };
   }, [open, onClose]);
 
-  const list = useMemo(
-    () => items.map((n) => ({ ...n, unread: Boolean(n.unread) && !readIds.includes(n.id) })),
-    [items, readIds],
-  );
+  const list = useMemo(() => feedItems, [feedItems]);
   const unreadCount = list.filter((n) => n.unread).length;
 
-  const markAll = () => setReadIds(items.map((n) => n.id));
-  const markOne = (id: string) => setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  const markAll = () => markReadMutation.mutate(null);
+  const markOne = (id: string) => markReadMutation.mutate(id);
 
   return (
     <>
@@ -305,7 +318,7 @@ function NotifRow({
         {glyph ? (
           <SportGlyph name={glyph} size={22} />
         ) : (
-          <Icon name={item.icon ?? 'bell'} size={18} />
+          <Icon name={(item.icon as IconName) ?? 'bell'} size={18} />
         )}
       </span>
       <span className="min-w-0 flex-1">
