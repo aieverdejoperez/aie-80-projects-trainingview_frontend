@@ -11,11 +11,11 @@
 //   backend/src/Modules/UserProfile/Application/Sports/UpdateZone/*
 //   backend/src/Modules/UserProfile/Persistence/UserProfileRepository.cs
 //
-// ⚠️ Z1 · El PUT declara `.Produces<UserIntensityZoneView>(200)` en SINGULAR, pero
-//    `UpdateZone.Execute` devuelve `OperationResult<IReadOnlyList<UserIntensityZoneView>>`
-//    y el endpoint hace `result.ToHttpResult()` → la respuesta REAL es la LISTA COMPLETA
-//    de zonas del deporte, ya reordenada por (metricCode, zoneNumber). Manda el C#: ambos
-//    verbos parsean lista. Esto además nos ahorra el refetch tras guardar.
+//
+// ⚠️ MIGRADO A JSONB ⚠️
+// Las zonas ahora viajan como un documento estructurado (UserIntensityZoneEntryView).
+// El frontend envia TODO el set de zonas en un PUT (ReplaceZonesRequest)
+// y el backend reemplaza el documento entero. No hay altas/bajas aisladas.
 //
 // ⚠️ Z2 · `zoneColorHex`: la DataAnnotation del request acepta #RGB y #RRGGBB, pero
 //    `UserProfileRepository.UpdateZoneAsync` rechaza cualquier hex cuyo `Length != 7`
@@ -43,39 +43,54 @@ import { apiClient } from '@/lib/api/client';
 export const ZONE_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 /**
- * Una zona de intensidad del usuario para un (deporte, métrica).
- * Espejo 1:1 de `UserIntensityZoneView` (record C#, serializado camelCase).
+ * Rango para una métrica específica de la zona.
+ */
+export const UserIntensityZoneMetricRangeSchema = z
+  .object({
+    metricId: z.string().uuid(),
+    metricCode: z.string().min(1),
+    lowerValue: z.number().nullable(),
+    upperValue: z.number().nullable(),
+  })
+  .strict();
+export type UserIntensityZoneMetricRange = z.infer<typeof UserIntensityZoneMetricRangeSchema>;
+
+export function subzoneLabel(zoneNumber: number, sequenceOrder: number, totalSiblings: number) {
+  if (totalSiblings === 1) return `Z${zoneNumber}`;
+  const char = String.fromCharCode('A'.charCodeAt(0) + sequenceOrder);
+  return `Z${zoneNumber}${char}`;
+}
+
+/**
+ * Una zona de intensidad del usuario.
+ * Espejo 1:1 de `UserIntensityZoneEntryView` (record C#, serializado camelCase).
  */
 export const UserIntensityZoneSchema = z
   .object({
     zoneId: z.string().uuid(),
-    sportId: z.number().int(),
-    /** Métrica a la que pertenece la zona: 'hr', 'pace_100m', 'power'… La define el catálogo. */
-    metricCode: z.string().min(1),
+    sequenceOrder: z.number().int(),
     zoneNumber: z.number().int(),
-    zoneName: z.string(),
-    zoneColorHex: z.string(),
-    /** `decimal?` en C#: número o null explícito (el host no omite nulls). */
-    lowerValue: z.number().nullable(),
-    upperValue: z.number().nullable(),
-    /** 'template' al copiarse del catálogo, 'user' tras editarla. String libre en BD. */
-    source: z.string(),
+    subzoneCode: z.string().nullable(),
+    label: z.string(),
+    colorHex: z.string().regex(ZONE_COLOR_HEX_PATTERN),
+    loadFactor: z.number(),
+    metricRanges: z.array(UserIntensityZoneMetricRangeSchema),
   })
   .strict();
 export type UserIntensityZone = z.infer<typeof UserIntensityZoneSchema>;
 
 export const UserIntensityZoneListSchema = z.array(UserIntensityZoneSchema);
 
-/** Body del PUT — espejo de `UpdateIntensityZoneRequest` (record C#). */
-export const UpdateIntensityZoneRequestSchema = z
+/**
+ * Body del PUT en bloque.
+ * Espejo de `ReplaceZonesRequest` (record C#).
+ */
+export const ReplaceZonesRequestSchema = z
   .object({
-    zoneName: z.string().trim().min(1).max(80),
-    zoneColorHex: z.string().regex(ZONE_COLOR_HEX_PATTERN),
-    lowerValue: z.number().nullable(),
-    upperValue: z.number().nullable(),
+    zones: UserIntensityZoneListSchema,
   })
   .strict();
-export type UpdateIntensityZoneRequest = z.infer<typeof UpdateIntensityZoneRequestSchema>;
+export type ReplaceZonesRequest = z.infer<typeof ReplaceZonesRequestSchema>;
 
 function zonesPath(sportProfileId: string): string {
   return `users/me/sports/${encodeURIComponent(sportProfileId)}/zones`;
@@ -91,25 +106,23 @@ export async function getSportZones(sportProfileId: string): Promise<UserIntensi
   }
 }
 
-export interface UpdateSportZoneInput {
+export interface ReplaceSportZonesInput {
   sportProfileId: string;
-  zoneId: string;
-  body: UpdateIntensityZoneRequest;
+  body: ReplaceZonesRequest;
 }
 
 /**
- * PUT — guarda UNA zona y devuelve el set COMPLETO ya persistido (ver Z1).
+ * PUT - Reemplaza TODAS las zonas del deporte y devuelve el set COMPLETO ya persistido.
  * Quien llama puede sembrar la caché con el resultado sin un GET extra.
  */
-export async function updateSportZone({
+export async function replaceSportZones({
   sportProfileId,
-  zoneId,
   body,
-}: UpdateSportZoneInput): Promise<UserIntensityZone[]> {
-  const parsed = UpdateIntensityZoneRequestSchema.parse(body);
+}: ReplaceSportZonesInput): Promise<UserIntensityZone[]> {
+  const parsed = ReplaceZonesRequestSchema.parse(body);
   try {
     const response = await apiClient
-      .put(`${zonesPath(sportProfileId)}/${encodeURIComponent(zoneId)}`, { json: parsed })
+      .put(zonesPath(sportProfileId), { json: parsed })
       .json();
     return UserIntensityZoneListSchema.parse(response);
   } catch (error) {

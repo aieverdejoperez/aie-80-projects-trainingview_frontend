@@ -21,9 +21,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  type SaveZonesBatchInput,
+  type ReplaceSportZonesInput,
   type SubzoneInput,
-  type UpdateSportZoneInput,
+  type replaceSportZonesInput,
   type UserIntensityZone,
   type UserSportProfile,
   type ZoneGroupInput,
@@ -33,8 +33,8 @@ import {
   deleteSportZoneGroup,
   getSportZones,
   getUserSportProfiles,
-  saveZonesBatch,
-  updateSportZone,
+  replaceSportZones,
+  replaceSportZones,
 } from '../contracts';
 
 export const SPORT_PROFILES_QUERY_KEY = ['user-profile', 'sport-profiles'] as const;
@@ -62,17 +62,17 @@ export function useSportZonesQuery(sportProfileId: string | null) {
   });
 }
 
-export interface UseUpdateSportZoneMutationOptions {
-  onSuccess?: (zones: UserIntensityZone[], vars: UpdateSportZoneInput) => void;
-  onError?: (error: unknown, vars: UpdateSportZoneInput) => void;
+export interface UsereplaceSportZonesMutationOptions {
+  onSuccess?: (zones: UserIntensityZone[], vars: replaceSportZonesInput) => void;
+  onError?: (error: unknown, vars: replaceSportZonesInput) => void;
 }
 
 /** PUT una zona → devuelve (y cachea) el set completo persistido. */
-export function useUpdateSportZoneMutation(options: UseUpdateSportZoneMutationOptions = {}) {
+export function usereplaceSportZonesMutation(options: UsereplaceSportZonesMutationOptions = {}) {
   const queryClient = useQueryClient();
 
-  return useMutation<UserIntensityZone[], unknown, UpdateSportZoneInput>({
-    mutationFn: updateSportZone,
+  return useMutation<UserIntensityZone[], unknown, replaceSportZonesInput>({
+    mutationFn: replaceSportZones,
     onSuccess: (zones, vars) => {
       queryClient.setQueryData(sportZonesQueryKey(vars.sportProfileId), zones);
       options.onSuccess?.(zones, vars);
@@ -100,8 +100,8 @@ function useZoneSetMutation<TInput extends { sportProfileId: string }>(
 }
 
 /** PUT en LOTE de la tabla completa (todo-o-nada, ver contrato). */
-export function useSaveZonesBatchMutation() {
-  return useZoneSetMutation<SaveZonesBatchInput>(saveZonesBatch);
+export function useReplaceSportZonesMutation() {
+  return useZoneSetMutation<ReplaceSportZonesInput>(replaceSportZones);
 }
 
 /** POST — alta de zona (el servidor decide número, nombre y color). */
@@ -125,3 +125,4 @@ export function useCreateSubzoneMutation() {
 export function useDeleteSubzoneMutation() {
   return useZoneSetMutation<SubzoneInput>(deleteSportSubzone);
 }
+
