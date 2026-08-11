@@ -1,14 +1,16 @@
 // ⚠️ MAQUETA — NO es un mock de contrato, son datos escritos a mano.
 //
-// `LIBRARY_SPORTS` y `LIBRARY_ITEMS_BY_SPORT` alimentan HOY el panel "Biblioteca de
-// Sesiones" del planificador: 4 deportes clavados y 12 sesiones inventadas, iguales para
-// todos los atletas. No sale nada del backend y al arrastrar una a un día no se crea nada
-// que sobreviva a un F5.
+// `LIBRARY_ITEMS_BY_SPORT` alimenta HOY el panel "Biblioteca de Sesiones" del
+// planificador: 12 sesiones inventadas, iguales para todos los atletas. No sale nada del
+// backend y al arrastrar una a un día no se crea nada que sobreviva a un F5.
+//
+// `LIBRARY_SPORTS` ya NO es una lista escrita a mano: sale del catálogo (ver más abajo).
 //
 // Se queda así A PROPÓSITO hasta que exista el endpoint (decisión de Laurent, 2026-08-05).
 // Qué tiene que ser, qué falta y las preguntas abiertas para backend (Carles):
 // `docs/BACKEND_GAPS.md` § G10. Cuando llegue el dato, estas dos constantes SE BORRAN.
 
+import sportsCatalog from '@/shared/sports-catalog/fixtures/sports.json';
 import type {
   WeeklyPlannerLibraryItemVM,
   WeeklyPlannerLibrarySportVM,
@@ -100,12 +102,30 @@ export const DEFAULT_FIGMA_SESSIONS: WeeklyPlannerSessionItemVM[] = [
 
 export const DEFAULT_DAY_TSS = [58, 72, 35, undefined, 120, 95, 78];
 
-export const LIBRARY_SPORTS: WeeklyPlannerLibrarySportVM[] = [
-  { id: 'lib-swimming', label: 'Natación', sportId: 'swimming' },
-  { id: 'lib-running', label: 'Carrera', sportId: 'running' },
-  { id: 'lib-cycling', label: 'Ciclismo', sportId: 'cycling' },
-  { id: 'lib-strength', label: 'Fuerza', sportId: 'strength' },
-];
+/**
+ * Los deportes del selector salen del CATÁLOGO REAL, no de una lista escrita a mano: es
+ * la regla de la casa —el front no decide qué deportes existen— y era además una lista de
+ * cuatro que se quedaba corta en cuanto el catálogo crecía.
+ *
+ * Sólo los ACTIVOS: una disciplina dada de baja no puede seguir ofreciéndose para
+ * programar sesiones nuevas.
+ *
+ * Tipado a mano y no con `any`: el fixture es el espejo de `GET sports`, y si el día de
+ * mañana cambia una clave, esto tiene que romper al compilar y no dejar el selector vacío.
+ */
+interface SportCatalogEntry {
+  code: string;
+  name: string;
+  isActive: boolean;
+}
+
+export const LIBRARY_SPORTS: WeeklyPlannerLibrarySportVM[] = (sportsCatalog as SportCatalogEntry[])
+  .filter((sport) => sport.isActive)
+  .map((sport) => ({
+    id: `lib-${sport.code}`,
+    label: sport.name,
+    sportId: sport.code,
+  }));
 
 export const LIBRARY_ITEMS_BY_SPORT: Record<string, WeeklyPlannerLibraryItemVM[]> = {
   swimming: [

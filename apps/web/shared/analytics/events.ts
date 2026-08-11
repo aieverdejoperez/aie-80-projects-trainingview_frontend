@@ -881,6 +881,44 @@ export const Events = {
     description: 'Operator saved a translated value.',
   },
 
+  // ── KYC de distribuidores (back-office) ─────────────────────────────
+  // Llegaron con la integración de beta escritos como `eventId={'kyc-…' as any}`, que es
+  // exactamente lo que esta unión existe para impedir: un `as any` en el id apaga la
+  // comprobación y el evento acaba en analítica con un nombre que nadie ha declarado y
+  // que no se puede consultar. Declarados aquí, el `as any` sobra.
+  'kyc-view-distributor-detail': {
+    category: 'necessary',
+    description: 'Operator opened a distributor KYC detail.',
+  },
+  'kyc-create-distributor-drawer': {
+    category: 'necessary',
+    description: 'Operator opened the create-distributor drawer.',
+  },
+  'kyc-create-distributor-submit': {
+    category: 'necessary',
+    description: 'Operator submitted the create-distributor form.',
+  },
+  'kyc-create-distributor-cancel': {
+    category: 'necessary',
+    description: 'Operator canceled the create-distributor form.',
+  },
+  'kyc-create-distributor-close': {
+    category: 'necessary',
+    description: 'Operator closed the create-distributor drawer.',
+  },
+  'kyc-csv-upload': {
+    category: 'necessary',
+    description: 'Operator uploaded a CSV of distributor users.',
+  },
+  'kyc-invite-all-users': {
+    category: 'necessary',
+    description: 'Operator invited every user of a distributor at once.',
+  },
+  'kyc-invite-single-user': {
+    category: 'necessary',
+    description: 'Operator invited one user of a distributor.',
+  },
+
   // ── Navigation (used by SidebarNav, BreadCrumb, etc.) ───────────────
   'nav.sidebar.item.click': {
     category: 'analytics',

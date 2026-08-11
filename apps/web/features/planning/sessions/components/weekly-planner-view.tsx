@@ -575,22 +575,37 @@ function LibraryPanel({
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {
   const dict = useDict(PLANNING_DICTIONARIES);
-  const currentIndex = Math.max(
-    0,
-    sportsList.findIndex(
-      (s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'),
-    ),
-  );
-  const handlePrevSport = () => {
-    if (sportsList.length === 0) return;
-    const prev = (currentIndex - 1 + sportsList.length) % sportsList.length;
-    if (sportsList[prev]) onSelectSport(sportsList[prev].id);
-  };
-  const handleNextSport = () => {
-    if (sportsList.length === 0) return;
-    const next = (currentIndex + 1) % sportsList.length;
-    if (sportsList[next]) onSelectSport(sportsList[next].id);
-  };
+  // ── La fila de deportes es UNA fila, siempre ────────────────────────────────
+  //
+  // El carril mide 300 px y en él caben cuatro tarjetas. El catálogo trae ocho deportes y
+  // creciendo, así que pintarlos todos en una rejilla de cuatro columnas los partía en dos
+  // filas y empujaba la lista de sesiones hacia abajo: la biblioteca dejaba de verse.
+  //
+  // Las flechas mueven la VENTANA, no la selección. Antes saltaban de deporte en deporte
+  // —seleccionaban al pasar—, que es otra cosa: al pulsar «siguiente» te cambiaba la lista
+  // de sesiones sin haber elegido nada. Ahora asoman los que no caben, y elegir sigue
+  // siendo pulsar una tarjeta.
+  const VISIBLE_SPORTS = 4;
+  const total = sportsList.length;
+  const [windowStart, setWindowStart] = useState(0);
+
+  // La ventana es CIRCULAR: al pasar del último se vuelve al primero, en los dos sentidos.
+  // Con tope, la flecha derecha se apagaba en el último tramo y el usuario tenía que
+  // volver sobre sus pasos para ver los primeros; girando, cualquiera de las dos flechas
+  // recorre el catálogo entero sin callejón sin salida.
+  const start = total > 0 ? ((windowStart % total) + total) % total : 0;
+  const visibleSports =
+    total <= VISIBLE_SPORTS
+      ? sportsList
+      : Array.from(
+          { length: VISIBLE_SPORTS },
+          (_, i) => sportsList[(start + i) % total] as (typeof sportsList)[number],
+        );
+  // Con cuatro o menos caben todos: las flechas no tendrían nada que mover.
+  const canPage = total > VISIBLE_SPORTS;
+
+  const handlePrevSport = () => setWindowStart((s) => s - 1);
+  const handleNextSport = () => setWindowStart((s) => s + 1);
 
   return (
     // La biblioteca es un carril de apoyo, no la pantalla: va comprimida, pero a media
@@ -622,13 +637,14 @@ function LibraryPanel({
           variant="ghost"
           eventId="planning.session.create"
           onClick={handlePrevSport}
+          disabled={!canPage}
           className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
           <ChevronLeft size={16} />
         </Button>
 
         <div className="grid flex-1 grid-cols-4 gap-1.5">
-          {sportsList.map((sport) => {
+          {visibleSports.map((sport) => {
             const isActive =
               sport.id === selectedSportId ||
               (selectedSportId === '' && sport.sportId === 'swimming');
@@ -672,6 +688,7 @@ function LibraryPanel({
           variant="ghost"
           eventId="planning.session.create"
           onClick={handleNextSport}
+          disabled={!canPage}
           className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
         >
           <ChevronRight size={16} />
