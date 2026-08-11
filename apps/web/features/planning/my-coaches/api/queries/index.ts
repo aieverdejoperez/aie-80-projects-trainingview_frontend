@@ -6,6 +6,8 @@ export {
   useResendCoachInviteMutation,
   useDecideCoachRequestMutation,
   useUpdateCoachAccessMutation,
+  useAddCoachGrantMutation,
+  useRemoveCoachGrantMutation,
   useEndCoachRelationshipMutation,
 } from './use-my-coaches';
 export {

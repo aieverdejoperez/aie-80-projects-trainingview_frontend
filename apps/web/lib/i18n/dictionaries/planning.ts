@@ -384,6 +384,33 @@ export type PlanningDict = {
       submitting: string;
       error_submit: string;
     };
+    /**
+     * DAR ACCESO A OTRA TEMPORADA a alguien que ya está en tu equipo.
+     *
+     * Era el hueco que dejaba el modelo a medias: se podían cambiar los permisos de un
+     * ámbito existente y retirarlo, pero no ELEGIR a qué temporadas o calendarios entra
+     * una persona. Sin esto, ampliar el alcance de alguien obligaba a volver a invitarlo.
+     */
+    add_grant_modal: {
+      title: string;
+      subtitle: string;
+      scope_label: string;
+      access_label: string;
+      season_hint: string;
+      /** Ya tiene todos los ámbitos posibles: no es un error, es que no queda nada. */
+      nothing_left: string;
+      /** Conceder un ámbito sin ningún permiso dentro no concede nada. */
+      pick_one: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_submit: string;
+      /** Botón que lo abre, en la tarjeta de la persona. */
+      open: string;
+      /** Retirar UNA temporada sin terminar la relación. */
+      remove: string;
+      remove_aria: string;
+    };
     end_modal: {
       title: string;
       message: string;
@@ -1097,6 +1124,22 @@ const es: PlanningDict = {
       submit: 'Guardar permisos',
       submitting: 'Guardando…',
       error_submit: 'No se pudieron guardar los permisos.',
+    },
+    add_grant_modal: {
+      title: 'Dar acceso a {name}',
+      subtitle: 'Elige a qué le dejas entrar y qué verá dentro. Sólo ahí, no en el resto.',
+      scope_label: 'A qué le das acceso',
+      access_label: 'Qué verá ahí',
+      season_hint: 'Sólo esta temporada y su calendario',
+      nothing_left: 'Ya tiene acceso a todo lo que puedes darle.',
+      pick_one: 'Elige al menos una cosa: un acceso sin permisos no deja ver nada.',
+      cancel: 'Cancelar',
+      submit: 'Dar acceso',
+      submitting: 'Dando acceso…',
+      error_submit: 'No se pudo dar el acceso. Puede que ya lo tuviera.',
+      open: 'Dar acceso a otra temporada',
+      remove: 'Quitar',
+      remove_aria: 'Quitar el acceso de {name} a {scopeName}',
     },
     end_modal: {
       title: 'Finalizar la relación',

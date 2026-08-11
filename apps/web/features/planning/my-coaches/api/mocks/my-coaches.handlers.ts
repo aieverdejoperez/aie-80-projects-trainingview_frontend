@@ -45,7 +45,20 @@ function inDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
 }
 
-type CoachFx = (typeof myCoachesFx)['coaches'][number];
+/**
+ * La concesión, con el tipo ENSANCHADO respecto al fixture.
+ *
+ * TypeScript infiere del JSON tipos literales por entrada —una con `seasonId: null`, otra
+ * con `seasonId: string`— y al añadir o quitar concesiones el array nuevo no encaja en
+ * ninguno de ellos. Declarar aquí la forma real del dato es lo que permite que el mock
+ * MUTE de verdad, que es la única razón de que exista.
+ */
+type GrantFx = {
+  id: string;
+  target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+  access: CoachAccess;
+};
+type CoachFx = Omit<(typeof myCoachesFx)['coaches'][number], 'grants'> & { grants: GrantFx[] };
 /** Una entrada del registro de actividad, tal y como la guarda el fixture. */
 type PersonActivityFx = {
   entries: Array<{ atUtc: string } & Record<string, unknown>>;
@@ -204,6 +217,46 @@ export const myCoachesHandlers = [
       });
     },
   ),
+
+  // POST planning/my-coaches/:coachId/grants → DAR acceso a otra temporada.
+  //
+  // Es lo que permite elegir a qué temporadas o calendarios entra alguien sin volver a
+  // invitarlo. El 409 no es celo: dos concesiones sobre la misma temporada serían dos
+  // respuestas distintas a «¿qué ve aquí?», y la pantalla no sabría cuál enseñar.
+  http.post(`${API}/planning/my-coaches/:coachId/grants`, async ({ params, request }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    const body = (await request.json()) as {
+      target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+      access: CoachAccess;
+    };
+    const yaTiene = coach.grants.some((g) =>
+      body.target.kind === 'coaching'
+        ? g.target.kind === 'coaching'
+        : g.target.seasonId === body.target.seasonId,
+    );
+    if (yaTiene) return new HttpResponse(null, { status: 409 });
+    coach.grants = [
+      ...coach.grants,
+      {
+        id: `grant-${coach.id}-${body.target.seasonId ?? 'coaching'}`,
+        target: { ...body.target },
+        access: { ...body.access },
+      },
+    ];
+    return HttpResponse.json(serializeCoach(coach));
+  }),
+
+  // DELETE planning/my-coaches/:coachId/grants/:grantId → sacarlo de ESA temporada.
+  // La relación sigue viva: sólo deja de ver ese ámbito.
+  http.delete(`${API}/planning/my-coaches/:coachId/grants/:grantId`, ({ params }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    const antes = coach.grants.length;
+    coach.grants = coach.grants.filter((g) => g.id !== params.grantId);
+    if (coach.grants.length === antes) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json(serializeCoach(coach));
+  }),
 
   // PATCH planning/my-coaches/:coachId/grants/:grantId → permisos de ESA concesión.
   //

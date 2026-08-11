@@ -356,6 +356,49 @@ export async function updateCoachAccess(
 }
 
 /**
+ * POST planning/my-coaches/{coachId}/grants → el coach con la concesión NUEVA dentro.
+ *
+ * ELEGIR A QUÉ TEMPORADAS ENTRA ALGUIEN. Sin esto el modelo estaba a medias: se podían
+ * cambiar los permisos de un ámbito que ya existía y retirarlo entero, pero no DAR acceso
+ * a otra temporada. La única forma de que alguien entrase en una temporada nueva era
+ * volver a invitarlo, que además crea una relación en vez de ampliar la que hay.
+ *
+ * ⚠️ BACKEND: rechaza con 409 una concesión cuyo `target` ya tenga esa persona — dos
+ * concesiones sobre la misma temporada son dos verdades sobre lo mismo, y la pantalla no
+ * podría decir cuál manda.
+ */
+export const AddCoachGrantRequestSchema = z
+  .object({
+    target: CoachInvitationTargetSchema,
+    access: CoachAccessSchema,
+  })
+  .strict();
+export type AddCoachGrantRequest = z.infer<typeof AddCoachGrantRequestSchema>;
+
+export async function addCoachGrant(coachId: string, body: AddCoachGrantRequest): Promise<Coach> {
+  const response = await apiClient
+    .post(`planning/my-coaches/${coachId}/grants`, {
+      json: AddCoachGrantRequestSchema.parse(body),
+    })
+    .json();
+  return CoachSchema.parse(response);
+}
+
+/**
+ * DELETE planning/my-coaches/{coachId}/grants/{grantId} → el coach sin esa concesión.
+ *
+ * Sacar a alguien de UNA temporada sin terminar la relación. Es distinto de apagarle los
+ * cuatro permisos: cuatro `false` dejan la concesión viva —y se pueden volver a encender
+ * por descuido—, mientras que retirarla la borra del panel de esa temporada.
+ */
+export async function removeCoachGrant(coachId: string, grantId: string): Promise<Coach> {
+  const response = await apiClient
+    .delete(`planning/my-coaches/${coachId}/grants/${grantId}`)
+    .json();
+  return CoachSchema.parse(response);
+}
+
+/**
  * DELETE planning/my-coaches/{id} → 204.
  * Sirve para las dos salidas: cancelar una invitación pendiente y terminar una
  * relación viva. Es la misma operación —"este coach deja de tener acceso a mí"— y

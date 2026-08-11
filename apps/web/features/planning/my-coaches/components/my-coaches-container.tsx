@@ -20,14 +20,17 @@ import type {
   InviteCoachRequest,
 } from '../api/contracts/my-coaches.contract';
 import {
+  useAddCoachGrantMutation,
   useDecideCoachRequestMutation,
   useEndCoachRelationshipMutation,
   useInviteCoachMutation,
   useMyCoachesQuery,
   usePersonActivityQuery,
+  useRemoveCoachGrantMutation,
   useResendCoachInviteMutation,
   useUpdateCoachAccessMutation,
 } from '../api/queries';
+import { AddGrantModal } from './add-grant-modal';
 import { CoachAccessModal } from './coach-access-modal';
 import { EndCoachModal } from './end-coach-modal';
 import { InviteCoachModal } from './invite-coach-modal';
@@ -73,12 +76,16 @@ export function MyCoachesContainer({
   /** Persona con la ficha abierta. `null` = ninguna, y entonces su registro ni se pide. */
   const [personId, setPersonId] = useState<string | null>(null);
   const [endCoachId, setEndCoachId] = useState<string | null>(null);
+  /** Persona a la que se le va a DAR acceso a otra temporada. `null` = diálogo cerrado. */
+  const [addGrantCoachId, setAddGrantCoachId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const invite = useInviteCoachMutation();
   const resend = useResendCoachInviteMutation();
   const decide = useDecideCoachRequestMutation();
   const updateAccess = useUpdateCoachAccessMutation();
+  const addGrant = useAddCoachGrantMutation();
+  const removeGrant = useRemoveCoachGrantMutation();
   const endRelationship = useEndCoachRelationshipMutation();
 
   /**
@@ -151,6 +158,11 @@ export function MyCoachesContainer({
         onResendInvite={handleResend}
         onDecideRequest={handleDecide}
         onOpenAccess={(coachId, grantId) => setAccessTarget({ coachId, grantId })}
+        onAddGrant={setAddGrantCoachId}
+        onRemoveGrant={(coachId, grantId) => {
+          setPendingId(coachId);
+          removeGrant.mutate({ coachId, grantId }, { onSettled: () => setPendingId(null) });
+        }}
         onOpenPerson={setPersonId}
         onEndRelationship={setEndCoachId}
       />
@@ -178,6 +190,17 @@ export function MyCoachesContainer({
         activityLoading={activity.isPending}
         activityError={activity.isError}
         onRetryActivity={() => activity.refetch()}
+      />
+
+      <AddGrantModal
+        coach={coaches.find((c) => c.id === addGrantCoachId) ?? null}
+        seasons={seasonOptions}
+        submitting={addGrant.isPending}
+        submitError={addGrant.isError}
+        onOpenChange={(open) => !open && setAddGrantCoachId(null)}
+        onSubmit={(coachId, body) =>
+          addGrant.mutate({ coachId, body }, { onSuccess: () => setAddGrantCoachId(null) })
+        }
       />
 
       <CoachAccessModal

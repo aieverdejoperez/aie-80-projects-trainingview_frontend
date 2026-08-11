@@ -683,6 +683,25 @@ export const Events = {
   // ciclos fuera del rango de la temporada). Cuánto se dispara mide un fallo de la
   // pantalla anterior: si sale mucho, es que crear una sesión sin modalidad es demasiado
   // fácil y hay que resolverlo ahí, no en el aviso.
+  // ELEGIR a qué temporadas entra alguien. Se mide aparte de `access.save` porque son dos
+  // decisiones distintas: una amplía el alcance, la otra ajusta lo que ve dentro de él.
+  // `necessary` como el resto de los cambios de consentimiento.
+  'planning.coaches.grant.open': {
+    category: 'analytics',
+    description: 'User opened the dialog to grant access to another season (R014).',
+  },
+  'planning.coaches.grant.cancel': {
+    category: 'analytics',
+    description: 'User dismissed the grant-another-season dialog (R014).',
+  },
+  'planning.coaches.grant.save': {
+    category: 'necessary',
+    description: 'User granted a person access to another season or to all training (R014).',
+  },
+  'planning.coaches.grant.remove': {
+    category: 'necessary',
+    description: 'User revoked a person from one season without ending the relationship (R014).',
+  },
   'planning.creator.save_blocked.dismiss': {
     category: 'analytics',
     description: 'User acknowledged the dialog explaining why the plan cannot be saved (R013).',

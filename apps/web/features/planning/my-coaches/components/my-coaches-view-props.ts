@@ -54,6 +54,19 @@ export interface MyCoachesViewProps {
    */
   onOpenAccess: (coachId: string, grantId: string) => void;
   /**
+   * DAR acceso a otra temporada (o a todo el entrenamiento) a alguien que ya está.
+   *
+   * Faltaba, y dejaba el modelo a medias: se podían cambiar los permisos de un ámbito que
+   * ya existía y retirarlo, pero no ELEGIR a qué temporadas o calendarios entra una
+   * persona. Ampliar el alcance obligaba a volver a invitarla, lo que crea otra relación.
+   */
+  onAddGrant: (coachId: string) => void;
+  /**
+   * Sacar a alguien de UNA temporada dejando viva la relación. No es lo mismo que apagar
+   * sus cuatro permisos: eso deja la concesión ahí, y se vuelve a encender por descuido.
+   */
+  onRemoveGrant: (coachId: string, grantId: string) => void;
+  /**
    * Abre LA FICHA de una persona: quién es, qué ve de ti, sobre qué temporadas y QUÉ HA
    * HECHO. Lo último no cabe en la fila —es una lista con fecha— y es justo la pregunta
    * que la pantalla no contestaba: la fila sólo sabe decir cuándo alguien ESCRIBIÓ.

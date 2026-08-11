@@ -165,6 +165,8 @@ export function MyCoachesView({
   onResendInvite,
   onDecideRequest,
   onOpenAccess,
+  onAddGrant,
+  onRemoveGrant,
   onOpenPerson,
   onEndRelationship,
 }: MyCoachesViewProps) {
@@ -213,6 +215,8 @@ export function MyCoachesView({
         messagingBusy={messagingBusy}
         busy={pendingId === coach.id}
         onOpenAccess={onOpenAccess}
+        onAddGrant={onAddGrant}
+        onRemoveGrant={onRemoveGrant}
         onOpenPerson={onOpenPerson}
         onEnd={onEndRelationship}
       />
@@ -277,7 +281,12 @@ export function MyCoachesView({
               role="tabpanel"
               aria-labelledby="my-coaches-tab-matrix"
             >
-              <AccessMatrix coaches={coaches} t={t} onOpenAccess={onOpenAccess} />
+              <AccessMatrix
+                coaches={coaches}
+                t={t}
+                onOpenAccess={onOpenAccess}
+                onAddGrant={onAddGrant}
+              />
             </div>
           ) : (
             <div
@@ -459,6 +468,12 @@ function TabBar({
 interface MatrixRowData {
   coach: Coach;
   grant: CoachGrant;
+  /**
+   * Primera vez que esta persona aparece en la tabla. Sólo ahí se ofrece «dar acceso a
+   * otra temporada»: quien tiene tres ámbitos sale en tres secciones, y repetirle el
+   * mismo botón tres veces sugiere tres acciones distintas cuando es una.
+   */
+  firstForCoach: boolean;
 }
 
 interface MatrixSection {
@@ -499,6 +514,7 @@ function matrixSections(people: Coach[], t: Dict): MatrixSection[] {
       // en «No», que es información, y no dejarla fuera, que parecería un olvido.
       none.push({
         coach,
+        firstForCoach: false,
         grant: {
           id: `${coach.id}-sin-acceso`,
           target: { kind: 'coaching', seasonId: null, seasonName: null },
@@ -509,12 +525,12 @@ function matrixSections(people: Coach[], t: Dict): MatrixSection[] {
     }
     for (const grant of coach.grants) {
       if (grant.target.kind === 'coaching' || !grant.target.seasonId) {
-        all.push({ coach, grant });
+        all.push({ coach, grant, firstForCoach: false });
         continue;
       }
       const id = grant.target.seasonId;
       const entry = bySeason.get(id) ?? { name: grant.target.seasonName ?? id, rows: [] };
-      entry.rows.push({ coach, grant });
+      entry.rows.push({ coach, grant, firstForCoach: false });
       bySeason.set(id, entry);
     }
   }
@@ -544,6 +560,18 @@ function matrixSections(people: Coach[], t: Dict): MatrixSection[] {
       rows: none,
     });
   }
+  // Se marca la PRIMERA aparición de cada persona recorriendo las secciones en el mismo
+  // orden en que se pintan. No se puede decidir al construir cada fila: «primera» depende
+  // del orden final de las secciones, que se fija justo aquí arriba.
+  const vistos = new Set<string>();
+  for (const section of sections) {
+    for (const row of section.rows) {
+      if (!vistos.has(row.coach.id)) {
+        row.firstForCoach = true;
+        vistos.add(row.coach.id);
+      }
+    }
+  }
   return sections;
 }
 
@@ -551,10 +579,12 @@ function AccessMatrix({
   coaches,
   t,
   onOpenAccess,
+  onAddGrant,
 }: {
   coaches: Coach[];
   t: Dict;
   onOpenAccess: (coachId: string, grantId: string) => void;
+  onAddGrant: (coachId: string) => void;
 }) {
   // Sólo relación VIVA. Lo que "vería" quien ya se fue no es un permiso vigente sino
   // historial, y en una tabla de consentimiento actual sólo puede confundir.
@@ -709,9 +739,11 @@ function AccessMatrix({
                   coach={row.coach}
                   grant={row.grant}
                   scopeName={section.title}
+                  firstForCoach={row.firstForCoach}
                   labels={labels}
                   t={t}
                   onOpenAccess={onOpenAccess}
+                  onAddGrant={onAddGrant}
                 />
               ))}
             </tbody>
@@ -726,9 +758,11 @@ function MatrixRow({
   coach,
   grant,
   scopeName,
+  firstForCoach,
   labels,
   t,
   onOpenAccess,
+  onAddGrant,
 }: {
   coach: Coach;
   /** LA CONCESIÓN de esta fila. Los permisos salen de aquí, no del coach. */
@@ -738,6 +772,9 @@ function MatrixRow({
   labels: Record<MatrixScope, string>;
   t: Dict;
   onOpenAccess: (coachId: string, grantId: string) => void;
+  onAddGrant: (coachId: string) => void;
+  /** Ver `MatrixRowData.firstForCoach`. */
+  firstForCoach: boolean;
 }) {
   const pending = coach.relationship === 'invited';
   // Bajo el nombre, QUÉ ES esta persona —del vocabulario cerrado— porque una fila sin
@@ -762,6 +799,25 @@ function MatrixRow({
               <Text as="span" size="xs" tone="faint" truncate>
                 {subtitle}
               </Text>
+            )}
+            {/* DAR acceso a otra temporada, desde la propia matriz.
+                Aquí es donde se contesta «¿quién ve qué?», así que aquí es donde hay que
+                poder cambiarlo: mandar al usuario a la otra pestaña para ampliar el
+                alcance rompe la revisión por la mitad. Va bajo el nombre y no en una
+                columna nueva porque es una acción sobre la PERSONA, no sobre un ámbito.
+                Se retira desde la línea del ámbito, que es la que sabe cuál. */}
+            {firstForCoach && (
+              <Button
+                eventId="planning.coaches.grant.open"
+                variant="ghost"
+                size="sm"
+                eventProps={{ coachId: coach.id }}
+                onClick={() => onAddGrant(coach.id)}
+                className="h-auto w-fit rounded-[var(--radius-sm)] px-1 py-0 normal-case"
+              >
+                <Icon name="plus" size={11} aria-hidden />
+                {t.add_grant_modal.open}
+              </Button>
             )}
           </span>
         </span>
@@ -1022,6 +1078,8 @@ function ActiveCoachCard({
   messagingBusy,
   busy,
   onOpenAccess,
+  onAddGrant,
+  onRemoveGrant,
   onOpenPerson,
   onEnd,
 }: {
@@ -1032,6 +1090,8 @@ function ActiveCoachCard({
   messagingBusy: boolean;
   busy: boolean;
   onOpenAccess: (coachId: string, grantId: string) => void;
+  onAddGrant: (coachId: string) => void;
+  onRemoveGrant: (coachId: string, grantId: string) => void;
   onOpenPerson: (coachId: string) => void;
   onEnd: (coachId: string) => void;
 }) {
@@ -1094,6 +1154,8 @@ function ActiveCoachCard({
           t={t}
           coachId={coach.id}
           onOpenAccess={onOpenAccess}
+          onAddGrant={onAddGrant}
+          onRemoveGrant={onRemoveGrant}
           disabled={busy}
         />
 
@@ -1140,6 +1202,8 @@ export function AccessRow({
   t,
   coachId,
   onOpenAccess,
+  onAddGrant,
+  onRemoveGrant,
   disabled,
 }: {
   grants: CoachGrant[];
@@ -1153,6 +1217,10 @@ export function AccessRow({
    */
   coachId?: string;
   onOpenAccess?: (coachId: string, grantId: string) => void;
+  /** Abre el diálogo de DAR acceso a otra temporada. */
+  onAddGrant?: (coachId: string) => void;
+  /** Retira UNA temporada sin terminar la relación. */
+  onRemoveGrant?: (coachId: string, grantId: string) => void;
   disabled?: boolean;
 }) {
   if (grants.length === 0) {
@@ -1170,6 +1238,22 @@ export function AccessRow({
         <Text as="span" size="xs" tone="muted">
           {t.access_none}
         </Text>
+        {/* Sin ningún ámbito TAMBIÉN se puede dar acceso: si no, a quien se le retiró
+            todo no habría forma de devolverle nada sin volver a invitarlo. */}
+        {coachId && onAddGrant && (
+          <Button
+            eventId="planning.coaches.grant.open"
+            variant="ghost"
+            size="sm"
+            disabled={disabled}
+            eventProps={{ coachId }}
+            onClick={() => onAddGrant(coachId)}
+            className="h-auto rounded-[var(--radius-sm)] px-2 py-0.5 normal-case"
+          >
+            <Icon name="plus" size={12} aria-hidden />
+            {t.add_grant_modal.open}
+          </Button>
+        )}
       </div>
     );
   }
@@ -1220,8 +1304,48 @@ export function AccessRow({
               {t.action_access}
             </Button>
           )}
+          {/* QUITAR ese ámbito. No es lo mismo que apagarle los cuatro permisos: cuatro
+              `false` dejan la concesión viva y se pueden volver a encender por descuido;
+              retirarla lo saca de esa temporada. Y no toca la relación: sigue estando. */}
+          {coachId && onRemoveGrant && (
+            <Button
+              eventId="planning.coaches.grant.remove"
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              eventProps={{ coachId, grantId: grant.id }}
+              aria-label={interpolate(t.add_grant_modal.remove_aria, {
+                name: '',
+                scopeName:
+                  grant.target.kind === 'coaching'
+                    ? t.scope_all
+                    : (grant.target.seasonName ?? t.scope_undeclared),
+              })}
+              onClick={() => onRemoveGrant(coachId, grant.id)}
+              className="h-auto rounded-[var(--radius-sm)] px-2 py-0.5 normal-case"
+            >
+              {t.add_grant_modal.remove}
+            </Button>
+          )}
         </div>
       ))}
+
+      {/* ELEGIR a qué más entra. Va al final de la lista de ámbitos porque amplía
+          justamente eso: lo que hay encima. */}
+      {coachId && onAddGrant && (
+        <Button
+          eventId="planning.coaches.grant.open"
+          variant="ghost"
+          size="sm"
+          disabled={disabled}
+          eventProps={{ coachId }}
+          onClick={() => onAddGrant(coachId)}
+          className="h-auto w-fit rounded-[var(--radius-sm)] px-2 py-0.5 normal-case"
+        >
+          <Icon name="plus" size={12} aria-hidden />
+          {t.add_grant_modal.open}
+        </Button>
+      )}
     </div>
   );
 }
