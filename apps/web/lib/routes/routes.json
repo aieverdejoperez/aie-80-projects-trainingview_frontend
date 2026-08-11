@@ -28,6 +28,7 @@
     "app.feed": "/feed",
     "app.messages": "/messages",
     "app.relationships": "/relationships",
+    "app.invitations": "/invitations",
     "app.library": "/library",
     "app.training": "/training",
     "app.training.explore": "/training/explore",
@@ -127,6 +128,8 @@
     "landing.careers": "/careers",
     "landing.monitoringLanding": "/monitoring",
     "landing.siku": "/siku",
+    "landing.invite": "/invite",
+    "landing.invite.byToken": "/invite/[token]",
     "landing.legal": "/legal",
     "landing.legal.terms": "/legal/terms",
     "landing.legal.privacy": "/legal/privacy",
@@ -292,6 +295,15 @@
       "key": "app.relationships",
       "path": "/relationships",
       "kind": "app-screen"
+    },
+    {
+      "key": "app.invitations",
+      "path": "/invitations",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitations-inbox"
+      }
     },
     {
       "key": "app.library",
@@ -975,6 +987,20 @@
       "kind": "marketing"
     },
     {
+      "key": "landing.invite",
+      "path": "/invite",
+      "kind": "static"
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitation-landing"
+      }
+    },
+    {
       "key": "landing.legal",
       "path": "/legal",
       "kind": "legal"
@@ -1120,6 +1146,20 @@
       "path": "/auth/sign-up/verify",
       "consumers": [
         "email-verify"
+      ]
+    },
+    {
+      "key": "landing.invite",
+      "path": "/invite",
+      "consumers": [
+        "email-invite"
+      ]
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "consumers": [
+        "email-invite"
       ]
     }
   ],

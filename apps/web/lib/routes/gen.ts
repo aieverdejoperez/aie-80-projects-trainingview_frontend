@@ -26,6 +26,7 @@ export const PATHS = {
   "app.feed": "/feed",
   "app.messages": "/messages",
   "app.relationships": "/relationships",
+  "app.invitations": "/invitations",
   "app.library": "/library",
   "app.training": "/training",
   "app.training.explore": "/training/explore",
@@ -125,6 +126,8 @@ export const PATHS = {
   "landing.careers": "/careers",
   "landing.monitoringLanding": "/monitoring",
   "landing.siku": "/siku",
+  "landing.invite": "/invite",
+  "landing.invite.byToken": "/invite/[token]",
   "landing.legal": "/legal",
   "landing.legal.terms": "/legal/terms",
   "landing.legal.privacy": "/legal/privacy",
@@ -183,6 +186,7 @@ export const ROUTES = {
     feed: (locale?: Locale) => withLocale("/feed", locale),
     messages: (locale?: Locale) => withLocale("/messages", locale),
     relationships: (locale?: Locale) => withLocale("/relationships", locale),
+    invitations: (locale?: Locale) => withLocale("/invitations", locale),
     library: (locale?: Locale) => withLocale("/library", locale),
     training: Object.assign((locale?: Locale) => withLocale("/training", locale), {
         explore: (locale?: Locale) => withLocale("/training/explore", locale),
@@ -304,6 +308,9 @@ export const ROUTES = {
     careers: (locale?: Locale) => withLocale("/careers", locale),
     monitoringLanding: (locale?: Locale) => withLocale("/monitoring", locale),
     siku: (locale?: Locale) => withLocale("/siku", locale),
+    invite: Object.assign((locale?: Locale) => withLocale("/invite", locale), {
+        byToken: (locale?: Locale) => withLocale("/invite/[token]", locale),
+      }),
     legal: Object.assign((locale?: Locale) => withLocale("/legal", locale), {
         terms: (locale?: Locale) => withLocale("/legal/terms", locale),
         privacy: (locale?: Locale) => withLocale("/legal/privacy", locale),
@@ -357,7 +364,7 @@ export const ROUTING_META = {
 } as const;
 
 /** Paths que requieren cookie auth válida (consumido por middleware). */
-export const PROTECTED_PATHS = ["/home","/feed","/messages","/relationships","/library","/training","/training/explore","/training/seasons","/training/seasons/[seasonId]","/training/planifications","/training/planifications/[planificationId]","/training/activities","/training/activities/[activityId]","/season","/season/[seasonSlug]","/season/[seasonSlug]/programming","/season/[seasonSlug]/calendar","/season/[seasonSlug]/calendar/programming","/season/[seasonSlug]/calendar/week","/season/[seasonSlug]/calendar/month","/season/[seasonSlug]/activities","/season/[seasonSlug]/sessions","/season/[seasonSlug]/sessions/editor","/season/[seasonSlug]/sessions/create","/season/[seasonSlug]/sessions/create/assistant","/season/[seasonSlug]/privacy","/season/[seasonSlug]/library","/season/[seasonSlug]/plan","/season/[seasonSlug]/plan/[planId]","/season/[seasonSlug]/seasons","/season/[seasonSlug]/performance","/season/[seasonSlug]/my-team","/season/[seasonSlug]/my-coaches","/season/programming","/season/calendar","/season/activities","/season/sessions","/season/sessions/editor","/season/library","/season/plan","/season/seasons","/season/performance","/season/my-team","/season/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/marketplace/centers","/marketplace/activities","/marketplace/events","/marketplace/purchases","/athletes","/athletes/groups","/athletes/groups/[groupId]","/athletes/requests","/athletes/performance","/u","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/clients/[clientId]","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences","/onboarding/pro","/onboarding/pro/details","/onboarding/pro/expertise","/onboarding/pro/verify-identity","/onboarding/pro/verify-processing","/onboarding/pro/verified","/onboarding/pro/services","/onboarding/pro/session-tour","/onboarding/pro/invite-athlete","/onboarding/business"] as const;
+export const PROTECTED_PATHS = ["/home","/feed","/messages","/relationships","/invitations","/library","/training","/training/explore","/training/seasons","/training/seasons/[seasonId]","/training/planifications","/training/planifications/[planificationId]","/training/activities","/training/activities/[activityId]","/season","/season/[seasonSlug]","/season/[seasonSlug]/programming","/season/[seasonSlug]/calendar","/season/[seasonSlug]/calendar/programming","/season/[seasonSlug]/calendar/week","/season/[seasonSlug]/calendar/month","/season/[seasonSlug]/activities","/season/[seasonSlug]/sessions","/season/[seasonSlug]/sessions/editor","/season/[seasonSlug]/sessions/create","/season/[seasonSlug]/sessions/create/assistant","/season/[seasonSlug]/privacy","/season/[seasonSlug]/library","/season/[seasonSlug]/plan","/season/[seasonSlug]/plan/[planId]","/season/[seasonSlug]/seasons","/season/[seasonSlug]/performance","/season/[seasonSlug]/my-team","/season/[seasonSlug]/my-coaches","/season/programming","/season/calendar","/season/activities","/season/sessions","/season/sessions/editor","/season/library","/season/plan","/season/seasons","/season/performance","/season/my-team","/season/my-coaches","/settings","/settings/profile","/settings/security","/settings/notifications","/settings/integrations","/settings/preferences","/settings/privacy","/settings/subscription","/marketplace","/marketplace/centers","/marketplace/activities","/marketplace/events","/marketplace/purchases","/athletes","/athletes/groups","/athletes/groups/[groupId]","/athletes/requests","/athletes/performance","/u","/monitoring/devices","/monitoring/indoor","/monitoring/outdoor","/monitoring/streaming","/monitoring/test","/business","/business/dashboard","/business/clients","/business/clients/[clientId]","/business/billing","/business/marketing","/business/reports","/business/services","/social-training","/social-training/events","/social-training/gamification","/social-training/groups","/social-training/challenges","/social-training/routes","/train-link","/train-link/config","/train-link/contracts","/train-link/network","/train-link/payments","/train-link/proposals","/train-link/reviews","/onboarding/welcome","/onboarding/sports","/onboarding/level","/onboarding/goals","/onboarding/profile","/onboarding/preferences","/onboarding/pro","/onboarding/pro/details","/onboarding/pro/expertise","/onboarding/pro/verify-identity","/onboarding/pro/verify-processing","/onboarding/pro/verified","/onboarding/pro/services","/onboarding/pro/session-tour","/onboarding/pro/invite-athlete","/onboarding/business"] as const;
 
 /** Paths que requieren rol admin (consumido por middleware). */
 export const ADMIN_PATHS = [] as const;

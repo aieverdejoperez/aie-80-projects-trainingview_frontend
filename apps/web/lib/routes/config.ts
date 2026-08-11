@@ -292,6 +292,21 @@ export const routesConfig = {
           kind: 'app-screen',
           analytics: 'app.relationships.view',
         },
+        // Bandeja de INVITACIONES RECIBIDAS: la pantalla de llegada que faltaba en todo el
+        // producto (docs/specs/PERSONAL_Y_TEAMS_ANALISIS.md §2.1, paso 6). Se podía invitar
+        // desde Personal, desde Atletas y desde Teams, y no había ni bandeja ni forma de
+        // aceptar.
+        //
+        // TRANSVERSAL a propósito, hermana de home/messages y NO colgada de
+        // `season/[seasonSlug]/`: una invitación llega ANTES de que exista ninguna temporada
+        // compartida, así que exigir una temporada para poder leerla es el mismo error que
+        // hoy tienen Personal y Teams (parecen de la temporada y sus datos son globales).
+        invitations: {
+          path: 'invitations',
+          kind: 'app-screen',
+          slice: { feature: 'invitations', screen: 'invitations-inbox' },
+          analytics: 'app.invitations.view',
+        },
         // Biblioteca de sesiones/plantillas: TRANSVERSAL, NO pertenece a una temporada
         // (decisión Carles 2026-07-09). Ruta top-level /library, hermana de home/messages.
         // Las viejas /season/[slug]/library y /season/library redirigen aquí (abajo).
@@ -1012,6 +1027,36 @@ export const routesConfig = {
           path: 'siku',
           kind: 'marketing',
           analytics: 'landing.siku.view',
+        },
+        // LANDING DEL ENLACE DE INVITACIÓN. Resuelve el token SIN SESIÓN y enseña quién
+        // invita, a qué y con qué alcance ANTES de pedir registro.
+        //
+        // Vive en el módulo `landing` y no en `app` por una razón de middleware, no de
+        // estética: `app` declara `requiresAuth` a nivel de módulo, así que colgarla de ahí
+        // mandaría al login a la única persona para la que existe esta pantalla —la que
+        // todavía no tiene cuenta—. Y tampoco en `auth`, cuyo módulo entra en AUTH_PATHS:
+        // ahí un usuario CON sesión que pulsa el enlace acabaría rebotado a Inicio.
+        //
+        // El nodo padre `invite` no tiene página propia: es sólo el segmento contenedor,
+        // por eso va como `static` sin slice.
+        invite: {
+          path: 'invite',
+          kind: 'static',
+          analytics: 'landing.invite.view',
+          meta: { backendConsumers: ['email-invite'] },
+          children: {
+            byToken: {
+              path: '[token]',
+              params: ['token'],
+              // `app-screen` y no `marketing`: tiene datos propios (contrato + mock) y el
+              // gate de slice debe exigírselos. El `kind` clasifica la PANTALLA; el módulo
+              // decide el layout y la protección.
+              kind: 'app-screen',
+              slice: { feature: 'invitations', screen: 'invitation-landing' },
+              analytics: 'landing.invite.token.view',
+              meta: { backendConsumers: ['email-invite'] },
+            },
+          },
         },
         legal: {
           path: 'legal',
