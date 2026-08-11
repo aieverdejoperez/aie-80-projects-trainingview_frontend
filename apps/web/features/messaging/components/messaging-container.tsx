@@ -34,9 +34,11 @@ import {
   useMarkThreadReadMutation,
   useMessagingLiveSync,
   useSendMessageMutation,
+  useSetThreadMutedMutation,
   useThreadMessagesQuery,
   useThreadsQuery,
   useTypingMutation,
+  useUploadAttachmentMutation,
 } from '../api/queries';
 import { type OutboxEntry, mergeOutbox, pruneConfirmed } from '../lib/outbox';
 import { MessagingView } from './messaging-view';
@@ -75,6 +77,8 @@ export function MessagingContainer() {
   const threadsQuery = useThreadsQuery();
   const messagesQuery = useThreadMessagesQuery(selectedThreadId ?? '');
   const typing = useTypingMutation();
+  const setMuted = useSetThreadMutedMutation();
+  const uploadAttachment = useUploadAttachmentMutation();
 
   const allThreads = useMemo(() => threadsQuery.data ?? [], [threadsQuery.data]);
 
@@ -244,9 +248,28 @@ export function MessagingContainer() {
   };
 
   /**
-   * Adjuntar. El endpoint de subida (`POST messaging/uploads`) todavía no existe,
-   * así que se construye el descriptor localmente a partir del File elegido; el
-   * binario se subirá ahí cuando la ruta esté disponible.
+   * Silenciar / reactivar el hilo abierto.
+   *
+   * Se manda el valor CONTRARIO al que se ve, no un "alterna": el servidor recibe el
+   * estado final y un reintento tras un timeout no lo deja al revés. Ver
+   * `thread-settings.contract.ts`.
+   */
+  const handleToggleMuted = (thread: Thread) => {
+    setMuted.mutate({ threadId: thread.id, muted: !thread.muted });
+  };
+
+  /**
+   * Adjuntar: elegir fichero → SUBIRLO → guardar el descriptor con su `uploadId`.
+   *
+   * Antes el binario no salía de la máquina: el descriptor se componía aquí a mano y
+   * viajaba con `uploadId: null` siempre, así que la burbuja enseñaba el nombre del
+   * fichero y detrás no había nada. Ahora sube por `POST messaging/uploads` y el
+   * `uploadId` que devuelve el servidor es lo que se adjunta al mensaje.
+   *
+   * El nombre y la etiqueta vienen del SERVIDOR, no del `File` local: es él quien decide
+   * qué es el fichero de verdad (ver `uploads.contract.ts`). Si la subida falla no se
+   * deja un adjunto a medias —sería un envío que el usuario cree hecho y no lo está—:
+   * se limpia y el usuario vuelve a elegir.
    */
   const handleAttach = (kind: 'image' | 'file') => {
     const input = document.createElement('input');
@@ -255,12 +278,20 @@ export function MessagingContainer() {
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return;
-      setPendingAttachment({
-        kind,
-        name: file.name,
-        metaLabel: formatBytes(file.size),
-        uploadId: null,
-      });
+      uploadAttachment.mutate(
+        { file },
+        {
+          onSuccess: (uploaded) => {
+            setPendingAttachment({
+              kind: uploaded.kind,
+              name: uploaded.name,
+              metaLabel: uploaded.metaLabel,
+              uploadId: uploaded.uploadId,
+            });
+          },
+          onError: () => setPendingAttachment(null),
+        },
+      );
     };
     input.click();
   };
@@ -327,6 +358,8 @@ export function MessagingContainer() {
       pendingAttachment={pendingAttachment}
       recording={recording}
       sending={sendMessage.isPending}
+      mutingThread={setMuted.isPending}
+      onToggleMuted={handleToggleMuted}
       onSelectThread={handleSelectThread}
       onSearchChange={setSearch}
       onFilterChange={setFilter}
@@ -344,8 +377,7 @@ export function MessagingContainer() {
   );
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
-}
+// `formatBytes` vivía aquí y se ha retirado: la etiqueta del adjunto ("PDF · 1,2 MB")
+// la escribe ahora el servidor al subir el fichero (`uploads.contract.ts`). Dos clientes
+// formateando el mismo peso por su cuenta acaban escribiendo dos etiquetas distintas
+// para el mismo fichero.

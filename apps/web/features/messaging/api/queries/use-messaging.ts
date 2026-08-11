@@ -24,14 +24,18 @@ import {
   type OpenThreadRequest,
   type OpenThreadResult,
   type SendMessageRequest,
+  type Thread,
   type ThreadMessagesResponse,
   type ThreadsResponse,
+  type UploadedAttachment,
   getThreadMessages,
   getThreads,
   openThread,
   postMessage,
   postThreadRead,
   postThreadTyping,
+  setThreadMuted,
+  uploadMessagingAttachment,
 } from '../contracts';
 import { isMessagingStreamEnabled } from '../contracts/stream.contract';
 import { messagingKeys } from './query-keys';
@@ -258,6 +262,41 @@ export function useOpenThreadMutation(options: UseOpenThreadMutationOptions = {}
 export function useTypingMutation() {
   return useMutation<void, unknown, { threadId: string }>({
     mutationFn: ({ threadId }) => postThreadTyping(threadId),
+    retry: false,
+  });
+}
+
+/**
+ * Silenciar / reactivar un hilo.
+ *
+ * ESCRIBE LA FILA EN LA CACHÉ y no se limita a invalidar. Es lo que hace que la campana
+ * cambie en el momento en que se pulsa: una invalidación deja la fila con el estado
+ * viejo hasta que vuelve el refetch, y en una lista con siete hilos ese parpadeo se lee
+ * como "no ha funcionado". La respuesta trae el hilo entero (ver `setThreadMuted`), así
+ * que se sustituye completo en vez de parchear el booleano.
+ */
+export function useSetThreadMutedMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<Thread, unknown, { threadId: string; muted: boolean }>({
+    mutationFn: ({ threadId, muted }) => setThreadMuted(threadId, muted),
+    retry: false,
+    onSuccess: (updated) => {
+      queryClient.setQueryData<ThreadsResponse>(messagingKeys.threads(), (current) =>
+        current?.map((thread) => (thread.id === updated.id ? updated : thread)),
+      );
+    },
+  });
+}
+
+/**
+ * Subida de un adjunto.
+ *
+ * `retry: false` a propósito: un binario de varios MB reintentado a espaldas del usuario
+ * gasta su datos sin decírselo. Si falla, se le dice y vuelve a elegir el fichero.
+ */
+export function useUploadAttachmentMutation() {
+  return useMutation<UploadedAttachment, unknown, { file: File }>({
+    mutationFn: ({ file }) => uploadMessagingAttachment(file),
     retry: false,
   });
 }

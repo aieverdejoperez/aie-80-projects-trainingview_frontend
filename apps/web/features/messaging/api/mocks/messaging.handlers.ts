@@ -106,7 +106,7 @@ function fullHistory(threadId: string): { currentUserId: string; messages: MockM
   // importado, y mutarlo filtraría estado de un test a otro): se resuelve aquí.
   const bucket =
     messagesByThread[threadId] ??
-    (openedThreads.some((t) => t.id === threadId)
+    (threadState.some((t) => t.id === threadId)
       ? { currentUserId: 'usr-me', messages: [] as MockMessage[] }
       : undefined);
   if (!bucket) return null;
@@ -132,6 +132,16 @@ function applyPeerReads(messages: MockMessage[]): MockMessage[] {
 
 // ─── Abrir conversación (POST messaging/threads) ─────────────────────────────
 
+/** Resumen del último mensaje, tal y como lo pinta la fila de la bandeja. */
+interface MockLastMessage {
+  text: string;
+  sentAtUtc: string;
+  senderId: string;
+  kind: string;
+  fromMe: boolean;
+  readByPeer: boolean;
+}
+
 interface MockThread {
   id: string;
   kind: string;
@@ -145,7 +155,7 @@ interface MockThread {
     online: boolean;
     presenceLabel: string | null;
   };
-  lastMessage: unknown;
+  lastMessage: MockLastMessage | null;
   /** Grupo al que está ligado el hilo (sólo en `kind: 'group'`). Ver ThreadSchema. */
   groupId?: string | null;
   unreadCount: number;
@@ -153,15 +163,68 @@ interface MockThread {
   updatedAtUtc: string;
 }
 
-const fixtureThreads = threadsFx as unknown as MockThread[];
+/**
+ * LA BANDEJA, MUTABLE. Antes era el fixture servido tal cual en cada `GET`, y por eso
+ * la mitad de las acciones de la pantalla devolvían 200 sin cambiar nada:
+ *
+ *   · marcar leído no bajaba el contador (el badge se quedaba en 5 para siempre);
+ *   · enviar un mensaje no tocaba `lastMessage` ni `updatedAtUtc`, así que la fila de la
+ *     izquierda seguía enseñando la vista previa vieja después de escribir;
+ *   · y como `updatedAtUtc` nunca cambiaba, el disparador de sincronización en vivo
+ *     (`use-messaging-stream.ts`) NO SE ACTIVABA NUNCA: no había ningún camino por el que
+ *     un mensaje apareciera solo.
+ *
+ * Se clona en profundidad al arrancar (participante y último mensaje incluidos): con un
+ * `[...threads]` cada fila seguiría siendo la del módulo JSON importado y mutarla
+ * contaminaría el estado inicial entre tests.
+ *
+ * Aquí viven también los hilos abiertos con `POST messaging/threads`: son la misma cosa
+ * —filas de la bandeja— y separarlos obligaba a mirar en dos sitios en cada consulta. Lo
+ * que importa es que la asociación participante → hilo se conserve dentro de la sesión,
+ * que es lo que hace que pulsar "Mensaje" dos veces devuelva la misma conversación.
+ */
+const threadState: MockThread[] = rebase(threadsFx as unknown as MockThread[]).map((t) => ({
+  ...t,
+  participant: { ...t.participant },
+  lastMessage: t.lastMessage ? { ...t.lastMessage } : null,
+}));
+
+function findThread(threadId: string): MockThread | undefined {
+  return threadState.find((t) => t.id === threadId);
+}
 
 /**
- * Hilos abiertos durante la sesión con `POST messaging/threads`. En memoria y se
- * pierden al recargar, como corresponde a un mock; lo que NO se pierde dentro de la
- * sesión es la asociación participante → hilo, que es justo lo que hace que pulsar
- * "Mensaje" dos veces devuelva la misma conversación en vez de abrir otra.
+ * Vista previa de un mensaje recién enviado, para la fila de la bandeja.
+ *
+ * `readByPeer` nace en `false` a propósito: el doble check tiene que empezar sin marcar y
+ * marcarse después (lo hace `applyPeerReadToRow`), que es la secuencia que el usuario ve.
  */
-const openedThreads: MockThread[] = [];
+function previewOf(message: MockMessage): MockLastMessage {
+  return {
+    text: message.text,
+    sentAtUtc: message.sentAtUtc,
+    senderId: message.senderId,
+    kind: message.kind,
+    fromMe: message.authorKind === 'me',
+    readByPeer: false,
+  };
+}
+
+/**
+ * El mismo recibo de lectura simulado que `applyPeerReads`, aplicado a la FILA.
+ *
+ * Sin esto, `lastMessage.readByPeer` era un campo sin productor: sólo existía en el
+ * fixture y ningún flujo lo escribía, así que el doble check marcado de la bandeja era
+ * decoración. Se calcula al leer y no se guarda: es una función del tiempo, y guardarlo
+ * obligaría a un temporizador dentro del mock.
+ */
+function applyPeerReadToRow(thread: MockThread): MockThread {
+  const last = thread.lastMessage;
+  if (!last || !last.fromMe || last.readByPeer) return thread;
+  const cutoff = Date.now() - PEER_READ_AFTER_SEC * 1000;
+  if (Date.parse(last.sentAtUtc) > cutoff) return thread;
+  return { ...thread, lastMessage: { ...last, readByPeer: true } };
+}
 
 /**
  * Directorio mínimo del mock: id de atleta del roster → id de usuario de mensajería.
@@ -217,13 +280,16 @@ function initialsOf(name: string): string {
 }
 
 /**
- * Todos los hilos que el mock conoce ahora mismo: fixture (rebasada) + abiertos en
- * esta sesión, ordenados por `updatedAtUtc` descendente como manda el contrato.
+ * La bandeja tal y como se sirve: ordenada por `updatedAtUtc` descendente, como manda el
+ * contrato, y con el recibo de lectura del último mensaje ya aplicado.
+ *
+ * El orden se calcula al leer y no se mantiene al escribir a propósito: así una mutación
+ * que se olvide de reordenar no puede dejar la bandeja mintiendo.
  */
 function allThreads(): MockThread[] {
-  return [...openedThreads, ...rebase(fixtureThreads)].sort((a, b) =>
-    b.updatedAtUtc.localeCompare(a.updatedAtUtc),
-  );
+  return [...threadState]
+    .sort((a, b) => b.updatedAtUtc.localeCompare(a.updatedAtUtc))
+    .map(applyPeerReadToRow);
 }
 
 export const messagingHandlers = [
@@ -275,7 +341,7 @@ export const messagingHandlers = [
         muted: false,
         updatedAtUtc: new Date().toISOString(),
       };
-      openedThreads.unshift(createdGroup);
+      threadState.unshift(createdGroup);
       return HttpResponse.json(createdGroup, { status: 201 });
     }
 
@@ -318,7 +384,7 @@ export const messagingHandlers = [
     // Su histórico existe y está VACÍO desde este momento (lo resuelve
     // `fullHistory`): sin eso, entrar en la conversación recién abierta devolvería
     // 404 y parecería rota justo después de crearla.
-    openedThreads.unshift(created);
+    threadState.unshift(created);
 
     return HttpResponse.json(created, { status: 201 });
   }),
@@ -391,11 +457,85 @@ export const messagingHandlers = [
     sentByThread[threadId] = [...(sentByThread[threadId] ?? []), created];
     if (body.clientMessageId) byClientMessageId[idemKey] = created;
 
+    // ENVIAR TOCA LA BANDEJA, y esto es lo que faltaba. Sin ello el mensaje entraba en
+    // la conversación pero la fila de la izquierda seguía enseñando la vista previa
+    // anterior y su hora vieja, así que la pantalla se contradecía a sí misma. Y como
+    // `updatedAtUtc` no se movía, la sincronización en vivo —que se dispara justamente
+    // al ver cambiar esa fecha— no llegaba a activarse NUNCA.
+    const thread = findThread(threadId);
+    if (thread) {
+      thread.lastMessage = previewOf(created);
+      thread.updatedAtUtc = created.sentAtUtc;
+      // Escribir en un hilo es haberlo leído: dejar los no leídos donde estaban haría
+      // que la bandeja avisara de mensajes que acabas de contestar.
+      thread.unreadCount = 0;
+    }
+
     return HttpResponse.json(created, { status: 201 });
   }),
 
   // POST messaging/threads/:threadId/read → { ok: true }
-  http.post(`${API}/messaging/threads/:threadId/read`, () => HttpResponse.json({ ok: true })),
+  //
+  // AHORA BAJA EL CONTADOR. Antes devolvía `{ ok: true }` y nada más: el container
+  // invalidaba la bandeja, el `GET` volvía a servir el fixture intacto y el globo de
+  // "5 sin leer" seguía ahí después de leer la conversación entera. Un 200 que no cambia
+  // nada es indistinguible de una operación que no se ha implementado.
+  http.post(`${API}/messaging/threads/:threadId/read`, ({ params }) => {
+    const thread = findThread(params.threadId as string);
+    if (!thread) return HttpResponse.json({ message: 'Thread not found' }, { status: 404 });
+    thread.unreadCount = 0;
+    return HttpResponse.json({ ok: true });
+  }),
+
+  // PUT messaging/threads/:threadId/muted → el hilo con `muted` ya cambiado.
+  //
+  // Es el productor que le faltaba a `Thread.muted`: el campo se pintaba (campana
+  // tachada) y sólo lo escribía el fixture, así que un hilo silenciado lo estaba para
+  // siempre y uno con sonido no se podía silenciar. Ver thread-settings.contract.ts.
+  http.put(`${API}/messaging/threads/:threadId/muted`, async ({ params, request }) => {
+    const thread = findThread(params.threadId as string);
+    if (!thread) return HttpResponse.json({ message: 'Thread not found' }, { status: 404 });
+    const body = (await request.json()) as { muted?: boolean };
+    thread.muted = Boolean(body.muted);
+    // Silenciar NO es actividad: no toca `updatedAtUtc`. Si lo tocara, silenciar un hilo
+    // lo subiría al principio de la bandeja, que es justo lo contrario de lo que se pide.
+    return HttpResponse.json(applyPeerReadToRow(thread));
+  }),
+
+  // POST messaging/uploads → el binario subido, con su `uploadId`.
+  //
+  // Cierra el hueco de los adjuntos: hasta ahora el cliente componía el descriptor a
+  // mano y mandaba `uploadId: null` SIEMPRE, así que el fichero no viajaba a ninguna
+  // parte. El mock no guarda bytes —no puede— pero sí devuelve la forma exacta que el
+  // backend tendrá que devolver, incluidas las decisiones que son suyas y no del
+  // cliente: `kind`, `metaLabel` y el `aspect` de las imágenes.
+  http.post(`${API}/messaging/uploads`, async ({ request }) => {
+    const parsed = await parseSingleUpload(request);
+    if (!parsed) return HttpResponse.json({ message: 'file is required' }, { status: 400 });
+
+    const kind = parsed.type.startsWith('image/')
+      ? 'image'
+      : parsed.type.startsWith('audio/')
+        ? 'voice'
+        : 'file';
+
+    return HttpResponse.json(
+      {
+        uploadId: `upl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        // El mock no tiene almacén: `null` es la respuesta honesta, y el contrato la
+        // admite porque el backend real también puede diferir el enlace firmado.
+        url: null,
+        name: parsed.name,
+        metaLabel: uploadMetaLabel(parsed.name, parsed.sizeBytes),
+        kind,
+        sizeBytes: parsed.sizeBytes,
+        // El ratio real exige decodificar la imagen; 4:3 es un valor de mock declarado
+        // como tal. Lo mide quien tiene el binario delante, que es el servidor.
+        ...(kind === 'image' ? { aspect: 4 / 3 } : {}),
+      },
+      { status: 201 },
+    );
+  }),
 
   // POST messaging/threads/:threadId/typing → 204. Señal efímera, sin cuerpo.
   http.post(
@@ -403,6 +543,73 @@ export const messagingHandlers = [
     () => new HttpResponse(null, { status: 204 }),
   ),
 ];
+
+/**
+ * Lee el ÚNICO fichero de un `multipart/form-data`, sin `request.formData()`.
+ *
+ * POR QUÉ A MANO Y NO CON LA API DEL NAVEGADOR. `request.formData()` no se puede usar
+ * aquí: en el entorno de pruebas (jsdom + undici) el parser devuelve un `File` de undici
+ * y el `FormData` de jsdom lo rechaza —realms distintos—, así que el handler reventaba
+ * con un 500 que NO era un fallo del handler sino del entorno. Medido: un `Request` con
+ * un multipart correcto y `await req.formData()` lanza
+ * `assert(... webidl.is.File(value))`. Con `arrayBuffer()` funciona en los dos sitios.
+ *
+ * Se decodifica en latin1 a propósito: es la única codificación en la que UN byte es UN
+ * carácter, así que los índices de la cadena SON desplazamientos de byte y el tamaño que
+ * se calcula es el real. Con UTF-8, un binario cualquiera se re-interpreta y el número
+ * sale mal —y saldría mal en silencio, que es lo peor.
+ *
+ * ⚠️ Esto es código DE MOCK. Un backend real usa el parser multipart de su plataforma y
+ * no mira ni una expresión regular.
+ */
+async function parseSingleUpload(
+  request: Request,
+): Promise<{ name: string; type: string; sizeBytes: number } | null> {
+  const contentType = request.headers.get('content-type') ?? '';
+  const boundary = /boundary=("?)([^;"]+)/i.exec(contentType)?.[2]?.replace(/"$/, '');
+  if (!boundary) return null;
+
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  const raw = new TextDecoder('latin1').decode(bytes);
+
+  const CRLF = String.fromCharCode(13, 10);
+  const SEPARATOR = CRLF + CRLF;
+  const headerEnd = raw.indexOf(SEPARATOR);
+  const closing = raw.lastIndexOf(`${CRLF}--${boundary}`);
+  if (headerEnd === -1 || closing === -1 || closing <= headerEnd) return null;
+
+  const headers = raw.slice(0, headerEnd);
+  const name = /filename="([^"]*)"/.exec(headers)?.[1];
+  if (!name) return null;
+
+  const typeLine = headers
+    .split(CRLF)
+    .find((line) => line.toLowerCase().startsWith('content-type:'));
+
+  return {
+    name,
+    type: typeLine ? typeLine.slice('content-type:'.length).trim() : '',
+    sizeBytes: closing - (headerEnd + SEPARATOR.length),
+  };
+}
+
+/**
+ * "PDF · 1,2 MB" — la etiqueta del adjunto, escrita POR EL SERVIDOR.
+ *
+ * Estaba en el cliente (`formatBytes` del container) y de ahí se ha retirado: dos
+ * clientes formateando el mismo peso por su cuenta escriben dos etiquetas distintas para
+ * el mismo fichero, y la que se guarda en el mensaje es la del que lo subió.
+ */
+function uploadMetaLabel(name: string, bytes: number): string {
+  const ext = (name.split('.').pop() ?? '').toUpperCase();
+  const size =
+    bytes < 1024
+      ? `${bytes} B`
+      : bytes < 1024 * 1024
+        ? `${Math.round(bytes / 1024)} KB`
+        : `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  return ext ? `${ext} · ${size}` : size;
+}
 
 /** Mapea el descriptor de adjunto del envío al payload que devuelve el servidor. */
 function attachmentPayload(att: {

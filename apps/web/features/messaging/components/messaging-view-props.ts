@@ -73,6 +73,8 @@ export interface MessagingViewProps {
   recording: RecordingState;
   /** true mientras una mutación de envío está en curso. */
   sending: boolean;
+  /** true mientras se está silenciando o reactivando el hilo abierto. */
+  mutingThread: boolean;
 
   onSelectThread: (thread: Thread) => void;
   onSearchChange: (value: string) => void;
@@ -85,7 +87,12 @@ export interface MessagingViewProps {
   onRetryMessage: (clientMessageId: string) => void;
   /** Descarta un envío fallido sin reintentarlo. */
   onDiscardMessage: (clientMessageId: string) => void;
-  /** Adjuntar: el container abre el selector y deja el descriptor en `pendingAttachment`. */
+  /**
+   * Silenciar / reactivar el hilo abierto. Es la acción que le faltaba a `Thread.muted`,
+   * que hasta ahora se pintaba sin que nadie pudiera escribirlo.
+   */
+  onToggleMuted: (thread: Thread) => void;
+  /** Adjuntar: el container abre el selector, SUBE el fichero y deja el descriptor. */
   onAttach: (kind: 'image' | 'file') => void;
   onRemoveAttachment: () => void;
   onStartRecording: () => void;

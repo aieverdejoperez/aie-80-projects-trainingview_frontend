@@ -1234,6 +1234,10 @@ export const Events = {
     category: 'necessary',
     description: 'User sent a message.',
   },
+  'messaging.thread.mute': {
+    category: 'analytics',
+    description: 'User muted or unmuted a message thread.',
+  },
 
   // ── Feed (R009) ─────────────────────────────────────────────────────
   'feed.item.like': {
@@ -1488,6 +1492,10 @@ export const Events = {
   'planning.team.member.toggle': {
     category: 'analytics',
     description: "Coach opened or closed a member's pending work for this season (R015).",
+  },
+  'planning.team.member.activity.retry': {
+    category: 'analytics',
+    description: "Coach retried loading a team member's activity log after an error (R015).",
   },
   'planning.team.section.toggle': {
     category: 'analytics',

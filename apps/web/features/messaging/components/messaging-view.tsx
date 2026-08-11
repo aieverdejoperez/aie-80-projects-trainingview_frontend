@@ -51,7 +51,11 @@ export function MessagingView(props: MessagingViewProps) {
       <section className="flex min-w-0 flex-1 flex-col">
         {selectedThread ? (
           <>
-            <ChatHeader thread={selectedThread} />
+            <ChatHeader
+              thread={selectedThread}
+              onToggleMuted={props.onToggleMuted}
+              mutingThread={props.mutingThread}
+            />
             <MessageList
               messages={props.messages}
               loading={props.messagesLoading}
@@ -322,7 +326,15 @@ function ThreadAvatar({ thread, size }: { thread: Thread; size: number }) {
 
 // ─── Cabecera del hilo (72) ───────────────────────────────────────────────
 
-function ChatHeader({ thread }: { thread: Thread }) {
+function ChatHeader({
+  thread,
+  onToggleMuted,
+  mutingThread,
+}: {
+  thread: Thread;
+  onToggleMuted: (thread: Thread) => void;
+  mutingThread: boolean;
+}) {
   const t = useDict(MESSAGING_DICTIONARIES);
   const { participant } = thread;
   return (
@@ -355,6 +367,24 @@ function ChatHeader({ thread }: { thread: Thread }) {
         )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        {/*
+          Silenciar. Es la ÚNICA acción viva de esta cabecera y está aquí porque
+          `thread.muted` se pintaba —campana tachada en la fila— sin que nadie pudiera
+          escribirlo: un club silenciado lo estaba para siempre. Ver
+          `api/contracts/thread-settings.contract.ts`.
+        */}
+        <button
+          type="button"
+          onClick={() => onToggleMuted(thread)}
+          disabled={mutingThread}
+          aria-pressed={thread.muted}
+          aria-label={thread.muted ? t.action_unmute : t.action_mute}
+          title={thread.muted ? t.action_unmute : t.action_mute}
+          data-event-id="messaging.thread.mute"
+          className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-lg)] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] disabled:opacity-50"
+        >
+          <Icon name={thread.muted ? 'bell-off' : 'bell'} size={18} />
+        </button>
         {[
           { icon: 'video', label: t.action_call },
           { icon: 'search', label: t.action_search },
