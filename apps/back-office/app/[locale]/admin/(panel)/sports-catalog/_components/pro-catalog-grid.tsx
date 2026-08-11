@@ -1,9 +1,12 @@
 'use client';
 
-import { SportIcon } from '@/components/ui/sport-icon';
 import type { Discipline, Exercise } from '@/features/admin/api/contracts/sports-catalog.contract';
 import type { SportsCatalogDict } from '@/lib/i18n-admin';
-import { Icon } from '@shared/ui';
+// El pictograma sale de la superficie COMPARTIDA (@shared/ui), no del componente
+// interno de la app web: importarlo cruzaba la frontera entre apps y lo denuncia
+// `audit-cross-app`. Mismo dibujo, un solo dueño.
+import { sportGlyphForCode } from '@shared/sports-catalog';
+import { Icon, SportGlyph } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useMemo, useState } from 'react';
 import { type CatalogEntity, type CatalogRow, useCatalog } from './catalog-context';
@@ -652,7 +655,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         }}
                       >
                         {row.type === 'sport' && Boolean(row.meta?.code) && (
-                          <SportIcon sport={row.meta?.code as string} size={14} />
+                          <SportGlyph
+                            name={sportGlyphForCode(row.meta?.code as string)}
+                            size={14}
+                          />
                         )}
                         <span>{row.name}</span>
                         {row.type === 'factor' && Boolean(row.meta?.factorMetadata) && (
@@ -698,7 +704,10 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         }}
                       >
                         {row.type === 'sport' && Boolean(row.meta?.code) && (
-                          <SportIcon sport={row.meta?.code as string} size={14} />
+                          <SportGlyph
+                            name={sportGlyphForCode(row.meta?.code as string)}
+                            size={14}
+                          />
                         )}
                         <span>{row.name}</span>
                       </button>
