@@ -27,6 +27,7 @@ import { NEUTRAL_SPORT_COLOR, defaultSportColor, sportGlyphForCode } from '@/sha
 import Link from 'next/link';
 import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
 import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
+import { Icon } from '@/components/ui/icon';
 
 /**
  * Estado de la sesión. Es lo que decide el DISEÑO de la cajita, no un adorno:
@@ -117,6 +118,8 @@ export interface SessionCardStyle {
   /** `true` cuando el pictograma va dentro de una baldosa del color del deporte. */
   useTileBadge: boolean;
   tileBg?: string;
+  tileClassName?: string;
+  tileStyle?: CSSProperties;
   iconClassName: string;
   iconStyle?: CSSProperties;
   titleClassName: string;
@@ -172,22 +175,23 @@ export function getSessionCardStyle(
   }
 
   if (status === 'draft') {
-    // PLANIFICADA (Figma 18652-19692): borde PUNTEADO 1.5px + tinte suave + texto/icono en
-    // el color del deporte.
+    // PLANIFICADA: Tile con borde PUNTEADO + tinte suave + texto normal (estilo calendario)
     return {
-      className: `${box} border-[1.5px] border-dashed transition-all hover:opacity-90 shadow-xs`,
-      style: {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 8%, transparent)`,
+      className: `${box} bg-[color:var(--color-surface)] transition-all hover:bg-[color:var(--color-surface-muted)]/70 shadow-xs`,
+      style: {},
+      useTileBadge: true,
+      tileClassName: 'border-[1.5px] border-dashed shadow-2xs',
+      tileStyle: {
+        backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
         borderColor: sportColor,
+        color: sportColor,
       },
-      useTileBadge: false,
-      tileBg: undefined,
       iconClassName: '',
       iconStyle: { color: sportColor },
-      titleClassName: `${titleSize} font-extrabold leading-snug`,
-      titleStyle: { color: sportColor },
-      labelClassName: `${labelSize} font-semibold leading-snug opacity-90`,
-      labelStyle: { color: sportColor },
+      titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
+      titleStyle: {},
+      labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
+      labelStyle: {},
     };
   }
 
@@ -242,8 +246,8 @@ export function SessionCard({
     <>
       {styles.useTileBadge ? (
         <span
-          className="flex shrink-0 items-center justify-center rounded-md shadow-2xs"
-          style={{ width: tilePx, height: tilePx, backgroundColor: styles.tileBg }}
+          className={cn('flex shrink-0 items-center justify-center rounded-md shadow-2xs', styles.tileClassName)}
+          style={{ width: tilePx, height: tilePx, backgroundColor: styles.tileBg, ...styles.tileStyle }}
         >
           <SportGlyph
             name={glyph}
@@ -274,6 +278,21 @@ export function SessionCard({
           {session.subtitle}
         </span>
       </span>
+      {session.status === 'draft' && (
+        <button
+          type="button"
+          className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (onDoubleClick) onDoubleClick(e as unknown as React.MouseEvent<HTMLElement>);
+            else if (onClick) onClick(e as unknown as React.MouseEvent<HTMLElement>);
+          }}
+          title="Programar sesión"
+        >
+          <Icon name="play" size={16} className="ml-[1px]" />
+        </button>
+      )}
     </>
   );
 

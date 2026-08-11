@@ -360,6 +360,20 @@ function SessionChip({
           </span>
         )}
       </div>
+      {isDraft && (
+        <button
+          type="button"
+          className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onOpenSession?.(chip.eventId);
+          }}
+          title="Programar sesión"
+        >
+          <Icon name="play" size={16} className="ml-[1px]" />
+        </button>
+      )}
     </button>
   );
 }
