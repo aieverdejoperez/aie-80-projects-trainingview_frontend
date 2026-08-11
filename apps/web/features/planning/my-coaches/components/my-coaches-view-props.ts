@@ -46,6 +46,12 @@ export interface MyCoachesViewProps {
   onDecideRequest: (requestId: string, decision: CoachRequestDecision) => void;
   /** Abre el panel de "qué ve de ti" de un coach. */
   onOpenAccess: (coachId: string) => void;
+  /**
+   * Abre LA FICHA de una persona: quién es, qué ve de ti, sobre qué temporadas y QUÉ HA
+   * HECHO. Lo último no cabe en la fila —es una lista con fecha— y es justo la pregunta
+   * que la pantalla no contestaba: la fila sólo sabe decir cuándo alguien ESCRIBIÓ.
+   */
+  onOpenPerson: (coachId: string) => void;
   /** Abre la confirmación de finalizar relación / cancelar invitación. */
   onEndRelationship: (coachId: string) => void;
 }

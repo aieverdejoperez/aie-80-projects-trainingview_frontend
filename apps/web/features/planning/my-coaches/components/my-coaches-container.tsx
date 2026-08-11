@@ -24,6 +24,7 @@ import {
   useEndCoachRelationshipMutation,
   useInviteCoachMutation,
   useMyCoachesQuery,
+  usePersonActivityQuery,
   useResendCoachInviteMutation,
   useUpdateCoachAccessMutation,
 } from '../api/queries';
@@ -31,6 +32,7 @@ import { CoachAccessModal } from './coach-access-modal';
 import { EndCoachModal } from './end-coach-modal';
 import { InviteCoachModal } from './invite-coach-modal';
 import { MyCoachesView } from './my-coaches-view';
+import { PersonDetailPanel } from './person-detail-panel';
 
 export interface MyCoachesContainerProps {
   /**
@@ -60,6 +62,8 @@ export function MyCoachesContainer({
    */
   const [reinviteCoach, setReinviteCoach] = useState<Coach | null>(null);
   const [accessCoachId, setAccessCoachId] = useState<string | null>(null);
+  /** Persona con la ficha abierta. `null` = ninguna, y entonces su registro ni se pide. */
+  const [personId, setPersonId] = useState<string | null>(null);
   const [endCoachId, setEndCoachId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
@@ -86,6 +90,17 @@ export function MyCoachesContainer({
   const coaches = data?.coaches ?? [];
   const accessCoach = coaches.find((c) => c.id === accessCoachId) ?? null;
   const endCoach = coaches.find((c) => c.id === endCoachId) ?? null;
+  const personCoach = coaches.find((c) => c.id === personId) ?? null;
+
+  /**
+   * QUÉ HA HECHO esa persona sobre mí. Se pide sólo al abrir la ficha, no con la lista.
+   *
+   * SIN `seasonId`, a propósito: esta pantalla no sabe en qué temporada está —su clave de
+   * query tampoco lo lleva— y filtrar por una temporada que la lista ignora daría una
+   * ficha que se contradice con la fila de la que se abrió. Cada entrada dice de qué
+   * temporada es, que es lo que hoy se puede sostener.
+   */
+  const activity = usePersonActivityQuery(personId);
 
   function handleInviteSubmit(body: InviteCoachRequest) {
     invite.mutate(body, { onSuccess: () => setInviteOpen(false) });
@@ -128,6 +143,7 @@ export function MyCoachesContainer({
         onResendInvite={handleResend}
         onDecideRequest={handleDecide}
         onOpenAccess={setAccessCoachId}
+        onOpenPerson={setPersonId}
         onEndRelationship={setEndCoachId}
       />
 
@@ -142,6 +158,18 @@ export function MyCoachesContainer({
         submitError={invite.isError}
         seasons={seasonOptions}
         onSubmit={handleInviteSubmit}
+      />
+
+      <PersonDetailPanel
+        coach={personCoach}
+        open={personCoach !== null}
+        onOpenChange={(open) => !open && setPersonId(null)}
+        now={now}
+        entries={activity.data?.entries ?? []}
+        hasMore={activity.data?.hasMore ?? false}
+        activityLoading={activity.isPending}
+        activityError={activity.isError}
+        onRetryActivity={() => activity.refetch()}
       />
 
       <CoachAccessModal

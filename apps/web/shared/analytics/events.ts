@@ -1332,6 +1332,70 @@ export const Events = {
       'Athlete opened the permissions of a coach from a cell of the who-sees-what matrix (R014).',
     props: { scope: ['plan', 'activities', 'metrics', 'health'] },
   },
+  // ── La ficha de una persona ─────────────────────────────────────────
+  // Abrir una ficha es la señal de que la lista NO contestó: mide si «quién es esta
+  // persona y qué ha hecho» se resuelve de un vistazo o hay que entrar a mirarlo.
+  'planning.coaches.person.open': {
+    category: 'analytics',
+    description: 'Athlete opened the detail panel of one of their people (R014).',
+  },
+  'planning.coaches.person.close': {
+    category: 'analytics',
+    description: 'Athlete closed the detail panel of one of their people (R014).',
+  },
+  'planning.coaches.person.activity.retry': {
+    category: 'analytics',
+    description: 'Athlete retried loading what a person has done over their data (R014).',
+  },
+  // ── Invitaciones recibidas ──────────────────────────────────────────
+  // Aceptar o rechazar una invitación es un CAMBIO DE CONSENTIMIENTO, no una métrica de
+  // producto: por eso las dos decisiones van como `necessary` (mismo criterio que
+  // `planning.coaches.access.save`). Lo que sí es analítica es abrir, reintentar y las
+  // salidas a registro/login desde la landing.
+  'invitations.inbox.accept': {
+    category: 'necessary',
+    description: 'User accepted a received invitation from the inbox. Consent change.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.inbox.reject': {
+    category: 'necessary',
+    description: 'User rejected a received invitation from the inbox.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.inbox.retry': {
+    category: 'analytics',
+    description: 'User retried loading the received-invitations inbox after an error.',
+  },
+  'invitations.landing.accept': {
+    category: 'necessary',
+    description: 'User accepted an invitation from the emailed token landing. Consent change.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.landing.register': {
+    category: 'analytics',
+    description: 'Invited user without an account went to sign-up from the token landing.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.landing.login': {
+    category: 'analytics',
+    description: 'Invited user with an account went to login from the token landing.',
+  },
+  'invitations.landing.retry': {
+    category: 'analytics',
+    description: 'User retried resolving an invitation token after a network error.',
+  },
+  'invitations.landing.continue': {
+    category: 'analytics',
+    description: 'User followed the post-acceptance landing link after accepting by token.',
+  },
   'planning.team.invite': {
     category: 'analytics',
     description: 'User invited a team member.',

@@ -152,6 +152,7 @@ export function MyCoachesView({
   onResendInvite,
   onDecideRequest,
   onOpenAccess,
+  onOpenPerson,
   onEndRelationship,
 }: MyCoachesViewProps) {
   const t = useDict(PLANNING_DICTIONARIES).my_coaches;
@@ -173,7 +174,13 @@ export function MyCoachesView({
     .filter(Boolean)
     .join(' · ');
 
-  /** Una fila por coach, con la forma que le toque según su estado. */
+  /**
+   * Una fila por coach, con la forma que le toque según su estado.
+   *
+   * La INVITADA no abre ficha, y es a propósito: todavía no es una relación, así que no
+   * ve nada tuyo ni ha hecho nada sobre ti. Abrirle una ficha con los cuatro bloques
+   * vacíos sugeriría que ahí debería haber algo.
+   */
   const renderCoach = (coach: Coach) =>
     coach.relationship === 'invited' ? (
       <InvitedCoachRow
@@ -193,6 +200,7 @@ export function MyCoachesView({
         messagingBusy={messagingBusy}
         busy={pendingId === coach.id}
         onOpenAccess={onOpenAccess}
+        onOpenPerson={onOpenPerson}
         onEnd={onEndRelationship}
       />
     );
@@ -336,7 +344,12 @@ export function MyCoachesView({
                     <ul className="flex flex-col gap-2">
                       {past.map((coach) => (
                         <li key={coach.id}>
-                          <PastCoachRow coach={coach} t={t} onReinvite={() => onInvite(coach)} />
+                          <PastCoachRow
+                            coach={coach}
+                            t={t}
+                            onReinvite={() => onInvite(coach)}
+                            onOpenPerson={onOpenPerson}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -843,6 +856,7 @@ function ActiveCoachCard({
   messagingBusy,
   busy,
   onOpenAccess,
+  onOpenPerson,
   onEnd,
 }: {
   coach: Coach;
@@ -852,6 +866,7 @@ function ActiveCoachCard({
   messagingBusy: boolean;
   busy: boolean;
   onOpenAccess: (coachId: string) => void;
+  onOpenPerson: (coachId: string) => void;
   onEnd: (coachId: string) => void;
 }) {
   const span = formatSpan(coach.since, undefined);
@@ -867,10 +882,22 @@ function ActiveCoachCard({
   return (
     <Card padding="none">
       <CardBody className="gap-3.5 px-5 py-4">
-        <div className="flex items-start gap-4">
+        {/* LA CABECERA ES EL BOTÓN que abre la ficha, no un enlace escondido al final de
+            la tarjeta: lo que se quiere abrir es a la PERSONA, y el sitio donde la gente
+            pulsa para eso es su nombre y su cara. Los permisos y las acciones se quedan
+            fuera del botón para que nada quede anidado dentro de otro control. */}
+        <Button
+          eventId="planning.coaches.person.open"
+          eventProps={{ coachId: coach.id }}
+          variant="ghost"
+          size="sm"
+          aria-label={interpolate(t.person_panel.open_aria, { name: coach.name })}
+          onClick={() => onOpenPerson(coach.id)}
+          className="-mx-2 h-auto w-auto items-start justify-start gap-4 whitespace-normal rounded-[var(--radius-lg)] px-2 py-2 text-left"
+        >
           <Avatar name={coach.name} avatarUrl={coach.avatarUrl ?? undefined} size={44} />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
               <Text as="span" size="sm" weight="semibold" tone="strong">
                 {coach.name}
               </Text>
@@ -887,13 +914,14 @@ function ActiveCoachCard({
                     {coach.role}
                   </Text>
                 )}
-            </div>
+            </span>
             <SportRow sports={coach.sports} labels={coach.sportLabels} />
-            <Text as="p" size="xs" tone="muted">
+            <Text as="span" size="xs" tone="muted" className="block">
               {meta.join(' · ')}
             </Text>
-          </div>
-        </div>
+          </span>
+          <Icon name="chevron-right" size={16} aria-hidden className="mt-3 shrink-0" />
+        </Button>
 
         <AccessRow access={coach.access} t={t} />
 
@@ -942,7 +970,7 @@ function ActiveCoachCard({
  * retirado tachado en gris. Enseñar SÓLO lo concedido escondería la mitad de la
  * información que importa: lo que un coach NO ve es tan tranquilizador como lo que ve.
  */
-function AccessRow({ access, t }: { access: Coach['access']; t: Dict }) {
+export function AccessRow({ access, t }: { access: Coach['access']; t: Dict }) {
   const items = [
     { granted: access.plan, label: t.access_plan },
     { granted: access.activities, label: t.access_activities },
@@ -1072,10 +1100,12 @@ function PastCoachRow({
   coach,
   t,
   onReinvite,
+  onOpenPerson,
 }: {
   coach: Coach;
   t: Dict;
   onReinvite: () => void;
+  onOpenPerson: (coachId: string) => void;
 }) {
   const span = formatSpan(coach.since, coach.endedAtUtc);
   const meta = [
@@ -1102,6 +1132,18 @@ function PastCoachRow({
           {[coach.sportLabels.join(' · '), ...meta].filter(Boolean).join(' · ')}
         </Text>
       </div>
+      {/* La ficha de quien ya se fue SIGUE ABIERTA: sus 212 sesiones planificadas son la
+          única explicación de por qué tu plan es como es, y lo que miró de ti no deja de
+          haber pasado porque la relación termine. */}
+      <Button
+        eventId="planning.coaches.person.open"
+        eventProps={{ coachId: coach.id }}
+        variant="ghost"
+        size="sm"
+        onClick={() => onOpenPerson(coach.id)}
+      >
+        {t.person_panel.open}
+      </Button>
       <Button eventId="planning.coaches.invite" variant="link" size="sm" onClick={onReinvite}>
         {t.action_reinvite}
       </Button>
@@ -1110,9 +1152,15 @@ function PastCoachRow({
 }
 
 // ─── Piezas compartidas ──────────────────────────────────────────────────────
+//
+// `SportRow`, `Avatar` y `AccessRow` se EXPORTAN para que la ficha
+// (`person-detail-panel.tsx`) pinte a la persona exactamente igual que su fila. Copiarlas
+// allí era la vía rápida a que la lista y la ficha acabaran diciendo cosas distintas del
+// mismo permiso — y de todo lo que hay aquí, `access` es lo que menos se puede permitir
+// dos versiones. Mismo precedente que `AccessToggle` en `invite-coach-modal.tsx`.
 
 /** Baldosas del catálogo + nombres YA traducidos. El `code` no se enseña nunca. */
-function SportRow({
+export function SportRow({
   sports,
   labels,
   compact,
@@ -1134,7 +1182,7 @@ function SportRow({
   );
 }
 
-function Avatar({
+export function Avatar({
   name,
   avatarUrl,
   size = 40,

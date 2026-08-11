@@ -262,6 +262,46 @@ export type PlanningDict = {
       cell_revoke: string;
       empty: string;
     };
+    /**
+     * LA FICHA DE UNA PERSONA, abierta. Contesta cuatro preguntas en este orden: quién
+     * es · qué ve de ti · sobre qué temporadas · QUÉ HA HECHO.
+     *
+     * `activity_*` es lo nuevo de verdad: hasta ahora la fila sólo sabía decir cuándo
+     * alguien ESCRIBIÓ («tocó tu plan»), y «miró tu peso» —que es otra pregunta— no se
+     * decía en ninguna parte. Y `activity_empty_*` no puede ser un «sin actividad» a
+     * secas: el registro de autoría no existe todavía en el modelo, y callarlo haría
+     * creer que esa persona no ha hecho nada.
+     */
+    person_panel: {
+      aria: string;
+      close: string;
+      /** Botón de la fila que abre la ficha. `open_aria` dice de quién. */
+      open: string;
+      open_aria: string;
+      who_title: string;
+      no_kind: string;
+      scope_title: string;
+      scope_season_hint: string;
+      activity_title: string;
+      activity_subtitle: string;
+      activity_error: string;
+      /** `{count}` entradas enseñadas cuando el servidor dice que hay más. */
+      activity_more: string;
+      activity_empty_title: string;
+      activity_empty_body: string;
+      /** Marca la LECTURA frente a la escritura: no cambió nada, lo consultó. */
+      read_flag: string;
+      /** Qué hizo, una por `AuthoredAction`. */
+      action_session_created: string;
+      action_session_updated: string;
+      action_session_deleted: string;
+      action_plan_activated: string;
+      action_metric_recorded: string;
+      action_read: string;
+      /** Cuando quien actuó no fue la persona sino el asistente o el propio sistema. */
+      actor_siku: string;
+      actor_system: string;
+    };
     invite_modal: {
       title: string;
       subtitle: string;
@@ -921,6 +961,33 @@ const es: PlanningDict = {
       row_pending: 'Invitación pendiente: aún no ve nada',
       cell_revoke: 'Retirar «{scope}» a {name}',
       empty: 'Nadie tiene hoy una relación viva contigo: nadie ve nada tuyo.',
+    },
+    person_panel: {
+      aria: 'Ficha de la persona',
+      close: 'Cerrar',
+      open: 'Ver ficha',
+      open_aria: 'Abrir la ficha de {name}',
+      who_title: 'Quién es',
+      no_kind: 'Sin papel declarado',
+      scope_title: 'Sobre qué temporadas',
+      scope_season_hint: 'Sólo esa temporada. Las demás no las ve.',
+      activity_title: 'Qué ha hecho',
+      activity_subtitle:
+        'Lo que ha tocado y lo que ha mirado de ti, de lo más reciente a lo más antiguo. Una lectura no cambió nada tuyo: lo consultó.',
+      activity_error: 'No se pudo cargar lo que ha hecho. Reintenta en unos segundos.',
+      activity_more: 'Se enseñan las {count} últimas. Hay más.',
+      activity_empty_title: 'Aquí no falta actividad: falta el registro',
+      activity_empty_body:
+        'Las sesiones, las versiones del plan y las métricas todavía no guardan quién las tocó, así que no hay de dónde contarlo. No significa que {name} no haya hecho nada.',
+      read_flag: 'Lectura',
+      action_session_created: 'Programó',
+      action_session_updated: 'Cambió',
+      action_session_deleted: 'Borró',
+      action_plan_activated: 'Activó',
+      action_metric_recorded: 'Anotó',
+      action_read: 'Miró',
+      actor_siku: 'Lo hizo el asistente, no esta persona',
+      actor_system: 'Lo hizo el sistema, no esta persona',
     },
     invite_modal: {
       title: 'Invitar a un coach',
