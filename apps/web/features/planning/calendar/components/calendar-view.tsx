@@ -32,7 +32,6 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
   CalendarViewProps,
   CalendarViewTab,
 } from './calendar-view-props';
@@ -52,7 +51,6 @@ export function CalendarView(props: CalendarViewProps) {
     dayLoading,
     apiSync,
     apiEventCount,
-    seasonSummary,
     onChangeTab,
     onSelectDay,
     onOpenSession,
@@ -115,13 +113,14 @@ export function CalendarView(props: CalendarViewProps) {
               )}
             </div>
 
-            {/* Columna derecha: Sidebar de detalle del día */}
+            {/* Columna derecha: Sidebar de detalle del día.
+                Sin día elegido NO se rellena el hueco con un resumen de temporada: esa
+                barra —volumen, distancia, sesiones, carga media y reparto por deporte—
+                se retira. Repetía cifras que ya cuenta Rendimiento, y las contaba peor
+                (distancia a 0 y carga media a 0 porque nadie las produce). Un hueco
+                vacío es más honesto que un panel con ceros. */}
             <div className="flex flex-col gap-4 w-full">
-              {!dayDetail && !dayLoading && seasonSummary ? (
-                <SeasonSummaryBar seasonSummary={seasonSummary} />
-              ) : (
-                <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-              )}
+              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
                   visibility={activityVisibility}
@@ -274,100 +273,6 @@ const TAB_ICON: Record<CalendarViewTab, string> = {
   week: 'columns',
   month: 'calendar-check',
 };
-
-// ── Resumen de temporada ─────────────────────────────────────────────────────────
-
-function getSportName(sport: string | null): string {
-  if (!sport) return '';
-  const names: Record<string, string> = {
-    running: 'Running',
-    cycling: 'Ciclismo',
-    swimming: 'Natación',
-    strength: 'Fuerza',
-    trail: 'Trail',
-    triathlon: 'Triatlón',
-    yoga: 'Yoga',
-    climbing: 'Escalada',
-  };
-  return names[sport] || sport;
-}
-
-function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
-      {/* Column 1: Title (Left) */}
-      <div className="flex flex-col gap-0.5 justify-center">
-        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
-          Resumen de temporada
-        </span>
-        <span className="text-2xs font-semibold text-slate-400">
-          {seasonSummary.totalSessions > 0
-            ? '4 semanas · bloque de carga'
-            : 'Sin sesiones en este periodo'}
-        </span>
-      </div>
-
-      {/* Column 2: Metrics (Center) */}
-      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Volumen
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Distancia
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Sesiones
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalSessions}
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Carga Media
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.averageLoad}
-          </span>
-        </div>
-      </div>
-
-      {/* Column 3: Sport Distribution (Right) */}
-      <div className="flex flex-col justify-center gap-1.5">
-        <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-          Distribución por deporte
-        </span>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          {seasonSummary.sports.map(({ sport, label, color, percent }, i) => (
-            <span key={label || sport || i} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor:
-                    color || (sport ? `var(--color-sport-${sport})` : 'var(--color-primary)'),
-                }}
-              />
-              <span className="capitalize">{label || getSportName(sport)}</span>
-              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
 function MonthGrid({
@@ -587,7 +492,10 @@ function SessionChip({
 }) {
   return (
     <SessionCard
-      session={calendarChipToSessionCard(chip, chip.title || getSportName(chip.sport))}
+      // Sin título, el chip se queda con su código de deporte. Antes caía a un mapa de
+      // nombres escrito a mano dentro del propio view —el que se ha retirado con la barra
+      // de resumen—, que es la lista de deportes que el front no debe decidir.
+      session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
