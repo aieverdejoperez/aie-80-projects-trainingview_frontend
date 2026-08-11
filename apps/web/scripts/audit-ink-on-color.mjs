@@ -65,8 +65,15 @@ const COLOR_BG = String.raw`bg-\[color:var\(--color-(?:primary|accent|zone-[1-5]
  * reinyectan y por eso siguen fuera.
  */
 const SEMANTIC_BG = String.raw`bg-\[(?:color:)?var\(--color-(?:danger|warn|success|info)-soft\)\](?![/\d])`;
-/** Tinta del TEMA: se invierte con el tema, así que no vale encima de un color. */
-const THEME_INK = String.raw`text-\[color:var\(--color-text[a-z-]*\)\]`;
+/**
+ * Tinta del TEMA: se invierte con el tema, así que no vale encima de un color.
+ *
+ * `text-white` entra en la misma bolsa aunque NO se invierta: sobre el lima de la marca
+ * o sobre el ámbar de aviso da ~2:1, y es la forma más común de escribir «claro sobre
+ * color» sin pensarlo. El fondo saturado de esta app es claro, así que encima siempre va
+ * negro.
+ */
+const THEME_INK = String.raw`(?:text-\[color:var\(--color-text[a-z-]*\)\]|text-white(?![\w-]))`;
 /** Tinta de MARCA: es el mismo color del que sale el fondo. */
 const BRAND_INK = String.raw`text-\[color:var\(--color-(?:primary|accent|zone-[1-5])[a-z-]*\)\]`;
 

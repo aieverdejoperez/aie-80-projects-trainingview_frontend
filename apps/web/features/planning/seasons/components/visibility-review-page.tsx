@@ -403,7 +403,10 @@ export function VisibilityReviewPage() {
             </button>
             <button
               type="button"
-              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+              // Tinta NEGRA invariante sobre el ámbar, no blanca: blanco sobre
+              // --color-warn da ~2:1 y el botón principal del diálogo es lo último que
+              // puede quedarse sin leer.
+              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-[color:var(--color-on-primary)] transition-all hover:opacity-90 disabled:opacity-50"
               disabled={isBusy}
               onClick={() => confirm(true)}
             >
