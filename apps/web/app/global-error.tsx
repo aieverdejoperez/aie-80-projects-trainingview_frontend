@@ -40,7 +40,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <button
               type="button"
               onClick={reset}
-              className="mt-6 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-[color:var(--color-text-strong)]"
+              className="mt-6 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-[color:var(--color-on-primary)]"
             >
               Reintentar
             </button>

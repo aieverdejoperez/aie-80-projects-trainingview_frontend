@@ -322,7 +322,7 @@ export function StepPreferenciasView(props: StepPreferenciasViewProps) {
                     'rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 py-2.5 text-left text-xs font-semibold transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)]',
                     active
-                      ? 'border-[color:var(--color-accent)] bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]'
+                      ? 'border-[color:var(--color-accent)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
                       : 'border-[color:var(--color-border)] text-[color:var(--color-text)] hover:border-[color:var(--color-accent)]/55',
                   )}
                 >

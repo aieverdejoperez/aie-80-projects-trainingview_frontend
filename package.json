@@ -40,6 +40,7 @@
     "routes:gen:check": "npm --prefix apps/web run routes:gen:check",
     "view-authoring:audit": "npm --prefix apps/web run view-authoring:audit",
     "design-drift": "npm --prefix apps/web run design-drift",
+    "ink:audit": "npm --prefix apps/web run ink:audit",
     "route-slice:audit": "npm --prefix apps/web run route-slice:audit",
     "route-slice:audit:strict": "npm --prefix apps/web run route-slice:audit:strict",
     "registry:validate": "npm --prefix apps/web run registry:validate",
