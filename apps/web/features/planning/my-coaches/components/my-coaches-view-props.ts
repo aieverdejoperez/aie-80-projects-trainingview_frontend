@@ -20,13 +20,28 @@ export interface MyCoachesViewProps {
    * "ayer" del mismo instante (ver features/planning/roster-dates.ts).
    */
   now: Date;
-  /** Destino de "Mensaje". Lo construye el container: el view no conoce rutas (B9). */
-  messagesHref: string;
+  /**
+   * Abre el hilo CON ESA PERSONA. Antes esto era un `messagesHref` fijo a la bandeja
+   * entera: un botón con el nombre de alguien al lado que llevaba a la lista de todas las
+   * conversaciones. El hilo lo resuelve la capa de composición
+   * (`components/coaches/my-coaches-with-messaging.tsx`), porque cruza a otra feature.
+   */
+  onMessageCoach: (coachId: string) => void;
+  /** Hay un hilo abriéndose: la fila que lo pidió se bloquea. */
+  messagingBusy: boolean;
   /** id del coach o solicitud con una mutación en vuelo: su fila se bloquea. */
   pendingId: string | null;
   onRetry: () => void;
   /** Abre el flujo de invitar a un coach. */
-  onInvite: () => void;
+  /**
+   * Abre el flujo de invitar. Con un `coach` delante —«Volver a invitar»— el modal llega
+   * PRECARGADO con lo que ya se sabía de esa persona.
+   *
+   * Antes «Volver a invitar» llamaba al mismo `onInvite()` vacío que el botón de la
+   * cabecera: prometía reanudar una relación y abría un formulario en blanco, con lo que
+   * había que volver a escribir el correo de alguien que ya estuvo en tu equipo.
+   */
+  onInvite: (coach?: Coach) => void;
   onResendInvite: (coachId: string) => void;
   onDecideRequest: (requestId: string, decision: CoachRequestDecision) => void;
   /** Abre el panel de "qué ve de ti" de un coach. */

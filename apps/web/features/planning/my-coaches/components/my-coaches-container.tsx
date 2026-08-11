@@ -3,7 +3,8 @@
 // my-coaches-container.tsx — wiring de planning/my-coaches (R014).
 //
 // Aquí vive TODO lo que el view no puede tener: las queries, las cinco mutaciones, el
-// estado de los modales y la ruta de "Mensaje". El view sólo emite intenciones.
+// estado de los modales. El view sólo emite intenciones. El hilo de "Mensaje" NO se
+// resuelve aquí: cruza a otra feature y lo aporta la capa de composición (B1).
 //
 // Un único `pendingId` para todas las mutaciones: sólo se puede estar resolviendo una
 // fila a la vez, y así la fila que muta se bloquea sin que se bloqueen las demás. Con
@@ -11,9 +12,9 @@
 
 import { useMemo, useState } from 'react';
 
-import { ROUTES } from '@/lib/routes/gen';
 import { useSeasonListQuery } from '../../seasons/api/queries';
 import type {
+  Coach,
   CoachAccess,
   CoachRequestDecision,
   InviteCoachRequest,
@@ -31,13 +32,33 @@ import { EndCoachModal } from './end-coach-modal';
 import { InviteCoachModal } from './invite-coach-modal';
 import { MyCoachesView } from './my-coaches-view';
 
-export function MyCoachesContainer() {
+export interface MyCoachesContainerProps {
+  /**
+   * Abre el hilo de mensajes CON esa persona. No se resuelve aquí: cruzar a
+   * `features/messaging` desde `features/planning` es la violación B1, así que lo aporta
+   * la capa de composición (`components/coaches/my-coaches-with-messaging.tsx`).
+   */
+  onMessageCoach: (coachId: string) => void;
+  messagingBusy: boolean;
+  messagingError: boolean;
+}
+
+export function MyCoachesContainer({
+  onMessageCoach,
+  messagingBusy,
+  messagingError,
+}: MyCoachesContainerProps) {
   const { data, isPending, isError, refetch } = useMyCoachesQuery();
 
   // Un instante por render que baja a todas las filas (ver roster-dates.ts).
   const now = useMemo(() => new Date(), []);
 
   const [inviteOpen, setInviteOpen] = useState(false);
+  /**
+   * Coach que se está RE-invitando. Con él, el modal llega precargado; sin él (botón de la
+   * cabecera) sale en blanco, que es lo correcto para invitar a alguien nuevo.
+   */
+  const [reinviteCoach, setReinviteCoach] = useState<Coach | null>(null);
   const [accessCoachId, setAccessCoachId] = useState<string | null>(null);
   const [endCoachId, setEndCoachId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -96,10 +117,14 @@ export function MyCoachesContainer() {
         loading={isPending}
         error={isError}
         now={now}
-        messagesHref={ROUTES.app.messages()}
+        onMessageCoach={onMessageCoach}
+        messagingBusy={messagingBusy}
         pendingId={pendingId}
         onRetry={() => refetch()}
-        onInvite={() => setInviteOpen(true)}
+        onInvite={(coach) => {
+          setReinviteCoach(coach ?? null);
+          setInviteOpen(true);
+        }}
         onResendInvite={handleResend}
         onDecideRequest={handleDecide}
         onOpenAccess={setAccessCoachId}
@@ -108,7 +133,11 @@ export function MyCoachesContainer() {
 
       <InviteCoachModal
         open={inviteOpen}
-        onOpenChange={setInviteOpen}
+        onOpenChange={(open) => {
+          setInviteOpen(open);
+          if (!open) setReinviteCoach(null);
+        }}
+        prefill={reinviteCoach}
         submitting={invite.isPending}
         submitError={invite.isError}
         seasons={seasonOptions}

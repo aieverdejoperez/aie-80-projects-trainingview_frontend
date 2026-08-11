@@ -24,7 +24,6 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { AutoSkeleton, Button, Card, CardBody, Icon, Pill, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
-import Link from 'next/link';
 import { useState } from 'react';
 import {
   daysUntil,
@@ -127,7 +126,8 @@ export function MyCoachesView({
   loading,
   error,
   now,
-  messagesHref,
+  onMessageCoach,
+  messagingBusy,
   pendingId,
   onRetry,
   onInvite,
@@ -169,7 +169,8 @@ export function MyCoachesView({
         coach={coach}
         t={t}
         now={now}
-        messagesHref={messagesHref}
+        onMessageCoach={onMessageCoach}
+        messagingBusy={messagingBusy}
         busy={pendingId === coach.id}
         onOpenAccess={onOpenAccess}
         onEnd={onEndRelationship}
@@ -214,7 +215,7 @@ export function MyCoachesView({
             {summary || t.subtitle}
           </Text>
         </div>
-        <Button eventId="planning.coaches.invite" size="sm" onClick={onInvite}>
+        <Button eventId="planning.coaches.invite" size="sm" onClick={() => onInvite()}>
           {t.invite}
         </Button>
       </header>
@@ -288,7 +289,7 @@ export function MyCoachesView({
                 <ul className="flex flex-col gap-2">
                   {past.map((coach) => (
                     <li key={coach.id}>
-                      <PastCoachRow coach={coach} t={t} onReinvite={onInvite} />
+                      <PastCoachRow coach={coach} t={t} onReinvite={() => onInvite(coach)} />
                     </li>
                   ))}
                 </ul>
@@ -465,7 +466,8 @@ function ActiveCoachCard({
   coach,
   t,
   now,
-  messagesHref,
+  onMessageCoach,
+  messagingBusy,
   busy,
   onOpenAccess,
   onEnd,
@@ -473,7 +475,8 @@ function ActiveCoachCard({
   coach: Coach;
   t: Dict;
   now: Date;
-  messagesHref: string;
+  onMessageCoach: (coachId: string) => void;
+  messagingBusy: boolean;
   busy: boolean;
   onOpenAccess: (coachId: string) => void;
   onEnd: (coachId: string) => void;
@@ -522,17 +525,19 @@ function ActiveCoachCard({
         <AccessRow access={coach.access} t={t} />
 
         <div className="flex flex-wrap justify-end gap-2">
+          {/* Abre el hilo CON esta persona, no la bandeja entera. Deja de ser un enlace y
+              pasa a ser un botón porque el destino no se conoce hasta que el servidor
+              devuelve (o crea) el hilo. */}
           <Button
             eventId="planning.coaches.message"
             variant="secondary"
             size="sm"
-            asChild
+            disabled={messagingBusy}
             eventProps={{ coachId: coach.id }}
+            onClick={() => onMessageCoach(coach.id)}
           >
-            <Link href={messagesHref}>
-              <Icon name="message" size={14} aria-hidden />
-              {t.action_message}
-            </Link>
+            <Icon name="message" size={14} aria-hidden />
+            {t.action_message}
           </Button>
           <Button
             eventId="planning.coaches.access.open"

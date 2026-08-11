@@ -31,7 +31,7 @@ import { Button, Input, Label, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
-import type { CoachAccess, InviteCoachRequest } from '../api/contracts/my-coaches.contract';
+import type { Coach, CoachAccess, InviteCoachRequest } from '../api/contracts/my-coaches.contract';
 
 export interface InviteCoachModalProps {
   open: boolean;
@@ -44,6 +44,13 @@ export interface InviteCoachModalProps {
    * el contenedor, que es quien sabe de react-query.
    */
   seasons: Array<{ id: string; name: string }>;
+  /**
+   * Persona con la que YA hubo relación, al pulsar «Volver a invitar». Rellena lo que se
+   * sabe de ella —correo, qué es, qué entrenaba y a qué se le invitó— para no obligar a
+   * teclear otra vez los datos de alguien que estuvo en tu equipo. `null` = invitación
+   * nueva, formulario en blanco.
+   */
+  prefill?: Coach | null;
   onSubmit: (body: InviteCoachRequest) => void;
 }
 
@@ -63,6 +70,7 @@ export function InviteCoachModal({
   submitting,
   submitError,
   seasons,
+  prefill,
   onSubmit,
 }: InviteCoachModalProps) {
   const t = useDict(PLANNING_DICTIONARIES).my_coaches;
@@ -82,6 +90,11 @@ export function InviteCoachModal({
 
   // Al cerrar se vacía: si no, reabrir el modal enseña la invitación anterior y se
   // acaba enviando dos veces al mismo correo.
+  //
+  // Y al ABRIR con una persona delante («Volver a invitar»), se precarga lo que ya se
+  // sabía de ella. El acceso NO se precarga: al terminar una relación se retiran todos
+  // los permisos, así que copiarlos sería copiar cuatro ceros. Se vuelve a conceder a
+  // mano, que además es lo correcto — reanudar no es heredar.
   useEffect(() => {
     if (!open) {
       setEmail('');
@@ -92,8 +105,16 @@ export function InviteCoachModal({
       setTouched(false);
       setTargetKind('coaching');
       setSeasonId(null);
+      return;
     }
-  }, [open]);
+    if (prefill) {
+      setEmail(prefill.email ?? '');
+      setKind(prefill.professionalKind ?? 'head_coach');
+      setSelected(prefill.sports);
+      setTargetKind(prefill.target?.kind ?? 'coaching');
+      setSeasonId(prefill.target?.seasonId ?? null);
+    }
+  }, [open, prefill]);
 
   // Sólo se exigen deportes a quien entrena. Es la línea que impedía dar de alta a un
   // nutricionista o a un fisio sin mentirle al formulario.
