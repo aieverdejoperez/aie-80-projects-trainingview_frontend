@@ -10,9 +10,6 @@
 
 import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import { describe, expect, it } from 'vitest';
-import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
-import { buildSportPresentationResolver } from '../lib/sport-presentation';
-import { toChip } from './calendar-container';
 import { type CalendarDayChip, getChipStyle } from './calendar-view-props';
 
 const CATALOG_COLOR = '#FF7A00';

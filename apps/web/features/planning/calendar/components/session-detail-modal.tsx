@@ -1,7 +1,6 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
-import { useSportPresentationResolver } from '../lib/sport-presentation';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -18,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
 import { SessionDetailGraficaTab } from './session-detail-tabs/session-detail-grafica-tab';
 import { SessionDetailMaterialTab } from './session-detail-tabs/session-detail-material-tab';
 import { SessionDetailPerformanceTab } from './session-detail-tabs/session-detail-performance-tab';
@@ -269,7 +269,11 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               />
             )}
             {activeTab === 'siku' && (
-              <SessionDetailSikuTab sportName={sportName} sportColor={sportColor} sessionId={session.sessionId} />
+              <SessionDetailSikuTab
+                sportName={sportName}
+                sportColor={sportColor}
+                sessionId={session.sessionId}
+              />
             )}
             {activeTab === 'sesiones' && (
               <SessionDetailSesionesTab sportName={sportName} sportColor={sportColor} />

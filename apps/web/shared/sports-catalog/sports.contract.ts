@@ -39,34 +39,32 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-export const SportSchema = z
-  .object({
-    /** Identificador del deporte en el catálogo (el `sportId` de las disciplinas). */
-    id: z.string().uuid(),
-    /** Código estable del catálogo: la clave de mapeo del FE (nunca el GUID). */
-    code: z.string().min(1),
-    /** Nombre en el locale activo del catálogo (fallback al canónico). */
-    name: z.string().min(1),
-    isActive: z.boolean(),
-    /**
-     * Color de identidad del deporte, servido por el catálogo. El FE NO decide
-     * colores de deporte: tiñe el pictograma con este valor y, si no lo hay, pinta
-     * neutro (ver `sport-presentation.ts`).
-     *
-     * El backend lo sirve como `string?` y su formato es `#RRGGBB` en mayúsculas.
-     * `null` es un valor legítimo y frecuente: un deporte puede no tener color
-     * asignado (el alta lo admite omitido), y entonces se pinta neutro.
-     *
-     * Lleva `.default(null)` en vez de ser requerido A PROPÓSITO: el schema es
-     * `.strict()` y beta puede ir por detrás del backend en cualquier despliegue
-     * dado. Si el campo no viniera, exigirlo tumbaría el parseo del catálogo entero
-     * —y con él las pantallas de deporte— por un dato que es solo de presentación.
-     * El tipo de salida es `string | null` igualmente, así que nadie aguas abajo
-     * tiene que tratar el caso "ausente" por separado.
-     */
-    colorHex: z.string().nullable().default(null),
-  })
-  .strict();
+export const SportSchema = z.object({
+  /** Identificador del deporte en el catálogo (el `sportId` de las disciplinas). */
+  id: z.string().uuid(),
+  /** Código estable del catálogo: la clave de mapeo del FE (nunca el GUID). */
+  code: z.string().min(1),
+  /** Nombre en el locale activo del catálogo (fallback al canónico). */
+  name: z.string().min(1),
+  isActive: z.boolean(),
+  /**
+   * Color de identidad del deporte, servido por el catálogo. El FE NO decide
+   * colores de deporte: tiñe el pictograma con este valor y, si no lo hay, pinta
+   * neutro (ver `sport-presentation.ts`).
+   *
+   * El backend lo sirve como `string?` y su formato es `#RRGGBB` en mayúsculas.
+   * `null` es un valor legítimo y frecuente: un deporte puede no tener color
+   * asignado (el alta lo admite omitido), y entonces se pinta neutro.
+   *
+   * Lleva `.default(null)` en vez de ser requerido A PROPÓSITO: el schema es
+   * `.strict()` y beta puede ir por detrás del backend en cualquier despliegue
+   * dado. Si el campo no viniera, exigirlo tumbaría el parseo del catálogo entero
+   * —y con él las pantallas de deporte— por un dato que es solo de presentación.
+   * El tipo de salida es `string | null` igualmente, así que nadie aguas abajo
+   * tiene que tratar el caso "ausente" por separado.
+   */
+  colorHex: z.string().nullable().default(null),
+});
 export type Sport = z.infer<typeof SportSchema>;
 
 /** La respuesta es un array directo de deportes. */

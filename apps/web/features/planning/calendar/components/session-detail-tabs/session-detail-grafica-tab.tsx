@@ -1,11 +1,10 @@
-// @ts-nocheck
 'use client';
 
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { SessionDetailDto } from '../../api/contracts/session-detail-contract';
+import type { SessionDetailDto } from '../session-detail-ui-types';
 // import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
-const useSessionTelemetryRange = () => ({ mutate: () => {}, isPending: false });
+const useSessionTelemetryRange = () => ({ mutate: (args: any) => {}, isPending: false });
 
 interface SessionDetailGraficaTabProps {
   session?: SessionDetailDto | null;

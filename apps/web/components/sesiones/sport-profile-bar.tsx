@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // CMP-R012.C001-EDITOR-SportProfileBar — fila de perfil deportivo.
@@ -139,8 +138,8 @@ export function SportProfileBar({
   // Catálogo real: los dos selectores de deporte NO tienen lista propia. Mapeo
   // siempre por `code` (el GUID del catálogo de beta se cargó por CSV y no es
   // estable); el GUID solo se usa para relacionar disciplina → deporte padre.
-  const sportsQuery = useSportsQuery('historical');
-  const disciplinesQuery = useSportDisciplinesQuery('historical');
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
 
   const sports = useMemo(() => sportsQuery.data ?? [], [sportsQuery.data]);
   const sportsLoading = sportsQuery.isPending;

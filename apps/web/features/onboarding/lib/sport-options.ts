@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // Los deportes que el onboarding ofrece al atleta — leídos del CATÁLOGO.
@@ -82,7 +81,7 @@ function toOption(sport: Sport): OnboardingSportOption {
  * para el nombre (lo resuelve cada pantalla con `?? code`).
  */
 export function useOnboardingSportCatalog(): OnboardingSportCatalog {
-  const query = useSportsQuery('selectable');
+  const query = useSportsQuery();
 
   const options = useMemo(
     () => (query.data ?? []).filter((sport) => sport.isActive).map(toOption),

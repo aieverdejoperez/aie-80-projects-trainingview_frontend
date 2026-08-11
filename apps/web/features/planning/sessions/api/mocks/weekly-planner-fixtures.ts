@@ -9,12 +9,12 @@
 // Qué tiene que ser, qué falta y las preguntas abiertas para backend (Carles):
 // `docs/BACKEND_GAPS.md` § G10. Cuando llegue el dato, estas dos constantes SE BORRAN.
 
+import sportsCatalog from '@/shared/sports-catalog/fixtures/sports.json';
 import type {
   WeeklyPlannerLibraryItemVM,
   WeeklyPlannerLibrarySportVM,
   WeeklyPlannerSessionItemVM,
 } from '../../components/weekly-planner-view-props';
-import sportsCatalog from '@/shared/sports-catalog/fixtures/sports.json';
 
 export const DEFAULT_FIGMA_SESSIONS: WeeklyPlannerSessionItemVM[] = [
   {

@@ -3,7 +3,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { Button, SportGlyph } from '@/shared/ui';
 import { ChevronLeft, ChevronRight, Layers, Plus, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { WeeklyPlannerViewProps } from '../weekly-planner-view-props';
 import { GripDots, getSportGlyph, useSportColorResolver } from './planner-atoms';
 
@@ -28,18 +28,20 @@ export function LibraryPanel({
 
   // Mantiene la vista en la página del deporte seleccionado inicialmente si se abre el panel
   useEffect(() => {
-    const idx = sportsList.findIndex((s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'));
+    const idx = sportsList.findIndex(
+      (s) => s.id === selectedSportId || (selectedSportId === '' && s.sportId === 'swimming'),
+    );
     if (idx >= 0) {
       setStartIndex(Math.floor(idx / 4) * 4);
     }
   }, [selectedSportId, sportsList]);
 
   const maxIndex = Math.max(0, sportsList.length - 4);
-  
+
   const handlePrevPage = () => {
     setStartIndex((prev) => Math.max(0, prev - 4));
   };
-  
+
   const handleNextPage = () => {
     setStartIndex((prev) => Math.min(maxIndex, prev + 4));
   };

@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // new-season-modal.tsx — alta de temporada rediseñada según Figma.
@@ -107,7 +106,7 @@ export function NewSeasonModal({
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
   const [sportId, setSportId] = useState('');
-  const sportsQuery = useSportsQuery('selectable');
+  const sportsQuery = useSportsQuery();
 
   const [validationError, setValidationError] = useState<string | null>(null);
 

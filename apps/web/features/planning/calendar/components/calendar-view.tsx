@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -118,7 +117,11 @@ export function CalendarView(props: CalendarViewProps) {
 
             {/* Columna derecha: Sidebar de detalle del día */}
             <div className="flex flex-col gap-4 w-full">
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              {!dayDetail && !dayLoading && seasonSummary ? (
+                <SeasonSummaryBar seasonSummary={seasonSummary} />
+              ) : (
+                <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              )}
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
                   visibility={activityVisibility}
@@ -347,11 +350,12 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
           {seasonSummary.sports.map(({ sport, label, color, percent }, i) => (
-            <span key={`${label || sport || 'sport'}-${i}`} className="flex items-center gap-1.5">
+            <span key={label || sport || i} className="flex items-center gap-1.5">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{
-                  backgroundColor: color || 'var(--color-primary)',
+                  backgroundColor:
+                    color || (sport ? `var(--color-sport-${sport})` : 'var(--color-primary)'),
                 }}
               />
               <span className="capitalize">{label || getSportName(sport)}</span>
@@ -587,7 +591,7 @@ function SessionChip({
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.eventId);
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
       }}
       draggable
       onDragStart={(e) => {
@@ -803,7 +807,9 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor = session.sportColor || 'var(--color-primary)';
+  const sportColor =
+    session.sportColor ||
+    (session.sport ? `var(--color-sport-${session.sport})` : 'var(--color-primary)');
 
   return (
     <button

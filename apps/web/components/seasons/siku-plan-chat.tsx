@@ -17,10 +17,10 @@ import {
   executePlanTool,
 } from '@/features/siku/plan-tool-bridge';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { cn } from '@/shared/utils/cn';
 import type { SikuContext, SikuMessage } from '@tv/siku';
-import { ArrowUp, Loader2, MessageSquarePlus, X } from 'lucide-react';
-import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import { ArrowUp, Loader2, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -81,7 +81,9 @@ function Bubble({ author, text }: { author: 'user' | 'siku'; text: string }) {
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]' : 'bg-[color:var(--color-surface)] shadow-sm',
+          isUser
+            ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+            : 'bg-[color:var(--color-surface)] shadow-sm',
         )}
         aria-hidden
       >
@@ -295,10 +297,7 @@ export function SikuPlanChat() {
               )}
               {visibleMessages.length === 0 && !sikuStream.isStreaming && (
                 <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <BrandLogo
-                    className="h-8 w-8 opacity-80 grayscale"
-                    aria-hidden
-                  />
+                  <BrandLogo className="h-8 w-8 opacity-80 grayscale" aria-hidden />
                   <p className="text-sm text-[color:var(--color-text-muted)]">
                     Pídele a SIKU que ajuste tu temporada: reequilibrar carga, cambiar la intensidad
                     de un microciclo o añadir sesiones.

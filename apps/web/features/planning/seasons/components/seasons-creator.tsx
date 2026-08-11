@@ -1,8 +1,8 @@
-// @ts-nocheck
 'use client';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useCreatePlanningTemplateMutation } from '@/features/planning/library';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';
@@ -14,7 +14,6 @@ import {
   ChevronDown,
   FileText,
   Pencil,
-  Plus,
   Redo,
   Save,
   Settings,
@@ -31,7 +30,6 @@ import {
   usePlanVersionsQuery,
   useUpdatePlanMutation,
 } from '../api/queries';
-import { useCreatePlanningTemplateMutation } from '@/features/planning/library';
 import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
@@ -45,7 +43,13 @@ import { VolumeTimeSheet } from './volume-time-sheet';
 import { MicroDayBoard } from './micro-day-board';
 
 type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet' | 'microcycles';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet', 'microcycles'];
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = [
+  'roadmap',
+  'editor',
+  'chart',
+  'sheet',
+  'microcycles',
+];
 
 export interface SeasonsCreatorViewProps {
   /**
@@ -105,7 +109,9 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
             window.alert('Plantilla guardada correctamente');
           },
           onError: (err) => {
-            window.alert(`Error al guardar plantilla: ${err instanceof Error ? err.message : String(err)}`);
+            window.alert(
+              `Error al guardar plantilla: ${err instanceof Error ? err.message : String(err)}`,
+            );
           },
         },
       );
@@ -757,9 +763,9 @@ function PlanningMicrocyclesPanel({
   }
 
   const allMicrocycles: Array<{
-    macro: typeof macrocycles[number];
-    meso: typeof macrocycles[number]['mesocycles'][number];
-    micro: typeof macrocycles[number]['mesocycles'][number]['microcycles'][number];
+    macro: (typeof macrocycles)[number];
+    meso: (typeof macrocycles)[number]['mesocycles'][number];
+    micro: (typeof macrocycles)[number]['mesocycles'][number]['microcycles'][number];
   }> = [];
 
   for (const macro of macrocycles) {

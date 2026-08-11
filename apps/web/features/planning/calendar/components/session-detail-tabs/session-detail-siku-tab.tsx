@@ -1,15 +1,9 @@
 'use client';
-
-import {
-  type SikuIntervalBlockDto,
-  SikuIntervalBlockSchema,
-} from '../session-detail-ui-mock';
-import { useSaveLibrarySession } from '@/features/planning/library/api/queries/use-save-library-session';
-import { useUpdateSessionBlocks } from '../session-detail-ui-mock';
 import {
   calculateBlocksTotalDistanceKm,
   calculateBlocksTotalDurationMin,
 } from '@/features/planning/calendar/lib/session-block-metrics';
+import { useSaveLibrarySession } from '@/features/planning/library/api/queries/use-save-library-session';
 import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
 import {
   Bookmark,
@@ -28,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useUpdateSessionBlocks } from '../session-detail-ui-mock';
 
 export interface MultiZoneItem {
   zone: string;
@@ -575,12 +570,15 @@ export function SessionDetailSikuTab({
     try {
       const isExerciseMode = Boolean(activeBlock);
 
-      // El endpoint de backend usa SaveLibrarySessionRequest que sólo espera 
-      // SourceSessionId, Name y Scope. Usaremos sessionId como base, 
+      // El endpoint de backend usa SaveLibrarySessionRequest que sólo espera
+      // SourceSessionId, Name y Scope. Usaremos sessionId como base,
       // y title como el nombre.
       const payload = {
         sourceSessionId: sessionId || '00000000-0000-0000-0000-000000000000',
-        name: isExerciseMode && activeBlock ? activeBlock.title || 'Ejercicio generado' : 'Sesión aeróbica SIKU',
+        name:
+          isExerciseMode && activeBlock
+            ? activeBlock.title || 'Ejercicio generado'
+            : 'Sesión aeróbica SIKU',
         scope: 'own' as const,
       };
 

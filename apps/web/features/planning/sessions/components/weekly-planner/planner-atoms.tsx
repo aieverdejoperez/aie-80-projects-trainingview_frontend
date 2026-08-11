@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   NEUTRAL_SPORT_COLOR as defaultSportColor,
   sportColor,
@@ -14,7 +13,7 @@ export function getSportGlyph(sportId: string) {
 }
 
 export function useSportColorResolver() {
-  const q = useSportsQuery('historical');
+  const q = useSportsQuery();
   return useCallback(
     (sportId: string) => {
       const sport = (q.data ?? []).find((s) => s.code === sportId || s.id === sportId);

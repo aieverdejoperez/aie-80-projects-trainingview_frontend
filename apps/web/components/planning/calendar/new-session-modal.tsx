@@ -30,7 +30,7 @@ import {
 import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
-import { Activity, Apple, ArrowLeft, Briefcase, Layers, Plus, X } from 'lucide-react';
+import { Activity, Apple, ArrowLeft, Brain, HeartPulse, Layers, Plus, X, Zap } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -157,25 +157,39 @@ interface TipoDef {
 
 const TIPOS: ReadonlyArray<TipoDef> = [
   {
-    id: 'deportiva',
-    label: 'Deportiva',
+    id: 'deporte',
+    label: 'Deporte',
     icon: Activity,
     color: 'oklch(0.85 0.25 115)',
     block: 'deportiva',
   },
   {
-    id: 'profesional',
-    label: 'Profesional',
-    icon: Briefcase,
-    color: 'var(--color-bussines)',
-    block: 'profesional',
-  },
-  {
-    id: 'alimentacion',
-    label: 'Alimentación',
+    id: 'nutrition',
+    label: 'Nutrición',
     icon: Apple,
     color: 'var(--color-success)',
     block: 'alimentacion',
+  },
+  {
+    id: 'physio',
+    label: 'Fisioterapia',
+    icon: HeartPulse,
+    color: 'var(--color-danger)',
+    block: 'salud',
+  },
+  {
+    id: 'psychology',
+    label: 'Psicología',
+    icon: Brain,
+    color: '#9C27B0',
+    block: 'salud',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    icon: Zap,
+    color: '#00BCD4',
+    block: 'salud',
   },
 ];
 
@@ -288,7 +302,7 @@ export function NewSessionModal({
   const [zone, setZone] = useState<IntensityZone | null>(null);
   const [description, setDescription] = useState('');
 
-  const [selectedTipo, setSelectedTipo] = useState<string>('deportiva');
+  const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string | null>(null);
 
   const defaultDiscipline = useMemo(() => {
@@ -317,7 +331,7 @@ export function NewSessionModal({
       setDistance('');
       setZone(null);
       setDescription('');
-      setSelectedTipo('deportiva');
+      setSelectedTipo('deporte');
       const targetType = initialActivity?.type ?? 'running';
       const initialMatch = disciplines.find(
         (d: SportDiscipline) => disciplineActivityType(d.code) === targetType,
@@ -401,7 +415,7 @@ export function NewSessionModal({
   const filteredLibraryItems = useMemo(() => {
     const rawItems: ApiLibraryItem[] = libraryData?.items ?? DEFAULT_LIBRARY_ITEMS;
     return rawItems.filter((item) => {
-      if (selectedTipo === 'deportiva') {
+      if (selectedTipo === 'deporte') {
         const itemSport = item.sport;
         if (selectedSport === 'running') return itemSport === 'running' || itemSport === 'trail';
         if (selectedSport === 'cycling-road' || selectedSport === 'cycling')
@@ -421,8 +435,10 @@ export function NewSessionModal({
     statusFilter?: 'planificada' | 'programada' | 'realizada' | string;
   }) => {
     if (submittingRef.current || isSaving) return;
-    if (selectedTipo !== 'deportiva') {
-      setSubmitError('Sesiones de salud y profesionales están en desarrollo.');
+    if (selectedTipo !== 'deporte') {
+      setSubmitError(
+        'Las sesiones de salud y nutrición aún no se pueden programar en el calendario real.',
+      );
       return;
     }
 
@@ -508,7 +524,7 @@ export function NewSessionModal({
   };
 
   const handleCreateBlank = () => {
-    const mapsTo = selectedTipo === 'deportiva' ? selectedSport : (selectedTipo as ActivityType);
+    const mapsTo = selectedTipo === 'deporte' ? selectedSport : (selectedTipo as ActivityType);
     setType(mapsTo);
     setTitle('');
     setDuration(60);
@@ -651,9 +667,9 @@ function BrowseStep({
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>(
-    'planificada',
-  );
+  const [filterState, setFilterState] = useState<
+    'todas' | 'planificada' | 'programada' | 'realizada'
+  >('todas');
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
 
   return (
@@ -701,7 +717,7 @@ function BrowseStep({
         </section>
 
         {/* SECCIÓN 2: DEPORTE (Exactamente 2 filas x 4 columnas, 8 deportes totales sin borrar nada) */}
-        {selectedTipo === 'deportiva' && (
+        {selectedTipo === 'deporte' && (
           <section>
             <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
               DEPORTE
@@ -781,9 +797,10 @@ function BrowseStep({
                 </h3>
               </div>
 
-              {/* Cápsulas de Filtro Centradas (Planificada #CCFF00 / Programada / Realizada) */}
+              {/* Cápsulas de Filtro Centradas (Todas / Planificada / Programada / Realizada) */}
               <div className="mb-3 flex items-center justify-center gap-2.5 w-full">
                 {[
+                  { id: 'todas', label: 'Todas' },
                   { id: 'planificada', label: 'Planificada' },
                   { id: 'programada', label: 'Programada' },
                   { id: 'realizada', label: 'Realizada' },
@@ -792,7 +809,9 @@ function BrowseStep({
                     key={chip.id}
                     type="button"
                     onClick={() =>
-                      setFilterState(chip.id as 'planificada' | 'programada' | 'realizada')
+                      setFilterState(
+                        chip.id as 'todas' | 'planificada' | 'programada' | 'realizada',
+                      )
                     }
                     className={cn(
                       'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
@@ -861,7 +880,7 @@ function LibraryItemRow({
   onPickLibrary,
 }: {
   item: ApiLibraryItem;
-  filterState: 'planificada' | 'programada' | 'realizada';
+  filterState: 'todas' | 'planificada' | 'programada' | 'realizada';
   sportTheme: SportStateTheme;
   isSaving?: boolean;
   onPickLibrary: (item: ApiLibraryItem) => void;
@@ -870,9 +889,10 @@ function LibraryItemRow({
   const [isSelected, setIsSelected] = useState(false);
 
   const isActive = isHovered || isSelected;
+  const isTodas = filterState === 'todas';
   const isProgramada = filterState === 'programada';
   const isRealizada = filterState === 'realizada';
-  const isPlanificada = filterState === 'planificada';
+  const isPlanificada = filterState === 'planificada' || isTodas;
 
   const rowBg = isActive
     ? isProgramada

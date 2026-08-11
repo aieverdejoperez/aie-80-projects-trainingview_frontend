@@ -11,6 +11,7 @@
 // planificación para la pestaña Planes, que conserva su flujo de aplicar a una temporada.
 
 import { useSeasonListQuery } from '@/features/planning/seasons/api/queries';
+import { buildSeasonSlug, withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
@@ -147,7 +148,7 @@ export function LibraryContainer() {
   const router = useRouter();
   const t = useDict(PLANNING_DICTIONARIES).library;
 
-  const [tab, setTab] = useState<LibraryTab>('sessions');
+  const [tab, setTab] = useState<LibraryTab>('all');
   const [query, setQuery] = useState('');
   const [selectedSport, setSelectedSport] = useState('');
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
@@ -457,22 +458,27 @@ export function LibraryContainer() {
   };
 
   const loading =
-    tab === 'sessions'
-      ? sessionsQuery.isPending
-      : tab === 'plans'
-        ? templatesQuery.isPending
-        : catalogQuery.isPending;
+    tab === 'all'
+      ? sessionsQuery.isPending || templatesQuery.isPending || catalogQuery.isPending
+      : tab === 'sessions'
+        ? sessionsQuery.isPending
+        : tab === 'plans'
+          ? templatesQuery.isPending
+          : catalogQuery.isPending;
   const error =
-    tab === 'sessions'
-      ? sessionsQuery.isError
-      : tab === 'plans'
-        ? templatesQuery.isError || apply.isError
-        : catalogQuery.isError;
+    tab === 'all'
+      ? sessionsQuery.isError || templatesQuery.isError || catalogQuery.isError || apply.isError
+      : tab === 'sessions'
+        ? sessionsQuery.isError
+        : tab === 'plans'
+          ? templatesQuery.isError || apply.isError
+          : catalogQuery.isError;
 
   return (
     <LibraryView
       tab={tab}
       tabCounts={{
+        all: activityItems.length + sessions.length + planItems.length,
         activities: activityItems.length,
         sessions: sessions.length,
         plans: planItems.length,
@@ -497,9 +503,35 @@ export function LibraryContainer() {
       onAssign={(id) => setExpandedSessionId(id)}
       onDuplicate={(id) => setExpandedSessionId(id)}
       onShare={(id) => setExpandedSessionId(id)}
-      onGenerateWithSiku={() => router.push(ROUTES.app.season.bySeason.sessions.create.assistant())}
-      onNewSession={() => router.push(ROUTES.app.season.bySeason.sessions.create.assistant())}
-      items={tab === 'plans' ? planItems : activityItems}
+      onGenerateWithSiku={() => {
+        const defaultSeason = seasonData?.seasons?.[0];
+        if (defaultSeason) {
+          router.push(
+            withSeasonSlug(
+              ROUTES.app.season.bySeason.sessions.create.assistant(),
+              buildSeasonSlug({ id: defaultSeason.id, name: defaultSeason.name }),
+            ),
+          );
+        }
+      }}
+      onNewSession={() => {
+        const defaultSeason = seasonData?.seasons?.[0];
+        if (defaultSeason) {
+          router.push(
+            withSeasonSlug(
+              ROUTES.app.season.bySeason.sessions.create.assistant(),
+              buildSeasonSlug({ id: defaultSeason.id, name: defaultSeason.name }),
+            ),
+          );
+        }
+      }}
+      items={
+        tab === 'plans'
+          ? planItems
+          : tab === 'activities'
+            ? activityItems
+            : [...activityItems, ...planItems]
+      }
       loading={loading}
       error={error}
       query={query}

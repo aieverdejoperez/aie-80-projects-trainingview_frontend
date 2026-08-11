@@ -1,11 +1,10 @@
-// @ts-nocheck
 'use client';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
-import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Card, Icon, SportGlyph, Text } from '@/shared/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
@@ -634,7 +633,7 @@ function VerticalSessionChip({
       key={chip.eventId}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.eventId);
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
       }}
       draggable={true}
       onDragStart={(e) => {

@@ -1,11 +1,6 @@
-// @ts-nocheck
 'use client';
 
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
@@ -16,7 +11,6 @@ import {
 import { cn } from '@/lib/utils/cn';
 import {
   type AthleteIntensityZone,
-  type AthleteDiscipline,
   athleteIntensityZoneCode,
   useAthleteProfileQuery,
 } from '@/shared/athlete-profile';
@@ -25,7 +19,7 @@ import { AutoSkeleton, Input } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Activity, Plus, Search, Trash2, X } from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   MacrocycleCreator as Macrocycle,
   MesocycleCreator as Mesocycle,
@@ -50,7 +44,6 @@ const SESSION_TYPES: Array<{ value: string; label: string; color: string }> = [
   { value: 'test', label: 'Test', color: 'var(--color-primary)' },
 ];
 
-
 export function MicroDayBoard({
   macro,
   meso,
@@ -65,8 +58,8 @@ export function MicroDayBoard({
   onClose?: () => void;
 }) {
   const { createSession: addSession, updateSession, deleteSession: removeSession } = persistence;
-  const sportsQuery = useSportsQuery('selectable');
-  const disciplinesQuery = useSportDisciplinesQuery('selectable');
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
   const athleteProfileQuery = useAthleteProfileQuery();
   const sportById = new Map((sportsQuery.data ?? []).map((sport) => [sport.id, sport]));
   const disciplineOptions = (disciplinesQuery.data ?? [])
@@ -140,7 +133,10 @@ export function MicroDayBoard({
                   {format(date, 'EEE', { locale: es })}
                 </span>
                 <span className="text-lg font-semibold tabular-nums leading-none text-[color:var(--color-text-strong)]">
-                  {format(date, 'd')} <span className="text-sm font-normal text-[color:var(--color-text-muted)]">{format(date, 'MMM', { locale: es })}</span>
+                  {format(date, 'd')}{' '}
+                  <span className="text-sm font-normal text-[color:var(--color-text-muted)]">
+                    {format(date, 'MMM', { locale: es })}
+                  </span>
                 </span>
               </div>
 
@@ -153,11 +149,9 @@ export function MicroDayBoard({
                       key={session.id}
                       session={session}
                       disciplineOptions={disciplineOptions}
-                      athleteDiscipline={
-                        athleteProfileQuery.data?.disciplines.find(
-                          (discipline) => discipline.disciplineId === session.sport_discipline_id,
-                        )
-                      }
+                      athleteDiscipline={athleteProfileQuery.data?.disciplines.find(
+                        (discipline) => discipline.disciplineId === session.sport_discipline_id,
+                      )}
                       zonesPending={athleteProfileQuery.isPending}
                       onUpdate={(patch) =>
                         updateSession(macro.id, meso.id, micro.id, day.id, session.id, patch)
@@ -173,7 +167,8 @@ export function MicroDayBoard({
               <button
                 type="button"
                 onClick={() => {
-                  const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+                  const defaultDisciplineId =
+                    athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
                   addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId);
                 }}
                 className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-2xs font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-soft)] hover:text-[color:var(--color-primary)]"
@@ -343,10 +338,7 @@ function SessionCard({
       </Popover>
 
       {session.sport_discipline_id && athleteDiscipline && athleteDiscipline.metrics.length > 0 && (
-        <Select
-          value={selectedMetricId}
-          onValueChange={setSelectedMetricId}
-        >
+        <Select value={selectedMetricId} onValueChange={setSelectedMetricId}>
           <SelectTrigger
             aria-label="Perfil de intensidad"
             className="h-7 w-full bg-[color:var(--color-surface-muted)] px-2 text-xs"
@@ -413,11 +405,11 @@ function SessionZonePicker({
   };
 
   const updateZoneTime = (code: string, hours: number, minutes: number) => {
-    const totalMin = (hours * 60) + minutes;
-    
-    let newZones = [...selectedZones];
+    const totalMin = hours * 60 + minutes;
+
+    const newZones = [...selectedZones];
     const existing = newZones.findIndex((z) => z.zone === code);
-    
+
     if (existing >= 0) {
       if (totalMin === 0) {
         newZones.splice(existing, 1);
@@ -429,9 +421,9 @@ function SessionZonePicker({
         };
       }
     } else if (totalMin > 0) {
-      newZones.push({ zone: code, minutes: totalMin, distance_km: undefined });
+      newZones.push({ zone: code as any, minutes: totalMin, distance_km: undefined });
     }
-    
+
     onChange(newZones);
   };
 
@@ -451,7 +443,10 @@ function SessionZonePicker({
           const m = totalMin % 60;
           return (
             <div key={z.code} className="flex items-center gap-2">
-              <span className="w-10 flex-shrink-0 truncate text-xs font-medium text-[color:var(--color-text)]" title={z.label}>
+              <span
+                className="w-10 flex-shrink-0 truncate text-xs font-medium text-[color:var(--color-text)]"
+                title={z.label}
+              >
                 {z.code}
               </span>
               <div className="flex flex-1 justify-end gap-3">
@@ -461,7 +456,9 @@ function SessionZonePicker({
                   max={24}
                   value={h || ''}
                   placeholder="0"
-                  onChange={(e) => updateZoneTime(z.code, Number.parseInt(e.target.value, 10) || 0, m)}
+                  onChange={(e) =>
+                    updateZoneTime(z.code, Number.parseInt(e.target.value, 10) || 0, m)
+                  }
                   className="h-7 w-10 px-1 text-center text-xs tabular-nums"
                 />
                 <Input
@@ -470,7 +467,9 @@ function SessionZonePicker({
                   max={59}
                   value={m || ''}
                   placeholder="0"
-                  onChange={(e) => updateZoneTime(z.code, h, Number.parseInt(e.target.value, 10) || 0)}
+                  onChange={(e) =>
+                    updateZoneTime(z.code, h, Number.parseInt(e.target.value, 10) || 0)
+                  }
                   className="h-7 w-10 px-1 text-center text-xs tabular-nums"
                 />
               </div>

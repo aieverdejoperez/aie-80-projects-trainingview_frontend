@@ -818,122 +818,121 @@ export function LibraryView({
         })}
       </div>
 
-      {tab === 'sessions' ? (
-        <>
-          {/* Filtro por deporte con recuento REAL (no un número de maqueta). */}
-          <div className="flex flex-wrap items-center gap-2">
-            {sportFilters.map((sport) => {
-              const active = sport.code === selectedSport;
-              return (
-                <button
-                  key={sport.code || 'all'}
-                  type="button"
-                  aria-pressed={active}
-                  data-event-id="planning.library.open"
-                  onClick={() => onSelectSport(sport.code)}
+      {/* --- SPORT FILTERS (Only for sessions) --- */}
+      {tab === 'sessions' && (
+        <div className="flex flex-wrap items-center gap-2">
+          {sportFilters.map((sport) => {
+            const active = sport.code === selectedSport;
+            return (
+              <button
+                key={sport.code || 'all'}
+                type="button"
+                aria-pressed={active}
+                data-event-id="planning.library.open"
+                onClick={() => onSelectSport(sport.code)}
+                className={cn(
+                  'flex items-center gap-2 rounded-[999px] border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors',
+                  active
+                    ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                    : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+                )}
+              >
+                {sport.code ? <SportTile sport={sport} size={26} /> : <span className="pl-2" />}
+                {sport.label}
+                <span
                   className={cn(
-                    'flex items-center gap-2 rounded-[999px] border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors',
+                    'text-xs font-bold',
                     active
-                      ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
-                      : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
+                      ? 'text-[color:var(--color-surface)]/70'
+                      : 'text-[color:var(--color-label)]',
                   )}
                 >
-                  {sport.code ? <SportTile sport={sport} size={26} /> : <span className="pl-2" />}
-                  {sport.label}
-                  <span
-                    className={cn(
-                      'text-xs font-bold',
-                      active
-                        ? 'text-[color:var(--color-surface)]/70'
-                        : 'text-[color:var(--color-label)]',
-                    )}
-                  >
-                    {sport.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {sport.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-          {loading && (
-            <div className="flex flex-col gap-3">
-              {['a', 'b'].map((k) => (
-                <div
-                  key={k}
-                  className="h-[86px] animate-pulse rounded-[18px] bg-[color:var(--color-surface-inset)]"
-                />
-              ))}
-            </div>
-          )}
+      {/* --- SEARCH INPUT --- */}
+      {(tab === 'activities' || tab === 'plans' || tab === 'all') && (
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder={t.search_placeholder}
+          aria-label={t.search_label}
+          className="max-w-md"
+        />
+      )}
 
-          {!loading && error && (
-            <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-              {t.error}
-            </Text>
-          )}
-
-          {!loading && !error && sessions.length === 0 && (
-            <Text tone="muted" className="text-sm">
-              {t.empty}
-            </Text>
-          )}
-
+      {/* --- LOADING --- */}
+      {loading &&
+        (tab === 'sessions' ? (
           <div className="flex flex-col gap-3">
-            {sessions.map((session) => (
-              <SessionCard
-                key={session.id}
-                session={session}
-                expanded={session.id === expandedSessionId}
-                expandedActivityIds={expandedActivityIds}
-                expandedWorkIds={expandedWorkIds}
-                onToggle={() => onToggleSession(session.id)}
-                onToggleActivity={onToggleActivity}
-                onToggleWork={onToggleWork}
-                onUse={() => onUseSession(session.id)}
-                onEditActivity={(activityId) => onEditActivity(session.id, activityId)}
-                onSchedule={() => onSchedule(session.id)}
-                onAssign={() => onAssign(session.id)}
-                onDuplicate={() => onDuplicate(session.id)}
-                onShare={() => onShare(session.id)}
-                t={t}
+            {['a', 'b'].map((k) => (
+              <div
+                key={k}
+                className="h-[86px] animate-pulse rounded-[18px] bg-[color:var(--color-surface-inset)]"
               />
             ))}
           </div>
-        </>
-      ) : (
-        <>
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={t.search_placeholder}
-            aria-label={t.search_label}
-            className="max-w-md"
-          />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {['a', 'b', 'c'].map((k) => (
+              <div
+                key={k}
+                className="h-[124px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]"
+              />
+            ))}
+          </div>
+        ))}
 
-          {loading && (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {['a', 'b', 'c'].map((k) => (
-                <div
-                  key={k}
-                  className="h-[124px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]"
-                />
-              ))}
-            </div>
-          )}
+      {/* --- ERROR --- */}
+      {!loading && error && (
+        <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+          {t.error}
+        </Text>
+      )}
 
-          {!loading && error && (
-            <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-              {t.error}
-            </Text>
-          )}
+      {/* --- EMPTY STATE --- */}
+      {!loading && !error && sessions.length === 0 && items.length === 0 && (
+        <Text tone="muted" className="text-sm">
+          {query ? t.empty_search : t.empty}
+        </Text>
+      )}
 
-          {!loading && !error && items.length === 0 && (
-            <Text tone="muted" className="text-sm">
-              {query ? t.empty_search : t.empty}
-            </Text>
-          )}
+      {/* --- SESSIONS LIST --- */}
+      {!loading && !error && (tab === 'sessions' || tab === 'all') && sessions.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {sessions.map((session) => (
+            <SessionCard
+              key={session.id}
+              session={session}
+              expanded={session.id === expandedSessionId}
+              expandedActivityIds={expandedActivityIds}
+              expandedWorkIds={expandedWorkIds}
+              onToggle={() => onToggleSession(session.id)}
+              onToggleActivity={onToggleActivity}
+              onToggleWork={onToggleWork}
+              onUse={() => onUseSession(session.id)}
+              onEditActivity={(activityId) => onEditActivity(session.id, activityId)}
+              onSchedule={() => onSchedule(session.id)}
+              onAssign={() => onAssign(session.id)}
+              onDuplicate={() => onDuplicate(session.id)}
+              onShare={() => onShare(session.id)}
+              t={t}
+            />
+          ))}
+        </div>
+      )}
 
+      {/* --- ITEMS GRID --- */}
+      {!loading &&
+        !error &&
+        (tab === 'activities' || tab === 'plans' || tab === 'all') &&
+        items.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <article
@@ -974,8 +973,7 @@ export function LibraryView({
               </article>
             ))}
           </div>
-        </>
-      )}
+        )}
 
       <TemplateApplyDialog
         open={applyTarget !== null}

@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // sport-presentation.ts — de qué color y con qué pictograma se pinta un evento del
@@ -132,8 +131,8 @@ export function useSportPresentationResolver(): SportPresentationResolver {
   // de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
   // y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
   // los dos, porque el índice de abajo solo conoce lo que recibe.
-  const sportsQuery = useSportsQuery('historical');
-  const disciplinesQuery = useSportDisciplinesQuery('historical');
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
 
   const sports = sportsQuery.data;
   const disciplines = disciplinesQuery.data;

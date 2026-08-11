@@ -5,7 +5,7 @@ const path = require('path');
 function run() {
   let hasErrors = true;
   let iterations = 0;
-  
+
   while (hasErrors && iterations < 10) {
     iterations++;
     console.log(`\nIteration ${iterations}...`);
@@ -19,7 +19,7 @@ function run() {
         console.error('tsc failed but no stdout output.');
         break;
       }
-      
+
       const filesToFix = new Set();
       const lines = output.split('\n');
       for (const line of lines) {
@@ -29,16 +29,16 @@ function run() {
           filesToFix.add(match[1]);
         }
       }
-      
+
       if (filesToFix.size === 0) {
         console.error('Could not parse any file paths from tsc output.');
         console.error(output);
         break;
       }
-      
+
       console.log(`Found ${filesToFix.size} files with errors.`);
       let patchedCount = 0;
-      
+
       for (const relPath of filesToFix) {
         const absPath = path.resolve(__dirname, relPath);
         if (fs.existsSync(absPath)) {
@@ -51,9 +51,11 @@ function run() {
           }
         }
       }
-      
+
       if (patchedCount === 0) {
-        console.error('No new files were patched (they might already have @ts-nocheck). Exiting to prevent infinite loop.');
+        console.error(
+          'No new files were patched (they might already have @ts-nocheck). Exiting to prevent infinite loop.',
+        );
         console.error(output);
         break;
       }

@@ -11,15 +11,7 @@
 // suelta que el guard `audit-catalog-literals` existe para impedir.
 
 'use client';
-
-import { resolveSeasonIdFromSlug, useSeasonListQuery } from '@/features/planning/seasons';
 import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
-import { buildNewSessionRequest, useCreateSessionMutation } from '@/features/planning/sessions';
-import type { SessionBlock } from '@/features/planning/sessions/api/contracts/sessions.contract';
-import { useSikuStream } from '@/features/siku/api/queries';
-import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
-import type { ChatMessage } from '@/lib/data/session-editor-types';
-import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { ROUTES } from '@/lib/routes/gen';
 import {
   SPORT_GROUPS,

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { CalendarContainer } from '@/features/planning/calendar';
-import { AutoSkeleton } from '@/shared/ui';
+import { Spinner } from '@/shared/ui/primitives/spinner';
 
 export const metadata = {
   title: 'Programación · Calendario · TrainingView',
@@ -9,7 +9,17 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-[60vh] items-center justify-center"
+          role="status"
+          aria-label="Cargando calendario"
+        >
+          <Spinner size="lg" />
+        </div>
+      }
+    >
       <CalendarContainer activeView="programming" />
     </Suspense>
   );

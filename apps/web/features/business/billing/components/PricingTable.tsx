@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useCheckoutMutation } from '../api/queries/useCheckoutMutation';
 
 const plans = [
@@ -27,7 +27,7 @@ const plans = [
     description: 'For coaches managing multiple athletes.',
     features: ['Unlimited Athletes', 'Custom Branding', 'API Access', '24/7 Phone Support'],
     recommended: false,
-  }
+  },
 ];
 
 export const PricingTable = () => {
@@ -40,12 +40,12 @@ export const PricingTable = () => {
       const res = await checkout({
         planId,
         successUrl: `${window.location.origin}/dashboard?payment=success`,
-        cancelUrl: `${window.location.origin}/pricing?payment=cancel`
+        cancelUrl: `${window.location.origin}/pricing?payment=cancel`,
       });
       window.location.href = res.url;
     } catch (error) {
-      console.error("Failed to start checkout", error);
-      alert("Something went wrong. Please try again.");
+      console.error('Failed to start checkout', error);
+      alert('Something went wrong. Please try again.');
     } finally {
       setSelectedPlan(null);
     }
@@ -65,11 +65,11 @@ export const PricingTable = () => {
 
         <div className="mt-16 space-y-12 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-x-8">
           {plans.map((plan) => (
-            <div 
-              key={plan.id} 
-              className={`relative p-8 bg-[color:var(--color-surface)] dark:bg-gray-800 border rounded-2xl shadow-sm flex flex-col ${
-                plan.recommended 
-                  ? 'border-indigo-500 ring-2 ring-indigo-500 transform scale-105 z-10' 
+            <div
+              key={plan.id}
+              className={`relative p-8 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm flex flex-col ${
+                plan.recommended
+                  ? 'border-indigo-500 ring-2 ring-indigo-500 transform scale-105 z-10'
                   : 'border-gray-200 dark:border-gray-700'
               }`}
             >
@@ -80,20 +80,32 @@ export const PricingTable = () => {
                   </span>
                 </div>
               )}
-              
+
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{plan.name}</h3>
                 <p className="mt-4 flex items-baseline text-gray-900 dark:text-white">
                   <span className="text-5xl font-extrabold tracking-tight">{plan.price}</span>
-                  <span className="ml-1 text-xl font-semibold text-gray-500 dark:text-gray-400">/mes</span>
+                  <span className="ml-1 text-xl font-semibold text-gray-500 dark:text-gray-400">
+                    /mes
+                  </span>
                 </p>
                 <p className="mt-6 text-gray-500 dark:text-gray-300">{plan.description}</p>
 
                 <ul role="list" className="mt-6 space-y-6">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex">
-                      <svg className="flex-shrink-0 w-6 h-6 text-indigo-500" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      <svg
+                        className="flex-shrink-0 w-6 h-6 text-indigo-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth="1.5"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
                       </svg>
                       <span className="ml-3 text-gray-500 dark:text-gray-300">{feature}</span>
                     </li>

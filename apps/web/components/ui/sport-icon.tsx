@@ -4,9 +4,9 @@
 // cromática propia. El color del catálogo (`colorHex`) va al contenedor, no al SVG.
 
 import { CUSTOM_ICONS } from '@/lib/sport-icons/custom-icon-assets';
+import { cn } from '@/lib/utils/cn';
 import { sportGlyphForCode } from '@/shared/sports-catalog';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
-import { cn } from '@/lib/utils/cn';
 import type { LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 

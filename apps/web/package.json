@@ -121,17 +121,13 @@
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
-      "biome check --write --no-errors-on-unmatched"
-    ],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["biome check --write --no-errors-on-unmatched"],
     "{features,shared}/**/*.{ts,tsx,jsx}": [
       "node scripts/audit-theme-tokens.mjs --scope=new",
       "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
-    "workerDirectory": [
-      "public"
-    ]
+    "workerDirectory": ["public"]
   }
 }

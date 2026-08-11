@@ -7,7 +7,10 @@
 import { parseRoutingPolicyVersion, selectModel } from '@tv/siku';
 import { describe, expect, it } from 'vitest';
 
-const OPEN = { policyVersion: 2 as const, openModelIds: { T1: 'llama-3.3-70b-versatile', T2: 'llama-3.3-70b-versatile' } };
+const OPEN = {
+  policyVersion: 2 as const,
+  openModelIds: { T1: 'llama-3.3-70b-versatile', T2: 'llama-3.3-70b-versatile' },
+};
 
 describe('selectModel + policy v2 (modelo abierto)', () => {
   it('sin resolución (llamada legacy) → tabla Anthropic idéntica a la actual', () => {
@@ -35,7 +38,10 @@ describe('selectModel + policy v2 (modelo abierto)', () => {
 
   it('policy v1 o sin openModelId → Anthropic aunque lo demás esté presente', () => {
     expect(
-      selectModel('T1', 'session_generator', { policyVersion: 1, openModelIds: { T1: 'x', T2: 'x' } }).provider,
+      selectModel('T1', 'session_generator', {
+        policyVersion: 1,
+        openModelIds: { T1: 'x', T2: 'x' },
+      }).provider,
     ).toBe('anthropic');
     expect(
       selectModel('T1', 'session_generator', { policyVersion: 2, openModelIds: null }).provider,

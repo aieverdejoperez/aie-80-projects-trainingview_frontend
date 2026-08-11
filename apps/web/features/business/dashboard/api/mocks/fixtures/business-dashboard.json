@@ -1,15 +1,87 @@
 {
-  "activeClients": 18,
-  "monthlyRevenueCents": 284500,
   "currency": "EUR",
-  "pendingInvoices": 3,
+  "month": "2026-08",
+  "generatedAtUtc": "2026-08-07T12:00:00Z",
+  "activeClients": 18,
   "sessionsThisWeek": 12,
+  "recurringRevenue": {
+    "currentCents": 284500,
+    "previousCents": 269000,
+    "activeSubscriptions": 18
+  },
+  "clientFlow": {
+    "newThisMonth": 2,
+    "churnedThisMonth": 1,
+    "trialsOpen": 3
+  },
+  "collections": {
+    "expectedCents": 284500,
+    "collectedCents": 142250,
+    "scheduledCents": 142250,
+    "outstandingCents": 50000,
+    "outstandingInvoices": 3,
+    "overdueCents": 20000,
+    "upcoming": [],
+    "issues": [],
+    "byMethod": [],
+    "automaticMrrCents": 200000,
+    "manualMrrCents": 84500
+  },
+  "overduePayments": [
+    {
+      "id": "pay_1",
+      "clientId": "cli_1",
+      "clientName": "John Doe",
+      "invoiceRef": "F-2026-001",
+      "amountCents": 20000,
+      "dueDateUtc": "2026-08-01T12:00:00Z",
+      "daysOverdue": 6,
+      "remindedAtUtc": null
+    }
+  ],
+  "recentActivity": [],
   "revenueTrend": [
-    { "month": "2026-01", "amountCents": 198000 },
-    { "month": "2026-02", "amountCents": 214500 },
-    { "month": "2026-03", "amountCents": 233000 },
-    { "month": "2026-04", "amountCents": 251500 },
-    { "month": "2026-05", "amountCents": 269000 },
-    { "month": "2026-06", "amountCents": 284500 }
+    {
+      "month": "2026-01",
+      "amountCents": 198000,
+      "partial": false,
+      "newClients": 1,
+      "churnedClients": 0
+    },
+    {
+      "month": "2026-02",
+      "amountCents": 214500,
+      "partial": false,
+      "newClients": 2,
+      "churnedClients": 0
+    },
+    {
+      "month": "2026-03",
+      "amountCents": 233000,
+      "partial": false,
+      "newClients": 1,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-04",
+      "amountCents": 251500,
+      "partial": false,
+      "newClients": 3,
+      "churnedClients": 0
+    },
+    {
+      "month": "2026-05",
+      "amountCents": 269000,
+      "partial": false,
+      "newClients": 2,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-06",
+      "amountCents": 284500,
+      "partial": false,
+      "newClients": 2,
+      "churnedClients": 0
+    }
   ]
 }

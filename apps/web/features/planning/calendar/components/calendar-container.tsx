@@ -28,6 +28,7 @@ import {
 } from '../api/queries/activity-visibility.queries';
 import {
   buildDayDetail,
+  buildSeasonSummary,
   dedupeEvents,
   eventStartInstant,
   formatDuration,
@@ -149,6 +150,7 @@ export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): C
   const presentation = presentationOf(ev, resolve);
   return {
     eventId: ev.eventId,
+    sessionId: ev.sessionId ?? ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,
@@ -331,7 +333,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       setAnchorDate(new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1)));
     }
   }, [search]);
-
 
   // Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
   // identificador: hay que resolverlo contra la lista del store. La URL es la fuente de
@@ -531,6 +532,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       },
     );
   }, [selectedDate, eventsByDay, resolveSportPresentation]);
+
+  const seasonSummary = useMemo(() => {
+    if (!viewQuery.data) return undefined;
+    return buildSeasonSummary(viewQuery.data, (event: CalendarEvent) => {
+      const presentation = presentationOf(event, resolveSportPresentation);
+      return { sport: presentation.sport, sportColor: presentation.sportColor };
+    });
+  }, [viewQuery.data, resolveSportPresentation]);
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 
@@ -744,6 +753,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     sportFilterLabel,
     monthGrid,
     dayDetail,
+    seasonSummary,
     apiSync,
     // El detalle del día se deriva de los mismos eventos: no tiene carga propia.
     dayLoading: apiSync === 'loading',

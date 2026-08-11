@@ -63,3 +63,17 @@ export async function getThreads(): Promise<ThreadsResponse> {
   const response = await apiClient.get('messaging/threads').json();
   return ThreadsResponseSchema.parse(response);
 }
+
+export const OpenThreadRequestSchema = z
+  .object({
+    participantId: z.string().optional(),
+    groupId: z.string().optional(),
+  })
+  .strict();
+
+export type OpenThreadRequest = z.infer<typeof OpenThreadRequestSchema>;
+
+export async function postThread(req: OpenThreadRequest): Promise<{ thread: Thread }> {
+  const response = await apiClient.post('messaging/threads', { json: req }).json();
+  return { thread: ThreadSchema.parse((response as any).thread || response) };
+}

@@ -17,15 +17,23 @@ import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
-import { SeasonsContainer } from '../../seasons/components/seasons-container';
-import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { CalendarEvent } from '../../calendar/api/contracts/calendar-view.contract';
 import { useCalendarViewQuery } from '../../calendar/api/queries';
 import {
   useActivityVisibilityQuery,
   useSetActivityVisibilityMutation,
 } from '../../calendar/api/queries/activity-visibility.queries';
+import { CalendarMonthView } from '../../calendar/components/calendar-month-view';
+import type {
+  CalendarApiSync,
+  CalendarDayCell,
+  CalendarDayChip,
+  CalendarDayDetailVM,
+  CalendarMonthGrid,
+  CalendarViewTab,
+} from '../../calendar/components/calendar-view-props';
+import { CalendarWeekView } from '../../calendar/components/calendar-week-view';
+import { SessionDetailModal } from '../../calendar/components/session-detail-modal';
 import {
   buildDayDetail,
   dedupeEvents,
@@ -39,18 +47,10 @@ import {
   type SportPresentationResolver,
   useSportPresentationResolver,
 } from '../../calendar/lib/sport-presentation';
-import { CalendarMonthView } from '../../calendar/components/calendar-month-view';
+import { SeasonsContainer } from '../../seasons/components/seasons-container';
+import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
+import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import { ProgrammingView } from './programming-view';
-import type {
-  CalendarApiSync,
-  CalendarDayCell,
-  CalendarDayChip,
-  CalendarDayDetailVM,
-  CalendarMonthGrid,
-  CalendarViewTab,
-} from '../../calendar/components/calendar-view-props';
-import { CalendarWeekView } from '../../calendar/components/calendar-week-view';
-import { SessionDetailModal } from '../../calendar/components/session-detail-modal';
 
 const MAX_CHIPS_PER_DAY = 6;
 
@@ -331,7 +331,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       setAnchorDate(new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1)));
     }
   }, [search]);
-
 
   // Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
   // identificador: hay que resolverlo contra la lista del store. La URL es la fuente de

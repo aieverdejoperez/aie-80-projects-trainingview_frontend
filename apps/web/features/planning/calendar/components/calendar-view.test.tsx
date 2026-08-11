@@ -180,4 +180,3 @@ describe('CalendarView', () => {
     expect(onCloseDayDetail).toHaveBeenCalledTimes(1);
   });
 });
-

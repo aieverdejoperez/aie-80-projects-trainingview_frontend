@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // CMP-R012.C001-CHAT-Panel — panel de conversación con SIKU AI.
@@ -14,9 +13,10 @@ import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { BrandLogo } from '@/shared/ui';
 import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
 import { diffBlocks } from '@tv/siku/tools';
-import { ArrowUp, Loader2, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { ArrowUp, Loader2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -48,7 +48,9 @@ function MessageBubble({
       <div
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-2xs font-semibold ring-2 ring-[color:var(--color-surface-muted)]',
-          isUser ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]' : 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]',
+          isUser
+            ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+            : 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]',
         )}
         aria-hidden
       >

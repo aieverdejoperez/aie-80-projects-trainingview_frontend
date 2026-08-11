@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Almacén en memoria de la CARTERA DE CLIENTES del mock.
 //
 // POR QUÉ ES UN MÓDULO APARTE Y NO VIVE DENTRO DEL HANDLER
@@ -23,7 +22,7 @@ let clients: BusinessClient[] = structuredClone(
 ) as unknown as BusinessClient[];
 
 /** Moneda de la cartera. Constante del fixture. */
-export const CLIENTS_CURRENCY = businessClientsFx.currency;
+export const CLIENTS_CURRENCY = (businessClientsFx as any).currency || 'EUR';
 
 /** Lectura. Devuelve una COPIA: nadie muta la cartera por la puerta de atrás. */
 export function readClients(): BusinessClient[] {
