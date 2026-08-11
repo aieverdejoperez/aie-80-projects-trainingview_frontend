@@ -19,6 +19,7 @@ import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import type { Coach, CoachAccess } from '../contracts/my-coaches.contract';
 import myCoachesFx from './fixtures/my-coaches.json';
+import personActivityFx from './fixtures/person-activity.json';
 
 const API = getApiBaseUrl();
 
@@ -45,6 +46,11 @@ function inDays(days: number): string {
 }
 
 type CoachFx = (typeof myCoachesFx)['coaches'][number];
+/** Una entrada del registro de actividad, tal y como la guarda el fixture. */
+type PersonActivityFx = {
+  entries: Array<{ atUtc: string } & Record<string, unknown>>;
+  hasMore: boolean;
+};
 type RequestFx = (typeof myCoachesFx)['requests'][number];
 
 /** Estado mutable de la pestaña. Parte del fixture y lo modifican las mutaciones. */
@@ -199,5 +205,27 @@ export const myCoachesHandlers = [
       });
     }
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // GET people/:personId/activity → qué ha hecho esa persona SOBRE MÍ.
+  //
+  // Es la respuesta a «¿quién hizo qué?», y hoy es un hueco de MODELO, no de pantalla:
+  // ninguna sesión, versión de plan ni métrica lleva autor (ver el contrato de al lado).
+  // El fixture es la especificación: enseña las cuatro clases de entrada que la ficha
+  // tiene que saber pintar —programar, cambiar el plan, anotar una métrica y LEER algo
+  // tuyo— porque la última es la que hoy no cuenta nadie y la que más importa cuando lo
+  // leído es tu salud.
+  //
+  // Las fechas se desplazan como el resto del fixture: «hace 2 días» tiene que seguir
+  // diciendo dos días dentro de seis meses.
+  http.get(`${API}/people/:personId/activity`, ({ params }) => {
+    const entry = (personActivityFx as Record<string, PersonActivityFx | undefined>)[
+      String(params.personId)
+    ];
+    if (!entry) return HttpResponse.json({ entries: [], hasMore: false });
+    return HttpResponse.json({
+      entries: entry.entries.map((e) => ({ ...e, atUtc: fresh(e.atUtc) })),
+      hasMore: entry.hasMore,
+    });
   }),
 ];

@@ -1,0 +1,107 @@
+{
+  "coach-ana-trail": {
+    "entries": [
+      {
+        "id": "act-ana-1",
+        "actor": {
+          "personId": "person-ana",
+          "name": "Ana Ferrández",
+          "avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
+          "kind": "coach"
+        },
+        "action": "session.created",
+        "resourceLabel": "Series 6×800 Z4 · mar 12 ago",
+        "resourceHref": null,
+        "seasonId": "season-triatlon-2026",
+        "seasonName": "Planning anual triatlón 2026",
+        "atUtc": "2026-08-10T09:12:00+00:00"
+      },
+      {
+        "id": "act-ana-2",
+        "actor": {
+          "personId": "person-ana",
+          "name": "Ana Ferrández",
+          "avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
+          "kind": "coach"
+        },
+        "action": "plan.version.activated",
+        "resourceLabel": "Bloque de carga · semana 32",
+        "resourceHref": null,
+        "seasonId": "season-triatlon-2026",
+        "seasonName": "Planning anual triatlón 2026",
+        "atUtc": "2026-08-09T18:40:00+00:00"
+      },
+      {
+        "id": "act-ana-3",
+        "actor": {
+          "personId": "person-ana",
+          "name": "Ana Ferrández",
+          "avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
+          "kind": "coach"
+        },
+        "action": "access.read",
+        "resourceLabel": "Tu peso y tu sueño de la última semana",
+        "resourceHref": null,
+        "seasonId": null,
+        "seasonName": null,
+        "atUtc": "2026-08-08T07:05:00+00:00"
+      }
+    ],
+    "hasMore": true
+  },
+  "coach-david-physio": {
+    "entries": [
+      {
+        "id": "act-david-1",
+        "actor": {
+          "personId": "person-david",
+          "name": "David Mora",
+          "avatarUrl": null,
+          "kind": "staff"
+        },
+        "action": "access.read",
+        "resourceLabel": "Tus lesiones y tu fatiga",
+        "resourceHref": null,
+        "seasonId": null,
+        "seasonName": null,
+        "atUtc": "2026-08-11T08:30:00+00:00"
+      },
+      {
+        "id": "act-david-2",
+        "actor": {
+          "personId": "person-david",
+          "name": "David Mora",
+          "avatarUrl": null,
+          "kind": "staff"
+        },
+        "action": "metric.recorded",
+        "resourceLabel": "Movilidad de cadera · 32°",
+        "resourceHref": null,
+        "seasonId": null,
+        "seasonName": null,
+        "atUtc": "2026-08-05T11:00:00+00:00"
+      }
+    ],
+    "hasMore": false
+  },
+  "coach-marc-cycling": {
+    "entries": [
+      {
+        "id": "act-marc-1",
+        "actor": {
+          "personId": "person-marc",
+          "name": "Marc Oliveras",
+          "avatarUrl": "https://cdn.trainingview.test/avatars/coach-marc.png",
+          "kind": "coach"
+        },
+        "action": "session.updated",
+        "resourceLabel": "Rodaje largo Z2 · dom 10 ago",
+        "resourceHref": null,
+        "seasonId": "season-triatlon-2026",
+        "seasonName": "Planning anual triatlón 2026",
+        "atUtc": "2026-08-04T09:05:00+00:00"
+      }
+    ],
+    "hasMore": false
+  }
+}

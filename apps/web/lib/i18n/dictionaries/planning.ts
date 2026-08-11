@@ -233,6 +233,35 @@ export type PlanningDict = {
     action_resend: string;
     action_cancel: string;
     action_reinvite: string;
+    /**
+     * Las DOS PREGUNTAS de la pantalla, una por pestaña: «a quién tengo» y «qué ve cada
+     * uno». La segunda no se puede contestar desde la primera sin abrir el modal de
+     * permisos de cada persona, una por una.
+     */
+    tabs_label: string;
+    tab_people: string;
+    tab_matrix: string;
+    /**
+     * Matriz personas × ámbitos. `health_*` va aparte del resto porque la salud es
+     * categoría especial (RGPD art. 9) y es la pregunta que trae aquí a la gente.
+     */
+    matrix: {
+      title: string;
+      subtitle: string;
+      col_person: string;
+      health_flag: string;
+      health_none: string;
+      health_some: string;
+      health_some_one: string;
+      health_pending: string;
+      yes: string;
+      no: string;
+      pending: string;
+      row_pending: string;
+      /** Etiqueta accesible de la casilla: dice a QUIÉN se le retira QUÉ. */
+      cell_revoke: string;
+      empty: string;
+    };
     invite_modal: {
       title: string;
       subtitle: string;
@@ -873,6 +902,26 @@ const es: PlanningDict = {
     action_resend: 'Reenviar',
     action_cancel: 'Cancelar',
     action_reinvite: 'Volver a invitar',
+    tabs_label: 'Vistas de Personal',
+    tab_people: 'Mi gente',
+    tab_matrix: 'Quién ve qué',
+    matrix: {
+      title: 'Qué ve cada uno de ti',
+      subtitle:
+        'Una fila por persona con relación viva. Pulsa una casilla para retirar ese permiso.',
+      col_person: 'Persona',
+      health_flag: 'Categoría especial (RGPD art. 9)',
+      health_none: 'Nadie ve tu salud',
+      health_some: '{count} personas ven tu salud',
+      health_some_one: '{count} persona ve tu salud',
+      health_pending: '{count} más la verán si aceptan',
+      yes: 'Sí',
+      no: 'No',
+      pending: 'Al aceptar',
+      row_pending: 'Invitación pendiente: aún no ve nada',
+      cell_revoke: 'Retirar «{scope}» a {name}',
+      empty: 'Nadie tiene hoy una relación viva contigo: nadie ve nada tuyo.',
+    },
     invite_modal: {
       title: 'Invitar a un coach',
       subtitle: 'Le llegará un correo. Podrás retirarle el acceso cuando quieras.',

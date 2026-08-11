@@ -4,7 +4,14 @@
 // my-coaches-view.tsx — visual PURO de planning/my-coaches (R014). Recibe
 // MyCoachesViewProps; NO importa api/ runtime (B8): sólo tipos del contrato.
 //
-// QUÉ CUENTA ESTA PANTALLA, EN ESTE ORDEN:
+// DOS PESTAÑAS, DOS PREGUNTAS. «Mi gente» contesta A QUIÉN TENGO y en qué ámbito;
+// «Quién ve qué» contesta QUÉ VE CADA UNO, que es una revisión periódica y no una
+// gestión diaria. Están separadas porque la segunda, dentro de la primera, obligaba a
+// abrir el modal de permisos de cada persona una por una para poder responder a
+// «¿quién ve mi salud?» — y agrupar por permiso en la lista principal duplicaría a la
+// gente en cuatro secciones. Una matriz no duplica a nadie.
+//
+// QUÉ CUENTA LA PRIMERA PESTAÑA, EN ESTE ORDEN:
 //   1. Lo que ESPERA UNA DECISIÓN — un coach que pide entrenarte. Va arriba del todo
 //      porque es lo único que caduca y lo único que no se puede resolver en ningún
 //      otro sitio de la app.
@@ -50,6 +57,17 @@ function plural(count: number, one: string, other: string): string {
 
 /** Umbral a partir del cual una invitación deja de ser un trámite y es un aviso. */
 const EXPIRY_WARNING_DAYS = 3;
+
+/** Las dos preguntas de la pantalla, una por pestaña. */
+type TabKey = 'people' | 'matrix';
+
+/**
+ * Los cuatro ámbitos EN ORDEN DE SENSIBILIDAD CRECIENTE, que es el mismo de
+ * `shared/permissions`: el último es el que hay que mirar dos veces. Se escriben aquí y
+ * no se importan de `api/` porque el view no toca runtime del contrato (B8).
+ */
+const MATRIX_SCOPES = ['plan', 'activities', 'metrics', 'health'] as const;
+type MatrixScope = (typeof MATRIX_SCOPES)[number];
 
 // ─── Agrupar por ÁMBITO, no por estado ──────────────────────────────────────
 //
@@ -144,6 +162,8 @@ export function MyCoachesView({
   const { all, seasons, undeclared } = groupByScope(coaches, t);
   // El historial arranca cerrado: es la prueba de por qué tu plan es como es, no gestión.
   const [pastOpen, setPastOpen] = useState(false);
+  // Se entra por «Mi gente»: la matriz es una revisión, no la tarea de cada día.
+  const [tab, setTab] = useState<TabKey>('people');
 
   const summary = [
     active.length > 0 ? plural(active.length, t.summary_active_one, t.summary_active) : null,
@@ -227,78 +247,431 @@ export function MyCoachesView({
       ) : coaches.length === 0 && requests.length === 0 ? (
         <EmptyHint>{t.empty}</EmptyHint>
       ) : (
-        <div className="flex flex-col gap-7">
-          {requests.length > 0 && (
-            <Section title={t.section_requests} count={requests.length} accent>
-              <ul className="flex flex-col gap-3">
-                {requests.map((request) => (
-                  <li key={request.id}>
-                    <RequestCard
-                      request={request}
-                      t={t}
-                      now={now}
-                      busy={pendingId === request.id}
-                      onDecide={onDecideRequest}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+        <>
+          <TabBar tab={tab} onSelect={setTab} t={t} />
 
-          {/* Todo mi entrenamiento → una sección por temporada → sin ámbito declarado.
+          {tab === 'matrix' ? (
+            <div
+              id="my-coaches-panel-matrix"
+              role="tabpanel"
+              aria-labelledby="my-coaches-tab-matrix"
+            >
+              <AccessMatrix coaches={coaches} t={t} onOpenAccess={onOpenAccess} />
+            </div>
+          ) : (
+            <div
+              id="my-coaches-panel-people"
+              role="tabpanel"
+              aria-labelledby="my-coaches-tab-people"
+              className="flex flex-col gap-7"
+            >
+              {requests.length > 0 && (
+                <Section title={t.section_requests} count={requests.length} accent>
+                  <ul className="flex flex-col gap-3">
+                    {requests.map((request) => (
+                      <li key={request.id}>
+                        <RequestCard
+                          request={request}
+                          t={t}
+                          now={now}
+                          busy={pendingId === request.id}
+                          onDecide={onDecideRequest}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {/* Todo mi entrenamiento → una sección por temporada → sin ámbito declarado.
               Ese orden va de lo más amplio a lo más acotado, que es como se pregunta:
               primero «¿quién me ve entero?» y después «¿quién toca esto». */}
-          {all && <ScopeSection group={all}>{all.coaches.map(renderCoach)}</ScopeSection>}
+              {all && <ScopeSection group={all}>{all.coaches.map(renderCoach)}</ScopeSection>}
 
-          {seasons.map((group) => (
-            <ScopeSection key={group.key} group={group}>
-              {group.coaches.map(renderCoach)}
-            </ScopeSection>
-          ))}
+              {seasons.map((group) => (
+                <ScopeSection key={group.key} group={group}>
+                  {group.coaches.map(renderCoach)}
+                </ScopeSection>
+              ))}
 
-          {/* Sección deliberadamente incómoda: es el estado por defecto de todo lo que ya
+              {/* Sección deliberadamente incómoda: es el estado por defecto de todo lo que ya
               existía (`target` es opcional y hoy nadie lo manda), y ponerle nombre propio
               convierte una deuda invisible en una lista que se puede vaciar. Esconderla
               dentro de «todo mi entrenamiento» sería el error que ya se cometió una vez. */}
-          {undeclared && (
-            <ScopeSection group={undeclared} warn>
-              {undeclared.coaches.map(renderCoach)}
-            </ScopeSection>
-          )}
-
-          {past.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <Button
-                eventId="planning.coaches.past.toggle"
-                variant="ghost"
-                size="sm"
-                aria-expanded={pastOpen}
-                onClick={() => setPastOpen((open) => !open)}
-                className="h-auto w-fit gap-2 p-0 normal-case"
-              >
-                <Icon name={pastOpen ? 'chevron-down' : 'chevron-right'} size={14} aria-hidden />
-                <Text as="span" size="sm" weight="semibold" tone="muted">
-                  {t.scope_past}
-                </Text>
-                <Text as="span" size="xs" weight="semibold" tone="faint" className="tabular-nums">
-                  {past.length}
-                </Text>
-              </Button>
-              {pastOpen && (
-                <ul className="flex flex-col gap-2">
-                  {past.map((coach) => (
-                    <li key={coach.id}>
-                      <PastCoachRow coach={coach} t={t} onReinvite={() => onInvite(coach)} />
-                    </li>
-                  ))}
-                </ul>
+              {undeclared && (
+                <ScopeSection group={undeclared} warn>
+                  {undeclared.coaches.map(renderCoach)}
+                </ScopeSection>
               )}
-            </section>
+
+              {past.length > 0 && (
+                <section className="flex flex-col gap-3">
+                  <Button
+                    eventId="planning.coaches.past.toggle"
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={pastOpen}
+                    onClick={() => setPastOpen((open) => !open)}
+                    className="h-auto w-fit gap-2 p-0 normal-case"
+                  >
+                    <Icon
+                      name={pastOpen ? 'chevron-down' : 'chevron-right'}
+                      size={14}
+                      aria-hidden
+                    />
+                    <Text as="span" size="sm" weight="semibold" tone="muted">
+                      {t.scope_past}
+                    </Text>
+                    <Text
+                      as="span"
+                      size="xs"
+                      weight="semibold"
+                      tone="faint"
+                      className="tabular-nums"
+                    >
+                      {past.length}
+                    </Text>
+                  </Button>
+                  {pastOpen && (
+                    <ul className="flex flex-col gap-2">
+                      {past.map((coach) => (
+                        <li key={coach.id}>
+                          <PastCoachRow coach={coach} t={t} onReinvite={() => onInvite(coach)} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
     </div>
+  );
+}
+
+// ─── Pestañas ────────────────────────────────────────────────────────────────
+
+/**
+ * Dos pestañas y no dos rutas: es la MISMA gente mirada de dos maneras, y sacar la matriz
+ * a otra pantalla obligaría a volver atrás cada vez que hiciera falta saber quién es una
+ * de las filas.
+ *
+ * La pestaña activa se marca con fondo y peso, nunca con el lima de la marca: aquí el
+ * único color de dato es el del deporte, y un acento en la pestaña competiría con él por
+ * la misma atención.
+ */
+function TabBar({
+  tab,
+  onSelect,
+  t,
+}: {
+  tab: TabKey;
+  onSelect: (tab: TabKey) => void;
+  t: Dict;
+}) {
+  const tabs: Array<{ key: TabKey; label: string }> = [
+    { key: 'people', label: t.tab_people },
+    { key: 'matrix', label: t.tab_matrix },
+  ];
+
+  return (
+    <div
+      role="tablist"
+      aria-label={t.tabs_label}
+      className="flex w-fit items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-inset)] p-1"
+    >
+      {tabs.map((item) => {
+        const selected = item.key === tab;
+        return (
+          <Button
+            key={item.key}
+            id={`my-coaches-tab-${item.key}`}
+            role="tab"
+            aria-selected={selected}
+            aria-controls={`my-coaches-panel-${item.key}`}
+            eventId="planning.coaches.tab.select"
+            eventProps={{ tab: item.key }}
+            variant="ghost"
+            size="sm"
+            onClick={() => onSelect(item.key)}
+            className={cn(
+              'normal-case',
+              selected
+                ? 'bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]'
+                : 'text-[color:var(--color-text-muted)]',
+            )}
+          >
+            {item.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Quién ve qué ────────────────────────────────────────────────────────────
+
+/**
+ * MATRIZ personas × ámbitos. Contesta de un vistazo lo que hasta ahora exigía abrir el
+ * modal de permisos de cada persona, una por una: «¿QUIÉN VE MI SALUD?».
+ *
+ * Tres decisiones la sostienen:
+ *
+ *  · La salud NO es una columna más. Es categoría especial (RGPD art. 9,
+ *    `SENSITIVE_SCOPES`), va marcada y lleva su propio recuento arriba CON NOMBRES: si
+ *    para contar quién ve tu peso y tu sueño hay que recorrer la tabla, la tabla no ha
+ *    contestado.
+ *  · Cada casilla dice SÍ o NO con palabra e icono, nunca sólo con un color. Un permiso
+ *    leído de un tinte se pierde para quien no distingue ese tinte, y ésta es justamente
+ *    la pantalla donde menos se puede perder.
+ *  · Retirar no estrena mutación: la casilla abre el MISMO modal de permisos que el botón
+ *    de la ficha. Un solo sitio donde se consiente, dos caminos hasta él.
+ */
+function AccessMatrix({
+  coaches,
+  t,
+  onOpenAccess,
+}: {
+  coaches: Coach[];
+  t: Dict;
+  onOpenAccess: (coachId: string) => void;
+}) {
+  // Sólo relación VIVA. Lo que "vería" quien ya se fue no es un permiso vigente sino
+  // historial, y en una tabla de consentimiento actual sólo puede confundir.
+  const people = coaches.filter((c) => c.relationship !== 'past');
+
+  const labels: Record<MatrixScope, string> = {
+    plan: t.access_plan,
+    activities: t.access_activities,
+    metrics: t.access_metrics,
+    health: t.access_health,
+  };
+
+  // Una invitación pendiente lleva el acceso que se le OFRECE, no el que ya tiene.
+  // Sumarla al recuento contestaría mal justo la pregunta que trae aquí a la gente, así
+  // que va en su propia frase — y su casilla dice «al aceptar» en vez de «sí».
+  const seeHealth = people.filter((c) => c.relationship === 'active' && c.access.health);
+  const willSeeHealth = people.filter((c) => c.relationship === 'invited' && c.access.health);
+
+  if (people.length === 0) return <EmptyHint>{t.matrix.empty}</EmptyHint>;
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-0.5">
+        <Text as="h3" size="sm" weight="semibold" tone="strong">
+          {t.matrix.title}
+        </Text>
+        <Text as="p" size="xs" tone="faint">
+          {t.matrix.subtitle}
+        </Text>
+      </div>
+
+      {/* El titular de la pantalla, antes de la tabla: quién ve tu salud, por su nombre.
+          Va arriba y no como pie porque es la razón por la que se abre esta pestaña. */}
+      <div className="flex max-w-[880px] flex-col gap-1 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-inset)] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Icon name="shield" size={14} aria-hidden />
+          <Text as="p" size="sm" weight="semibold" tone="strong">
+            {seeHealth.length === 0
+              ? t.matrix.health_none
+              : plural(seeHealth.length, t.matrix.health_some_one, t.matrix.health_some)}
+          </Text>
+          {seeHealth.length > 0 && (
+            <Text as="span" size="sm" tone="muted">
+              {seeHealth.map((coach) => coach.name).join(' · ')}
+            </Text>
+          )}
+        </div>
+        <Text as="p" size="xs" tone="faint">
+          {willSeeHealth.length > 0
+            ? `${t.matrix.health_flag} · ${interpolate(t.matrix.health_pending, {
+                count: willSeeHealth.length,
+              })}`
+            : t.matrix.health_flag}
+        </Text>
+      </div>
+
+      {/* La tabla se desplaza sola en pantalla estrecha: partirla en tarjetas devolvería
+          la lectura persona a persona, que es exactamente lo que la matriz viene a evitar.
+          Y se le pone TECHO de ancho: estirada a toda la pantalla, el nombre queda a medio
+          metro de sus casillas y recorrer una fila deja de ser un vistazo. */}
+      <div className="-mx-1 max-w-[880px] overflow-x-auto px-1">
+        <table className="w-full min-w-[560px] border-collapse">
+          <caption className="sr-only">{t.matrix.subtitle}</caption>
+          <thead>
+            <tr className="border-[color:var(--color-border-soft)] border-b">
+              <th scope="col" className="px-3 py-2 text-left">
+                <Text
+                  as="span"
+                  size="xs"
+                  weight="semibold"
+                  tone="faint"
+                  className="uppercase tracking-wide"
+                >
+                  {t.matrix.col_person}
+                </Text>
+              </th>
+              {MATRIX_SCOPES.map((scope) => (
+                <th
+                  key={scope}
+                  scope="col"
+                  className={cn(
+                    'px-2 py-2',
+                    // La columna sensible se distingue por un fondo propio y un icono, no
+                    // por un color de alarma: no está mal concedida, está sujeta a otras
+                    // reglas.
+                    scope === 'health' &&
+                      'rounded-t-[var(--radius-md)] bg-[color:var(--color-surface-inset)]',
+                  )}
+                >
+                  <span className="flex items-center justify-center gap-1.5">
+                    {scope === 'health' && <Icon name="shield" size={12} aria-hidden />}
+                    <Text
+                      as="span"
+                      size="xs"
+                      weight="semibold"
+                      tone={scope === 'health' ? 'strong' : 'faint'}
+                      className="uppercase tracking-wide"
+                    >
+                      {labels[scope]}
+                    </Text>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {people.map((coach) => (
+              <MatrixRow
+                key={coach.id}
+                coach={coach}
+                labels={labels}
+                t={t}
+                onOpenAccess={onOpenAccess}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function MatrixRow({
+  coach,
+  labels,
+  t,
+  onOpenAccess,
+}: {
+  coach: Coach;
+  labels: Record<MatrixScope, string>;
+  t: Dict;
+  onOpenAccess: (coachId: string) => void;
+}) {
+  const pending = coach.relationship === 'invited';
+  // Bajo el nombre, QUÉ ES esta persona —del vocabulario cerrado— porque una fila sin
+  // papel obliga a recordar de memoria a quién se le está mirando el permiso. En una
+  // invitación pendiente manda decir que aún no ve nada.
+  const subtitle = pending
+    ? t.matrix.row_pending
+    : coach.professionalKind
+      ? t.invite_modal.kind_options[coach.professionalKind]
+      : (coach.role ?? null);
+
+  return (
+    <tr className="group border-[color:var(--color-border-soft)] border-b last:border-b-0">
+      <th scope="row" className="px-3 py-2 text-left font-normal">
+        <span className="flex items-center gap-2.5">
+          <Avatar name={coach.name} avatarUrl={coach.avatarUrl ?? undefined} size={28} />
+          <span className="flex min-w-0 flex-col">
+            <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
+              {coach.name}
+            </Text>
+            {subtitle && (
+              <Text as="span" size="xs" tone="faint" truncate>
+                {subtitle}
+              </Text>
+            )}
+          </span>
+        </span>
+      </th>
+      {MATRIX_SCOPES.map((scope) => (
+        <td
+          key={scope}
+          className={cn(
+            'px-2 py-2 text-center',
+            // La banda de la columna sensible se cierra en la última fila: si no, parece
+            // cortada y el fondo deja de leerse como una sola columna.
+            scope === 'health' &&
+              'bg-[color:var(--color-surface-inset)] group-last:rounded-b-[var(--radius-md)]',
+          )}
+        >
+          <MatrixCell
+            granted={coach.access[scope]}
+            pending={pending}
+            scope={scope}
+            label={labels[scope]}
+            coach={coach}
+            t={t}
+            onOpenAccess={onOpenAccess}
+          />
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+/**
+ * La casilla. Concedida es un BOTÓN —el permiso se retira desde donde se ve, sin buscar
+ * la fila en la otra pestaña—; retirada es texto plano, porque conceder desde una tabla,
+ * sin la frase que explica qué implica cada ámbito, es demasiado barato para lo que
+ * cuesta deshacerlo. Para eso está el modal, que sí lo explica.
+ */
+function MatrixCell({
+  granted,
+  pending,
+  scope,
+  label,
+  coach,
+  t,
+  onOpenAccess,
+}: {
+  granted: boolean;
+  pending: boolean;
+  scope: MatrixScope;
+  label: string;
+  coach: Coach;
+  t: Dict;
+  onOpenAccess: (coachId: string) => void;
+}) {
+  if (!granted) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <Icon name="x" size={12} aria-hidden className="text-[color:var(--color-text-faint)]" />
+        <Text as="span" size="xs" tone="faint">
+          {t.matrix.no}
+        </Text>
+      </span>
+    );
+  }
+
+  return (
+    <Button
+      eventId="planning.coaches.matrix.cell.open"
+      eventProps={{ coachId: coach.id, scope }}
+      variant="ghost"
+      size="sm"
+      aria-label={interpolate(t.matrix.cell_revoke, { scope: label, name: coach.name })}
+      onClick={() => onOpenAccess(coach.id)}
+      className="h-auto gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 normal-case"
+    >
+      <Icon name={pending ? 'clock' : 'check'} size={12} aria-hidden />
+      <Text as="span" size="xs" weight="semibold" tone="strong">
+        {pending ? t.matrix.pending : t.matrix.yes}
+      </Text>
+    </Button>
   );
 }
 

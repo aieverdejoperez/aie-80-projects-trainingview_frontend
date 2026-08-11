@@ -1321,6 +1321,17 @@ export const Events = {
     category: 'analytics',
     description: 'Athlete retried loading the coaches list after an error (R014).',
   },
+  'planning.coaches.tab.select': {
+    category: 'analytics',
+    description: 'Athlete switched between "my people" and the who-sees-what matrix (R014).',
+    props: { tab: ['people', 'matrix'] },
+  },
+  'planning.coaches.matrix.cell.open': {
+    category: 'analytics',
+    description:
+      'Athlete opened the permissions of a coach from a cell of the who-sees-what matrix (R014).',
+    props: { scope: ['plan', 'activities', 'metrics', 'health'] },
+  },
   'planning.team.invite': {
     category: 'analytics',
     description: 'User invited a team member.',
