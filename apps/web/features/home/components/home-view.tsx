@@ -401,6 +401,7 @@ function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
 // Los cinco datos siguen todos: valor, unidad, tendencia, progreso y pie.
 
 function KpiStrip({ stats }: { stats: HomeStat[] }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
     // EL RECUADRO VA FUERA, Y LO QUE SE DESLIZA VA DENTRO.
     //
@@ -412,7 +413,7 @@ function KpiStrip({ stats }: { stats: HomeStat[] }) {
     <section
       className="mt-4 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]"
       // Se rotula para que un lector de pantalla diga qué es esta banda antes de recorrerla.
-      aria-label="Indicadores"
+      aria-label={t.stats_label}
     >
       <div className="flex min-w-full overflow-x-auto">
         {stats.map((stat, i) => (
