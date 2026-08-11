@@ -39,6 +39,7 @@
     "snapshot-revert:audit": "node scripts/audit-snapshot-revert.mjs",
     "view-authoring:audit": "node scripts/audit-view-authoring.mjs",
     "design-drift": "node scripts/audit-design-drift.mjs",
+    "sync:check": "node scripts/check-sync.mjs",
     "ink:audit": "node scripts/audit-ink-on-color.mjs",
     "dialogs:audit": "node scripts/audit-native-dialogs.mjs",
     "routes:gen": "node scripts/route-gen.mjs",
