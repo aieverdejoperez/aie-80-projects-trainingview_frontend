@@ -32,12 +32,18 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import type {
+  TeamActorRef,
+  TeamMemberAction,
+  TeamMemberChange,
+} from '../contracts/member-activity.contract';
+import type {
   TeamMember,
   TeamPermission,
   TeamScope,
   TeamSeasonRef,
   TeamTask,
 } from '../contracts/my-team.contract';
+import memberActivityFx from './fixtures/member-activity.json';
 import myTeamFx from './fixtures/my-team.json';
 
 const API = getApiBaseUrl();
@@ -66,7 +72,40 @@ type MemberFx = (typeof myTeamFx)['members'][number];
 
 const state = {
   members: myTeamFx.members.map((m) => ({ ...m })) as MemberFx[],
+  /**
+   * A QUÉ TEMPORADA se invitó a cada persona, por id de miembro.
+   *
+   * EL FALLO QUE ARREGLA. El `scope` de la invitación viajaba desde el modal, llegaba
+   * aquí… y sólo se usaba para construir la respuesta del POST. El miembro se guardaba
+   * SIN temporada, así que **alguien invitado a la temporada A aparecía en el roster de
+   * la temporada B**: exactamente la mentira que `TeamScope` existe para impedir, y en la
+   * pantalla cuyo subtítulo dice "quién trabaja en ESTA temporada".
+   *
+   * Va en un mapa aparte y no dentro del miembro a propósito: `TeamMemberSchema` es
+   * `.strict()` y un campo de más tumbaría el parseo del cliente. Es dato del servidor
+   * —el ámbito de la pertenencia—, no del miembro que se serializa.
+   *
+   * ⚠️ BACKEND: los miembros del fixture no tienen entrada aquí y eso significa "de todo
+   * el equipo, en cualquier temporada", que es el comportamiento antiguo. El día que la
+   * pertenencia tenga ámbito de verdad, la respuesta tendrá que decir de dónde sale cada
+   * persona en vez de dejarlo implícito en su ausencia.
+   */
+  scopeByMemberId: {} as Record<string, TeamScope | undefined>,
 };
+
+/**
+ * ¿Esta persona trabaja en la temporada que se está pidiendo?
+ *
+ * Sin `?season` no hay nada que filtrar: la pregunta "quién está en mi equipo" sin
+ * temporada se contesta con todo el equipo. Y quien no tiene ámbito registrado sale
+ * siempre, porque su pertenencia no está acotada a ninguna temporada.
+ */
+function belongsToSeason(memberId: string, season: TeamSeasonRef | null): boolean {
+  if (!season) return true;
+  const scope = state.scopeByMemberId[memberId];
+  if (!scope || scope.kind !== 'season') return true;
+  return scope.seasonId === season.id;
+}
 
 // ─── La temporada de la petición ────────────────────────────────────────────
 
@@ -193,6 +232,33 @@ function serialize(member: MemberFx, season: TeamSeasonRef | null): TeamMember {
   } as TeamMember;
 }
 
+// ─── El registro de lo que ha hecho cada uno ────────────────────────────────
+
+/**
+ * Lo que el fixture declara de una entrada. `scope` es una PALABRA —`'season'` o
+ * `'team'`— y no el objeto entero: quién es la temporada lo decide la petición, no el
+ * JSON. Escribirlo en el fixture sería volver a servir la temporada de demo bajo el
+ * título de la que estés mirando, que es el error que `TeamScope` existe para impedir.
+ */
+interface ActivityEntryFx {
+  id: string;
+  actor: { personId: string; name: string; avatarUrl?: string; kind: TeamActorRef['kind'] };
+  action: TeamMemberAction;
+  resourceLabel: string;
+  scope: 'season' | 'team';
+  atUtc: string;
+}
+
+interface ActivityFx {
+  hasMore: boolean;
+  entries: ActivityEntryFx[];
+}
+
+/** Lo que cabe en un desplegable sin convertirlo en una auditoría. */
+const ACTIVITY_LIMIT = 20;
+
+const activityFixture = memberActivityFx as Record<string, ActivityFx | undefined>;
+
 export const myTeamHandlers = [
   // GET planning/my-team?season={slug} → { members, teamName?, season } (FRONTEND-FIRST).
   http.get(`${API}/planning/my-team`, ({ request }) => {
@@ -200,7 +266,58 @@ export const myTeamHandlers = [
     return HttpResponse.json({
       teamName: myTeamFx.teamName,
       season,
-      members: state.members.map((m) => serialize(m, season)),
+      // FILTRADO POR TEMPORADA. Antes salían todos: invitar a alguien a la temporada A y
+      // cambiar a la B lo seguía enseñando allí, bajo un subtítulo que dice "quién
+      // trabaja en ESTA temporada". Ver `belongsToSeason`.
+      members: state.members
+        .filter((m) => belongsToSeason(m.id, season))
+        .map((m) => serialize(m, season)),
+    });
+  }),
+
+  // GET planning/my-team/members/:memberId/activity → qué ha hecho esa persona.
+  //
+  // Es un hueco de MODELO, no de pantalla: hoy ninguna sesión, versión de plan ni métrica
+  // guarda quién la tocó (ver el contrato de al lado). El fixture ES la especificación de
+  // lo que el backend tendrá que registrar, y enseña las clases que la pantalla tiene que
+  // saber pintar —programar, cambiar, borrar, activar el plan, anotar y LEER—, porque la
+  // última es la que hoy no cuenta nadie.
+  //
+  // Quien NO está en el fixture devuelve lista vacía, y eso NO es "no ha hecho nada": la
+  // pantalla lo rotula como falta de registro. Un 404 aquí obligaría a la pantalla a
+  // tratar como error algo que es el estado normal de casi todo el mundo.
+  //
+  // Y el ámbito se sella con la temporada REALMENTE pedida, igual que las tareas: sin
+  // `?season` no se puede afirmar de qué temporada es nada, así que sólo salen las
+  // entradas que no cuelgan de ninguna.
+  http.get(`${API}/planning/my-team/members/:memberId/activity`, ({ params, request }) => {
+    const memberId = String(params.memberId);
+    const season = resolveSeason(request.url);
+    const limitParam = Number(new URL(request.url).searchParams.get('limit'));
+    const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : ACTIVITY_LIMIT;
+
+    const fx = activityFixture[memberId];
+    if (!fx) return HttpResponse.json({ memberId, entries: [], hasMore: false });
+
+    const entries: TeamMemberChange[] = fx.entries
+      .filter((entry) => entry.scope === 'team' || season !== null)
+      .map((entry) => ({
+        id: entry.id,
+        actor: { avatarUrl: null, ...entry.actor },
+        action: entry.action,
+        resourceLabel: entry.resourceLabel,
+        // Hoy SIEMPRE null: los destinos son caminos de servidor, sin locale, y la
+        // pantalla no puede pintarlos como enlace sin pasar por los builders (B9).
+        resourceHref: null,
+        scope: entry.scope === 'team' || !season ? TEAM_SCOPE : seasonScope(season),
+        atUtc: fresh(entry.atUtc),
+      }));
+
+    const page = entries.slice(0, limit);
+    return HttpResponse.json({
+      memberId,
+      entries: page,
+      hasMore: page.length < entries.length || fx.hasMore,
     });
   }),
 
@@ -253,6 +370,10 @@ export const myTeamHandlers = [
             };
 
     state.members = [...state.members, invited as unknown as MemberFx];
+    // EL ÁMBITO SE GUARDA, no sólo se contesta. Era el agujero: el `scope` llegaba, se
+    // usaba para componer la respuesta y se tiraba, así que el siguiente `GET` de
+    // CUALQUIER temporada devolvía igualmente a esta persona.
+    if (body.scope) state.scopeByMemberId[common.id] = body.scope;
     // La invitación ya viaja ligada a una temporada (`scope`): la respuesta la contesta
     // con ese mismo ámbito y no con el del fixture.
     const season =
@@ -288,6 +409,9 @@ export const myTeamHandlers = [
     const exists = state.members.some((m) => m.id === params.memberId);
     if (!exists) return new HttpResponse(null, { status: 404 });
     state.members = state.members.filter((m) => m.id !== params.memberId);
+    // El ámbito muere con la pertenencia: dejarlo colgando haría que un id reutilizado
+    // heredara la temporada de quien estuvo antes.
+    delete state.scopeByMemberId[String(params.memberId)];
     return new HttpResponse(null, { status: 204 });
   }),
 ];

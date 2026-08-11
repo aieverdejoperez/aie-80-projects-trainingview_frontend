@@ -26,6 +26,7 @@ import {
   useMyTeamQuery,
   useRemoveTeamMemberMutation,
   useResendTeamInviteMutation,
+  useTeamMemberActivityQueries,
   useUpdateTeamPermissionMutation,
 } from '../api/queries';
 import { InviteMemberModal } from './invite-member-modal';
@@ -48,6 +49,18 @@ export function MyTeamContainer() {
   // Varios a la vez: comparar a dos atletas es justo para lo que se abre esto, y un
   // acordeón que cierra al abrir el siguiente obliga a ir y volver.
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
+
+  /**
+   * EL REGISTRO SE PIDE AL DESPLEGAR, no al entrar. `Array.from` sobre el conjunto de
+   * abiertos: con nadie desplegado la lista va vacía y no sale ni una petición, que es
+   * exactamente lo que tiene que pasar en la carga de la pantalla.
+   *
+   * `useMemo` sobre `expandedIds` y no sobre el `Set` recién construido: el conjunto sólo
+   * cambia de identidad cuando alguien abre o cierra, así que la lista de claves de query
+   * es estable entre renders y no dispara refetch por un re-render cualquiera.
+   */
+  const expandedList = useMemo(() => Array.from(expandedIds), [expandedIds]);
+  const activity = useTeamMemberActivityQueries(expandedList, seasonSlug);
 
   const invite = useInviteTeamMemberMutation();
   const resend = useResendTeamInviteMutation();
@@ -126,7 +139,9 @@ export function MyTeamContainer() {
         calendarHref={calendarHref}
         pendingId={pendingId}
         expandedIds={expandedIds}
+        activityByMember={activity.byMember}
         onToggleMember={handleToggleMember}
+        onRetryActivity={activity.retry}
         onRetry={() => refetch()}
         onInvite={() => setInviteOpen(true)}
         onResendInvite={handleResend}

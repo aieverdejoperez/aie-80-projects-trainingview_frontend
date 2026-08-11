@@ -489,6 +489,45 @@ export type PlanningDict = {
       needs_plan_access: string;
       needs_plan_access_hint: string;
     };
+    /**
+     * QUÉ HA HECHO cada persona del equipo (el registro del desplegable).
+     *
+     * `empty_*` NO puede ser un «sin actividad»: eso diría que esa persona no ha hecho
+     * nada, y lo que pasa es otra cosa —las sesiones, las versiones del plan y las
+     * métricas todavía no guardan quién las tocó—. Es un hueco de MODELO y el sitio
+     * donde se nota es justo éste. Mismo criterio que `my_coaches.person_panel`.
+     *
+     * `empty_invited_*` es el OTRO vacío, y sí tiene productor: quien no ha aceptado la
+     * invitación no ha podido hacer nada todavía, y eso se puede afirmar mirando su
+     * `status`. Meterlo en el mismo cajón que la falta de registro sería excusar con un
+     * hueco de backend algo que sí sabemos.
+     */
+    activity: {
+      title: string;
+      subtitle: string;
+      error: string;
+      /** "Se enseñan las {count} últimas. Hay más." */
+      more: string;
+      empty_title: string;
+      /** Recibe {name}. */
+      empty_body: string;
+      empty_invited_title: string;
+      /** Recibe {name}. */
+      empty_invited_body: string;
+      read_flag: string;
+      /** Marca de la entrada que NO cuelga de la temporada que estás mirando. */
+      scope_team: string;
+      action_session_created: string;
+      action_session_updated: string;
+      action_session_deleted: string;
+      action_plan_activated: string;
+      action_metric_recorded: string;
+      action_read: string;
+      actor_siku: string;
+      actor_system: string;
+    };
+    /** Etiqueta del disparador que cubre la tarjeta entera: "{name} · {work}". */
+    toggle_aria: string;
     invite_modal: {
       title: string;
       subtitle: string;
@@ -1222,6 +1261,30 @@ const es: PlanningDict = {
       needs_plan_access: 'Sólo puede leer el plan',
       needs_plan_access_hint: 'Para programar sesiones necesita permiso de edición.',
     },
+    activity: {
+      title: 'Qué ha hecho',
+      subtitle:
+        'Lo que ha tocado y lo que ha mirado, de lo más reciente a lo más antiguo. Una lectura no cambió nada: lo consultó.',
+      error: 'No se pudo cargar lo que ha hecho. Reintenta en unos segundos.',
+      more: 'Se enseñan las {count} últimas. Hay más.',
+      empty_title: 'Aquí no falta actividad: falta el registro',
+      empty_body:
+        'Las sesiones, las versiones del plan y las métricas todavía no guardan quién las tocó, así que no hay de dónde contarlo. No significa que {name} no haya hecho nada.',
+      empty_invited_title: 'Todavía no ha entrado',
+      empty_invited_body:
+        '{name} no ha aceptado la invitación, así que aún no ha podido tocar nada del equipo.',
+      read_flag: 'Lectura',
+      scope_team: 'Fuera de esta temporada',
+      action_session_created: 'Programó',
+      action_session_updated: 'Cambió',
+      action_session_deleted: 'Borró',
+      action_plan_activated: 'Activó',
+      action_metric_recorded: 'Anotó',
+      action_read: 'Miró',
+      actor_siku: 'Lo hizo el asistente, no esta persona',
+      actor_system: 'Lo hizo el sistema, no esta persona',
+    },
+    toggle_aria: '{name} · {work}',
     invite_modal: {
       title: 'Invitar al equipo',
       subtitle: 'Le llegará un correo con el acceso al equipo de esta temporada.',

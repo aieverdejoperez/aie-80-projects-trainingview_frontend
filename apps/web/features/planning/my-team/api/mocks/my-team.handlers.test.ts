@@ -23,7 +23,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const server = setupServer();
 
 type TeamContract = typeof import('../contracts/my-team.contract');
+type ActivityContract = typeof import('../contracts/member-activity.contract');
 let team: TeamContract;
+let activity: ActivityContract;
 
 const SLUG = 'planning-anual-triatlon-2026-ample1';
 
@@ -31,6 +33,7 @@ beforeAll(async () => {
   process.env.NEXT_PUBLIC_API_BASE_URL = 'http://localhost/api/v1';
   const { myTeamHandlers } = await import('./my-team.handlers');
   team = await import('../contracts/my-team.contract');
+  activity = await import('../contracts/member-activity.contract');
   server.use(...myTeamHandlers);
   server.listen({ onUnhandledRequest: 'error' });
 });
@@ -118,5 +121,143 @@ describe('planning/my-team · el roster de UNA temporada', () => {
     const after = await team.getMyTeam(SLUG);
     const updated = after.members.find((m) => m.id === target?.id);
     expect(updated?.tasks.some((t) => t.kind === 'needs_plan_access')).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EL REGISTRO DE UN MIEMBRO — qué ha hecho, y sobre qué temporada
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Misma doctrina que arriba: el ámbito viaja DENTRO de cada entrada y se sella con la
+// temporada realmente pedida. Y quien no tiene registro devuelve lista vacía en vez de
+// 404: no tener registro es el estado normal de casi todo el mundo hoy, no un error.
+
+describe('planning/my-team · qué ha hecho cada miembro', () => {
+  it('devuelve entradas legibles y cada una dice de qué temporada es', async () => {
+    const response = await activity.getTeamMemberActivity('tm-assistant-elena', {
+      seasonSlug: SLUG,
+    });
+
+    expect(() => activity.TeamMemberActivityResponseSchema.parse(response)).not.toThrow();
+    expect(response.memberId).toBe('tm-assistant-elena');
+    // Sin esto el resto del test pasa en vacío.
+    expect(response.entries.length).toBeGreaterThan(0);
+
+    for (const entry of response.entries) {
+      // La fila se lee sin resolver ningún id contra otra petición.
+      expect(entry.resourceLabel.length).toBeGreaterThan(0);
+      if (entry.scope.kind === 'season') {
+        expect(entry.scope.seasonId).toBe('season-triatlon-2026');
+        expect(entry.scope.seasonName).toBe('Planning anual triatlón 2026');
+      }
+    }
+  });
+
+  it('CONTROL · sin temporada no se afirma que nada sea de una temporada', async () => {
+    const withSeason = await activity.getTeamMemberActivity('tm-assistant-elena', {
+      seasonSlug: SLUG,
+    });
+    const without = await activity.getTeamMemberActivity('tm-assistant-elena');
+
+    const seasonEntries = (r: typeof without) =>
+      r.entries.filter((entry) => entry.scope.kind === 'season');
+
+    // El caso que TIENE que moverse: si estas dos cifras fueran iguales, el parámetro
+    // `season` no estaría haciendo nada y este bloque mediría el aire.
+    expect(seasonEntries(withSeason).length).toBeGreaterThan(0);
+    expect(seasonEntries(without)).toHaveLength(0);
+  });
+
+  it('otra temporada, otro ámbito: el fixture no cuela su temporada de demo', async () => {
+    const other = await activity.getTeamMemberActivity('tm-assistant-elena', {
+      seasonSlug: 'temporada-de-fuerza-zz9k1p',
+    });
+
+    for (const entry of other.entries) {
+      if (entry.scope.kind === 'season') expect(entry.scope.seasonId).toBe('season-zz9k1p');
+    }
+  });
+
+  it('quien no tiene registro devuelve lista vacía, no 404', async () => {
+    const response = await activity.getTeamMemberActivity('tm-staff-physio', {
+      seasonSlug: SLUG,
+    });
+    expect(response.entries).toHaveLength(0);
+    expect(response.hasMore).toBe(false);
+  });
+
+  it('el límite recorta y lo DICE (`hasMore`), en vez de mentir con la lista corta', async () => {
+    const response = await activity.getTeamMemberActivity('tm-assistant-elena', {
+      seasonSlug: SLUG,
+      limit: 1,
+    });
+    expect(response.entries).toHaveLength(1);
+    expect(response.hasMore).toBe(true);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EL ÁMBITO DE LA INVITACIÓN SE GUARDA, no sólo se contesta.
+//
+// El fallo que cierra: el modal mandaba `scope` con la temporada, el handler lo usaba
+// para componer la respuesta del POST y lo tiraba. El miembro quedaba guardado SIN
+// temporada, así que un invitado a la temporada A salía en el roster de la B — bajo un
+// subtítulo que dice "quién trabaja en ESTA temporada".
+//
+// El CONTROL del bloque es el último caso: los miembros del fixture NO tienen ámbito y
+// tienen que salir en las dos temporadas. Si el filtro se pasara de listo y los quitara,
+// ese caso se pone rojo y avisa de que el arreglo rompió el roster de siempre.
+// ─────────────────────────────────────────────────────────────────────────────
+describe('planning/my-team · la invitación queda ligada a SU temporada', () => {
+  const OTRA_SLUG = 'temporada-de-invierno-zzz999';
+
+  it('quien se invita a una temporada NO aparece en el roster de otra', async () => {
+    const destino = await team.getMyTeam(SLUG);
+    expect(destino.season).not.toBeNull();
+    if (!destino.season) return;
+
+    const invited = await team.inviteTeamMember({
+      email: 'nuevo.fisio@trainingview.test',
+      role: 'staff',
+      sports: [],
+      specialty: 'Podólogo',
+      scope: {
+        kind: 'season',
+        seasonId: destino.season.id,
+        seasonName: destino.season.name,
+      },
+    });
+
+    const enSuTemporada = await team.getMyTeam(SLUG);
+    expect(enSuTemporada.members.some((m) => m.id === invited.id)).toBe(true);
+
+    const enOtraTemporada = await team.getMyTeam(OTRA_SLUG);
+    expect(enOtraTemporada.members.some((m) => m.id === invited.id)).toBe(false);
+
+    await team.removeTeamMember(invited.id);
+  });
+
+  it('una invitación de ámbito `team` sale en cualquier temporada', async () => {
+    const invited = await team.inviteTeamMember({
+      email: 'coordinador@trainingview.test',
+      role: 'staff',
+      sports: [],
+      specialty: 'Coordinador',
+      scope: { kind: 'team', seasonId: null, seasonName: null },
+    });
+
+    for (const slug of [SLUG, OTRA_SLUG]) {
+      const roster = await team.getMyTeam(slug);
+      expect(roster.members.some((m) => m.id === invited.id)).toBe(true);
+    }
+
+    await team.removeTeamMember(invited.id);
+  });
+
+  it('CONTROL — los miembros de siempre siguen saliendo en las dos temporadas', async () => {
+    const aqui = await team.getMyTeam(SLUG);
+    const alla = await team.getMyTeam(OTRA_SLUG);
+    expect(aqui.members.length).toBeGreaterThan(0);
+    expect(alla.members.map((m) => m.id).sort()).toEqual(aqui.members.map((m) => m.id).sort());
   });
 });
