@@ -70,7 +70,9 @@ export function MicroDayBoard({
         id: discipline.id,
         label: discipline.name,
         sportName: sport?.name ?? 'Deporte',
-        color: sport?.colorHex ?? '#888888',
+        // Un deporte sin color en el catálogo cae al gris del tema, no a un hex a mano:
+        // en oscuro un #888888 fijo se queda flotando sobre el fondo.
+        color: sport?.colorHex ?? 'var(--color-text-faint)',
       };
     });
 
@@ -421,7 +423,14 @@ function SessionZonePicker({
         };
       }
     } else if (totalMin > 0) {
-      newZones.push({ zone: code as any, minutes: totalMin, distance_km: undefined });
+      // `code` viene de la lista de zonas que pinta este mismo componente, así que es
+      // una zona válida; el estrechamiento se escribe con el tipo del contrato y no con
+      // `any`, que apagaría la comprobación de las otras dos propiedades del objeto.
+      newZones.push({
+        zone: code as NonNullable<Session['zones']>[number]['zone'],
+        minutes: totalMin,
+        distance_km: undefined,
+      });
     }
 
     onChange(newZones);

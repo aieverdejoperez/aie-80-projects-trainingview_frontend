@@ -37,6 +37,7 @@ import type {
   CalendarViewProps,
   CalendarViewTab,
 } from '../../calendar/components/calendar-view-props';
+import type { ProgrammingViewProps } from './programming-view-props';
 
 const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   alta: 'danger',
@@ -44,7 +45,7 @@ const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   baja: 'neutral',
 };
 
-export function ProgrammingView(props: CalendarViewProps) {
+export function ProgrammingView(props: ProgrammingViewProps) {
   const {
     dateRangeLabel,
     activeTab,

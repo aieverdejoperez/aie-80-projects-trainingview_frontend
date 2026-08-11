@@ -5,4 +5,3 @@ export * from './components/TrafficLightBadge';
 export * from './components/RosterTable';
 export * from './components/TemplateLibrary';
 export * from './components/InviteAthleteModal';
-export * from './components/SikuCoachAssistantModal';

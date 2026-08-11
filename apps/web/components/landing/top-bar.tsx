@@ -31,7 +31,9 @@ export function TopBar() {
   const isActive = (href: string) =>
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
-  const isMonitoring = path === '/monitoring';
+  // La landing de monitorización va en oscuro y la barra tiene que acompañarla. La ruta
+  // sale del registro, no escrita a mano: es el SSoT (routing-002) y el guard B9 la exige.
+  const isMonitoring = path === ROUTES.landing.monitoringLanding();
 
   return (
     <header

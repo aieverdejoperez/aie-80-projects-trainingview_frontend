@@ -1,9 +1,19 @@
 'use client';
 
+// siku-coach-assistant-modal.tsx — CABLEADO entre dos features: el asistente de SIKU
+// dentro del área de entrenador.
+//
+// POR QUÉ VIVE AQUÍ Y NO EN `features/coach/`. Este modal es de `coach` por fuera y de
+// `siku` por dentro: monta `SikuChatInterface`. Una feature no puede importar de otra
+// (guard B1), y el sitio donde se juntan dos features es la capa de composición —
+// `components/`— exactamente igual que `components/seasons/siku-plan-chat.tsx`, que es
+// el mismo caso resuelto antes. Estaba en `features/coach/components/` y dejaba el guard
+// en rojo para todo el árbol.
+
+import type { CoachTemplate } from '@/features/coach/api/contracts/coach.contract';
 import { SikuChatInterface } from '@/features/siku/components/siku-chat-interface';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { X } from 'lucide-react';
-import type { CoachTemplate } from '../api/contracts/coach.contract';
 
 interface SikuCoachAssistantModalProps {
   isOpen: boolean;
