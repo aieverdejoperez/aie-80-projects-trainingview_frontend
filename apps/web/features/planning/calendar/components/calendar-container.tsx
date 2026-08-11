@@ -28,7 +28,6 @@ import {
 } from '../api/queries/activity-visibility.queries';
 import {
   buildDayDetail,
-  buildSeasonSummary,
   dedupeEvents,
   eventStartInstant,
   formatDuration,
@@ -533,13 +532,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     );
   }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
-  const seasonSummary = useMemo(() => {
-    if (!viewQuery.data) return undefined;
-    return buildSeasonSummary(viewQuery.data, (event: CalendarEvent) => {
-      const presentation = presentationOf(event, resolveSportPresentation);
-      return { sport: presentation.sport, sportColor: presentation.sportColor };
-    });
-  }, [viewQuery.data, resolveSportPresentation]);
+
 
   const apiEventCount = viewQuery.data?.length ?? 0;
 
@@ -753,7 +746,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     sportFilterLabel,
     monthGrid,
     dayDetail,
-    seasonSummary,
     apiSync,
     // El detalle del día se deriva de los mismos eventos: no tiene carga propia.
     dayLoading: apiSync === 'loading',

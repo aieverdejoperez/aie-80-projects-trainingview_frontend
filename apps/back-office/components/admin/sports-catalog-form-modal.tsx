@@ -112,6 +112,7 @@ const ENTITY_LABEL: Record<Entity, string> = {
 	factor: "factor",
 	category: "categoría",
 	exerciseVariant: "variante",
+	intensityProfile: "perfil de intensidad",
 };
 
 export function SportsCatalogFormModal({

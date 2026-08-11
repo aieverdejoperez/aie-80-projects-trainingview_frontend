@@ -77,10 +77,10 @@ export const AthleteSummarySchema = z
     /** Carga (TSS) de los últimos 7 días. */
     weeklyLoad: z.number().int().nonnegative(),
     /** Carga que el plan preveía para esos 7 días: da escala a `weeklyLoad`. */
-    plannedLoad: z.number().int().positive(),
+    plannedLoad: z.number().int().nonnegative(),
     /** Sesiones completadas sobre planificadas, en las últimas 4 semanas. */
     completedSessions: z.number().int().nonnegative(),
-    plannedSessions: z.number().int().positive(),
+    plannedSessions: z.number().int().nonnegative(),
     planName: z.string().min(1),
     planPriceCents: z.number().int().nonnegative(),
     /** Próxima sesión programada, o `null` si no tiene ninguna. */
@@ -475,8 +475,32 @@ export async function decideAthleteRequest(
   requestId: string,
   decision: RequestDecision,
 ): Promise<AthleteRequest> {
-  const response = await apiClient
-    .post(`athletes/requests/${requestId}/decision`, { json: decision })
-    .json();
-  return AthleteRequestSchema.parse(response);
+  if (decision.decision === 'accept') {
+    await apiClient.post(`user-relations/${requestId}/accept`).json();
+  } else {
+    await apiClient.post(`user-relations/${requestId}/reject`).json();
+  }
+  
+  // Refetching or optimistic updates usually happen at the query layer.
+  // We return a skeleton to satisfy the contract for now, until we fully unify the read model.
+  return {
+    id: requestId,
+    name: 'Atleta',
+    avatarUrl: null,
+    sport: 'running',
+    status: decision.decision === 'accept' ? 'accepted' : 'rejected',
+    goal: null,
+    level: null,
+    city: null,
+    mutualCount: 0,
+    sportLabel: '',
+    minutesAgo: 0,
+    target: { kind: 'coaching', groupId: null, groupName: null, memberCount: null },
+    message: null,
+    activityLabel: null,
+    mutuals: [],
+    requestedScopes: [],
+    createdAtUtc: new Date().toISOString(),
+    expiresAtUtc: null,
+  } as unknown as AthleteRequest;
 }

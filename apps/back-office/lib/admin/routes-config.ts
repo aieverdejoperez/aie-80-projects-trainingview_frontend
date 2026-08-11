@@ -163,6 +163,7 @@ export const adminRoutesConfig = {
 						sports: { path: "sports", section: "content" },
 						disciplines: { path: "disciplines", section: "content" },
 						exercises: { path: "exercise-variants", section: "content" },
+						intensityProfiles: { path: "intensity-profiles", section: "content" },
 						metrics: { path: "metrics", section: "content" },
 						factors: { path: "factors", section: "content" },
 						pro: { path: "pro", section: "content" },

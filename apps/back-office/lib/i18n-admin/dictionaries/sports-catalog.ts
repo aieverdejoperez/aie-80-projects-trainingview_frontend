@@ -11,6 +11,7 @@ export interface SportsCatalogDict {
 		metrics: string;
 		factors: string;
 		categories: string;
+		intensityProfiles: string;
 		pro: string;
 	};
 	create: {
@@ -20,6 +21,7 @@ export interface SportsCatalogDict {
 		metric: string;
 		factor: string;
 		category: string;
+		intensityProfile: string;
 	};
 	columns: {
 		code: string;
@@ -225,6 +227,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
 			metrics: "Métricas",
 			factors: "Factores",
 			categories: "Categorías de factores",
+			intensityProfiles: "Perfiles de intensidad",
 			pro: "PRO",
 		},
 		create: {
@@ -234,6 +237,7 @@ export const sportsCatalogDict: Record<Locale, SportsCatalogDict> = {
 			metric: "Nueva métrica",
 			factor: "Nuevo factor",
 			category: "Nueva categoría",
+			intensityProfile: "Nuevo perfil",
 		},
 		columns: {
 			code: "Código",

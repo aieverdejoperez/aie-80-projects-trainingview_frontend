@@ -17,7 +17,6 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
   CalendarSportGlyph,
 } from '../components/calendar-view-props';
 
@@ -120,47 +119,7 @@ export function eventsOfSeason(
   return events.filter((event) => (event.seasonId ?? null) === seasonId);
 }
 
-export function buildSeasonSummary(
-  events: CalendarEvent[],
-  sportOf: (event: CalendarEvent) => Pick<CalendarDaySessionVM, 'sport' | 'sportColor'>,
-): CalendarSeasonSummaryVM {
-  const totalSessions = events.length;
-  let totalDurationMin = 0;
-  const sportCounts = new Map<
-    string,
-    { count: number; sport: CalendarSportGlyph; color?: string }
-  >();
 
-  for (const event of events) {
-    totalDurationMin += event.durationMin || 0;
-    const presentation = sportOf(event);
-    const key = presentation.sport || 'strength';
-    const existing = sportCounts.get(key) || {
-      count: 0,
-      sport: key,
-      color: presentation.sportColor ?? undefined,
-    };
-    existing.count += 1;
-    sportCounts.set(key, existing);
-  }
-
-  const sports = Array.from(sportCounts.values())
-    .map((s) => ({
-      sport: s.sport,
-      color: s.color,
-      percent: totalSessions > 0 ? (s.count / totalSessions) * 100 : 0,
-    }))
-    .sort((a, b) => b.percent - a.percent);
-
-  return {
-    volumeHours: Math.floor(totalDurationMin / 60),
-    volumeMinutes: totalDurationMin % 60,
-    totalDistanceKm: 0,
-    totalSessions,
-    averageLoad: 0,
-    sports,
-  };
-}
 
 // ── Estado visual del evento ──────────────────────────────────────────────────
 

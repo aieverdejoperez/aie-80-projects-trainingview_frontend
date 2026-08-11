@@ -64,7 +64,7 @@ export function SportsCatalogTranslationsModal({
 			]);
 			const cleanLocales = deduplicateLocales(localeItems);
 			const cleanTranslations = normalizeTranslationItems(
-				translationView.items,
+				translationView?.items ?? [],
 			);
 			setSupportedLocales(cleanLocales);
 			setTranslations(cleanTranslations);
@@ -124,8 +124,9 @@ export function SportsCatalogTranslationsModal({
 			});
 			onSaved();
 			const translationView = await fetchTranslationsByEntity(entity, row.id);
-			setTranslations(translationView.items);
-			setDrafts(buildDrafts(supportedLocales, translationView.items));
+			const items = translationView?.items ?? [];
+			setTranslations(items);
+			setDrafts(buildDrafts(supportedLocales, items));
 		} catch (err) {
 			logError("sports-catalog-translations-modal-save", err);
 			setError(
@@ -297,6 +298,7 @@ async function fetchTranslationsByEntity(entity: CatalogEntity, id: string) {
 		case "category":
 			return fetchFactorCategoryTranslations(id);
 		case "exerciseVariant":
+		case "intensityProfile":
 			throw new Error(
 				"Traducciones no soportadas para esta entidad en este modal.",
 			);
@@ -322,6 +324,7 @@ async function upsertTranslationForEntity(
 		case "category":
 			return upsertFactorCategoryTranslation(id, input);
 		case "exerciseVariant":
+		case "intensityProfile":
 			throw new Error(
 				"Traducciones no soportadas para esta entidad en este modal.",
 			);
@@ -344,6 +347,8 @@ function entityLabel(entity: CatalogEntity): string {
 			return "categoría";
 		case "exerciseVariant":
 			return "variante de ejercicio";
+		case "intensityProfile":
+			return "perfil de intensidad";
 	}
 }
 
