@@ -19,6 +19,7 @@ import type {
   InviteTeamMemberRequest,
   TeamAssistant,
   TeamPermission,
+  TeamScope,
 } from '../api/contracts/my-team.contract';
 import {
   useInviteTeamMemberMutation,
@@ -33,8 +34,9 @@ import { MyTeamView } from './my-team-view';
 import { RemoveMemberModal } from './remove-member-modal';
 
 export function MyTeamContainer() {
-  const { data, isPending, isError, refetch } = useMyTeamQuery();
   const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug ?? '';
+  // El roster se pide POR TEMPORADA: lo que le toca a alguien depende de en cuál estás.
+  const { data, isPending, isError, refetch } = useMyTeamQuery(seasonSlug);
 
   // Un instante por render que baja a todas las filas (ver roster-dates.ts).
   const now = useMemo(() => new Date(), []);
@@ -43,6 +45,9 @@ export function MyTeamContainer() {
   const [permissionMemberId, setPermissionMemberId] = useState<string | null>(null);
   const [removeMemberId, setRemoveMemberId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  // Varios a la vez: comparar a dos atletas es justo para lo que se abre esto, y un
+  // acordeón que cierra al abrir el siguiente obliga a ir y volver.
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
 
   const invite = useInviteTeamMemberMutation();
   const resend = useResendTeamInviteMutation();
@@ -70,8 +75,26 @@ export function MyTeamContainer() {
     ? withSeasonSlug(ROUTES.app.season.bySeason.calendar(), seasonSlug)
     : ROUTES.app.season.calendar();
 
-  function handleInviteSubmit(body: InviteTeamMemberRequest) {
-    invite.mutate(body, { onSuccess: () => setInviteOpen(false) });
+  /**
+   * A QUÉ se invita. Sale de la temporada que el servidor resolvió, no del formulario:
+   * la temporada es la página en la que estás, no una pregunta más que hacerle al
+   * entrenador. Sin temporada resuelta el ámbito es el equipo entero, que es lo único
+   * cierto que se puede afirmar entonces.
+   */
+  const inviteScope: TeamScope = data?.season
+    ? { kind: 'season', seasonId: data.season.id, seasonName: data.season.name }
+    : { kind: 'team', seasonId: null, seasonName: null };
+
+  function handleInviteSubmit(body: Omit<InviteTeamMemberRequest, 'scope'>) {
+    invite.mutate({ ...body, scope: inviteScope }, { onSuccess: () => setInviteOpen(false) });
+  }
+
+  function handleToggleMember(memberId: string) {
+    setExpandedIds((open) => {
+      const next = new Set(open);
+      if (!next.delete(memberId)) next.add(memberId);
+      return next;
+    });
   }
 
   function handleResend(memberId: string) {
@@ -95,12 +118,15 @@ export function MyTeamContainer() {
       <MyTeamView
         members={members}
         teamName={data?.teamName}
+        season={data?.season ?? null}
         loading={isPending}
         error={isError}
         now={now}
         messagesHref={ROUTES.app.messages()}
         calendarHref={calendarHref}
         pendingId={pendingId}
+        expandedIds={expandedIds}
+        onToggleMember={handleToggleMember}
         onRetry={() => refetch()}
         onInvite={() => setInviteOpen(true)}
         onResendInvite={handleResend}

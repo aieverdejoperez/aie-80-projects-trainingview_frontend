@@ -2,12 +2,20 @@
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin
 // pisar el contrato. Sólo tipos del contrato (B8): el view no toca api/ runtime.
 
-import type { TeamMember, TeamPermission } from '../api/contracts/my-team.contract';
+import type { TeamMember, TeamPermission, TeamSeasonRef } from '../api/contracts/my-team.contract';
 
 export interface MyTeamViewProps {
   members: TeamMember[];
   /** Nombre del equipo (opcional: puede no estar nombrado). */
   teamName?: string;
+  /**
+   * La temporada que el servidor resolvió, tal cual llegó. El view NO la deduce del
+   * slug de la URL: reconstruir el nombre de un slug pierde tildes y mayúsculas, y
+   * sobre todo un slug obsoleto seguiría resolviendo a la temporada correcta con el
+   * nombre equivocado. `null` = se está mirando sin temporada, y entonces la pantalla
+   * no puede —ni debe— afirmar nada "de esta temporada".
+   */
+  season: TeamSeasonRef | null;
   loading: boolean;
   error: boolean;
   /**
@@ -22,6 +30,13 @@ export interface MyTeamViewProps {
   calendarHref: string;
   /** id del miembro con una mutación en vuelo: su fila se bloquea. */
   pendingId: string | null;
+  /**
+   * Qué miembros tienen su panel de trabajo abierto. Vive en el borde y no dentro del
+   * view para que una mutación que reordena el roster no cierre lo que estabas mirando.
+   */
+  expandedIds: ReadonlySet<string>;
+  /** Abre/cierra el panel "lo que le toca" de un miembro. */
+  onToggleMember: (memberId: string) => void;
   onRetry: () => void;
   /** Abre el flujo de invitar a alguien al equipo. */
   onInvite: () => void;

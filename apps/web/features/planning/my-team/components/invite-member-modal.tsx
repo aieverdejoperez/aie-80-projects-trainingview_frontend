@@ -34,7 +34,11 @@ export interface InviteMemberModalProps {
   onOpenChange: (open: boolean) => void;
   submitting: boolean;
   submitError: boolean;
-  onSubmit: (body: InviteTeamMemberRequest) => void;
+  /**
+   * Sin `scope`: a qué temporada se invita NO se pregunta aquí. Es la página en la que
+   * estás y lo pone el borde, que es quien sabe qué temporada resolvió el servidor.
+   */
+  onSubmit: (body: Omit<InviteTeamMemberRequest, 'scope'>) => void;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

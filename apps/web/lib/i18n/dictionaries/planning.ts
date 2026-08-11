@@ -442,6 +442,26 @@ export type PlanningDict = {
     action_remove: string;
     action_resend: string;
     action_cancel: string;
+    work: {
+      title: string;
+      title_no_season: string;
+      none: string;
+      pending: string;
+      pending_one: string;
+      up_to_date: string;
+      section_pending: string;
+      section_pending_one: string;
+      scope_team: string;
+      accept_invite: string;
+      accept_invite_hint: string;
+      complete_sessions: string;
+      complete_sessions_one: string;
+      complete_sessions_hint: string;
+      needs_plan: string;
+      needs_plan_hint: string;
+      needs_plan_access: string;
+      needs_plan_access_hint: string;
+    };
     invite_modal: {
       title: string;
       subtitle: string;
@@ -1139,6 +1159,26 @@ const es: PlanningDict = {
     action_remove: 'Quitar',
     action_resend: 'Reenviar',
     action_cancel: 'Cancelar',
+    work: {
+      title: 'Lo que le toca en {season}',
+      title_no_season: 'Lo que le toca ahora',
+      none: 'Nada pendiente por aquí.',
+      pending: '{count} pendientes',
+      pending_one: '{count} pendiente',
+      up_to_date: 'Al día',
+      section_pending: '{count} con trabajo pendiente',
+      section_pending_one: '{count} con trabajo pendiente',
+      scope_team: 'Todo el equipo',
+      accept_invite: 'Aceptar la invitación',
+      accept_invite_hint: 'Hasta que no entre no ve el plan ni se le puede programar nada.',
+      complete_sessions: '{count} sesiones del plan sin completar',
+      complete_sessions_one: '{count} sesión del plan sin completar',
+      complete_sessions_hint: 'Ya pasaron y siguen sin marcar.',
+      needs_plan: 'Sin nada programado por delante',
+      needs_plan_hint: 'Está en la temporada y no tiene ninguna sesión futura.',
+      needs_plan_access: 'Sólo puede leer el plan',
+      needs_plan_access_hint: 'Para programar sesiones necesita permiso de edición.',
+    },
     invite_modal: {
       title: 'Invitar al equipo',
       subtitle: 'Le llegará un correo con el acceso al equipo de esta temporada.',

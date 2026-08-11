@@ -18,7 +18,40 @@
 //
 // COLOR: el único color de dato es el del deporte (la baldosa) y el rojo del
 // cumplimiento bajo. Un roster no es un semáforo: si cada fila lleva su píldora de
-// color, la que de verdad pide atención deja de verse.
+// color, la que de verdad pide atención deja de verse. El panel desplegable NO añade
+// ni un color más, por la misma razón: son cuatro clases de tarea, y cuatro colores
+// convertirían el desplegable en el semáforo que la lista evita ser.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// QUÉ SE DESPLIEGA, QUÉ HAY DENTRO Y POR QUÉ ESE CONTENIDO Y NO OTRO
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// El problema que resuelve: la lista contaba CÓMO VA cada uno (cumplimiento, última
+// actividad, próxima sesión) y no contestaba «¿y qué hay que hacer con esta persona?».
+// Para averiguarlo había que salir al calendario y volver, por cada miembro.
+//
+// DOS NIVELES, y son dos preguntas distintas:
+//
+//  1. LA SECCIÓN se pliega (Atletas / Asistentes / Staff / Pendientes). Abierta por
+//     defecto: el roster es a lo que se entra, esconderlo de entrada sería esconder la
+//     pantalla. Plegar es para cuando ya sabes que ese grupo no es el tuyo hoy. En la
+//     cabecera va cuánta gente hay y CUÁNTA TIENE TRABAJO PENDIENTE, que es lo que
+//     dice si merece la pena abrirla.
+//  2. LA PERSONA se despliega y enseña LO QUE LE TOCA EN ESTA TEMPORADA. Cerrada por
+//     defecto: es el detalle, no el titular. El disparador es el NOMBRE (con su galón),
+//     y no la tarjeta entera, porque la tarjeta ya contiene enlaces y botones y un
+//     control dentro de otro control no es pulsable ni con teclado ni con lector.
+//
+// QUÉ ENTRA EN EL PANEL: sólo las cuatro clases de `TeamTaskKind`, que son las cuatro
+// que HOY tienen quien las escriba. La lista de lo descartado —y por qué— está en el
+// contrato, junto a la definición; aquí no se recalcula ninguna: el view PINTA tareas,
+// no las deduce. Deducirlas aquí es como se acaba enseñando un número de una ventana de
+// 28 días bajo el título de una temporada.
+//
+// Y CADA TAREA DICE SOBRE QUÉ. Una tarea de ámbito `team` lleva su etiqueta «Todo el
+// equipo» porque no es de esta temporada — hoy le pasa a «sólo puede leer el plan»,
+// que sale de un permiso que todavía no tiene ámbito. Callarlo sería volver a decir
+// «en esta temporada» de algo que vale para todas: exactamente el error que R014 pagó.
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
@@ -31,7 +64,9 @@ import type {
   TeamAssistant,
   TeamAthlete,
   TeamMember,
+  TeamSeasonRef,
   TeamStaff,
+  TeamTask,
 } from '../api/contracts/my-team.contract';
 import type { MyTeamViewProps } from './my-team-view-props';
 
@@ -53,15 +88,23 @@ const COMPLIANCE_ALERT = 0.6;
 /** Días de invitación que quedan a partir de los cuales conviene reenviarla. */
 const EXPIRY_WARNING_DAYS = 3;
 
+/** id del panel de una persona, para que su disparador lo pueda declarar. */
+function panelId(memberId: string): string {
+  return `team-work-${memberId}`;
+}
+
 export function MyTeamView({
   members,
   teamName,
+  season,
   loading,
   error,
   now,
   messagesHref,
   calendarHref,
   pendingId,
+  expandedIds,
+  onToggleMember,
   onRetry,
   onInvite,
   onResendInvite,
@@ -69,6 +112,9 @@ export function MyTeamView({
   onRemove,
 }: MyTeamViewProps) {
   const t = useDict(PLANNING_DICTIONARIES).my_team;
+
+  /** Lo que baja igual a las cuatro figuras. Agrupado para no repetir ocho props. */
+  const work = { season, t, now, calendarHref, onResendInvite, onOpenPermissions };
 
   const activeMembers = members.filter((m) => m.status === 'active');
   const athletes = activeMembers.filter((m): m is TeamAthlete => m.role === 'athlete');
@@ -133,17 +179,17 @@ export function MyTeamView({
       ) : (
         <div className="flex flex-col gap-7">
           {athletes.length > 0 && (
-            <Section title={t.section_athletes} count={athletes.length}>
+            <Section title={t.section_athletes} people={athletes} t={t}>
               <ul className="flex flex-col gap-3">
                 {athletes.map((athlete) => (
                   <li key={athlete.id}>
                     <AthleteCard
                       athlete={athlete}
-                      t={t}
-                      now={now}
+                      work={work}
                       messagesHref={messagesHref}
-                      calendarHref={calendarHref}
                       busy={pendingId === athlete.id}
+                      expanded={expandedIds.has(athlete.id)}
+                      onToggle={onToggleMember}
                       onRemove={onRemove}
                     />
                   </li>
@@ -153,16 +199,17 @@ export function MyTeamView({
           )}
 
           {assistants.length > 0 && (
-            <Section title={t.section_assistants} count={assistants.length}>
+            <Section title={t.section_assistants} people={assistants} t={t}>
               <ul className="flex flex-col gap-2">
                 {assistants.map((assistant) => (
                   <li key={assistant.id}>
                     <AssistantRow
                       assistant={assistant}
-                      t={t}
-                      now={now}
+                      work={work}
                       messagesHref={messagesHref}
                       busy={pendingId === assistant.id}
+                      expanded={expandedIds.has(assistant.id)}
+                      onToggle={onToggleMember}
                       onOpenPermissions={onOpenPermissions}
                       onRemove={onRemove}
                     />
@@ -173,15 +220,17 @@ export function MyTeamView({
           )}
 
           {staff.length > 0 && (
-            <Section title={t.section_staff} count={staff.length}>
+            <Section title={t.section_staff} people={staff} t={t}>
               <ul className="flex flex-col gap-2">
                 {staff.map((person) => (
                   <li key={person.id}>
                     <StaffRow
                       person={person}
-                      t={t}
+                      work={work}
                       messagesHref={messagesHref}
                       busy={pendingId === person.id}
+                      expanded={expandedIds.has(person.id)}
+                      onToggle={onToggleMember}
                       onRemove={onRemove}
                     />
                   </li>
@@ -191,16 +240,16 @@ export function MyTeamView({
           )}
 
           {pending.length > 0 && (
-            <Section title={t.section_pending} count={pending.length}>
+            <Section title={t.section_pending} people={pending} t={t}>
               <ul className="flex flex-col gap-2">
                 {pending.map((member) => (
                   <li key={member.id}>
                     <PendingRow
                       member={member}
-                      t={t}
-                      now={now}
+                      work={work}
                       busy={pendingId === member.id}
-                      onResend={onResendInvite}
+                      expanded={expandedIds.has(member.id)}
+                      onToggle={onToggleMember}
                       onCancel={onRemove}
                     />
                   </li>
@@ -218,21 +267,22 @@ export function MyTeamView({
 
 function AthleteCard({
   athlete,
-  t,
-  now,
+  work,
   messagesHref,
-  calendarHref,
   busy,
+  expanded,
+  onToggle,
   onRemove,
 }: {
   athlete: TeamAthlete;
-  t: Dict;
-  now: Date;
+  work: WorkContext;
   messagesHref: string;
-  calendarHref: string;
   busy: boolean;
+  expanded: boolean;
+  onToggle: (memberId: string) => void;
   onRemove: (memberId: string) => void;
 }) {
+  const { t, now, calendarHref } = work;
   const next = athlete.nextSession;
 
   return (
@@ -242,9 +292,13 @@ function AthleteCard({
           <Avatar name={athlete.name} avatarUrl={athlete.avatarUrl ?? undefined} size={44} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Text as="span" size="sm" weight="semibold" tone="strong">
-                {athlete.name}
-              </Text>
+              <MemberToggle
+                member={athlete}
+                t={t}
+                expanded={expanded}
+                onToggle={onToggle}
+                nameSize="sm"
+              />
               <SportRow sports={athlete.sports} labels={athlete.sportLabels} />
             </div>
             <ComplianceBar compliance={athlete.compliance} t={t} />
@@ -318,6 +372,8 @@ function AthleteCard({
             {t.action_remove}
           </Button>
         </div>
+
+        {expanded && <WorkPanel member={athlete} work={work} busy={busy} />}
       </CardBody>
     </Card>
   );
@@ -385,21 +441,24 @@ function ComplianceBar({ compliance, t }: { compliance?: TeamAthlete['compliance
 
 function AssistantRow({
   assistant,
-  t,
-  now,
+  work,
   messagesHref,
   busy,
+  expanded,
+  onToggle,
   onOpenPermissions,
   onRemove,
 }: {
   assistant: TeamAssistant;
-  t: Dict;
-  now: Date;
+  work: WorkContext;
   messagesHref: string;
   busy: boolean;
+  expanded: boolean;
+  onToggle: (memberId: string) => void;
   onOpenPermissions: (memberId: string) => void;
   onRemove: (memberId: string) => void;
 }) {
+  const { t, now } = work;
   const meta = [
     assistant.coveredAthleteCount === null
       ? t.covers_all
@@ -414,60 +473,68 @@ function AssistantRow({
 
   return (
     <Card padding="none">
-      <CardBody className="flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Avatar name={assistant.name} avatarUrl={assistant.avatarUrl ?? undefined} size={38} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
-              {assistant.name}
-            </Text>
-            {/* Lo que define a un asistente es qué puede TOCAR. Va pegado al nombre y
-                no perdido entre los metadatos. */}
-            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-2 py-0.5">
-              <Icon
-                name={assistant.permission === 'edit' ? 'session' : 'privacy'}
-                size={12}
-                aria-hidden
+      <CardBody className="gap-3 px-4 py-3">
+        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2">
+          <Avatar name={assistant.name} avatarUrl={assistant.avatarUrl ?? undefined} size={38} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <MemberToggle
+                member={assistant}
+                t={t}
+                expanded={expanded}
+                onToggle={onToggle}
+                nameSize="sm"
               />
-              <Text as="span" size="xs" weight="semibold" tone="strong">
-                {assistant.permission === 'edit' ? t.permission_edit : t.permission_view}
-              </Text>
-            </span>
-            <SportRow sports={assistant.sports} labels={assistant.sportLabels} compact />
+              {/* Lo que define a un asistente es qué puede TOCAR. Va pegado al nombre y
+                no perdido entre los metadatos. */}
+              <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-2 py-0.5">
+                <Icon
+                  name={assistant.permission === 'edit' ? 'session' : 'privacy'}
+                  size={12}
+                  aria-hidden
+                />
+                <Text as="span" size="xs" weight="semibold" tone="strong">
+                  {assistant.permission === 'edit' ? t.permission_edit : t.permission_view}
+                </Text>
+              </span>
+              <SportRow sports={assistant.sports} labels={assistant.sportLabels} compact />
+            </div>
+            <Text as="p" size="xs" tone="muted" className="mt-1">
+              {meta.join(' · ')}
+            </Text>
           </div>
-          <Text as="p" size="xs" tone="muted" className="mt-1">
-            {meta.join(' · ')}
-          </Text>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              eventId="planning.team.message"
+              variant="secondary"
+              size="sm"
+              asChild
+              eventProps={{ memberId: assistant.id }}
+            >
+              <Link href={messagesHref}>{t.action_message}</Link>
+            </Button>
+            <Button
+              eventId="planning.team.permissions.open"
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => onOpenPermissions(assistant.id)}
+            >
+              {t.action_permissions}
+            </Button>
+            <Button
+              eventId="planning.team.remove.open"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => onRemove(assistant.id)}
+            >
+              {t.action_remove}
+            </Button>
+          </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button
-            eventId="planning.team.message"
-            variant="secondary"
-            size="sm"
-            asChild
-            eventProps={{ memberId: assistant.id }}
-          >
-            <Link href={messagesHref}>{t.action_message}</Link>
-          </Button>
-          <Button
-            eventId="planning.team.permissions.open"
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => onOpenPermissions(assistant.id)}
-          >
-            {t.action_permissions}
-          </Button>
-          <Button
-            eventId="planning.team.remove.open"
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => onRemove(assistant.id)}
-          >
-            {t.action_remove}
-          </Button>
-        </div>
+
+        {expanded && <WorkPanel member={assistant} work={work} busy={busy} />}
       </CardBody>
     </Card>
   );
@@ -477,17 +544,22 @@ function AssistantRow({
 
 function StaffRow({
   person,
-  t,
+  work,
   messagesHref,
   busy,
+  expanded,
+  onToggle,
   onRemove,
 }: {
   person: TeamStaff;
-  t: Dict;
+  work: WorkContext;
   messagesHref: string;
   busy: boolean;
+  expanded: boolean;
+  onToggle: (memberId: string) => void;
   onRemove: (memberId: string) => void;
 }) {
+  const { t } = work;
   const meta = [
     person.specialty ?? t.role_staff,
     person.joinedAtUtc
@@ -497,36 +569,44 @@ function StaffRow({
 
   return (
     <Card padding="none">
-      <CardBody className="flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Avatar name={person.name} avatarUrl={person.avatarUrl ?? undefined} size={38} />
-        <div className="min-w-0 flex-1">
-          <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
-            {person.name}
-          </Text>
-          <Text as="p" size="xs" tone="muted" className="mt-0.5">
-            {meta.join(' · ')}
-          </Text>
+      <CardBody className="gap-3 px-4 py-3">
+        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2">
+          <Avatar name={person.name} avatarUrl={person.avatarUrl ?? undefined} size={38} />
+          <div className="min-w-0 flex-1">
+            <MemberToggle
+              member={person}
+              t={t}
+              expanded={expanded}
+              onToggle={onToggle}
+              nameSize="sm"
+            />
+            <Text as="p" size="xs" tone="muted" className="mt-0.5">
+              {meta.join(' · ')}
+            </Text>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button
+              eventId="planning.team.message"
+              variant="secondary"
+              size="sm"
+              asChild
+              eventProps={{ memberId: person.id }}
+            >
+              <Link href={messagesHref}>{t.action_message}</Link>
+            </Button>
+            <Button
+              eventId="planning.team.remove.open"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => onRemove(person.id)}
+            >
+              {t.action_remove}
+            </Button>
+          </div>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <Button
-            eventId="planning.team.message"
-            variant="secondary"
-            size="sm"
-            asChild
-            eventProps={{ memberId: person.id }}
-          >
-            <Link href={messagesHref}>{t.action_message}</Link>
-          </Button>
-          <Button
-            eventId="planning.team.remove.open"
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => onRemove(person.id)}
-          >
-            {t.action_remove}
-          </Button>
-        </div>
+
+        {expanded && <WorkPanel member={person} work={work} busy={busy} />}
       </CardBody>
     </Card>
   );
@@ -536,19 +616,20 @@ function StaffRow({
 
 function PendingRow({
   member,
-  t,
-  now,
+  work,
   busy,
-  onResend,
+  expanded,
+  onToggle,
   onCancel,
 }: {
   member: TeamMember;
-  t: Dict;
-  now: Date;
+  work: WorkContext;
   busy: boolean;
-  onResend: (memberId: string) => void;
+  expanded: boolean;
+  onToggle: (memberId: string) => void;
   onCancel: (memberId: string) => void;
 }) {
+  const { t, now, onResendInvite } = work;
   const roleLabel =
     member.role === 'athlete'
       ? t.role_athlete
@@ -568,85 +649,346 @@ function PendingRow({
 
   return (
     <Card padding="none">
-      <CardBody className="flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Avatar name={member.name} avatarUrl={member.avatarUrl ?? undefined} size={34} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
-              {member.name}
-            </Text>
-            {member.email && (
-              <Text as="span" size="xs" tone="faint" truncate>
-                {member.email}
+      <CardBody className="gap-3 px-4 py-3">
+        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2">
+          <Avatar name={member.name} avatarUrl={member.avatarUrl ?? undefined} size={34} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <MemberToggle
+                member={member}
+                t={t}
+                expanded={expanded}
+                onToggle={onToggle}
+                nameSize="sm"
+              />
+              {member.email && (
+                <Text as="span" size="xs" tone="faint" truncate>
+                  {member.email}
+                </Text>
+              )}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Text as="span" size="xs" tone="muted">
+                {roleLabel}
               </Text>
-            )}
+              <Text as="span" size="xs" tone="muted">
+                {interpolate(t.invited_on, { date: formatDayMonth(member.invitedAtUtc, now) })}
+              </Text>
+              {expiry && (
+                <Text
+                  as="span"
+                  size="xs"
+                  weight={expiry.urgent ? 'semibold' : 'regular'}
+                  tone={expiry.urgent ? 'danger' : 'muted'}
+                >
+                  {expiry.label}
+                </Text>
+              )}
+            </div>
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Text as="span" size="xs" tone="muted">
-              {roleLabel}
-            </Text>
-            <Text as="span" size="xs" tone="muted">
-              {interpolate(t.invited_on, { date: formatDayMonth(member.invitedAtUtc, now) })}
-            </Text>
-            {expiry && (
-              <Text
-                as="span"
-                size="xs"
-                weight={expiry.urgent ? 'semibold' : 'regular'}
-                tone={expiry.urgent ? 'danger' : 'muted'}
-              >
-                {expiry.label}
-              </Text>
-            )}
+          <div className="flex shrink-0 gap-2">
+            <Button
+              eventId="planning.team.invite.resend"
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              onClick={() => onResendInvite(member.id)}
+            >
+              {t.action_resend}
+            </Button>
+            <Button
+              eventId="planning.team.remove.open"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => onCancel(member.id)}
+            >
+              {t.action_cancel}
+            </Button>
           </div>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <Button
-            eventId="planning.team.invite.resend"
-            variant="secondary"
-            size="sm"
-            loading={busy}
-            onClick={() => onResend(member.id)}
-          >
-            {t.action_resend}
-          </Button>
-          <Button
-            eventId="planning.team.remove.open"
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => onCancel(member.id)}
-          >
-            {t.action_cancel}
-          </Button>
-        </div>
+
+        {expanded && <WorkPanel member={member} work={work} busy={busy} />}
       </CardBody>
     </Card>
   );
 }
 
+// ─── El trabajo pendiente ────────────────────────────────────────────────────
+
+/** Lo que las cuatro figuras necesitan para pintar su panel. Baja como un solo objeto. */
+interface WorkContext {
+  season: TeamSeasonRef | null;
+  t: Dict;
+  now: Date;
+  calendarHref: string;
+  onResendInvite: (memberId: string) => void;
+  onOpenPermissions: (memberId: string) => void;
+}
+
+/**
+ * El disparador del panel: chevrón + NOMBRE + cuántas cosas le quedan.
+ *
+ * El nombre es el disparador —y no un icono suelto al final de la fila— porque el
+ * nombre es lo que ya se está mirando y lo que se señala al hablar de una persona. La
+ * tarjeta entera no puede serlo: dentro hay enlaces y botones, y anidar controles rompe
+ * el tabulador y deja al lector de pantalla anunciando dos cosas a la vez.
+ *
+ * El galón de la derecha es lo que hace que el desplegable sirva de algo sin abrirlo:
+ * sin él habría que abrir a los siete para saber a quién hay que mirar.
+ */
+function MemberToggle({
+  member,
+  t,
+  expanded,
+  onToggle,
+  nameSize = 'sm',
+}: {
+  member: TeamMember;
+  t: Dict;
+  expanded: boolean;
+  onToggle: (memberId: string) => void;
+  nameSize?: 'sm' | 'xs';
+}) {
+  const count = member.tasks.length;
+  return (
+    <Button
+      eventId="planning.team.member.toggle"
+      variant="ghost"
+      size="sm"
+      aria-expanded={expanded}
+      aria-controls={panelId(member.id)}
+      eventProps={{ memberId: member.id }}
+      onClick={() => onToggle(member.id)}
+      className="h-auto w-fit min-w-0 max-w-full gap-1.5 p-0 normal-case"
+    >
+      <Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={14} aria-hidden />
+      <Text as="span" size={nameSize} weight="semibold" tone="strong" truncate>
+        {member.name}
+      </Text>
+      {count > 0 ? (
+        <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[color:var(--color-surface-inset)] px-1.5 py-0.5">
+          <Text as="span" size="xs" weight="semibold" tone="strong" className="tabular-nums">
+            {plural(count, t.work.pending_one, t.work.pending)}
+          </Text>
+        </span>
+      ) : (
+        <Text as="span" size="xs" tone="faint">
+          {t.work.up_to_date}
+        </Text>
+      )}
+    </Button>
+  );
+}
+
+/**
+ * LO QUE LE TOCA EN ESTA TEMPORADA.
+ *
+ * El título nombra la temporada por su nombre REAL, el que vino con la respuesta. Sin
+ * temporada resuelta no dice "esta temporada" —diría de qué no tiene ni idea—: dice "lo
+ * que le toca ahora" y sólo puede enseñar tareas que no sean de temporada.
+ *
+ * Una lista vacía se dice con todas las letras. Un panel que se abre y no enseña nada
+ * parece roto; "nada pendiente" es una respuesta, y de las buenas.
+ */
+function WorkPanel({
+  member,
+  work,
+  busy,
+}: {
+  member: TeamMember;
+  work: WorkContext;
+  busy: boolean;
+}) {
+  const { season, t } = work;
+  const tasks = member.tasks;
+
+  return (
+    <div
+      id={panelId(member.id)}
+      className="flex flex-col gap-2 border-t border-[color:var(--color-border-soft)] pt-3"
+    >
+      <Text as="h4" size="xs" weight="semibold" tone="faint" className="uppercase tracking-wide">
+        {season ? interpolate(t.work.title, { season: season.name }) : t.work.title_no_season}
+      </Text>
+      {tasks.length === 0 ? (
+        <Text as="p" size="xs" tone="muted">
+          {t.work.none}
+        </Text>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {tasks.map((task) => (
+            <li key={task.id}>
+              <TaskRow task={task} member={member} work={work} busy={busy} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Icono por CLASE de tarea, del set que ya usa la pantalla. Ni uno nuevo ni de color. */
+const TASK_ICON = {
+  accept_invite: 'mail',
+  complete_sessions: 'calendar-check',
+  needs_plan: 'calendar',
+  needs_plan_access: 'privacy',
+} as const;
+
+function TaskRow({
+  task,
+  member,
+  work,
+  busy,
+}: {
+  task: TeamTask;
+  member: TeamMember;
+  work: WorkContext;
+  busy: boolean;
+}) {
+  const { t, now, calendarHref, onOpenPermissions } = work;
+  const w = t.work;
+
+  const label =
+    task.kind === 'complete_sessions'
+      ? plural(task.count ?? 0, w.complete_sessions_one, w.complete_sessions)
+      : task.kind === 'accept_invite'
+        ? w.accept_invite
+        : task.kind === 'needs_plan'
+          ? w.needs_plan
+          : w.needs_plan_access;
+
+  const hint =
+    task.kind === 'complete_sessions'
+      ? w.complete_sessions_hint
+      : task.kind === 'accept_invite'
+        ? w.accept_invite_hint
+        : task.kind === 'needs_plan'
+          ? w.needs_plan_hint
+          : w.needs_plan_access_hint;
+
+  // Cuándo deja de servir. Sólo `accept_invite` lo trae, y es la única línea del panel
+  // que se pone en rojo: es lo único que caduca de verdad.
+  const days = daysUntil(task.dueAtUtc ?? undefined, now);
+  const due =
+    days === null
+      ? null
+      : days < 0
+        ? { label: t.expired, urgent: true }
+        : days === 0
+          ? { label: t.expires_today, urgent: true }
+          : { label: interpolate(t.expires_in, { days }), urgent: days <= EXPIRY_WARNING_DAYS };
+
+  return (
+    <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface-inset)] px-3 py-2">
+      <Icon name={TASK_ICON[task.kind]} size={14} aria-hidden className="mt-0.5 shrink-0" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Text as="span" size="xs" weight="semibold" tone="strong">
+            {label}
+          </Text>
+          {/* Una tarea que NO es de esta temporada lo dice. Es lo que impide leer un
+              permiso sin ámbito como si fuera de la temporada que estás mirando. */}
+          {task.scope.kind === 'team' && (
+            <Text as="span" size="xs" tone="faint" className="uppercase tracking-wide">
+              {t.work.scope_team}
+            </Text>
+          )}
+          {due && (
+            <Text
+              as="span"
+              size="xs"
+              weight={due.urgent ? 'semibold' : 'regular'}
+              tone={due.urgent ? 'danger' : 'muted'}
+            >
+              {due.label}
+            </Text>
+          )}
+        </div>
+        <Text as="p" size="xs" tone="muted">
+          {hint}
+        </Text>
+      </div>
+
+      {/* La acción de `accept_invite` NO se repite aquí: "Reenviar" ya está en la misma
+          tarjeta, dos líneas más arriba, y un segundo botón idéntico sólo obliga a
+          decidir cuál de los dos es el bueno. */}
+      {(task.kind === 'complete_sessions' || task.kind === 'needs_plan') && (
+        <Button
+          eventId="planning.team.calendar"
+          variant="secondary"
+          size="sm"
+          asChild
+          eventProps={{ memberId: member.id }}
+        >
+          <Link href={calendarHref}>{t.action_calendar}</Link>
+        </Button>
+      )}
+      {task.kind === 'needs_plan_access' && (
+        <Button
+          eventId="planning.team.permissions.open"
+          variant="secondary"
+          size="sm"
+          disabled={busy}
+          onClick={() => onOpenPermissions(member.id)}
+        >
+          {t.action_permissions}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 // ─── Piezas compartidas ──────────────────────────────────────────────────────
 
+/**
+ * Sección plegable. ABIERTA de entrada: el roster es a lo que se entra y arrancar con
+ * todo cerrado sería esconder la pantalla detrás de cuatro clics.
+ *
+ * En la cabecera, además de cuánta gente hay, CUÁNTA TIENE TRABAJO PENDIENTE. Es lo que
+ * permite plegar lo que hoy no toca sin perder de vista que ahí dentro quedaba algo.
+ */
 function Section({
   title,
-  count,
+  people,
+  t,
   children,
 }: {
   title: string;
-  count: number;
+  people: readonly TeamMember[];
+  t: Dict;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(true);
+  const withWork = people.filter((person) => person.tasks.length > 0).length;
+
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Text as="h3" size="sm" weight="semibold" tone="strong">
-          {title}
-        </Text>
-        <Text as="span" size="xs" weight="semibold" tone="faint" className="tabular-nums">
-          {count}
-        </Text>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button
+          eventId="planning.team.section.toggle"
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="h-auto w-fit gap-2 p-0 normal-case"
+        >
+          <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} aria-hidden />
+          <Text as="h3" size="sm" weight="semibold" tone="strong">
+            {title}
+          </Text>
+          <Text as="span" size="xs" weight="semibold" tone="faint" className="tabular-nums">
+            {people.length}
+          </Text>
+        </Button>
+        {withWork > 0 && (
+          <Text as="span" size="xs" tone="muted">
+            {plural(withWork, t.work.section_pending_one, t.work.section_pending)}
+          </Text>
+        )}
       </div>
-      {children}
+      {open && children}
     </section>
   );
 }
@@ -751,18 +1093,5 @@ function ErrorState({
         {retryLabel}
       </Button>
     </div>
-  );
-}
-
-function TeamSkeleton() {
-  return (
-    <ul className="flex flex-col gap-3">
-      {[0, 1, 2].map((i) => (
-        <li
-          key={i}
-          className="h-[124px] animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-        />
-      ))}
-    </ul>
   );
 }

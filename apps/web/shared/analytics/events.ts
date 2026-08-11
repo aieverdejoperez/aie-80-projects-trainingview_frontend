@@ -1466,6 +1466,14 @@ export const Events = {
     category: 'analytics',
     description: 'Coach retried loading the team roster after an error (R015).',
   },
+  'planning.team.member.toggle': {
+    category: 'analytics',
+    description: "Coach opened or closed a member's pending work for this season (R015).",
+  },
+  'planning.team.section.toggle': {
+    category: 'analytics',
+    description: 'Coach folded or unfolded a roster section (R015).',
+  },
 
   // ── Settings (R048-R052) ────────────────────────────────────────────
   'settings.notifications.save': {

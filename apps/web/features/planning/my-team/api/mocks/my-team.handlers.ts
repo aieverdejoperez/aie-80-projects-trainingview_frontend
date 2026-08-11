@@ -2,7 +2,7 @@
 // Doctrina API-ready: cada componente llama función tipada del contrato; MSW resuelve aquí.
 // Cubre los endpoints de features/planning/my-team/api/contracts/my-team.contract.ts
 // (FRONTEND-FIRST: ninguno existe todavía en backend):
-//   GET    planning/my-team
+//   GET    planning/my-team?season={slug}
 //   POST   planning/my-team/invitations
 //   POST   planning/my-team/invitations/:id/resend
 //   PATCH  planning/my-team/members/:id
@@ -11,10 +11,33 @@
 // EL MOCK GUARDA ESTADO (`state`, en memoria de la pestaña): invitar añade la fila,
 // cambiar el permiso la cambia y quitar a alguien lo quita. Una pantalla cuyas
 // acciones devuelven 200 sin cambiar nada no se puede revisar.
+//
+// DE DÓNDE SALEN LAS TAREAS, QUE ES LA PARTE QUE IMPORTA
+//
+// Dos orígenes distintos y a propósito:
+//
+//  · DERIVADAS DEL ESTADO VIVO (`accept_invite`, `needs_plan_access`). Se recalculan en
+//    cada respuesta a partir de `status` y `permission`, que son campos que las
+//    mutaciones de esta misma pantalla CAMBIAN. Si estuvieran congeladas en el fixture,
+//    darle permiso de edición a un asistente dejaría su tarea "sólo puede leer el plan"
+//    en pantalla para siempre: un interruptor que no apaga nada.
+//  · DECLARADAS EN EL FIXTURE (`complete_sessions`, `needs_plan`). Nada de esta pantalla
+//    las mueve —no se completan sesiones desde un roster— y no hay productor en el
+//    cliente, así que el fixture ES la spec de lo que el backend tendrá que contar.
+//
+// Y el ámbito se re-sella con la temporada REALMENTE pedida (`rescope`), igual que las
+// fechas se re-anclan con `fresh`: si no, el fixture serviría las tareas de su temporada
+// de demo bajo el título de la que estés mirando.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import type { TeamMember, TeamPermission } from '../contracts/my-team.contract';
+import type {
+  TeamMember,
+  TeamPermission,
+  TeamScope,
+  TeamSeasonRef,
+  TeamTask,
+} from '../contracts/my-team.contract';
 import myTeamFx from './fixtures/my-team.json';
 
 const API = getApiBaseUrl();
@@ -45,18 +68,125 @@ const state = {
   members: myTeamFx.members.map((m) => ({ ...m })) as MemberFx[],
 };
 
-function serialize(member: MemberFx): TeamMember {
+// ─── La temporada de la petición ────────────────────────────────────────────
+
+const FIXTURE_SEASON: TeamSeasonRef = myTeamFx.season;
+
+/**
+ * Qué temporada se está pidiendo. **Sin `?season` devuelve `null`**, y eso NO es un
+ * error: es la respuesta honesta a "no me has dicho de qué temporada me hablas". Aguas
+ * abajo se traduce en cero tareas de temporada, no en tareas inventadas.
+ *
+ * Cuando el slug no es el de la demo se reconstruye del propio slug, que tiene forma
+ * `<nombre-slugificado>-<sufijo6 del id>` (features/planning/seasons/lib/season-slug.ts).
+ * La vuelta atrás es LOSSY —pierde tildes y mayúsculas— y por eso es cosa de mock: el
+ * backend manda el nombre de verdad y no lo reconstruye de la URL.
+ */
+function resolveSeason(rawUrl: string): TeamSeasonRef | null {
+  const slug = new URL(rawUrl).searchParams.get('season');
+  if (!slug) return null;
+  if (slug === FIXTURE_SEASON.slug) return FIXTURE_SEASON;
+
+  const parts = slug.split('-').filter(Boolean);
+  const hasSuffix = parts.length > 1;
+  const suffix = hasSuffix ? parts[parts.length - 1] : slug;
+  const words = hasSuffix ? parts.slice(0, -1) : parts;
+  const joined = words.join(' ');
+  const name = joined ? joined.charAt(0).toUpperCase() + joined.slice(1) : slug;
+  return { id: `season-${suffix}`, slug, name };
+}
+
+const TEAM_SCOPE: TeamScope = { kind: 'team', seasonId: null, seasonName: null };
+
+function seasonScope(season: TeamSeasonRef): TeamScope {
+  return { kind: 'season', seasonId: season.id, seasonName: season.name };
+}
+
+// ─── Tareas ─────────────────────────────────────────────────────────────────
+
+/** Lo que el fixture declara de cada tarea. El `scope` lo pone `rescope`, no el JSON. */
+interface TaskFx {
+  id: string;
+  kind: TeamTask['kind'];
+  count?: number;
+}
+
+/**
+ * Re-sella las tareas del fixture con la temporada realmente pedida y descarta las de
+ * temporada cuando no hay ninguna. Un ámbito heredado del fixture bajo el título de otra
+ * temporada es justo la mentira que `TeamScope` existe para impedir.
+ */
+function rescope(tasks: readonly TaskFx[] | undefined, season: TeamSeasonRef | null): TeamTask[] {
+  if (!tasks || !season) return [];
+  return tasks.map((task) => ({
+    id: task.id,
+    kind: task.kind,
+    count: typeof task.count === 'number' ? task.count : null,
+    dueAtUtc: null,
+    scope: seasonScope(season),
+  }));
+}
+
+/**
+ * Las tareas que se calculan aquí porque salen de campos que las mutaciones cambian.
+ *
+ * `needs_plan_access` sale TEAM-scoped y no de temporada, y es deliberado: hoy
+ * `TeamAssistant.permission` es un `'edit' | 'view'` plano, sin ámbito ninguno, así que
+ * lo único cierto que se puede decir de él es que vale para todo. Sellarlo como "de esta
+ * temporada" sería repetir a mano el error que `CoachGrant` corrige en R014. Cuando el
+ * permiso tenga ámbito, esta tarea cambiará de `scope` y la pantalla no se entera.
+ */
+function derivedTasks(member: MemberFx, season: TeamSeasonRef | null): TeamTask[] {
+  const m = member as MemberFx & {
+    permission?: TeamPermission;
+    expiresAtUtc?: string;
+  };
+
+  if (m.status === 'invited') {
+    // Quien no ha entrado no tiene más trabajo que entrar: cualquier otra tarea sería
+    // trabajo sobre un plan que todavía no puede ver.
+    return season
+      ? [
+          {
+            id: `${m.id}-accept`,
+            kind: 'accept_invite',
+            scope: seasonScope(season),
+            count: null,
+            dueAtUtc: fresh(m.expiresAtUtc) ?? null,
+          },
+        ]
+      : [];
+  }
+
+  if (m.role === 'assistant_coach' && m.permission === 'view') {
+    return [
+      {
+        id: `${m.id}-access`,
+        kind: 'needs_plan_access',
+        scope: TEAM_SCOPE,
+        count: null,
+        dueAtUtc: null,
+      },
+    ];
+  }
+
+  return [];
+}
+
+function serialize(member: MemberFx, season: TeamSeasonRef | null): TeamMember {
   const m = member as MemberFx & {
     lastActivityAtUtc?: string;
     invitedAtUtc?: string;
     expiresAtUtc?: string;
     nextSession?: { title: string; sport: string; startAtUtc: string } | null;
+    tasks?: TaskFx[];
   };
   return {
     ...m,
     lastActivityAtUtc: fresh(m.lastActivityAtUtc),
     invitedAtUtc: fresh(m.invitedAtUtc),
     expiresAtUtc: fresh(m.expiresAtUtc),
+    tasks: [...derivedTasks(member, season), ...rescope(m.tasks, season)],
     ...(m.nextSession
       ? { nextSession: { ...m.nextSession, startAtUtc: fresh(m.nextSession.startAtUtc) } }
       : {}),
@@ -64,13 +194,15 @@ function serialize(member: MemberFx): TeamMember {
 }
 
 export const myTeamHandlers = [
-  // GET planning/my-team → { members, teamName? } (FRONTEND-FIRST, fixture).
-  http.get(`${API}/planning/my-team`, () =>
-    HttpResponse.json({
+  // GET planning/my-team?season={slug} → { members, teamName?, season } (FRONTEND-FIRST).
+  http.get(`${API}/planning/my-team`, ({ request }) => {
+    const season = resolveSeason(request.url);
+    return HttpResponse.json({
       teamName: myTeamFx.teamName,
-      members: state.members.map(serialize),
-    }),
-  ),
+      season,
+      members: state.members.map((m) => serialize(m, season)),
+    });
+  }),
 
   // POST planning/my-team/invitations → alta como `invited`.
   http.post(`${API}/planning/my-team/invitations`, async ({ request }) => {
@@ -80,6 +212,7 @@ export const myTeamHandlers = [
       sports: string[];
       permission?: TeamPermission;
       specialty?: string;
+      scope?: TeamScope;
     };
     // Nombre provisional desde el correo: quien aún no ha aceptado no tiene perfil.
     const local = body.email.split('@')[0] ?? body.email;
@@ -120,7 +253,13 @@ export const myTeamHandlers = [
             };
 
     state.members = [...state.members, invited as unknown as MemberFx];
-    return HttpResponse.json(serialize(invited as unknown as MemberFx), { status: 201 });
+    // La invitación ya viaja ligada a una temporada (`scope`): la respuesta la contesta
+    // con ese mismo ámbito y no con el del fixture.
+    const season =
+      body.scope?.kind === 'season' && body.scope.seasonId
+        ? { id: body.scope.seasonId, slug: '', name: body.scope.seasonName ?? body.scope.seasonId }
+        : null;
+    return HttpResponse.json(serialize(invited as unknown as MemberFx, season), { status: 201 });
   }),
 
   // POST planning/my-team/invitations/:id/resend → nuevas fechas.
@@ -141,7 +280,7 @@ export const myTeamHandlers = [
       return new HttpResponse(null, { status: 404 });
     const body = (await request.json()) as { permission: TeamPermission };
     Object.assign(member, { permission: body.permission });
-    return HttpResponse.json(serialize(member));
+    return HttpResponse.json(serialize(member, resolveSeason(request.url)));
   }),
 
   // DELETE planning/my-team/members/:id → quitar del equipo o cancelar invitación.
