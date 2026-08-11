@@ -69,9 +69,6 @@ type DetailDict = AthletesDict['detail'];
 
 const SORTS: AthleteSort[] = ['load', 'compliance', 'name', 'next'];
 
-/** Iniciales de los días, de lunes a domingo. */
-const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
 /**
  * Rejilla de la tabla, declarada UNA vez y compartida por la cabecera y todas las filas.
  * Es lo que mantiene las cifras en columna: si cada fila calculara su reparto, la de
@@ -87,12 +84,23 @@ function sortLabel(sort: AthleteSort, t: RosterDict): string {
   return t.sort_load;
 }
 
+/**
+ * Rótulo de cada motivo. Un `Record` y no una escalera de `if`: con la escalera, un motivo
+ * nuevo caía por el `return` final y salía con el rótulo del último —"Cuota vencida" para
+ * quien no tiene temporada— sin que nada fallara. Aquí el tipado obliga a poner el rótulo
+ * el mismo día que se añade el motivo.
+ */
+const REASON_KEY: Record<AttentionReason, keyof RosterDict> = {
+  overload: 'reason_overload',
+  risk: 'reason_risk',
+  low_compliance: 'reason_low_compliance',
+  no_season: 'reason_no_season',
+  no_plan: 'reason_no_plan',
+  payment: 'reason_payment',
+};
+
 function reasonLabel(reason: AttentionReason, t: RosterDict): string {
-  if (reason === 'overload') return t.reason_overload;
-  if (reason === 'risk') return t.reason_risk;
-  if (reason === 'low_compliance') return t.reason_low_compliance;
-  if (reason === 'no_plan') return t.reason_no_plan;
-  return t.reason_payment;
+  return t[REASON_KEY[reason]];
 }
 
 /**
@@ -200,7 +208,14 @@ function MeterCell({
  * desplegar la ficha para averiguar algo que ya tenía en la mano.
  *
  * Un veredicto sin causa no se puede accionar: "en riesgo" no dice si hay que llamar al
- * atleta, bajarle la carga o cobrarle. "Carga por encima del plan · +38 %" sí.
+ * atleta, bajarle la carga o cobrarle. "Carga por encima del plan" sí.
+ *
+ * LA CIFRA NO SE REPITE AQUÍ. Llevaba `+38 %` o `61 %` al lado del motivo, y son
+ * exactamente los mismos dos números que las columnas Carga y Cumplimiento ya pintan en la
+ * misma fila, dos y tres columnas a la izquierda, cada uno con su barra y su referencia
+ * que lo explican. Repetido y desnudo, el número no añade dato y sí da a entender que
+ * habla de otra cosa. Esta columna se queda con lo único que las otras no dicen: QUÉ pasa.
+ * En la barra lateral sí va la cifra, porque allí no hay columnas de las que salga.
  *
  * Sin aviso se cae al estado normal, que ahí sí es todo lo que hay que decir.
  */
@@ -226,14 +241,6 @@ function RowSignal({
         <span className="truncate text-2xs font-bold text-[color:var(--color-text-strong)]">
           {reasonLabel(alert.reason, t)}
         </span>
-        {alert.value && (
-          <span
-            className="shrink-0 text-2xs font-extrabold tabular-nums"
-            style={{ color: HEALTH_COLOR[alert.level] }}
-          >
-            {alert.value}
-          </span>
-        )}
       </span>
       {alert.alsoCount > 0 && (
         <span className="pl-3 text-2xs text-[color:var(--color-label)]">
@@ -681,16 +688,54 @@ function AthleteRow({
           className="absolute inset-0 rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-text-strong)]"
         />
 
-        {/* Identidad */}
+        {/*
+          IDENTIDAD. La segunda línea lleva DÓNDE ESTÁ esta persona en su temporada —fase y
+          semana N de M— además del plan que tiene contratado.
+
+          Por qué la fase y no otra cosa: la columna de al lado dice "un 12 % por debajo del
+          plan", y eso no se puede juzgar sin saber en qué fase está. Bajar de carga en Base
+          es normal y bajar en Pico, a tres semanas de la competición, es un problema. La
+          pantalla tenía el dato —lo pinta la ficha desplegada— y obligaba a abrir atleta por
+          atleta para interpretar su propia señal. Ahora viaja en `GET athletes`
+          (`AthleteSummary.season`) y se lee sin desplegar nada.
+        */}
         <span className="pointer-events-none relative flex min-w-0 items-center gap-3">
-          <AthleteAvatar name={athlete.name} sport={athlete.sport} />
+          <AthleteAvatar
+            name={athlete.name}
+            sport={athlete.sport}
+            // La foto SE PINTA. El contrato la trae desde el primer día (`avatarUrl`) y
+            // esta pantalla no la pasaba: 24 círculos con iniciales y un campo servido que
+            // no llegaba a ninguna parte.
+            avatarUrl={athlete.avatarUrl}
+          />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-[15px] font-extrabold leading-tight text-[color:var(--color-text-strong)]">
               {athlete.name}
             </span>
             <span className="flex items-center gap-1.5 truncate text-2xs text-[color:var(--color-text-muted)]">
-              {athlete.planName} · {formatEur(athlete.planPriceCents)}
-              {t.card_per_month}
+              {athlete.season ? (
+                <span className="shrink-0 font-semibold text-[color:var(--color-text-strong)]">
+                  {`${athlete.season.phase} · ${t.card_season_week} ${athlete.season.weekIndex}/${athlete.season.weekCount}`}
+                </span>
+              ) : (
+                /* En ámbar SÓLO si además es un problema. A quien está en pausa o en
+                   descanso no tener temporada es lo esperado, y es el mismo corte que usa
+                   la lista de avisos (`athlete-attention.ts`): si el color dijera "mira
+                   esto" y la lista de al lado no lo mencionara, una de las dos mentiría. */
+                <span
+                  className="shrink-0 font-semibold"
+                  style={
+                    athlete.status === 'active' || athlete.status === 'risk'
+                      ? { color: HEALTH_COLOR.warn }
+                      : undefined
+                  }
+                >
+                  {t.card_no_season}
+                </span>
+              )}
+              <span className="truncate">
+                {`· ${athlete.planName} · ${formatEur(athlete.planPriceCents)}${t.card_per_month}`}
+              </span>
               {athlete.paymentOverdue && (
                 <CreditCard
                   size={12}
@@ -698,11 +743,6 @@ function AthleteRow({
                   aria-label={t.card_overdue}
                   style={{ color: 'var(--color-warn)' }}
                 />
-              )}
-              {athlete.sikuGrade && (
-                <span className="rounded bg-[color:var(--color-surface-inset)] px-1.5 font-bold text-[color:var(--color-text-strong)]">
-                  {athlete.sikuGrade}
-                </span>
               )}
             </span>
           </span>
@@ -814,12 +854,8 @@ function AthleteRow({
               t={td}
               sessionHref={sessionHref}
               assignPlanHref={assignPlanHref}
-              scheduleHref={scheduleHref}
               reportHref={reportHref}
               invoicesHref={invoicesHref}
-              onMessageAthlete={onMessageAthlete}
-              isMessageBusy={isMessageBusy}
-              messageError={messageError}
               onClose={onToggle}
               onChangeWeekCount={onChangeWeekCount}
             />

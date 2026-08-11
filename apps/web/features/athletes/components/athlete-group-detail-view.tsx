@@ -20,7 +20,9 @@ import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
   ArrowLeft,
+  CalendarPlus,
   ChevronDown,
+  ChevronRight,
   Globe,
   Lock,
   MessageCircle,
@@ -29,6 +31,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { AthleteWeek } from '../api/contracts/athlete-week.contract';
 import type {
   AthleteDetail,
@@ -39,10 +42,7 @@ import {
   HEALTH_COLOR,
   complianceLevel,
   compliancePct,
-  formatLoadDeviation,
-  formatNextSession,
   formatRelative,
-  loadDeviationLevel,
 } from '../lib/athlete-health';
 import { AthleteAvatar } from './athlete-avatar';
 import type { AthleteGroupDetailViewProps, MemberSort } from './athlete-group-detail-view-props';
@@ -53,8 +53,50 @@ type GDict = AthletesDict['group_detail'];
 
 const SORTS: MemberSort[] = ['volume', 'compliance', 'name', 'recent'];
 
-/** Iniciales de los días, de lunes a domingo. */
-const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+/**
+ * Acción de una fila de miembro: icono a secas, con el rótulo en `aria-label` y `title`.
+ * Es EXACTAMENTE la misma pieza que `RowAction` en el roster —mismo tamaño, mismo halo,
+ * mismo criterio de enlace-vs-botón— porque es la misma acción sobre la misma persona.
+ */
+function MemberAction({
+  label,
+  icon,
+  eventId,
+  href,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  icon: ReactNode;
+  eventId: string;
+  href?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  const shape =
+    'flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface-inset)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-text-strong)] disabled:opacity-40';
+
+  if (href) {
+    return (
+      <Link href={href} aria-label={label} title={label} data-event-id={eventId} className={shape}>
+        {icon}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      data-event-id={eventId}
+      className={shape}
+    >
+      {icon}
+    </button>
+  );
+}
 
 function sortLabel(s: MemberSort, t: GDict): string {
   if (s === 'compliance') return t.sort_compliance;
@@ -268,9 +310,15 @@ export function AthleteGroupDetailView({
             <h2 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[color:var(--color-text-strong)]">
               {t.members_title}
             </h2>
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-2 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 focus-within:border-[color:var(--color-primary)]">
-                <Search size={14} strokeWidth={2} className="text-[color:var(--color-label)]" />
+            {/* `flex-wrap` y un buscador que ENCOGE: con `w-40` fijo y sin permitir salto,
+                el par buscador + orden se salía 48 px del ancho en un móvil de 390 px. */}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 focus-within:border-[color:var(--color-primary)] sm:flex-none">
+                <Search
+                  size={14}
+                  strokeWidth={2}
+                  className="shrink-0 text-[color:var(--color-label)]"
+                />
                 <input
                   type="search"
                   value={query}
@@ -278,7 +326,7 @@ export function AthleteGroupDetailView({
                   placeholder={t.search_placeholder}
                   aria-label={t.search_placeholder}
                   data-event-id="athletes.group.search_members"
-                  className="w-40 bg-transparent text-xs text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)]"
+                  className="w-full min-w-0 bg-transparent text-xs text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] sm:w-40"
                 />
               </span>
               <label className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
@@ -488,24 +536,34 @@ function MembersTable({
           return (
             <li
               key={m.id}
-              className="border-b border-[color:var(--color-border-soft)] last:border-b-0"
+              className="group/row relative border-b border-[color:var(--color-border-soft)] last:border-b-0"
             >
-              <button
-                type="button"
-                aria-expanded={expanded}
-                data-event-id="athletes.group.select_member"
-                onClick={() => onToggleMember(m.id)}
+              {/*
+                El disparador cubre la fila por DEBAJO del contenido en vez de envolverlo,
+                igual que en el roster (`athletes-view.tsx`). Envolviéndolo no caben las
+                acciones: un botón dentro de otro botón no es HTML válido y el navegador se
+                lo inventa. Así la fila se sigue pulsando en cualquier punto y "Escribir" y
+                "Programar" son botones de verdad, alcanzables con el tabulador.
+              */}
+              <div
                 className={cn(
-                  'w-full px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]',
+                  'relative w-full px-4 py-3 text-left',
                   'flex flex-col gap-2 md:items-center md:gap-4',
-                  expanded
-                    ? 'bg-[color:var(--color-surface-muted)]'
-                    : 'hover:bg-[color:var(--color-surface-muted)]',
+                  expanded && 'bg-[color:var(--color-surface-muted)]',
                   MEMBER_GRID,
                 )}
               >
-                <span className="flex min-w-0 items-center gap-3">
-                  <AthleteAvatar name={m.name} sport={m.sport} />
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-label={m.name}
+                  data-event-id="athletes.group.select_member"
+                  onClick={() => onToggleMember(m.id)}
+                  className="absolute inset-0 outline-none hover:bg-[color:var(--color-surface-muted)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]"
+                />
+
+                <span className="pointer-events-none relative flex min-w-0 items-center gap-3">
+                  <AthleteAvatar name={m.name} sport={m.sport} avatarUrl={m.avatarUrl} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
                       {m.name}
@@ -516,7 +574,7 @@ function MembersTable({
                   </span>
                 </span>
 
-                <span className="flex items-center gap-2">
+                <span className="pointer-events-none relative flex items-center gap-2">
                   <span
                     className="font-[family-name:var(--font-display)] text-sm font-extrabold tabular-nums"
                     style={{ color: HEALTH_COLOR[complianceLevel(pct)] }}
@@ -534,36 +592,66 @@ function MembersTable({
                   </span>
                 </span>
 
-                <span className="text-sm font-bold tabular-nums text-[color:var(--color-text-strong)]">
+                <span className="pointer-events-none relative text-sm font-bold tabular-nums text-[color:var(--color-text-strong)]">
                   {m.weeklyVolume} {unit}
                 </span>
 
                 {/* Sin actividad se dice con palabras, no con un guion. */}
-                <span className="text-xs text-[color:var(--color-text-muted)]">
+                <span className="pointer-events-none relative text-xs text-[color:var(--color-text-muted)]">
                   {m.lastActivityAtUtc ? formatRelative(m.lastActivityAtUtc, now) : t.never}
                 </span>
 
-                <ChevronDown
-                  size={16}
-                  strokeWidth={2.2}
-                  aria-hidden
-                  className={cn(
-                    'hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
-                    expanded && 'rotate-180',
+                {/*
+                  LAS ACCIONES VIVEN EN LA FILA, EN LAS DOS PANTALLAS. Antes estaban en el
+                  pie de la ficha desplegada y aquí no estaban en ninguna parte: para
+                  escribirle a alguien del grupo había que desplegarlo. Son las mismas dos
+                  de `athletes-view.tsx` —mismo icono, mismo rótulo, mismo destino— porque
+                  es la misma persona y el mismo gesto.
+
+                  Sólo para quien ADEMÁS es atleta tuyo: a un miembro externo no se le
+                  programa una sesión ni se le abre un hilo desde aquí, y un botón que no
+                  puede cumplir lo que ofrece es peor que ninguno.
+                */}
+                <span className="relative flex shrink-0 items-center justify-end gap-0.5">
+                  {m.athleteId && (
+                    <span className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
+                      {ficha.onMessageAthlete && (
+                        <MemberAction
+                          label={t.member_message}
+                          eventId="athletes.detail.message"
+                          icon={<MessageCircle size={16} strokeWidth={2.2} aria-hidden />}
+                          disabled={ficha.isMessageBusy}
+                          onClick={() => ficha.onMessageAthlete?.(m.athleteId as string)}
+                        />
+                      )}
+                      <MemberAction
+                        label={t.member_schedule}
+                        eventId="athletes.detail.schedule"
+                        icon={<CalendarPlus size={16} strokeWidth={2.2} aria-hidden />}
+                        href={ficha.scheduleHref(m.athleteId)}
+                      />
+                      <MemberAction
+                        label={t.view_athlete}
+                        eventId="athletes.group.open_athlete"
+                        icon={<ChevronRight size={16} strokeWidth={2.2} aria-hidden />}
+                        href={athleteHref(m.athleteId)}
+                      />
+                    </span>
                   )}
-                />
-              </button>
+                  <ChevronDown
+                    size={16}
+                    strokeWidth={2.2}
+                    aria-hidden
+                    className={cn(
+                      'pointer-events-none hidden shrink-0 text-[color:var(--color-label)] transition-transform md:block',
+                      expanded && 'rotate-180',
+                    )}
+                  />
+                </span>
+              </div>
 
               {expanded && (
-                <MemberRecord
-                  member={m}
-                  unit={unit}
-                  now={now}
-                  athleteHref={athleteHref}
-                  onClose={() => onToggleMember(m.id)}
-                  t={t}
-                  ficha={ficha}
-                />
+                <MemberRecord now={now} onClose={() => onToggleMember(m.id)} ficha={ficha} />
               )}
             </li>
           );
@@ -574,144 +662,61 @@ function MembersTable({
 }
 
 /**
- * Ficha desplegada de un miembro. Enseña lo mismo que la de un atleta y con las mismas
- * reglas de color: volumen por día, carga real contra la planificada y próxima sesión.
+ * Ficha desplegada de un miembro. LA MISMA que la de un atleta, siempre, para todo el
+ * mundo: `AthleteRecord`.
  *
- * Quien además entrena contigo lleva enlace a su ficha completa; quien no, lo dice. Es
- * una distinción que importa: sobre un miembro externo no puedes cambiar el plan, y una
- * pantalla que ofrece lo mismo para los dos casos promete algo que no puede cumplir.
+ * ANTES HABÍA DOS. A quien era atleta tuyo se le abría la ficha entera —semana con sus
+ * sesiones, temporada, plan y acciones—; a quien no, otra pantalla distinta: siete barras
+ * grises de "volumen por día", "carga 7 días", "próxima sesión" y la frase "No entrena
+ * contigo". El mismo gesto sobre dos filas de la MISMA tabla contestaba con dos pantallas
+ * que no se parecían en nada, así que había que aprenderse las dos y comparar a dos
+ * personas era imposible.
+ *
+ * Ahora la forma no cambia; cambia el CONTENIDO. Lo que un miembro externo no tiene
+ * —temporada tuya, plan contratado, cobros— sale como bloque presente que dice qué le
+ * falta y por qué (ver `athlete-record-panel.tsx`). Lo que sí tiene —su semana, que el
+ * grupo ya conoce— se pide de verdad con `subject: 'member'`.
+ *
+ * EL GRÁFICO "VOLUMEN POR DÍA" SE FUE Y NO VUELVE: eran los mismos siete días que la
+ * rejilla de la semana pinta al lado, sin poder abrir nada, con seis de las siete barras
+ * en `--color-surface-muted` (casi invisibles) y con la altura en píxeles inline. La
+ * rejilla dice lo mismo, se lee, y cada sesión lleva a su editor.
  */
 function MemberRecord({
-  member,
-  unit,
   now,
-  athleteHref,
   onClose,
-  t,
   ficha,
 }: {
-  member: GroupMember;
-  unit: string;
   now: Date;
-  athleteHref: (athleteId: string) => string;
   onClose: () => void;
-  t: GDict;
   ficha: FichaDeMiembro;
 }) {
-  /**
-   * SI ES ATLETA TUYO, LA FICHA ENTERA — la misma que el roster y con el mismo componente:
-   * su semana con las sesiones, la temporada, el plan, los pagos y las cuatro acciones.
-   *
-   * Es la misma persona en dos pantallas. Enseñarle aquí media ficha obligaba a saltar al
-   * roster para ver qué le toca el jueves, que es justo lo que se pregunta uno mirando la
-   * tabla de un grupo. Y si el entrenador le añade algo por su cuenta —una sesión suelta,
-   * otra temporada— aparece aquí solo, porque es el mismo dato leído del mismo sitio.
-   */
-  if (member.athleteId) {
-    if (ficha.isDetailLoading || !ficha.detail) {
-      return (
-        <div className="flex min-h-[180px] items-center justify-center border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)]">
-          <Spinner size="md" className="text-[color:var(--color-primary)]" />
-        </div>
-      );
-    }
+  // Sólo se espera al detalle de quien PUEDE tenerlo. Para un miembro externo no hay
+  // detalle que pedir, así que `detail: null` no es "cargando": es la respuesta.
+  if (ficha.isDetailLoading) {
     return (
-      <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
-        <AthleteRecord
-          detail={ficha.detail}
-          weeks={ficha.weeks}
-          weekCount={ficha.weekCount}
-          isWeekLoading={ficha.isWeekLoading}
-          now={now}
-          t={ficha.detailDict}
-          sessionHref={ficha.sessionHref}
-          assignPlanHref={ficha.assignPlanHref}
-          scheduleHref={ficha.scheduleHref}
-          reportHref={ficha.reportHref}
-          invoicesHref={ficha.invoicesHref}
-          onMessageAthlete={ficha.onMessageAthlete}
-          isMessageBusy={ficha.isMessageBusy}
-          messageError={ficha.messageError}
-          onClose={onClose}
-          onChangeWeekCount={ficha.onChangeWeekCount}
-        />
+      <div className="flex min-h-[180px] items-center justify-center border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)]">
+        <Spinner size="md" className="text-[color:var(--color-primary)]" />
       </div>
     );
   }
 
-  // Y si NO entrena contigo, lo que el grupo sí sabe de él y nada más. No se rellena con
-  // una temporada ni unos pagos que no existen.
-  const deviation = formatLoadDeviation(member.weeklyLoad, member.plannedLoad);
-  const devLevel = loadDeviationLevel(member.weeklyLoad, member.plannedLoad);
-  const next = formatNextSession(member.nextSessionAtUtc, now);
-  const maxDia = Math.max(...member.last7dVolume, 1);
-
   return (
-    <div className="flex flex-col gap-4 border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4 md:flex-row md:items-start md:gap-6">
-      <section className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-          {t.member_week}
-        </span>
-        <div className="flex items-end gap-1.5" style={{ height: 68 }}>
-          {member.last7dVolume.map((v, i) => (
-            <div key={DIAS[i]} className="flex flex-1 flex-col items-center gap-1">
-              <span
-                className="w-full rounded-t-[3px]"
-                title={`${DIAS[i]}: ${v} ${unit}`}
-                style={{
-                  height: Math.max(2, (v / maxDia) * 48),
-                  background:
-                    v === maxDia ? 'var(--color-text-strong)' : 'var(--color-surface-muted)',
-                }}
-              />
-              <span className="text-3xs text-[color:var(--color-label)]">{DIAS[i]}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="flex shrink-0 flex-col gap-3 md:w-[230px]">
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {t.member_load}
-          </span>
-          <span className="flex items-baseline gap-1.5">
-            <span className="font-[family-name:var(--font-display)] text-xl font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]">
-              {member.weeklyLoad}
-            </span>
-            <span className="text-2xs text-[color:var(--color-label)]">/{member.plannedLoad}</span>
-            {deviation && (
-              <span className="text-2xs font-extrabold" style={{ color: HEALTH_COLOR[devLevel] }}>
-                {deviation}
-              </span>
-            )}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-3xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
-            {t.member_next}
-          </span>
-          <span className="text-sm font-bold text-[color:var(--color-text-strong)]">
-            {next ?? (
-              <span className="font-semibold text-[color:var(--color-label)]">
-                {t.member_no_next}
-              </span>
-            )}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-2xs text-[color:var(--color-text-muted)]">{t.external_member}</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-2xs font-bold text-[color:var(--color-text-muted)] underline hover:text-[color:var(--color-text-strong)]"
-          >
-            {t.member_close}
-          </button>
-        </div>
-      </section>
+    <div className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] px-4 py-4">
+      <AthleteRecord
+        detail={ficha.detail}
+        weeks={ficha.weeks}
+        weekCount={ficha.weekCount}
+        isWeekLoading={ficha.isWeekLoading}
+        now={now}
+        t={ficha.detailDict}
+        sessionHref={ficha.sessionHref}
+        assignPlanHref={ficha.assignPlanHref}
+        reportHref={ficha.reportHref}
+        invoicesHref={ficha.invoicesHref}
+        onClose={onClose}
+        onChangeWeekCount={ficha.onChangeWeekCount}
+      />
     </div>
   );
 }

@@ -85,7 +85,6 @@ const NOMBRES = [
 ];
 
 /**
-<<<<<<< HEAD
  * Reparte un volumen semanal en siete días con dos de descanso. No es aleatorio: la
  * semilla es el índice del miembro, así que la misma persona enseña siempre la misma
  * semana y la pantalla no cambia de forma al recargar.
@@ -204,6 +203,48 @@ function seasonFor(summary: (typeof athletesFx)['athletes'][number]) {
   };
 }
 
+/**
+ * LA PRÓXIMA SESIÓN, PROYECTADA A LA SEMANA EN CURSO.
+ *
+ * El fixture guardaba fechas absolutas ("2026-04-18T06:10:00Z") y la columna "Próxima"
+ * llevaba meses anunciando como próxima una sesión de hace cuatro meses: la pantalla decía
+ * "Vie 17:00 · 24 abr" en agosto. Es el peor de los datos muertos porque es EL dato que
+ * sostiene la pregunta de la pantalla ("¿a quién atiendo hoy?"), y además apagaba la
+ * alarma que lo habría delatado: `athlete-attention.ts` sólo levanta "sin sesiones
+ * programadas" cuando el campo es `null`, nunca cuando está caducado.
+ *
+ * Se conserva del fixture lo que es una DECISIÓN (qué día de la semana y a qué hora
+ * entrena esa persona) y se recalcula lo que es el paso del tiempo. Si ese momento ya pasó
+ * esta semana, la próxima es la de la semana que viene.
+ */
+function nextSessionIso(iso: string | null): string | null {
+  if (!iso) return null;
+  const src = new Date(iso);
+  if (Number.isNaN(src.getTime())) return iso;
+  const now = new Date();
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const target = new Date(monday);
+  target.setUTCDate(monday.getUTCDate() + ((src.getUTCDay() + 6) % 7));
+  target.setUTCHours(src.getUTCHours(), src.getUTCMinutes(), 0, 0);
+  if (target.getTime() < Date.now()) target.setUTCDate(target.getUTCDate() + 7);
+  return target.toISOString();
+}
+
+/**
+ * El RESUMEN tal y como lo sirve el servidor: el fixture con las fechas puestas al día y
+ * la temporada resuelta. Una sola función para la lista y para el detalle — si cada
+ * endpoint compusiera el suyo, la fila y su propia ficha desplegada acabarían diciendo dos
+ * próximas sesiones distintas de la misma persona.
+ */
+function summaryOf(summary: (typeof athletesFx)['athletes'][number]) {
+  return {
+    ...summary,
+    nextSessionAtUtc: nextSessionIso(summary.nextSessionAtUtc),
+    season: seasonFor(summary),
+  };
+}
+
 function fallbackDetail(summary: (typeof athletesFx)['athletes'][number]): DetailExtras {
   const media = Math.round(summary.weeklyLoad / 7);
   return {
@@ -230,7 +271,9 @@ function fallbackDetail(summary: (typeof athletesFx)['athletes'][number]): Detai
       ? [
           {
             id: `${summary.id}-up-1`,
-            startsAtUtc: summary.nextSessionAtUtc,
+            // La MISMA fecha que la columna "Próxima" de la fila, no la del fixture: son
+            // la misma sesión y no pueden salir en dos días distintos.
+            startsAtUtc: nextSessionIso(summary.nextSessionAtUtc) as string,
             title: 'Sesión programada',
             durationMin: 60,
           },
@@ -269,7 +312,7 @@ function groupDetail(groupId: string) {
 export const athletesHandlers = [
   // GET athletes → { athletes, stats }
   http.get(`${API}/athletes`, () =>
-    HttpResponse.json({ athletes: athletesFx.athletes, stats: athletesFx.stats }),
+    HttpResponse.json({ athletes: athletesFx.athletes.map(summaryOf), stats: athletesFx.stats }),
   ),
 
   // GET athletes/groups → { groups, totalMembers }
@@ -354,9 +397,8 @@ export const athletesHandlers = [
     const extras =
       (athletesFx.details as Record<string, DetailExtras>)[summary.id] ?? fallbackDetail(summary);
     return HttpResponse.json({
-      ...summary,
+      ...summaryOf(summary),
       ...extras,
-      season: seasonFor(summary),
       clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
     });
   }),

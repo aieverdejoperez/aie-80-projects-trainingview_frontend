@@ -45,6 +45,9 @@ export type AthletesDict = {
     card_no_next_short: string;
     card_per_month: string;
     card_overdue: string;
+    /** Fase y semana de temporada en la segunda línea de la fila: "Base · sem 9/16". */
+    card_season_week: string;
+    card_no_season: string;
     empty_title: string;
     empty_body: string;
     empty_filtered_title: string;
@@ -58,6 +61,7 @@ export type AthletesDict = {
     reason_overload: string;
     reason_risk: string;
     reason_low_compliance: string;
+    reason_no_season: string;
     reason_no_plan: string;
     reason_payment: string;
     reason_also_one: string;
@@ -122,6 +126,13 @@ export type AthletesDict = {
     action_report: string;
     /** Facturas de ESTE atleta (Facturación filtrada por su cliente). */
     action_invoices: string;
+    // ── Bloques SIN dato porque esa persona no entrena contigo ──
+    /** Por qué el bloque Temporada está vacío para un miembro externo. */
+    external_season: string;
+    /** Por qué el bloque Plan y pagos está vacío para un miembro externo. */
+    external_plan: string;
+    /** Qué relación tienes con esa persona, en el pie de la ficha. */
+    external_footer: string;
   };
   groups: {
     title: string;
@@ -157,15 +168,10 @@ export type AthletesDict = {
     col_compliance: string;
     col_volume: string;
     col_last: string;
-    // ── Ficha desplegada de un miembro ──
-    member_close: string;
-    member_week: string;
-    member_load: string;
-    member_next: string;
-    member_no_next: string;
-    member_joined: string;
+    // ── Acciones de la fila de un miembro (las mismas que en el roster) ──
+    member_message: string;
+    member_schedule: string;
     view_athlete: string;
-    external_member: string;
     role_owner: string;
     role_coach: string;
     role_member: string;
@@ -339,6 +345,8 @@ const es: AthletesDict = {
     card_no_next: 'Sin sesiones programadas',
     card_no_next_short: 'Sin plan',
     card_per_month: '/mes',
+    card_season_week: 'sem',
+    card_no_season: 'Sin temporada',
     card_overdue: 'Cuota vencida',
     empty_title: 'Todavía no tienes atletas',
     empty_body:
@@ -353,6 +361,7 @@ const es: AthletesDict = {
     reason_overload: 'Carga por encima del plan',
     reason_risk: 'Marcado en riesgo',
     reason_low_compliance: 'Cumplimiento bajo',
+    reason_no_season: 'Sin temporada planificada',
     reason_no_plan: 'Sin sesiones programadas',
     reason_payment: 'Cuota vencida',
     reason_also_one: 'motivo más',
@@ -414,6 +423,10 @@ const es: AthletesDict = {
     action_schedule: 'Programar sesión',
     action_report: 'Ver informe',
     action_invoices: 'Facturas',
+    external_season:
+      'No le llevas la temporada: su periodización no pasa por ti. Sólo compartís grupo.',
+    external_plan: 'No es cliente tuyo, así que no hay plan contratado ni cobros suyos aquí.',
+    external_footer: 'Está en tu grupo, pero no entrena contigo.',
   },
   groups: {
     title: 'Grupos',
@@ -449,14 +462,9 @@ const es: AthletesDict = {
     col_compliance: 'Cumplimiento',
     col_volume: 'Volumen semanal',
     col_last: 'Última actividad',
-    member_close: 'Cerrar ficha',
-    member_week: 'Volumen por día',
-    member_load: 'Carga 7 días',
-    member_next: 'Próxima sesión',
-    member_no_next: 'Sin sesiones programadas',
-    member_joined: 'En el grupo desde',
+    member_message: 'Escribir',
+    member_schedule: 'Programar sesión',
     view_athlete: 'Abrir su ficha de atleta',
-    external_member: 'No entrena contigo',
     role_owner: 'Propietario',
     role_coach: 'Entrenador',
     role_member: 'Miembro',

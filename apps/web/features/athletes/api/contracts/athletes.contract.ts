@@ -63,6 +63,39 @@ export type AthleteLevel = z.infer<typeof AthleteLevelSchema>;
 export const RequestStatusSchema = z.enum(['pending', 'accepted', 'rejected']);
 export type RequestStatus = z.infer<typeof RequestStatusSchema>;
 
+/**
+ * Temporada activa del atleta. Es lo que convierte la ficha en algo con lo que se puede
+ * ENTRENAR a alguien: sin fase, sin semana y sin objetivo, el detalle solo dice cuánto
+ * paga y cuánto ha nadado.
+ *
+ * `null` es legítimo y frecuente: un atleta puede estar dado de alta sin temporada
+ * planificada todavía, y entonces la acción que toca es crearla, no esconder el bloque.
+ *
+ * VIAJA EN EL RESUMEN, no sólo en el detalle, y por eso está declarada aquí arriba.
+ * La razón es que sin la FASE no se puede juzgar la fila: un −12 % de carga en Base no
+ * significa lo mismo que en Pico a tres semanas de la competición objetivo. La lista
+ * enseñaba la desviación y escondía lo único que la interpreta, así que para saber si
+ * había que hacer algo tocaba desplegar atleta por atleta.
+ *
+ * ⚠️ BACKEND: `GET athletes` debe mandarla ya resuelta por atleta. Es un JOIN barato
+ * (una temporada activa por persona) y evita 24 peticiones de detalle para pintar una
+ * lista. `null` cuando no hay temporada activa — no un objeto con ceros.
+ */
+export const AthleteSeasonSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    /** Fase del macrociclo en curso ("Base", "Construcción"…). */
+    phase: z.string().min(1),
+    weekIndex: z.number().int().positive(),
+    weekCount: z.number().int().positive(),
+    /** Competición objetivo, si la hay declarada. */
+    targetEventName: z.string().nullable(),
+    targetEventDateUtc: z.string().datetime({ offset: true }).nullable(),
+  })
+  .strict();
+export type AthleteSeason = z.infer<typeof AthleteSeasonSchema>;
+
 // ─── Atleta (fila de la lista) ──────────────────────────────────────
 export const AthleteSummarySchema = z
   .object({
@@ -92,6 +125,8 @@ export const AthleteSummarySchema = z
     sikuGrade: z.string().nullable(),
     /** Cuota vencida sin cobrar. */
     paymentOverdue: z.boolean(),
+    /** Temporada activa, o `null`. Ver `AthleteSeasonSchema`: la fila la necesita. */
+    season: AthleteSeasonSchema.nullable(),
   })
   .strict();
 export type AthleteSummary = z.infer<typeof AthleteSummarySchema>;
@@ -135,31 +170,7 @@ export const AthleteUpcomingSessionSchema = z
   .strict();
 export type AthleteUpcomingSession = z.infer<typeof AthleteUpcomingSessionSchema>;
 
-/**
- * Temporada activa del atleta. Es lo que convierte el panel en algo con lo que se puede
- * ENTRENAR a alguien: sin fase, sin semana y sin objetivo, el detalle solo dice cuánto
- * paga y cuánto ha nadado.
- *
- * `null` es legítimo y frecuente: un atleta puede estar dado de alta sin temporada
- * planificada todavía, y entonces la acción que toca es crearla, no esconder el bloque.
- */
-export const AthleteSeasonSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    /** Fase del macrociclo en curso ("Base", "Construcción"…). */
-    phase: z.string().min(1),
-    weekIndex: z.number().int().positive(),
-    weekCount: z.number().int().positive(),
-    /** Competición objetivo, si la hay declarada. */
-    targetEventName: z.string().nullable(),
-    targetEventDateUtc: z.string().datetime({ offset: true }).nullable(),
-  })
-  .strict();
-export type AthleteSeason = z.infer<typeof AthleteSeasonSchema>;
-
 export const AthleteDetailSchema = AthleteSummarySchema.extend({
-  season: AthleteSeasonSchema.nullable(),
   /**
    * Cliente de la CARTERA (`business/clients`) que corresponde a este atleta, o `null`
    * si todavía no se le ha dado de alta como cliente (un atleta de prueba, o alguien a

@@ -21,14 +21,19 @@ export function useAthleteWeekQuery(
   kind: WeekSubjectKind | null,
   id: string | null,
   week: string | null,
+  /** Grupo por el que se pide. Obligatorio con `kind: 'member'` (autoriza la lectura). */
+  groupId?: string,
 ) {
   return useQuery<AthleteWeek>({
-    queryKey: [...ATHLETE_WEEK_QUERY_KEY, kind, id, week],
+    // `groupId` entra en la clave: la misma persona vista desde dos grupos distintos son
+    // dos lecturas distintas, y sin él la segunda se serviría de la caché de la primera.
+    queryKey: [...ATHLETE_WEEK_QUERY_KEY, kind, id, week, groupId ?? null],
     queryFn: () =>
       getAthleteWeek({
         subject: kind as WeekSubjectKind,
         id: id as string,
         week: week ?? undefined,
+        groupId,
       }),
     enabled: Boolean(kind && id),
     staleTime: 60 * 1000,
