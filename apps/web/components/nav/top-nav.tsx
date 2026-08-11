@@ -205,7 +205,12 @@ export function TopNav({
 
       {/* MOBILE BOTTOM NAV */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] md:hidden"
+        // `overflow-x-auto`: la sub-navegación de temporada tiene SEIS entradas y a 390 px
+        // sumaban 151 px más que la pantalla — la última quedaba fuera, sin forma de
+        // llegar a ella. La barra de escritorio (`SubNavList`) ya se desliza así; ésta no,
+        // y era el mismo problema. `justify-around` sigue repartiendo cuando caben todas y
+        // deja de aplicar en cuanto desbordan, que es justo lo que hace falta.
+        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
         aria-label="Navegación principal móvil"
         data-component-id="CMP-R007-NAV-MobileBottom"
       >
@@ -246,7 +251,10 @@ function SubNavListMobile({
             href={resolveRoute(item.route)}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+              // `shrink-0`: dentro de un carril que se desliza, un elemento que puede
+              // encogerse lo hace hasta partir su propio rótulo en vez de dejar que la
+              // barra se desplace.
+              'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
               isActive
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
@@ -342,7 +350,9 @@ function PrimaryItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+        // `shrink-0` por lo mismo que en la sub-navegación móvil: en un carril que se
+        // desliza, encogerse parte el rótulo en vez de desplazar la barra.
+        'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         active
           ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
