@@ -11,7 +11,20 @@
       "access": { "plan": true, "activities": true, "health": true, "metrics": true },
       "sessionsPlanned": 128,
       "since": "2025-09-01T00:00:00+00:00",
-      "lastActivityAtUtc": "2026-08-06T17:20:00+00:00"
+      "lastActivityAtUtc": "2026-08-06T17:20:00+00:00",
+      "target": { "kind": "coaching", "seasonId": null, "seasonName": null }
+    },
+    {
+      "id": "coach-david-physio",
+      "name": "David Mora",
+      "sports": [],
+      "sportLabels": [],
+      "role": "Fisioterapeuta",
+      "relationship": "active",
+      "access": { "plan": false, "activities": true, "health": true, "metrics": false },
+      "sessionsPlanned": 0,
+      "since": "2026-02-10T00:00:00+00:00",
+      "lastActivityAtUtc": "2026-08-05T11:00:00+00:00"
     },
     {
       "id": "coach-marc-cycling",
@@ -24,7 +37,12 @@
       "access": { "plan": true, "activities": true, "health": false, "metrics": true },
       "sessionsPlanned": 46,
       "since": "2026-01-15T00:00:00+00:00",
-      "lastActivityAtUtc": "2026-08-04T09:05:00+00:00"
+      "lastActivityAtUtc": "2026-08-04T09:05:00+00:00",
+      "target": {
+        "kind": "season",
+        "seasonId": "season-triatlon-2026",
+        "seasonName": "Planning anual triatlón 2026"
+      }
     },
     {
       "id": "coach-laia-swim",
@@ -37,7 +55,12 @@
       "sessionsPlanned": 0,
       "invitedAtUtc": "2026-08-01T10:00:00+00:00",
       "expiresAtUtc": "2026-08-15T10:00:00+00:00",
-      "email": "laia.puig@trainingview.test"
+      "email": "laia.puig@trainingview.test",
+      "target": {
+        "kind": "season",
+        "seasonId": "season-triatlon-2026",
+        "seasonName": "Planning anual triatlón 2026"
+      }
     },
     {
       "id": "coach-jordi-strength",

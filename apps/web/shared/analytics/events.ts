@@ -1259,6 +1259,10 @@ export const Events = {
     category: 'analytics',
     description: 'Athlete opened the data-access permissions of a coach (R014).',
   },
+  'planning.coaches.past.toggle': {
+    category: 'analytics',
+    description: 'Athlete expanded/collapsed past coaching relationships (R014).',
+  },
   'planning.coaches.access.save': {
     category: 'necessary',
     description: 'Athlete changed what a coach can see of their data (R014). Consent change.',

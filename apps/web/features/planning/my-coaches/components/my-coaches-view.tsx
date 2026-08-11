@@ -52,6 +52,75 @@ function plural(count: number, one: string, other: string): string {
 /** Umbral a partir del cual una invitación deja de ser un trámite y es un aviso. */
 const EXPIRY_WARNING_DAYS = 3;
 
+// ─── Agrupar por ÁMBITO, no por estado ──────────────────────────────────────
+//
+// La pantalla agrupaba por estado de la relación —activos, invitados, pasados—, que
+// contesta «¿qué me falta hacer?»: una pregunta de trámite, de una vez al mes. No
+// contestaba ninguna de las dos preguntas de trabajo, que son «¿quién toca ESTA
+// temporada?» y «¿quién me ve entero?».
+//
+// Ahora la SECCIÓN dice a qué te tocan y la FILA dice quién es y qué ve. Las dos
+// preguntas se contestan sin abrir nada, que es la única forma de que una pantalla de
+// administración se use de verdad.
+//
+// El estado no desaparece: baja de rango. Lo que espera decisión sube arriba del todo,
+// lo que ya pasó se colapsa abajo, y una invitación pendiente vive DENTRO del ámbito al
+// que se invitó —con su caducidad— porque ahí es donde se entiende qué se está ofreciendo.
+
+interface ScopeGroup {
+  key: string;
+  title: string;
+  hint: string;
+  coaches: Coach[];
+}
+
+function groupByScope(
+  coaches: Coach[],
+  t: Dict,
+): { all: ScopeGroup | null; seasons: ScopeGroup[]; undeclared: ScopeGroup | null } {
+  // Sólo relaciones VIVAS: las pasadas son historial y van aparte, colapsadas.
+  const live = coaches.filter((c) => c.relationship !== 'past');
+
+  const allCoaches = live.filter((c) => c.target?.kind === 'coaching');
+  const undeclaredCoaches = live.filter((c) => !c.target);
+
+  // Una temporada por sección, en el orden en que aparecen. El nombre viaja con el
+  // destino (`seasonName`), así que no hace falta volver a pedir la lista de temporadas
+  // para poder titular la sección.
+  const bySeason = new Map<string, { name: string; coaches: Coach[] }>();
+  for (const coach of live) {
+    if (coach.target?.kind !== 'season' || !coach.target.seasonId) continue;
+    const id = coach.target.seasonId;
+    const entry = bySeason.get(id) ?? { name: coach.target.seasonName ?? id, coaches: [] };
+    entry.coaches.push(coach);
+    bySeason.set(id, entry);
+  }
+
+  return {
+    all:
+      allCoaches.length > 0
+        ? { key: 'all', title: t.scope_all, hint: t.scope_all_hint, coaches: allCoaches }
+        : null,
+    seasons: [...bySeason.entries()].map(([id, entry]) => ({
+      key: `season-${id}`,
+      title: entry.name,
+      hint: interpolate(t.scope_season_hint, {
+        count: entry.coaches.reduce((sum, c) => sum + c.sessionsPlanned, 0),
+      }),
+      coaches: entry.coaches,
+    })),
+    undeclared:
+      undeclaredCoaches.length > 0
+        ? {
+            key: 'undeclared',
+            title: t.scope_undeclared,
+            hint: t.scope_undeclared_hint,
+            coaches: undeclaredCoaches,
+          }
+        : null,
+  };
+}
+
 export function MyCoachesView({
   coaches,
   requests,
@@ -72,6 +141,9 @@ export function MyCoachesView({
   const active = coaches.filter((c) => c.relationship === 'active');
   const invited = coaches.filter((c) => c.relationship === 'invited');
   const past = coaches.filter((c) => c.relationship === 'past');
+  const { all, seasons, undeclared } = groupByScope(coaches, t);
+  // El historial arranca cerrado: es la prueba de por qué tu plan es como es, no gestión.
+  const [pastOpen, setPastOpen] = useState(false);
 
   const summary = [
     active.length > 0 ? plural(active.length, t.summary_active_one, t.summary_active) : null,
@@ -80,6 +152,29 @@ export function MyCoachesView({
   ]
     .filter(Boolean)
     .join(' · ');
+
+  /** Una fila por coach, con la forma que le toque según su estado. */
+  const renderCoach = (coach: Coach) =>
+    coach.relationship === 'invited' ? (
+      <InvitedCoachRow
+        coach={coach}
+        t={t}
+        now={now}
+        busy={pendingId === coach.id}
+        onResend={onResendInvite}
+        onCancel={onEndRelationship}
+      />
+    ) : (
+      <ActiveCoachCard
+        coach={coach}
+        t={t}
+        now={now}
+        messagesHref={messagesHref}
+        busy={pendingId === coach.id}
+        onOpenAccess={onOpenAccess}
+        onEnd={onEndRelationship}
+      />
+    );
 
   return (
     <div
@@ -107,9 +202,15 @@ export function MyCoachesView({
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
             {t.title}
           </Text>
-          {/* El subtítulo fijo sólo se enseña mientras no hay nada que contar: en cuanto
-              hay coaches, el recuento real dice más que la frase de manual. */}
+          {/* DOS líneas y no una. La primera dice QUÉ ES esta pantalla frente a Teams:
+              la misma persona ve dos listas de personas y hasta ahora nada explicaba que
+              una es «los que me ven a mí» y la otra «los que veo yo» — el único sitio
+              donde estaba escrito era un comentario de código. La segunda es el recuento,
+              que en cuanto hay gente dice más que cualquier frase de manual. */}
           <Text as="p" size="sm" tone="muted">
+            {t.vs_team}
+          </Text>
+          <Text as="p" size="xs" tone="faint">
             {summary || t.subtitle}
           </Text>
         </div>
@@ -144,55 +245,55 @@ export function MyCoachesView({
             </Section>
           )}
 
-          {active.length > 0 && (
-            <Section title={t.section_active} count={active.length}>
-              <ul className="flex flex-col gap-3">
-                {active.map((coach) => (
-                  <li key={coach.id}>
-                    <ActiveCoachCard
-                      coach={coach}
-                      t={t}
-                      now={now}
-                      messagesHref={messagesHref}
-                      busy={pendingId === coach.id}
-                      onOpenAccess={onOpenAccess}
-                      onEnd={onEndRelationship}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+          {/* Todo mi entrenamiento → una sección por temporada → sin ámbito declarado.
+              Ese orden va de lo más amplio a lo más acotado, que es como se pregunta:
+              primero «¿quién me ve entero?» y después «¿quién toca esto». */}
+          {all && <ScopeSection group={all}>{all.coaches.map(renderCoach)}</ScopeSection>}
 
-          {invited.length > 0 && (
-            <Section title={t.section_invited} count={invited.length}>
-              <ul className="flex flex-col gap-2">
-                {invited.map((coach) => (
-                  <li key={coach.id}>
-                    <InvitedCoachRow
-                      coach={coach}
-                      t={t}
-                      now={now}
-                      busy={pendingId === coach.id}
-                      onResend={onResendInvite}
-                      onCancel={onEndRelationship}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
+          {seasons.map((group) => (
+            <ScopeSection key={group.key} group={group}>
+              {group.coaches.map(renderCoach)}
+            </ScopeSection>
+          ))}
+
+          {/* Sección deliberadamente incómoda: es el estado por defecto de todo lo que ya
+              existía (`target` es opcional y hoy nadie lo manda), y ponerle nombre propio
+              convierte una deuda invisible en una lista que se puede vaciar. Esconderla
+              dentro de «todo mi entrenamiento» sería el error que ya se cometió una vez. */}
+          {undeclared && (
+            <ScopeSection group={undeclared} warn>
+              {undeclared.coaches.map(renderCoach)}
+            </ScopeSection>
           )}
 
           {past.length > 0 && (
-            <Section title={t.section_past} count={past.length}>
-              <ul className="flex flex-col gap-2">
-                {past.map((coach) => (
-                  <li key={coach.id}>
-                    <PastCoachRow coach={coach} t={t} onReinvite={onInvite} />
-                  </li>
-                ))}
-              </ul>
-            </Section>
+            <section className="flex flex-col gap-3">
+              <Button
+                eventId="planning.coaches.past.toggle"
+                variant="ghost"
+                size="sm"
+                aria-expanded={pastOpen}
+                onClick={() => setPastOpen((open) => !open)}
+                className="h-auto w-fit gap-2 p-0 normal-case"
+              >
+                <Icon name={pastOpen ? 'chevron-down' : 'chevron-right'} size={14} aria-hidden />
+                <Text as="span" size="sm" weight="semibold" tone="muted">
+                  {t.scope_past}
+                </Text>
+                <Text as="span" size="xs" weight="semibold" tone="faint" className="tabular-nums">
+                  {past.length}
+                </Text>
+              </Button>
+              {pastOpen && (
+                <ul className="flex flex-col gap-2">
+                  {past.map((coach) => (
+                    <li key={coach.id}>
+                      <PastCoachRow coach={coach} t={t} onReinvite={onInvite} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           )}
         </div>
       )}
@@ -201,6 +302,48 @@ export function MyCoachesView({
 }
 
 // ─── Secciones ───────────────────────────────────────────────────────────────
+
+/**
+ * Sección de ÁMBITO: el título dice a qué te tocan y el pie dice qué significa eso. La
+ * consecuencia va escrita —«te ven en todas tus temporadas»— porque sin ella el título es
+ * una etiqueta y con ella es una frase que se puede comprobar.
+ */
+function ScopeSection({
+  group,
+  warn,
+  children,
+}: {
+  group: ScopeGroup;
+  /** Marca «sin ámbito declarado»: no es un error, pero tiene que incomodar. */
+  warn?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <div className="flex items-center gap-2">
+          {warn && (
+            <span aria-hidden className="h-4 w-1 rounded-full bg-[color:var(--color-text-faint)]" />
+          )}
+          <Text as="h3" size="sm" weight="semibold" tone="strong">
+            {group.title}
+          </Text>
+          <Text as="span" size="xs" weight="semibold" tone="faint" className="tabular-nums">
+            {group.coaches.length}
+          </Text>
+        </div>
+        <Text as="p" size="xs" tone="faint">
+          {group.hint}
+        </Text>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {group.coaches.map((coach, i) => (
+          <li key={coach.id}>{(children as React.ReactNode[])[i]}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Section({
   title,

@@ -190,6 +190,18 @@ export type PlanningDict = {
     section_active: string;
     section_invited: string;
     section_past: string;
+    /**
+     * Secciones por ÁMBITO. El `_hint` no es decoración: dice la CONSECUENCIA de estar en
+     * esa sección, que es lo que convierte un título en algo comprobable.
+     */
+    scope_all: string;
+    scope_all_hint: string;
+    scope_season_hint: string;
+    scope_undeclared: string;
+    scope_undeclared_hint: string;
+    scope_past: string;
+    /** Qué es esta pantalla frente a Teams: una lista es «los que me ven», otra «los que veo». */
+    vs_team: string;
     request_wants: string;
     request_athletes: string;
     request_athletes_one: string;
@@ -804,10 +816,17 @@ const es: PlanningDict = {
     summary_active_one: '{count} activo',
     summary_pending_one: '{count} pendiente',
     summary_past_one: '{count} anterior',
-    section_requests: 'Solicitudes recibidas',
+    section_requests: 'Pendiente de mí',
     section_active: 'Coaches activos',
     section_invited: 'Invitaciones enviadas',
     section_past: 'Relaciones anteriores',
+    scope_all: 'Todo mi entrenamiento',
+    scope_all_hint: 'Te ven en todas tus temporadas, ahora y las que vengan.',
+    scope_season_hint: 'Sólo esta temporada · {count} sesiones planificadas entre todos',
+    scope_undeclared: 'Sin ámbito declarado',
+    scope_undeclared_hint: 'Relaciones antiguas: te ven todo porque nadie dijo hasta dónde.',
+    scope_past: 'Ya no trabajan conmigo',
+    vs_team: 'Quién te entrena y qué ve de ti. Para ver a quién entrenas tú, ve a Teams.',
     request_wants: 'quiere entrenarte',
     request_athletes: 'Entrena a {count} atletas',
     request_athletes_one: 'Entrena a {count} atleta',
