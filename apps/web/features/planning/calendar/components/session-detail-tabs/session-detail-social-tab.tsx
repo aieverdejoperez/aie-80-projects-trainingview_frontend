@@ -146,7 +146,7 @@ export function SessionDetailSocialTab() {
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-3xs font-black text-slate-800 shadow-2xs">
+              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[color:var(--color-surface)]/90 px-1.5 py-0.5 text-3xs font-black text-slate-800 shadow-2xs">
                 3,6 vueltas
               </span>
             </div>
@@ -168,7 +168,7 @@ export function SessionDetailSocialTab() {
                 <span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-1">
                   ayer · 9:15
                 </span>
-                <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-1 text-[color:var(--color-text-strong)] font-black">
+                <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-1 text-[color:var(--color-on-primary)] font-black">
                   1 PR
                 </span>
               </div>
@@ -209,7 +209,7 @@ export function SessionDetailSocialTab() {
               className={`rounded-full px-4 py-2 text-xs font-black border-0 shadow-2xs transition ${
                 liked
                   ? 'bg-rose-500 text-white'
-                  : 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] hover:opacity-90'
+                  : 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] hover:opacity-90'
               }`}
             >
               <Heart size={14} className={liked ? 'fill-white' : ''} />{' '}
@@ -266,7 +266,7 @@ export function SessionDetailSocialTab() {
               <button
                 type="button"
                 onClick={handleAddComment}
-                className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shrink-0 hover:opacity-90 transition"
+                className="flex size-6 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shrink-0 hover:opacity-90 transition"
               >
                 <Send size={12} className="ml-0.5" />
               </button>
@@ -408,7 +408,7 @@ export function SessionDetailSocialTab() {
                   <span
                     className={`rounded px-1.5 py-0.5 text-4xs font-black uppercase ${
                       row.badge === 'PR'
-                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs'
+                        ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-2xs'
                         : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]'
                     }`}
                   >
@@ -465,7 +465,7 @@ export function SessionDetailSocialTab() {
               eventId="planning.calendar.session_detail.invite_route"
               variant="primary"
               size="md"
-              className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-extrabold text-xs border-0 shadow-2xs hover:opacity-90 transition py-2.5 flex items-center justify-center gap-2"
+              className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold text-xs border-0 shadow-2xs hover:opacity-90 transition py-2.5 flex items-center justify-center gap-2"
             >
               <UserPlus size={15} /> Invitar a la ruta
             </Button>

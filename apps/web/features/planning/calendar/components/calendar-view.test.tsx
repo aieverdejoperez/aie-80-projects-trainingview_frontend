@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders, screen } from '@/tests/shared/render';
+import { fireEvent, renderWithProviders, screen } from '@/tests/shared/render';
 
 import { CalendarView } from './calendar-view';
 import type {
@@ -114,17 +114,6 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     dateRangeLabel: '15 jun – 21 jun 2026',
     activeTab: 'month',
     sportFilterLabel: 'Deporte',
-    seasonSummary: {
-      volumeHours: 15,
-      volumeMinutes: 30,
-      totalDistanceKm: 145,
-      totalSessions: 12,
-      averageLoad: 80,
-      sports: [
-        { sport: 'running', percent: 60 },
-        { sport: 'cycling', percent: 40 },
-      ],
-    },
     monthGrid: makeGrid(),
     dayDetail: makeDayDetail(),
     apiSync: 'ready',
@@ -139,6 +128,7 @@ function makeProps(overrides: Partial<CalendarViewProps> = {}): CalendarViewProp
     onOpenSession: vi.fn(),
     onExpandDay: vi.fn(),
     onCreate: vi.fn(),
+    ...overrides,
   };
 }
 
@@ -179,5 +169,14 @@ describe('CalendarView', () => {
       renderWithProviders(<CalendarView {...makeProps({ dayDetail: detail, monthGrid: grid })} />),
     ).not.toThrow();
     expect(screen.getAllByText('Series en pista')[0]).toBeInTheDocument();
+  });
+
+  it('muestra el botón Ocultar en la cabecera del detalle y llama a onCloseDayDetail al pulsar', async () => {
+    const onCloseDayDetail = vi.fn();
+    renderWithProviders(<CalendarView {...makeProps({ onCloseDayDetail })} />);
+    const hideBtn = screen.getByText('Ocultar').closest('button');
+    expect(hideBtn).toBeInTheDocument();
+    fireEvent.click(hideBtn!);
+    expect(onCloseDayDetail).toHaveBeenCalledTimes(1);
   });
 });

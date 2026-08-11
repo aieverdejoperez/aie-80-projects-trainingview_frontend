@@ -8,7 +8,6 @@ export * from './api/queries';
 export {
   NO_SEASON_KEY,
   buildDayDetail,
-  buildSeasonSummary,
   dedupeEvents,
   eventDateISO,
   eventStartInstant,
@@ -31,7 +30,6 @@ export type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
 } from './components/calendar-view-props';
 export { CalendarContainer } from './components/calendar-container';
 // Pestañas de detalle de actividad. Se exportan porque la capa de composición

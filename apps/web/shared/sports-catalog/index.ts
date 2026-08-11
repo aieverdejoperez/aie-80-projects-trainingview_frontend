@@ -35,6 +35,7 @@ export {
   SPORTS_CATALOG_QUERY_KEY,
   useSportDisciplinesQuery,
   useSportsQuery,
+  useCatalogExercisesQuery,
 } from './use-sports-catalog';
 
 // Presentación (icono estático del FE + color servido por el catálogo). Vive aquí y

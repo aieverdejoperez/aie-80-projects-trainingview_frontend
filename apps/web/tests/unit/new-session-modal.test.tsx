@@ -40,6 +40,15 @@ const DISCIPLINES = [
   },
 ];
 
+const ATHLETE_ZONES = [
+  {
+    zoneId: '11111111-1111-4111-8111-111111111111',
+    zoneNumber: 3,
+    subzoneCode: null,
+    label: 'Umbral',
+  },
+];
+
 /** Deportes padre del catálogo, con su color. Piragüismo va SIN modalidades a propósito. */
 const SPORTS = [
   {
@@ -65,16 +74,24 @@ const SPORTS = [
   },
 ];
 
-const LIBRARY_ITEM = {
-  id: 'lib-1',
-  name: 'Serie 6×400 a CV',
-  kind: 'session',
-  sport: 'running',
+// La biblioteca del modal se alimenta del endpoint REAL de sesiones
+// (GET /training-sessions), no del contrato frontend-first `planning/library`,
+// que el backend nunca implementó y que en beta devolvía 404 en cada apertura.
+const LIBRARY_SESSION = {
+  id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
+  athleteId: 'marti',
+  seasonId: 'season-real-1',
+  date: '2026-07-20',
+  time: '08:00',
+  sportId: 'running',
+  title: 'Serie 6×400 a CV',
+  status: 'draft' as const,
   durationMin: 52,
-  description: '6×400m a velocidad crítica',
-  tags: [] as string[],
-  updatedAtUtc: '2026-07-01T00:00:00Z',
+  blockCount: 3,
 };
+
+/** Subtítulo que el modal deriva de la sesión: fecha · bloques. */
+const LIBRARY_SESSION_SUBTITLE = '2026-07-20 · 3 bloques';
 
 const SESSION_ID = 'b8f0c1d2-e3a4-4b5c-8d6e-7f8a9b0c1d2e';
 const EVENT_ID = 'e1e2e3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f';
@@ -82,12 +99,17 @@ const EVENT_ID = 'e1e2e3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f';
 const createSessionMock = vi.fn();
 const createActivityMock = vi.fn();
 
-let disciplinesState: { data?: typeof DISCIPLINES; isPending: boolean; isError: boolean };
-let sportsState: { data?: typeof SPORTS; isPending: boolean; isError: boolean };
-let libraryState: {
-  data?: { items: (typeof LIBRARY_ITEM)[] };
+let disciplinesState: {
+  data?: typeof DISCIPLINES;
   isPending: boolean;
   isError: boolean;
+};
+let sportsState: { data?: typeof SPORTS; isPending: boolean; isError: boolean };
+let sessionsState: {
+  data?: (typeof LIBRARY_SESSION)[];
+  isPending: boolean;
+  isError: boolean;
+  fetchStatus: 'fetching' | 'idle';
 };
 let sessionPending = false;
 let activityPending = false;
@@ -99,6 +121,24 @@ vi.mock('@/shared/sports-catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/sports-catalog')>()),
   useSportDisciplinesQuery: () => disciplinesState,
   useSportsQuery: () => sportsState,
+}));
+
+vi.mock('@/shared/athlete-profile', () => ({
+  athleteIntensityZoneCode: (zone: {
+    zoneNumber: number;
+    subzoneCode: string | null;
+  }) => `Z${zone.zoneNumber}${zone.subzoneCode ?? ''}`,
+  useAthleteProfileQuery: () => ({
+    isPending: false,
+    data: {
+      disciplines: [
+        {
+          disciplineId: DISCIPLINES[0]?.id,
+          zones: ATHLETE_ZONES,
+        },
+      ],
+    },
+  }),
 }));
 
 vi.mock('@/features/planning/activities', () => ({
@@ -113,6 +153,7 @@ vi.mock('@/features/planning/sessions', () => ({
     mutateAsync: createSessionMock,
     isPending: sessionPending,
   }),
+  useSessionsQuery: () => sessionsState,
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
@@ -121,7 +162,7 @@ vi.mock('@/features/planning/seasons', () => ({
 }));
 
 vi.mock('@/features/planning/library', () => ({
-  useLibraryQuery: () => libraryState,
+  useLibraryQuery: () => ({ data: [], isLoading: false, isError: false }),
 }));
 
 const queryClient = new QueryClient({
@@ -151,7 +192,12 @@ function pickSportAndModality(sportName: string, modalityName: string) {
 beforeEach(() => {
   disciplinesState = { data: DISCIPLINES, isPending: false, isError: false };
   sportsState = { data: SPORTS, isPending: false, isError: false };
-  libraryState = { data: { items: [LIBRARY_ITEM] }, isPending: false, isError: false };
+  sessionsState = {
+    data: [LIBRARY_SESSION],
+    isPending: false,
+    isError: false,
+    fetchStatus: 'idle',
+  };
   sessionPending = false;
   activityPending = false;
   createSessionMock.mockImplementation(async (body: { title?: string }) => ({
@@ -188,7 +234,9 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
   it('CREAR una pieza de biblioteca: UNA actividad con snapshot ad hoc, sin duplicados, y cierra', async () => {
     const onClose = renderModal();
     pickSportAndModality('Running', 'Carrera');
-    const addButton = screen.getByRole('button', { name: 'Añadir Serie 6×400 a CV' });
+    const addButton = screen.getByRole('button', {
+      name: 'Añadir Serie 6×400 a CV',
+    });
 
     // Doble click en el mismo tick: el bug reproducido en beta disparaba DOS POST.
     fireEvent.click(addButton);
@@ -196,20 +244,22 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-    expect(createSessionMock).not.toHaveBeenCalled();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
 
     expect(createActivityMock).toHaveBeenCalledTimes(1);
     expect(createActivityMock).toHaveBeenCalledWith({
       // uuid REAL del catálogo, no un literal local.
       startAtUtc: '2026-07-27T09:00:00Z',
       seasonId: 'season-real-1',
+      // La actividad queda ENLAZADA con la sesión elegida, no solo copiada de ella.
+      sessionId: LIBRARY_SESSION.id,
       sessionPlan: {
         sportDisciplineId: DISCIPLINES[0]?.id,
         name: 'Serie 6×400 a CV',
         type: 'training',
         durationMinutes: 52,
         intensity: 'moderate',
-        description: LIBRARY_ITEM.description,
+        description: LIBRARY_SESSION_SUBTITLE,
         category: 'sport',
         distanceKm: null,
         zones: [],
@@ -435,7 +485,13 @@ describe('NewSessionModal · buscador de modalidades', () => {
     };
     sportsState = {
       data: [
-        { id: SPORT_TRI, code: 'triatlon', name: 'Triatlón', isActive: true, colorHex: '#06B6D4' },
+        {
+          id: SPORT_TRI,
+          code: 'triatlon',
+          name: 'Triatlón',
+          isActive: true,
+          colorHex: '#06B6D4',
+        },
       ],
       isPending: false,
       isError: false,
@@ -469,7 +525,13 @@ describe('NewSessionModal · buscador de modalidades', () => {
     };
     sportsState = {
       data: [
-        { id: SPORT_TRI, code: 'triatlon', name: 'Triatlón', isActive: true, colorHex: '#06B6D4' },
+        {
+          id: SPORT_TRI,
+          code: 'triatlon',
+          name: 'Triatlón',
+          isActive: true,
+          colorHex: '#06B6D4',
+        },
         ...SPORTS,
       ],
       isPending: false,
@@ -478,7 +540,9 @@ describe('NewSessionModal · buscador de modalidades', () => {
     renderModal();
 
     fireEvent.click(screen.getByRole('button', { name: 'Triatlón' }));
-    fireEvent.change(screen.getByLabelText('Buscar modalidad'), { target: { value: 'traves' } });
+    fireEvent.change(screen.getByLabelText('Buscar modalidad'), {
+      target: { value: 'traves' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Running' }));
 
     // Running tiene 1 modalidad: ni buscador ni filtro heredado que la esconda.
@@ -498,30 +562,30 @@ describe('NewSessionModal · estados de la biblioteca', () => {
   });
 
   it('vacío: dice que esa modalidad todavía no tiene sesiones', () => {
-    libraryState = { data: { items: [] }, isPending: false, isError: false };
+    sessionsState = { data: [], isPending: false, isError: false, fetchStatus: 'idle' };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
-    expect(screen.getByText(/Carrera todavía no tiene sesiones en la biblioteca/)).toBeDefined();
+    expect(screen.getByText(/Carrera no tiene sesiones en la biblioteca/)).toBeDefined();
   });
 
   it('cargando: NO se enseña el mensaje de vacío', () => {
-    libraryState = { data: undefined, isPending: true, isError: false };
+    sessionsState = { data: undefined, isPending: true, isError: false, fetchStatus: 'fetching' };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
-    expect(screen.getByText('Cargando sesiones de la biblioteca…')).toBeDefined();
-    expect(screen.queryByText(/todavía no tiene sesiones/)).toBeNull();
+    expect(screen.getByRole('status')).toBeDefined();
+    expect(screen.queryByText(/no tiene sesiones/)).toBeNull();
     expect(screen.queryByText(/No se han podido cargar/)).toBeNull();
   });
 
   it('error: mensaje propio, distinto del vacío', () => {
-    libraryState = { data: undefined, isPending: false, isError: true };
+    sessionsState = { data: undefined, isPending: false, isError: true, fetchStatus: 'idle' };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
     expect(screen.getByText(/No se han podido cargar las sesiones de la biblioteca/)).toBeDefined();
-    expect(screen.queryByText(/todavía no tiene sesiones/)).toBeNull();
+    expect(screen.queryByText(/no tiene sesiones/)).toBeNull();
   });
 });
 
@@ -543,7 +607,11 @@ describe('NewSessionModal · disciplina desconocida', () => {
   };
 
   beforeEach(() => {
-    disciplinesState = { data: [ACUATLON] as typeof DISCIPLINES, isPending: false, isError: false };
+    disciplinesState = {
+      data: [ACUATLON] as typeof DISCIPLINES,
+      isPending: false,
+      isError: false,
+    };
     sportsState = {
       data: [
         {
@@ -590,10 +658,12 @@ describe('NewSessionModal · disciplina desconocida', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
 
     await waitFor(() => expect(createActivityMock).toHaveBeenCalled());
-    expect(createSessionMock).not.toHaveBeenCalled();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
     expect(createActivityMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        sessionPlan: expect.objectContaining({ sportDisciplineId: ACUATLON.id }),
+        sessionPlan: expect.objectContaining({
+          sportDisciplineId: ACUATLON.id,
+        }),
       }),
     );
   });

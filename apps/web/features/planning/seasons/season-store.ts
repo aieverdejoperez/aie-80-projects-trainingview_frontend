@@ -15,7 +15,8 @@ export interface SeasonRef {
   name: string;
   sportId?: string;
   start_date?: string;
-  end_date?: string;
+  /** `null` = temporada ABIERTA (sin fin); `undefined` = todavía no hidratada. */
+  end_date?: string | null;
   active_planning_id?: string;
 }
 

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const OPEN = {
   policyVersion: 2 as const,
-  openModelId: 'llama-3.3-70b-versatile',
+  openModelIds: { T1: 'llama-3.3-70b-versatile', T2: 'llama-3.3-70b-versatile' },
 };
 
 describe('selectModel + policy v2 (modelo abierto)', () => {
@@ -40,14 +40,11 @@ describe('selectModel + policy v2 (modelo abierto)', () => {
     expect(
       selectModel('T1', 'session_generator', {
         policyVersion: 1,
-        openModelId: 'x',
+        openModelIds: { T1: 'x', T2: 'x' },
       }).provider,
     ).toBe('anthropic');
     expect(
-      selectModel('T1', 'session_generator', {
-        policyVersion: 2,
-        openModelId: null,
-      }).provider,
+      selectModel('T1', 'session_generator', { policyVersion: 2, openModelIds: null }).provider,
     ).toBe('anthropic');
   });
 });

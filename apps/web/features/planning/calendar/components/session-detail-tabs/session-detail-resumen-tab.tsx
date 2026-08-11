@@ -3,11 +3,12 @@
 import { Button, type SportGlyphName } from '@/shared/ui';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
-import type { SessionDetailDto } from '../../api/contracts/session-detail-contract';
+import type { SessionDetailDto, SessionLapDto } from '../session-detail-ui-types';
 
 interface SessionDetailResumenTabProps {
   session?: SessionDetailDto | null;
-  sportName: SportGlyphName;
+  /** Opcional: un deporte que el FE no reconoce se presenta sin pictograma, no con otro. */
+  sportName?: SportGlyphName;
   sportColor: string;
 }
 
@@ -422,7 +423,7 @@ export function SessionDetailResumenTab({
                 eventId="planning.calendar.session_detail.add_comment"
                 variant="primary"
                 size="sm"
-                className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition shrink-0"
+                className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] p-0 shadow-xs hover:opacity-90 transition shrink-0"
               >
                 <Send size={13} className="ml-0.5" />
               </Button>
@@ -440,7 +441,7 @@ export function SessionDetailResumenTab({
             <span>ZONAS · Z1–Z5</span>
           </div>
 
-          {lapsData.map((row) => (
+          {lapsData.map((row: SessionLapDto) => (
             <div
               key={row.lapNumber}
               className="grid grid-cols-[90px_1fr_1fr_1fr_1fr_1.8fr] gap-2 items-center py-3.5 border-b last:border-b-0 border-[color:var(--color-border-soft)]"

@@ -26,7 +26,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
   return (
     <html lang="es">
-      <body className="bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]">
+      <body className="bg-[color:var(--color-bg)] text-[color:var(--color-text)]">
         <main className="flex min-h-screen items-center justify-center px-4 py-10">
           <div className="w-full max-w-md rounded-[var(--radius-xl)] bg-[color:var(--color-surface)] p-6">
             <h1 className="text-lg font-semibold">Algo no fue bien</h1>

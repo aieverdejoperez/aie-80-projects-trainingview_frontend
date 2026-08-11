@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCatalog } from '@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context';
 import {
@@ -20,7 +20,8 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 type SportsCatalogStrings = (typeof sportsCatalogDict)['es'];
 
 interface SportsCatalogIntensityZonesModalProps {
-  discipline: Discipline;
+  target: any;
+  type: 'exercise' | 'discipline';
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -44,10 +45,12 @@ interface ActiveCell {
 }
 
 export function SportsCatalogIntensityZonesModal({
-  discipline,
+  target,
+  type,
   open,
   onOpenChange,
 }: SportsCatalogIntensityZonesModalProps) {
+  const discipline = target;
   const t = useDict(sportsCatalogDict);
   const titleId = useId();
   const { openIntensityMetrics, metricUnitDisplayByCode } = useCatalog();

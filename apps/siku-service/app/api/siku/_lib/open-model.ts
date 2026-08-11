@@ -16,7 +16,7 @@ import { OpenAiCompatibleProvider, type SikuModelProvider } from '@tv/siku/provi
 import OpenAI from 'openai';
 
 export interface OpenModelSetup {
-  modelId: string;
+  modelIds: { T1: string; T2: string };
   provider: SikuModelProvider;
 }
 
@@ -24,16 +24,19 @@ let cached: { key: string; setup: OpenModelSetup } | null = null;
 
 export function getOpenModelSetup(): OpenModelSetup | null {
   const baseURL = process.env.SIKU_OPEN_MODEL_BASE_URL;
-  const modelId = process.env.SIKU_OPEN_MODEL_ID;
+  const modelIdT1 = process.env.SIKU_OPEN_MODEL_ID_T1 || process.env.SIKU_OPEN_MODEL_ID;
+  const modelIdT2 = process.env.SIKU_OPEN_MODEL_ID_T2 || '';
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!baseURL || !modelId || !apiKey) return null;
+  
+  // Si falta T1 o las credenciales, se aborta y se usa la lógica nativa (Anthropic puro)
+  if (!baseURL || !modelIdT1 || !apiKey) return null;
 
-  const key = `${baseURL}::${modelId}`;
+  const key = `${baseURL}::${modelIdT1}::${modelIdT2}`;
   if (cached?.key !== key) {
     cached = {
       key,
       setup: {
-        modelId,
+        modelIds: { T1: modelIdT1, T2: modelIdT2 },
         provider: new OpenAiCompatibleProvider(new OpenAI({ apiKey, baseURL })),
       },
     };

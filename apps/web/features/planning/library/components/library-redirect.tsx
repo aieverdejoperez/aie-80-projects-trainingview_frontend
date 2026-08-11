@@ -8,7 +8,7 @@
 
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 import { useEffect } from 'react';
 
 export function LibraryRedirect() {
@@ -20,13 +20,5 @@ export function LibraryRedirect() {
     router.replace(`${ROUTES.app.library()}${search}`);
   }, [router]);
 
-  return (
-    <div
-      className="flex min-h-[60vh] items-center justify-center"
-      role="status"
-      aria-label="Redirigiendo a la biblioteca"
-    >
-      <Spinner size="lg" />
-    </div>
-  );
+  return <AutoSkeleton variant="card" className="min-h-[60vh]" />;
 }

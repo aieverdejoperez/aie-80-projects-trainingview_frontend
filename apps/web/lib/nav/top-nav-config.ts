@@ -92,40 +92,6 @@ export const TOP_NAV: TopNavSection[] = [
     ],
   },
   {
-    id: 'social',
-    label: 'Social',
-    icon: 'users',
-    route: ROUTES.app.feed(),
-    roles: ['deportista'],
-    sub: [
-      { id: 'feed', label: 'Feed', route: ROUTES.app.feed(), icon: 'users' },
-      {
-        id: 'grupos',
-        label: 'Grupos',
-        route: ROUTES.app.socialTraining.groups(),
-        icon: 'group',
-      },
-      {
-        id: 'retos',
-        label: 'Retos',
-        route: ROUTES.app.socialTraining.challenges(),
-        icon: 'trophy',
-      },
-      {
-        id: 'rutas',
-        label: 'Rutas',
-        route: ROUTES.app.socialTraining.routes(),
-        icon: 'route',
-      },
-      {
-        id: 'eventos',
-        label: 'Eventos',
-        route: ROUTES.app.socialTraining.events(),
-        icon: 'event',
-      },
-    ],
-  },
-  {
     id: 'calendario',
     // Etiqueta del top-nav: "Temporada" (cambio pedido por Carles — arriba se llama
     // "Temporada"). El área de rutas se renombró /planning→/season (singular); la
@@ -156,6 +122,12 @@ export const TOP_NAV: TopNavSection[] = [
     // es su PLANIFICACIÓN — doctrina Temporada≠Planificación, Carles 2026-07-09.)
     sub: [
       {
+        id: 'programacion',
+        label: 'Programación',
+        route: ROUTES.app.season.bySeason.programming(),
+        icon: 'calendar',
+      },
+      {
         id: 'calendario',
         label: 'Calendario',
         route: ROUTES.app.season.bySeason.calendar(),
@@ -169,7 +141,7 @@ export const TOP_NAV: TopNavSection[] = [
       },
       {
         id: 'sesion',
-        label: 'Sesión',
+        label: 'Sesiones',
         route: ROUTES.app.season.bySeason.sessions(),
         icon: 'session',
       },
@@ -191,6 +163,13 @@ export const TOP_NAV: TopNavSection[] = [
         label: 'Performance',
         route: ROUTES.app.season.bySeason.performance(),
         icon: 'perf',
+        dividerBefore: true,
+      },
+      {
+        id: 'privacidad',
+        label: 'Privacidad',
+        route: ROUTES.app.season.bySeason.privacy(),
+        icon: 'privacy',
         dividerBefore: true,
       },
     ],

@@ -128,14 +128,15 @@ function ApiSyncHint({
   apiSync,
   apiErrorMessage,
 }: { apiSync: SessionApiSync; apiErrorMessage?: string }) {
+  if (apiSync === 'loading') {
+    return null;
+  }
   const label =
-    apiSync === 'loading'
-      ? 'Cargando la sesión…'
-      : apiSync === 'error'
-        ? (apiErrorMessage ?? 'No se pudo cargar la sesión.')
-        : apiSync === 'ready'
-          ? 'Sesión cargada'
-          : 'Editor local (sin sesión cargada)';
+    apiSync === 'error'
+      ? (apiErrorMessage ?? 'No se pudo cargar la sesión.')
+      : apiSync === 'ready'
+        ? 'Sesión cargada'
+        : 'Editor local (sin sesión cargada)';
   return (
     <span
       className={`self-center font-mono text-3xs uppercase tracking-widest ${

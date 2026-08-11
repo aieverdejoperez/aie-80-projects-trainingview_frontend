@@ -1,7 +1,9 @@
 // figma-frame: R001.C001
 // Sport line-glyphs — set OFICIAL de pictogramas de disciplina deportiva, extraídos 1:1
-// del componente Figma `CMP-ICON-Sports` (node 9576:348, "token v2"; 29 deportes,
-// ampliable). Reemplazan los Lucide genéricos/incorrectos que se usaban antes
+// del componente Figma `CMP-ICON-Sports` (node 9576:348, "token v2"; 29 deportes, más
+// triatlón y escalada del rediseño del calendario = 31, ampliable — el recuento exacto
+// lo fija `sport-glyph.test.tsx` para que el set no crezca por accidente).
+// Reemplazan los Lucide genéricos/incorrectos que se usaban antes
 // (Snowflake→ski, Flower2→yoga, Waves→swimming, Footprints→running, Activity→crossfit).
 //
 // Monocromos de línea: el trazo onyx del Figma (#1A1C1D = `--color-text-strong`) se

@@ -19,12 +19,15 @@ import {
   useSeasonStore,
   withSeasonSlug,
 } from '@/features/planning/seasons';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
   NAV_ROLE_LABEL,
   type NavRole,
   type TopNavSection,
+  isRouteActive,
   navRoleFromUserRole,
   resolveActiveSection,
   resolveActiveSubItemId,
@@ -63,6 +66,11 @@ export function TopNav({
   const router = useRouter();
   const storedRole = useActiveRoleStore((s) => s.role);
   const setRole = useActiveRoleStore((s) => s.setRole);
+  const ensureInitialized = useActiveRoleStore((s) => s.ensureInitialized);
+
+  useEffect(() => {
+    ensureInitialized(authUser?.role);
+  }, [authUser?.role, ensureInitialized]);
 
   const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
   const sections = topNavForRole(role);
@@ -112,85 +120,163 @@ export function TopNav({
   const avRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <header
-      className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
-      data-component-id="CMP-R007-NAV-TopNav"
-    >
-      {/* FILA 1 — logo · secciones primarias · acciones */}
-      <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
-        <Link
-          href="/"
-          aria-label="TrainingView, ir a inicio"
-          className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-        >
-          {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
-          <BrandLockup wordmarkClassName="hidden sm:inline" />
-        </Link>
-
-        {/* Secciones primarias — centradas, scroll horizontal si no caben */}
-        <nav
-          className="flex flex-1 items-center justify-center"
-          aria-label="Navegación principal"
-          data-component-id="CMP-R007-NAV-Primary"
-        >
-          <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <PrimaryItem
-                  section={section}
-                  active={active?.id === section.id}
-                  onClick={() => router.push(resolveNavRoute(section.route))}
-                />
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* Acciones a la derecha — sparkle (SIKU/buscar) · notificaciones · rol · avatar */}
-        <div className="flex shrink-0 items-center gap-2">
-          <ActionButton icon="sparkles" label="SIKU AI · Buscar (Cmd+K)" onClick={onOpenSearch} />
-          <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
-          <RoleSwitcher role={role} onChange={setRole} />
-          <button
-            ref={avRef}
-            type="button"
-            onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
-            aria-label="Menú de usuario"
-            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-            style={{
-              background:
-                'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
-            }}
-            data-component-id="CMP-R007-NAV-UserTrigger"
+    <>
+      <header
+        className="sticky top-0 z-30 flex flex-col bg-[color:var(--color-surface)]"
+        data-component-id="CMP-R007-NAV-TopNav"
+      >
+        {/* FILA 1 — logo · secciones primarias · acciones */}
+        <div className="flex h-[72px] items-center gap-3 border-b border-[color:var(--color-border-soft)] px-4 lg:px-6">
+          <Link
+            href="/"
+            aria-label="TrainingView, ir a inicio"
+            className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            {profile?.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt={displayName}
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              initials
-            )}
-          </button>
-        </div>
-      </div>
+            {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
+            <BrandLockup wordmarkClassName="hidden sm:inline" />
+          </Link>
 
-      {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
-          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
-      {showSubNav && active?.sub && (
-        <div
-          className="relative flex h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 lg:px-6"
-          data-component-id="CMP-R007-NAV-SubNav"
-        >
-          {/* Selector de temporada (Figma 17213:17199) — solo en la sección
-              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
-          {isSeasonSection && <SeasonSelector userId={currentUserId} />}
-          {/* Un único activo: el match MÁS específico. Ver `resolveActiveSubItemId`. */}
-          <SubNavList items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+          {/* Secciones primarias — centradas, scroll horizontal si no caben */}
+          <nav
+            className="hidden md:flex flex-1 items-center justify-center"
+            aria-label="Navegación principal"
+            data-component-id="CMP-R007-NAV-Primary"
+          >
+            <ul className="flex items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <PrimaryItem
+                    section={section}
+                    active={active?.id === section.id}
+                    onClick={() => router.push(resolveNavRoute(section.route))}
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex-1 md:hidden" />
+
+          {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
+          <div className="flex shrink-0 items-center gap-2">
+            <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
+            <RoleSwitcher role={role} onChange={setRole} />
+            <button
+              ref={avRef}
+              type="button"
+              onClick={() => avRef.current && onOpenAvMenu(avRef.current)}
+              aria-label="Menú de usuario"
+              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--color-on-primary)] shadow-[0_0_0_1px_var(--color-border)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--color-primary), var(--color-primary-deep))',
+              }}
+              data-component-id="CMP-R007-NAV-UserTrigger"
+            >
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={displayName}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                initials
+              )}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {/* FILA 2 — sub-navegación contextual (Figma 16884:10673): centrada, icono +
+          etiqueta por item, divisores entre grupos, activo = pill lima-soft + borde lima. */}
+        {showSubNav && active?.sub && (
+          <div
+            className="relative hidden h-12 items-center justify-center border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 md:flex lg:px-6"
+            data-component-id="CMP-R007-NAV-SubNav"
+          >
+            {/* Selector de temporada (Figma 17213:17199) — solo en la sección
+              Temporada, alineado al margen izquierdo; la sub-nav sigue centrada. */}
+            {isSeasonSection && <SeasonSelector userId={currentUserId} />}
+            {/* Un único activo: el match MÁS específico. Ver `resolveActiveSubItemId`. */}
+            <SubNavList items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+          </div>
+        )}
+      </header>
+
+      {/* MOBILE BOTTOM NAV */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] md:hidden"
+        aria-label="Navegación principal móvil"
+        data-component-id="CMP-R007-NAV-MobileBottom"
+      >
+        {showSubNav && active?.sub ? (
+          <SubNavListMobile items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+        ) : (
+          sections.map((section) => (
+            <PrimaryItem
+              key={section.id}
+              section={section}
+              active={active?.id === section.id}
+              onClick={() => router.push(resolveNavRoute(section.route))}
+            />
+          ))
+        )}
+      </nav>
+    </>
+  );
+}
+
+function SubNavListMobile({
+  items,
+  pathname,
+  resolveRoute,
+}: {
+  items: NonNullable<TopNavSection['sub']>;
+  pathname: string;
+  resolveRoute: (route: string) => string;
+}) {
+  const activeId = resolveActiveSubItemId(pathname, items);
+  return (
+    <>
+      {items.map((item) => {
+        const isActive = item.id === activeId;
+        return (
+          <Link
+            key={item.id}
+            href={resolveRoute(item.route)}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'group flex flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+              isActive
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
+                : 'border-transparent hover:bg-[color:var(--color-surface-muted)]',
+            )}
+          >
+            <Icon
+              name={item.icon}
+              size={20}
+              strokeWidth={1.75}
+              className={
+                isActive
+                  ? 'text-[color:var(--color-primary)]'
+                  : 'text-[color:var(--color-text-strong)]'
+              }
+            />
+            <span
+              className={cn(
+                'whitespace-nowrap text-2xs leading-none',
+                isActive
+                  ? 'font-bold text-[color:var(--color-text-strong)]'
+                  : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
+              )}
+            >
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
+    </>
   );
 }
 
@@ -272,8 +358,7 @@ function PrimaryItem({
       />
       <span
         className={cn(
-          // Móvil: solo el icono (el texto se oculta para que las secciones quepan).
-          'hidden whitespace-nowrap text-2xs leading-none sm:block',
+          'whitespace-nowrap text-2xs leading-none',
           active
             ? 'font-bold text-[color:var(--color-text-strong)]'
             : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
@@ -328,6 +413,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
 
   const { id: activeId, name: activeName } = useActiveSeason(userId);
+  const planningText = useDict(PLANNING_DICTIONARIES).seasons;
   const seasons = useOwnedSeasons(userId);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
@@ -396,6 +482,37 @@ function SeasonSelector({ userId }: { userId: string | null }) {
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
+          <nav aria-label="Opciones de temporada" className="flex flex-col gap-0.5">
+            <Link
+              href={ROUTES.app.season.seasons()}
+              onClick={() => setOpen(false)}
+              aria-current={
+                isRouteActive(pathname, ROUTES.app.season.seasons()) ? 'page' : undefined
+              }
+              className={cn(
+                'rounded-md px-2.5 py-2 text-sm transition-colors',
+                isRouteActive(pathname, ROUTES.app.season.seasons())
+                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {(planningText as unknown as Record<string, string>).my_seasons ?? 'Mis temporadas'}
+            </Link>
+            <Link
+              href={ROUTES.app.training.explore()}
+              onClick={() => setOpen(false)}
+              aria-current={isTrainingExploreRoute(pathname) ? 'page' : undefined}
+              className={cn(
+                'rounded-md px-2.5 py-2 text-sm transition-colors',
+                isTrainingExploreRoute(pathname)
+                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+              )}
+            >
+              {(planningText as unknown as Record<string, string>).explore ?? 'Explorar'}
+            </Link>
+          </nav>
+          <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
           <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
             {seasons.map((p) => {
               const isActive = p.id === activeId;
@@ -458,7 +575,7 @@ function SeasonSelector({ userId }: { userId: string | null }) {
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none"
           >
             <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
-            Nueva temporada
+            {planningText.new_season}
           </button>
         </PopoverContent>
       </Popover>
@@ -485,9 +602,20 @@ function SeasonSelector({ userId }: { userId: string | null }) {
   );
 }
 
+function isTrainingExploreRoute(pathname: string): boolean {
+  return [
+    ROUTES.app.training.explore(),
+    ROUTES.app.training.seasons(),
+    ROUTES.app.training.planifications(),
+    ROUTES.app.training.activities(),
+  ].some((route) => isRouteActive(pathname, route));
+}
+
 function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const createdProfiles = useActiveRoleStore((s) => s.createdProfiles);
 
   useEffect(() => {
     if (!open) return;
@@ -527,7 +655,7 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
         >
           <p className="px-3 pb-1 pt-2.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
             Cambiar de modo
@@ -535,6 +663,8 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
           <ul className="p-1.5 pt-0.5">
             {ROLE_ORDER.map((r) => {
               const isActive = r === role;
+              const isCreated = Boolean(createdProfiles[r]);
+
               return (
                 <li key={r}>
                   <button
@@ -542,20 +672,36 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
                     role="menuitemradio"
                     aria-checked={isActive}
                     onClick={() => {
-                      onChange(r);
                       setOpen(false);
+                      if (isCreated) {
+                        onChange(r);
+                      } else {
+                        if (r === 'deportista') {
+                          router.push(ROUTES.onboarding.welcome());
+                        } else if (r === 'entrenador') {
+                          router.push(ROUTES.onboarding.pro());
+                        } else if (r === 'empresa') {
+                          router.push(ROUTES.onboarding.business());
+                        }
+                      }
                     }}
                     className={cn(
                       'flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition',
                       isActive
                         ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                        : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+                        : isCreated
+                          ? 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]'
+                          : 'bg-[color:var(--color-surface-muted)]/40 text-[color:var(--color-text-muted)] opacity-70 hover:bg-[color:var(--color-surface-muted)] hover:opacity-100',
                     )}
                   >
-                    {NAV_ROLE_LABEL[r]}
-                    {isActive && (
+                    <span>{NAV_ROLE_LABEL[r]}</span>
+                    {isActive ? (
                       <Icon name="check" size={14} className="text-[color:var(--color-primary)]" />
-                    )}
+                    ) : !isCreated ? (
+                      <span className="rounded border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
+                        + Crear
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );

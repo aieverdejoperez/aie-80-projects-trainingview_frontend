@@ -2,6 +2,7 @@
 import { activitiesHandlers } from './activities/api/mocks/activities.handlers';
 import { activityVisibilityHandlers } from './calendar/api/mocks/activity-visibility.handlers';
 import { calendarHandlers } from './calendar/api/mocks/calendar.handlers';
+import { trainingResourceHandlers } from './explorer/api/mocks/training-resource.handlers';
 import { libraryHandlers } from './library/api/mocks/library.handlers';
 import { myCoachesHandlers } from './my-coaches/api/mocks/my-coaches.handlers';
 import { myTeamHandlers } from './my-team/api/mocks/my-team.handlers';
@@ -36,4 +37,5 @@ export const planningHandlers = [
   ...libraryHandlers,
   ...myCoachesHandlers,
   ...myTeamHandlers,
+  ...trainingResourceHandlers,
 ];

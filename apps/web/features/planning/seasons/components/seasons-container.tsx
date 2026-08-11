@@ -2,11 +2,12 @@
 
 import { useParams, useSearchParams } from 'next/navigation';
 
+import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-with-auth';
+import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 // SIKU S3 vive en components/ (capa de composición) para cablear features/siku + el store
 // de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
 // components/sesiones/).
-import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-with-auth';
-import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
+import { AutoSkeleton } from '@/shared/ui';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
 import { useOwnedSeasons, useSeasonsHydrated } from '../season-store';
 
@@ -44,8 +45,8 @@ export function SeasonsContainer() {
 
 function SeasonRouteLoading() {
   return (
-    <div className="flex min-h-[400px] items-center justify-center" role="status">
-      Cargando temporada…
+    <div className="flex min-h-[400px] items-center justify-center p-6">
+      <AutoSkeleton variant="card" lines={5} className="w-full max-w-2xl" />
     </div>
   );
 }

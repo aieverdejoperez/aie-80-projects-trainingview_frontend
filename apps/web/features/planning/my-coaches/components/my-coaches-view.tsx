@@ -22,7 +22,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, CardBody, Icon, Pill, SportTile, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Icon, Pill, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -82,7 +82,11 @@ export function MyCoachesView({
     .join(' · ');
 
   return (
-    <div data-page-id="PAGE-R014-MyCoaches" data-figma-frame="R014" className="flex flex-col gap-6">
+    <div
+      data-page-id="PAGE-R014-MyCoaches"
+      data-figma-frame="R014"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+    >
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
@@ -115,7 +119,7 @@ export function MyCoachesView({
       </header>
 
       {loading ? (
-        <CoachesSkeleton />
+        <AutoSkeleton variant="list" items={4} />
       ) : error ? (
         <ErrorState message={t.error} retryLabel={t.retry} onRetry={onRetry} />
       ) : coaches.length === 0 && requests.length === 0 ? (

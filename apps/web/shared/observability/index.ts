@@ -10,14 +10,12 @@ export {
   resetClientErrorThrottle,
 } from './report-client-error';
 export type { ReportClientErrorInput } from './report-client-error';
-export type {
-  ClientErrorReport,
-  ErrorApp,
-  ErrorScope,
-} from './client-error-payload';
 export {
-  redact,
-  sanitizeMessage,
-  sanitizeRoute,
-  sanitizeStack,
-} from './redact';
+  installGlobalErrorReporting,
+  reportApiFailure,
+  reportContractMismatch,
+  reportQueryFailure,
+  resetGlobalErrorReporting,
+} from './global-error-reporting';
+export type { ClientErrorReport, ErrorApp, ErrorMethod, ErrorScope } from './client-error-payload';
+export { redact, sanitizeMessage, sanitizeRoute, sanitizeStack } from './redact';

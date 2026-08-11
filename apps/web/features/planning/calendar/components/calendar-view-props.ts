@@ -23,20 +23,32 @@ export type CalendarApiSync = 'loading' | 'ready' | 'error';
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
 export type CalendarViewTab = 'schedule' | 'week' | 'month';
 
+// PICTOGRAMA DE DEPORTE — por qué aquí ya no hay una lista propia.
+//
+// Hasta 2026-07 este archivo declaraba `CalendarSport`, una unión escrita a mano con las
+// ocho disciplinas "que la UI sabe teñir", y `CalendarSportGlyph = Extract<SportGlyphName,
+// CalendarSport>`. Tenía sentido mientras el DTO solo traía `sportDisciplineId` y no había
+// catálogo que lo tradujera. Ya lo hay: `buildSportPresentationResolver` hace el join
+// `sportDisciplineId → modalidad → deporte → code` y devuelve el glyph del set OFICIAL de
+// Figma, que tiene 31 pictogramas, no 8.
+//
+// Las dos listas no encajaban y no podían encajar: el catálogo de beta sirve Piragüismo
+// (glyph `kayak`), que la unión no contemplaba, y la unión nombraba `yoga` y `climbing`,
+// que el catálogo no sirve. Estrechar el resolver a las ocho dejaría a Piragüismo sin
+// pictograma teniendo uno; forzarlo con un `as` es exactamente el bug que documenta
+// `calendar-view.test.tsx` ("el bug real llegaba por un cast en el container"). Así que se
+// retira la lista: el tipo de presentación es el dominio real, `SportGlyphName`.
+//
+// `null` sigue siendo una respuesta legítima y significa SIEMPRE lo mismo: el frontend no
+// tiene pictograma para ese deporte, así que no se pinta ninguno. Nunca el de otro.
+
 /**
- * Disciplinas que la UI sabe teñir/iconizar. Es un concepto de PRESENTACIÓN, no del wire: el
- * DTO real viaja con `sportDisciplineId` (uuid) y todavía no hay catálogo cableado que lo
- * traduzca a estos nombres.
+ * Subconjunto histórico de deportes que la UI sabía teñir con un token propio. Ya NO
+ * decide ni el color ni el pictograma: el color lo pone `colorHex` del catálogo y el
+ * glyph sale del `code` (ver `lib/sport-presentation.ts`). Se conserva solo como alias de
+ * tipo para los consumidores que todavía lo nombran.
  */
-export type CalendarSport =
-  | 'running'
-  | 'cycling'
-  | 'swimming'
-  | 'strength'
-  | 'trail'
-  | 'triathlon'
-  | 'yoga'
-  | 'climbing';
+export type CalendarSport = SportGlyphName;
 
 /** Mapea el deporte de presentación al nombre de glyph del set oficial (shared/ui). */
 export type CalendarSportGlyph = SportGlyphName | null;
@@ -44,6 +56,7 @@ export type CalendarSportGlyph = SportGlyphName | null;
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
   eventId: string;
+  sessionId?: string | null;
   activityId?: string;
   sourceModule?: string;
   eventType?: string;
@@ -152,10 +165,10 @@ export interface CalendarDayHeaderVM {
 export interface CalendarDaySessionVM {
   sessionId: string;
   /**
-   * Nulable a propósito: el DTO real solo trae `sportDisciplineId` (uuid) y todavía no
-   * existe catálogo de disciplinas que lo traduzca. Sin deporte resuelto la fila no
-   * pinta icono; nunca cae a uno genérico, porque un rodaje con icono de pesas es peor
-   * que no tener icono.
+   * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
+   * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
+   * icono; nunca cae a uno aproximado, porque un rodaje con icono de pesas es peor que no
+   * tener icono.
    */
   sport: SportGlyphName | null;
   /** ColorHex del catálogo deportivo (opcional) */
@@ -240,9 +253,8 @@ export interface CalendarViewProps {
   activeTab: CalendarViewTab;
   /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
   sportFilterLabel: string;
-
   /** Resumen de temporada. */
-  seasonSummary: CalendarSeasonSummaryVM;
+  seasonSummary?: CalendarSeasonSummaryVM;
 
   /** Grid de mes lista para render. */
   monthGrid: CalendarMonthGrid;
@@ -275,8 +287,8 @@ export interface CalendarViewProps {
   onCreate: (dateISO?: string) => void;
   /** Evento disparado cuando se cambia el filtro superior. */
   onFilterChange?: (filter: string) => void;
-  /** Reschedule an event by dragging and dropping it on a date. */
-  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  /** Reschedule an event by dragging and dropping it on a date and time. */
+  onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
   /** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
   selectedActivityId?: string | null;
@@ -286,6 +298,7 @@ export interface CalendarViewProps {
   activityVisibilityError?: boolean;
   onSelectActivity?: (activityId: string) => void;
   onChangeActivityVisibility?: (value: boolean | null) => void;
+  onCloseDayDetail?: () => void;
 }
 
 // ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────

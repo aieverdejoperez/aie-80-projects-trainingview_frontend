@@ -41,6 +41,28 @@
 // ENDURECIDO strict-by-default (patrón profile.contract.ts, CONTRACT_AUDIT §5/§6 D3): una
 // clave de más o un nombre distinto revientan el parse, que es exactamente lo que queremos
 // para enterarnos del drift en el primer render y no en producción.
+//
+// ⚠️ NULLABLE, NO OPTIONAL — no lo aflojes.
+//
+// Un campo que puede venir vacío se declara `.nullable()`, NUNCA `.nullable().optional()`.
+// La diferencia no es cosmética: `.optional()` acepta que el campo NO VENGA, y entonces un
+// backend que dejara de mandarlo pasaría la validación en silencio. Este contrato existe
+// justo para que eso no ocurra.
+//
+// El backend los manda SIEMPRE. Verificado el 2026-08-02, por las cuatro vías:
+//   1. `AppApi/Program.cs` no fija `DefaultIgnoreCondition`, así que System.Text.Json
+//      escribe los nulos (su default es `Never` omitir).
+//   2. `ActivityCalendarHeaderDto` y `ActivitySessionPlanSnapshotDto` no llevan ni un
+//      `[JsonIgnore]` (otros DTO del repo sí lo usan, p.ej. `SeasonDto.sport_id` — aquí a
+//      propósito no).
+//   3. 40 eventos reales de beta, incluidos 15 nacidos del planner y 14 sin programar:
+//      CERO campos ausentes. Los nulos llegan como `null`.
+//   4. El fixture MSW (22 eventos) tampoco omite ninguno.
+//
+// Ya se aflojó una vez (cambio sin commitear, revertido en esta rama) y dejó dos tests en
+// rojo arrastrándose. Si un parse falla, la respuesta correcta es mirar QUÉ manda el
+// backend y arreglar el desajuste, no ensanchar el esquema hasta que deje de quejarse.
+// Los dos tests de `calendar-view.contract.test.ts` guardan exactamente esta regla.
 
 import { apiClient } from '@/lib/api/client';
 import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
@@ -73,7 +95,7 @@ export const CalendarEventSchema = z
     eventId: z.string().uuid(),
     userId: z.string().uuid(),
     /** Temporada del evento. Clave de la agrupación por temporada (sustituye a calendarId). */
-    seasonId: z.string().nullable(),
+    seasonId: z.string().uuid().nullable(),
     /** Disciplina deportiva del evento. Hoy solo el id: no hay catálogo cableado en el FE. */
     sportDisciplineId: z.string().uuid(),
     /** Sesión PLANIFICADA de la que nace el evento (si viene del plan). */
@@ -151,9 +173,7 @@ export function toCalendarSearchParams(params: CalendarViewRequest): Record<stri
 
 export async function getCalendarView(params: CalendarViewRequest): Promise<CalendarViewResponse> {
   const response = await apiClient
-    .get('activities/calendar', {
-      searchParams: toCalendarSearchParams(params),
-    })
+    .get('activities/calendar', { searchParams: toCalendarSearchParams(params) })
     .json();
   return CalendarViewResponseSchema.parse(response);
 }

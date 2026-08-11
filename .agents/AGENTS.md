@@ -141,6 +141,7 @@ contrato Zod y su wiring de TanStack Query (`useMutation`/`useQuery`) conectado 
   ```
   Alternativas: `git reset --soft`, `git revert`, `git checkout -- <ruta exacta>`,
   o `git worktree add ../tv-<tarea> <rama>`.
+- **PROHIBIDO TRABAJAR EN LOCAL DESACTUALIZADO (SYNC MANDATORIO):** Antes de iniciar cualquier tarea, diseño o modificación, la IA está **obligada a ejecutar `git fetch origin` y verificar el estado contra `origin/beta`**. Si la rama local está por detrás, debe sincronizarse (`git pull --rebase origin beta`) ANTES de editar ningún archivo. Esto erradica el problema de subir código desfasado que aplasta el trabajo reciente (el "gran destrozo"). Siempre se parte de la verdad absoluta de `origin/beta`.
 - Antes de cualquier operación amplia: `git status` y confirmar que lo modificado es tuyo.
 - Commits en español, imperativos, atómicos: `feat(<modulo>): (TV-NNN) ...`.
   Tipos: `feat` · `fix` · `style` (pixel-perfect/tokens) · `refactor` · `test`.

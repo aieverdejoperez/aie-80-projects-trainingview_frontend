@@ -13,7 +13,6 @@
     "migrate:siku": "node scripts/migrate.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.109.0",
     "@tv/siku": "*",
     "next": "^15.1.6",
     "openai": "^6.45.0",

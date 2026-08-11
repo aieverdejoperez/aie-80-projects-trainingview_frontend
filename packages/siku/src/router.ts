@@ -20,9 +20,9 @@ import { type RoutingPolicyVersion, allowsOpenModelForTier } from './routing-pol
 import type { RoutingDecision, SikuSurface, Tier } from './types';
 
 const MODELS: Record<Tier, RoutingDecision> = {
-  T1: { model: 'claude-haiku-4-5-20251001', maxTokens: 4096, provider: 'anthropic' },
-  T2: { model: 'claude-sonnet-5', maxTokens: 4096, provider: 'anthropic' },
-  T3: { model: 'claude-opus-4-8', maxTokens: 8192, provider: 'anthropic' },
+  T1: { model: 'gemini-3.5-flash', maxTokens: 4096, provider: 'gemini' },
+  T2: { model: 'gemini-3.5-flash', maxTokens: 4096, provider: 'gemini' },
+  T3: { model: 'gemini-3.5-flash', maxTokens: 8192, provider: 'gemini' },
 };
 
 /**
@@ -33,8 +33,8 @@ const MODELS: Record<Tier, RoutingDecision> = {
 export interface TierResolutionOptions {
   /** Versión activa de la routing policy (parseRoutingPolicyVersion). Default 1. */
   policyVersion?: RoutingPolicyVersion;
-  /** Model id del proveedor abierto (SIKU_OPEN_MODEL_ID) — null/ausente = no hay. */
-  openModelId?: string | null;
+  /** Model ids del proveedor abierto diferenciados por tier (T1 y T2). null/ausente = no hay. */
+  openModelIds?: { T1: string; T2: string } | null;
 }
 
 /**
@@ -53,12 +53,15 @@ export function selectModel(
   resolution?: TierResolutionOptions,
 ): RoutingDecision {
   const base = MODELS[tier];
-  if (resolution?.openModelId && allowsOpenModelForTier(resolution.policyVersion ?? 1, tier)) {
-    return {
-      model: resolution.openModelId,
-      maxTokens: base.maxTokens,
-      provider: 'openai-compatible',
-    };
+  if (resolution?.openModelIds && allowsOpenModelForTier(resolution.policyVersion ?? 1, tier)) {
+    const targetModel = tier === 'T1' ? resolution.openModelIds.T1 : resolution.openModelIds.T2;
+    if (targetModel) {
+      return {
+        model: targetModel,
+        maxTokens: base.maxTokens,
+        provider: 'openai-compatible',
+      };
+    }
   }
   return base;
 }

@@ -120,10 +120,7 @@ describe('contrato activities · create (POST activities, R12 alta-actividad)', 
     expect(() =>
       CreateActivityRequestSchema.parse({
         ...makeCreateRequest(),
-        sessionPlan: {
-          ...makeCreateRequest().sessionPlan,
-          sportDisciplineId: 'running',
-        },
+        sessionPlan: { ...makeCreateRequest().sessionPlan, sportDisciplineId: 'running' },
       }),
     ).toThrow();
   });
@@ -149,10 +146,7 @@ describe('contrato activities · create (POST activities, R12 alta-actividad)', 
 
   it('rechaza un sessionId que no es uuid', () => {
     expect(() =>
-      CreateActivityRequestSchema.parse({
-        ...makeCreateRequest(),
-        sessionId: 'act_123',
-      }),
+      CreateActivityRequestSchema.parse({ ...makeCreateRequest(), sessionId: 'act_123' }),
     ).toThrow();
   });
 });
@@ -166,10 +160,7 @@ describe('contrato activities · schedule (POST activities/{id}/schedule)', () =
   // ─── Test 2 · strict ───────────────────────────────────────────────────────
   it('rechaza una clave inesperada en la respuesta (strict muerde)', () => {
     expect(() =>
-      ScheduleActivityResponseSchema.parse({
-        ...makeScheduleResponse(),
-        __extra: 1,
-      }),
+      ScheduleActivityResponseSchema.parse({ ...makeScheduleResponse(), __extra: 1 }),
     ).toThrow();
   });
 
@@ -186,10 +177,7 @@ describe('contrato activities · schedule (POST activities/{id}/schedule)', () =
 
   it('startAtUtc es nullable en la respuesta (igual que en el DTO de calendario)', () => {
     expect(() =>
-      ScheduleActivityResponseSchema.parse({
-        ...makeScheduleResponse(),
-        startAtUtc: null,
-      }),
+      ScheduleActivityResponseSchema.parse({ ...makeScheduleResponse(), startAtUtc: null }),
     ).not.toThrow();
   });
 
@@ -205,9 +193,7 @@ describe('contrato activities · schedule (POST activities/{id}/schedule)', () =
 
   it('durationMin es opcional (omitirlo conserva la duración del evento)', () => {
     expect(() =>
-      ScheduleActivityRequestSchema.parse({
-        startAtUtc: '2026-06-09T07:00:00+00:00',
-      }),
+      ScheduleActivityRequestSchema.parse({ startAtUtc: '2026-06-09T07:00:00+00:00' }),
     ).not.toThrow();
   });
 

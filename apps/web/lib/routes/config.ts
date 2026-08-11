@@ -287,6 +287,11 @@ export const routesConfig = {
           // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
           query: { filter: 'string?' },
         },
+        relationships: {
+          path: 'relationships',
+          kind: 'app-screen',
+          analytics: 'app.relationships.view',
+        },
         // Biblioteca de sesiones/plantillas: TRANSVERSAL, NO pertenece a una temporada
         // (decisión Carles 2026-07-09). Ruta top-level /library, hermana de home/messages.
         // Las viejas /season/[slug]/library y /season/library redirigen aquí (abajo).
@@ -295,6 +300,56 @@ export const routesConfig = {
           kind: 'app-screen',
           slice: { feature: 'planning/library', screen: 'library' },
           analytics: 'app.library.view',
+        },
+        training: {
+          path: 'training',
+          kind: 'app-screen',
+          analytics: 'app.training.view',
+          children: {
+            explore: {
+              path: 'explore',
+              kind: 'app-screen',
+              slice: { feature: 'planning/explorer', screen: 'training-explorer' },
+              query: { resource: 'string?', scope: 'string?', owner_user_id: 'string?' },
+              analytics: 'app.training.explore.view',
+            },
+            seasons: {
+              path: 'seasons',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[seasonId]',
+                  params: ['seasonId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.season.detail',
+                },
+              },
+            },
+            planifications: {
+              path: 'planifications',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[planificationId]',
+                  params: ['planificationId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.planification.detail',
+                },
+              },
+            },
+            activities: {
+              path: 'activities',
+              kind: 'app-screen',
+              children: {
+                byId: {
+                  path: '[activityId]',
+                  params: ['activityId'],
+                  kind: 'app-screen',
+                  analytics: 'app.training.activity.detail',
+                },
+              },
+            },
+          },
         },
         season: {
           path: 'season',
@@ -320,6 +375,12 @@ export const routesConfig = {
               kind: 'app-screen',
               analytics: 'app.planning.season.view',
               children: {
+                programming: {
+                  path: 'programming',
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/programming', screen: 'programming' },
+                  analytics: 'app.planning.programming.view',
+                },
                 calendar: {
                   path: 'calendar',
                   kind: 'app-screen',
@@ -463,6 +524,11 @@ export const routesConfig = {
             // equivalente de la temporada ACTIVA (vive en el store client/localStorage).
             // kind 'static' (redirect sin slice). No borrar mientras existan enlaces
             // antiguos; los views puros (B8, sin acceso al store) siguen enlazando aquí.
+            programming: {
+              path: 'programming',
+              kind: 'static',
+              analytics: 'app.planning.programming.redirect',
+            },
             calendar: {
               path: 'calendar',
               kind: 'static',
@@ -648,6 +714,7 @@ export const routesConfig = {
           path: 'monitoring',
           // Nodo de agrupación: sin view propia.
           kind: 'app-screen',
+          meta: { requiresAuth: false },
           analytics: 'app.monitoring.view',
           children: {
             devices: {

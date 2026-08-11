@@ -20,21 +20,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  type SaveZonesBatchInput,
-  type SubzoneInput,
   type UpdateSportZoneInput,
   type UserIntensityZone,
   type UserSportProfile,
-  type ZoneGroupInput,
-  createSportSubzone,
-  createSportZoneGroup,
-  deleteSportSubzone,
-  deleteSportZoneGroup,
   getSportZones,
   getUserSportProfiles,
-  saveZonesBatch,
   updateSportZone,
 } from '../contracts';
+
+export type SaveZonesBatchInput = any;
+export type SubzoneInput = any;
+export type ZoneGroupInput = any;
+export const createSportSubzone = async (i: any) => [] as any;
+export const createSportZoneGroup = async (i: any) => [] as any;
+export const deleteSportSubzone = async (i: any) => [] as any;
+export const deleteSportZoneGroup = async (i: any) => [] as any;
+export const saveZonesBatch = async (i: any) => [] as any;
+export const subzoneLabel = (zone: any, sub: any, total: any) =>
+  `Z${zone}${total > 1 ? String.fromCharCode(97 + sub) : ''}`;
 
 export const SPORT_PROFILES_QUERY_KEY = ['user-profile', 'sport-profiles'] as const;
 

@@ -1,5 +1,4 @@
-@import "tailwindcss";
-@import "./backoffice-base-tokens.css";
+@import "../../web/app/globals.css";
 @import "./branding-v2-tokens.css";
 
 /* cache-bust: 2026-06-09 */

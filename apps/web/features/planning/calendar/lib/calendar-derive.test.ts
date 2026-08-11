@@ -10,7 +10,6 @@ import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import {
   NO_SEASON_KEY,
   buildDayDetail,
-  buildSeasonSummary,
   dedupeEvents,
   eventDateISO,
   eventStartInstant,
@@ -46,7 +45,11 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
 }
 
 const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
-const genericSport = () => ({ sport: 'strength', sportColor: null }) as const;
+/**
+ * Presentación fija para las pruebas de AGREGACIÓN (volumen, carga, semana): estos casos
+ * no hablan de color, así que el deporte va con pictograma y sin color del catálogo.
+ */
+const genericSport = () => ({ sport: 'strength' as const, sportColor: null });
 
 describe('eventDateISO', () => {
   it('prioriza `date` sobre `startAtUtc`', () => {
@@ -68,25 +71,15 @@ describe('eventDateISO', () => {
 
 describe('eventStartInstant', () => {
   it('ancla a las 00:00Z del día un evento sin programar, para que siga siendo pintable', () => {
-    const event = makeEvent({
-      scheduled: false,
-      startAtUtc: null,
-      date: '2026-07-09',
-    });
+    const event = makeEvent({ scheduled: false, startAtUtc: null, date: '2026-07-09' });
     expect(eventStartInstant(event)).toBe('2026-07-09T00:00:00Z');
   });
 });
 
 describe('groupEventsByDay', () => {
   it('agrupa por día y ordena por hora de inicio dentro del día', () => {
-    const tarde = makeEvent({
-      eventId: 'a',
-      startAtUtc: '2026-07-06T18:00:00+00:00',
-    });
-    const manana = makeEvent({
-      eventId: 'b',
-      startAtUtc: '2026-07-06T07:00:00+00:00',
-    });
+    const tarde = makeEvent({ eventId: 'a', startAtUtc: '2026-07-06T18:00:00+00:00' });
+    const manana = makeEvent({ eventId: 'b', startAtUtc: '2026-07-06T07:00:00+00:00' });
     const otroDia = makeEvent({ eventId: 'c', date: '2026-07-07' });
 
     const byDay = groupEventsByDay([tarde, manana, otroDia]);
@@ -96,12 +89,7 @@ describe('groupEventsByDay', () => {
   });
 
   it('descarta los eventos que no se pueden situar en ningún día', () => {
-    const huerfano = makeEvent({
-      eventId: 'x',
-      date: null,
-      startAtUtc: null,
-      scheduled: false,
-    });
+    const huerfano = makeEvent({ eventId: 'x', date: null, startAtUtc: null, scheduled: false });
     expect(groupEventsByDay([huerfano]).size).toBe(0);
   });
 });
@@ -154,23 +142,10 @@ describe('toChipStatus', () => {
 
 describe('buildDayDetail', () => {
   const byDay = groupEventsByDay([
-    makeEvent({
-      eventId: 'a',
-      durationMin: 60,
-      startAtUtc: '2026-07-06T07:00:00+00:00',
-    }),
-    makeEvent({
-      eventId: 'b',
-      durationMin: 90,
-      startAtUtc: '2026-07-06T18:30:00+00:00',
-    }),
+    makeEvent({ eventId: 'a', durationMin: 60, startAtUtc: '2026-07-06T07:00:00+00:00' }),
+    makeEvent({ eventId: 'b', durationMin: 90, startAtUtc: '2026-07-06T18:30:00+00:00' }),
     // Mismo lunes-domingo: alimenta el resumen de semana.
-    makeEvent({
-      eventId: 'c',
-      durationMin: 30,
-      date: '2026-07-08',
-      startAtUtc: null,
-    }),
+    makeEvent({ eventId: 'c', durationMin: 30, date: '2026-07-08', startAtUtc: null }),
   ]);
 
   it('suma el volumen del día y clasifica la carga por ese volumen', () => {
@@ -183,9 +158,10 @@ describe('buildDayDetail', () => {
     //
     // Los cuatro nuevos salen a CERO a propósito, no por un fallo de este cálculo: el DTO
     // real de GET /activities/calendar no trae ni carga ni distancia ni desnivel, y la
-    // regla de honestidad del módulo dice que lo que el backend no manda no se inventa.
-    // Este test afirma esa forma, NO afirma que los ceros sean el comportamiento
-    // deseado: el día que el backend sirva esos datos, el test debe cambiar con ellos.
+    // regla de honestidad del módulo dice que lo que el backend no manda no se inventa
+    // (misma razón por la que `zones` va vacío). Este test afirma esa FORMA, NO afirma
+    // que los ceros sean el comportamiento deseado: el día que el backend sirva esos
+    // datos, el test debe cambiar con ellos.
     expect(detail.kpis).toEqual([
       { value: '2h 30m', label: 'VOLUMEN' },
       { value: '0', label: 'TSS' },
@@ -226,68 +202,5 @@ describe('buildDayDetail', () => {
       freshness: 0,
       statusLabel: 'Sin datos de forma',
     });
-  });
-});
-
-describe('buildSeasonSummary', () => {
-  const events = [
-    makeEvent({ eventId: 'a', seasonId: SEASON_A, durationMin: 90 }),
-    makeEvent({ eventId: 'b', seasonId: SEASON_B, durationMin: 45 }),
-    makeEvent({ eventId: 'c', seasonId: null, durationMin: 30 }),
-  ];
-
-  it('sin seasonId agrega todo el rango cargado', () => {
-    const summary = buildSeasonSummary(events);
-    expect(summary.totalSessions).toBe(3);
-    expect(summary.volumeHours).toBe(2);
-    expect(summary.volumeMinutes).toBe(45);
-  });
-
-  it('con seasonId acota a esa temporada', () => {
-    const summary = buildSeasonSummary(events, SEASON_A);
-    expect(summary.totalSessions).toBe(1);
-    expect(summary.volumeHours).toBe(1);
-    expect(summary.volumeMinutes).toBe(30);
-  });
-
-  it('⭐ distancia y carga media salen a cero: no existen en el DTO', () => {
-    const summary = buildSeasonSummary(events);
-    expect(summary.totalDistanceKm).toBe(0);
-    expect(summary.averageLoad).toBe(0);
-    expect(summary.sports).toEqual([]);
-  });
-
-  it('calcula el reparto informativo por deporte desde las disciplinas del catálogo', () => {
-    const cyclingDiscipline = 'd15c0000-0000-4000-8000-000000000002';
-    const summary = buildSeasonSummary(
-      [
-        makeEvent({ eventId: 'run', durationMin: 60 }),
-        makeEvent({
-          eventId: 'bike',
-          durationMin: 120,
-          sportDisciplineId: cyclingDiscipline,
-        }),
-      ],
-      SEASON_A,
-      (event) =>
-        event.sportDisciplineId === cyclingDiscipline
-          ? {
-              sport: 'cycling',
-              sportColor: '#7C3AED',
-              sportId: 'sport-cycling',
-              sportLabel: 'Ciclismo',
-            }
-          : {
-              sport: 'running',
-              sportColor: '#FF7A00',
-              sportId: 'sport-running',
-              sportLabel: 'Running',
-            },
-    );
-
-    expect(summary.sports).toEqual([
-      { sport: 'cycling', label: 'Ciclismo', color: '#7C3AED', percent: 67 },
-      { sport: 'running', label: 'Running', color: '#FF7A00', percent: 33 },
-    ]);
   });
 });

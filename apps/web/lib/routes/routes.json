@@ -27,9 +27,19 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
+    "app.relationships": "/relationships",
     "app.library": "/library",
+    "app.training": "/training",
+    "app.training.explore": "/training/explore",
+    "app.training.seasons": "/training/seasons",
+    "app.training.seasons.byId": "/training/seasons/[seasonId]",
+    "app.training.planifications": "/training/planifications",
+    "app.training.planifications.byId": "/training/planifications/[planificationId]",
+    "app.training.activities": "/training/activities",
+    "app.training.activities.byId": "/training/activities/[activityId]",
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
+    "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
     "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
     "app.season.bySeason.calendar.programming": "/season/[seasonSlug]/calendar/programming",
     "app.season.bySeason.calendar.week": "/season/[seasonSlug]/calendar/week",
@@ -47,6 +57,7 @@
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
     "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
     "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
+    "app.season.programming": "/season/programming",
     "app.season.calendar": "/season/calendar",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
@@ -277,6 +288,11 @@
       }
     },
     {
+      "key": "app.relationships",
+      "path": "/relationships",
+      "kind": "app-screen"
+    },
+    {
       "key": "app.library",
       "path": "/library",
       "kind": "app-screen",
@@ -284,6 +300,50 @@
         "feature": "planning/library",
         "screen": "library"
       }
+    },
+    {
+      "key": "app.training",
+      "path": "/training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.explore",
+      "path": "/training/explore",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/explorer",
+        "screen": "training-explorer"
+      }
+    },
+    {
+      "key": "app.training.seasons",
+      "path": "/training/seasons",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.seasons.byId",
+      "path": "/training/seasons/[seasonId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications",
+      "path": "/training/planifications",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications.byId",
+      "path": "/training/planifications/[planificationId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities",
+      "path": "/training/activities",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities.byId",
+      "path": "/training/activities/[activityId]",
+      "kind": "app-screen"
     },
     {
       "key": "app.season",
@@ -294,6 +354,15 @@
       "key": "app.season.bySeason",
       "path": "/season/[seasonSlug]",
       "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming",
+      "path": "/season/[seasonSlug]/programming",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/programming",
+        "screen": "programming"
+      }
     },
     {
       "key": "app.season.bySeason.calendar",
@@ -414,6 +483,11 @@
         "feature": "planning/my-coaches",
         "screen": "my-coaches"
       }
+    },
+    {
+      "key": "app.season.programming",
+      "path": "/season/programming",
+      "kind": "static"
     },
     {
       "key": "app.season.calendar",

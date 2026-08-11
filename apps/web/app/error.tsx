@@ -34,6 +34,11 @@ export default function RootError({ error, reset }: RootErrorProps) {
           {process.env.NODE_ENV === 'production' ? '' : `${error.message} · `}
           {error.digest ? `ref: ${error.digest}` : 'ref: no disponible'}
         </Text>
+        {process.env.NODE_ENV !== 'production' && (
+          <pre className="mt-3 text-3xs font-mono text-red-500 max-h-40 overflow-auto whitespace-pre-wrap">
+            {error.stack}
+          </pre>
+        )}
         <div className="mt-6 flex gap-2">
           <Button variant="primary" eventId="nav.cmd.open" onClick={reset}>
             Reintentar

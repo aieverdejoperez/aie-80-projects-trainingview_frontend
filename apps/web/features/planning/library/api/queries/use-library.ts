@@ -23,11 +23,10 @@ export function useLibraryQuery(params?: LibraryParams) {
   });
 }
 
-/** Sesiones reutilizables con su detalle (pestaña "Sesiones" de la Biblioteca). */
 export function useLibrarySessionsQuery() {
   return useQuery<LibrarySessionsResponse>({
     queryKey: ['planning', 'library', 'sessions'],
-    queryFn: getLibrarySessions,
+    queryFn: () => getLibrarySessions(),
     staleTime: 60 * 1000,
   });
 }

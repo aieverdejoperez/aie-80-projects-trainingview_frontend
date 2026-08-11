@@ -1,11 +1,11 @@
-// business/dashboard — TanStack Query hooks (pulso del negocio + reclamación de cobro).
+// business/dashboard — TanStack Query hook (KPIs + tendencia de ingresos).
 //
-// Envuelven las funciones tipadas del contrato. Los side effects (invalidación de
-// cache, toasts, tracking) viven en el container vía onSuccess/onError.
+// Envuelve `getBusinessDashboard` del contrato. Solo lectura. El container
+// consume el hook; el view nunca lo toca.
 
 'use client';
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { type UseMutationOptions, useMutation, useQuery } from '@tanstack/react-query';
 
 import {
   type BusinessDashboard,
@@ -14,8 +14,7 @@ import {
   remindOverduePayment,
 } from '../contracts/business-dashboard.contract';
 
-/** Clave de cache del Resumen. Exportada para poder invalidarla tras reclamar un cobro. */
-export const BUSINESS_DASHBOARD_QUERY_KEY = ['business', 'dashboard'] as const;
+export const BUSINESS_DASHBOARD_QUERY_KEY = ['business', 'dashboard'];
 
 export function useBusinessDashboardQuery() {
   return useQuery<BusinessDashboard>({
@@ -25,16 +24,11 @@ export function useBusinessDashboardQuery() {
   });
 }
 
-export interface UseRemindPaymentMutationOptions {
-  onSuccess?: (data: RemindPaymentResponse) => void;
-  onError?: (error: unknown) => void;
-}
-
-/** POST business/payments/{id}/reminder — reclamar un cobro vencido desde el Resumen. */
-export function useRemindPaymentMutation(options: UseRemindPaymentMutationOptions = {}) {
-  return useMutation<RemindPaymentResponse, unknown, string>({
-    mutationFn: (paymentId) => remindOverduePayment(paymentId),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
+export function useRemindPaymentMutation(
+  options?: UseMutationOptions<RemindPaymentResponse, Error, string>,
+) {
+  return useMutation({
+    mutationFn: remindOverduePayment,
+    ...options,
   });
 }

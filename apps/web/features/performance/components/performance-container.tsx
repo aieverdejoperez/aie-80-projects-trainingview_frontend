@@ -23,7 +23,7 @@ import { useState } from 'react';
 // SIKU S4 (Monitoring Reader) vive en components/ (capa de composición) para cablear
 // features/siku sin cruzar el límite B1 features↔features (igual que S3 en components/seasons/).
 import { SikuMonitoringChat } from '@/components/monitoring/siku-monitoring-chat';
-import type { PerformancePeriodId, SportSlug } from '@/lib/data/performance-mocks';
+import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
 
 import { usePerformanceQuery } from '../api/queries';
 import { PerformanceView } from './performance-view';
@@ -31,7 +31,7 @@ import type { PerformanceTabId } from './performance-view-props';
 
 export function PerformanceContainer() {
   const [tab, setTab] = useState<PerformanceTabId>('performance');
-  const [sport, setSport] = useState<SportSlug>('running');
+  const [sport, setSport] = useState<SportCode>('running');
   const [period, setPeriod] = useState<PerformancePeriodId>('28d');
   const [compare, setCompare] = useState(false);
 

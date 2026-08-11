@@ -17,6 +17,7 @@ import {
   useSessionsQuery,
 } from '@/features/planning/sessions';
 import { ROUTES } from '@/lib/routes/gen';
+import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { Spinner, Text } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -33,6 +34,8 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   );
 
   const { data: sessions, isLoading, isError } = useSessionsQuery({ seasonId });
+
+  const athleteProfileQuery = useAthleteProfileQuery();
 
   const [createError, setCreateError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -56,7 +59,8 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   function handleDirectCreate() {
     setCreateError(null);
-    createSession.mutate(buildNewSessionRequest(seasonId));
+    const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+    createSession.mutate(buildNewSessionRequest(seasonId, defaultDisciplineId));
   }
 
   // Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,

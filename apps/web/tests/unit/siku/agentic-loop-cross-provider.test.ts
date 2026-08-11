@@ -164,7 +164,10 @@ async function runLoop(options: {
 
   await runSikuLoop({
     anthropic,
-    openModel: options.withOpenModel === false ? undefined : { modelId: OPEN_MODEL, provider },
+    openModel:
+      options.withOpenModel === false
+        ? undefined
+        : { modelIds: { T1: OPEN_MODEL, T2: OPEN_MODEL }, provider },
     policyVersion: options.policyVersion ?? 2,
     systemPrompt: 'system prompt de prueba',
     context,

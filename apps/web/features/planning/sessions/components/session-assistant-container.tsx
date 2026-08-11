@@ -11,7 +11,6 @@
 // suelta que el guard `audit-catalog-literals` existe para impedir.
 
 'use client';
-
 import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
 import { ROUTES } from '@/lib/routes/gen';
 import {

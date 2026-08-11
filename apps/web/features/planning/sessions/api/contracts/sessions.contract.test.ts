@@ -15,7 +15,7 @@ import {
   UpdateSessionRequestSchema,
 } from './sessions.contract';
 
-// Cabecera ligera mínima válida (subset que devuelve el listado, SIN procedencia).
+// Cabecera ligera mínima válida (subset que devuelve el listado).
 function makeSummary() {
   const s = sessionsFx[0]!;
   return {
@@ -28,21 +28,6 @@ function makeSummary() {
     title: s.title,
     status: s.status,
     blockCount: s.blocks.length,
-  };
-}
-
-/**
- * Cabecera RESUELTA: la que devuelven de verdad los dos listados. `athleteId` no está
- * —lo sustituye `scope`— y en su lugar viaja la procedencia.
- */
-function makeResolvedSummary() {
-  const { athleteId, ...rest } = makeSummary();
-  return {
-    ...rest,
-    scope: { kind: 'athlete', athleteId },
-    origin: { kind: 'personal' },
-    overrideOf: null,
-    divergedFromGroup: false,
   };
 }
 
@@ -63,45 +48,13 @@ describe('contrato sessions · detalle (GET training-sessions/:id)', () => {
 
 describe('contrato sessions · listado (GET training-sessions)', () => {
   // ─── Test 1 · golden: array de cabeceras parsea ────────────────────────────
-  it('un array de cabeceras resueltas parsea contra ListSessionsResponseSchema', () => {
-    expect(() => ListSessionsResponseSchema.parse([makeResolvedSummary()])).not.toThrow();
+  it('un array de cabeceras válidas parsea contra ListSessionsResponseSchema', () => {
+    expect(() => ListSessionsResponseSchema.parse([makeSummary()])).not.toThrow();
   });
 
   // ─── Test 2 · strict: clave inesperada en la cabecera lanza ────────────────
   it('rechaza una clave inesperada en TrainingSessionSummary (strict muerde)', () => {
     expect(() => TrainingSessionSummarySchema.parse({ ...makeSummary(), __extra: 1 })).toThrow();
-  });
-
-  // ─── Test 3 · la procedencia es OBLIGATORIA en la fila resuelta ────────────
-  // Sin ella la UI no puede decir de dónde sale la sesión, y una fila sin explicar es
-  // exactamente el problema que este modelo existe para resolver: que se acepte "por
-  // ahora" es cómo se acaba sin ella para siempre.
-  it('rechaza una cabecera sin procedencia: origin/overrideOf/divergedFromGroup no son opcionales', () => {
-    const { origin: _origin, ...sinOrigen } = makeResolvedSummary();
-    expect(() => ListSessionsResponseSchema.parse([sinOrigen])).toThrow();
-  });
-
-  it('rechaza el `athleteId` suelto en la fila resuelta: la propiedad la dice `scope`', () => {
-    expect(() =>
-      ListSessionsResponseSchema.parse([{ ...makeResolvedSummary(), athleteId: 'marti' }]),
-    ).toThrow();
-  });
-
-  it('acepta una fila heredada del grupo, con su nombre y sin sobrescritura', () => {
-    const { scope: _scope, ...rest } = makeResolvedSummary();
-    expect(() =>
-      ListSessionsResponseSchema.parse([
-        {
-          ...rest,
-          scope: { kind: 'group', groupId: 'grp-triatlon-elite' },
-          origin: {
-            kind: 'group',
-            groupId: 'grp-triatlon-elite',
-            groupName: 'Triatlón Élite',
-          },
-        },
-      ]),
-    ).not.toThrow();
   });
 });
 

@@ -18,6 +18,13 @@ interface EventSpec {
 }
 
 export const Events = {
+  'relationships.request': { category: 'necessary', description: 'User requested a relationship.' },
+  'relationships.accept': { category: 'necessary', description: 'User accepted a relationship.' },
+  'relationships.reject': { category: 'necessary', description: 'User rejected a relationship.' },
+  'relationships.tab.select': {
+    category: 'analytics',
+    description: 'User selected a relationship tab.',
+  },
   // ── Auth ────────────────────────────────────────────────────────────
   'auth.login.submit': {
     category: 'necessary',
@@ -161,6 +168,11 @@ export const Events = {
     category: 'analytics',
     description: 'Onboarding completed.',
   },
+  'onboarding.catalog.retry': {
+    category: 'analytics',
+    description:
+      'Onboarding: user retried loading the sports catalogue after it failed (R004.C020 / R005.C003).',
+  },
   'onboarding.pro.start': {
     category: 'analytics',
     description: 'Pro/coach onboarding: user clicked "Empezar configuración" (R005.C001).',
@@ -252,6 +264,58 @@ export const Events = {
   'settings.profile.discard': {
     category: 'analytics',
     description: 'User discarded unsaved profile changes.',
+  },
+  'settings.profile.tab.account': {
+    category: 'analytics',
+    description: 'User opened the account profile tab.',
+  },
+  'settings.profile.tab.athlete': {
+    category: 'analytics',
+    description: 'User opened the athlete profile tab.',
+  },
+  'settings.profile.athlete.discipline.add': {
+    category: 'analytics',
+    description: 'User added a discipline to the athlete profile.',
+  },
+  'settings.profile.athlete.discipline.remove': {
+    category: 'analytics',
+    description: 'User removed a discipline from the athlete profile.',
+  },
+  'settings.profile.athlete.zones.save': {
+    category: 'analytics',
+    description: 'User saved custom athlete intensity zones.',
+  },
+  'settings.profile.athlete.exercise.save': {
+    description: 'Guardar configuración personal de ejercicio',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.variant.save': {
+    description: 'Guardar configuración personal de variante',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.discipline.select': {
+    description: 'Seleccionar disciplina del perfil',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.exercise.select': {
+    description: 'Seleccionar ejercicio del perfil',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.variant.select': {
+    description: 'Seleccionar variante del perfil',
+    category: 'necessary',
+  },
+  'settings.profile.athlete.zones.discard': {
+    category: 'analytics',
+    description: 'User discarded unsaved athlete intensity zone changes.',
+  },
+  'settings.profile.athlete.zones.update_system': {
+    category: 'analytics',
+    description: 'User explicitly updated athlete zones from the system catalog.',
+  },
+  'settings.profile.athlete.zones.keep_custom': {
+    category: 'analytics',
+    description: 'User kept a divergent system snapshot as a custom configuration.',
   },
   'settings.profile.avatar.change': {
     category: 'analytics',
@@ -1099,6 +1163,32 @@ export const Events = {
     category: 'analytics',
     description: 'User opened a library item.',
   },
+  'app.training.explore.resource_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer resource type.',
+    props: { resource: ['season', 'planification', 'activity'] },
+  },
+  'app.training.explore.scope_change': {
+    category: 'analytics',
+    description: 'User changed the training explorer scope.',
+    props: { scope: ['own', 'public', 'all'] },
+  },
+  'app.training.explore.load_more': {
+    category: 'analytics',
+    description: 'User loaded another training explorer page.',
+  },
+  'app.training.explore.open': {
+    category: 'analytics',
+    description: 'User opened a training explorer resource.',
+  },
+  'app.training.explore.retry': {
+    category: 'analytics',
+    description: 'User retried loading the training explorer.',
+  },
+  'app.training.explore.back': {
+    category: 'analytics',
+    description: 'User returned to the training explorer.',
+  },
   'planning.coaches.invite': {
     category: 'analytics',
     description: 'User invited a coach.',
@@ -1360,14 +1450,30 @@ export const Events = {
   // nunca lleva datos personales ni tokens.
   'app.error.boundary': {
     category: 'necessary',
-    description: 'Un error boundary capturó un error de runtime y lo reportó.',
+    description:
+      'Se capturó un error de runtime y se reportó. `scope` dice por dónde entró: un ' +
+      'error boundary (root/global/segment), el propio navegador (window / ' +
+      'unhandled-rejection), react-query (query/mutation), una respuesta HTTP no-2xx ' +
+      '(api) o una respuesta que no casa con su esquema Zod (contract).',
     props: {
-      scope: ['root', 'global', 'segment'],
+      scope: [
+        'root',
+        'global',
+        'segment',
+        'window',
+        'unhandled-rejection',
+        'query',
+        'mutation',
+        'api',
+        'contract',
+      ],
       app: ['web', 'back-office'],
       name: 'string',
       message: 'string',
       digest: 'string',
       route: 'string',
+      status: 'number',
+      endpoint: 'string',
     },
   },
 } as const satisfies Record<string, EventSpec>;

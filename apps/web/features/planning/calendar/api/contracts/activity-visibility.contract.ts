@@ -36,9 +36,7 @@ export async function getActivityVisibility(
 }
 
 export async function setActivityVisibility(activityId: string, isPublic: boolean | null) {
-  const body = SetActivityVisibilityRequestSchema.parse({
-    is_public: isPublic,
-  });
+  const body = SetActivityVisibilityRequestSchema.parse({ is_public: isPublic });
   const response = await apiClient.put(`activity/${activityId}/visibility`, { json: body }).json();
   return ActivityVisibilityResponseSchema.parse(response);
 }

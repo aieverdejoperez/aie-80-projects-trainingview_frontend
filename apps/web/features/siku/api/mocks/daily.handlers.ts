@@ -47,8 +47,6 @@ export const sikuDailyHandlers = [
           }
         : dailyRecommendationFx;
 
-    return HttpResponse.json(SikuDailyResponseSchema.parse(payload), {
-      status: 200,
-    });
+    return HttpResponse.json(SikuDailyResponseSchema.parse(payload), { status: 200 });
   }),
 ];

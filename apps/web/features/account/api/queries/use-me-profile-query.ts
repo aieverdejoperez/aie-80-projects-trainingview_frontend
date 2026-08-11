@@ -39,21 +39,10 @@ export function useMeProfileQuery() {
   });
 
   const identity = queryClient.getQueryData<ProfileIdentity>(AUTH_ME_QUERY_KEY);
-
-  /**
-   * MEMOIZADO, y no por rendimiento: por corrección.
-   *
-   * `composeUserProfile` fabrica un objeto NUEVO en cada render. Quien lo pone en las
-   * dependencias de un `useEffect` —lo hace `ProfileContainer` para volcar el perfil al
-   * formulario— entra en bucle infinito: el efecto ve una referencia distinta, llama a
-   * `setState`, eso provoca otro render, que compone otro objeto, que dispara el efecto
-   * otra vez. React lo corta con "Maximum update depth exceeded" y la pantalla de perfil
-   * se queda inservible.
-   *
-   * No se arregla en el efecto poniendo campos sueltos en las dependencias: el fallo está
-   * aquí, en un hook que promete un valor estable y no lo es. Con `useMemo` la referencia
-   * sólo cambia cuando cambia alguna de las tres fuentes de verdad.
-   */
+  // `composeUserProfile` crea un objeto nuevo. Sin memoizarlo, cualquier estado local
+  // del formulario provoca un render, cambia la referencia de `data` y el efecto de
+  // hidratación vuelve a copiar los valores del servidor sobre el borrador. El resultado
+  // práctico era un formulario que parecía de solo lectura.
   const data: UserProfile | undefined = useMemo(
     () =>
       profileQuery.data

@@ -1,7 +1,7 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useActivePlanQuery } from '../api/queries';
@@ -41,13 +41,5 @@ export function PlanRedirect() {
 
   if (hydrated && seasons.length === 0) return <SeasonEmptyState />;
 
-  return (
-    <div
-      className="flex min-h-[60vh] items-center justify-center"
-      role="status"
-      aria-label="Redirigiendo a la planificación activa"
-    >
-      <Spinner size="lg" />
-    </div>
-  );
+  return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
 }

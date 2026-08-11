@@ -4,6 +4,7 @@ import { AvatarMenu } from '@/components/nav/avatar-menu';
 import { CmdK } from '@/components/nav/cmdk';
 import { NotifPanel } from '@/components/nav/notif-panel';
 import { TopNav } from '@/components/nav/top-nav';
+import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { useMeProfileQuery } from '@/features/account/api/queries';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
 import { refreshSession } from '@/lib/auth/refresh-session';
@@ -96,6 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         anchor={avAnchor}
         onClose={() => setAvAnchor(null)}
       />
+      <SikuPlanChat />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
@@ -31,13 +31,5 @@ export function SeasonPathRedirect({ to }: { to: string }) {
 
   if (hydrated && seasons.length === 0) return <SeasonEmptyState />;
 
-  return (
-    <div
-      className="flex min-h-[60vh] items-center justify-center"
-      role="status"
-      aria-label="Redirigiendo a la temporada activa"
-    >
-      <Spinner size="lg" />
-    </div>
-  );
+  return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
 }

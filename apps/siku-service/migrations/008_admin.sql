@@ -9,9 +9,9 @@
 --    ajuste real: kill_switch (apagar /stream, /daily y los tools LLM del MCP sin
 --    redeploy). key/value JSONB para no migrar por cada ajuste nuevo.
 
-CREATE INDEX idx_feedback_events_created_at ON feedback_events (created_at);
+CREATE INDEX IF NOT EXISTS idx_feedback_events_created_at ON feedback_events (created_at);
 
-CREATE VIEW siku_feedback_weekly AS
+CREATE OR REPLACE VIEW siku_feedback_weekly AS
 SELECT
   date_trunc('week', fe.created_at)::date AS week,
   st.surface                              AS surface,
@@ -22,7 +22,7 @@ JOIN siku_turns st ON st.id = fe.turn_id
 GROUP BY 1, 2, 3
 ORDER BY 1, 2, 3;
 
-CREATE TABLE siku_admin_settings (
+CREATE TABLE IF NOT EXISTS siku_admin_settings (
   key            TEXT PRIMARY KEY,
   value          JSONB NOT NULL,
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),

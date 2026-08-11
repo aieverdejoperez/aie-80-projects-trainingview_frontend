@@ -1,118 +1,138 @@
-'use client';
+"use client";
 
 import {
-  CatalogActiveAction,
-  CatalogStatusBadge,
-} from '@/components/admin/sports-catalog-active-action';
-import { SportsCatalogCsvActions } from '@/components/admin/sports-catalog-csv-actions';
-import { setDisciplineActive } from '@/features/admin/api/contracts/sports-catalog.contract';
-import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
-import { useState } from 'react';
-import { useCatalog } from '../_components/catalog-context';
+	CatalogActiveAction,
+	CatalogStatusBadge,
+} from "@/components/admin/sports-catalog-active-action";
+import { SportsCatalogCsvActions } from "@/components/admin/sports-catalog-csv-actions";
+import { setDisciplineActive } from "@/features/admin/api/contracts/sports-catalog.contract";
+import { sportsCatalogDict, useDict } from "@/lib/i18n-admin";
+import { useState } from "react";
+import { useCatalog } from "../_components/catalog-context";
 import {
-  ActionsCell,
-  CatalogTable,
-  CodeCell,
-  CountBadge,
-  NameCell,
-  RelationCell,
-  RowActionButton,
-  Th,
-} from '../_components/catalog-table';
+	ActionsCell,
+	CatalogTable,
+	CodeCell,
+	CountBadge,
+	NameCell,
+	RelationCell,
+	RowActionButton,
+	Th,
+} from "../_components/catalog-table";
 
 // Sub-ruta `/es/admin/sports-catalog/disciplines` — solo la tabla de disciplinas.
 // Relación Deporte resuelta a NOMBRE vía sportNameById (lookup del context).
 export default function DisciplinesTabPage() {
-  const t = useDict(sportsCatalogDict);
-  const {
-    disciplines,
-    sportNameById,
-    openCreate,
-    openEdit,
-    openTranslations,
-    openIntensityMetrics,
-    openIntensityZones,
-  } = useCatalog();
-  const { rows, loading, error, errorMessage } = disciplines;
+	const t = useDict(sportsCatalogDict);
+	const {
+		disciplines,
+		sportNameById,
+		openCreate,
+		openEdit,
+		openTranslations,
+		openIntensityMetrics,
+		openIntensityZones,
+	} = useCatalog();
+	const { rows, loading, error, errorMessage } = disciplines;
 
-  // Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
-  const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
-    : rows;
+	// Buscador en cliente: filtra por nombre la lista ya fetchada de esta sección.
+	const [query, setQuery] = useState("");
+	const q = query.trim().toLowerCase();
+	const filtered = q
+		? rows.filter(
+				(r) =>
+					r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q),
+			)
+		: rows;
 
-  return (
-    <CatalogTable
-      t={t}
-      count={filtered.length}
-      searchValue={query}
-      onSearchChange={setQuery}
-      searchPlaceholder={t.search.placeholder}
-      loading={loading}
-      error={error}
-      errorMessage={errorMessage}
-      createLabel={t.create.discipline}
-      toolbarActions={
-        <div className="flex flex-col gap-2">
-          <SportsCatalogCsvActions
-            entity="discipline"
-            mode="catalog"
-            onCompleted={disciplines.reload}
-          />
-          <SportsCatalogCsvActions
-            entity="discipline"
-            mode="translations"
-            onCompleted={disciplines.reload}
-          />
-        </div>
-      }
-      onCreate={() => openCreate('discipline')}
-      head={
-        <>
-          <Th>{t.columns.code}</Th>
-          <Th>{t.columns.name}</Th>
-          <Th>{t.columns.sport}</Th>
-          <Th align="right">{t.columns.exercises}</Th>
-          <Th>{t.columns.status}</Th>
-          <Th align="right">{t.columns.actions}</Th>
-        </>
-      }
-    >
-      {filtered.map((d) => (
-        <tr key={d.id} className="border-t border-[color:var(--color-border-soft)]">
-          <CodeCell>{d.code}</CodeCell>
-          <NameCell inactive={!d.isActive}>{d.name}</NameCell>
-          <RelationCell>{sportNameById.get(d.sportId) ?? '—'}</RelationCell>
-          <td className="px-3 py-2 text-right">
-            <CountBadge value={d.exerciseIds.length} />
-          </td>
-          <td className="px-3 py-2">
-            <CatalogStatusBadge isActive={d.isActive} t={t} />
-          </td>
-          <ActionsCell>
-            <div className="flex justify-end gap-2">
-              <RowActionButton onClick={() => openEdit('discipline', d)} label={t.actions.edit} />
-              <RowActionButton
-                onClick={() => openTranslations('discipline', d)}
-                label={t.actions.translations}
-              />
-              <RowActionButton onClick={() => openIntensityMetrics(d)} label={t.actions.metrics} />
-              <RowActionButton onClick={() => openIntensityZones(d)} label={t.actions.zones} />
-              <CatalogActiveAction
-                name={d.name}
-                isActive={d.isActive}
-                t={t}
-                onToggle={async (next) => {
-                  // Ver nota en la tabla de deportes: sin optimista, el listado manda.
-                  await setDisciplineActive(d.id, next);
-                  disciplines.reload();
-                }}
-              />
-            </div>
-          </ActionsCell>
-        </tr>
-      ))}
-    </CatalogTable>
-  );
+	return (
+		<CatalogTable
+			t={t}
+			count={filtered.length}
+			searchValue={query}
+			onSearchChange={setQuery}
+			searchPlaceholder={t.search.placeholder}
+			loading={loading}
+			error={error}
+			errorMessage={errorMessage}
+			createLabel={t.create.discipline}
+			toolbarActions={
+				<div className="flex flex-col gap-2">
+					<SportsCatalogCsvActions
+						entity="discipline"
+						mode="catalog"
+						onCompleted={disciplines.reload}
+					/>
+					<SportsCatalogCsvActions
+						entity="discipline"
+						mode="translations"
+						onCompleted={disciplines.reload}
+					/>
+				</div>
+			}
+			onCreate={() => openCreate("discipline")}
+			head={
+				<>
+					<Th>{t.columns.code}</Th>
+					<Th>{t.columns.name}</Th>
+					<Th>{t.columns.sport}</Th>
+					<Th align="right">{t.columns.exercises}</Th>
+					<Th>{t.columns.status}</Th>
+					<Th align="right">{t.columns.actions}</Th>
+				</>
+			}
+		>
+			{filtered.map((d) => (
+				<tr
+					key={d.id}
+					className="border-t border-[color:var(--color-border-soft)]"
+				>
+					<CodeCell>{d.code}</CodeCell>
+					<NameCell
+						inactive={!d.isActive}
+						onClick={() => openEdit("discipline", d)}
+					>
+						{d.name}
+					</NameCell>
+					<RelationCell>{sportNameById.get(d.sportId) ?? "—"}</RelationCell>
+					<td className="px-3 py-2 text-right">
+						<CountBadge value={d.exerciseIds.length} />
+					</td>
+					<td className="px-3 py-2">
+						<CatalogStatusBadge isActive={d.isActive} t={t} />
+					</td>
+					<ActionsCell>
+						<div className="flex justify-end gap-2">
+							<RowActionButton
+								onClick={() => openEdit("discipline", d)}
+								label={t.actions.edit}
+							/>
+							<RowActionButton
+								onClick={() => openTranslations("discipline", d)}
+								label={t.actions.translations}
+							/>
+							<RowActionButton
+								onClick={() => openIntensityMetrics(d)}
+								label={t.actions.metrics}
+							/>
+							<RowActionButton
+								onClick={() => openIntensityZones(d, "discipline")}
+								label={t.actions.zones}
+							/>
+							<CatalogActiveAction
+								name={d.name}
+								isActive={d.isActive}
+								t={t}
+								onToggle={async (next) => {
+									// Ver nota en la tabla de deportes: sin optimista, el listado manda.
+									await setDisciplineActive(d.id, next);
+									disciplines.reload();
+								}}
+							/>
+						</div>
+					</ActionsCell>
+				</tr>
+			))}
+		</CatalogTable>
+	);
 }

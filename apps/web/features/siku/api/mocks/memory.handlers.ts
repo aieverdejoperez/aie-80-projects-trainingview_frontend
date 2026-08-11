@@ -56,11 +56,7 @@ function sampleFacts(): AthleteMemoryFacts {
 
 // Estado mutable del mock: DELETE lo vacía para que el flujo completo (ver → borrar →
 // ver vacío) sea recorrible en el navegador sin backend.
-let mockState: {
-  facts: AthleteMemoryFacts;
-  updatedAt: string | null;
-  consentAt: string | null;
-} = {
+let mockState: { facts: AthleteMemoryFacts; updatedAt: string | null; consentAt: string | null } = {
   facts: sampleFacts(),
   updatedAt: '2026-06-30T18:40:00.000Z',
   consentAt: '2026-06-01T08:00:00.000Z',
@@ -91,11 +87,7 @@ export const sikuMemoryHandlers = [
     ),
   ),
   http.delete(`${SIKU_SERVICE_URL}/api/siku/memory`, () => {
-    mockState = {
-      facts: emptyAthleteMemoryFacts(),
-      updatedAt: null,
-      consentAt: null,
-    };
+    mockState = { facts: emptyAthleteMemoryFacts(), updatedAt: null, consentAt: null };
     return HttpResponse.json({ schema_version: '1', deleted: true }, { status: 200 });
   }),
 ];

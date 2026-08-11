@@ -3,7 +3,9 @@
 
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
+import { LOCALE_COOKIE, isLocale } from '@/lib/i18n/locales';
 import { isAdminPathname, isRealModule } from '@/shared/auth/real-backoffice-modules';
+import { reportApiFailure } from '@/shared/observability';
 import ky from 'ky';
 import { getApiBaseUrl } from './base-url';
 
@@ -56,6 +58,35 @@ function shouldSkipRefresh(request: Request): boolean {
   ].some((path) => url.pathname.endsWith(path));
 }
 
+/**
+ * Idioma con el que el backend debe responder, o `undefined` si no lo sabemos.
+ *
+ * POR QUÉ EXISTE: el backend sirve el catálogo de deportes con los nombres traducidos, y
+ * elige el idioma leyendo la cabecera `X-TV-Locale` (con la cookie `tv_locale` de
+ * respaldo). El `middleware.ts` ya planta ambas, PERO solo en la petición que Next se hace
+ * a sí mismo para renderizar: estas llamadas salen del NAVEGADOR a otro origen
+ * (`beta-api.trainingview.es`), así que no heredan nada de aquello. Sin esta cabecera, un
+ * usuario en inglés recibía los deportes en español y nada fallaba de forma visible.
+ *
+ * La fuente es el prefijo de la URL, que es lo que el usuario está viendo de verdad; la
+ * cookie queda como respaldo por si la ruta no lleva prefijo. Un valor fuera de
+ * SUPPORTED_LOCALES no se envía: mejor que el backend caiga a su locale fuente que
+ * mandarle basura que tenga que normalizar.
+ */
+export function resolveRequestLocale(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+
+  const fromPath = window.location.pathname.split('/')[1];
+  if (isLocale(fromPath)) return fromPath;
+
+  const fromCookie = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith(`${LOCALE_COOKIE}=`))
+    ?.split('=')[1];
+
+  return isLocale(fromCookie) ? fromCookie : undefined;
+}
+
 export const apiClient = ky.create({
   prefixUrl: getApiBaseUrl(),
   retry: 0,
@@ -65,6 +96,11 @@ export const apiClient = ky.create({
     beforeRequest: [
       async (request) => {
         request.headers.set('X-TV-Client', 'frontend-web');
+
+        const locale = resolveRequestLocale();
+        if (locale) {
+          request.headers.set('X-TV-Locale', locale);
+        }
 
         // Rehace el handshake con el Service Worker de MSW si el navegador lo
         // mató por inactividad. Va lo primero: si el transporte mock no está
@@ -118,6 +154,12 @@ export const apiClient = ky.create({
     ],
     beforeError: [
       async (error) => {
+        // Deja rastro de TODA respuesta no-2xx en el log del servidor, la consuma
+        // quien la consuma. Va lo primero del hook: si el enriquecimiento del
+        // traceId de abajo fallara, el fallo original ya está reportado. El
+        // reportero dedupe y sanea por su cuenta (shared/observability).
+        reportApiFailure(error);
+
         const { response } = error;
         if (
           response &&

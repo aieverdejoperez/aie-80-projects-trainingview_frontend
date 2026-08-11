@@ -33,7 +33,7 @@ function useMessageAthlete() {
   const router = useRouter();
 
   const openThread = useOpenThreadMutation({
-    onSuccess: ({ thread }) => {
+    onSuccess: ({ thread }: any) => {
       // `push` y no `replace`: el entrenador venía de la ficha del atleta y "atrás"
       // tiene que devolverlo ahí, no a la pantalla anterior a Atletas.
       router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
@@ -70,7 +70,7 @@ function useMessageGroup() {
   const router = useRouter();
 
   const openThread = useOpenThreadMutation({
-    onSuccess: ({ thread }) => {
+    onSuccess: ({ thread }: any) => {
       router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
     },
   });

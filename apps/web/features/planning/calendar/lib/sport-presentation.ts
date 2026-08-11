@@ -73,14 +73,6 @@ export type SportPresentationResolver = (
   sportDisciplineId: string | null | undefined,
 ) => CalendarSportPresentation;
 
-export function presentationOf(
-  event: { sportDisciplineId?: string | null },
-  resolve?: SportPresentationResolver,
-): CalendarSportPresentation {
-  if (!resolve) return NEUTRAL_SPORT_PRESENTATION;
-  return resolve(event.sportDisciplineId);
-}
-
 /**
  * Los GUID del catálogo de beta se cargaron por CSV y su serialización no está
  * garantizada en un único caso: la comparación se hace normalizada, no con `===`
@@ -119,53 +111,9 @@ export function buildSportPresentationResolver(options: {
     });
   }
 
-  const FIXTURE_DISCIPLINE_MAP: Record<
-    string,
-    { sport: SportGlyphName; colorHex: string; name: string }
-  > = {
-    'd15c0000-0000-4000-8000-000000000001': {
-      sport: 'running',
-      colorHex: '#1E824C',
-      name: 'Running',
-    },
-    'd15c0000-0000-4000-8000-000000000002': {
-      sport: 'cycling',
-      colorHex: '#CF5F13',
-      name: 'Ciclismo',
-    },
-    'd15c0000-0000-4000-8000-000000000003': {
-      sport: 'swimming',
-      colorHex: '#1D62B8',
-      name: 'Natación',
-    },
-    'd15c0000-0000-4000-8000-000000000004': {
-      sport: 'strength',
-      colorHex: '#7C4F35',
-      name: 'Fuerza',
-    },
-    'd15c0000-0000-4000-8000-000000000005': { sport: 'trail', colorHex: '#7C3AED', name: 'Trail' },
-    'd15c0000-0000-4000-8000-000000000009': {
-      sport: 'running',
-      colorHex: '#1E824C',
-      name: 'Running',
-    },
-  };
-
   return (sportDisciplineId) => {
     if (!sportDisciplineId) return NEUTRAL_SPORT_PRESENTATION;
-    const normalized = normalizeId(sportDisciplineId);
-    const resolved = byDisciplineId.get(normalized);
-    if (resolved) return resolved;
-    const fixture = FIXTURE_DISCIPLINE_MAP[normalized];
-    if (fixture) {
-      return {
-        sport: fixture.sport,
-        sportColor: fixture.colorHex,
-        sportId: fixture.sport,
-        sportLabel: fixture.name,
-      };
-    }
-    return NEUTRAL_SPORT_PRESENTATION;
+    return byDisciplineId.get(normalizeId(sportDisciplineId)) ?? NEUTRAL_SPORT_PRESENTATION;
   };
 }
 
@@ -179,6 +127,10 @@ export function buildSportPresentationResolver(options: {
  * el catálogo no va a llegar y el calendario no se queda esperando para siempre.
  */
 export function useSportPresentationResolver(): SportPresentationResolver {
+  // `historical`: este resolver no ofrece nada, INTERPRETA lo ya guardado. Una actividad
+  // de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
+  // y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
+  // los dos, porque el índice de abajo solo conoce lo que recibe.
   const sportsQuery = useSportsQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
 

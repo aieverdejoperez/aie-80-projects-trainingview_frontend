@@ -37,7 +37,7 @@ Excepción al formato `CMP-<frame>-<domain>-<Name>`: componentes utilitarios cro
 
 | Componente | ID | Path | Documentación |
 |---|---|---|---|
-| Sport icon (chips onboarding · SportSlug-typed) | `CMP-SPORT-ICON` | [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) | [`SPORT_ICONS.md`](./SPORT_ICONS.md) |
+| Sport icon (chips onboarding · resuelto por `code` del catálogo) | `CMP-SPORT-ICON` | [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) | [`SPORT_ICONS.md`](./SPORT_ICONS.md) |
 | Activity icon (calendar · catalog · session editor · string-typed icon-id) | `CMP-SPORT-ICON` (mismo data-attr) | [`components/ui/sport-icon.tsx`](../components/ui/sport-icon.tsx) | [`SPORT_ICONS.md`](./SPORT_ICONS.md) |
 
 > El `data-component-id="CMP-SPORT-ICON"` es **único** para ambos wrappers (`<SportIcon>` y `<ActivityIcon>`) — el discriminador se hace por `data-sport="<icon-id>"` (e.g., `trail`, `mtb`, `swim-pool`). Esto facilita auditorías cross-app: `document.querySelectorAll('[data-component-id="CMP-SPORT-ICON"]')` devuelve TODOS los iconos de actividad, sin importar el wrapper o la página.

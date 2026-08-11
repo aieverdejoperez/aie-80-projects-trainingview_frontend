@@ -15,6 +15,7 @@ import {
 } from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
 import { useState } from 'react';
@@ -172,6 +173,7 @@ export function StepPreferenciasContainer() {
       const result = await completeMutation.mutateAsync();
       track('onboarding.complete');
       const target = result.redirect_to ?? ROUTES.app.home();
+      useActiveRoleStore.getState().addProfile('deportista');
       resetOnboarding();
       router.push(`${target}?onboarding_completed=1`);
       router.refresh();

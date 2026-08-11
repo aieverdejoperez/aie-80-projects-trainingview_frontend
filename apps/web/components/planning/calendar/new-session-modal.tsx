@@ -21,11 +21,16 @@ import { useSubject } from '@/lib/coaching/use-subject';
 import type { ActivityType, IntensityZone } from '@/lib/data/calendar-types';
 import { getActivityMeta, isoDate } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
-import { type SportDiscipline, useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import {
+  type SportDiscipline,
+  normalizeSportCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
 import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
-import { Activity, Apple, ArrowLeft, Brain, Hand, Heart, Layers, Plus, X } from 'lucide-react';
+import { Activity, Apple, ArrowLeft, Brain, HeartPulse, Layers, Plus, X, Zap } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -168,23 +173,23 @@ const TIPOS: ReadonlyArray<TipoDef> = [
   {
     id: 'physio',
     label: 'Fisioterapia',
-    icon: Hand,
-    color: 'var(--color-bussines)',
-    block: 'recuperacion',
+    icon: HeartPulse,
+    color: 'var(--color-danger)',
+    block: 'salud',
   },
   {
     id: 'psychology',
     label: 'Psicología',
     icon: Brain,
-    color: 'var(--color-info)',
-    block: 'recuperacion',
+    color: '#9C27B0',
+    block: 'salud',
   },
   {
     id: 'recovery',
     label: 'Recovery',
-    icon: Heart,
-    color: 'var(--color-text-muted)',
-    block: 'recuperacion',
+    icon: Zap,
+    color: '#00BCD4',
+    block: 'salud',
   },
 ];
 
@@ -263,11 +268,8 @@ export function NewSessionModal({
 }: NewSessionModalProps) {
   const queryClient = useQueryClient();
   const { data: libraryData } = useLibraryQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
-  const disciplines = useMemo(
-    () => (disciplinesQuery.data ?? []).filter((d: SportDiscipline) => d.isActive),
-    [disciplinesQuery.data],
-  );
+  const { data: disciplines = [] } = useSportDisciplinesQuery();
+  const { data: sports = [] } = useSportsQuery();
 
   const params = useParams<{ seasonSlug?: string }>();
   const ownedSeasons = useOwnedSeasons();
@@ -350,80 +352,65 @@ export function NewSessionModal({
   }, [open, selectedDisciplineId, disciplines, initialActivity]);
 
   const sportsList = useMemo(() => {
-    const knownSports = [
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01',
-        label: 'Natación',
-        mapsTo: 'swimming' as ActivityType,
-        color: '#1565C0',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
-        label: 'Ciclismo',
-        mapsTo: 'cycling-road' as ActivityType,
-        color: '#E65100',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
-        label: 'Carrera',
-        mapsTo: 'running' as ActivityType,
-        color: '#2E7D32',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04',
-        label: 'Fuerza',
-        mapsTo: 'strength' as ActivityType,
-        color: '#6D4C41',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
-        label: 'Triatlón',
-        mapsTo: 'brick' as ActivityType,
-        color: '#7B1FA2',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
-        label: 'Trail',
-        mapsTo: 'trail' as ActivityType,
-        color: '#37474F',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07',
-        label: 'Kayak',
-        mapsTo: 'swimming' as ActivityType,
-        color: '#0288D1',
-      },
-      {
-        id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
-        label: 'Senderismo',
-        mapsTo: 'running' as ActivityType,
-        color: '#388E3C',
-      },
-    ];
-
-    if (disciplines.length === 0) return knownSports;
-
-    return disciplines
-      .map((d: SportDiscipline) => {
-        const mapsTo = disciplineActivityType(d.code) ?? 'running';
-        const colorMap: Record<string, string> = {
-          running: '#2E7D32',
-          'cycling-road': '#E65100',
-          cycling: '#E65100',
-          swimming: '#1565C0',
-          strength: '#6D4C41',
-          trail: '#37474F',
-          brick: '#7B1FA2',
-        };
-        return {
-          id: d.id,
-          label: d.name,
-          mapsTo,
-          color: colorMap[mapsTo] ?? '#2E7D32',
-        };
-      })
-      .slice(0, 8);
-  }, [disciplines]);
+    if (sports.length === 0) {
+      return [
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01',
+          label: 'Natación',
+          mapsTo: 'swimming' as ActivityType,
+          color: '#1565C0',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
+          label: 'Ciclismo',
+          mapsTo: 'cycling-road' as ActivityType,
+          color: '#E65100',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
+          label: 'Carrera',
+          mapsTo: 'running' as ActivityType,
+          color: '#2E7D32',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04',
+          label: 'Fuerza',
+          mapsTo: 'strength' as ActivityType,
+          color: '#6D4C41',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+          label: 'Triatlón',
+          mapsTo: 'brick' as ActivityType,
+          color: '#7B1FA2',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
+          label: 'Trail',
+          mapsTo: 'trail' as ActivityType,
+          color: '#37474F',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07',
+          label: 'Kayak',
+          mapsTo: 'swimming' as ActivityType,
+          color: '#0288D1',
+        },
+        {
+          id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
+          label: 'Senderismo',
+          mapsTo: 'running' as ActivityType,
+          color: '#388E3C',
+        },
+      ];
+    }
+    return sports.map((s) => ({
+      id: s.id,
+      label: s.name,
+      mapsTo: (s.code as ActivityType) ?? 'running',
+      color: s.colorHex || '#2E7D32',
+    }));
+  }, [sports]);
 
   const filteredLibraryItems = useMemo(() => {
     const rawItems: ApiLibraryItem[] = libraryData?.items ?? DEFAULT_LIBRARY_ITEMS;
@@ -619,6 +606,7 @@ export function NewSessionModal({
               selectedSport={selectedSport}
               onSelectDiscipline={setSelectedDisciplineId}
               sportsList={sportsList}
+              disciplines={disciplines}
               libraryItems={filteredLibraryItems}
               onPickLibrary={handlePickLibraryDirect}
               onCancel={onClose}
@@ -659,6 +647,7 @@ function BrowseStep({
   selectedSport,
   onSelectDiscipline,
   sportsList,
+  disciplines,
   libraryItems,
   onPickLibrary,
   onCancel,
@@ -671,15 +660,17 @@ function BrowseStep({
   selectedSport: ActivityType;
   onSelectDiscipline: (disciplineId: string) => void;
   sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  disciplines: SportDiscipline[];
   libraryItems: ApiLibraryItem[];
   onPickLibrary: (item: ApiLibraryItem, statusFilter: string) => void;
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<'planificada' | 'programada' | 'realizada'>(
-    'planificada',
-  );
+  const [filterState, setFilterState] = useState<
+    'todas' | 'planificada' | 'programada' | 'realizada'
+  >('todas');
+  const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -732,16 +723,17 @@ function BrowseStep({
               DEPORTE
             </span>
             <div className="grid grid-cols-4 grid-rows-2 gap-2">
-              {sportsList.map((sport) => {
-                const isSelected =
-                  (selectedDisciplineId && sport.id === selectedDisciplineId) ||
-                  (!selectedDisciplineId && sport.mapsTo === selectedSport);
+              {sportsList.slice(0, 8).map((sport) => {
+                const isSelected = sport.id === selectedSportId;
 
                 return (
                   <button
                     key={sport.id}
                     type="button"
-                    onClick={() => onSelectDiscipline(sport.id)}
+                    onClick={() => {
+                      setSelectedSportId(sport.id);
+                      onSelectDiscipline(sport.id); // For fallback map
+                    }}
                     disabled={isSaving}
                     className={cn(
                       'flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left',
@@ -767,6 +759,23 @@ function BrowseStep({
                 );
               })}
             </div>
+
+            {selectedSportId &&
+              (() => {
+                const sportObj = sportsList.find((s) => s.id === selectedSportId);
+
+                if (!sportObj) return null;
+
+                return (
+                  <ModalityPicker
+                    sport={sportObj}
+                    modalities={disciplines.filter((d) => d.sportId === selectedSportId)}
+                    selectedDisciplineId={selectedDisciplineId}
+                    onSelectDiscipline={onSelectDiscipline}
+                    disabled={isSaving}
+                  />
+                );
+              })()}
           </section>
         )}
 
@@ -788,9 +797,10 @@ function BrowseStep({
                 </h3>
               </div>
 
-              {/* Cápsulas de Filtro Centradas (Planificada #CCFF00 / Programada / Realizada) */}
+              {/* Cápsulas de Filtro Centradas (Todas / Planificada / Programada / Realizada) */}
               <div className="mb-3 flex items-center justify-center gap-2.5 w-full">
                 {[
+                  { id: 'todas', label: 'Todas' },
                   { id: 'planificada', label: 'Planificada' },
                   { id: 'programada', label: 'Programada' },
                   { id: 'realizada', label: 'Realizada' },
@@ -799,7 +809,9 @@ function BrowseStep({
                     key={chip.id}
                     type="button"
                     onClick={() =>
-                      setFilterState(chip.id as 'planificada' | 'programada' | 'realizada')
+                      setFilterState(
+                        chip.id as 'todas' | 'planificada' | 'programada' | 'realizada',
+                      )
                     }
                     className={cn(
                       'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
@@ -868,7 +880,7 @@ function LibraryItemRow({
   onPickLibrary,
 }: {
   item: ApiLibraryItem;
-  filterState: 'planificada' | 'programada' | 'realizada';
+  filterState: 'todas' | 'planificada' | 'programada' | 'realizada';
   sportTheme: SportStateTheme;
   isSaving?: boolean;
   onPickLibrary: (item: ApiLibraryItem) => void;
@@ -877,9 +889,10 @@ function LibraryItemRow({
   const [isSelected, setIsSelected] = useState(false);
 
   const isActive = isHovered || isSelected;
+  const isTodas = filterState === 'todas';
   const isProgramada = filterState === 'programada';
   const isRealizada = filterState === 'realizada';
-  const isPlanificada = filterState === 'planificada';
+  const isPlanificada = filterState === 'planificada' || isTodas;
 
   const rowBg = isActive
     ? isProgramada
@@ -1174,5 +1187,89 @@ function FormStep({
         </button>
       </footer>
     </form>
+  );
+}
+
+function ModalityPicker({
+  sport,
+  modalities,
+  selectedDisciplineId,
+  onSelectDiscipline,
+  disabled,
+}: {
+  sport: { id: string; label: string; mapsTo: ActivityType; color: string };
+  modalities: SportDiscipline[];
+  selectedDisciplineId: string | null;
+  onSelectDiscipline: (id: string) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState('');
+  const showSearch = modalities.length > 6;
+  const normalizedQuery = normalizeSportCode(query);
+  const visible =
+    showSearch && normalizedQuery
+      ? modalities.filter((m) => normalizeSportCode(m.name).includes(normalizedQuery))
+      : modalities;
+
+  return (
+    <div className="mt-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="block font-mono text-[9px] font-bold uppercase tracking-wider text-[#707582]">
+          Modalidad de {sport.label}
+        </span>
+        {showSearch && (
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            disabled={disabled}
+            placeholder="Buscar modalidad…"
+            aria-label="Buscar modalidad"
+            className="h-8 w-full min-w-0 rounded-md border border-[#E2E2E7] bg-white px-2.5 text-xs text-[#1A1C1D] outline-none transition focus:border-[#CCFF00] focus:ring-2 focus:ring-[#F8FFD6] disabled:opacity-60 disabled:cursor-not-allowed sm:w-2/5"
+          />
+        )}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-[#E2E2E7] bg-[#F3F3F5]/30 px-3 py-4 text-center text-xs text-[#707582]">
+          Ninguna modalidad de {sport.label} coincide con «{query.trim()}».
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {visible.map((modality) => {
+            const isSelected = selectedDisciplineId === modality.id;
+            return (
+              <button
+                key={modality.id}
+                type="button"
+                onClick={() => onSelectDiscipline(modality.id)}
+                disabled={disabled}
+                className={cn(
+                  'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed text-left',
+                  isSelected
+                    ? 'border-[#CCFF00] bg-[#F8FFD6]'
+                    : 'border-[#E2E2E7] bg-white hover:bg-[#F3F3F5]',
+                )}
+              >
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: sport.color }}
+                />
+                <span
+                  className={cn(
+                    'truncate text-xs',
+                    isSelected
+                      ? 'font-bold text-[#1A1C1D]'
+                      : 'font-medium text-[#707582] group-hover:text-[#1A1C1D]',
+                  )}
+                >
+                  {modality.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

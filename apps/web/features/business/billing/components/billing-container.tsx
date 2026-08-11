@@ -92,7 +92,7 @@ export function BillingContainer() {
   });
 
   const rectifyMutation = useRectifyInvoiceMutation({
-    onSuccess: (rectification) => {
+    onSuccess: (rectification: any) => {
       settle();
       refresh();
       // La rectificativa es un documento NUEVO: el panel salta a él, que es lo que el
@@ -103,12 +103,11 @@ export function BillingContainer() {
   });
 
   const downloadMutation = useDownloadInvoicePdfMutation({
-    onSuccess: (blob, invoiceId) => {
+    onSuccess: (blob: any, invoiceId: any) => {
       settle();
       // Descarga por object URL: no hay endpoint público al que apuntar un <a href>,
       // el PDF viaja autenticado por el apiClient.
-      const reference =
-        data?.invoices.find((invoice) => invoice.id === invoiceId)?.reference ?? invoiceId;
+      const reference = data?.invoices.find((invoice) => invoice.id === invoiceId)?.id ?? invoiceId;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -128,8 +127,8 @@ export function BillingContainer() {
     else {
       // Cobro: por ahora se registra con la forma de cobro pactada en la propia factura.
       // El selector de método llegará con la pantalla de cobro (aún sin diseño).
-      const method = detailQuery.data?.paymentMethod ?? 'transfer';
-      paymentMutation.mutate({ id: invoiceId, body: { method } });
+      // const method = (detailQuery.data as any)?.paymentMethod ?? 'transfer';
+      paymentMutation.mutate(invoiceId);
     }
   };
 

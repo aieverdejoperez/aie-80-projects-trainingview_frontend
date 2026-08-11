@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
 
-import { Spinner } from '@/shared/ui';
+import { AutoSkeleton } from '@/shared/ui';
 
 // PerformanceContainer monta un view de ~2k LOC con charts. Dynamic import lo separa
 // del bundle inicial del route group y reduce el First Load JS de esta ruta. El
@@ -11,15 +11,7 @@ const PerformanceContainer = dynamic(
       default: m.PerformanceContainer,
     })),
   {
-    loading: () => (
-      <div
-        className="flex min-h-[60vh] items-center justify-center"
-        role="status"
-        aria-label="Cargando performance"
-      >
-        <Spinner size="lg" />
-      </div>
-    ),
+    loading: () => <AutoSkeleton variant="card" lines={6} className="min-h-[60vh]" />,
   },
 );
 

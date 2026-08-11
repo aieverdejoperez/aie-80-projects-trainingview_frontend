@@ -52,11 +52,7 @@ const server = setupServer(
     const errors = validate(body);
     if (errors) {
       return HttpResponse.json(
-        {
-          title: 'One or more validation errors occurred.',
-          status: 400,
-          errors,
-        },
+        { title: 'One or more validation errors occurred.', status: 400, errors },
         { status: 400 },
       );
     }
@@ -141,10 +137,7 @@ describe('guardar el perfil de una cuenta recién registrada', () => {
     server.use(
       http.put(`${API}/users/me/profile`, () =>
         HttpResponse.json(
-          {
-            errorCode: 'timezone_invalid',
-            errorMessage: 'La zona horaria no es valida.',
-          },
+          { errorCode: 'timezone_invalid', errorMessage: 'La zona horaria no es valida.' },
           { status: 400 },
         ),
       ),
@@ -166,9 +159,7 @@ describe('guardar el perfil de una cuenta recién registrada', () => {
           {
             title: 'One or more validation errors occurred.',
             status: 400,
-            errors: {
-              AvatarUrl: ['The AvatarUrl field is not a valid fully-qualified http URL.'],
-            },
+            errors: { AvatarUrl: ['The AvatarUrl field is not a valid fully-qualified http URL.'] },
           },
           { status: 400 },
         ),

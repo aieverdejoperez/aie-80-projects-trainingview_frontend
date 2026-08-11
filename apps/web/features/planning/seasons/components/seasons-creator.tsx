@@ -2,18 +2,18 @@
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useCreatePlanningTemplateMutation } from '@/features/planning/library';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Icon, Spinner } from '@/shared/ui';
+import { AutoSkeleton, Icon } from '@/shared/ui';
 import { HTTPError } from 'ky';
 import {
   Check,
   ChevronDown,
   FileText,
   Pencil,
-  Plus,
   Redo,
   Save,
   Settings,
@@ -21,7 +21,7 @@ import {
   Undo,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
@@ -40,8 +40,16 @@ import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SeasonRoadmap } from './season-roadmap';
 import { VolumeTimeSheet } from './volume-time-sheet';
 
-type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet';
-const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = ['roadmap', 'editor', 'chart', 'sheet'];
+import { MicroDayBoard } from './micro-day-board';
+
+type PanelId = 'roadmap' | 'chart' | 'editor' | 'sheet' | 'microcycles';
+const DEFAULT_PANEL_ORDER: ReadonlyArray<PanelId> = [
+  'roadmap',
+  'editor',
+  'chart',
+  'sheet',
+  'microcycles',
+];
 
 export interface SeasonsCreatorViewProps {
   /**
@@ -81,12 +89,34 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   const undo = usePlanningCreatorStore((s) => s.undo);
   const redo = usePlanningCreatorStore((s) => s.redo);
   const persistence = usePlanningPersistence();
+  const createTemplate = useCreatePlanningTemplateMutation();
 
   const activeSeason = useActiveSeason(userId);
   const router = useRouter();
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
+  const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+
+  const saveAsTemplate = () => {
+    const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
+    if (name?.trim() && planning.id) {
+      createTemplate.mutate(
+        { planificationId: planning.id, name: name.trim() },
+        {
+          onSuccess: () => {
+            setSaveMenuOpen(false);
+            window.alert('Plantilla guardada correctamente');
+          },
+          onError: (err) => {
+            window.alert(
+              `Error al guardar plantilla: ${err instanceof Error ? err.message : String(err)}`,
+            );
+          },
+        },
+      );
+    }
+  };
 
   const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
 
@@ -196,7 +226,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
     const nextIdx = plannings.length + 1;
     createPlanMutation.mutate({
       name: `Planificación v${nextIdx}`,
-      copy_from_plan_id: plannings.length > 0 ? planning.id : undefined, // No copiar si no hay
     });
   };
 
@@ -335,31 +364,19 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
 
   if (isQueryLoading || (plannings.length === 0 && !urlPlanId && !planDetailQuery.data)) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center gap-2" role="status">
-        <Spinner size="lg" />
-        <span className="text-xs text-[color:var(--color-text-muted)]">
-          Cargando estructura de temporada...
-        </span>
+      <div className="p-6" role="status">
+        <AutoSkeleton variant="card" lines={5} className="max-w-4xl mx-auto" />
       </div>
     );
   }
 
   return (
-    <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-surface-muted)] px-4 py-5 lg:-mx-6 lg:px-6">
+    <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
         {/* Controls row - Hidden if no plannings exist */}
         {plannings.length > 0 && (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={persistence.createMacrocycle}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-                aria-label="Crear nuevo macrociclo"
-              >
-                <Plus className="h-[18px] w-[18px]" />
-              </button>
-
               <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                 <PlanningSelector
                   items={selectorItems}
@@ -397,18 +414,62 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => persistence.savePlan()}
-                  disabled={!isDirty || persistence.status === 'saving'}
-                  className={cn(!isDirty && 'opacity-50 grayscale pointer-events-none')}
-                >
-                  <Save className="h-4 w-4 sm:mr-1.5" />
-                  <span className="hidden sm:inline">
-                    {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
-                  </span>
-                </Button>
+                {/*
+                  BOTÓN PARTIDO. Guardar es la acción por defecto y se dispara pulsando el
+                  cuerpo del botón, sin preguntar nada; la flecha despliega las variantes.
+                  "Guardar como plantilla" era un segundo botón del mismo tamaño al lado, y
+                  competía por la mirada con la acción que se usa cien veces más — además de
+                  que las dos empiezan por "Guardar", que es justo lo que hace dudar.
+
+                  Las dos mitades tienen su PROPIO `disabled`, y es lo que justifica partirlo
+                  en vez de envolverlo: guardar exige cambios pendientes, y guardar como
+                  plantilla no (una planificación ya guardada se puede plantillar igual). Con
+                  un solo `disabled` compartido, el plan sin cambios apagaría también la
+                  flecha y dejaría la plantilla inalcanzable.
+                */}
+                <div className="inline-flex items-stretch">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => persistence.savePlan()}
+                    disabled={!isDirty || persistence.status === 'saving'}
+                    className={cn(
+                      'rounded-r-none',
+                      !isDirty && 'opacity-50 grayscale pointer-events-none',
+                    )}
+                  >
+                    <Save className="h-4 w-4 sm:mr-1.5" />
+                    <span className="hidden sm:inline">
+                      {persistence.status === 'saving' ? 'Guardando...' : 'Guardar'}
+                    </span>
+                  </Button>
+                  <Popover open={saveMenuOpen} onOpenChange={setSaveMenuOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        aria-label="Más formas de guardar"
+                        disabled={!planning.id || createTemplate.isPending}
+                        className="rounded-l-none border-l border-[color:var(--color-text-strong)]/15 px-2"
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-56 p-1.5">
+                      <button
+                        type="button"
+                        onClick={saveAsTemplate}
+                        disabled={createTemplate.isPending}
+                        className="flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-50"
+                      >
+                        <FileText className="h-4 w-4 shrink-0" />
+                        {createTemplate.isPending
+                          ? 'Guardando plantilla...'
+                          : 'Guardar como plantilla'}
+                      </button>
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
             </div>
           </div>
@@ -457,7 +518,7 @@ function ReorderablePanelsStack({
 }: {
   persistence: ReturnType<typeof usePlanningPersistence>;
 }) {
-  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order');
+  const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order-v2');
   const renderPanel = (id: PanelId) => {
     switch (id) {
       case 'roadmap':
@@ -478,6 +539,12 @@ function ReorderablePanelsStack({
         return (
           <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
             <PlanningEditor persistence={persistence} />
+          </ReorderablePanel>
+        );
+      case 'microcycles':
+        return (
+          <ReorderablePanel key={id} id={id} api={api} label="Microciclos">
+            <PlanningMicrocyclesPanel persistence={persistence} />
           </ReorderablePanel>
         );
       case 'sheet':
@@ -652,5 +719,83 @@ function PlanningSelector({
         </button>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// ─── PlanningMicrocyclesPanel ──────────────────────────────────────────────────
+
+function PlanningMicrocyclesPanel({
+  persistence,
+}: {
+  persistence: ReturnType<typeof usePlanningPersistence>;
+}) {
+  const macrocycles = usePlanningCreatorStore((s) => s.active.macrocycles);
+  const selectedMacroId = usePlanningCreatorStore((s) => s.selectedMacroId);
+  const selectedMesoId = usePlanningCreatorStore((s) => s.selectedMesoId);
+  const selectedMicroId = usePlanningCreatorStore((s) => s.selectedMicroId);
+
+  const selectedMacro = useMemo(
+    () => macrocycles.find((m) => m.id === selectedMacroId) ?? null,
+    [macrocycles, selectedMacroId],
+  );
+
+  const selectedMeso = useMemo(
+    () => selectedMacro?.mesocycles.find((m) => m.id === selectedMesoId) ?? null,
+    [selectedMacro, selectedMesoId],
+  );
+
+  const selectedMicro = useMemo(
+    () => selectedMeso?.microcycles.find((m) => m.id === selectedMicroId) ?? null,
+    [selectedMeso, selectedMicroId],
+  );
+
+  if (selectedMacro && selectedMeso && selectedMicro) {
+    return (
+      <div className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]">
+        <MicroDayBoard
+          macro={selectedMacro}
+          meso={selectedMeso}
+          micro={selectedMicro}
+          persistence={persistence}
+        />
+      </div>
+    );
+  }
+
+  const allMicrocycles: Array<{
+    macro: (typeof macrocycles)[number];
+    meso: (typeof macrocycles)[number]['mesocycles'][number];
+    micro: (typeof macrocycles)[number]['mesocycles'][number]['microcycles'][number];
+  }> = [];
+
+  for (const macro of macrocycles) {
+    for (const meso of macro.mesocycles) {
+      for (const micro of meso.microcycles) {
+        allMicrocycles.push({ macro, meso, micro });
+      }
+    }
+  }
+
+  if (allMicrocycles.length === 0) {
+    return (
+      <div className="flex h-32 items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-6 text-center">
+        <p className="text-sm font-semibold text-[color:var(--color-text-muted)]">
+          Crea la estructura de ciclos para añadir sesiones.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {allMicrocycles.map(({ macro, meso, micro }) => (
+        <div
+          key={micro.id}
+          className="tv-fade-up border border-[color:var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]"
+        >
+          <MicroDayBoard macro={macro} meso={meso} micro={micro} persistence={persistence} />
+        </div>
+      ))}
+    </div>
   );
 }

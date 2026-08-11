@@ -19,7 +19,7 @@ export type PlanningSyncStatus = 'loading' | 'saving' | 'saved' | 'warning' | 'e
 export interface PlanningPersistence {
   status: PlanningSyncStatus;
   error: string | null;
-  savePlan: () => Promise<void>;
+  savePlan: (options?: { isAutoSave?: boolean }) => Promise<void>;
   createMacrocycle: () => void;
   updateMacrocycle: (macroId: string, patch: Partial<MacrocycleCreator>) => void;
   deleteMacrocycle: (macroId: string) => void;
@@ -34,7 +34,13 @@ export interface PlanningPersistence {
     patch: Partial<MicrocycleCreator>,
   ) => void;
   deleteMicrocycle: (macroId: string, mesoId: string, microId: string) => void;
-  createSession: (macroId: string, mesoId: string, microId: string, dayId: string) => void;
+  createSession: (
+    macroId: string,
+    mesoId: string,
+    microId: string,
+    dayId: string,
+    defaultDisciplineId?: string,
+  ) => void;
   updateSession: (
     macroId: string,
     mesoId: string,
@@ -137,10 +143,12 @@ export function usePlanningPersistence(): PlanningPersistence {
     return true;
   };
 
-  const savePlan = async () => {
+  const savePlan = async (options?: { isAutoSave?: boolean }) => {
     begin();
     if (!planId) {
-      setLastError('La planificación aún no está sincronizada.');
+      if (!options?.isAutoSave) {
+        setLastError('La planificación aún no está sincronizada.');
+      }
       return;
     }
     try {
@@ -155,9 +163,12 @@ export function usePlanningPersistence(): PlanningPersistence {
         ),
       );
       if (sessionsWithoutDiscipline.length > 0) {
-        throw new Error(
-          `${sessionsWithoutDiscipline.length} sesiones no tienen disciplina. Selecciónala en cada sesión antes de guardar.`,
-        );
+        if (!options?.isAutoSave) {
+          window.alert(
+            `⚠️ No se puede guardar\n\nHay ${sessionsWithoutDiscipline.length} sesión(es) sin modalidad asignada.\n\nSolución: Revisa los días y asegúrate de seleccionar una modalidad en cada sesión antes de guardar (busca el selector en color rojo).`,
+          );
+        }
+        return; // Abort silently without error banner
       }
 
       const fitted = fitPlanningWithinRange(
@@ -166,7 +177,10 @@ export function usePlanningPersistence(): PlanningPersistence {
         season.end_date ?? activePlanQuery.data?.end_date ?? currentState.end_date,
       );
       if (!fitted.ok) {
-        throw new Error(fitted.message);
+        if (!options?.isAutoSave) {
+          window.alert(`⚠️ No se puede guardar\n\n${fitted.message}`);
+        }
+        return; // Abort silently
       }
       const planningToSave = fitted.planning;
       const response = await updatePlan.mutateAsync({
@@ -196,7 +210,7 @@ export function usePlanningPersistence(): PlanningPersistence {
     const timer = setInterval(() => {
       const { isDirty: dirty } = usePlanningCreatorStore.getState();
       if (dirty && !updatePlan.isPending) {
-        savePlan().catch(() => {});
+        savePlan({ isAutoSave: true }).catch(() => {});
       }
     }, 60000);
     return () => clearInterval(timer);
@@ -208,7 +222,7 @@ export function usePlanningPersistence(): PlanningPersistence {
       const { active: current, isDirty: dirty } = usePlanningCreatorStore.getState();
       // El closure captura un planId antiguo: no guardar el árbol de otro plan sobre él
       if (dirty && current.id === planId) {
-        savePlan().catch(() => {});
+        savePlan({ isAutoSave: true }).catch(() => {});
       }
     };
   }, [planId]);
@@ -307,7 +321,7 @@ export function usePlanningPersistence(): PlanningPersistence {
       removeLocalMicrocycle(macroId, mesoId, microId);
     },
 
-    createSession: (macroId, mesoId, microId, dayId) => {
+    createSession: (macroId, mesoId, microId, dayId, defaultDisciplineId?: string) => {
       begin();
       const planning = usePlanningCreatorStore.getState().active;
       const day = planning.macrocycles
@@ -325,6 +339,7 @@ export function usePlanningPersistence(): PlanningPersistence {
         intensity: 'moderate',
         description: '',
         category: 'sport',
+        sport_discipline_id: defaultDisciplineId,
       };
 
       addLocalSession(macroId, mesoId, microId, dayId, optimisticSession);

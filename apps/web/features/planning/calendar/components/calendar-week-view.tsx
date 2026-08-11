@@ -4,7 +4,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
-import { Card, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Card, Icon, SportGlyph, Text } from '@/shared/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarHeader } from './calendar-view';
@@ -33,9 +33,13 @@ export function CalendarWeekView(props: CalendarViewProps) {
   const [showSidebar, setShowSidebar] = useState(true);
   const [hourHeight, setHourHeight] = useState<number>(34); // Default 34px = 24h fit on screen (816px)
 
-  // Encontrar la semana actual basada en el día seleccionado o mostrar la primera
+  // Encontrar la semana actual basada en el día seleccionado, o el día de hoy, o mostrar la primera
   const currentWeek = useMemo(() => {
-    return monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) || monthGrid.weeks[0];
+    return (
+      monthGrid.weeks.find((week) => week.some((day) => day.isSelected)) ||
+      monthGrid.weeks.find((week) => week.some((day) => day.isToday)) ||
+      monthGrid.weeks[0]
+    );
   }, [monthGrid.weeks]);
 
   const [editableStats, setEditableStats] = useState<Record<string, string>>({});
@@ -54,6 +58,44 @@ export function CalendarWeekView(props: CalendarViewProps) {
   ];
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isDraggingScrollRef = useRef(false);
+  const dragStartYRef = useRef(0);
+  const initialScrollTopRef = useRef(0);
+
+  const handleGridPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Solo arrastrar scroll si se hace clic sobre el fondo (no sobre botones, inputs o chips)
+    const target = e.target as HTMLElement;
+    if (
+      target.closest('button') ||
+      target.closest('input') ||
+      target.closest('[draggable="true"]') ||
+      target.closest('.cursor-ns-resize')
+    ) {
+      return;
+    }
+
+    isDraggingScrollRef.current = true;
+    dragStartYRef.current = e.clientY;
+    if (scrollContainerRef.current) {
+      initialScrollTopRef.current = scrollContainerRef.current.scrollTop;
+      scrollContainerRef.current.style.cursor = 'grabbing';
+      scrollContainerRef.current.style.userSelect = 'none';
+    }
+  };
+
+  const handleGridPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingScrollRef.current || !scrollContainerRef.current) return;
+    const deltaY = e.clientY - dragStartYRef.current;
+    scrollContainerRef.current.scrollTop = initialScrollTopRef.current - deltaY;
+  };
+
+  const handleGridPointerUp = () => {
+    if (isDraggingScrollRef.current && scrollContainerRef.current) {
+      isDraggingScrollRef.current = false;
+      scrollContainerRef.current.style.cursor = '';
+      scrollContainerRef.current.style.userSelect = '';
+    }
+  };
 
   useEffect(() => {
     if (scrollContainerRef.current) {
@@ -124,6 +166,8 @@ export function CalendarWeekView(props: CalendarViewProps) {
         <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
           {t.sync_error}
         </div>
+      ) : apiSync === 'loading' ? (
+        <AutoSkeleton variant="calendar" />
       ) : (
         <div className="flex flex-col h-auto gap-3">
           <div
@@ -137,7 +181,11 @@ export function CalendarWeekView(props: CalendarViewProps) {
               {/* Contenedor principal con Scroll */}
               <div
                 ref={scrollContainerRef}
-                className="overflow-y-auto relative bg-[color:var(--color-surface)]"
+                onPointerDown={handleGridPointerDown}
+                onPointerMove={handleGridPointerMove}
+                onPointerUp={handleGridPointerUp}
+                onPointerCancel={handleGridPointerUp}
+                className="overflow-y-auto relative bg-[color:var(--color-surface)] touch-pan-y cursor-grab active:cursor-grabbing"
               >
                 {/* Header Sticky */}
                 <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
@@ -172,20 +220,14 @@ export function CalendarWeekView(props: CalendarViewProps) {
                   </div>
                 </div>
 
-                {apiSync === 'loading' ? (
-                  <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] h-full flex items-center justify-center">
-                    {t.sync_loading}
-                  </div>
-                ) : (
-                  <WeekTimeGridBody
-                    week={currentWeek}
-                    hourHeight={hourHeight}
-                    onSelectDay={onSelectDay}
-                    onOpenSession={onOpenSession}
-                    onMoveEvent={onMoveEvent}
-                    onResizeEvent={onResizeEvent}
-                  />
-                )}
+                <WeekTimeGridBody
+                  week={currentWeek}
+                  hourHeight={hourHeight}
+                  onSelectDay={onSelectDay}
+                  onOpenSession={onOpenSession}
+                  onMoveEvent={onMoveEvent}
+                  onResizeEvent={onResizeEvent}
+                />
               </div>
             </div>
 
@@ -346,10 +388,28 @@ function WeekDayColumn({
   hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
-  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
+  const [dragTarget, setDragTarget] = useState<{ topPos: number; timeLabel: string } | null>(null);
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = e.currentTarget.getBoundingClientRect();
+    const offsetY = e.clientY - rect.top;
+    const totalMinutes = Math.max(
+      0,
+      Math.min(23 * 60 + 45, Math.floor((offsetY / hourHeight) * 60)),
+    );
+    const snappedMinutes = Math.round(totalMinutes / 15) * 15;
+    const hoursVal = Math.floor(snappedMinutes / 60);
+    const minsVal = snappedMinutes % 60;
+    const timeLabel = `${String(hoursVal).padStart(2, '0')}:${String(minsVal).padStart(2, '0')}`;
+    const topPos = (snappedMinutes / 60) * hourHeight;
+    setDragTarget({ topPos, timeLabel });
+  };
 
   return (
     <div
@@ -362,24 +422,48 @@ function WeekDayColumn({
           'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-primary)] border-dashed border-r-2',
       )}
       onClick={() => onSelectDay(cell.dateISO)}
-      onDragOver={(e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-      }}
+      onDragOver={handleDragOver}
       onDragEnter={(e) => {
         e.preventDefault();
         setIsDragOver(true);
       }}
-      onDragLeave={() => setIsDragOver(false)}
+      onDragLeave={() => {
+        setIsDragOver(false);
+        setDragTarget(null);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setIsDragOver(false);
+        setDragTarget(null);
         const eventId = e.dataTransfer.getData('text/plain');
         if (eventId) {
-          onMoveEvent?.(eventId, cell.dateISO);
+          const rect = e.currentTarget.getBoundingClientRect();
+          const offsetY = e.clientY - rect.top;
+          const totalMinutes = Math.max(
+            0,
+            Math.min(23 * 60 + 45, Math.floor((offsetY / hourHeight) * 60)),
+          );
+          const snappedMinutes = Math.round(totalMinutes / 15) * 15;
+          const hoursVal = Math.floor(snappedMinutes / 60);
+          const minsVal = snappedMinutes % 60;
+          const timeString = `${String(hoursVal).padStart(2, '0')}:${String(minsVal).padStart(2, '0')}:00Z`;
+          onMoveEvent?.(eventId, cell.dateISO, timeString);
         }
       }}
     >
+      {/* Indicador de línea de hora mientras se arrastra una sesión sobre este día */}
+      {isDragOver && dragTarget && (
+        <div
+          className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
+          style={{ top: `${dragTarget.topPos}px`, transform: 'translateY(-50%)' }}
+        >
+          <div className="h-[2px] w-full bg-[color:var(--color-primary)] shadow-[0_0_10px_rgba(202,255,0,0.9)]" />
+          <span className="absolute right-1 bg-[color:var(--color-primary)] text-black text-3xs font-black px-1.5 py-0.5 rounded shadow-md select-none tracking-tight">
+            {dragTarget.timeLabel}
+          </span>
+        </div>
+      )}
+
       {/* Líneas horizontales de las horas y media horas (30 min) para cuadrícula fluida */}
       {hours.map((hour) => (
         <div
@@ -441,21 +525,56 @@ function VerticalSessionChip({
   const top = baseTop + tempStartOffset;
   const height = Math.max(28, baseHeight + tempDurationOffset - tempStartOffset);
 
+  const isResizing = tempStartOffset !== 0 || tempDurationOffset !== 0;
+  const currentStartMins = Math.round(startHour * 60 + (tempStartOffset / hourHeight) * 60);
+  const snappedStartMins = Math.max(0, Math.min(23 * 60, Math.round(currentStartMins / 15) * 15));
+  const startH = Math.floor(snappedStartMins / 60);
+  const startM = snappedStartMins % 60;
+  const liveStartTime = `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}`;
+
+  const currentDurationMins = Math.max(
+    15,
+    Math.round(defaultDuration + ((tempDurationOffset - tempStartOffset) / hourHeight) * 60),
+  );
+  const currentEndMins = Math.min(24 * 60, snappedStartMins + currentDurationMins);
+  const endH = Math.floor(currentEndMins / 60);
+  const endM = currentEndMins % 60;
+  const liveEndTime = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+
   const handlePointerDown = (e: React.PointerEvent, edge: 'top' | 'bottom') => {
     e.stopPropagation();
     e.preventDefault();
     const startY = e.clientY;
+    const targetEl = e.currentTarget as HTMLElement;
+    try {
+      targetEl.setPointerCapture(e.pointerId);
+    } catch {
+      // fallback
+    }
+
+    let animationFrameId: number | null = null;
 
     const handleMove = (ev: PointerEvent) => {
       const deltaY = ev.clientY - startY;
-      if (edge === 'bottom') {
-        setTempDurationOffset(deltaY);
-      } else {
-        setTempStartOffset(deltaY);
-      }
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      animationFrameId = requestAnimationFrame(() => {
+        if (edge === 'bottom') {
+          setTempDurationOffset(deltaY);
+        } else {
+          setTempStartOffset(deltaY);
+        }
+      });
     };
 
     const handleUp = (ev: PointerEvent) => {
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      try {
+        if (targetEl.hasPointerCapture(e.pointerId)) {
+          targetEl.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // fallback
+      }
       document.removeEventListener('pointermove', handleMove);
       document.removeEventListener('pointerup', handleUp);
 
@@ -514,7 +633,7 @@ function VerticalSessionChip({
       key={chip.eventId}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.eventId);
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
       }}
       draggable={true}
       onDragStart={(e) => {
@@ -522,7 +641,7 @@ function VerticalSessionChip({
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={cn(
-        'absolute left-1 right-1 rounded-lg px-2 py-1 flex flex-col items-start justify-start gap-1 transition-all duration-150 hover:-translate-y-[1px] focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
+        'absolute left-1 right-1 rounded-lg px-2 py-1 flex flex-col items-start justify-start gap-1 transition-[shadow,border-color,background-color] duration-150 hover:-translate-y-[1px] focus:outline-none cursor-grab active:cursor-grabbing overflow-hidden',
         chipStyleClass,
       )}
       style={{
@@ -537,6 +656,13 @@ function VerticalSessionChip({
         className="absolute top-0 left-0 right-0 h-2 cursor-ns-resize z-20 hover:bg-black/10 transition-colors"
         onPointerDown={(e) => handlePointerDown(e, 'top')}
       />
+
+      {/* Badge con horario en directo durante el ajuste de duración/hora */}
+      {isResizing && (
+        <div className="absolute top-1.5 right-1.5 z-30 bg-black/90 text-[color:var(--color-primary)] text-3xs font-black px-1.5 py-0.5 rounded shadow-md pointer-events-none select-none">
+          {liveStartTime} – {liveEndTime} ({currentDurationMins}m)
+        </div>
+      )}
 
       <div className={cn('flex items-center gap-1.5 w-full min-w-0', isShort && 'h-full')}>
         {chip.sport ? (

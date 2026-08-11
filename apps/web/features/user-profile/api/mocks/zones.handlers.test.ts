@@ -149,10 +149,7 @@ describe('zonas · lectura y edición unitaria (mock alineado con el C# real)', 
           upperValue: null,
         },
       }),
-    ).rejects.toMatchObject({
-      code: 'zone_not_found',
-      message: 'La zona no existe.',
-    });
+    ).rejects.toMatchObject({ code: 'zone_not_found', message: 'La zona no existe.' });
   });
 
   it('el contrato bloquea el hex de 4 caracteres que el repositorio rechazaría (Z2)', () => {

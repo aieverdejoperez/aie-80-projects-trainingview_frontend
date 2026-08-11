@@ -29,9 +29,8 @@ export function useSetActivityVisibilityMutation(options: {
     onSuccess: (data) => {
       queryClient.setQueryData(activityVisibilityKey(options.activityId), data);
       void queryClient.invalidateQueries({ queryKey: TRAINING_VISIBILITY_KEY });
-      void queryClient.invalidateQueries({
-        queryKey: ['planning', 'calendar'],
-      });
+      void queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
+      void queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
       options.onSuccess?.(data);
     },
     onError: options.onError,

@@ -50,9 +50,6 @@ const ROOT = path.resolve(__dirname, '..');
 // puede pudrirse: en cuanto migras el consumidor, el gate te obliga a borrar su línea.
 const EXCEPCIONES_HEREDADAS = [
   // ── features/ ──────────────────────────────────────────────────────────────
-  // `SportSlugSchema`: enum zod de los 8 slugs de deporte del onboarding, del que cuelgan
-  // todos sus contratos. Es la lista que el catálogo real (R12) viene a sustituir.
-  'features/onboarding/api/contracts/_shared.ts',
   // `SPORTS_WITH_DATA`: subconjunto de deportes con datos de rendimiento, escrito a mano
   // para filtrar el selector de la vista de performance.
   'features/performance/components/performance-view.tsx',
@@ -88,13 +85,6 @@ const EXCEPCIONES_HEREDADAS = [
   'lib/data/calendar-utils.ts',
   // `MOCK_GOALS`: objetivos mock de rendimiento, cada uno con su `sport` literal.
   'lib/data/performance-mocks.ts',
-  // `sport_labels`: claves de traducción por slug de deporte del onboarding. Las etiquetas
-  // son i18n legítimo; la lista de slugs es la que debe venir del catálogo.
-  'lib/i18n/dictionaries/onboarding.ts',
-  // `SPORTS_CATALOG`: catálogo del onboarding legacy con slug, icono y modalidades. Ya
-  // no lleva color (el de un deporte lo sirve el catálogo en `colorHex`), pero la lista
-  // de deportes sigue cableada aquí: unificarla arrastra i18n, iconos y `SportSlug`.
-  'lib/onboarding/sports-catalog.ts',
 
   // ── components/ (capa de composición legacy) ───────────────────────────────
   // `EVENTS`: sesiones ficticias del calendario decorativo del hero de la landing.

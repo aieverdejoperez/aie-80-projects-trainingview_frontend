@@ -104,9 +104,7 @@ export async function applyPlanningTemplate(
     .strict()
     .parse(
       await apiClient
-        .post(`planning/templates/${templateId}/apply`, {
-          json: { seasonId, startDate, name },
-        })
+        .post(`planning/templates/${templateId}/apply`, { json: { seasonId, startDate, name } })
         .json(),
     );
 }

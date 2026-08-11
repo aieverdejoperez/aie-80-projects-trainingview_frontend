@@ -1,7 +1,6 @@
 'use client';
 
 import { cn } from '@/lib/utils/cn';
-import { defaultSportColor } from '@/shared/sports-catalog';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -18,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useSessionDetail } from '../api/use-session-detail';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
 import { SessionDetailGraficaTab } from './session-detail-tabs/session-detail-grafica-tab';
 import { SessionDetailMaterialTab } from './session-detail-tabs/session-detail-material-tab';
 import { SessionDetailPerformanceTab } from './session-detail-tabs/session-detail-performance-tab';
@@ -27,6 +26,7 @@ import { SessionDetailSesionesTab } from './session-detail-tabs/session-detail-s
 import { SessionDetailSikuTab } from './session-detail-tabs/session-detail-siku-tab';
 import { SessionDetailSocialTab } from './session-detail-tabs/session-detail-social-tab';
 import { SessionDetailTrayectoTab } from './session-detail-tabs/session-detail-trayecto-tab';
+import { useSessionDetail } from './session-detail-ui-mock';
 
 type ActivityDetailTab =
   | 'resumen'
@@ -48,10 +48,14 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
   const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
   const { data: session } = useSessionDetail(sessionId);
 
+  if (!session) return null;
+
   if (!open) return null;
 
-  const sportName: SportGlyphName = (session?.sport || 'cycling') as SportGlyphName;
-  const sportColor = defaultSportColor(sportName);
+  const resolveSport = useSportPresentationResolver();
+  const sportPresentation = resolveSport(session?.sport);
+  const sportName: SportGlyphName = (sportPresentation.sport || 'cycling') as SportGlyphName;
+  const sportColor = sportPresentation.sportColor || 'var(--color-text-strong)';
 
   const getMetricsForSport = () => {
     switch (sportName) {
@@ -265,7 +269,11 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               />
             )}
             {activeTab === 'siku' && (
-              <SessionDetailSikuTab sportName={sportName} sportColor={sportColor} />
+              <SessionDetailSikuTab
+                sportName={sportName}
+                sportColor={sportColor}
+                sessionId={session.sessionId}
+              />
             )}
             {activeTab === 'sesiones' && (
               <SessionDetailSesionesTab sportName={sportName} sportColor={sportColor} />

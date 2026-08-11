@@ -22,11 +22,11 @@ import {
   dailyContextSignature,
   runDailyRecommendation,
 } from '@tv/siku/daily';
-import { AnthropicProvider, ProviderRequestError } from '@tv/siku/providers';
+import { GeminiProvider, ProviderRequestError } from '@tv/siku/providers';
 import type { SikuDailyResponse } from '@tv/siku/schemas';
 import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
 import { isKillSwitchOn } from '../_lib/admin-settings';
-import { MissingAnthropicKeyError, getAnthropicClient } from '../_lib/anthropic-client';
+import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
 import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
@@ -186,11 +186,11 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   // Fail-fast de configuración ANTES del single-flight (mismo 503 tipado que /stream).
-  let anthropic: ReturnType<typeof getAnthropicClient>;
+  let geminiClient: ReturnType<typeof getGeminiClient>;
   try {
-    anthropic = getAnthropicClient();
+    geminiClient = getGeminiClient();
   } catch (err) {
-    if (err instanceof MissingAnthropicKeyError) {
+    if (err instanceof MissingGeminiKeyError) {
       return jsonWithCors({ error: err.message }, 503, request);
     }
     throw err;
@@ -205,10 +205,10 @@ export async function GET(request: Request): Promise<Response> {
         // abierto, T1 resuelve al proveedor OpenAI-compatible, EXACTAMENTE como en S1.
         // T2 (destino del escalado §5) es siempre Anthropic.
         const openModel = getOpenModelSetup();
-        const anthropicProvider = new AnthropicProvider(anthropic);
+        const geminiProvider = new GeminiProvider(geminiClient);
         const t1Decision = selectModel('T1', 'daily_recommender', {
           policyVersion: getRoutingPolicyVersion(),
-          openModelId: openModel?.modelId ?? null,
+          openModelIds: openModel?.modelIds ?? null,
         });
         const t2Decision = selectModel('T2', 'daily_recommender');
 
@@ -217,12 +217,12 @@ export async function GET(request: Request): Promise<Response> {
             provider:
               t1Decision.provider === 'openai-compatible' && openModel
                 ? openModel.provider
-                : anthropicProvider,
+                : geminiProvider,
             model: t1Decision.model,
             maxTokens: t1Decision.maxTokens,
           },
           t2: {
-            provider: anthropicProvider,
+            provider: geminiProvider,
             model: t2Decision.model,
             maxTokens: t2Decision.maxTokens,
           },

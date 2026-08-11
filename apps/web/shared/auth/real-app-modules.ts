@@ -108,6 +108,17 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT visibility/metrics$',
     'PUT visibility/library$',
   ],
+  // UserRelation lifecycle — AppApi/Endpoints/UserContracts/UserRelationEndpoints.cs.
+  // All five endpoints have backend implementation and must bypass MSW together.
+  'user-relations': [
+    'GET users/search$',
+    'GET user-relations$',
+    'POST user-relations$',
+    'GET user-relations/:relationId$',
+    'POST user-relations/:id/accept$',
+    'POST user-relations/:id/reject$',
+  ],
+
   // TrainingSession — AppApi/Endpoints/TrainingSession/ActivityEndpoints.cs.
   //
   // ✅ 2026-07-27: los backends de calendario (TV-707), sesión prescriptiva (R11 · TV-716,
@@ -160,6 +171,12 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   ],
   // Planning (Season & Planning versioning) — TrainingPlanningEndpoints.cs
   planning: [
+    'GET training/seasons$',
+    'GET training/seasons/:id$',
+    'GET training/planifications$',
+    'GET training/planifications/:id$',
+    'GET training/activities$',
+    'GET training/activities/:id$',
     // TV-778: las plantillas de planificación tienen backend real. Deben
     // atravesar MSW incluso cuando el resto de módulos frontend siga en mock.
     'GET planning/templates$',
@@ -208,30 +225,15 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT planification/:id/visibility',
     'GET activity/:activityId/visibility',
     'PUT activity/:activityId/visibility',
+    'GET planning/library$',
+    'GET planning/library/sessions$',
+    'GET planning/library/sessions/:id$',
+    'POST planning/library/sessions$',
   ],
   // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
   // fragmento de path — no importa que el origen no sea AppApi.
   siku: ['api/siku/stream'],
-
-  // Mensajería (R010, pantalla /messages) — FRONTEND-FIRST: hoy NO hay ni un
-  // endpoint en backend, por eso la lista está vacía y todo sigue mockeado aunque
-  // alguien ponga `messaging` en NEXT_PUBLIC_REAL_APP_MODULES. Es el punto exacto
-  // donde se enchufa: según backend vaya publicando rutas, se añaden AQUÍ una a una
-  // y esas dejan de mockearse sin tocar nada más. El orden recomendado y el porqué
-  // están en docs/specs/MESSAGING_BACKEND_ALIGNMENT.md §"Plan de conexión".
-  //
-  //   messaging: [
-  //     'GET messaging/threads',
-  //     'GET messaging/threads/:threadId/messages',
-  //     'POST messaging/threads/:threadId/messages',
-  //     'POST messaging/threads/:threadId/read',
-  //     'POST messaging/threads/:threadId/typing',
-  //   ],
-  //
-  // `messaging/stream` (SSE) NO va en esta lista: no pasa por MSW ni por apiClient,
-  // se enciende con NEXT_PUBLIC_MESSAGING_STREAM=true.
-  messaging: [],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

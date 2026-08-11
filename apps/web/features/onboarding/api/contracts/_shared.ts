@@ -12,17 +12,34 @@
 import { z } from 'zod';
 
 // ─── ENUMS ──────────────────────────────────────────────────────────
-export const SportSlugSchema = z.enum([
-  'swimming',
-  'cycling',
-  'running',
-  'strength',
-  'triathlon',
-  'trail',
-  'kayak',
-  'hiking',
-]);
-export type SportSlug = z.infer<typeof SportSlugSchema>;
+
+/**
+ * `code` de un deporte del CATÁLOGO (`GET /api/v1/sports-catalog/sports`).
+ *
+ * NO es una enumeración cerrada, y no puede volver a serlo. Hasta 2026-07 esto era un
+ * `z.enum` con ocho slugs en inglés escritos a mano que no eran el catálogo: incluía
+ * `hiking` (que el catálogo no sirve), le faltaba `ciclismo-indoor` (que el catálogo
+ * sirve como DEPORTE, no como modalidad) y de los ocho solo `running` coincidía por
+ * igualdad de `code` con beta. El onboarding ofrecía deportes que el usuario no
+ * encontraría después y escondía los que sí existen.
+ *
+ * Quién manda ahora: el catálogo. La lista de deportes se lee con `useSportsQuery('selectable')`
+ * de `@/shared/sports-catalog` y lo que se persiste aquí es su `code`, tal cual llega.
+ * Por eso el schema es una cadena y no un enum: el frontend no tiene autoridad para
+ * decidir qué deportes existen, y un enum cerrado rechazaría un deporte nuevo dado de
+ * alta en el back-office. Decisión:
+ * `handbook/decisions/2026-07-006-dato-real-en-cuanto-el-endpoint-existe.md`.
+ *
+ * Lo que sí se valida es la FORMA del código (`CatalogCode.Slugify` del backend:
+ * minúsculas, dígitos y guiones), para que un nombre crudo con acentos o un GUID no
+ * se cuelen como si fueran un `code`.
+ */
+export const SportCodeSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'debe ser un `code` del catálogo deportivo');
+export type SportCode = z.infer<typeof SportCodeSchema>;
 
 export const ExperienceLevelSchema = z.enum(['beginner', 'intermediate', 'advanced', 'elite']);
 export type ExperienceLevel = z.infer<typeof ExperienceLevelSchema>;
@@ -104,8 +121,8 @@ export type PerfilStep = z.infer<typeof PerfilStepSchema>;
 // Step 3 — Deportes (optional). Al menos 1 deporte recomendado; primary auto al primero.
 export const DeportesStepSchema = z
   .object({
-    sports: z.array(SportSlugSchema).max(8),
-    primary_sport: SportSlugSchema.nullable(),
+    sports: z.array(SportCodeSchema).max(8),
+    primary_sport: SportCodeSchema.nullable(),
   })
   .strict();
 export type DeportesStep = z.infer<typeof DeportesStepSchema>;
@@ -113,7 +130,7 @@ export type DeportesStep = z.infer<typeof DeportesStepSchema>;
 // Step 4 — Nivel (optional). Por deporte (manual o auto-calibración IA).
 export const SportLevelEntrySchema = z
   .object({
-    sport: SportSlugSchema,
+    sport: SportCodeSchema,
     level: ExperienceLevelSchema,
     experience_years: z.number().int().min(0).max(60).optional(),
     // Si el user usó auto-calibración IA, persistimos el resultado del quiz.
@@ -132,7 +149,7 @@ export const TargetEventSchema = z
   .object({
     name: z.string().trim().min(2).max(80),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    sport: SportSlugSchema,
+    sport: SportCodeSchema,
     distance_km: z.number().positive().optional(),
   })
   .strict();
@@ -206,8 +223,8 @@ export type DatosProfesionalesStep = z.infer<typeof DatosProfesionalesStepSchema
 // certificaciones (texto libre; se verifican tras KYC).
 export const EspecializacionStepSchema = z
   .object({
-    sports: z.array(SportSlugSchema).min(1).max(3),
-    primary_sport: SportSlugSchema,
+    sports: z.array(SportCodeSchema).min(1).max(3),
+    primary_sport: SportCodeSchema,
     certifications: z.array(z.string().trim().min(2).max(80)).max(20),
   })
   .strict();

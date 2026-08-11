@@ -15,10 +15,11 @@ import type { CalendarEvent } from '../api/contracts/calendar-view.contract';
 import type {
   CalendarDayChip,
   CalendarDayDetailVM,
+  CalendarDaySessionVM,
   CalendarLoadLevel,
   CalendarSeasonSummaryVM,
+  CalendarSportGlyph,
 } from '../components/calendar-view-props';
-import type { CalendarSportPresentation } from './sport-presentation';
 
 /** Clave de agrupación de los eventos sin temporada asignada. */
 export const NO_SEASON_KEY = '__sin-temporada__';
@@ -119,6 +120,48 @@ export function eventsOfSeason(
   return events.filter((event) => (event.seasonId ?? null) === seasonId);
 }
 
+export function buildSeasonSummary(
+  events: CalendarEvent[],
+  sportOf: (event: CalendarEvent) => Pick<CalendarDaySessionVM, 'sport' | 'sportColor'>,
+): CalendarSeasonSummaryVM {
+  const totalSessions = events.length;
+  let totalDurationMin = 0;
+  const sportCounts = new Map<
+    string,
+    { count: number; sport: CalendarSportGlyph; color?: string }
+  >();
+
+  for (const event of events) {
+    totalDurationMin += event.durationMin || 0;
+    const presentation = sportOf(event);
+    const key = presentation.sport || 'strength';
+    const existing = sportCounts.get(key) || {
+      count: 0,
+      sport: key,
+      color: presentation.sportColor ?? undefined,
+    };
+    existing.count += 1;
+    sportCounts.set(key, existing);
+  }
+
+  const sports = Array.from(sportCounts.values())
+    .map((s) => ({
+      sport: s.sport,
+      color: s.color,
+      percent: totalSessions > 0 ? (s.count / totalSessions) * 100 : 0,
+    }))
+    .sort((a, b) => b.percent - a.percent);
+
+  return {
+    volumeHours: Math.floor(totalDurationMin / 60),
+    volumeMinutes: totalDurationMin % 60,
+    totalDistanceKm: 0,
+    totalSessions,
+    averageLoad: 0,
+    sports,
+  };
+}
+
 // ── Estado visual del evento ──────────────────────────────────────────────────
 
 export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
@@ -131,13 +174,17 @@ export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
 export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   const statusStr = (event.status ?? '').trim().toLowerCase();
 
-  if (['completed', 'completada', 'realizada', 'done', 'ejecutada'].includes(statusStr)) {
+  if (
+    ['completed', 'completada', 'realizada', 'done', 'ejecutada', 'terminada', 'finished'].includes(
+      statusStr,
+    )
+  ) {
     return 'completed';
   }
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
+  if (['draft', 'borrador', 'planificada', 'planned'].includes(statusStr)) {
     return 'draft';
   }
   return event.scheduled ? 'planned' : 'draft';
@@ -224,7 +271,9 @@ export function buildDayDetail(
   dateISO: string,
   eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
   labels: DayDetailLabels,
-  presentationOf: (event: CalendarEvent) => CalendarSportPresentation,
+  // Devuelve pictograma Y color juntos: son la misma decisión de presentación y
+  // separarlos es cómo el sidebar acababa pintando un color distinto al del chip.
+  sportOf: (event: CalendarEvent) => Pick<CalendarDaySessionVM, 'sport' | 'sportColor'>,
 ): CalendarDayDetailVM {
   const dayEvents = eventsByDay.get(dateISO) ?? [];
   const volumeMin = dayEvents.reduce((acc, event) => acc + event.durationMin, 0);
@@ -246,14 +295,21 @@ export function buildDayDetail(
       longDateLabel: labels.longDateLabel,
       loadLevel,
     },
-    sessions: dayEvents.map((event) => ({
-      sessionId: event.sessionId ?? event.eventId,
-      ...presentationOf(event),
-      title: event.title ?? 'Sesión sin título',
-      metaLabel: `${event.eventType} · ${event.durationMin} min`,
-      timeLabel: timeLabel(event),
-      status: toChipStatus(event),
-    })),
+    // Se copian `sport` y `sportColor` de una en una, sin `...sportOf(event)`: el
+    // resolver del catálogo devuelve además `sportId`/`sportLabel` para los agregados,
+    // y el spread los colaría en el VM de la sesión.
+    sessions: dayEvents.map((event) => {
+      const presentation = sportOf(event);
+      return {
+        sessionId: event.sessionId ?? event.eventId,
+        sport: presentation.sport,
+        sportColor: presentation.sportColor,
+        title: event.title ?? 'Sesión sin título',
+        metaLabel: `${event.eventType} · ${event.durationMin} min`,
+        timeLabel: timeLabel(event),
+        status: toChipStatus(event),
+      };
+    }),
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
       { value: '0', label: 'TSS' },
@@ -269,90 +325,11 @@ export function buildDayDetail(
     zones: [],
     zonesTotalLabel: formatDurationLong(0),
     // Estado de forma (CTL/ATL/TSB): tampoco existe en backend todavía.
-    form: {
-      fitness: 0,
-      fatigue: 0,
-      freshness: 0,
-      statusLabel: 'Sin datos de forma',
-    },
+    form: { fitness: 0, fatigue: 0, freshness: 0, statusLabel: 'Sin datos de forma' },
     weekTitle: `RESUMEN · SEMANA ${weekNumber}`,
     weekStats: [
-      {
-        icon: 'calendar',
-        label: 'DURACIÓN',
-        value: formatDurationLong(weekDurationMin),
-      },
+      { icon: 'calendar', label: 'DURACIÓN', value: formatDurationLong(weekDurationMin) },
       { icon: 'line', label: 'SESIONES', value: String(weekSessions) },
     ],
-  };
-}
-
-// ── Resumen de temporada (antes GET /calendars/{id}/summary) ──────────────────
-
-/**
- * Resumen agregado de un conjunto de eventos. Con `seasonId` acota a esa temporada
- * (agrupación por `seasonId`); sin él, agrega todo lo cargado en el rango.
- *
- * Distancia y carga media salen a cero porque el DTO real no las trae. El reparto por
- * deporte se calcula desde la disciplina de cada actividad y su deporte padre del catálogo.
- */
-export function buildSeasonSummary(
-  events: readonly CalendarEvent[],
-  seasonId?: string | null,
-  presentationOf?: (event: CalendarEvent) => {
-    sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
-    sportColor: string | null;
-    sportId?: string | null;
-    sportLabel?: string | null;
-  },
-): CalendarSeasonSummaryVM {
-  const scoped = seasonId === undefined ? [...events] : eventsOfSeason(events, seasonId);
-  const totalMinutes = scoped.reduce((acc, event) => acc + event.durationMin, 0);
-  const bySport = new Map<
-    string,
-    {
-      sport: CalendarSeasonSummaryVM['sports'][number]['sport'];
-      label: string;
-      color: string;
-      minutes: number;
-    }
-  >();
-
-  if (presentationOf) {
-    for (const event of scoped) {
-      const presentation = presentationOf(event);
-      if (!presentation.sportId || !presentation.sportLabel || !presentation.sportColor) continue;
-
-      const current = bySport.get(presentation.sportId);
-      if (current) {
-        current.minutes += event.durationMin;
-      } else {
-        bySport.set(presentation.sportId, {
-          sport: presentation.sport,
-          label: presentation.sportLabel,
-          color: presentation.sportColor,
-          minutes: event.durationMin,
-        });
-      }
-    }
-  }
-
-  const resolvedMinutes = [...bySport.values()].reduce((sum, item) => sum + item.minutes, 0);
-  const sports = [...bySport.values()]
-    .sort((left, right) => right.minutes - left.minutes || left.label.localeCompare(right.label))
-    .map(({ sport, label, color, minutes }) => ({
-      sport,
-      label,
-      color,
-      percent: resolvedMinutes === 0 ? 0 : Math.round((minutes / resolvedMinutes) * 100),
-    }));
-
-  return {
-    volumeHours: Math.floor(totalMinutes / 60),
-    volumeMinutes: totalMinutes % 60,
-    totalDistanceKm: 0,
-    totalSessions: scoped.length,
-    averageLoad: 0,
-    sports,
   };
 }

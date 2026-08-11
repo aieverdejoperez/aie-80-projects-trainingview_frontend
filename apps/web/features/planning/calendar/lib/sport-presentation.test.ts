@@ -16,6 +16,7 @@ const running: Sport = {
   id: 'a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'running',
   name: 'Carrera',
+  type: 'Deportiva',
   isActive: true,
   colorHex: RUNNING_COLOR,
 };
@@ -24,6 +25,7 @@ const cycling: Sport = {
   id: 'a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'ciclismo',
   name: 'Ciclismo',
+  type: 'Deportiva',
   isActive: true,
   colorHex: GRAVEL_COLOR,
 };
@@ -33,6 +35,7 @@ const aquathlon: Sport = {
   id: 'a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
   code: 'acuatlon',
   name: 'Acuatlón',
+  type: 'Deportiva',
   isActive: true,
   colorHex: null,
 };
@@ -129,11 +132,7 @@ describe('resolución del color de una actividad del calendario', () => {
   });
 
   it('un catálogo caído (sin datos, ya no pendiente) resuelve a neutro, no se queda esperando', () => {
-    const failed = buildSportPresentationResolver({
-      sports: [],
-      disciplines: [],
-      ready: true,
-    });
+    const failed = buildSportPresentationResolver({ sports: [], disciplines: [], ready: true });
     expect(failed('5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04').sportColor).toBe(NEUTRAL_SPORT_COLOR);
   });
 });

@@ -1,17 +1,9 @@
 'use client';
-
-import {
-  type SaveLibrarySessionDto,
-  SaveLibrarySessionSchema,
-  type SikuIntervalBlockDto,
-  SikuIntervalBlockSchema,
-} from '@/features/planning/calendar/api/contracts/session-detail-contract';
-import { useSaveLibrarySession } from '@/features/planning/calendar/api/use-save-library-session';
-import { useUpdateSessionBlocks } from '@/features/planning/calendar/api/use-update-session-blocks';
 import {
   calculateBlocksTotalDistanceKm,
   calculateBlocksTotalDurationMin,
 } from '@/features/planning/calendar/lib/session-block-metrics';
+import { useSaveLibrarySession } from '@/features/planning/library/api/queries/use-save-library-session';
 import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
 import {
   Bookmark,
@@ -30,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useUpdateSessionBlocks } from '../session-detail-ui-mock';
 
 export interface MultiZoneItem {
   zone: string;
@@ -73,14 +66,17 @@ export interface IntervalBlock {
 }
 
 interface SessionDetailSikuTabProps {
-  sportName?: SportGlyphName;
+  sportName?: string;
   sportColor?: string;
-  onSaveToLibrary?: (block: SikuIntervalBlockDto) => void;
+  sessionId?: string;
+  onSaveToLibrary?: (block: any) => void;
 }
 
 export function SessionDetailSikuTab({
-  sportName = 'cycling',
+  sportName,
   sportColor,
+  sessionId,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onSaveToLibrary,
 }: SessionDetailSikuTabProps) {
   const saveLibrarySessionMutation = useSaveLibrarySession();
@@ -442,7 +438,7 @@ export function SessionDetailSikuTab({
           numSeries: b.numSeries,
         })),
       })
-      .catch((err) => console.warn('Persist blocks mutation note:', err));
+      .catch((err: any) => console.warn('Persist blocks mutation note:', err));
   };
 
   const handleAddNewBlock = () => {
@@ -574,44 +570,25 @@ export function SessionDetailSikuTab({
     try {
       const isExerciseMode = Boolean(activeBlock);
 
-      const payload: SaveLibrarySessionDto =
-        isExerciseMode && activeBlock
-          ? {
-              id: activeBlock.id,
-              title: activeBlock.title,
-              sport: sportName,
-              duration: activeBlock.duration,
-              tss: activeBlock.details.includes('TSS') ? activeBlock.details : '25 TSS',
-              distance: activeBlock.distance,
-              type: 'exercise',
-              isSiku: true,
-              badgeText: activeBlock.badgeText || 'Z3',
-              blocks: [SikuIntervalBlockSchema.parse(activeBlock)],
-              createdAtUtc: new Date().toISOString(),
-            }
-          : {
-              id: `session-siku-${Date.now()}`,
-              title: 'Serie aeróbica 5×400m',
-              sport: sportName,
-              duration: '1h 09m',
-              tss: '65 TSS',
-              distance: '5.2 km',
-              type: 'session',
-              isSiku: true,
-              badgeText: 'Z2→Z4',
-              blocks: blocks.map((b) => SikuIntervalBlockSchema.parse(b)),
-              createdAtUtc: new Date().toISOString(),
-            };
+      // El endpoint de backend usa SaveLibrarySessionRequest que sólo espera
+      // SourceSessionId, Name y Scope. Usaremos sessionId como base,
+      // y title como el nombre.
+      const payload = {
+        sourceSessionId: sessionId || '00000000-0000-0000-0000-000000000000',
+        name:
+          isExerciseMode && activeBlock
+            ? activeBlock.title || 'Ejercicio generado'
+            : 'Sesión aeróbica SIKU',
+        scope: 'own' as const,
+      };
 
-      const validatedPayload = SaveLibrarySessionSchema.parse(payload);
-
-      if (onSaveToLibrary && payload.blocks?.[0]) {
-        onSaveToLibrary(payload.blocks[0]);
+      if (onSaveToLibrary && isExerciseMode) {
+        onSaveToLibrary(activeBlock);
       }
 
       saveLibrarySessionMutation
-        .mutateAsync(validatedPayload)
-        .catch((err) => console.warn('Save session mutation note:', err));
+        .mutateAsync(payload)
+        .catch((err: any) => console.warn('Save session mutation note:', err));
 
       setSaveSuccessMsg(
         isExerciseMode
@@ -2350,7 +2327,7 @@ export function SessionDetailSikuTab({
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
               style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
             >
-              <SportGlyph name={sportName} size={18} />
+              <SportGlyph name={sportName as SportGlyphName | undefined} size={18} />
             </div>
 
             <div className="flex items-center gap-3 divide-x divide-[color:var(--color-border-soft)] text-xs font-semibold text-[color:var(--color-text-muted)] flex-wrap">

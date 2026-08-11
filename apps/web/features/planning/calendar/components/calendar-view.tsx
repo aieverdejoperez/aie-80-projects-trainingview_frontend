@@ -117,7 +117,11 @@ export function CalendarView(props: CalendarViewProps) {
 
             {/* Columna derecha: Sidebar de detalle del día */}
             <div className="flex flex-col gap-4 w-full">
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              {!dayDetail && !dayLoading && seasonSummary ? (
+                <SeasonSummaryBar seasonSummary={seasonSummary} />
+              ) : (
+                <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              )}
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
                   visibility={activityVisibility}
@@ -346,11 +350,12 @@ function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSumm
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
           {seasonSummary.sports.map(({ sport, label, color, percent }, i) => (
-            <span key={`${label || sport || 'sport'}-${i}`} className="flex items-center gap-1.5">
+            <span key={label || sport || i} className="flex items-center gap-1.5">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{
-                  backgroundColor: color || 'var(--color-primary)',
+                  backgroundColor:
+                    color || (sport ? `var(--color-sport-${sport})` : 'var(--color-primary)'),
                 }}
               />
               <span className="capitalize">{label || getSportName(sport)}</span>
@@ -450,10 +455,11 @@ function DayCell({
     <SessionDayColumn
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
-      className="group"
+      className="group cursor-pointer"
       selected={isSelected}
       muted={isMuted}
       dropActive={isDragOver}
+      onClick={() => onSelectDay(cell.dateISO)}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -471,7 +477,10 @@ function DayCell({
       header={
         <button
           type="button"
-          onClick={() => onSelectDay(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
@@ -486,7 +495,10 @@ function DayCell({
         /* Botón "+" para añadir sesión (Figma 17152:25441 - SVG vectorial exacto con gris más visible) */
         <button
           type="button"
-          onClick={() => onCreate(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onCreate(cell.dateISO);
+          }}
           className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
         >
           <svg
@@ -579,7 +591,7 @@ function SessionChip({
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.eventId);
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
       }}
       draggable
       onDragStart={(e) => {
@@ -795,7 +807,9 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor = session.sportColor || 'var(--color-primary)';
+  const sportColor =
+    session.sportColor ||
+    (session.sport ? `var(--color-sport-${session.sport})` : 'var(--color-primary)');
 
   return (
     <button

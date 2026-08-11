@@ -12,14 +12,13 @@ import {
   type WorkModality,
 } from '@/features/onboarding/api/contracts';
 import { normalizeApiError } from '@/lib/api/api-error';
-import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useDict } from '@/lib/i18n/provider';
 import { useProOnboardingStore } from '@/lib/onboarding/pro-onboarding-store';
 import { ROUTES } from '@/lib/routes/gen';
 import { useState } from 'react';
 
 import { useSaveOnboardingStepMutation } from '../api/queries';
+import { useOnboardingSportNames } from '../lib/sport-options';
 import { ProDetailsView } from './pro-details-view';
 
 function initialsFrom(name: string): string {
@@ -32,7 +31,8 @@ function initialsFrom(name: string): string {
 
 export function ProDetailsContainer() {
   const router = useLocalizedRouter();
-  const sportLabels = useDict(ONBOARDING_DICTIONARIES).deportes.sport_labels;
+  // Solo rotula la vista previa; el catálogo no bloquea esta pantalla.
+  const sportNames = useOnboardingSportNames();
   const draft = useProOnboardingStore((s) => s.responses.details);
   const expertiseDraft = useProOnboardingStore((s) => s.responses.expertise);
   const patchStep = useProOnboardingStore((s) => s.patchStep);
@@ -115,7 +115,7 @@ export function ProDetailsContainer() {
 
   // Deporte principal para la vista previa: si ya eligió en expertise, lo refleja.
   const previewSport = expertiseDraft?.primary_sport
-    ? (sportLabels[expertiseDraft.primary_sport] ?? null)
+    ? (sportNames[expertiseDraft.primary_sport] ?? expertiseDraft.primary_sport)
     : null;
 
   return (

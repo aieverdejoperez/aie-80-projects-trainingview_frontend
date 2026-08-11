@@ -1,6 +1,9 @@
+'use client';
+
 import { Link } from '@/lib/i18n/link';
 import { EXTERNAL, ROUTES } from '@/lib/routes/gen';
 import { BrandLockup } from '@/shared/ui';
+import { usePathname } from 'next/navigation';
 
 // CMP-R001.C001-LND-Footer — réplica fiel del Figma 15748:9893 (Footer).
 // bg-[var(--color-surface-muted)] (#fafaf9) · border-t · gap-32 · pt-48 pb-36 px-48 (responsive).
@@ -53,13 +56,26 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   },
 ];
 
-const linkClass =
-  'text-sm text-[var(--color-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--color-text-strong)] focus-visible:underline focus-visible:outline-none';
+const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
 
 export function Footer() {
+  const rawPath = usePathname() ?? '/';
+  const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
+  const isMonitoring = path === '/monitoring';
+
+  const linkClass = `text-sm transition-colors duration-150 ease-out focus-visible:underline focus-visible:outline-none ${
+    isMonitoring
+      ? 'text-neutral-400 hover:text-white'
+      : 'text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
+  }`;
+
   return (
     <footer
-      className="flex w-full flex-col items-center gap-8 border-t border-[var(--color-border)] bg-[var(--color-surface-muted)] px-6 pb-9 pt-12 md:px-12 lg:px-20"
+      className={`flex w-full flex-col items-center gap-8 border-t px-6 pb-9 pt-12 md:px-12 lg:px-20 ${
+        isMonitoring
+          ? 'bg-[#171717] border-white/10'
+          : 'bg-[var(--color-surface-muted)] border-[var(--color-border)]'
+      }`}
       data-component-id="CMP-R001.C001-LND-Footer"
       data-figma-node="15748:9893"
     >
@@ -70,9 +86,11 @@ export function Footer() {
             aria-label="TrainingView, ir a inicio"
             className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-deep)] focus-visible:ring-offset-2"
           >
-            <BrandLockup tone="brand" />
+            <BrandLockup tone={isMonitoring ? 'inverse' : 'brand'} />
           </Link>
-          <p className="w-full text-sm leading-[1.6] text-[var(--color-text-muted)]">
+          <p
+            className={`w-full text-sm leading-[1.6] ${isMonitoring ? 'text-neutral-400' : 'text-[var(--color-text-muted)]'}`}
+          >
             Planificación, análisis, comunidad y marketplace para 8 deportes.
           </p>
         </div>
@@ -80,7 +98,9 @@ export function Footer() {
         <div className="grid w-full grid-cols-2 gap-x-8 gap-y-10 md:w-auto md:grid-cols-4 md:gap-x-16">
           {COLS.map((col) => (
             <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-3">
-              <p className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              <p
+                className={`text-sm font-semibold ${isMonitoring ? 'text-white' : 'text-[color:var(--color-text-strong)]'}`}
+              >
                 {col.title}
               </p>
               {col.links.map((l) =>
@@ -105,11 +125,17 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="h-px w-full max-w-[1184px] bg-[var(--color-border)]" />
+      <div
+        className={`h-px w-full max-w-[1184px] ${isMonitoring ? 'bg-white/10' : 'bg-[var(--color-border)]'}`}
+      />
 
       <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center sm:gap-0">
-        <p className="text-[var(--color-text-muted)]">© 2026 TrainingView · VERDEJO PEREZ AIE</p>
-        <p className="text-[var(--color-text-muted)]">ES | EN | CA</p>
+        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>
+          © 2026 TrainingView · VERDEJO PEREZ AIE
+        </p>
+        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>
+          ES | EN | CA
+        </p>
       </div>
     </footer>
   );

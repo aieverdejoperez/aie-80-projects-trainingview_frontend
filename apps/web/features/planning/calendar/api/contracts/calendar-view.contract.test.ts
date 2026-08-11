@@ -105,14 +105,8 @@ describe('contrato calendar-view', () => {
 describe('filtros del request', () => {
   it('manda solo fromUtc/toUtc cuando no hay filtros', () => {
     expect(
-      toCalendarSearchParams({
-        fromUtc: '2026-07-01T00:00:00Z',
-        toUtc: '2026-07-31T00:00:00Z',
-      }),
-    ).toEqual({
-      fromUtc: '2026-07-01T00:00:00Z',
-      toUtc: '2026-07-31T00:00:00Z',
-    });
+      toCalendarSearchParams({ fromUtc: '2026-07-01T00:00:00Z', toUtc: '2026-07-31T00:00:00Z' }),
+    ).toEqual({ fromUtc: '2026-07-01T00:00:00Z', toUtc: '2026-07-31T00:00:00Z' });
   });
 
   it('añade seasonId, planificationId y hasSessionPlan cuando se informan', () => {

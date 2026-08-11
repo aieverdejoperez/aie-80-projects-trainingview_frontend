@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { CalendarContainer } from '@/features/planning/calendar';
-import { Spinner } from '@/shared/ui';
+import { Spinner } from '@/shared/ui/primitives/spinner';
 
 export const metadata = {
   title: 'Programación · Calendario · TrainingView',

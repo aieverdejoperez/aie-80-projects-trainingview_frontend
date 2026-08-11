@@ -1,37 +1,16 @@
-// MSW handlers — TRAINING SESSIONS (alta / listado / detalle / patch / baja).
+// MSW handlers — TRAINING SESSIONS (alta / listado / detalle / patch).
 //
 // Réplica fiel del backend real (R11 · TV-716, módulo Training): mismos códigos
 // HTTP, mismo sobre de error {errorCode, errorMessage}, mismas reglas de omisión
 // (los campos sin valor NO viajan como null) y misma máquina de estados. Mientras
 // el backend no esté desplegado en beta, estos handlers son lo que ve el editor;
 // cuando lo esté, el cambio debe ser invisible para el frontend.
-//
-// AQUÍ VIVE LA SEMÁNTICA DE ÁMBITO, no un JSON fijo. El listado por atleta RESUELVE
-// (personales + grupos − sobrescritas − excluidas) con la misma función pura que usará
-// el backend como especificación; el PATCH en ámbito atleta sobre una sesión de grupo
-// CREA la sobrescritura y responde 201; el DELETE en ese mismo caso crea la exclusión.
-// Modelo y códigos: ../contracts/session-scope.contract.ts.
-// Estado: ./_sessions-store.ts · Resolución: ../../lib/resolve-athlete-sessions.ts.
+// Contrato: features/planning/sessions/api/contracts/sessions.contract.ts.
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import type { ResolvedSession } from '../../lib/resolve-athlete-sessions';
-import type { SessionScope } from '../contracts/session-scope.contract';
 import type { SessionStatus, TrainingSession } from '../contracts/sessions.contract';
-import {
-  MOCK_SELF_ATHLETE_ID,
-  type StoredSession,
-  addException,
-  findGroup,
-  findStoredSession,
-  insertStoredSession,
-  newSessionId,
-  removeStoredSession,
-  resolvedSessionsForAthlete,
-  resolvedSessionsForGroup,
-  resolvedSessionsForSelf,
-  updateStoredSession,
-} from './_sessions-store';
+import sessionsFx from './fixtures/sessions.json';
 
 const API = getApiBaseUrl();
 
@@ -47,37 +26,38 @@ const STATUSES: readonly SessionStatus[] = [
 const PATCHABLE_STATUSES: readonly string[] = ['draft', 'confirmed', 'skipped'];
 
 /**
+ * Estado en memoria. El alta tiene que ser observable por el detalle y el listado
+ * que vienen justo después: con el fixture inmutable, el editor navegaba a un id
+ * que el mock no conocía y respondía 404.
+ */
+const sessions: TrainingSession[] = (sessionsFx as unknown as TrainingSession[]).map((s) => ({
+  ...s,
+}));
+
+/**
  * Lectura puntual para otros mirrors (alta de actividad R12: el snapshot de título
  * del evento sale de la sesión prescriptiva). Solo mock a mock, nunca desde UI.
- *
- * Sigue devolviendo `athleteId` porque es lo que el mirror de actividades usa para
- * decidir en qué calendario cae el evento; se deriva del ámbito, que es la verdad.
  */
-export function findMockSession(
-  id: string,
-): (TrainingSession & { scope: SessionScope }) | undefined {
-  const stored = findStoredSession(id);
-  if (!stored) return undefined;
-  return {
-    ...stored,
-    athleteId: stored.scope.kind === 'athlete' ? stored.scope.athleteId : '',
-    overrideOf: stored.overrideOf,
-    dirty: false,
-  };
+export function findMockSession(id: string): TrainingSession | undefined {
+  return sessions.find((s) => s.id === id);
 }
 
 function error(status: number, errorCode: string, errorMessage: string) {
   return HttpResponse.json({ errorCode, errorMessage }, { status });
 }
 
+function newId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `sess-${Date.now()}-${Math.random().toString(16)}`;
+}
+
 /**
  * Serializa el recurso omitiendo los campos sin valor. NUNCA null: el contrato los
  * declara `.optional()` y un null tumbaría el parse strict del editor.
  */
-function toResource(s: StoredSession): Record<string, unknown> {
+function toResource(s: TrainingSession): Record<string, unknown> {
   const out: Record<string, unknown> = {
     id: s.id,
-    scope: s.scope,
+    athleteId: s.athleteId,
     seasonId: s.seasonId,
     date: s.date,
     time: s.time,
@@ -87,11 +67,6 @@ function toResource(s: StoredSession): Record<string, unknown> {
     status: s.status,
     dirty: false,
   };
-  // Sólo las de ámbito ATLETA tienen dueño. Las de grupo omiten `athleteId` en vez de
-  // mandar null o inventarse uno: el contrato lo resuelve a cadena vacía y `scope` ya
-  // dice de quién es.
-  if (s.scope.kind === 'athlete') out.athleteId = s.scope.athleteId;
-  if (s.overrideOf) out.overrideOf = s.overrideOf;
   if (s.specificSportId) out.specificSportId = s.specificSportId;
   if (s.intensityProfileId) out.intensityProfileId = s.intensityProfileId;
   if (s.materialProfileId) out.materialProfileId = s.materialProfileId;
@@ -99,20 +74,14 @@ function toResource(s: StoredSession): Record<string, unknown> {
   return out;
 }
 
-/**
- * Cabecera RESUELTA del listado: totales y blockCount son derivados, nunca persistidos,
- * y la procedencia viaja al lado del dato para que la UI pueda explicarla.
- */
-function toSummary(s: ResolvedSession<StoredSession>): Record<string, unknown> {
+/** Cabecera del listado: totales y blockCount son derivados, nunca persistidos. */
+function toSummary(s: TrainingSession): Record<string, unknown> {
   const blocks = s.blocks ?? [];
   const durationMin = blocks.reduce((acc, b) => acc + (b.durationMin ?? 0), 0);
   const distanceM = blocks.reduce((acc, b) => acc + (b.distanceM ?? 0), 0);
   const out: Record<string, unknown> = {
     id: s.id,
-    scope: s.scope,
-    origin: s.origin,
-    overrideOf: s.overrideOf,
-    divergedFromGroup: s.divergedFromGroup,
+    athleteId: s.athleteId,
     seasonId: s.seasonId,
     date: s.date,
     time: s.time,
@@ -129,25 +98,46 @@ function toSummary(s: ResolvedSession<StoredSession>): Record<string, unknown> {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
 
-/**
- * Ámbito pedido por el cliente. En el POST/PATCH llega en el cuerpo; en el DELETE
- * —que no tiene cuerpo— en la query, con los mismos nombres que ya usa el sujeto.
- */
-function readScope(body: Record<string, unknown> | null, url: URL): SessionScope | null {
-  const fromBody = body?.scope as SessionScope | undefined;
-  if (fromBody?.kind === 'athlete' && fromBody.athleteId) return fromBody;
-  if (fromBody?.kind === 'group' && fromBody.groupId) return fromBody;
+// ── MOCK · sesiones POR ATLETA ───────────────────────────────────────────────
+// El fixture está sembrado con tres athleteId de maqueta ('marti', 'laia', 'nico'), que
+// no son los del roster ('ath-ana-serrano'…). Con el filtro literal, seleccionar a
+// cualquier atleta del carril devolvería SIEMPRE una lista vacía y no habría forma de
+// saber si el cableado del sujeto funciona o si simplemente no hay datos.
+//
+// Por eso, cuando el atleta pedido no existe en el store, se DERIVA una semana
+// determinista a partir de su id: mismo atleta, misma semana, siempre. Es mock y solo
+// mock; el día que el backend filtre por `athleteId` este bloque se retira y el filtro
+// literal de arriba es el único que queda.
 
-  const athleteId = url.searchParams.get('athleteId');
-  if (athleteId) return { kind: 'athlete', athleteId };
-  const groupId = url.searchParams.get('groupId');
-  if (groupId) return { kind: 'group', groupId };
+/** Hash estable de un id a entero pequeño (no criptográfico: solo reparto). */
+function idHash(id: string): number {
+  let acc = 0;
+  for (let i = 0; i < id.length; i++) acc = (acc * 31 + id.charCodeAt(i)) % 100000;
+  return acc;
+}
 
-  // El `athleteId` suelto del body es el parámetro viejo del alta: se sigue aceptando,
-  // pero por detrás del `scope`, que es la elección explícita.
-  const legacyAthleteId = body?.athleteId as string | undefined;
-  if (legacyAthleteId) return { kind: 'athlete', athleteId: legacyAthleteId };
-  return null;
+function shiftDate(date: string, days: number): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  return parsed.toISOString().slice(0, 10);
+}
+
+function sessionsForAthlete(athleteId: string): TrainingSession[] {
+  const hash = idHash(athleteId);
+  const offset = (hash % 5) - 2; // −2…+2 días
+  const dropped = hash % 3; // se cae 1 de cada 3, distinta por atleta
+  // Los IDS se dejan a propósito como los del fixture: derivarlos también haría que
+  // `GET/PATCH training-sessions/{id}` —que sí buscan en el store por id— respondieran 404
+  // al abrir o mover cualquier sesión de la rejilla. Se prefiere una inconsistencia de mock
+  // (dos atletas comparten el id de una sesión) a una pantalla rota.
+  return sessions
+    .filter((_, index) => index % 3 !== dropped)
+    .map((session) => ({
+      ...session,
+      athleteId,
+      date: shiftDate(session.date, offset),
+    }));
 }
 
 export const sessionsHandlers = [
@@ -167,16 +157,13 @@ export const sessionsHandlers = [
       );
     }
 
-    const requested = readScope(body, new URL(request.url));
-    if (requested?.kind === 'group' && !findGroup(requested.groupId)) {
-      return error(404, 'group_not_found', 'El grupo indicado no existe.');
-    }
-
-    const created: StoredSession = {
-      id: newSessionId(),
-      // Sin ámbito, personal del usuario autenticado: el atleta planificándose a sí
-      // mismo sigue funcionando exactamente igual que antes de que existiera el ámbito.
-      scope: requested ?? { kind: 'athlete', athleteId: MOCK_SELF_ATHLETE_ID },
+    const created: TrainingSession = {
+      id: newId(),
+      // De quién es. Antes iba clavado a 'marti' —el usuario del fixture—, así que una
+      // sesión creada con un atleta seleccionado en el carril desaparecía de su
+      // calendario y aparecía en el del entrenador. Sin `athleteId` se mantiene el
+      // comportamiento de siempre.
+      athleteId: (body?.athleteId as string | undefined) ?? 'marti',
       seasonId,
       date,
       time,
@@ -185,22 +172,16 @@ export const sessionsHandlers = [
       intensityProfileId: body?.intensityProfileId as string | undefined,
       materialProfileId: body?.materialProfileId as string | undefined,
       title: body?.title as string | undefined,
-      blocks: (body?.blocks as StoredSession['blocks']) ?? [],
+      blocks: (body?.blocks as TrainingSession['blocks']) ?? [],
       chat: [],
       status: 'draft',
-      overrideOf: null,
-      overrideBaseVersion: null,
-      version: 1,
+      dirty: false,
     };
-    insertStoredSession(created);
+    sessions.push(created);
     return HttpResponse.json(toResource(created), { status: 201 });
   }),
 
-  // GET training-sessions → cabeceras RESUELTAS, ordenadas por fecha y hora ascendentes.
-  //
-  //   ?athleteId=  → su calendario resuelto (personales + grupos − sobrescritas − excluidas)
-  //   ?groupId=    → sólo lo que ese grupo entrena
-  //   sin ninguno  → el del usuario autenticado, resuelto igual que el de cualquier otro
+  // GET training-sessions → cabeceras, ordenadas por fecha y hora ascendentes.
   http.get(`${API}/training-sessions`, ({ request }) => {
     const url = new URL(request.url);
     const athleteId = url.searchParams.get('athleteId');
@@ -211,43 +192,47 @@ export const sessionsHandlers = [
     if (status && !STATUSES.includes(status as SessionStatus)) {
       return error(400, 'validation_failed', 'El estado indicado no existe.');
     }
-    if (groupId && !findGroup(groupId)) {
-      return error(404, 'group_not_found', 'El grupo indicado no existe.');
-    }
 
-    const source = athleteId
-      ? resolvedSessionsForAthlete(athleteId)
-      : groupId
-        ? resolvedSessionsForGroup(groupId)
-        : resolvedSessionsForSelf();
+    // Un GRUPO no se agrega todavía: lista vacía antes que las sesiones del entrenador
+    // haciéndose pasar por las del grupo. La pantalla lo cuenta con `GroupSubjectNotice`.
+    if (groupId) return HttpResponse.json([]);
 
-    const filtered = source.filter(
-      (s) => (!seasonId || s.seasonId === seasonId) && (!status || s.status === status),
-    );
+    // Sin `athleteId` manda el store tal cual: el caso `self` no cambia ni un byte.
+    const known = !athleteId || sessions.some((s) => s.athleteId === athleteId);
+    const source = known ? sessions : sessionsForAthlete(athleteId);
 
-    // La resolución ya devuelve ordenado por fecha, hora e id.
+    const filtered = source
+      .filter(
+        (s) =>
+          (!athleteId || s.athleteId === athleteId) &&
+          (!seasonId || s.seasonId === seasonId) &&
+          (!status || s.status === status),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+
     return HttpResponse.json(filtered.map(toSummary));
   }),
 
   // GET training-sessions/:id → recurso entero (responde 404 si no existe).
   http.get(`${API}/training-sessions/:id`, ({ params }) => {
-    const session = findStoredSession(params.id as string);
+    const id = params.id as string;
+    const session = sessions.find((s) => s.id === id);
     if (!session) {
       return error(404, 'session_not_found', 'La sesión no existe.');
     }
     return HttpResponse.json(toResource(session));
   }),
 
-  // PATCH training-sessions/:id → 200 con el recurso ENTERO actualizado…
-  // …o 201 con la SOBRESCRITURA recién creada, si se edita mirando a un atleta una
-  // sesión que es del grupo. Ver session-scope.contract.ts para el porqué del 201.
+  // PATCH training-sessions/:id → recurso ENTERO actualizado.
   http.patch(`${API}/training-sessions/:id`, async ({ params, request }) => {
     const id = params.id as string;
     const body = (await request.json()) as Record<string, unknown>;
-    const session = findStoredSession(id);
-    if (!session) {
+    const index = sessions.findIndex((s) => s.id === id);
+    if (index === -1) {
       return error(404, 'session_not_found', 'La sesión no existe.');
     }
+    const session = sessions[index];
+    if (!session) return error(404, 'session_not_found', 'La sesión no existe.');
 
     if (session.status === 'completed') {
       return error(
@@ -257,102 +242,31 @@ export const sessionsHandlers = [
       );
     }
 
-    const nextStatus = body.status as string | undefined;
+    const patch = body;
+    const nextStatus = patch.status as string | undefined;
     if (nextStatus !== undefined && !PATCHABLE_STATUSES.includes(nextStatus)) {
       return error(409, 'invalid_status_transition', 'Ese cambio de estado no es posible.');
     }
-    const date = body.date as string | undefined;
-    const time = body.time as string | undefined;
+    const date = patch.date as string | undefined;
+    const time = patch.time as string | undefined;
     if ((date && !DATE_RE.test(date)) || (time && !TIME_RE.test(time))) {
       return error(400, 'validation_failed', 'La fecha o la hora tienen formato inválido.');
     }
-
-    // `seasonId` no se admite (mover la sesión de temporada no es editarla) y `scope`
-    // tampoco es un campo editable: es el ámbito DESDE el que se edita, no un dato.
-    const { seasonId: _season, scope: _scope, ...applicable } = body;
-
-    const requested = readScope(body, new URL(request.url));
-
-    // ── El caso que justifica todo el modelo ──────────────────────────────
-    // Ámbito ATLETA + sesión de GRUPO = copy-on-write. No se toca la del grupo: nace
-    // una personal que la sustituye SÓLO para ese atleta, y se guarda la versión de la
-    // original para poder avisar después si el entrenador la cambia (divergencia).
-    if (requested?.kind === 'athlete' && session.scope.kind === 'group') {
-      const group = findGroup(session.scope.groupId);
-      if (group && !group.memberIds.includes(requested.athleteId)) {
-        return error(409, 'not_group_member', 'Ese atleta no pertenece al grupo de la sesión.');
-      }
-
-      const override: StoredSession = {
-        ...session,
-        ...(applicable as Partial<StoredSession>),
-        id: newSessionId('ovr'),
-        scope: { kind: 'athlete', athleteId: requested.athleteId },
-        overrideOf: session.id,
-        overrideBaseVersion: session.version,
-        version: 1,
-      };
-      insertStoredSession(override);
-      return HttpResponse.json(toResource(override), {
-        status: 201,
-        headers: { Location: `training-sessions/${override.id}` },
-      });
-    }
-
-    // Los dos desajustes de ámbito que sí hay que cortar. Un 200 silencioso en
-    // cualquiera de ellos guarda un cambio en la sesión de otra persona —o en una
-    // personal creyendo que se está tocando la del grupo— y nadie se entera.
-    if (requested?.kind === 'group' && session.scope.kind === 'athlete') {
-      return error(
-        409,
-        'scope_not_allowed',
-        'Esa sesión es personal: no se puede editar desde el ámbito del grupo.',
-      );
-    }
-    if (
-      requested?.kind === 'athlete' &&
-      session.scope.kind === 'athlete' &&
-      session.scope.athleteId !== requested.athleteId
-    ) {
-      return error(409, 'scope_not_allowed', 'Esa sesión no es de ese atleta.');
-    }
+    // `seasonId` no se admite: mover la sesión de temporada no es editarla.
+    const { seasonId: _ignored, ...applicable } = patch;
 
     // `blocks` SUSTITUYE el documento completo, no mergea por bloque.
-    const updated = updateStoredSession(id, applicable as Partial<StoredSession>);
-    if (!updated) return error(404, 'session_not_found', 'La sesión no existe.');
+    const updated: TrainingSession = {
+      ...session,
+      ...applicable,
+      dirty: false,
+    } as TrainingSession;
+    sessions[index] = updated;
     return HttpResponse.json(toResource(updated));
   }),
 
-  // DELETE training-sessions/:id → 204 si se borra de verdad, 201 con la EXCLUSIÓN si
-  // el ámbito es un atleta y la sesión es del grupo (no se le quita a nadie más).
-  http.delete(`${API}/training-sessions/:id`, ({ params, request }) => {
-    const id = params.id as string;
-    const session = findStoredSession(id);
-    if (!session) {
-      return error(404, 'session_not_found', 'La sesión no existe.');
-    }
-
-    const requested = readScope(null, new URL(request.url));
-
-    if (requested?.kind === 'athlete' && session.scope.kind === 'group') {
-      const group = findGroup(session.scope.groupId);
-      if (group && !group.memberIds.includes(requested.athleteId)) {
-        return error(409, 'not_group_member', 'Ese atleta no pertenece al grupo de la sesión.');
-      }
-      const exception = addException({
-        athleteId: requested.athleteId,
-        sessionId: session.id,
-        kind: 'removed',
-      });
-      return HttpResponse.json(exception, { status: 201 });
-    }
-
-    removeStoredSession(id);
-    return new HttpResponse(null, { status: 204 });
-  }),
-
   // Generación asistida (SIKU) — spec ejecutable mientras backend no la implemente.
-  // Devuelve el id de la primera sesión del store: suficiente para que la UI cierre
+  // Devuelve el id de la primera sesión del fixture: suficiente para que la UI cierre
   // el flujo y navegue. Cuando exista el endpoint real, este handler se retira.
   http.post(`${API}/training-sessions/assistant/generate`, async ({ request }) => {
     const body = (await request.json()) as { prompt?: string };
@@ -366,7 +280,7 @@ export const sessionsHandlers = [
       );
     }
     return HttpResponse.json({
-      sessionId: resolvedSessionsForSelf()[0]?.id ?? 'session-generated',
+      sessionId: sessions[0]?.id ?? 'session-generated',
     });
   }),
 ];

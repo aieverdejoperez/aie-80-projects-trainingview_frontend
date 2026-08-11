@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
+import { AutoSkeleton } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -15,7 +16,6 @@ import {
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
 import type { PlanningPersistence } from '../use-planning-persistence';
-import { MicroDayBoard } from './micro-day-board';
 
 const MESO_TYPE_LABELS: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -107,9 +107,20 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
   );
 
   useEffect(() => {
-    if (!selectedMicroId || !selectedMacro || !selectedMeso) return;
-    const stillExists = selectedMeso.microcycles.find((m) => m.id === selectedMicroId);
-    if (!stillExists) selectMicro(selectedMacro.id, selectedMeso.id, null);
+    if (!selectedMeso) return;
+    if (selectedMicroId && !selectedMeso.microcycles.find((m) => m.id === selectedMicroId)) {
+      selectMicro(selectedMacro!.id, selectedMeso.id, null);
+    } else if (!selectedMicroId && selectedMeso.microcycles.length > 0) {
+      const todayISO = format(new Date(), 'yyyy-MM-dd');
+      const todayMicro = selectedMeso.microcycles.find(
+        (m) => m.start_date <= todayISO && m.end_date >= todayISO,
+      );
+      selectMicro(
+        selectedMacro!.id,
+        selectedMeso.id,
+        todayMicro ? todayMicro.id : selectedMeso.microcycles[0]!.id,
+      );
+    }
   }, [selectedMacro, selectedMeso, selectedMicroId, selectMicro]);
 
   const selectedMicro = useMemo(
@@ -153,7 +164,9 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
           )}
           role="status"
         >
-          {persistence.status === 'loading' && 'Cargando...'}
+          {persistence.status === 'loading' && (
+            <AutoSkeleton variant="text" lines={1} className="h-3 w-16 inline-block" />
+          )}
           {persistence.status === 'saving' && 'Guardando...'}
           {persistence.status === 'saved' && 'Sincronizado'}
           {persistence.status === 'warning' && (persistence.error ?? 'Revisa el rango temporal')}
@@ -360,13 +373,7 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 <CycleRow
                   key={micro.id}
                   selected={micro.id === selectedMicroId}
-                  onSelect={() =>
-                    selectMicro(
-                      selectedMacro!.id,
-                      selectedMeso!.id,
-                      selectedMicroId === micro.id ? null : micro.id,
-                    )
-                  }
+                  onSelect={() => selectMicro(selectedMacro!.id, selectedMeso!.id, micro.id)}
                   onRename={(name) =>
                     updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
                   }
@@ -455,19 +462,6 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             </Column>
           )}
         </div>
-
-        {/* Micro day board — objectives/name/type/dates now edit inline on the macro/meso rows above */}
-        {selectedMacro && selectedMeso && selectedMicro && (
-          <div className="tv-fade-up border-t border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5">
-            <MicroDayBoard
-              macro={selectedMacro}
-              meso={selectedMeso}
-              micro={selectedMicro}
-              persistence={persistence}
-              onClose={() => selectMicro(selectedMacro.id, selectedMeso.id, null)}
-            />
-          </div>
-        )}
       </div>
     </div>
   );

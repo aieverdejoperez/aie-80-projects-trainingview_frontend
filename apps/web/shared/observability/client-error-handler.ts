@@ -49,16 +49,10 @@ export function resetRateLimit(): void {
 
 function hit(bucket: Bucket, now: number, limit: number): { allowed: boolean; bucket: Bucket } {
   if (now >= bucket.resetAt) {
-    return {
-      allowed: true,
-      bucket: { count: 1, resetAt: now + RATE_WINDOW_MS },
-    };
+    return { allowed: true, bucket: { count: 1, resetAt: now + RATE_WINDOW_MS } };
   }
   if (bucket.count >= limit) return { allowed: false, bucket };
-  return {
-    allowed: true,
-    bucket: { count: bucket.count + 1, resetAt: bucket.resetAt },
-  };
+  return { allowed: true, bucket: { count: bucket.count + 1, resetAt: bucket.resetAt } };
 }
 
 function prune(now: number): void {
@@ -116,10 +110,7 @@ export function formatLogLine(report: ClientErrorReport): string {
 
 export async function handleClientErrorReport(request: Request): Promise<Response> {
   if (!allow(clientKey(request))) {
-    return new Response(null, {
-      status: 429,
-      headers: { 'retry-after': '60' },
-    });
+    return new Response(null, { status: 429, headers: { 'retry-after': '60' } });
   }
 
   const body = await readBody(request);

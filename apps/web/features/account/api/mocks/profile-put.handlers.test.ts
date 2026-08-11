@@ -60,9 +60,7 @@ describe('PUT users/me/profile (mock alineado con el contrato)', () => {
   });
 
   it('el DTO snake_case del PUT (time_zone) actualiza timeZone en el mock', async () => {
-    const updated = await contract.updateUserProfile({
-      timezone: 'Atlantic/Canary',
-    });
+    const updated = await contract.updateUserProfile({ timezone: 'Atlantic/Canary' });
     expect(updated.timezone).toBe('Atlantic/Canary');
     expect(updated.date_of_birth).toBe(userProfileFixture.birthDate);
   });
