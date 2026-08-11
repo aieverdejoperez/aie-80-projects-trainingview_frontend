@@ -12,12 +12,15 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   type MarkThreadReadResponse,
   type Message,
+  type OpenThreadRequest,
   type SendMessageRequest,
+  type Thread,
   type ThreadMessagesResponse,
   type ThreadsResponse,
   getThreadMessages,
   getThreads,
   postMessage,
+  postThread,
   postThreadRead,
 } from '../contracts';
 
@@ -51,6 +54,19 @@ export function useSendMessageMutation(options: UseSendMessageMutationOptions = 
   });
 }
 
+export interface UseOpenThreadMutationOptions {
+  onSuccess?: (data: { thread: Thread }) => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useOpenThreadMutation(options: UseOpenThreadMutationOptions = {}) {
+  return useMutation<{ thread: Thread }, unknown, OpenThreadRequest>({
+    mutationFn: postThread,
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
 export interface UseMarkThreadReadMutationOptions {
   onSuccess?: (data: MarkThreadReadResponse) => void;
   onError?: (error: unknown) => void;
@@ -62,4 +78,38 @@ export function useMarkThreadReadMutation(options: UseMarkThreadReadMutationOpti
     onSuccess: options.onSuccess,
     onError: options.onError,
   });
+}
+
+export function upsertMessageInCache(
+  queryClient: import('@tanstack/react-query').QueryClient,
+  threadId: string,
+  message: Message,
+) {
+  queryClient.setQueryData<ThreadMessagesResponse>(
+    ['messaging', 'threads', 'messages', threadId],
+    (old) => {
+      if (!old) return old;
+      const exists = old.messages.some((m) => m.id === message.id);
+      if (exists) return old;
+      return { ...old, messages: [...old.messages, message] };
+    },
+  );
+}
+
+export function markMessagesReadInCache(
+  queryClient: import('@tanstack/react-query').QueryClient,
+  threadId: string,
+  messageIds: string[],
+  readAtUtc: string,
+) {
+  queryClient.setQueryData<ThreadMessagesResponse>(
+    ['messaging', 'threads', 'messages', threadId],
+    (old) => {
+      if (!old) return old;
+      return {
+        ...old,
+        messages: old.messages.map((m) => (messageIds.includes(m.id) ? { ...m, readAtUtc } : m)),
+      };
+    },
+  );
 }

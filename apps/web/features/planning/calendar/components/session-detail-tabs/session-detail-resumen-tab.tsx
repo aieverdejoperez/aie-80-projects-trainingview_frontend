@@ -3,11 +3,7 @@
 import { Button, type SportGlyphName } from '@/shared/ui';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
-import type {
-  SessionCommentDto,
-  SessionDetailDto,
-  SessionLapDto,
-} from '../session-detail-ui-types';
+import type { SessionDetailDto, SessionLapDto } from '../session-detail-ui-types';
 
 interface SessionDetailResumenTabProps {
   session?: SessionDetailDto | null;

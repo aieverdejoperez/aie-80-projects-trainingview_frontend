@@ -1,5 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
 import { getApiBaseUrl } from '@/shared/api';
+import { useMutation } from '@tanstack/react-query';
 
 interface CheckoutRequest {
   planId: string;
@@ -19,7 +19,7 @@ export const useCheckoutMutation = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
@@ -29,6 +29,6 @@ export const useCheckoutMutation = () => {
       }
 
       return (await response.json()) as CheckoutResponse;
-    }
+    },
   });
 };

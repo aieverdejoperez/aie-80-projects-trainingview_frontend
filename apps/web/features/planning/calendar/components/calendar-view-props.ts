@@ -56,6 +56,7 @@ export type CalendarSportGlyph = SportGlyphName | null;
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
   eventId: string;
+  sessionId?: string | null;
   activityId?: string;
   sourceModule?: string;
   eventType?: string;
@@ -252,7 +253,8 @@ export interface CalendarViewProps {
   activeTab: CalendarViewTab;
   /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
   sportFilterLabel: string;
-
+  /** Resumen de temporada. */
+  seasonSummary?: CalendarSeasonSummaryVM;
 
   /** Grid de mes lista para render. */
   monthGrid: CalendarMonthGrid;

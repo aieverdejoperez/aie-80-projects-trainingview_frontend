@@ -36,8 +36,8 @@ export function TopBar() {
   return (
     <header
       className={`sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b px-6 py-5 md:px-12 lg:px-12 ${
-        isMonitoring 
-          ? 'bg-[#171717] border-white/10' 
+        isMonitoring
+          ? 'bg-[#171717] border-white/10'
           : 'bg-[var(--color-surface)] border-[var(--color-border)]'
       }`}
       data-component-id="CMP-R001.C001-LND-TopBar"
@@ -48,7 +48,7 @@ export function TopBar() {
         className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
         aria-label="TrainingView, ir a inicio"
       >
-        <BrandLockup tone={isMonitoring ? "inverse" : undefined} />
+        <BrandLockup tone={isMonitoring ? 'inverse' : undefined} />
       </Link>
 
       <nav
@@ -57,12 +57,16 @@ export function TopBar() {
       >
         {NAV_LINKS.map((l) => {
           const active = isActive(l.href);
-          
+
           let linkColorClass = '';
           if (isMonitoring) {
-            linkColorClass = active ? 'font-semibold text-white' : 'font-medium text-neutral-400 hover:text-white';
+            linkColorClass = active
+              ? 'font-semibold text-white'
+              : 'font-medium text-neutral-400 hover:text-white';
           } else {
-            linkColorClass = active ? 'font-semibold text-[color:var(--color-text-strong)]' : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]';
+            linkColorClass = active
+              ? 'font-semibold text-[color:var(--color-text-strong)]'
+              : 'font-medium text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]';
           }
 
           return (
@@ -88,7 +92,9 @@ export function TopBar() {
         <Link
           href={ROUTES.auth.login()}
           className={`hidden text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:inline-flex ${
-            isMonitoring ? 'text-white hover:text-gray-300' : 'text-[color:var(--color-text-strong)] hover:text-[var(--color-primary-deep)]'
+            isMonitoring
+              ? 'text-white hover:text-gray-300'
+              : 'text-[color:var(--color-text-strong)] hover:text-[var(--color-primary-deep)]'
           }`}
         >
           Iniciar sesión

@@ -1,9 +1,9 @@
 'use client';
 
-import type { CoachTemplate } from '../api/contracts/coach.contract';
 import { SikuChatInterface } from '@/features/siku/components/siku-chat-interface';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { X } from 'lucide-react';
+import type { CoachTemplate } from '../api/contracts/coach.contract';
 
 interface SikuCoachAssistantModalProps {
   isOpen: boolean;
@@ -36,7 +36,9 @@ export function SikuCoachAssistantModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-[color:var(--color-text-strong)]">SIKU AI Coach Assistant</h2>
+                <h2 className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
+                  SIKU AI Coach Assistant
+                </h2>
                 <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[color:var(--color-primary)]">
                   PRO AI
                 </span>

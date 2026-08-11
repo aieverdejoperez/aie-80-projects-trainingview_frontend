@@ -92,40 +92,6 @@ export const TOP_NAV: TopNavSection[] = [
     ],
   },
   {
-    id: 'social',
-    label: 'Social',
-    icon: 'users',
-    route: ROUTES.app.feed(),
-    roles: ['deportista'],
-    sub: [
-      { id: 'feed', label: 'Feed', route: ROUTES.app.feed(), icon: 'users' },
-      {
-        id: 'grupos',
-        label: 'Grupos',
-        route: ROUTES.app.socialTraining.groups(),
-        icon: 'group',
-      },
-      {
-        id: 'retos',
-        label: 'Retos',
-        route: ROUTES.app.socialTraining.challenges(),
-        icon: 'trophy',
-      },
-      {
-        id: 'rutas',
-        label: 'Rutas',
-        route: ROUTES.app.socialTraining.routes(),
-        icon: 'route',
-      },
-      {
-        id: 'eventos',
-        label: 'Eventos',
-        route: ROUTES.app.socialTraining.events(),
-        icon: 'event',
-      },
-    ],
-  },
-  {
     id: 'calendario',
     // Etiqueta del top-nav: "Temporada" (cambio pedido por Carles — arriba se llama
     // "Temporada"). El área de rutas se renombró /planning→/season (singular); la

@@ -241,7 +241,9 @@ export const SaveLibrarySessionRequestSchema = z
 export type SaveLibrarySessionRequest = z.infer<typeof SaveLibrarySessionRequestSchema>;
 
 /** POST planning/library/sessions → guarda una sesión en la biblioteca. */
-export async function saveLibrarySession(request: SaveLibrarySessionRequest): Promise<LibrarySession> {
+export async function saveLibrarySession(
+  request: SaveLibrarySessionRequest,
+): Promise<LibrarySession> {
   const payload = SaveLibrarySessionRequestSchema.parse(request);
   const response = await apiClient.post('planning/library/sessions', { json: payload }).json();
   return LibrarySessionSchema.parse(response);

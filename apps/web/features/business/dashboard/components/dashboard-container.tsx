@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // dashboard-container.tsx — wiring de business/dashboard (Resumen).
@@ -28,7 +27,7 @@ export function DashboardContainer() {
   const [remindError, setRemindError] = useState(false);
 
   const remindMutation = useRemindPaymentMutation({
-    onSuccess: (response) => {
+    onSuccess: (response: any) => {
       setRemindingPaymentId(null);
       setRemindedPaymentIds((ids) =>
         ids.includes(response.paymentId) ? ids : [...ids, response.paymentId],

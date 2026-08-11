@@ -16,7 +16,6 @@ import {
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
 import type { PlanningPersistence } from '../use-planning-persistence';
-import { MicroDayBoard } from './micro-day-board';
 
 const MESO_TYPE_LABELS: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -116,7 +115,11 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       const todayMicro = selectedMeso.microcycles.find(
         (m) => m.start_date <= todayISO && m.end_date >= todayISO,
       );
-      selectMicro(selectedMacro!.id, selectedMeso.id, todayMicro ? todayMicro.id : selectedMeso.microcycles[0]!.id);
+      selectMicro(
+        selectedMacro!.id,
+        selectedMeso.id,
+        todayMicro ? todayMicro.id : selectedMeso.microcycles[0]!.id,
+      );
     }
   }, [selectedMacro, selectedMeso, selectedMicroId, selectMicro]);
 
@@ -370,13 +373,7 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 <CycleRow
                   key={micro.id}
                   selected={micro.id === selectedMicroId}
-                  onSelect={() =>
-                    selectMicro(
-                      selectedMacro!.id,
-                      selectedMeso!.id,
-                      micro.id,
-                    )
-                  }
+                  onSelect={() => selectMicro(selectedMacro!.id, selectedMeso!.id, micro.id)}
                   onRename={(name) =>
                     updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
                   }
@@ -465,7 +462,6 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             </Column>
           )}
         </div>
-
       </div>
     </div>
   );

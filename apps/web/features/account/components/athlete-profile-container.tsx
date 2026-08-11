@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';
@@ -404,7 +403,7 @@ export function AthleteProfileContainer() {
   // `selectable`: este catálogo solo alimenta la lista de modalidades que el atleta
   // puede AÑADIR. Las que ya tiene configuradas se nombran desde su propio perfil, así
   // que aquí no hace falta resolver bajas.
-  const catalogQuery = useSportDisciplinesQuery('selectable');
+  const catalogQuery = useSportDisciplinesQuery();
   const exercisesQuery = useCatalogExercisesQuery();
   const mutations = useAthleteProfileMutations();
   const [selectedDisciplineId, setSelectedDisciplineId] = useState('');

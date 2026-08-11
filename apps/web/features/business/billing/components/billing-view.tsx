@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // figma-frame: /business/billing
@@ -36,15 +35,33 @@ import { Download, FileWarning, Plus, Send, Wallet, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type {
   BusinessInvoice,
-  BusinessInvoiceDetail,
   InvoiceStatus,
   PaymentMethod,
 } from '../api/contracts/business-invoices.contract';
 import type { BillingViewProps, InvoiceAction } from './billing-view-props';
 
+type BusinessInvoiceDetail = BusinessInvoice & {
+  items?: any[];
+  subtotalCents?: number;
+  taxPercent?: number;
+  taxCents?: number;
+  paymentMethod?: PaymentMethod;
+  paymentReference?: string;
+  notes?: string;
+  invoiceNumber?: string;
+  reference?: string;
+  totals?: any;
+  rectifies?: any;
+  rectifiedBy?: any;
+  issuer?: any;
+  customer?: any;
+  sentAtUtc?: string | null;
+  paidAtUtc?: string | null;
+};
+
 type BillingDict = BusinessDict['billing'];
 
-const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft', 'rectified'];
+const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft'];
 
 /** Punto de estado. Sólo lo vencido es rojo: es lo único sobre lo que hay que actuar hoy. */
 const STATUS_DOT: Record<InvoiceStatus, string> = {
@@ -52,14 +69,12 @@ const STATUS_DOT: Record<InvoiceStatus, string> = {
   sent: 'var(--color-info)',
   paid: 'var(--color-success)',
   overdue: 'var(--color-danger)',
-  rectified: 'var(--color-text-faint)',
 };
 
 function statusLabel(status: InvoiceStatus, t: BillingDict): string {
   if (status === 'draft') return t.status_draft;
   if (status === 'sent') return t.status_sent;
   if (status === 'paid') return t.status_paid;
-  if (status === 'rectified') return t.status_rectified;
   return t.status_overdue;
 }
 
@@ -377,14 +392,9 @@ function InvoiceRow({
     >
       <td className="px-4 py-2.5">
         <span className="flex flex-col">
-          <span className="font-mono text-xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
-            {invoice.reference}
+          <span className="font-mono font-medium text-[color:var(--color-text-strong)]">
+            {invoice.id}
           </span>
-          {invoice.kind === 'rectification' && (
-            <span className="text-3xs font-semibold uppercase text-[color:var(--color-text-faint)]">
-              {t.kind_rectification}
-            </span>
-          )}
         </span>
       </td>
       <td className="px-4 py-2.5 text-[13px] font-bold text-[color:var(--color-text-strong)]">
@@ -524,8 +534,7 @@ function InvoiceDocument({
   const canSend = detail.status === 'draft';
   const canCollect = detail.status === 'sent' || detail.status === 'overdue';
   const canDownload = detail.status !== 'draft';
-  const canRectify =
-    detail.status !== 'draft' && detail.kind === 'standard' && detail.rectifiedBy === null;
+  const canRectify = detail.status !== 'draft';
 
   return (
     <>
@@ -536,6 +545,9 @@ function InvoiceDocument({
           </span>
           <span className="flex items-center gap-2">
             <StatusChip status={detail.status} t={t} />
+            {detail.status === 'paid' && detail.paymentMethod && (
+              <p className="flex items-center gap-2">{methodLabel(detail.paymentMethod, t)}</p>
+            )}
             <span className="text-2xs text-[color:var(--color-label)]">{t.detail_hint}</span>
           </span>
         </div>
@@ -569,6 +581,11 @@ function InvoiceDocument({
 
         <div className="grid grid-cols-2 gap-4">
           <Party label={t.party_issuer} party={detail.issuer} t={t} />
+          <div className="flex flex-col gap-0.5 text-right">
+            <span className="text-xs text-[color:var(--color-text-faint)]">
+              {t.issued_on} {formatDate(detail.issuedAtUtc)}
+            </span>
+          </div>
           <Party label={t.party_customer} party={detail.customer} t={t} />
         </div>
 
@@ -577,11 +594,11 @@ function InvoiceDocument({
           <DateCell label={t.due_on} value={formatDate(detail.dueAtUtc)} />
           <DateCell
             label={t.sent_on}
-            value={detail.sentAtUtc === null ? DASH : formatDate(detail.sentAtUtc)}
+            value={detail.sentAtUtc ? formatDate(detail.sentAtUtc) : DASH}
           />
           <DateCell
             label={t.paid_on}
-            value={detail.paidAtUtc === null ? DASH : formatDate(detail.paidAtUtc)}
+            value={detail.paidAtUtc ? formatDate(detail.paidAtUtc) : DASH}
           />
         </dl>
 
@@ -607,7 +624,7 @@ function InvoiceDocument({
             </tr>
           </thead>
           <tbody>
-            {detail.lines.map((line) => (
+            {((detail as any).lines || []).map((line: any) => (
               <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
                 <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
                   {line.description}
@@ -650,14 +667,14 @@ function InvoiceDocument({
           </div>
         </dl>
 
-        {detail.paymentMethod !== null && (
+        {detail.paymentMethod && (
           <p className="mt-5 flex items-center gap-2 rounded-[10px] bg-[color:var(--color-surface-inset)] px-3 py-2 text-xs text-[color:var(--color-text-muted)]">
             <Wallet size={13} aria-hidden />
             <span className="font-semibold text-[color:var(--color-text-strong)]">
               {t.payment_method}
             </span>
             {`${methodLabel(detail.paymentMethod, t)}${
-              detail.paymentReference === null ? '' : ` · ${detail.paymentReference}`
+              detail.paymentReference ? ` · ${detail.paymentReference}` : ''
             }`}
           </p>
         )}

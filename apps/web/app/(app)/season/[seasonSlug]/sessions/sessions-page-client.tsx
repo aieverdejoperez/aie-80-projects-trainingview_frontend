@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
@@ -17,9 +16,9 @@ import {
   useCreateSessionMutation,
   useSessionsQuery,
 } from '@/features/planning/sessions';
-import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { ROUTES } from '@/lib/routes/gen';
-import { AutoSkeleton, Spinner, Text } from '@/shared/ui';
+import { useAthleteProfileQuery } from '@/shared/athlete-profile';
+import { Spinner, Text } from '@/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

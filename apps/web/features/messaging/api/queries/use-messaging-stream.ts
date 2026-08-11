@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 // useMessagingLiveSync — la costura de TIEMPO REAL de la mensajería.

@@ -64,8 +64,8 @@ export function Footer() {
   const isMonitoring = path === '/monitoring';
 
   const linkClass = `text-sm transition-colors duration-150 ease-out focus-visible:underline focus-visible:outline-none ${
-    isMonitoring 
-      ? 'text-neutral-400 hover:text-white' 
+    isMonitoring
+      ? 'text-neutral-400 hover:text-white'
       : 'text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
   }`;
 
@@ -86,9 +86,11 @@ export function Footer() {
             aria-label="TrainingView, ir a inicio"
             className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-deep)] focus-visible:ring-offset-2"
           >
-            <BrandLockup tone={isMonitoring ? "inverse" : "brand"} />
+            <BrandLockup tone={isMonitoring ? 'inverse' : 'brand'} />
           </Link>
-          <p className={`w-full text-sm leading-[1.6] ${isMonitoring ? 'text-neutral-400' : 'text-[var(--color-text-muted)]'}`}>
+          <p
+            className={`w-full text-sm leading-[1.6] ${isMonitoring ? 'text-neutral-400' : 'text-[var(--color-text-muted)]'}`}
+          >
             Planificación, análisis, comunidad y marketplace para 8 deportes.
           </p>
         </div>
@@ -96,7 +98,9 @@ export function Footer() {
         <div className="grid w-full grid-cols-2 gap-x-8 gap-y-10 md:w-auto md:grid-cols-4 md:gap-x-16">
           {COLS.map((col) => (
             <nav key={col.title} aria-label={col.title} className="flex w-full flex-col gap-3">
-              <p className={`text-sm font-semibold ${isMonitoring ? 'text-white' : 'text-[color:var(--color-text-strong)]'}`}>
+              <p
+                className={`text-sm font-semibold ${isMonitoring ? 'text-white' : 'text-[color:var(--color-text-strong)]'}`}
+              >
                 {col.title}
               </p>
               {col.links.map((l) =>
@@ -121,11 +125,17 @@ export function Footer() {
         </div>
       </div>
 
-      <div className={`h-px w-full max-w-[1184px] ${isMonitoring ? 'bg-white/10' : 'bg-[var(--color-border)]'}`} />
+      <div
+        className={`h-px w-full max-w-[1184px] ${isMonitoring ? 'bg-white/10' : 'bg-[var(--color-border)]'}`}
+      />
 
       <div className="flex w-full max-w-[1184px] flex-col items-start justify-between gap-3 text-xs sm:flex-row sm:items-center sm:gap-0">
-        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>© 2026 TrainingView · VERDEJO PEREZ AIE</p>
-        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>ES | EN | CA</p>
+        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>
+          © 2026 TrainingView · VERDEJO PEREZ AIE
+        </p>
+        <p className={isMonitoring ? 'text-neutral-500' : 'text-[var(--color-text-muted)]'}>
+          ES | EN | CA
+        </p>
       </div>
     </footer>
   );

@@ -50,7 +50,7 @@ export function HomeView(props: HomeViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full flex-col"
+      className="mx-auto flex w-full max-w-[1368px] flex-col"
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="19681:28040"
     >
@@ -1516,7 +1516,7 @@ function HomeSkeleton() {
   const box =
     'animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]';
   return (
-    <div className="mx-auto flex w-full flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
       <div className={cn(box, 'h-[47px]')} />
       <div className={cn(box, 'h-[55px]')} />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">

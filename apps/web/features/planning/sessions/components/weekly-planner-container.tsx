@@ -6,14 +6,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
 // lo encuentre ya en los datos y no tenga que volver a pedirlo.
-import {
-  sessionErrorMessage,
-} from '../api/contracts/sessions.contract';
+import { sessionErrorMessage } from '../api/contracts/sessions.contract';
 type ResolvedSessionSummary = any;
 import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
@@ -120,6 +119,7 @@ const nextSessionDateFmt = new Intl.DateTimeFormat('es-ES', {
  */
 export function WeeklyPlannerContainer(props: WeeklyPlannerContainerProps) {
   const subject = useSubject();
+  if (subject.kind === 'group') return <GroupSubjectNotice screen="El planificador semanal" />;
   return <WeeklyPlannerBoard {...props} />;
 }
 

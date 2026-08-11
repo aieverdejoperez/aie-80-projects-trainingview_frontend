@@ -106,7 +106,10 @@ export function TranslationWorkbench({
 
   return (
     <div className="flex flex-col gap-4">
-      <section data-component-id={`${componentPrefix}-Summary`} className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
+      <section
+        data-component-id={`${componentPrefix}-Summary`}
+        className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]"
+      >
         <div className="mb-4 space-y-1">
           <h2 className="font-[family-name:var(--font-display)] text-[16px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
             {resourceLabel}
@@ -155,7 +158,10 @@ export function TranslationWorkbench({
         </Alert>
       )}
 
-      <section data-component-id={`${componentPrefix}-Toolbar`} className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+      <section
+        data-component-id={`${componentPrefix}-Toolbar`}
+        className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
+      >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
             <label
@@ -209,12 +215,18 @@ export function TranslationWorkbench({
       </section>
 
       {localeMode === 'all' && !allLocalesConfirmed ? (
-        <div data-component-id={`${componentPrefix}-Locked`} className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-6 text-[13px] text-[color:var(--color-text-muted)] shadow-[var(--shadow-sm)]">
+        <div
+          data-component-id={`${componentPrefix}-Locked`}
+          className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-6 text-[13px] text-[color:var(--color-text-muted)] shadow-[var(--shadow-sm)]"
+        >
           La vista completa queda bloqueada hasta que confirmes la carga de todos los locales. El
           objetivo es evitar exposiciones accidentales de un catálogo completo de traducciones.
         </div>
       ) : (
-        <section data-component-id={`${componentPrefix}-Table`} className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]">
+        <section
+          data-component-id={`${componentPrefix}-Table`}
+          className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+        >
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
               <thead className="bg-[color:var(--color-surface-muted)] border-b border-[color:var(--color-border-soft)]">

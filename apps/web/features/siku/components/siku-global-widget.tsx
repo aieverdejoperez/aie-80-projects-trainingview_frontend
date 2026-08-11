@@ -1,10 +1,10 @@
 'use client';
 
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import { X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useSikuStore } from '../store';
 import { SikuChatInterface } from './siku-chat-interface';
-import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
-import { usePathname } from 'next/navigation';
-import { X } from 'lucide-react';
 
 export function SikuGlobalWidget() {
   const { isOpen, context, closeGlobalSiku, openGlobalSiku } = useSikuStore();

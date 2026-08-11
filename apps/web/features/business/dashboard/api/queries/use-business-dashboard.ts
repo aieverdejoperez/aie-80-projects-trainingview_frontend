@@ -5,17 +5,30 @@
 
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { type UseMutationOptions, useMutation, useQuery } from '@tanstack/react-query';
 
 import {
   type BusinessDashboard,
+  type RemindPaymentResponse,
   getBusinessDashboard,
+  remindOverduePayment,
 } from '../contracts/business-dashboard.contract';
+
+export const BUSINESS_DASHBOARD_QUERY_KEY = ['business', 'dashboard'];
 
 export function useBusinessDashboardQuery() {
   return useQuery<BusinessDashboard>({
-    queryKey: ['business', 'dashboard'],
+    queryKey: BUSINESS_DASHBOARD_QUERY_KEY,
     queryFn: getBusinessDashboard,
     staleTime: 60 * 1000,
+  });
+}
+
+export function useRemindPaymentMutation(
+  options?: UseMutationOptions<RemindPaymentResponse, Error, string>,
+) {
+  return useMutation({
+    mutationFn: remindOverduePayment,
+    ...options,
   });
 }

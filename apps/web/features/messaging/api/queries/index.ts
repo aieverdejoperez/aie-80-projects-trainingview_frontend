@@ -4,4 +4,5 @@ export {
   useThreadMessagesQuery,
   useSendMessageMutation,
   useMarkThreadReadMutation,
+  useOpenThreadMutation,
 } from './use-messaging';

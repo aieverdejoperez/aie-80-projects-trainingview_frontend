@@ -12,7 +12,7 @@ import type { LibraryItem } from '../api/contracts/library.contract';
 import type { TemplateApplyTarget, TemplateSeasonOption } from './template-apply-dialog';
 
 /** Pestañas del catálogo. `plans` son las plantillas de planificación (aplicar a temporada). */
-export type LibraryTab = 'activities' | 'sessions' | 'plans';
+export type LibraryTab = 'all' | 'activities' | 'sessions' | 'plans';
 
 /** Deporte ya resuelto contra el catálogo: código, etiqueta, pictograma y color. */
 export interface LibrarySportVM {

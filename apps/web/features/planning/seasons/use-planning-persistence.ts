@@ -34,7 +34,13 @@ export interface PlanningPersistence {
     patch: Partial<MicrocycleCreator>,
   ) => void;
   deleteMicrocycle: (macroId: string, mesoId: string, microId: string) => void;
-  createSession: (macroId: string, mesoId: string, microId: string, dayId: string, defaultDisciplineId?: string) => void;
+  createSession: (
+    macroId: string,
+    mesoId: string,
+    microId: string,
+    dayId: string,
+    defaultDisciplineId?: string,
+  ) => void;
   updateSession: (
     macroId: string,
     mesoId: string,
