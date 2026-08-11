@@ -6,14 +6,8 @@
 export {
   useSportProfilesQuery,
   useSportZonesQuery,
-  useUpdateSportZoneMutation,
   SPORT_PROFILES_QUERY_KEY,
   sportZonesQueryKey,
-  useSaveZonesBatchMutation,
-  useCreateSubzoneMutation,
-  useDeleteSubzoneMutation,
-  useCreateZoneGroupMutation,
-  useDeleteZoneGroupMutation,
-  subzoneLabel,
+  useReplaceSportZonesMutation,
 } from './use-sport-zones';
 export * from './use-user-profile';

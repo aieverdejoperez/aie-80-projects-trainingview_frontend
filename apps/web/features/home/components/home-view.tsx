@@ -16,6 +16,9 @@
 // NO importa api/ (guard B8): los tipos llegan por home-view-props (B10).
 
 import { Icon } from '@/components/ui/icon';
+import { useSportsQuery } from '@/shared/sports-catalog/use-sports-catalog';
+import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
+import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
@@ -431,8 +434,13 @@ function KpiCard({ stat }: { stat: HomeStat }) {
 
 function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
   const t = useDict(HOME_DICTIONARIES);
+  const { data: sports } = useSportsQuery();
   const s = dashboard?.todaySession;
   if (!s) return null;
+
+  const realSport = sports?.find((sp) => sp.code === s.sport || sp.id === s.sport);
+  const color = realSport ? sportColor(realSport) : s.sportColor;
+  const displayName = realSport ? realSport.name : s.sport;
 
   return (
     <Card className="p-5">
@@ -448,11 +456,11 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
             <span
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold"
               style={{
-                background: `color-mix(in oklch, ${s.sportColor} 14%, transparent)`,
-                color: s.sportColor,
+                background: `color-mix(in oklch, ${color} 14%, transparent)`,
+                color: color,
               }}
             >
-              {s.sport}
+              {displayName}
             </span>
             <Micro>{s.timeLabel}</Micro>
           </div>
@@ -885,6 +893,7 @@ function Sparkbars({ values, className }: { values: number[]; className?: string
 
 function WeekCard({ week }: { week: HomeWeek }) {
   const t = useDict(HOME_DICTIONARIES);
+  const { data: sports } = useSportsQuery();
   const todayIndex = week.days.findIndex((d) => d.today);
   const maxVolume = Math.max(...week.volume, 1);
 
@@ -898,38 +907,48 @@ function WeekCard({ week }: { week: HomeWeek }) {
       />
 
       <div className="grid grid-cols-7 gap-1">
-        {week.days.map((d) => (
-          <div
-            key={d.num}
-            className={cn(
-              'flex flex-col items-center gap-1.5 rounded-[var(--radius-icon)] py-2',
-              d.done && d.sportIcon && 'bg-[color:var(--color-surface-inset)]',
-            )}
-          >
-            <span className="flex h-4 items-center" aria-hidden="true">
-              {d.sportIcon && (
-                <Icon
-                  name={d.sportIcon}
-                  size={15}
-                  className="text-[color:var(--color-text-strong)]"
-                />
-              )}
-            </span>
-            <Micro>{d.label}</Micro>
-            <span
+        {week.days.map((d) => {
+          const realSport = sports?.find((sp) => sp.code === d.sportIcon || sp.id === d.sportIcon);
+          const iconName = realSport ? sportGlyphForCode(realSport.code) : undefined;
+          return (
+            <div
+              key={d.num}
               className={cn(
-                'flex size-7 items-center justify-center rounded-full font-display text-sm font-bold',
-                d.today
-                  ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
-                  : d.sportIcon
-                    ? 'text-[color:var(--color-text-strong)]'
-                    : 'text-[color:var(--color-label)]',
+                'flex flex-col items-center gap-1.5 rounded-[var(--radius-icon)] py-2',
+                d.done && d.sportIcon && 'bg-[color:var(--color-surface-inset)]',
               )}
             >
-              {d.num}
-            </span>
-          </div>
-        ))}
+              <span className="flex h-4 items-center" aria-hidden="true">
+                {iconName ? (
+                  <SportGlyph
+                    name={iconName}
+                    size={15}
+                    className="text-[color:var(--color-text-strong)]"
+                  />
+                ) : d.sportIcon ? (
+                  <Icon
+                    name={d.sportIcon}
+                    size={15}
+                    className="text-[color:var(--color-text-strong)]"
+                  />
+                ) : null}
+              </span>
+              <Micro>{d.label}</Micro>
+              <span
+                className={cn(
+                  'flex size-7 items-center justify-center rounded-full font-display text-sm font-bold',
+                  d.today
+                    ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
+                    : d.sportIcon
+                      ? 'text-[color:var(--color-text-strong)]'
+                      : 'text-[color:var(--color-label)]',
+                )}
+              >
+                {d.num}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       <Link
