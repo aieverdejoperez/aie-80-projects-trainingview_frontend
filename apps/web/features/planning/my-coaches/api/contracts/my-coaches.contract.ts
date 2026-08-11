@@ -34,6 +34,7 @@
 // invitación pendiente no tiene `since`; una relación viva no tiene `endedAtUtc`).
 
 import { apiClient } from '@/lib/api/client';
+import { ProfessionalKindSchema } from '@/shared/people';
 import { AccessScopeSchema } from '@/shared/permissions';
 import { z } from 'zod';
 
@@ -106,6 +107,12 @@ export const CoachSchema = z
     sports: z.array(z.string()),
     /** Nombres ya traducidos por el catálogo: el `code` no se enseña. */
     sportLabels: z.array(z.string()),
+    /**
+     * QUÉ ES esta persona, del vocabulario cerrado de `shared/people`. Es lo que permite
+     * agrupar, filtrar y contestar «¿a quién llamo para esto?» — cosas que `role`, texto
+     * libre, no permite. `.optional()` porque las relaciones antiguas no lo declaran.
+     */
+    professionalKind: ProfessionalKindSchema.optional(),
     /** Papel dentro de mi equipo técnico ("Coach principal", "Fuerza"). */
     role: z.string().nullable().optional(),
     /** Estado de la relación con este coach. */
@@ -196,8 +203,21 @@ export async function getMyCoaches(): Promise<MyCoachesResponse> {
 export const InviteCoachRequestSchema = z
   .object({
     email: z.string().email(),
-    /** Disciplinas que le pido que entrene. Al menos una. */
-    sports: z.array(z.string()).min(1),
+    /**
+     * QUÉ ES la persona que invito. Obligatorio: es lo primero que se pregunta porque
+     * cambia el resto del formulario, y sin ello todo el que entra por aquí llega sin
+     * papel y hay que adivinarlo después.
+     */
+    professionalKind: ProfessionalKindSchema,
+    /**
+     * Disciplinas que le pido que entrene.
+     *
+     * YA NO ES `min(1)`. Lo era, y por eso **un nutricionista no se podía dar de alta**:
+     * había que elegirle un deporte cualquiera para que el formulario dejara enviar, y
+     * esa mentira quedaba guardada. Quién entrena y quién no lo dice `trainsSports()`
+     * (`shared/people`); a quien no entrena no se le pregunta y viaja vacío.
+     */
+    sports: z.array(z.string()),
     /** DÓNDE aterriza al aceptar. Ver `CoachInvitationTargetSchema`. */
     target: CoachInvitationTargetSchema,
     /**

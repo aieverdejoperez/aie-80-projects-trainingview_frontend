@@ -75,6 +75,7 @@ export const myCoachesHandlers = [
   http.post(`${API}/planning/my-coaches/invitations`, async ({ request }) => {
     const body = (await request.json()) as {
       email: string;
+      professionalKind?: string;
       sports: string[];
       access: CoachAccess;
       target?: {
@@ -99,6 +100,9 @@ export const myCoachesHandlers = [
       sports: body.sports,
       // El catálogo traduce; el mock reutiliza el propio code capitalizado.
       sportLabels: body.sports.map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+      // El TIPO viaja de vuelta: es lo que permite que la fila diga qué es esa persona
+      // desde el primer momento, en vez de llegar sin papel y adivinarlo después.
+      professionalKind: body.professionalKind,
       role: null,
       relationship: 'invited',
       access: body.access,

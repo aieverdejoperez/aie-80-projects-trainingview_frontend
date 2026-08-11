@@ -498,11 +498,19 @@ function ActiveCoachCard({
               <Text as="span" size="sm" weight="semibold" tone="strong">
                 {coach.name}
               </Text>
-              {coach.role && (
-                <Text as="span" size="xs" tone="muted">
-                  {coach.role}
+              {/* QUÉ ES, del vocabulario cerrado, y sólo después el matiz en texto libre.
+                  «Fisioterapeuta» contesta «¿a quién llamo?»; «Técnica de nado» afina. */}
+              {coach.professionalKind && (
+                <Text as="span" size="xs" weight="medium" tone="muted">
+                  {t.invite_modal.kind_options[coach.professionalKind]}
                 </Text>
               )}
+              {coach.role &&
+                coach.role !== t.invite_modal.kind_options[coach.professionalKind ?? 'other'] && (
+                  <Text as="span" size="xs" tone="faint">
+                    {coach.role}
+                  </Text>
+                )}
             </div>
             <SportRow sports={coach.sports} labels={coach.sportLabels} />
             <Text as="p" size="xs" tone="muted">

@@ -25,6 +25,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { PROFESSIONAL_KINDS, type ProfessionalKind, trainsSports } from '@/shared/people';
 import { useSportsQuery } from '@/shared/sports-catalog';
 import { Button, Input, Label, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
@@ -69,6 +70,9 @@ export function InviteCoachModal({
   const sports = useSportsQuery();
 
   const [email, setEmail] = useState('');
+  // Qué es la persona. Va PRIMERO en el formulario porque cambia lo que se pregunta
+  // después: a un fisio no se le pide qué deporte entrena.
+  const [kind, setKind] = useState<ProfessionalKind>('head_coach');
   const [selected, setSelected] = useState<string[]>([]);
   const [access, setAccess] = useState<CoachAccess>(DEFAULT_ACCESS);
   const [message, setMessage] = useState('');
@@ -81,6 +85,7 @@ export function InviteCoachModal({
   useEffect(() => {
     if (!open) {
       setEmail('');
+      setKind('head_coach');
       setSelected([]);
       setAccess(DEFAULT_ACCESS);
       setMessage('');
@@ -90,17 +95,24 @@ export function InviteCoachModal({
     }
   }, [open]);
 
+  // Sólo se exigen deportes a quien entrena. Es la línea que impedía dar de alta a un
+  // nutricionista o a un fisio sin mentirle al formulario.
+  const asksSports = trainsSports(kind);
   const emailError = touched && !EMAIL_RE.test(email.trim()) ? tm.error_email : null;
-  const sportsError = touched && selected.length === 0 ? tm.error_sports : null;
+  const sportsError = touched && asksSports && selected.length === 0 ? tm.error_sports : null;
   const destinoIncompleto = targetKind === 'season' && !seasonId;
   const seasonError = touched && destinoIncompleto ? tm.error_season : null;
 
   function handleSubmit() {
     setTouched(true);
-    if (!EMAIL_RE.test(email.trim()) || selected.length === 0 || destinoIncompleto) return;
+    if (!EMAIL_RE.test(email.trim())) return;
+    if (asksSports && selected.length === 0) return;
+    if (destinoIncompleto) return;
     onSubmit({
       email: email.trim(),
-      sports: selected,
+      professionalKind: kind,
+      // Quien no entrena viaja sin deportes: vacío es la respuesta honesta, no un hueco.
+      sports: asksSports ? selected : [],
       // El nombre viaja junto al id para que la lista de invitaciones pendientes pueda
       // decir a qué invitaste sin volver a pedir la lista de temporadas.
       target: {
@@ -209,48 +221,73 @@ export function InviteCoachModal({
               )}
             </div>
 
+            {/* QUÉ ES esa persona. Va antes que los deportes porque decide si esa
+                pregunta siquiera aparece. */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="invite-coach-sports">{tm.sports_label}</Label>
-              <div id="invite-coach-sports" className="flex flex-wrap gap-2">
-                {(sports.data ?? [])
-                  .filter((sport) => sport.isActive)
-                  .map((sport) => {
-                    const on = selected.includes(sport.code);
-                    return (
-                      <Button
-                        key={sport.id}
-                        eventId="planning.coaches.invite"
-                        type="button"
-                        variant={on ? 'primary' : 'ghost'}
-                        size="sm"
-                        className={cn(
-                          'normal-case',
-                          !on && 'border border-[color:var(--color-border)] bg-transparent',
-                        )}
-                        aria-pressed={on}
-                        onClick={() =>
-                          setSelected((prev) =>
-                            on ? prev.filter((c) => c !== sport.code) : [...prev, sport.code],
-                          )
-                        }
-                      >
-                        <SportTile
-                          sport={sport.code}
-                          colorHex={sport.colorHex}
-                          size={16}
-                          className="-ml-1"
-                        />
-                        {sport.name}
-                      </Button>
-                    );
-                  })}
-              </div>
-              {sportsError && (
-                <Text as="p" size="xs" tone="danger">
-                  {sportsError}
+              <Label htmlFor="invite-coach-kind">{tm.kind_label}</Label>
+              <select
+                id="invite-coach-kind"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as ProfessionalKind)}
+                className="w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-text-strong)]"
+              >
+                {PROFESSIONAL_KINDS.map((option) => (
+                  <option key={option} value={option}>
+                    {tm.kind_options[option]}
+                  </option>
+                ))}
+              </select>
+              {!asksSports && (
+                <Text as="p" size="xs" tone="muted">
+                  {tm.kind_no_sports_hint}
                 </Text>
               )}
             </div>
+
+            {asksSports && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="invite-coach-sports">{tm.sports_label}</Label>
+                <div id="invite-coach-sports" className="flex flex-wrap gap-2">
+                  {(sports.data ?? [])
+                    .filter((sport) => sport.isActive)
+                    .map((sport) => {
+                      const on = selected.includes(sport.code);
+                      return (
+                        <Button
+                          key={sport.id}
+                          eventId="planning.coaches.invite"
+                          type="button"
+                          variant={on ? 'primary' : 'ghost'}
+                          size="sm"
+                          className={cn(
+                            'normal-case',
+                            !on && 'border border-[color:var(--color-border)] bg-transparent',
+                          )}
+                          aria-pressed={on}
+                          onClick={() =>
+                            setSelected((prev) =>
+                              on ? prev.filter((c) => c !== sport.code) : [...prev, sport.code],
+                            )
+                          }
+                        >
+                          <SportTile
+                            sport={sport.code}
+                            colorHex={sport.colorHex}
+                            size={16}
+                            className="-ml-1"
+                          />
+                          {sport.name}
+                        </Button>
+                      );
+                    })}
+                </div>
+                {sportsError && (
+                  <Text as="p" size="xs" tone="danger">
+                    {sportsError}
+                  </Text>
+                )}
+              </div>
+            )}
 
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1">

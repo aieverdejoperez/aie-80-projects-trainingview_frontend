@@ -236,6 +236,20 @@ export type PlanningDict = {
       subtitle: string;
       email_label: string;
       email_placeholder: string;
+      /** QUÉ ES la persona. Primera pregunta: decide si se piden deportes o no. */
+      kind_label: string;
+      kind_options: Record<
+        | 'head_coach'
+        | 'assistant_coach'
+        | 'strength_coach'
+        | 'physio'
+        | 'nutritionist'
+        | 'psychologist'
+        | 'physician'
+        | 'other',
+        string
+      >;
+      kind_no_sports_hint: string;
       sports_label: string;
       /** A QUÉ se le invita: todo mi entrenamiento o una temporada concreta. */
       target_label: string;
@@ -861,6 +875,18 @@ const es: PlanningDict = {
       subtitle: 'Le llegará un correo. Podrás retirarle el acceso cuando quieras.',
       email_label: 'Correo del coach',
       email_placeholder: 'nombre@ejemplo.com',
+      kind_label: 'Qué es esta persona',
+      kind_options: {
+        head_coach: 'Entrenador principal',
+        assistant_coach: 'Entrenador asistente',
+        strength_coach: 'Preparador de fuerza',
+        physio: 'Fisioterapeuta',
+        nutritionist: 'Nutricionista',
+        psychologist: 'Psicólogo/a',
+        physician: 'Médico/a',
+        other: 'Otro',
+      },
+      kind_no_sports_hint: 'No entrena disciplinas, así que no hace falta elegir ninguna.',
       sports_label: 'Qué quieres que te entrene',
       target_label: 'A qué le invitas',
       target_coaching: 'Todo mi entrenamiento',
