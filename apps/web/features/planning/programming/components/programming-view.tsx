@@ -33,10 +33,9 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSeasonSummaryVM,
-  CalendarViewProps,
+  ProgrammingViewProps,
   CalendarViewTab,
-} from '../../calendar/components/calendar-view-props';
+} from './programming-view-props';
 
 const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   alta: 'danger',
@@ -44,7 +43,7 @@ const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   baja: 'neutral',
 };
 
-export function ProgrammingView(props: CalendarViewProps) {
+export function ProgrammingView(props: ProgrammingViewProps) {
   const {
     dateRangeLabel,
     activeTab,
@@ -53,7 +52,6 @@ export function ProgrammingView(props: CalendarViewProps) {
     dayLoading,
     apiSync,
     apiEventCount,
-    seasonSummary,
     onChangeTab,
     onSelectDay,
     onOpenSession,
@@ -238,103 +236,12 @@ const TAB_ICON: Record<CalendarViewTab, string> = {
   month: 'calendar-check',
 };
 
-// ── Resumen de temporada ─────────────────────────────────────────────────────────
-
-function getSportName(sport: string | null): string {
-  if (!sport) return '';
-  const names: Record<string, string> = {
-    running: 'Running',
-    cycling: 'Ciclismo',
-    swimming: 'Natación',
-    strength: 'Fuerza',
-    trail: 'Trail',
-    triathlon: 'Triatlón',
-    yoga: 'Yoga',
-    climbing: 'Escalada',
-  };
-  return names[sport] || sport;
-}
-
-function SeasonSummaryBar({ seasonSummary }: { seasonSummary: CalendarSeasonSummaryVM }) {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-center gap-6 p-4 px-5 rounded-xl border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] shadow-sm w-full">
-      {/* Column 1: Title (Left) */}
-      <div className="flex flex-col gap-0.5 justify-center">
-        <span className="text-base font-bold text-[color:var(--color-text-strong)] leading-tight">
-          Resumen de temporada
-        </span>
-        <span className="text-2xs font-semibold text-slate-400">
-          {seasonSummary.totalSessions > 0
-            ? '4 semanas · bloque de carga'
-            : 'Sin sesiones en este periodo'}
-        </span>
-      </div>
-
-      {/* Column 2: Metrics (Center) */}
-      <div className="flex items-center justify-between gap-6 xl:gap-12 max-w-2xl w-full lg:px-4">
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Volumen
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.volumeHours}h {seasonSummary.volumeMinutes}m
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Distancia
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalDistanceKm.toLocaleString('es-ES')} km
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Sesiones
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.totalSessions}
-          </span>
-        </div>
-        <div className="flex flex-col justify-center">
-          <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-            Carga Media
-          </span>
-          <span className="text-lg font-extrabold text-[color:var(--color-text-strong)] mt-1.5 leading-none">
-            {seasonSummary.averageLoad}
-          </span>
-        </div>
-      </div>
-
-      {/* Column 3: Sport Distribution (Right) */}
-      <div className="flex flex-col justify-center gap-1.5">
-        <span className="text-3xs font-bold text-slate-400 uppercase tracking-wider leading-none">
-          Distribución por deporte
-        </span>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
-          {seasonSummary.sports.map(({ sport, label, color, percent }, i) => (
-            <span key={`${label || sport || 'sport'}-${i}`} className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor: color || 'var(--color-primary)',
-                }}
-              />
-              <span className="capitalize">{label || getSportName(sport)}</span>
-              <span className="text-slate-400 font-medium">{Math.round(percent)}%</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
 function MonthGrid({
   grid,
   dayDetail,
+  apiSync,
   onSelectDay,
   onExpandDay,
   onCreate,
@@ -342,13 +249,14 @@ function MonthGrid({
   onMoveEvent,
   onSelectActivity,
 }: {
-  grid: CalendarViewProps['monthGrid'];
-  dayDetail: CalendarViewProps['dayDetail'];
-  onSelectDay: (dateISO: string) => void;
-  onExpandDay: (dateISO: string) => void;
-  onCreate: (dateISO?: string) => void;
-  onOpenSession: (sessionId: string) => void;
-  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  grid: ProgrammingViewProps['monthGrid'];
+  dayDetail: ProgrammingViewProps['dayDetail'];
+  apiSync: ProgrammingViewProps['apiSync'];
+  onSelectDay: ProgrammingViewProps['onSelectDay'];
+  onOpenSession: ProgrammingViewProps['onOpenSession'];
+  onExpandDay: ProgrammingViewProps['onExpandDay'];
+  onCreate: ProgrammingViewProps['onCreate'];
+  onMoveEvent: ProgrammingViewProps['onMoveEvent'];
   onSelectActivity?: (activityId: string) => void;
 }) {
   return (
