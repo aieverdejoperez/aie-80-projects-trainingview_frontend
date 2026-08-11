@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { uploadDistributorCsv } from "@/features/admin/api/contracts/kyc-distributors.contract";
-import { KYC_DISTRIBUTOR_USERS_QUERY_KEY } from "../queries/useDistributorUsersQuery";
+import { uploadDistributorCsv } from '@/features/kyc/api/contracts/kyc-distributors.contract';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { KYC_DISTRIBUTOR_USERS_QUERY_KEY } from '../queries/useDistributorUsersQuery';
 
 export function useUploadCsvMutation(distributorId: string) {
   const queryClient = useQueryClient();
