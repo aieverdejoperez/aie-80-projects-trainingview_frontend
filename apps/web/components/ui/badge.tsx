@@ -15,7 +15,7 @@ const badgeVariants = cva(
         outline:
           'bg-transparent text-[color:var(--color-text)] border border-[color:var(--color-border)]',
         success:
-          'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)] border border-[color:var(--color-accent-soft)]',
+          'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-accent-soft)]',
         warning:
           'bg-[color-mix(in_oklch,var(--color-warn)_14%,transparent)] text-[color:var(--color-warn)] border border-[color-mix(in_oklch,var(--color-warn)_30%,transparent)]',
         danger:

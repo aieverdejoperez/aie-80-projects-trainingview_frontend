@@ -142,7 +142,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
                 eventId="planning.calendar.create"
                 variant="primary"
                 size="lg"
-                className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
+                className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-xl"
                 onClick={() => onCreate()}
               >
                 <Icon name="plus" size={16} className="mr-2" />
@@ -215,7 +215,7 @@ function DayCell({
           className={cn(
             'flex size-9 items-center justify-center text-lg font-black transition-all focus:outline-none',
             cell.isToday
-              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
               : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
@@ -323,19 +323,29 @@ function SessionChip({
           style={{
             backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
             borderColor: sportColor,
-            color: sportColor,
+            // El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+            // color que su fondo no se ve.
+            color: 'var(--color-on-zone)',
           }}
         >
-          <SportGlyph name={chip.sport ?? undefined} size={22} style={{ color: sportColor }} />
+          <SportGlyph
+            name={chip.sport ?? undefined}
+            size={22}
+            style={{ color: 'var(--color-on-zone)' }}
+          />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
         <span
           aria-hidden
-          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-[color:var(--color-on-zone)] shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-white" />
+          <SportGlyph
+            name={chip.sport ?? undefined}
+            size={22}
+            className="text-[color:var(--color-on-zone)]"
+          />
         </span>
       )}
 

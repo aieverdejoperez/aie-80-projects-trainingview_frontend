@@ -142,7 +142,7 @@ export function SessionEditorTabs() {
                 // cambia de tamaño y no puede recortarse ni desplazar a las vecinas.
                 'group relative flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-extrabold outline-none transition-colors duration-150',
                 isActive
-                  ? 'border-[color:var(--color-primary-deep)] bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs'
+                  ? 'border-[color:var(--color-primary-deep)] bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-2xs'
                   : // Hover neutro: gris, nunca lima.
                     'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]',

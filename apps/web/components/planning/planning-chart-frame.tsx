@@ -283,7 +283,7 @@ function VolumeTimeChart() {
                 aria-label={`${m.label}, ${formatMinutes(m.volume)} de volumen`}
               >
                 {heightPct > 12 && (
-                  <span className="self-center px-1 pt-1 text-3xs font-semibold tabular-nums text-white">
+                  <span className="self-center px-1 pt-1 text-3xs font-semibold tabular-nums text-[color:var(--color-on-zone)]">
                     {formatMinutes(m.volume)}
                   </span>
                 )}

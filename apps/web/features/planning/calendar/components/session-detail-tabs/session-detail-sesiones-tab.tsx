@@ -462,7 +462,7 @@ export function SessionDetailSesionesTab({
                           e.stopPropagation();
                           handleUseSession(card.id, card.title);
                         }}
-                        className={`rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-4 py-2 uppercase transition-all duration-200 ${
+                        className={`rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-4 py-2 uppercase transition-all duration-200 ${
                           isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                         }`}
                       >

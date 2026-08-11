@@ -658,7 +658,11 @@ function CycleRow({
             className="shrink-0 rounded-md px-1.5 py-0.5 text-2xs font-semibold"
             style={{
               backgroundColor: softBg,
-              color: badgeColor ?? 'var(--color-text-muted)',
+              // NEGRO, no el color del mesociclo. La chapa pintaba el texto con el MISMO
+              // color del que sale su fondo —un ámbar claro sobre un ámbar clarito— y la
+              // etiqueta no se leía: el color ya lo dice el fondo, la tinta sólo tiene
+              // que dejar leer la palabra.
+              color: 'var(--color-on-zone)',
             }}
           >
             {badge}

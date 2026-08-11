@@ -71,6 +71,18 @@
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
+  /* TINTA SOBRE CUALQUIER FONDO DE COLOR (zona, deporte, marca): NEGRO, siempre.
+     Es INVARIANTE: no la toca `applyTheme()`, así que vale igual en los 19 temas.
+
+     La regla, en una frase: si el fondo es un DATO —la zona, el deporte, la marca— la
+     tinta no puede ser del tema. `--color-text-strong` es casi negro en los temas claros
+     y BLANCO en los cuatro oscuros; sobre el verde de Z1 daba 1,46:1 (1,16:1 en
+     nocturnal-cyberpunk), que no es «poco contraste»: es texto invisible. Y el fallo
+     gemelo es pintar el texto con el MISMO color del fondo, que lo borra en todos.
+
+     Va junto a las zonas porque es su pareja: quien añada una Z6 tiene que ver aquí con
+     qué se escribe encima. */
+  --color-on-zone: #1a1c1d;
   --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
   --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
   --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */

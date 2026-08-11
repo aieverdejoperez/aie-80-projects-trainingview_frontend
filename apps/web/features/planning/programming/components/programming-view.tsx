@@ -363,7 +363,7 @@ function DayCell({
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
               : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >

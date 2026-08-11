@@ -411,7 +411,7 @@ function DayCell({
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
               : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
@@ -796,19 +796,31 @@ function SessionRow({
           style={{
             backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
             borderColor: sportColor,
-            color: sportColor,
+            // El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+            // color que su fondo no se ve.
+            color: 'var(--color-on-zone)',
           }}
         >
-          <SportGlyph name={session.sport ?? undefined} size={18} style={{ color: sportColor }} />
+          <SportGlyph
+            name={session.sport ?? undefined}
+            size={18}
+            style={{ color: 'var(--color-on-zone)' }}
+          />
         </span>
       ) : (
-        // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
+        // PROGRAMADA: baldosa SÓLIDA del deporte con el pictograma en NEGRO. El icono
+        // iba en blanco y sobre los colores claros del catálogo —el ámbar, el lima— se
+        // perdía. La tinta sobre un color de dato es siempre la invariante.
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-[color:var(--color-on-zone)] shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
+          <SportGlyph
+            name={session.sport ?? undefined}
+            size={18}
+            className="text-[color:var(--color-on-zone)]"
+          />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">

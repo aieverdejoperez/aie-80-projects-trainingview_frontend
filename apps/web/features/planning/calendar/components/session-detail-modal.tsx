@@ -136,7 +136,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
-                  className="flex size-10 items-center justify-center rounded-full text-white shadow-2xs shrink-0 transition-colors"
+                  className="flex size-10 items-center justify-center rounded-full text-[color:var(--color-on-zone)] shadow-2xs shrink-0 transition-colors"
                   style={{ backgroundColor: sportColor }}
                 >
                   <SportGlyph name={sportName} size={20} />
@@ -223,7 +223,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                       active
                         ? // Borde: `--color-accent-strong` NO existe en los tokens; el lima
                           // oscuro real es `--color-primary-deep`. Y sin regla `hover:`.
-                          'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs border-[color:var(--color-primary-deep)]'
+                          'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-2xs border-[color:var(--color-primary-deep)]'
                         : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                     )}
                   >

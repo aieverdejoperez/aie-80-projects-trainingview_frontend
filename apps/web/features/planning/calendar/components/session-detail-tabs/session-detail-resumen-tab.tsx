@@ -402,7 +402,7 @@ export function SessionDetailResumenTab({
                       <span className="text-3xs font-medium text-[color:var(--color-text-faint)] mb-1">
                         {comment.authorName} · {comment.timeAgo}
                       </span>
-                      <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-text-strong)] leading-normal shadow-xs">
+                      <div className="rounded-2xl rounded-tr-xs bg-[color:var(--color-accent)] p-3 text-xs font-bold text-[color:var(--color-on-primary)] leading-normal shadow-xs">
                         {comment.text}
                       </div>
                     </>

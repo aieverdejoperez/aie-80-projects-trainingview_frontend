@@ -617,11 +617,13 @@ function VerticalSessionChip({
       chipInlineStyle = {
         backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
         borderColor: sportColor,
-        color: sportColor,
+        // El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+        // color que su fondo no se ve.
+        color: 'var(--color-on-zone)',
       };
     } else {
       // PROGRAMADA: Fondo sólido del deporte, texto blanco
-      chipStyleClass = 'border-0 text-white shadow-2xs hover:shadow-md';
+      chipStyleClass = 'border-0 text-[color:var(--color-on-zone)] shadow-2xs hover:shadow-md';
       chipInlineStyle = { backgroundColor: sportColor };
     }
   }
@@ -679,12 +681,16 @@ function VerticalSessionChip({
             <SportGlyph
               name={chip.sport}
               size={15}
-              style={{ color: sportColor }}
+              style={{ color: 'var(--color-on-zone)' }}
               className="shrink-0"
             />
           ) : (
             // Icono blanco para PROGRAMADA
-            <SportGlyph name={chip.sport} size={15} className="text-white shrink-0" />
+            <SportGlyph
+              name={chip.sport}
+              size={15}
+              className="text-[color:var(--color-on-zone)] shrink-0"
+            />
           )
         ) : (
           <Icon
@@ -698,7 +704,11 @@ function VerticalSessionChip({
           <span
             className={cn(
               'text-xs font-extrabold truncate leading-tight w-full',
-              isCompleted ? 'text-[color:var(--color-text-strong)]' : isDraft ? '' : 'text-white',
+              isCompleted
+                ? 'text-[color:var(--color-text-strong)]'
+                : isDraft
+                  ? ''
+                  : 'text-[color:var(--color-on-zone)]',
             )}
           >
             {chip.title || chip.primaryLabel}
@@ -711,7 +721,7 @@ function VerticalSessionChip({
                   ? 'text-[color:var(--color-text-muted)]'
                   : isDraft
                     ? 'opacity-85'
-                    : 'text-white/90',
+                    : 'text-[color:var(--color-on-zone)]/80',
               )}
             >
               {chip.primaryLabel && chip.title ? chip.primaryLabel : chip.secondaryLabel}

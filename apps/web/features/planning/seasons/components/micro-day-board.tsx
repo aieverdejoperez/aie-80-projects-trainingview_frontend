@@ -89,7 +89,7 @@ export function MicroDayBoard({
     >
       <header className="flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
             <Activity className="h-4 w-4" />
           </span>
           <div className="min-w-0">

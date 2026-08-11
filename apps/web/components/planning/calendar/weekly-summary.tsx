@@ -139,7 +139,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
 
       {summary.sikuFeedback && (
         <div className="flex gap-3 rounded-lg border border-[color:var(--color-accent-soft)] bg-[color:var(--color-accent-soft)]/40 p-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
             <Sparkles size={13} strokeWidth={2} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
