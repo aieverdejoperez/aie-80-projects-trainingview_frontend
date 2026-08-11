@@ -22,7 +22,7 @@ let clients: BusinessClient[] = structuredClone(
 ) as unknown as BusinessClient[];
 
 /** Moneda de la cartera. Constante del fixture. */
-export const CLIENTS_CURRENCY = (businessClientsFx as any).currency || 'EUR';
+export const CLIENTS_CURRENCY = businessClientsFx.currency;
 
 /** Lectura. Devuelve una COPIA: nadie muta la cartera por la puerta de atrás. */
 export function readClients(): BusinessClient[] {

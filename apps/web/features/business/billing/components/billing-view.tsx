@@ -35,85 +35,15 @@ import { Download, FileWarning, Plus, Send, Wallet, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type {
   BusinessInvoice,
+  BusinessInvoiceDetail,
   InvoiceStatus,
   PaymentMethod,
 } from '../api/contracts/business-invoices.contract';
 import type { BillingViewProps, InvoiceAction } from './billing-view-props';
 
-// ─── La factura completa, que el contrato todavía no declara ────────────────
-//
-// `BusinessInvoice` es el resumen que va en la LISTA. El panel de detalle enseña el
-// documento entero —emisor, cliente, líneas y desglose— y eso aún no tiene contrato.
-//
-// Estaba escrito con `any` en seis campos y con `(detail as any).lines` en el cuerpo de
-// la tabla. Una factura es el peor sitio posible para apagar el compilador: si mañana el
-// backend manda `unitPrice` en euros donde aquí se lee `unitPriceCents`, nada avisa y el
-// documento sale con un importe cien veces menor. Se declara la forma que la pantalla
-// pinta, que además es la especificación de lo que hay que pedirle al backend.
-
-/** Emisor o cliente de la factura: los datos fiscales que van en la cabecera. */
-interface InvoiceParty {
-  name: string;
-  taxId: string;
-  address: string;
-  postalCode: string;
-  city: string;
-  country: string;
-}
-
-/** Una línea del documento. Los importes en céntimos, como todo el dinero del producto. */
-interface InvoiceLine {
-  id: string;
-  description: string;
-  quantity: number;
-  unitPriceCents: number;
-  vatRate: number;
-  subtotalCents: number;
-}
-
-/** El desglose del pie. Cuadra por contrato y aquí se demuestra. */
-interface InvoiceTotals {
-  subtotalCents: number;
-  vatCents: number;
-  withholdingRate: number;
-  withholdingCents: number;
-  totalCents: number;
-}
-
-/** Referencia a otra factura: la que ésta rectifica, o la que rectifica a ésta. */
-interface InvoiceReference {
-  id: string;
-  reference: string;
-}
-
-// Lo que el panel de detalle da por seguro va SIN `?`: la pantalla lee `detail.totals`
-// y `detail.issuer` directamente, así que declararlos opcionales sólo desplazaría el
-// problema a un `?.` en cada línea del documento. Opcional queda lo que de verdad puede
-// faltar (una factura sin enviar no tiene `sentAtUtc`).
-type BusinessInvoiceDetail = BusinessInvoice & {
-  lines: InvoiceLine[];
-  totals: InvoiceTotals;
-  issuer: InvoiceParty;
-  customer: InvoiceParty;
-  /** La factura que ésta rectifica, y la que rectifica a ésta. `null` en el caso normal. */
-  rectifies: InvoiceReference | null;
-  rectifiedBy: InvoiceReference | null;
-  items?: InvoiceLine[];
-  subtotalCents?: number;
-  taxPercent?: number;
-  taxCents?: number;
-  paymentMethod?: PaymentMethod;
-  paymentReference?: string;
-  notes?: string;
-  invoiceNumber?: string;
-  reference?: string;
-  sentAtUtc?: string | null;
-  paidAtUtc?: string | null;
-};
-
 type BillingDict = BusinessDict['billing'];
 
-const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft'];
+const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft', 'rectified'];
 
 /** Punto de estado. Sólo lo vencido es rojo: es lo único sobre lo que hay que actuar hoy. */
 const STATUS_DOT: Record<InvoiceStatus, string> = {
@@ -121,12 +51,14 @@ const STATUS_DOT: Record<InvoiceStatus, string> = {
   sent: 'var(--color-info)',
   paid: 'var(--color-success)',
   overdue: 'var(--color-danger)',
+  rectified: 'var(--color-text-faint)',
 };
 
 function statusLabel(status: InvoiceStatus, t: BillingDict): string {
   if (status === 'draft') return t.status_draft;
   if (status === 'sent') return t.status_sent;
   if (status === 'paid') return t.status_paid;
+  if (status === 'rectified') return t.status_rectified;
   return t.status_overdue;
 }
 
@@ -343,11 +275,7 @@ export function BillingView({
       {selectedInvoiceId !== null && (
         <InvoiceDrawer
           t={t}
-          // El contrato de props todavía declara el RESUMEN de factura (`BusinessInvoice`),
-          // porque el documento completo no tiene endpoint. El panel pinta el documento,
-          // así que la conversión se hace aquí, en un solo sitio y a la vista, en lugar de
-          // repartir `as any` por el cuerpo de la tabla.
-          detail={detail as BusinessInvoiceDetail | null}
+          detail={detail}
           loading={detailLoading}
           error={detailError}
           pendingAction={pendingAction}
@@ -448,9 +376,14 @@ function InvoiceRow({
     >
       <td className="px-4 py-2.5">
         <span className="flex flex-col">
-          <span className="font-mono font-medium text-[color:var(--color-text-strong)]">
-            {invoice.id}
+          <span className="font-mono text-xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
+            {invoice.reference}
           </span>
+          {invoice.kind === 'rectification' && (
+            <span className="text-3xs font-semibold uppercase text-[color:var(--color-text-faint)]">
+              {t.kind_rectification}
+            </span>
+          )}
         </span>
       </td>
       <td className="px-4 py-2.5 text-[13px] font-bold text-[color:var(--color-text-strong)]">
@@ -590,7 +523,8 @@ function InvoiceDocument({
   const canSend = detail.status === 'draft';
   const canCollect = detail.status === 'sent' || detail.status === 'overdue';
   const canDownload = detail.status !== 'draft';
-  const canRectify = detail.status !== 'draft';
+  const canRectify =
+    detail.status !== 'draft' && detail.kind === 'standard' && detail.rectifiedBy === null;
 
   return (
     <>
@@ -601,9 +535,6 @@ function InvoiceDocument({
           </span>
           <span className="flex items-center gap-2">
             <StatusChip status={detail.status} t={t} />
-            {detail.status === 'paid' && detail.paymentMethod && (
-              <p className="flex items-center gap-2">{methodLabel(detail.paymentMethod, t)}</p>
-            )}
             <span className="text-2xs text-[color:var(--color-label)]">{t.detail_hint}</span>
           </span>
         </div>
@@ -637,11 +568,6 @@ function InvoiceDocument({
 
         <div className="grid grid-cols-2 gap-4">
           <Party label={t.party_issuer} party={detail.issuer} t={t} />
-          <div className="flex flex-col gap-0.5 text-right">
-            <span className="text-xs text-[color:var(--color-text-faint)]">
-              {t.issued_on} {formatDate(detail.issuedAtUtc)}
-            </span>
-          </div>
           <Party label={t.party_customer} party={detail.customer} t={t} />
         </div>
 
@@ -650,11 +576,11 @@ function InvoiceDocument({
           <DateCell label={t.due_on} value={formatDate(detail.dueAtUtc)} />
           <DateCell
             label={t.sent_on}
-            value={detail.sentAtUtc ? formatDate(detail.sentAtUtc) : DASH}
+            value={detail.sentAtUtc === null ? DASH : formatDate(detail.sentAtUtc)}
           />
           <DateCell
             label={t.paid_on}
-            value={detail.paidAtUtc ? formatDate(detail.paidAtUtc) : DASH}
+            value={detail.paidAtUtc === null ? DASH : formatDate(detail.paidAtUtc)}
           />
         </dl>
 
@@ -680,7 +606,7 @@ function InvoiceDocument({
             </tr>
           </thead>
           <tbody>
-            {(detail.lines ?? []).map((line) => (
+            {detail.lines.map((line) => (
               <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
                 <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
                   {line.description}
@@ -723,14 +649,14 @@ function InvoiceDocument({
           </div>
         </dl>
 
-        {detail.paymentMethod && (
+        {detail.paymentMethod !== null && (
           <p className="mt-5 flex items-center gap-2 rounded-[10px] bg-[color:var(--color-surface-inset)] px-3 py-2 text-xs text-[color:var(--color-text-muted)]">
             <Wallet size={13} aria-hidden />
             <span className="font-semibold text-[color:var(--color-text-strong)]">
               {t.payment_method}
             </span>
             {`${methodLabel(detail.paymentMethod, t)}${
-              detail.paymentReference ? ` · ${detail.paymentReference}` : ''
+              detail.paymentReference === null ? '' : ` · ${detail.paymentReference}`
             }`}
           </p>
         )}

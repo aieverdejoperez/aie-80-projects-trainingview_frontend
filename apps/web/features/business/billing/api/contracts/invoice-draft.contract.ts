@@ -33,7 +33,7 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-import { BusinessInvoiceSchema } from './business-invoices.contract';
+import { BusinessInvoiceDetailSchema } from './business-invoices.contract';
 
 /**
  * Cada cuánto se cobra. Coincide con `BillingPeriod` del catálogo de servicios para que
@@ -107,5 +107,5 @@ export async function createInvoice(body: CreateInvoiceRequest) {
   const response = await apiClient
     .post('business/invoices', { json: CreateInvoiceRequestSchema.parse(body) })
     .json();
-  return BusinessInvoiceSchema.parse(response);
+  return BusinessInvoiceDetailSchema.parse(response);
 }
