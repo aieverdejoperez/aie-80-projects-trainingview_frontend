@@ -39,6 +39,7 @@ import { CannotSaveModal } from './cannot-save-modal';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
+import { SaveTemplateModal } from './save-template-modal';
 import { SeasonRoadmap } from './season-roadmap';
 import { UnsavedChangesModal } from './unsaved-changes-modal';
 import { VolumeTimeSheet } from './volume-time-sheet';
@@ -110,28 +111,32 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
     text: string;
   } | null>(null);
 
-  const saveAsTemplate = () => {
-    const name = window.prompt('Nombre de la plantilla', `${planning.name} · plantilla`);
-    if (name?.trim() && planning.id) {
-      createTemplate.mutate(
-        { planificationId: planning.id, name: name.trim() },
-        {
-          // Ni éxito ni error usan `window.alert`: un cuadro del sistema que hay que
-          // cerrar para seguir, encima de una pantalla que ya tiene su propia franja de
-          // estado. El aviso se pinta AHÍ y se va solo.
-          onSuccess: () => {
-            setSaveMenuOpen(false);
-            setTemplateFeedback({ kind: 'ok', text: 'Plantilla guardada' });
-          },
-          onError: (err) => {
-            setTemplateFeedback({
-              kind: 'error',
-              text: `No se pudo guardar la plantilla: ${err instanceof Error ? err.message : String(err)}`,
-            });
-          },
+  /** Abierto el diálogo que pide el nombre de la plantilla. */
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
+
+  const saveAsTemplate = (name: string) => {
+    if (!planning.id) return;
+    createTemplate.mutate(
+      { planificationId: planning.id, name },
+      {
+        // Ni éxito ni error usan `window.alert`: un cuadro del sistema que hay que
+        // cerrar para seguir, encima de una pantalla que ya tiene su propia franja de
+        // estado. El aviso se pinta AHÍ y se va solo.
+        onSuccess: () => {
+          setTemplateModalOpen(false);
+          setSaveMenuOpen(false);
+          setTemplateFeedback({ kind: 'ok', text: 'Plantilla guardada' });
         },
-      );
-    }
+        onError: (err) => {
+          // El diálogo se QUEDA abierto: el nombre que acaba de escribir sigue ahí para
+          // reintentar. Cerrarlo obligaría a escribirlo otra vez por un fallo de red.
+          setTemplateFeedback({
+            kind: 'error',
+            text: `No se pudo guardar la plantilla: ${err instanceof Error ? err.message : String(err)}`,
+          });
+        },
+      },
+    );
   };
 
   const hydratePlanning = usePlanningCreatorStore((s) => s.hydratePlanning);
@@ -416,6 +421,14 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         }}
       />
       <CannotSaveModal blocker={persistence.blocker} onDismiss={persistence.dismissBlocker} />
+      <SaveTemplateModal
+        open={templateModalOpen}
+        onOpenChange={setTemplateModalOpen}
+        defaultName={`${planning.name} · plantilla`}
+        planName={planning.name}
+        saving={createTemplate.isPending}
+        onConfirm={saveAsTemplate}
+      />
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
         {/* Controls row - Hidden if no plannings exist */}
         {plannings.length > 0 && (
@@ -502,7 +515,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                     <PopoverContent align="end" className="w-56 p-1.5">
                       <button
                         type="button"
-                        onClick={saveAsTemplate}
+                        onClick={() => setTemplateModalOpen(true)}
                         disabled={createTemplate.isPending}
                         className="flex w-full items-center gap-2 rounded-[var(--radius-md)] px-2.5 py-2 text-left text-sm text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-50"
                       >

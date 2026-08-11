@@ -687,6 +687,16 @@ export const Events = {
     category: 'analytics',
     description: 'User acknowledged the dialog explaining why the plan cannot be saved (R013).',
   },
+  // Guardar el plan como plantilla. La pareja mide si el nombre propuesto sirve: mucho
+  // cancelado significa que se abre el diálogo sin querer desde el menú de Guardar.
+  'planning.creator.save_template.cancel': {
+    category: 'analytics',
+    description: 'User dismissed the save-as-template dialog (R013).',
+  },
+  'planning.creator.save_template.confirm': {
+    category: 'analytics',
+    description: 'User saved the current plan as a reusable template (R013).',
+  },
   // Borrado de un nivel del editor de periodización (macro/meso/micro/día). Se mide la
   // pareja porque el diálogo enseña lo que se lleva por delante: si el ratio de cancelados
   // es alto, el aviso está evitando borrados que el `confirm()` del navegador dejaba pasar.
