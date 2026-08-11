@@ -2328,7 +2328,9 @@ export function SessionDetailSikuTab({
             />
             <div
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-              style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+              // Sin color del catálogo, NEUTRO. El respaldo era el token de ciclismo, que
+              // además de no existir disfrazaba de bici cualquier deporte sin color.
+              style={{ backgroundColor: sportColor || 'var(--color-text-faint)' }}
             >
               <SportGlyph name={sportName as SportGlyphName | undefined} size={18} />
             </div>

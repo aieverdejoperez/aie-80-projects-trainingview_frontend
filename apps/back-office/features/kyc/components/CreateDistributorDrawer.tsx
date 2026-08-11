@@ -43,7 +43,7 @@ export function CreateDistributorDrawer() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="primary" eventId={'kyc-create-distributor-drawer'}>
+        <Button variant="primary" eventId={'backoffice.kyc.distributor.create.open'}>
           Crear Fundación / ESAL
         </Button>
       </Dialog.Trigger>
@@ -93,7 +93,7 @@ export function CreateDistributorDrawer() {
                   onClick={handleReset}
                   variant="ghost"
                   className="w-full"
-                  eventId={'kyc-create-distributor-close'}
+                  eventId={'backoffice.kyc.distributor.create.close'}
                 >
                   Cerrar
                 </Button>
@@ -139,7 +139,7 @@ export function CreateDistributorDrawer() {
                     type="button"
                     variant="ghost"
                     onClick={handleReset}
-                    eventId={'kyc-create-distributor-cancel'}
+                    eventId={'backoffice.kyc.distributor.create.cancel'}
                   >
                     Cancelar
                   </Button>
@@ -147,7 +147,7 @@ export function CreateDistributorDrawer() {
                     type="submit"
                     variant="primary"
                     disabled={createMutation.isPending}
-                    eventId={'kyc-create-distributor-submit'}
+                    eventId={'backoffice.kyc.distributor.create.submit'}
                   >
                     {createMutation.isPending ? 'Creando...' : 'Crear y Generar Clave'}
                   </Button>

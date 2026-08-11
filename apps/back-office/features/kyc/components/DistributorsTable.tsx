@@ -73,7 +73,7 @@ export function DistributorsTable() {
                     onClick={() => {
                       window.location.href = `${ADMIN_ROUTES.kyc()}/${distributor.id}`;
                     }}
-                    eventId={'kyc-view-distributor-detail'}
+                    eventId={'backoffice.kyc.distributor.open'}
                   >
                     Ver detalle
                   </Button>

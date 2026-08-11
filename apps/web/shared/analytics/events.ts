@@ -886,35 +886,35 @@ export const Events = {
   // exactamente lo que esta unión existe para impedir: un `as any` en el id apaga la
   // comprobación y el evento acaba en analítica con un nombre que nadie ha declarado y
   // que no se puede consultar. Declarados aquí, el `as any` sobra.
-  'kyc-view-distributor-detail': {
+  'backoffice.kyc.distributor.open': {
     category: 'necessary',
     description: 'Operator opened a distributor KYC detail.',
   },
-  'kyc-create-distributor-drawer': {
+  'backoffice.kyc.distributor.create.open': {
     category: 'necessary',
     description: 'Operator opened the create-distributor drawer.',
   },
-  'kyc-create-distributor-submit': {
+  'backoffice.kyc.distributor.create.submit': {
     category: 'necessary',
     description: 'Operator submitted the create-distributor form.',
   },
-  'kyc-create-distributor-cancel': {
+  'backoffice.kyc.distributor.create.cancel': {
     category: 'necessary',
     description: 'Operator canceled the create-distributor form.',
   },
-  'kyc-create-distributor-close': {
+  'backoffice.kyc.distributor.create.close': {
     category: 'necessary',
     description: 'Operator closed the create-distributor drawer.',
   },
-  'kyc-csv-upload': {
+  'backoffice.kyc.users.csv_upload': {
     category: 'necessary',
     description: 'Operator uploaded a CSV of distributor users.',
   },
-  'kyc-invite-all-users': {
+  'backoffice.kyc.users.invite_all': {
     category: 'necessary',
     description: 'Operator invited every user of a distributor at once.',
   },
-  'kyc-invite-single-user': {
+  'backoffice.kyc.users.invite_one': {
     category: 'necessary',
     description: 'Operator invited one user of a distributor.',
   },

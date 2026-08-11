@@ -39,6 +39,7 @@
     "catalog:audit": "npm --prefix apps/web run catalog:audit",
     "routes:gen:check": "npm --prefix apps/web run routes:gen:check",
     "view-authoring:audit": "npm --prefix apps/web run view-authoring:audit",
+    "design-drift": "npm --prefix apps/web run design-drift",
     "route-slice:audit": "npm --prefix apps/web run route-slice:audit",
     "route-slice:audit:strict": "npm --prefix apps/web run route-slice:audit:strict",
     "registry:validate": "npm --prefix apps/web run registry:validate",
@@ -56,5 +57,8 @@
   },
   "overrides": {
     "fast-uri": "^3.1.4"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
   }
 }

@@ -78,7 +78,7 @@ export function CsvUploader({ distributorId }: { distributorId: string }) {
         variant="primary"
         onClick={() => fileInputRef.current?.click()}
         disabled={uploadMutation.isPending}
-        eventId={'kyc-csv-upload'}
+        eventId={'backoffice.kyc.users.csv_upload'}
       >
         {uploadMutation.isPending ? 'Subiendo...' : 'Subir CSV (Drag & Drop)'}
       </Button>

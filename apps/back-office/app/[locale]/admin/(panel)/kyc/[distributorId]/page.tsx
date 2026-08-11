@@ -64,7 +64,7 @@ export default function KycDistributorDetailPage() {
               variant="secondary"
               onClick={handleInviteAll}
               disabled={inviteAllMutation.isPending}
-              eventId={'kyc-invite-all-users'}
+              eventId={'backoffice.kyc.users.invite_all'}
             >
               {inviteAllMutation.isPending ? 'Enviando...' : 'Enviar invitaciones a Todos'}
             </Button>

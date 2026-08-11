@@ -715,9 +715,13 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor =
-    session.sportColor ||
-    (session.sport ? `var(--color-sport-${session.sport})` : 'var(--color-primary)');
+  // El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
+  // backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
+  // que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de
+  // deportes escrita a mano, y hay un test que la persigue (y que lee también los
+  // comentarios). Sin color del catálogo se cae al neutro del tema, que es honesto;
+  // inventar un token deja un `var()` vacío y el chip sin color.
+  const sportColor = session.sportColor || 'var(--color-text-faint)';
 
   return (
     <button

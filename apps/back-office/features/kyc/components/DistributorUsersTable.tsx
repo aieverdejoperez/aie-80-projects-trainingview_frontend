@@ -91,7 +91,7 @@ export function DistributorUsersTable({ distributorId }: { distributorId: string
                   className="h-7 px-2 text-[11px]"
                   onClick={() => handleInvite(user.userId)}
                   disabled={inviteSingleMutation.isPending}
-                  eventId={'kyc-invite-single-user'}
+                  eventId={'backoffice.kyc.users.invite_one'}
                 >
                   Enviar Invitación
                 </Button>
