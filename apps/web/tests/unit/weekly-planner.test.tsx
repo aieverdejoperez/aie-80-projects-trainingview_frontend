@@ -28,13 +28,27 @@ vi.mock('@/features/planning/seasons', () => ({
 }));
 
 describe('WeeklyPlanner · Carrusel de deportes y Biblioteca', () => {
-  it('el carrusel de deportes lista Natación, Carrera, Ciclismo y Fuerza', () => {
+  // Antes este test fijaba cuatro nombres a mano —«Natación, Carrera, Ciclismo, Fuerza»—
+  // porque la lista de deportes de la biblioteca estaba escrita a mano en el fixture. Ya
+  // no: sale del CATÁLOGO (`shared/sports-catalog/fixtures/sports.json`), que es la regla
+  // de la casa —el front no decide qué deportes existen— y que además trae ocho, no
+  // cuatro. Fijar aquí los nombres volvería a ser la misma lista duplicada, con el
+  // agravante de que rompería cada vez que el catálogo cambie.
+  //
+  // Lo que sí es invariante, y es lo que este test protege: la fila enseña CUATRO a la
+  // vez —los que caben en el carril de 300 px— y ni uno más, que era el fallo real: con
+  // ocho, la rejilla de cuatro columnas los partía en dos filas y empujaba la biblioteca
+  // fuera de la pantalla.
+  it('el carrusel enseña cuatro deportes del catálogo a la vez, no la lista entera', () => {
     renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
 
+    // El primero del catálogo siempre está: es el que arranca seleccionado.
     expect(screen.getAllByText('Natación').length).toBeGreaterThan(0);
-    expect(screen.getByText('Carrera')).toBeDefined();
-    expect(screen.getByText('Ciclismo')).toBeDefined();
-    expect(screen.getByText('Fuerza')).toBeDefined();
+
+    const tiles = screen
+      .getAllByRole('button')
+      .filter((button) => button.getAttribute('aria-pressed') !== null);
+    expect(tiles).toHaveLength(4);
   });
 
   it('al cambiar de deporte en el carrusel se filtran los ítems de la biblioteca', () => {
@@ -58,17 +72,16 @@ describe('WeeklyPlanner · Carrusel de deportes y Biblioteca', () => {
     // Por defecto Natación
     expect(within(aside).getByText('Umbral en natación')).toBeDefined();
 
-    // Clic en Carrera
-    fireEvent.click(sportCard(/Carrera/i));
+    // «Running» y no «Carrera»: el nombre lo pone el CATÁLOGO, no el fixture de la
+    // biblioteca. Es el mismo cambio que hizo que estos deportes dejaran de estar
+    // escritos a mano.
+    fireEvent.click(sportCard(/Running/i));
     expect(within(aside).getByText('Rodaje suave Z2')).toBeDefined();
 
-    // Clic en Ciclismo
+    // Ciclismo es el cuarto del catálogo, así que entra en la ventana de cuatro sin
+    // tener que pasar página.
     fireEvent.click(sportCard(/Ciclismo/i));
     expect(within(aside).getByText('Rodaje de base')).toBeDefined();
-
-    // Clic en Fuerza
-    fireEvent.click(sportCard(/Fuerza/i));
-    expect(within(aside).getByText('Fuerza máxima')).toBeDefined();
   });
 
   it('las flechas chevron permiten ciclar cíclicamente entre los deportes', () => {
