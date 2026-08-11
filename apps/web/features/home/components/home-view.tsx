@@ -57,9 +57,11 @@ export function HomeView(props: HomeViewProps) {
       <Hero {...props} dashboard={dashboard} />
       {dashboard.siku && <SikuBar {...props} />}
 
-      {/* KPIs — 5 tarjetas de 260 con gap 16 (Figma) */}
+      {/* KPIs. La rejilla también se aprieta —gap 16 → 8, y un peldaño más de columnas en
+          tabla— porque unas tarjetas la mitad de altas separadas por el hueco de antes
+          vuelven a ocupar lo mismo: el aire entre ellas pasaría a pesar más que ellas. */}
       {dashboard.stats.length > 0 && (
-        <section className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        <section className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {dashboard.stats.map((stat) => (
             <KpiCard key={stat.key} stat={stat} />
           ))}
@@ -370,24 +372,44 @@ function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
   );
 }
 
-// ─── KPI (260×140) ────────────────────────────────────────────────────────
+// ─── KPI ──────────────────────────────────────────────────────────────────
+//
+// COMPACTADA. Ocupaba ~140 px de alto por cinco tarjetas y en una pantalla estrecha, con
+// dos columnas, se comía la pantalla entera antes de llegar a nada accionable. Un KPI es
+// un dato de vistazo: no puede pedir el espacio de un widget.
+//
+// De dónde sale el alto que se ha quitado, en orden de lo que más sobraba:
+//
+//  1. **El filete decorativo tenía su propia fila.** Un `h-px` que sólo rellenaba el hueco
+//     entre el icono y el delta costaba una línea completa con sus dos huecos. Fuera: el
+//     icono, el rótulo y el delta caben en la MISMA fila, que además los relaciona.
+//  2. **El rótulo iba solo en otra fila.** Ahora va al lado del icono, que es lo que
+//     rotula.
+//  3. **Padding 18 → 10, y las cuatro filas separadas por `gap-2` → dos filas con
+//     `gap-1.5`.** El aire entre bloques que ya no existen no hace falta.
+//  4. **La cifra baja de `3xl` a `2xl`.** Sigue siendo lo más grande y lo primero que se
+//     lee; a 3xl competía con los títulos de sección, que están por encima en jerarquía.
+//
+// Lo que NO se toca: los cinco datos siguen estando —valor, unidad, tendencia, progreso y
+// pie—. Compactar no es esconder; si algo sobrara, se quita del contrato, no del CSS.
 
 function KpiCard({ stat }: { stat: HomeStat }) {
   const down = stat.deltaTone === 'down';
   return (
-    <Card className="flex flex-col justify-between gap-2 p-[18px]">
-      <div className="flex items-center gap-2">
+    <Card className="flex flex-col gap-1 p-2">
+      {/* Fila 1 · qué es, y cómo va */}
+      <div className="flex items-center gap-1.5">
         <Icon
           name={stat.icon ?? 'zap'}
-          size={16}
-          className="shrink-0 text-[color:var(--color-text-strong)]"
+          size={13}
+          className="shrink-0 text-[color:var(--color-label)]"
         />
-        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
+        <Micro className="min-w-0 flex-1 truncate">{stat.label}</Micro>
         {stat.delta && (
           // Verde de éxito, no lima: la lima es acción, no "va bien".
           <span
             className={cn(
-              'flex shrink-0 items-center gap-1 text-2xs font-bold',
+              'flex shrink-0 items-center gap-0.5 text-2xs font-bold',
               down ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-success)]',
             )}
           >
@@ -397,32 +419,39 @@ function KpiCard({ stat }: { stat: HomeStat }) {
         )}
       </div>
 
-      <Micro className="mt-1 block truncate">{stat.label}</Micro>
-
-      <span className="flex items-baseline gap-1.5">
+      {/* Fila 2 · el dato */}
+      <span className="flex items-baseline gap-1">
         <Text
           as="span"
-          size="3xl"
+          size="xl"
           weight="bold"
           tone="strong"
           family="display"
-          className="leading-none tracking-[-0.6px]"
+          className="leading-none tracking-[-0.3px]"
         >
           {stat.value}
         </Text>
         {stat.unit && (
-          <Text as="span" size="sm" className="text-[color:var(--color-label)]">
+          <Text as="span" size="xs" className="text-[color:var(--color-label)]">
             {stat.unit}
           </Text>
         )}
       </span>
 
-      <div className="mt-1 flex flex-col gap-1.5">
-        {typeof stat.progressPct === 'number' && <Bar pct={stat.progressPct} />}
-        {stat.caption && (
-          <span className="truncate text-2xs text-[color:var(--color-label)]">{stat.caption}</span>
-        )}
-      </div>
+      {/* Fila 3 · contra qué se compara. La barra baja a 3px: a 4 pesaba como un elemento
+          y aquí es una referencia, no un dato. */}
+      {(typeof stat.progressPct === 'number' || stat.caption) && (
+        <div className="flex flex-col gap-0.5">
+          {typeof stat.progressPct === 'number' && (
+            <Bar pct={stat.progressPct} className="h-[3px]" />
+          )}
+          {stat.caption && (
+            <span className="truncate text-2xs leading-[14px] text-[color:var(--color-label)]">
+              {stat.caption}
+            </span>
+          )}
+        </div>
+      )}
     </Card>
   );
 }
@@ -1519,9 +1548,11 @@ function HomeSkeleton() {
     <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
       <div className={cn(box, 'h-[47px]')} />
       <div className={cn(box, 'h-[55px]')} />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      {/* Mismo alto y misma rejilla que las tarjetas de verdad: un esqueleto de 140 px
+          delante de una tarjeta de 74 provoca un salto de layout al resolver la query. */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className={cn(box, 'h-[140px]')} />
+          <div key={i} className={cn(box, 'h-[74px]')} />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,898fr)_446fr]">
