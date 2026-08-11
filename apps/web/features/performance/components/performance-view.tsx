@@ -1769,14 +1769,14 @@ function AchievementsTab() {
           <HeroFigure
             value={String(STREAK_DAYS)}
             unit={dict.streak_days_unit}
-            label="Racha"
-            foot={`Mejor · ${STREAK_BEST} días`}
+            label={dict.streak_label}
+            foot={`${dict.streak_best} · ${STREAK_BEST} ${dict.streak_days_unit}`}
           />
           <HeroFigure
             value={String(unlocked.length)}
             unit={`/ ${MOCK_ACHIEVEMENTS.length}`}
-            label="Insignias"
-            foot={`${pending.length} por conseguir`}
+            label={dict.badges_label}
+            foot={`${pending.length} ${dict.badges_pending}`}
           />
         </div>
       </section>

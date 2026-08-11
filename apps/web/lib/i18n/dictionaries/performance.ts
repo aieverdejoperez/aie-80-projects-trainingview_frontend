@@ -27,6 +27,11 @@ export type PerformanceDict = {
   profile_default_badge: string;
   level_veteran_athlete: string;
   streak_days_unit: string;
+  /** Cifras del hero de Logros: la racha y cuántas insignias llevas. */
+  streak_label: string;
+  streak_best: string;
+  badges_label: string;
+  badges_pending: string;
   // ── Panel de zonas (Figma 19742:38) ───────────────────────────────────────
   // Estados de carga y error
   zones_sport_profile_label: string;
@@ -99,6 +104,10 @@ const es: PerformanceDict = {
   profile_default_badge: 'Defecto',
   level_veteran_athlete: '· Atleta veterano',
   streak_days_unit: 'días',
+  streak_label: 'Racha',
+  streak_best: 'Mejor',
+  badges_label: 'Insignias',
+  badges_pending: 'por conseguir',
   zones_sport_profile_label: 'Perfil deportivo',
   zones_loading: 'Cargando tus zonas…',
   zones_empty: 'Este deporte todavía no tiene zonas configuradas.',
