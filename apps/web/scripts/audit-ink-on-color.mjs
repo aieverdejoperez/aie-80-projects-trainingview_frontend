@@ -52,6 +52,19 @@ const SCAN_DIRS = ['features', 'components', 'shared/ui', 'app'];
  * la tinta del tema está mal siempre.
  */
 const COLOR_BG = String.raw`bg-\[color:var\(--color-(?:primary|accent|zone-[1-5])\)\](?![/\d])`;
+
+/**
+ * Fondos SEMÁNTICOS claros: `--color-danger-soft` y sus tres hermanos. Van aparte porque
+ * el fallo es el mismo pero la tinta buena es otra: aquí no toca el negro invariante sino
+ * el `-strong` de su propia familia (rojo oscuro sobre rosa claro), que es el patrón que
+ * ya usaban `alert.tsx` y `pill.tsx`.
+ *
+ * Y entran en el guard por lo mismo que las zonas: pese a llamarse `-soft`, estos CUATRO
+ * son invariantes —el aviso de peligro es rojo en los 19 temas— mientras `--color-text-*`
+ * se vuelve blanco en los oscuros. No confundir con los `-soft` de MARCA, que sí se
+ * reinyectan y por eso siguen fuera.
+ */
+const SEMANTIC_BG = String.raw`bg-\[(?:color:)?var\(--color-(?:danger|warn|success|info)-soft\)\](?![/\d])`;
 /** Tinta del TEMA: se invierte con el tema, así que no vale encima de un color. */
 const THEME_INK = String.raw`text-\[color:var\(--color-text[a-z-]*\)\]`;
 /** Tinta de MARCA: es el mismo color del que sale el fondo. */
@@ -98,6 +111,14 @@ const RULES = [
     test: (classes) => {
       const base = stripHover(classes);
       return new RegExp(COLOR_BG).test(base) && new RegExp(BRAND_INK).test(base);
+    },
+  },
+  {
+    id: 'tinta-del-tema-sobre-fondo-semantico',
+    fix: 'Sobre `--color-danger-soft` (y warn/success/info) escribe con su `-strong`: los cuatro fondos son invariantes y la tinta del tema se vuelve blanca en los temas oscuros.',
+    test: (classes) => {
+      const base = stripHover(classes);
+      return new RegExp(SEMANTIC_BG).test(base) && new RegExp(THEME_INK).test(base);
     },
   },
   {

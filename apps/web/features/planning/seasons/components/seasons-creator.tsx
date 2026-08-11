@@ -35,6 +35,7 @@ import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { usePlanningPersistence } from '../use-planning-persistence';
+import { CannotSaveModal } from './cannot-save-modal';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
@@ -414,6 +415,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
           if (target) activatePlanMutation.mutate(target);
         }}
       />
+      <CannotSaveModal blocker={persistence.blocker} onDismiss={persistence.dismissBlocker} />
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
         {/* Controls row - Hidden if no plannings exist */}
         {plannings.length > 0 && (

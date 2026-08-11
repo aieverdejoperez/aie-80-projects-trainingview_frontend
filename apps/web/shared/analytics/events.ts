@@ -679,6 +679,14 @@ export const Events = {
     category: 'analytics',
     description: 'User saved from the unsaved-changes dialog and continued (R013).',
   },
+  // Guardado abortado porque el plan todavía no es válido (sesiones sin modalidad, o
+  // ciclos fuera del rango de la temporada). Cuánto se dispara mide un fallo de la
+  // pantalla anterior: si sale mucho, es que crear una sesión sin modalidad es demasiado
+  // fácil y hay que resolverlo ahí, no en el aviso.
+  'planning.creator.save_blocked.dismiss': {
+    category: 'analytics',
+    description: 'User acknowledged the dialog explaining why the plan cannot be saved (R013).',
+  },
   // Borrado de un nivel del editor de periodización (macro/meso/micro/día). Se mide la
   // pareja porque el diálogo enseña lo que se lleva por delante: si el ratio de cancelados
   // es alto, el aviso está evitando borrados que el `confirm()` del navegador dejaba pasar.

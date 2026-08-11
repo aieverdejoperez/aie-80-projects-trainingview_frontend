@@ -68,6 +68,17 @@
   --color-success-soft: oklch(95.5% 0.04 150);
   --color-info-soft: oklch(96% 0.033 237);
 
+  /* TINTA de esos fondos. Existe por la misma razón que --color-on-primary: los `-soft`
+     de arriba son INVARIANTES —el mismo tono claro en los 19 temas— mientras que
+     --color-text-strong se vuelve BLANCO en los cuatro temas oscuros. Escribir con la
+     tinta del tema sobre uno de estos fondos da texto invisible justo en el aviso que
+     más importa leer. Sólo existía --color-danger-strong (en brand-tokens.css); las
+     otras tres faltaban, así que un aviso de warn/success/info no tenía con qué
+     escribirse. */
+  --color-warn-strong: oklch(45% 0.115 70);
+  --color-success-strong: oklch(43% 0.13 150);
+  --color-info-strong: oklch(45% 0.12 237);
+
   /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
