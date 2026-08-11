@@ -71,6 +71,12 @@ export function ProgrammingView(props: ProgrammingViewProps) {
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
 
+  // Mismo criterio que Calendario: el panel de la derecha existe cuando hay un día
+  // abierto (o cargándolo) o una actividad cuya visibilidad se está tocando.
+  const showDayPanel = Boolean(
+    dayDetail || dayLoading || (selectedActivityId && onChangeActivityVisibility),
+  );
+
   return (
     <div
       data-page-id="PAGE-R011.C001-Calendar"
@@ -93,8 +99,14 @@ export function ProgrammingView(props: ProgrammingViewProps) {
         </div>
       ) : (
         <div className="flex flex-col gap-6 w-full">
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+          {/* Dos columnas SÓLO con un día abierto: si no, el mes ocupa el ancho entero en
+              vez de reservar 380 px para una tarjeta que sólo dice «selecciona un día». */}
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-6 items-start w-full',
+              showDayPanel && 'lg:grid-cols-[1fr_380px]',
+            )}
+          >
             {/* Columna izquierda: Grid de mes */}
             <div className="flex flex-col gap-6 w-full">
               {apiSync === 'loading' ? (
@@ -115,8 +127,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               )}
             </div>
 
-            {/* Columna derecha: Sidebar de detalle del día */}
-            <div className="flex flex-col gap-4 w-full">
+            {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
+            <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
               <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
@@ -143,10 +155,12 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   onChange={onChangeActivityVisibility}
                 />
               ) : null}
-              <div className="text-right px-1">
-                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
-              </div>
             </div>
+          </div>
+
+          {/* Fuera del panel del día: el estado de sincronización es de la pantalla. */}
+          <div className="text-right px-1">
+            <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
           </div>
         </div>
       )}
@@ -479,6 +493,8 @@ export function DayDetail({
   onSelectActivity?: (activityId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
+  // Mismo criterio que en Calendario: cargando se dice, «sin día elegido» no se pinta.
+  if (!loading && !detail) return null;
   if (loading || !detail) {
     return (
       <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">

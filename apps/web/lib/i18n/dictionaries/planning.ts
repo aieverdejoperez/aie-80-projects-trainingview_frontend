@@ -48,6 +48,8 @@ export type PlanningDict = {
     load_baja: string;
     day_loading: string;
     day_empty: string;
+    /** Cerrar el panel del día y devolver el ancho al calendario. */
+    day_hide: string;
     rest: string;
     day_sessions: string;
     day_no_sessions: string;
@@ -704,6 +706,7 @@ const es: PlanningDict = {
     load_baja: 'baja',
     day_loading: 'Cargando el detalle del día…',
     day_empty: 'Selecciona un día para ver su detalle.',
+    day_hide: 'Ocultar',
     rest: 'Descanso',
     day_sessions: 'Sesiones',
     day_no_sessions: 'Sin sesiones este día.',

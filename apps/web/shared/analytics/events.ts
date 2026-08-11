@@ -664,6 +664,10 @@ export const Events = {
     category: 'analytics',
     description: 'User created a new calendar (multi-calendar CRUD).',
   },
+  'planning.calendar.day.close': {
+    category: 'analytics',
+    description: 'User closed the day detail panel of the calendar (R011).',
+  },
   'planning.calendar.prev_calendar': {
     category: 'analytics',
     description: 'User stepped to the previous calendar via the season selector.',

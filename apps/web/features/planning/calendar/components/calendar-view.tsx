@@ -65,9 +65,17 @@ export function CalendarView(props: CalendarViewProps) {
     activityVisibilityChanging,
     activityVisibilityError,
     onChangeActivityVisibility,
+    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
+
+  // El panel de la derecha existe cuando hay un día abierto (o cargándolo), o cuando hay
+  // una actividad seleccionada cuya visibilidad se está tocando. En cualquier otro caso
+  // no se pinta: ni panel vacío ni columna reservada.
+  const showDayPanel = Boolean(
+    dayDetail || dayLoading || (selectedActivityId && onChangeActivityVisibility),
+  );
 
   return (
     <div
@@ -91,8 +99,19 @@ export function CalendarView(props: CalendarViewProps) {
         </div>
       ) : (
         <div className="flex flex-col gap-6 w-full">
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
+          {/* Layout de dos columnas SÓLO cuando hay un día abierto.
+              Sin día elegido no se pinta una tarjeta vacía diciendo «selecciona un día»:
+              esa frase no informa de nada —ya se sabe que hay que pulsar un día— y ocupa
+              380 px permanentes que el mes puede usar. Y tampoco se rellena el hueco con
+              un resumen de temporada: esa barra repetía cifras que ya cuenta Rendimiento
+              y las contaba peor (distancia y carga media a 0 porque nadie las produce).
+              El panel aparece AL PULSAR y el calendario recupera el ancho al cerrarlo. */}
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-6 items-start w-full',
+              showDayPanel && 'lg:grid-cols-[1fr_380px]',
+            )}
+          >
             {/* Columna izquierda: Grid de mes */}
             <div className="flex flex-col gap-6 w-full">
               {apiSync === 'loading' ? (
@@ -113,14 +132,14 @@ export function CalendarView(props: CalendarViewProps) {
               )}
             </div>
 
-            {/* Columna derecha: Sidebar de detalle del día.
-                Sin día elegido NO se rellena el hueco con un resumen de temporada: esa
-                barra —volumen, distancia, sesiones, carga media y reparto por deporte—
-                se retira. Repetía cifras que ya cuenta Rendimiento, y las contaba peor
-                (distancia a 0 y carga media a 0 porque nadie las produce). Un hueco
-                vacío es más honesto que un panel con ceros. */}
-            <div className="flex flex-col gap-4 w-full">
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+            {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
+            <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
+              <DayDetail
+                detail={dayDetail}
+                loading={dayLoading}
+                onOpenSession={onOpenSession}
+                onCloseDayDetail={onCloseDayDetail}
+              />
               {selectedActivityId && onChangeActivityVisibility ? (
                 <ActivityVisibilityControl
                   visibility={activityVisibility}
@@ -146,10 +165,13 @@ export function CalendarView(props: CalendarViewProps) {
                   onChange={onChangeActivityVisibility}
                 />
               ) : null}
-              <div className="text-right px-1">
-                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
-              </div>
             </div>
+          </div>
+
+          {/* El estado de sincronización vive FUERA del panel del día: es de la pantalla
+              entera, y colgado del panel desaparecía en cuanto se cerraba el detalle. */}
+          <div className="text-right px-1">
+            <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
           </div>
         </div>
       )}
@@ -518,22 +540,30 @@ export function DayDetail({
   loading,
   onOpenSession,
   onSelectActivity,
+  onCloseDayDetail,
 }: {
   detail: CalendarDayDetailVM | null;
   loading: boolean;
+  /** Cierra el panel y devuelve el ancho al calendario. */
+  onCloseDayDetail?: () => void;
   onOpenSession: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
-  if (loading || !detail) {
+  // Cargando SÍ se dice —hay un día pedido y aún no ha llegado—, pero «sin día elegido»
+  // NO se pinta: una tarjeta que sólo dice «selecciona un día» no informa de nada que el
+  // usuario no sepa ya, y se quedaba fija ocupando la columna entera. El contenedor de
+  // esta columna ya decide si existe.
+  if (loading) {
     return (
       <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
         <Text tone="muted" className="text-sm">
-          {loading ? t.day_loading : t.day_empty}
+          {t.day_loading}
         </Text>
       </Card>
     );
   }
+  if (!detail) return null;
 
   return (
     <>
@@ -570,6 +600,21 @@ export function DayDetail({
           >
             {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
           </span>
+          {/* CERRAR el panel. Si el detalle sólo aparece al pulsar un día, tiene que
+              haber forma de dejar de verlo sin recargar; sin esto, una vez abierto el
+              calendario se queda en 1fr para siempre. */}
+          {onCloseDayDetail && (
+            <Button
+              eventId="planning.calendar.day.close"
+              variant="ghost"
+              size="sm"
+              onClick={onCloseDayDetail}
+              className="shrink-0 gap-1.5 px-2"
+            >
+              <Icon name="close" size={13} aria-hidden />
+              {t.day_hide}
+            </Button>
+          )}
         </div>
 
         {/* SESIONES (Figma 18609-33134) */}

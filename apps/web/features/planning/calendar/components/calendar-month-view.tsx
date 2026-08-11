@@ -45,6 +45,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
     onExpandDay,
     onCreate,
     onMoveEvent,
+    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -54,7 +55,9 @@ export function CalendarMonthView(props: CalendarViewProps) {
     month: t.tab_month,
   };
 
-  const [showSidebar, setShowSidebar] = useState(true);
+  // El panel no tiene interruptor propio: existe cuando hay un día abierto. Antes era un
+  // `useState(true)`, así que se abría solo al entrar y enseñaba una tarjeta vacía.
+  const showSidebar = Boolean(dayDetail || dayLoading);
 
   return (
     <div
@@ -85,19 +88,6 @@ export function CalendarMonthView(props: CalendarViewProps) {
         >
           {/* Month Grid */}
           <div className="flex flex-col w-full gap-4 relative">
-            {!showSidebar && (
-              <div className="absolute -top-12 right-0 hidden lg:block">
-                <Button
-                  eventId="planning.calendar.create"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setShowSidebar(true)}
-                  className="bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-muted)]"
-                >
-                  Ver panel
-                </Button>
-              </div>
-            )}
             <div className="grid grid-cols-7 gap-4 px-1">
               {monthGrid.weekdayLabels.map((label, i) => (
                 <Text
@@ -132,21 +122,21 @@ export function CalendarMonthView(props: CalendarViewProps) {
             )}
           </div>
 
-          {/* Sidebar */}
+          {/* Panel del día. Se abre AL PULSAR un día y se cierra desde su propia cabecera
+              («Ocultar»), igual que en la vista de calendario. Antes tenía un interruptor
+              propio —«Ver panel» / «Ocultar panel», con copy escrita a mano y el eventId
+              de crear sesión— que decidía por su cuenta si el panel estaba: se abría solo
+              al entrar, aunque no hubiera ningún día elegido, y enseñaba una tarjeta que
+              sólo decía «selecciona un día». Dos mandos para lo mismo, y ninguno era el
+              que el usuario había tocado. */}
           {showSidebar && (
             <div className="flex flex-col gap-4 w-full">
-              <div className="hidden lg:flex justify-end -mb-2">
-                <Button
-                  eventId="planning.calendar.create"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowSidebar(false)}
-                  className="h-8 px-2 text-xs text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]"
-                >
-                  Ocultar panel
-                </Button>
-              </div>
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
+              <DayDetail
+                detail={dayDetail}
+                loading={dayLoading}
+                onOpenSession={onOpenSession}
+                onCloseDayDetail={onCloseDayDetail}
+              />
               {/* Botón Añadir Sesión (Extra for month view) */}
               <Button
                 eventId="planning.calendar.create"
