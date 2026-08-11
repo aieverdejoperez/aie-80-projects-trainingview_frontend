@@ -20,11 +20,18 @@ import { AccessToggle } from './invite-coach-modal';
 
 export interface CoachAccessModalProps {
   coach: Coach | null;
+  /**
+   * QUÉ CONCESIÓN se está editando. Es obligatorio y no puede deducirse: una persona
+   * puede tener acceso a todo tu entrenamiento Y a una temporada suelta con permisos
+   * distintos, y guardar «lo que ve» sin decir dónde es exactamente el error que hacía
+   * que esta pantalla mintiera.
+   */
+  grantId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   submitting: boolean;
   submitError: boolean;
-  onSubmit: (coachId: string, access: CoachAccess) => void;
+  onSubmit: (coachId: string, grantId: string, access: CoachAccess) => void;
 }
 
 function interpolate(template: string, values: Record<string, string>): string {
@@ -35,6 +42,7 @@ function interpolate(template: string, values: Record<string, string>): string {
 
 export function CoachAccessModal({
   coach,
+  grantId,
   open,
   onOpenChange,
   submitting,
@@ -43,15 +51,22 @@ export function CoachAccessModal({
 }: CoachAccessModalProps) {
   const t = useDict(PLANNING_DICTIONARIES).my_coaches;
   const tm = t.access_modal;
-  const [access, setAccess] = useState<CoachAccess | null>(coach?.access ?? null);
+  const grant = coach?.grants.find((g) => g.id === grantId) ?? null;
+  const [access, setAccess] = useState<CoachAccess | null>(grant?.access ?? null);
 
-  // Se resincroniza al abrir con OTRO coach: si no, el segundo modal enseñaría los
-  // permisos del primero y se guardarían sobre quien no toca.
+  // Se resincroniza al abrir con OTRA concesión: si no, el segundo modal enseñaría los
+  // permisos del primero y se guardarían sobre quien no toca. La dependencia es
+  // `grant`, no `coach`: cambiar de temporada dentro de la misma persona también tiene
+  // que recargar los interruptores.
   useEffect(() => {
-    if (open && coach) setAccess({ ...coach.access });
-  }, [open, coach]);
+    if (open && grant) setAccess({ ...grant.access });
+  }, [open, grant]);
 
-  if (!coach || !access) return null;
+  if (!coach || !grant || !access) return null;
+
+  /** SOBRE QUÉ alcanza lo que se está editando. Va en el subtítulo, junto a la frase. */
+  const scopeName =
+    grant.target.kind === 'coaching' ? t.scope_all : (grant.target.seasonName ?? t.scope_all);
 
   const rows: Array<{ key: keyof CoachAccess; label: string; hint: string }> = [
     { key: 'plan', label: t.access_plan, hint: tm.hint_plan },
@@ -82,6 +97,25 @@ export function CoachAccessModal({
                 {tm.subtitle}
               </Text>
             </Dialog.Description>
+            {/* EL ÁMBITO, DESTACADO. Sin esta línea los cuatro interruptores parecen
+                globales y se retira de menos —o de más— creyendo lo contrario. */}
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2 rounded-[var(--radius-md)] bg-[color:var(--color-surface-inset)] px-3 py-2">
+              <Text
+                as="span"
+                size="xs"
+                weight="semibold"
+                tone="faint"
+                className="uppercase tracking-wide"
+              >
+                {tm.scope_label}
+              </Text>
+              <Text as="span" size="sm" weight="semibold" tone="strong">
+                {scopeName}
+              </Text>
+              <Text as="span" size="xs" tone="faint">
+                {grant.target.kind === 'coaching' ? tm.scope_all_hint : tm.scope_season_hint}
+              </Text>
+            </div>
           </div>
 
           <div className="flex flex-col gap-2 overflow-y-auto px-6 py-5">
@@ -129,7 +163,7 @@ export function CoachAccessModal({
               type="button"
               size="md"
               loading={submitting}
-              onClick={() => onSubmit(coach.id, access)}
+              onClick={() => onSubmit(coach.id, grant.id, access)}
             >
               {submitting ? tm.submitting : tm.submit}
             </Button>

@@ -6,7 +6,7 @@
 //   POST   planning/my-coaches/invitations
 //   POST   planning/my-coaches/invitations/:id/resend
 //   POST   planning/my-coaches/requests/:id/decision
-//   PATCH  planning/my-coaches/:id/access
+//   PATCH  planning/my-coaches/:id/grants/:grantId
 //   DELETE planning/my-coaches/:id
 //
 // EL MOCK GUARDA ESTADO (`state`, en memoria de la pestaña). No es un capricho: una
@@ -55,7 +55,14 @@ type RequestFx = (typeof myCoachesFx)['requests'][number];
 
 /** Estado mutable de la pestaña. Parte del fixture y lo modifican las mutaciones. */
 const state = {
-  coaches: myCoachesFx.coaches.map((c) => ({ ...c, access: { ...c.access } })) as CoachFx[],
+  // Las concesiones se clonan HASTA EL FONDO. Con un `[...grants]` el array sería nuevo
+  // pero cada concesión seguiría siendo la del fixture importado, así que retirar un
+  // permiso mutaría el módulo JSON y el estado inicial dejaría de ser reproducible entre
+  // recargas del mock.
+  coaches: myCoachesFx.coaches.map((c) => ({
+    ...c,
+    grants: c.grants.map((g) => ({ ...g, target: { ...g.target }, access: { ...g.access } })),
+  })) as CoachFx[],
   requests: myCoachesFx.requests.map((r) => ({ ...r })) as RequestFx[],
 };
 
@@ -111,14 +118,20 @@ export const myCoachesHandlers = [
       professionalKind: body.professionalKind,
       role: null,
       relationship: 'invited',
-      access: body.access,
+      // Invitar CREA UNA CONCESIÓN, y el ámbito entra dentro de ella. Es la parte que el
+      // modelo viejo no sabía representar: guardaba los permisos por un lado y el destino
+      // por otro, así que «Plan: sí» no decía el plan de qué.
+      grants: [
+        {
+          id: `grant-invited-${state.coaches.length + 1}`,
+          target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
+          access: body.access,
+        },
+      ],
       sessionsPlanned: 0,
       invitedAtUtc: new Date().toISOString(),
       expiresAtUtc: inDays(14),
       email: body.email,
-      // El destino VIAJA DE VUELTA: la fila de la invitación pendiente tiene que poder
-      // decir a qué se invitó, que es lo que antes no quedaba registrado en ningún sitio.
-      target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
     } as unknown as CoachFx;
     state.coaches = [...state.coaches, invited];
     return HttpResponse.json(serializeCoach(invited), { status: 201 });
@@ -163,12 +176,23 @@ export const myCoachesHandlers = [
         // Antes estaba escrito a mano aquí (`{plan, activities}` fijo), así que aceptar
         // concedía algo que nadie había declarado ni podía ver antes de pulsar. Ahora
         // sale de `requestedScopes`, que es lo que la pantalla enseña junto al botón.
-        access: {
-          plan: (found.requestedScopes ?? []).includes('plan'),
-          activities: (found.requestedScopes ?? []).includes('activities'),
-          health: (found.requestedScopes ?? []).includes('health'),
-          metrics: (found.requestedScopes ?? []).includes('metrics'),
-        },
+        //
+        // El ámbito es `coaching`: una solicitud entrante no nombra temporada —el coach
+        // que la manda no conoce tus temporadas— así que pide todo tu entrenamiento. Eso
+        // es precisamente lo que la pantalla tiene que poder DECIR antes de aceptar, en
+        // vez de esconderlo detrás de cuatro booleanos sin ámbito.
+        grants: [
+          {
+            id: `grant-${found.id}`,
+            target: { kind: 'coaching', seasonId: null, seasonName: null },
+            access: {
+              plan: (found.requestedScopes ?? []).includes('plan'),
+              activities: (found.requestedScopes ?? []).includes('activities'),
+              health: (found.requestedScopes ?? []).includes('health'),
+              metrics: (found.requestedScopes ?? []).includes('metrics'),
+            },
+          },
+        ],
         sessionsPlanned: 0,
         since: new Date().toISOString(),
       } as unknown as CoachFx;
@@ -181,11 +205,20 @@ export const myCoachesHandlers = [
     },
   ),
 
-  // PATCH planning/my-coaches/:id/access → permisos actualizados.
-  http.patch(`${API}/planning/my-coaches/:coachId/access`, async ({ params, request }) => {
+  // PATCH planning/my-coaches/:coachId/grants/:grantId → permisos de ESA concesión.
+  //
+  // La ruta lleva el `grantId` porque el permiso tiene ámbito: retirar «Plan» a Marc en
+  // la temporada de triatlón no puede tocar lo que ve en la de invierno. Con la ruta
+  // vieja —`/:coachId/access`— eso no se podía ni expresar, y el mock que la servía daba
+  // por buena una pantalla que mentía.
+  http.patch(`${API}/planning/my-coaches/:coachId/grants/:grantId`, async ({ params, request }) => {
     const coach = state.coaches.find((c) => c.id === params.coachId);
     if (!coach) return new HttpResponse(null, { status: 404 });
-    coach.access = (await request.json()) as CoachAccess;
+    const grant = coach.grants.find((g) => g.id === params.grantId);
+    // 404 y no 400: una concesión que no es de este coach no existe PARA ESTE COACH,
+    // y contestar otra cosa filtraría que ese id existe en algún sitio.
+    if (!grant) return new HttpResponse(null, { status: 404 });
+    grant.access = (await request.json()) as CoachAccess;
     return HttpResponse.json(serializeCoach(coach));
   }),
 
@@ -197,11 +230,13 @@ export const myCoachesHandlers = [
       // Una invitación cancelada desaparece: nunca llegó a ser una relación.
       state.coaches = state.coaches.filter((c) => c.id !== coach.id);
     } else {
-      // Una relación terminada se CONSERVA como pasada, con el acceso ya retirado.
+      // Una relación terminada se CONSERVA como pasada, y sus concesiones se RETIRAN
+      // enteras: la lista vacía es lo que significa "ya no ve nada", sin dejar cuatro
+      // booleanos en false que se pudieran volver a encender por descuido.
       Object.assign(coach, {
         relationship: 'past',
         endedAtUtc: new Date().toISOString(),
-        access: { plan: false, activities: false, health: false, metrics: false },
+        grants: [],
       });
     }
     return new HttpResponse(null, { status: 204 });

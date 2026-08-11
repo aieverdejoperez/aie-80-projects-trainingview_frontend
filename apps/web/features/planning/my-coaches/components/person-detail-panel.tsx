@@ -103,8 +103,15 @@ function actionLabel(action: AuthoredAction, t: Dict): string {
  * concedido el ámbito sensible. El día que la entrada lleve `scope`, esto se sustituye
  * por la comprobación de verdad y la ficha no cambia.
  */
-function isHealthRead(entry: AuthoredChange, access: Coach['access']): boolean {
-  return entry.action === 'access.read' && entry.seasonId === null && access.health;
+function isHealthRead(entry: AuthoredChange, coach: Coach): boolean {
+  // `some` sobre las concesiones: da igual por cuál de ellas tenga la salud concedida —
+  // basta una para que la lectura pueda ser de salud. La comprobación buena, cuando la
+  // entrada lleve `scope`, mirará la concesión concreta.
+  return (
+    entry.action === 'access.read' &&
+    entry.seasonId === null &&
+    coach.grants.some((grant) => grant.access.health)
+  );
 }
 
 export function PersonDetailPanel({
@@ -136,17 +143,21 @@ export function PersonDetailPanel({
       : null,
   ].filter(Boolean) as string[];
 
-  // A qué te toca. Sin `target` no se inventa nada: se dice que nadie lo declaró, que es
-  // exactamente lo que significa que falte (misma sección incómoda de la lista).
-  const scope =
-    coach.target?.kind === 'season'
-      ? {
-          title: coach.target.seasonName ?? coach.target.seasonId ?? t.scope_undeclared,
-          hint: p.scope_season_hint,
-        }
-      : coach.target?.kind === 'coaching'
-        ? { title: t.scope_all, hint: t.scope_all_hint }
-        : { title: t.scope_undeclared, hint: t.scope_undeclared_hint };
+  // A QUÉ te toca: UNA LÍNEA POR CONCESIÓN. Antes era una sola —el coach tenía un único
+  // `target`— y eso obligaba a callar el resto de temporadas en las que esa persona entra.
+  // Sin concesiones no se inventa nada: se dice que no alcanza a ninguna, que es
+  // exactamente lo que significa la lista vacía.
+  const scopes =
+    coach.grants.length > 0
+      ? coach.grants.map((grant) => ({
+          key: grant.id,
+          title:
+            grant.target.kind === 'season'
+              ? (grant.target.seasonName ?? grant.target.seasonId ?? t.scope_undeclared)
+              : t.scope_all,
+          hint: grant.target.kind === 'season' ? p.scope_season_hint : t.scope_all_hint,
+        }))
+      : [{ key: 'none', title: t.scope_undeclared, hint: t.scope_undeclared_hint }];
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -202,19 +213,19 @@ export function PersonDetailPanel({
               )}
             </section>
 
-            {/* 2 · QUÉ VE DE TI — el mismo bloque que la fila, sin una segunda versión
-                de la verdad: lo concedido en negro, lo retirado tachado. */}
-            <AccessRow access={coach.access} t={t} />
-
-            {/* 3 · SOBRE QUÉ TEMPORADAS */}
-            <section className="flex flex-col gap-1">
+            {/* 2 · QUÉ VE DE TI Y SOBRE QUÉ — un solo bloque.
+                Eran dos —los permisos por un lado, la temporada por otro— y esa
+                separación ERA el error: cuatro permisos enseñados lejos de su ámbito se
+                leen como universales. Ahora cada línea dice «en esto, ve esto», que es la
+                única forma de que la frase sea verdad. */}
+            <section className="flex flex-col gap-1.5">
               <BlockTitle>{p.scope_title}</BlockTitle>
-              <Text as="p" size="sm" weight="semibold" tone="strong">
-                {scope.title}
-              </Text>
-              <Text as="p" size="xs" tone="faint">
-                {scope.hint}
-              </Text>
+              <AccessRow grants={coach.grants} t={t} />
+              {scopes.map((scope) => (
+                <Text key={scope.key} as="p" size="xs" tone="faint">
+                  {scope.title} — {scope.hint}
+                </Text>
+              ))}
             </section>
 
             {/* 4 · QUÉ HA HECHO */}
@@ -251,7 +262,7 @@ export function PersonDetailPanel({
                       <li key={entry.id}>
                         <ActivityRow
                           entry={entry}
-                          health={isHealthRead(entry, coach.access)}
+                          health={isHealthRead(entry, coach)}
                           t={t}
                           now={now}
                         />

@@ -258,9 +258,29 @@ export type PlanningDict = {
       no: string;
       pending: string;
       row_pending: string;
-      /** Etiqueta accesible de la casilla: dice a QUIÉN se le retira QUÉ. */
+      /**
+       * Etiqueta accesible de la casilla: dice a QUIÉN se le retira QUÉ Y DÓNDE. El
+       * "dónde" no es adorno: sin él, dos casillas de la misma persona en dos temporadas
+       * distintas se anuncian igual y quien navega a ciegas no puede saber cuál pulsa.
+       */
       cell_revoke: string;
       empty: string;
+      /**
+       * Cabecera de cada bloque de la tabla: SOBRE QUÉ alcanza lo que hay debajo.
+       *
+       * Es la corrección de un error grave: la matriz listaba a cada persona una sola vez
+       * con cuatro permisos, sin decir sobre qué temporada, así que un preparador invitado
+       * a UNA temporada se leía como si viera todas. El permiso es (persona × ámbito ×
+       * recurso) y la tabla tiene que enseñar los tres.
+       */
+      section_all: string;
+      section_all_hint: string;
+      section_season_hint: string;
+      /** «Ana Ferrández (todo tu entrenamiento)» en el recuento de salud. */
+      health_where: string;
+      /** Una persona viva sin ninguna concesión: existe la relación, no el acceso. */
+      section_none: string;
+      section_none_hint: string;
     };
     /**
      * LA FICHA DE UNA PERSONA, abierta. Contesta cuatro preguntas en este orden: quién
@@ -351,6 +371,14 @@ export type PlanningDict = {
       hint_activities: string;
       hint_metrics: string;
       hint_health: string;
+      /**
+       * SOBRE QUÉ alcanza lo que se está editando. El modal cambia UNA concesión, no «los
+       * permisos de esta persona»: sin decir el ámbito, cuatro interruptores se leen como
+       * globales y se retira de menos creyendo haber retirado de todo.
+       */
+      scope_label: string;
+      scope_all_hint: string;
+      scope_season_hint: string;
       cancel: string;
       submit: string;
       submitting: string;
@@ -948,7 +976,7 @@ const es: PlanningDict = {
     matrix: {
       title: 'Qué ve cada uno de ti',
       subtitle:
-        'Una fila por persona con relación viva. Pulsa una casilla para retirar ese permiso.',
+        'Agrupado por lo que alcanza. Una fila por persona y ámbito; pulsa una casilla para retirar ese permiso.',
       col_person: 'Persona',
       health_flag: 'Categoría especial (RGPD art. 9)',
       health_none: 'Nadie ve tu salud',
@@ -959,8 +987,14 @@ const es: PlanningDict = {
       no: 'No',
       pending: 'Al aceptar',
       row_pending: 'Invitación pendiente: aún no ve nada',
-      cell_revoke: 'Retirar «{scope}» a {name}',
+      cell_revoke: 'Retirar «{scope}» a {name} en {scopeName}',
       empty: 'Nadie tiene hoy una relación viva contigo: nadie ve nada tuyo.',
+      section_all: 'Todo tu entrenamiento',
+      section_all_hint: 'Todas tus temporadas, las de ahora y las que vengan',
+      section_season_hint: 'Sólo esta temporada',
+      health_where: '{name} ({scopeName})',
+      section_none: 'Sin acceso a nada',
+      section_none_hint: 'La relación existe, pero hoy no ven nada tuyo',
     },
     person_panel: {
       aria: 'Ficha de la persona',
@@ -1036,6 +1070,9 @@ const es: PlanningDict = {
       hint_activities: 'Ve tus entrenamientos completados y cómo los ejecutaste.',
       hint_metrics: 'Ve tus umbrales y curvas de rendimiento.',
       hint_health: 'Ve tu peso, tu sueño, tu fatiga y tus lesiones.',
+      scope_label: 'Alcanza',
+      scope_all_hint: 'todas tus temporadas',
+      scope_season_hint: 'sólo esta temporada',
       cancel: 'Cancelar',
       submit: 'Guardar permisos',
       submitting: 'Guardando…',

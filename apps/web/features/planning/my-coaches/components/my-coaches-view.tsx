@@ -39,7 +39,12 @@ import {
   formatRelative,
   formatSpan,
 } from '../../roster-dates';
-import type { Coach, CoachRequest } from '../api/contracts/my-coaches.contract';
+import type {
+  Coach,
+  CoachAccess,
+  CoachGrant,
+  CoachRequest,
+} from '../api/contracts/my-coaches.contract';
 import type { MyCoachesViewProps } from './my-coaches-view-props';
 
 type Dict = (typeof PLANNING_DICTIONARIES)['es']['my_coaches'];
@@ -98,19 +103,27 @@ function groupByScope(
   // Sólo relaciones VIVAS: las pasadas son historial y van aparte, colapsadas.
   const live = coaches.filter((c) => c.relationship !== 'past');
 
-  const allCoaches = live.filter((c) => c.target?.kind === 'coaching');
-  const undeclaredCoaches = live.filter((c) => !c.target);
+  // Una persona con concesiones en dos temporadas SALE EN LAS DOS. Antes sólo podía estar
+  // en un sitio —tenía un único `target`— y eso obligaba a elegir una de sus temporadas y
+  // callar la otra. `some` y no `every`: basta una concesión sobre todo el entrenamiento
+  // para que esa persona pertenezca a «Todo mi entrenamiento».
+  const allCoaches = live.filter((c) => c.grants.some((g) => g.target.kind === 'coaching'));
+  const undeclaredCoaches = live.filter((c) => c.grants.length === 0);
 
-  // Una temporada por sección, en el orden en que aparecen. El nombre viaja con el
-  // destino (`seasonName`), así que no hace falta volver a pedir la lista de temporadas
+  // Una temporada por sección, en el orden en que aparecen. El nombre viaja con la
+  // concesión (`seasonName`), así que no hace falta volver a pedir la lista de temporadas
   // para poder titular la sección.
   const bySeason = new Map<string, { name: string; coaches: Coach[] }>();
   for (const coach of live) {
-    if (coach.target?.kind !== 'season' || !coach.target.seasonId) continue;
-    const id = coach.target.seasonId;
-    const entry = bySeason.get(id) ?? { name: coach.target.seasonName ?? id, coaches: [] };
-    entry.coaches.push(coach);
-    bySeason.set(id, entry);
+    for (const grant of coach.grants) {
+      if (grant.target.kind !== 'season' || !grant.target.seasonId) continue;
+      const id = grant.target.seasonId;
+      const entry = bySeason.get(id) ?? { name: grant.target.seasonName ?? id, coaches: [] };
+      // Dos concesiones sobre la misma temporada no duplican a la persona en la lista:
+      // la sección enumera GENTE, y quién ve qué lo detalla la matriz.
+      if (!entry.coaches.includes(coach)) entry.coaches.push(coach);
+      bySeason.set(id, entry);
+    }
   }
 
   return {
@@ -442,6 +455,98 @@ function TabBar({
  *  · Retirar no estrena mutación: la casilla abre el MISMO modal de permisos que el botón
  *    de la ficha. Un solo sitio donde se consiente, dos caminos hasta él.
  */
+/** Una fila de la matriz: QUIÉN, y CUÁL de sus concesiones se está mirando. */
+interface MatrixRowData {
+  coach: Coach;
+  grant: CoachGrant;
+}
+
+interface MatrixSection {
+  key: string;
+  title: string;
+  hint: string;
+  rows: MatrixRowData[];
+}
+
+/**
+ * La tabla, partida POR ÁMBITO.
+ *
+ * EL ERROR QUE CORRIGE. Antes había una fila por persona con cuatro casillas, y la
+ * pantalla no decía sobre qué alcanzaban: un preparador invitado a UNA temporada se leía
+ * exactamente igual que el entrenador principal, que las ve todas. En una pantalla de
+ * consentimiento eso no es una imprecisión, es decirle al atleta que ha cedido más de lo
+ * que cedió.
+ *
+ * El permiso es (persona × ámbito × recurso), así que la unidad de la tabla es la
+ * CONCESIÓN, no la persona. Quien tiene dos aparece dos veces, bajo dos cabeceras, con
+ * los permisos que le corresponden en cada una — y se retiran por separado, que es lo que
+ * hace falta para poder sacar a alguien de una temporada sin sacarlo de las demás.
+ *
+ * ORDEN: primero lo que más alcanza. «Todo tu entrenamiento» arriba porque es la cesión
+ * más amplia y la que hay que revisar antes; después una sección por temporada; y al
+ * final quien no ve nada, que se enseña en vez de omitirse porque «no aparece en la
+ * tabla» y «no ve nada» tienen que poder distinguirse.
+ */
+function matrixSections(people: Coach[], t: Dict): MatrixSection[] {
+  const all: MatrixRowData[] = [];
+  const none: MatrixRowData[] = [];
+  const bySeason = new Map<string, { name: string; rows: MatrixRowData[] }>();
+
+  for (const coach of people) {
+    if (coach.grants.length === 0) {
+      // Sin concesión no hay `grant` que enseñar, pero la persona sí existe. Se fabrica
+      // una fila vacía para que la tabla pueda decir «no ve nada» con todas sus casillas
+      // en «No», que es información, y no dejarla fuera, que parecería un olvido.
+      none.push({
+        coach,
+        grant: {
+          id: `${coach.id}-sin-acceso`,
+          target: { kind: 'coaching', seasonId: null, seasonName: null },
+          access: { plan: false, activities: false, health: false, metrics: false },
+        },
+      });
+      continue;
+    }
+    for (const grant of coach.grants) {
+      if (grant.target.kind === 'coaching' || !grant.target.seasonId) {
+        all.push({ coach, grant });
+        continue;
+      }
+      const id = grant.target.seasonId;
+      const entry = bySeason.get(id) ?? { name: grant.target.seasonName ?? id, rows: [] };
+      entry.rows.push({ coach, grant });
+      bySeason.set(id, entry);
+    }
+  }
+
+  const sections: MatrixSection[] = [];
+  if (all.length > 0) {
+    sections.push({
+      key: 'all',
+      title: t.matrix.section_all,
+      hint: t.matrix.section_all_hint,
+      rows: all,
+    });
+  }
+  for (const [id, entry] of bySeason) {
+    sections.push({
+      key: `season-${id}`,
+      title: entry.name,
+      hint: t.matrix.section_season_hint,
+      rows: entry.rows,
+    });
+  }
+  if (none.length > 0) {
+    sections.push({
+      key: 'none',
+      title: t.matrix.section_none,
+      hint: t.matrix.section_none_hint,
+      rows: none,
+    });
+  }
+  return sections;
+}
+
 function AccessMatrix({
   coaches,
   t,
@@ -449,7 +554,7 @@ function AccessMatrix({
 }: {
   coaches: Coach[];
   t: Dict;
-  onOpenAccess: (coachId: string) => void;
+  onOpenAccess: (coachId: string, grantId: string) => void;
 }) {
   // Sólo relación VIVA. Lo que "vería" quien ya se fue no es un permiso vigente sino
   // historial, y en una tabla de consentimiento actual sólo puede confundir.
@@ -462,11 +567,21 @@ function AccessMatrix({
     health: t.access_health,
   };
 
+  const sections = matrixSections(people, t);
+
   // Una invitación pendiente lleva el acceso que se le OFRECE, no el que ya tiene.
   // Sumarla al recuento contestaría mal justo la pregunta que trae aquí a la gente, así
   // que va en su propia frase — y su casilla dice «al aceptar» en vez de «sí».
-  const seeHealth = people.filter((c) => c.relationship === 'active' && c.access.health);
-  const willSeeHealth = people.filter((c) => c.relationship === 'invited' && c.access.health);
+  //
+  // Se cuentan CONCESIONES, no personas: quien ve tu salud en dos temporadas sale una vez
+  // por cada una, porque son dos permisos distintos y se retiran por separado.
+  const healthRows = sections.flatMap((section) =>
+    section.rows
+      .filter((row) => row.grant.access.health)
+      .map((row) => ({ ...row, scopeName: section.title })),
+  );
+  const seeHealth = healthRows.filter((row) => row.coach.relationship === 'active');
+  const willSeeHealth = healthRows.filter((row) => row.coach.relationship === 'invited');
 
   if (people.length === 0) return <EmptyHint>{t.matrix.empty}</EmptyHint>;
 
@@ -492,8 +607,18 @@ function AccessMatrix({
               : plural(seeHealth.length, t.matrix.health_some_one, t.matrix.health_some)}
           </Text>
           {seeHealth.length > 0 && (
+            // Cada nombre con SU ámbito entre paréntesis. Sin eso, la frase que resume la
+            // pantalla —«2 personas ven tu salud»— seguía sin decir dónde, que es
+            // justamente lo que había que arreglar.
             <Text as="span" size="sm" tone="muted">
-              {seeHealth.map((coach) => coach.name).join(' · ')}
+              {seeHealth
+                .map((row) =>
+                  interpolate(t.matrix.health_where, {
+                    name: row.coach.name,
+                    scopeName: row.scopeName,
+                  }),
+                )
+                .join(' · ')}
             </Text>
           )}
         </div>
@@ -555,17 +680,42 @@ function AccessMatrix({
               ))}
             </tr>
           </thead>
-          <tbody>
-            {people.map((coach) => (
-              <MatrixRow
-                key={coach.id}
-                coach={coach}
-                labels={labels}
-                t={t}
-                onOpenAccess={onOpenAccess}
-              />
-            ))}
-          </tbody>
+          {/* Un `<tbody>` por ámbito. Es lo que permite que la cabecera del grupo sea una
+              fila de la propia tabla —alineada con las columnas, no flotando encima— y
+              que un lector de pantalla anuncie el ámbito antes de las filas que cubre. */}
+          {sections.map((section) => (
+            <tbody key={section.key}>
+              <tr>
+                <th
+                  scope="colgroup"
+                  colSpan={1 + MATRIX_SCOPES.length}
+                  className="px-3 pt-5 pb-1.5 text-left"
+                >
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <Text as="span" size="sm" weight="semibold" tone="strong">
+                      {section.title}
+                    </Text>
+                    <Text as="span" size="xs" tone="faint">
+                      {section.hint}
+                    </Text>
+                  </span>
+                </th>
+              </tr>
+              {section.rows.map((row) => (
+                <MatrixRow
+                  // La clave lleva las DOS mitades: la misma persona aparece en varias
+                  // secciones y con el id del coach a secas React reutilizaría la fila.
+                  key={`${row.coach.id}-${row.grant.id}`}
+                  coach={row.coach}
+                  grant={row.grant}
+                  scopeName={section.title}
+                  labels={labels}
+                  t={t}
+                  onOpenAccess={onOpenAccess}
+                />
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
     </section>
@@ -574,14 +724,20 @@ function AccessMatrix({
 
 function MatrixRow({
   coach,
+  grant,
+  scopeName,
   labels,
   t,
   onOpenAccess,
 }: {
   coach: Coach;
+  /** LA CONCESIÓN de esta fila. Los permisos salen de aquí, no del coach. */
+  grant: CoachGrant;
+  /** Nombre del ámbito, para que la etiqueta accesible de la casilla diga dónde. */
+  scopeName: string;
   labels: Record<MatrixScope, string>;
   t: Dict;
-  onOpenAccess: (coachId: string) => void;
+  onOpenAccess: (coachId: string, grantId: string) => void;
 }) {
   const pending = coach.relationship === 'invited';
   // Bajo el nombre, QUÉ ES esta persona —del vocabulario cerrado— porque una fila sin
@@ -622,11 +778,13 @@ function MatrixRow({
           )}
         >
           <MatrixCell
-            granted={coach.access[scope]}
+            granted={grant.access[scope]}
             pending={pending}
             scope={scope}
             label={labels[scope]}
             coach={coach}
+            grant={grant}
+            scopeName={scopeName}
             t={t}
             onOpenAccess={onOpenAccess}
           />
@@ -648,6 +806,8 @@ function MatrixCell({
   scope,
   label,
   coach,
+  grant,
+  scopeName,
   t,
   onOpenAccess,
 }: {
@@ -656,8 +816,10 @@ function MatrixCell({
   scope: MatrixScope;
   label: string;
   coach: Coach;
+  grant: CoachGrant;
+  scopeName: string;
   t: Dict;
-  onOpenAccess: (coachId: string) => void;
+  onOpenAccess: (coachId: string, grantId: string) => void;
 }) {
   if (!granted) {
     return (
@@ -673,11 +835,15 @@ function MatrixCell({
   return (
     <Button
       eventId="planning.coaches.matrix.cell.open"
-      eventProps={{ coachId: coach.id, scope }}
+      eventProps={{ coachId: coach.id, grantId: grant.id, scope }}
       variant="ghost"
       size="sm"
-      aria-label={interpolate(t.matrix.cell_revoke, { scope: label, name: coach.name })}
-      onClick={() => onOpenAccess(coach.id)}
+      aria-label={interpolate(t.matrix.cell_revoke, {
+        scope: label,
+        name: coach.name,
+        scopeName,
+      })}
+      onClick={() => onOpenAccess(coach.id, grant.id)}
       className="h-auto gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 normal-case"
     >
       <Icon name={pending ? 'clock' : 'check'} size={12} aria-hidden />
@@ -865,7 +1031,7 @@ function ActiveCoachCard({
   onMessageCoach: (coachId: string) => void;
   messagingBusy: boolean;
   busy: boolean;
-  onOpenAccess: (coachId: string) => void;
+  onOpenAccess: (coachId: string, grantId: string) => void;
   onOpenPerson: (coachId: string) => void;
   onEnd: (coachId: string) => void;
 }) {
@@ -923,7 +1089,13 @@ function ActiveCoachCard({
           <Icon name="chevron-right" size={16} aria-hidden className="mt-3 shrink-0" />
         </Button>
 
-        <AccessRow access={coach.access} t={t} />
+        <AccessRow
+          grants={coach.grants}
+          t={t}
+          coachId={coach.id}
+          onOpenAccess={onOpenAccess}
+          disabled={busy}
+        />
 
         <div className="flex flex-wrap justify-end gap-2">
           {/* Abre el hilo CON esta persona, no la bandeja entera. Deja de ser un enlace y
@@ -940,16 +1112,9 @@ function ActiveCoachCard({
             <Icon name="message" size={14} aria-hidden />
             {t.action_message}
           </Button>
-          <Button
-            eventId="planning.coaches.access.open"
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => onOpenAccess(coach.id)}
-          >
-            <Icon name="shield" size={14} aria-hidden />
-            {t.action_access}
-          </Button>
+          {/* El botón de permisos ya NO vive aquí: vive en cada línea de `AccessRow`,
+              junto al ámbito al que cambia. Uno solo en el pie de la tarjeta tendría que
+              adivinar cuál de las concesiones abre. */}
           <Button
             eventId="planning.coaches.end.open"
             variant="ghost"
@@ -970,42 +1135,106 @@ function ActiveCoachCard({
  * retirado tachado en gris. Enseñar SÓLO lo concedido escondería la mitad de la
  * información que importa: lo que un coach NO ve es tan tranquilizador como lo que ve.
  */
-export function AccessRow({ access, t }: { access: Coach['access']; t: Dict }) {
-  const items = [
+export function AccessRow({
+  grants,
+  t,
+  coachId,
+  onOpenAccess,
+  disabled,
+}: {
+  grants: CoachGrant[];
+  t: Dict;
+  /**
+   * Con estos dos, cada línea lleva su propio «Cambiar». Sin ellos la fila es de sólo
+   * lectura, que es como la usa la ficha de persona.
+   *
+   * El botón va POR ÁMBITO y no uno por tarjeta a propósito: uno solo tendría que elegir
+   * en silencio cuál de las concesiones abre, y elegiría mal en cuanto haya dos.
+   */
+  coachId?: string;
+  onOpenAccess?: (coachId: string, grantId: string) => void;
+  disabled?: boolean;
+}) {
+  if (grants.length === 0) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-[color:var(--color-border-soft)] pt-3">
+        <Text
+          as="span"
+          size="xs"
+          weight="semibold"
+          tone="faint"
+          className="uppercase tracking-wide"
+        >
+          {t.access_title}
+        </Text>
+        <Text as="span" size="xs" tone="muted">
+          {t.access_none}
+        </Text>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 border-t border-[color:var(--color-border-soft)] pt-3">
+      {grants.map((grant) => (
+        <div key={grant.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {/* El ÁMBITO va delante de las chapas, no después: leído de izquierda a derecha
+              la línea dice «en esta temporada, ve esto». Con las chapas primero, cada
+              permiso se leía como universal hasta llegar al final de la línea. */}
+          <Text
+            as="span"
+            size="xs"
+            weight="semibold"
+            tone="faint"
+            className="uppercase tracking-wide"
+          >
+            {grant.target.kind === 'coaching'
+              ? t.scope_all
+              : (grant.target.seasonName ?? t.scope_undeclared)}
+          </Text>
+          {accessItems(grant.access, t).map((item) => (
+            <span
+              key={item.label}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 py-0.5 text-xs',
+                item.granted
+                  ? 'bg-[color:var(--color-surface-inset)] font-semibold text-[color:var(--color-text-strong)]'
+                  : 'text-[color:var(--color-text-faint)] line-through',
+              )}
+            >
+              {item.granted && <Icon name="check" size={12} aria-hidden />}
+              {item.label}
+            </span>
+          ))}
+          {coachId && onOpenAccess && (
+            <Button
+              eventId="planning.coaches.access.open"
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              eventProps={{ coachId, grantId: grant.id }}
+              onClick={() => onOpenAccess(coachId, grant.id)}
+              className="h-auto rounded-[var(--radius-sm)] px-2 py-0.5 normal-case"
+            >
+              <Icon name="shield" size={12} aria-hidden />
+              {t.action_access}
+            </Button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Los cuatro recursos en su orden fijo. Se enseñan SIEMPRE los cuatro: lo que alguien
+ *  NO ve es tan tranquilizador como lo que ve, y esconderlo dejaría la mitad sin contar. */
+function accessItems(access: CoachAccess, t: Dict) {
+  return [
     { granted: access.plan, label: t.access_plan },
     { granted: access.activities, label: t.access_activities },
     { granted: access.metrics, label: t.access_metrics },
     { granted: access.health, label: t.access_health },
   ];
-  const none = items.every((i) => !i.granted);
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-[color:var(--color-border-soft)] pt-3">
-      <Text as="span" size="xs" weight="semibold" tone="faint" className="uppercase tracking-wide">
-        {t.access_title}
-      </Text>
-      {none ? (
-        <Text as="span" size="xs" tone="muted">
-          {t.access_none}
-        </Text>
-      ) : (
-        items.map((item) => (
-          <span
-            key={item.label}
-            className={cn(
-              'inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 py-0.5 text-xs',
-              item.granted
-                ? 'bg-[color:var(--color-surface-inset)] font-semibold text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-faint)] line-through',
-            )}
-          >
-            {item.granted && <Icon name="check" size={12} aria-hidden />}
-            {item.label}
-          </span>
-        ))
-      )}
-    </div>
-  );
 }
 
 // ─── Invitación enviada ──────────────────────────────────────────────────────

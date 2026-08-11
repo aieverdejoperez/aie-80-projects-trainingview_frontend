@@ -70,8 +70,14 @@ export function useDecideCoachRequestMutation() {
 export function useUpdateCoachAccessMutation() {
   const invalidate = useInvalidateMyCoaches();
   return useMutation({
-    mutationFn: ({ coachId, access }: { coachId: string; access: CoachAccess }) =>
-      updateCoachAccess(coachId, access),
+    // `grantId` es obligatorio: es lo que dice SOBRE QUÉ se cambia el permiso. Sin él
+    // esta mutación sólo sabía pedir «quítale el plan», sin decir el plan de qué.
+    mutationFn: ({
+      coachId,
+      grantId,
+      access,
+    }: { coachId: string; grantId: string; access: CoachAccess }) =>
+      updateCoachAccess(coachId, grantId, access),
     onSuccess: invalidate,
   });
 }

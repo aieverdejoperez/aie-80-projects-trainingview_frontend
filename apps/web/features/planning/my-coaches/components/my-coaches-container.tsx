@@ -61,7 +61,15 @@ export function MyCoachesContainer({
    * cabecera) sale en blanco, que es lo correcto para invitar a alguien nuevo.
    */
   const [reinviteCoach, setReinviteCoach] = useState<Coach | null>(null);
-  const [accessCoachId, setAccessCoachId] = useState<string | null>(null);
+  /**
+   * QUÉ CONCESIÓN se está editando: persona Y ámbito. Guardar sólo el id de la persona
+   * no bastaba —quien tiene acceso a dos temporadas tiene dos juegos de permisos— y el
+   * modal acababa abriendo el primero que encontrase.
+   */
+  const [accessTarget, setAccessTarget] = useState<{
+    coachId: string;
+    grantId: string;
+  } | null>(null);
   /** Persona con la ficha abierta. `null` = ninguna, y entonces su registro ni se pide. */
   const [personId, setPersonId] = useState<string | null>(null);
   const [endCoachId, setEndCoachId] = useState<string | null>(null);
@@ -88,7 +96,7 @@ export function MyCoachesContainer({
   );
 
   const coaches = data?.coaches ?? [];
-  const accessCoach = coaches.find((c) => c.id === accessCoachId) ?? null;
+  const accessCoach = coaches.find((c) => c.id === accessTarget?.coachId) ?? null;
   const endCoach = coaches.find((c) => c.id === endCoachId) ?? null;
   const personCoach = coaches.find((c) => c.id === personId) ?? null;
 
@@ -116,8 +124,8 @@ export function MyCoachesContainer({
     decide.mutate({ requestId, decision }, { onSettled: () => setPendingId(null) });
   }
 
-  function handleAccessSubmit(coachId: string, access: CoachAccess) {
-    updateAccess.mutate({ coachId, access }, { onSuccess: () => setAccessCoachId(null) });
+  function handleAccessSubmit(coachId: string, grantId: string, access: CoachAccess) {
+    updateAccess.mutate({ coachId, grantId, access }, { onSuccess: () => setAccessTarget(null) });
   }
 
   function handleEndConfirm(coachId: string) {
@@ -142,7 +150,7 @@ export function MyCoachesContainer({
         }}
         onResendInvite={handleResend}
         onDecideRequest={handleDecide}
-        onOpenAccess={setAccessCoachId}
+        onOpenAccess={(coachId, grantId) => setAccessTarget({ coachId, grantId })}
         onOpenPerson={setPersonId}
         onEndRelationship={setEndCoachId}
       />
@@ -174,8 +182,9 @@ export function MyCoachesContainer({
 
       <CoachAccessModal
         coach={accessCoach}
+        grantId={accessTarget?.grantId ?? null}
         open={accessCoach !== null}
-        onOpenChange={(open) => !open && setAccessCoachId(null)}
+        onOpenChange={(open) => !open && setAccessTarget(null)}
         submitting={updateAccess.isPending}
         submitError={updateAccess.isError}
         onSubmit={handleAccessSubmit}

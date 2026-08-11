@@ -111,8 +111,12 @@ export function InviteCoachModal({
       setEmail(prefill.email ?? '');
       setKind(prefill.professionalKind ?? 'head_coach');
       setSelected(prefill.sports);
-      setTargetKind(prefill.target?.kind ?? 'coaching');
-      setSeasonId(prefill.target?.seasonId ?? null);
+      // «Volver a invitar» recupera el ÁMBITO de la primera concesión: es a lo que se
+      // invitó, y es lo que hace que el formulario llegue precargado de verdad en vez de
+      // volver a preguntar por una temporada que ya se eligió una vez.
+      const previous = prefill.grants[0]?.target;
+      setTargetKind(previous?.kind ?? 'coaching');
+      setSeasonId(previous?.seasonId ?? null);
     }
   }, [open, prefill]);
 

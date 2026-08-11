@@ -10,15 +10,15 @@
 //   POST   planning/my-coaches/invitations         → Coach (relationship: invited)
 //   POST   planning/my-coaches/invitations/{id}/resend → { invitedAtUtc, expiresAtUtc }
 //   POST   planning/my-coaches/requests/{id}/decision  → { id, status }
-//   PATCH  planning/my-coaches/{id}/access         → Coach
+//   PATCH  planning/my-coaches/{id}/grants/{grantId}   → Coach
 //   DELETE planning/my-coaches/{id}                → 204
 //
 // QUÉ MODELA Y POR QUÉ (v1 — antes esto era sólo nombre + estado + códigos crudos):
 //
-//  · `access` — QUÉ VE DE MÍ cada coach. Es el campo con más peso de la pantalla:
-//    ceder tu plan es una cosa y ceder tu salud es otra, y hoy el atleta no tiene
-//    dónde verlo ni dónde retirarlo. Sin esto "Mis Coaches" es una agenda, no un
-//    panel de control.
+//  · `grants` — QUÉ VE DE MÍ cada coach Y SOBRE QUÉ. Es el campo con más peso de la
+//    pantalla: ceder tu plan es una cosa y ceder tu salud es otra, y ceder cualquiera de
+//    las dos EN TODAS TUS TEMPORADAS no es lo mismo que cederla en una. Sin el ámbito
+//    dentro del permiso, "Mis Coaches" enseña una verdad falsa; ver `CoachGrantSchema`.
 //  · `sportLabels` — el nombre YA TRADUCIDO por el catálogo, junto al `code` que
 //    sólo se usa para color y pictograma. Mismo criterio que AthleteRequest en la
 //    feature de atletas: el `code` ("cycling-road") no se enseña nunca.
@@ -96,6 +96,35 @@ export const CoachInvitationTargetSchema = z
   });
 export type CoachInvitationTarget = z.infer<typeof CoachInvitationTargetSchema>;
 
+/**
+ * LA CONCESIÓN: qué ve esta persona, SOBRE QUÉ.
+ *
+ * EL ERROR QUE CORRIGE, Y POR QUÉ ERA GRAVE. Antes un coach llevaba UN `access` —cuatro
+ * booleanos— y aparte un `target` informativo. Los dos campos no estaban ligados, así que
+ * «Plan: sí» no decía el plan DE QUÉ: la pantalla lo pintaba como un permiso universal y
+ * el atleta leía que su preparador de fuerza, invitado a UNA temporada, veía las de todas.
+ * Y era irreparable desde el cliente: `PATCH /{id}/access` tampoco mandaba temporada, así
+ * que al retirar un permiso el backend no podía saber de dónde retirarlo.
+ *
+ * El permiso es (persona × ÁMBITO × recurso). Un mismo coach puede tener dos concesiones
+ * —todo tu entrenamiento con unos permisos, una temporada suelta con otros— y son dos
+ * filas distintas, no una fila con dos verdades.
+ *
+ * ⚠️ BACKEND: `id` es la identidad de la concesión y es lo que viaja en la mutación. Debe
+ * corresponder al grant de `access/grants`, no ser un compuesto de coachId+seasonId
+ * calculado en cliente: dos concesiones sobre la misma temporada creadas por caminos
+ * distintos (invitación y solicitud aceptada) tienen que poder distinguirse.
+ */
+export const CoachGrantSchema = z
+  .object({
+    id: z.string().min(1),
+    /** Sobre qué alcanza. `coaching` = todo mi entrenamiento; `season` = sólo ésa. */
+    target: CoachInvitationTargetSchema,
+    access: CoachAccessSchema,
+  })
+  .strict();
+export type CoachGrant = z.infer<typeof CoachGrantSchema>;
+
 // ─── Coach del atleta ──────────────────────────────────────────────
 export const CoachSchema = z
   .object({
@@ -117,8 +146,13 @@ export const CoachSchema = z
     role: z.string().nullable().optional(),
     /** Estado de la relación con este coach. */
     relationship: CoachRelationshipSchema,
-    /** Qué ve de mí. Una invitación pendiente ya lleva el acceso que se le ofrece. */
-    access: CoachAccessSchema,
+    /**
+     * QUÉ VE DE MÍ Y SOBRE QUÉ. Una lista porque el permiso tiene ámbito: ver
+     * `CoachGrantSchema`. Una invitación pendiente ya lleva la concesión que se le
+     * ofrece —vale para enseñar qué va a ver al aceptar— y una relación terminada llega
+     * con la lista VACÍA, que es lo que significa no ver nada.
+     */
+    grants: z.array(CoachGrantSchema),
     /** Sesiones que me ha planificado en esta temporada. */
     sessionsPlanned: z.number().int().nonnegative(),
     /** Fecha de inicio de la relación, ISO 8601 en UTC (offset Z). */
@@ -133,15 +167,26 @@ export const CoachSchema = z
     expiresAtUtc: z.string().datetime({ offset: true }).optional(),
     /** Correo al que se envió la invitación. Sólo en `invited`. */
     email: z.string().email().optional(),
-    /**
-     * A qué se le invitó (o qué entrena). `.optional()` para que las relaciones antiguas
-     * del backend sigan parseando; cuando falta, la pantalla dice "todo mi entrenamiento",
-     * que es lo que significaba no declarar nada.
-     */
-    target: CoachInvitationTargetSchema.optional(),
   })
   .strict();
 export type Coach = z.infer<typeof CoachSchema>;
+
+/**
+ * ¿Ve este recurso EN ALGÚN SITIO? Para los recuentos de cabecera («2 personas ven tu
+ * salud»), donde la pregunta es si lo ve o no, y el dónde se dice aparte.
+ *
+ * Existe como función y no como campo del contrato a propósito: un booleano `seesHealth`
+ * viajando junto a los grants es justo el dato duplicado que produjo el error que esto
+ * corrige — dos fuentes para la misma verdad que se desincronizan a la primera.
+ */
+export function hasAccessAnywhere(coach: Coach, key: CoachAccessKey): boolean {
+  return coach.grants.some((grant) => grant.access[key]);
+}
+
+/** Las concesiones que dan este recurso, para poder decir SOBRE QUÉ lo ve. */
+export function grantsWith(coach: Coach, key: CoachAccessKey): CoachGrant[] {
+  return coach.grants.filter((grant) => grant.access[key]);
+}
 
 // ─── Solicitud ENTRANTE: un coach quiere entrenarme ────────────────
 export const CoachRequestSchema = z
@@ -224,11 +269,15 @@ export const InviteCoachRequestSchema = z
      * Acceso que se le concede de entrada; luego se ajusta desde la ficha.
      *
      * ⚠️ BACKEND: aceptar la invitación es el momento en que se OTORGA. El servidor debe
-     * crear entonces la concesión correspondiente (`POST access/grants` con
-     * `origin: 'invitation'`, `originRef` = id de esta invitación y `scopes` = estos
-     * cuatro booleanos traducidos al vocabulario de `shared/permissions`), y ligarla al
-     * `target`: con `kind: 'season'` el acceso al plan alcanza SÓLO esa temporada.
-     * Sin eso, "Plan" concede el plan de todas y el selector de destino es decorativo.
+     * crear entonces UNA concesión (`POST access/grants` con `origin: 'invitation'`,
+     * `originRef` = id de esta invitación y `scopes` = estos cuatro booleanos traducidos
+     * al vocabulario de `shared/permissions`) LIGADA al `target` de arriba, y devolverla
+     * después dentro de `Coach.grants` con su `id`.
+     *
+     * El ámbito no es decorativo y no se puede aplanar: con `kind: 'season'` el acceso
+     * alcanza SÓLO esa temporada, y toda consulta que este coach haga sobre otra tiene
+     * que responder 403 aunque su concesión diga `plan: true`. Si el servidor guarda el
+     * permiso sin el ámbito, la pantalla no tiene forma de decir la verdad.
      */
     access: CoachAccessSchema,
     message: z.string().optional(),
@@ -284,10 +333,24 @@ export async function decideCoachRequest(
   return CoachRequestResultSchema.parse(response);
 }
 
-/** PATCH planning/my-coaches/{id}/access → el coach con su acceso actualizado. */
-export async function updateCoachAccess(coachId: string, access: CoachAccess): Promise<Coach> {
+/**
+ * PATCH planning/my-coaches/{coachId}/grants/{grantId} → el coach con sus concesiones
+ * actualizadas.
+ *
+ * LA RUTA LLEVA EL `grantId` Y ESO ES EL ARREGLO. Antes era `PATCH /{coachId}/access` con
+ * los cuatro booleanos sueltos: el servidor recibía «plan: false» sin saber si quitar el
+ * plan de la temporada de triatlón o el de todo el entrenamiento, así que sólo podía
+ * hacer lo global. Retirar un permiso de UNA temporada era, literalmente, inexpresable.
+ */
+export async function updateCoachAccess(
+  coachId: string,
+  grantId: string,
+  access: CoachAccess,
+): Promise<Coach> {
   const response = await apiClient
-    .patch(`planning/my-coaches/${coachId}/access`, { json: CoachAccessSchema.parse(access) })
+    .patch(`planning/my-coaches/${coachId}/grants/${grantId}`, {
+      json: CoachAccessSchema.parse(access),
+    })
     .json();
   return CoachSchema.parse(response);
 }

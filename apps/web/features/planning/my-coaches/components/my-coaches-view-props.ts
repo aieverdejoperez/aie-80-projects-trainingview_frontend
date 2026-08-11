@@ -44,8 +44,15 @@ export interface MyCoachesViewProps {
   onInvite: (coach?: Coach) => void;
   onResendInvite: (coachId: string) => void;
   onDecideRequest: (requestId: string, decision: CoachRequestDecision) => void;
-  /** Abre el panel de "qué ve de ti" de un coach. */
-  onOpenAccess: (coachId: string) => void;
+  /**
+   * Abre el panel de "qué ve de ti" DE UNA CONCESIÓN concreta.
+   *
+   * El `grantId` no es opcional: una misma persona puede tener acceso a todo tu
+   * entrenamiento y, aparte, a una temporada suelta con otros permisos. Abrir «sus
+   * permisos» sin decir cuáles obligaba a elegir uno en silencio, y guardar sobre el que
+   * no era.
+   */
+  onOpenAccess: (coachId: string, grantId: string) => void;
   /**
    * Abre LA FICHA de una persona: quién es, qué ve de ti, sobre qué temporadas y QUÉ HA
    * HECHO. Lo último no cabe en la fila —es una lista con fecha— y es justo la pregunta
