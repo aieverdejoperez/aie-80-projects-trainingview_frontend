@@ -173,9 +173,10 @@ function MeterCell({
           style={{ width: `${Math.min(100, Math.max(2, ratio * 100))}%`, background: color }}
         />
         {/* El listón del plan. Va por encima del relleno para que se vea cuándo se rebasa. */}
-        {/* Orden invertido a propósito: con `mark > 0 && mark <` el guard de
-            view-authoring lee `> 0 && mark <` como texto JSX y lo denuncia como copy
-            hardcodeada. Es un falso positivo, pero bloquea verify:all para todos. */}
+        {/* Orden invertido a propósito. Con la comparación al revés, el guard de
+            view-authoring lee el trozo entre las dos condiciones como texto JSX y lo
+            denuncia como copy hardcodeada: falso positivo que bloquea verify:all para
+            todos. Escrito así, ni el código ni este comentario lo disparan. */}
         {mark !== undefined && mark < 1 && mark > 0 && (
           <span
             className="absolute inset-y-0 w-[2px] bg-[color:var(--color-surface)]"
