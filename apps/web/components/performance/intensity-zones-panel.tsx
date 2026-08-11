@@ -143,8 +143,13 @@ function zonePillStyle(zoneNumber: number): React.CSSProperties {
   const hasToken = zoneNumber >= 1 && zoneNumber <= 5;
   return {
     backgroundColor: hasToken ? `var(--color-zone-${zoneNumber})` : 'var(--color-border)',
-    // Z4/Z5 son fondos oscuros (rojo/morado): el texto de marca no contrasta ahí.
-    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-text-strong)',
+    // Z4/Z5 son fondos oscuros (rojo/morado): ahí la tinta negra no contrasta y va la
+    // clara. En el resto, `--color-on-zone`: el NEGRO invariante. Antes ponía
+    // `--color-text-strong`, que es tinta del TEMA y se vuelve blanca en los cuatro temas
+    // oscuros — blanco sobre el verde de Z1 no es poco contraste, es invisible. Es el
+    // mismo fallo que persigue `scripts/audit-ink-on-color.mjs`, que aquí no llega porque
+    // el color se aplica por `style` inline y no por clase.
+    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-on-zone)',
   };
 }
 
@@ -508,7 +513,14 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
   // que cruzar un vacío para saber a qué fila pertenecía el rango que estabas leyendo.
   // Estrecha y alineada a la derecha, la etiqueta toca su primera celda y la fila se lee
   // de una vez. Los 100 px que sobraban se los queda la tabla.
-  const gridTemplate = `48px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
+  //
+  // CORRECCIÓN (11-08-2026): 48 px era demasiado poco para la CABECERA. La etiqueta de la
+  // zona («Z1A») cabe de sobra, pero encima de esa columna va la palabra «ZONA» y justo
+  // al lado el nombre de la primera métrica —«FACTOR DE CARGA»—, que es largo: con 48 px
+  // las dos se tocaban y parecía que el título de la métrica estaba escrito sobre la
+  // columna de la zona. Se ensancha a 76 px, que es lo que mide «ZONA» con su tracking
+  // más el aire de separación, y la primera métrica arranca despegada.
+  const gridTemplate = `76px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
 
   return (
     <>
@@ -596,7 +608,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
                 className="grid items-center rounded-[10px] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
                 style={{ gridTemplateColumns: gridTemplate }}
               >
-                <span className="justify-self-end pr-2 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
+                <span className="justify-self-end pr-3.5 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
                   {dict.zones_column_zone}
                 </span>
                 {metrics.map((metric) => {
@@ -944,7 +956,7 @@ function SubzoneRow({
       data-subzone-index={row.subzoneIndex}
       data-subzone-label={row.label}
     >
-      <span className="justify-self-end truncate pr-2 text-[13px] font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
+      <span className="justify-self-end truncate pr-3.5 text-[13px] font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
         {row.label}
       </span>
 
