@@ -123,6 +123,7 @@ export const PATHS = {
   "landing.cases": "/cases",
   "landing.press": "/press",
   "landing.careers": "/careers",
+  "landing.monitoringLanding": "/monitoring",
   "landing.siku": "/siku",
   "landing.legal": "/legal",
   "landing.legal.terms": "/legal/terms",
@@ -301,6 +302,7 @@ export const ROUTES = {
     cases: (locale?: Locale) => withLocale("/cases", locale),
     press: (locale?: Locale) => withLocale("/press", locale),
     careers: (locale?: Locale) => withLocale("/careers", locale),
+    monitoringLanding: (locale?: Locale) => withLocale("/monitoring", locale),
     siku: (locale?: Locale) => withLocale("/siku", locale),
     legal: Object.assign((locale?: Locale) => withLocale("/legal", locale), {
         terms: (locale?: Locale) => withLocale("/legal/terms", locale),

@@ -125,6 +125,7 @@
     "landing.cases": "/cases",
     "landing.press": "/press",
     "landing.careers": "/careers",
+    "landing.monitoringLanding": "/monitoring",
     "landing.siku": "/siku",
     "landing.legal": "/legal",
     "landing.legal.terms": "/legal/terms",
@@ -965,6 +966,11 @@
     {
       "key": "landing.careers",
       "path": "/careers",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.monitoringLanding",
+      "path": "/monitoring",
       "kind": "marketing"
     },
     {

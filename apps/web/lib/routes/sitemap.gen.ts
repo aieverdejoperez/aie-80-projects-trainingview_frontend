@@ -67,6 +67,12 @@ export const SITEMAP_ENTRIES = [
     "changeFreq": "monthly"
   },
   {
+    "key": "landing.monitoringLanding",
+    "path": "/monitoring",
+    "priority": 0.8,
+    "changeFreq": "monthly"
+  },
+  {
     "key": "landing.legal.terms",
     "path": "/legal/terms",
     "priority": 0.5,

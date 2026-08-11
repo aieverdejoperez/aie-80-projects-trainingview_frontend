@@ -981,6 +981,17 @@ export const routesConfig = {
           analytics: 'landing.careers.view',
           meta: { sitemap: true },
         },
+        // Landing de monitorización (`app/(landing)/monitoring/page.tsx`). Llegó con la
+        // integración de beta SIN declarar y dejó el gate `sitemap:audit` en rojo, que
+        // bloquea el push de TODO el equipo: una página pública que el registry no
+        // conoce es una página que el crawler no encuentra. No confundir con
+        // `/monitoring` de (app), que es el nodo privado de dispositivos.
+        monitoringLanding: {
+          path: 'monitoring',
+          kind: 'marketing',
+          analytics: 'landing.monitoring.view',
+          meta: { sitemap: true, sitemapPriority: 0.8 },
+        },
         // sitemap:false — la página /siku (marketing) aún no existe (detectado por
         // sitemap-audit, TV-564). Listarla daría un 404 al crawler. Re-añadir
         // meta.sitemap al crear la página.
