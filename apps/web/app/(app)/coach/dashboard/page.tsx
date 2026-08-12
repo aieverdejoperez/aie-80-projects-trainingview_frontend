@@ -1,5 +1,4 @@
 'use client';
-
 import { SikuCoachAssistantModal } from '@/components/coach/siku-coach-assistant-modal';
 import {
   type CoachTemplate,

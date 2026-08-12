@@ -269,7 +269,7 @@ export const SeasonSchema = z
     name: z.string().min(1).max(120),
     sport_id: z.string().uuid().nullable().optional(),
     start_date: isoDate,
-    end_date: isoDate,
+    end_date: isoDate.nullable(),
     status: PlanningStatusSchema.default('borrador'),
     objectives: z.array(SeasonObjectiveSchema).default([]),
     // Asignación a atleta(s) o grupo.

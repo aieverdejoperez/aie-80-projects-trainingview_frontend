@@ -24,6 +24,7 @@ export interface SettingsDb {
 }
 
 const KILL_SWITCH_KEY = 'kill_switch';
+const AGENT_CONFIG_KEY = 'agent_config';
 const CACHE_TTL_MS = 10_000;
 
 interface KillSwitchCache {
@@ -32,10 +33,12 @@ interface KillSwitchCache {
 }
 
 let cache: KillSwitchCache | null = null;
+let agentConfigCache: AgentConfigCache | null = null;
 
 /** Solo para tests: fuerza la relectura en la próxima consulta. */
 export function __resetKillSwitchCacheForTests(): void {
   cache = null;
+  agentConfigCache = null;
 }
 
 export interface KillSwitchState {
@@ -103,4 +106,74 @@ export async function setKillSwitch(pool: SettingsDb, on: boolean, reason: strin
     [KILL_SWITCH_KEY, JSON.stringify({ on }), reason],
   );
   cache = { value: on, expiresAt: Date.now() + CACHE_TTL_MS };
+}
+
+// ─── Configuración del Agente ───────────────────────────────────────────────
+
+export interface AgentConfigData {
+  llm_primary: string;
+  llm_fallback_1: string | null;
+  llm_fallback_2: string | null;
+  llm_fallback_3: string | null;
+  priority: string;
+  max_tokens_per_agent: number;
+}
+
+interface AgentConfigCache {
+  value: AgentConfigData | null;
+  expiresAt: number;
+}
+
+export interface AgentConfigState {
+  config: AgentConfigData | null;
+  updatedAt: string | null;
+  updatedReason: string | null;
+}
+
+export async function isAgentConfigSet(pool: SettingsDb | null = getPool()): Promise<AgentConfigData | null> {
+  if (!pool) return null;
+  const now = Date.now();
+  if (agentConfigCache && agentConfigCache.expiresAt > now) return agentConfigCache.value;
+
+  try {
+    const result = await pool.query('SELECT value FROM siku_admin_settings WHERE key = $1', [
+      AGENT_CONFIG_KEY,
+    ]);
+    const raw = result.rows[0]?.value;
+    const value = typeof raw === 'object' && raw !== null ? (raw as unknown as AgentConfigData) : null;
+    agentConfigCache = { value, expiresAt: now + CACHE_TTL_MS };
+    return value;
+  } catch (err) {
+    console.error(
+      '[siku] isAgentConfigSet falló:',
+      err instanceof Error ? err.message : err,
+    );
+    return null;
+  }
+}
+
+export async function readAgentConfig(pool: SettingsDb): Promise<AgentConfigState> {
+  const result = await pool.query(
+    'SELECT value, updated_at, updated_reason FROM siku_admin_settings WHERE key = $1',
+    [AGENT_CONFIG_KEY],
+  );
+  const row = result.rows[0];
+  if (!row) return { config: null, updatedAt: null, updatedReason: null };
+  const raw = row.value;
+  return {
+    config: typeof raw === 'object' && raw !== null ? (raw as unknown as AgentConfigData) : null,
+    updatedAt: row.updated_at ? new Date(String(row.updated_at)).toISOString() : null,
+    updatedReason: typeof row.updated_reason === 'string' ? row.updated_reason : null,
+  };
+}
+
+export async function setAgentConfig(pool: SettingsDb, config: AgentConfigData, reason: string): Promise<void> {
+  await pool.query(
+    `INSERT INTO siku_admin_settings (key, value, updated_at, updated_reason)
+     VALUES ($1, $2, now(), $3)
+     ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = now(), updated_reason = EXCLUDED.updated_reason`,
+    [AGENT_CONFIG_KEY, JSON.stringify(config), reason],
+  );
+  agentConfigCache = { value: config, expiresAt: Date.now() + CACHE_TTL_MS };
 }

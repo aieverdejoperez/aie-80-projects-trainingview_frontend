@@ -71,6 +71,13 @@ export interface RunSikuLoopOptions {
   openModel?: { modelIds: { T1: string; T2: string }; provider: SikuModelProvider };
   /** [Nivel 1, §6.3] Versión activa de la routing policy (SIKU_ROUTING_POLICY). Default 1. */
   policyVersion?: RoutingPolicyVersion;
+  /** Configuración dinámica de agente (LLM, tokens, fallbacks). */
+  agentConfig?: {
+    primaryModel: string;
+    fallbacks: string[];
+    maxTokens: number;
+    priority: string;
+  };
   /**
    * [§9, SIKU_LEARNING_SPEC.md] Contexto de ejecución de los tools de LECTURA DE DATOS
    * REALES (athlete.get_profile / athlete.get_zones / calendar.get_upcoming): base URL
@@ -128,10 +135,17 @@ function resolveTierProvider(
   surface: SikuContext['surface'],
   options: RunSikuLoopOptions,
   geminiProvider: SikuModelProvider,
+  agentFallbackIndex: number = 0,
 ): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
   const resolution: TierResolutionOptions = {
     policyVersion: options.policyVersion,
     openModelIds: options.openModel?.modelIds ?? null,
+    agentConfig: options.agentConfig ? {
+      ...options.agentConfig,
+      primaryModel: agentFallbackIndex === 0 
+        ? options.agentConfig.primaryModel 
+        : (options.agentConfig.fallbacks[agentFallbackIndex - 1] ?? options.agentConfig.primaryModel)
+    } : null,
   };
   const decision = selectModel(tier, surface, resolution);
   const provider =
@@ -398,11 +412,13 @@ async function runSikuLoopRounds(
   // (la conversación se conserva — solo cambian modelo/proveedor de la próxima ronda,
   // lo que con el modelo abierto en T1 implica cruzar de proveedor hacia Anthropic).
   let currentTier = options.tier;
+  let agentFallbackIndex = 0;
   let { decision, provider } = resolveTierProvider(
     currentTier,
     context.surface,
     options,
     geminiProvider,
+    agentFallbackIndex
   );
   const failuresByKind: Record<FailureKind, number> = {
     malformed_tool_input: 0,
@@ -436,7 +452,7 @@ async function runSikuLoopRounds(
       // provider_error sigue siendo terminal (decideFallback: no es señal de
       // capacidad), pero aquí el proveedor entero es opcional y Gemini ES el
       // camino de respaldo garantizado.
-      if (provider.name !== 'gemini' && currentTier !== 'T3') {
+      if (provider.name !== 'gemini' && currentTier !== 'T3' && !options.agentConfig) {
         console.error(
           '[siku] agentic-loop: el proveedor abierto falló — escalando al tier Gemini',
           err instanceof ProviderRequestError ? (err.cause ?? err) : err,
@@ -447,9 +463,26 @@ async function runSikuLoopRounds(
           context.surface,
           options,
           geminiProvider,
+          agentFallbackIndex
         ));
         telemetry.escalated = true;
         continue;
+      }
+      if (options.agentConfig && err instanceof ProviderRequestError) {
+        // Fallback custom en caso de provider error para custom agents
+        if (agentFallbackIndex < options.agentConfig.fallbacks.length) {
+          agentFallbackIndex++;
+          console.warn(`[siku] agentic-loop: Provider error, escalando a fallback ${agentFallbackIndex}`);
+          ({ decision, provider } = resolveTierProvider(
+            currentTier,
+            context.surface,
+            options,
+            geminiProvider,
+            agentFallbackIndex
+          ));
+          telemetry.escalated = true;
+          continue;
+        }
       }
 
       if (err instanceof ProviderRequestError) {
@@ -610,18 +643,36 @@ async function runSikuLoopRounds(
     // sirviendo T1 (Nivel 1, §6.3), este mismo salto CRUZA de proveedor: T2/T3 son
     // siempre Anthropic (routing-policy.allowsOpenModelForTier).
     for (const kind of ['malformed_tool_input', 'validator_red'] as const) {
-      const nextTier = decideFallback(currentTier, kind, failuresByKind[kind]);
-      if (nextTier) {
-        currentTier = nextTier;
-        ({ decision, provider } = resolveTierProvider(
-          currentTier,
-          context.surface,
-          options,
-          geminiProvider,
-        ));
-        failuresByKind[kind] = 0;
-        telemetry.escalated = true;
-        break;
+      if (options.agentConfig) {
+        // Agente personalizado escala usando sus fallbacks si hay fallos persistentes de validación
+        if (failuresByKind[kind] >= 2 && agentFallbackIndex < options.agentConfig.fallbacks.length) {
+           agentFallbackIndex++;
+           ({ decision, provider } = resolveTierProvider(
+             currentTier,
+             context.surface,
+             options,
+             geminiProvider,
+             agentFallbackIndex
+           ));
+           failuresByKind[kind] = 0;
+           telemetry.escalated = true;
+           break;
+        }
+      } else {
+        const nextTier = decideFallback(currentTier as Tier, kind, failuresByKind[kind]);
+        if (nextTier) {
+          currentTier = nextTier as Tier;
+          ({ decision, provider } = resolveTierProvider(
+            currentTier,
+            context.surface,
+            options,
+            geminiProvider,
+            agentFallbackIndex
+          ));
+          failuresByKind[kind] = 0;
+          telemetry.escalated = true;
+          break;
+        }
       }
     }
   }

@@ -6,6 +6,7 @@ import {
   type ExerciseVariant,
   type Factor,
   type FactorCategory,
+  type IntensityProfile,
   type Metric,
   type MetricUnitDefinition,
   type Sport,
@@ -14,6 +15,7 @@ import {
   fetchExercises,
   fetchFactorCategories,
   fetchFactors,
+  fetchIntensityProfiles,
   fetchMetricUnitDefinitions,
   fetchMetrics,
   fetchSports,
@@ -35,7 +37,8 @@ export type CatalogEntity =
   | 'metric'
   | 'factor'
   | 'category'
-  | 'exerciseVariant';
+  | 'exerciseVariant'
+  | 'intensityProfile';
 
 export type CatalogRow =
   | Sport
@@ -44,7 +47,8 @@ export type CatalogRow =
   | Metric
   | Factor
   | FactorCategory
-  | ExerciseVariant;
+  | ExerciseVariant
+  | IntensityProfile;
 
 interface CatalogContextValue {
   sports: CatalogList<Sport>;
@@ -55,6 +59,7 @@ interface CatalogContextValue {
   metricUnitDefinitions: CatalogList<MetricUnitDefinition>;
   factors: CatalogList<Factor>;
   categories: CatalogList<FactorCategory>;
+  intensityProfiles: CatalogList<IntensityProfile>;
 
   sportNameById: Map<string, string>;
   categoryNameById: Map<string, string>;
@@ -90,6 +95,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const metricUnitDefinitions = useCatalogList<MetricUnitDefinition>(fetchMetricUnitDefinitions);
   const factors = useCatalogList<Factor>(fetchFactors);
   const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
+  const intensityProfiles = useCatalogList<IntensityProfile>(fetchIntensityProfiles);
 
   const modals = useCatalogModals();
 
@@ -114,7 +120,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     metrics.reload();
     factors.reload();
     categories.reload();
-  }, [sports, disciplines, exercises, exerciseVariants, metrics, factors, categories]);
+    intensityProfiles.reload();
+  }, [
+    sports,
+    disciplines,
+    exercises,
+    exerciseVariants,
+    metrics,
+    factors,
+    categories,
+    intensityProfiles,
+  ]);
 
   const value = useMemo<CatalogContextValue>(
     () => ({
@@ -126,6 +142,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       metricUnitDefinitions,
       factors,
       categories,
+      intensityProfiles,
       sportNameById,
       categoryNameById,
       metricUnitDisplayByCode,
@@ -153,6 +170,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       metricUnitDefinitions,
       factors,
       categories,
+      intensityProfiles,
       sportNameById,
       categoryNameById,
       metricUnitDisplayByCode,

@@ -5,4 +5,6 @@ export * from './metrics.contract';
 export * from './factors.contract';
 export * from './locales.contract';
 export * from './pro.contract';
+export * from './shared';
+export * from './intensity-profiles.contract';
 export * from './activation.contract';

@@ -39,6 +39,19 @@ export const mockSikuSettingsState = {
   updated_reason: null as string | null,
 };
 
+export const mockSikuAgentConfigState = {
+  config: null as {
+    llm_primary: string;
+    llm_fallback_1: string | null;
+    llm_fallback_2: string | null;
+    llm_fallback_3: string | null;
+    priority: 'low' | 'normal' | 'high';
+    max_tokens_per_agent: number;
+  } | null,
+  updated_at: null as string | null,
+  updated_reason: null as string | null,
+};
+
 // ─── Usage por día (14 días con actividad creciente) ────────────────────────
 
 export const MOCK_SIKU_USAGE_DAYS: SikuAdminUsageDay[] = Array.from({ length: 14 }, (_, i) => {

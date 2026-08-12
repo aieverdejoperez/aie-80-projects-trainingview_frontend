@@ -381,3 +381,39 @@ export async function updateSikuAdminSettings(
     }),
   );
 }
+
+// ─── Agent Config ───────────────────────────────────────────────────────────
+
+export const SikuAdminAgentConfigSchema = z
+  .object({
+    config: z
+      .object({
+        llm_primary: z.string(),
+        llm_fallback_1: z.string().nullable(),
+        llm_fallback_2: z.string().nullable(),
+        llm_fallback_3: z.string().nullable(),
+        priority: z.enum(['low', 'normal', 'high']),
+        max_tokens_per_agent: z.number().int().positive(),
+      })
+      .nullable(),
+    updated_at: z.string().nullable(),
+    updated_reason: z.string().nullable(),
+  })
+  .strict();
+export type SikuAdminAgentConfig = z.infer<typeof SikuAdminAgentConfigSchema>;
+
+export async function fetchSikuAdminAgentConfig(): Promise<SikuAdminAgentConfig> {
+  return SikuAdminAgentConfigSchema.parse(await sikuAdminFetch('/agent-config'));
+}
+
+export async function updateSikuAdminAgentConfig(
+  config: NonNullable<SikuAdminAgentConfig['config']>,
+  reason: string,
+): Promise<SikuAdminAgentConfig> {
+  return SikuAdminAgentConfigSchema.parse(
+    await sikuAdminFetch('/agent-config', {
+      method: 'PUT',
+      body: JSON.stringify({ config, reason }),
+    }),
+  );
+}

@@ -1,39 +1,14 @@
 'use client';
 
-// Hooks TanStack Query de las zonas y subzonas de intensidad (user-profile).
-//
-// Capa de consumo: envuelve las fns del contrato `zones.contract` /
-// `sport-profiles.contract`. Los hooks quedan PUROS (network + estado); los efectos
-// de UI (feedback de guardado, mensajes de error) viven en el componente que los usa.
-//
-// Detalle que evita un refetch: TODOS los verbos del recurso devuelven el SET
-// COMPLETO ya persistido (ver Z1 en zones.contract.ts), así que `onSuccess` SIEMBRA
-// la caché con la respuesta del servidor en lugar de invalidar. Lo que se pinta tras
-// guardar —o tras añadir o borrar una zona— es lo que hay en la base de datos, no un
-// optimismo local. Ese era justo el bug histórico: el usuario creía haber guardado y
-// el cambio moría en estado de React.
-//
-// En un alta o una baja ese detalle importa el doble: la respuesta trae la
-// renumeración de subzonas que provoca la operación (Z6), y las letras A/B/C de la
-// tabla se recalculan solas al sembrarla.
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  type SaveZonesBatchInput,
-  type SubzoneInput,
-  type UpdateSportZoneInput,
+  type ReplaceSportZonesInput,
   type UserIntensityZone,
   type UserSportProfile,
-  type ZoneGroupInput,
-  createSportSubzone,
-  createSportZoneGroup,
-  deleteSportSubzone,
-  deleteSportZoneGroup,
   getSportZones,
   getUserSportProfiles,
-  saveZonesBatch,
-  updateSportZone,
+  replaceSportZones,
 } from '../contracts';
 
 export const SPORT_PROFILES_QUERY_KEY = ['user-profile', 'sport-profiles'] as const;
@@ -61,66 +36,14 @@ export function useSportZonesQuery(sportProfileId: string | null) {
   });
 }
 
-export interface UseUpdateSportZoneMutationOptions {
-  onSuccess?: (zones: UserIntensityZone[], vars: UpdateSportZoneInput) => void;
-  onError?: (error: unknown, vars: UpdateSportZoneInput) => void;
-}
-
-/** PUT una zona → devuelve (y cachea) el set completo persistido. */
-export function useUpdateSportZoneMutation(options: UseUpdateSportZoneMutationOptions = {}) {
-  const queryClient = useQueryClient();
-
-  return useMutation<UserIntensityZone[], unknown, UpdateSportZoneInput>({
-    mutationFn: updateSportZone,
-    onSuccess: (zones, vars) => {
-      queryClient.setQueryData(sportZonesQueryKey(vars.sportProfileId), zones);
-      options.onSuccess?.(zones, vars);
-    },
-    onError: (error, vars) => options.onError?.(error, vars),
-  });
-}
-
-/**
- * Fábrica de las mutaciones que comparten forma: reciben algo con `sportProfileId`,
- * devuelven el set completo y siembran la caché de ese perfil. Se extrae para que
- * las cuatro nuevas no sean cuatro copias del mismo `onSuccess` con una errata dentro.
- */
-function useZoneSetMutation<TInput extends { sportProfileId: string }>(
-  mutationFn: (input: TInput) => Promise<UserIntensityZone[]>,
-) {
-  const queryClient = useQueryClient();
-
-  return useMutation<UserIntensityZone[], unknown, TInput>({
-    mutationFn,
-    onSuccess: (zones, vars) => {
-      queryClient.setQueryData(sportZonesQueryKey(vars.sportProfileId), zones);
-    },
-  });
-}
-
 /** PUT en LOTE de la tabla completa (todo-o-nada, ver contrato). */
-export function useSaveZonesBatchMutation() {
-  return useZoneSetMutation<SaveZonesBatchInput>(saveZonesBatch);
-}
+export function useReplaceSportZonesMutation() {
+  const queryClient = useQueryClient();
 
-/** POST — alta de zona (el servidor decide número, nombre y color). */
-export function useCreateZoneGroupMutation() {
-  return useZoneSetMutation<{ sportProfileId: string }>((input) =>
-    createSportZoneGroup(input.sportProfileId),
-  );
-}
-
-/** DELETE — baja de la zona entera con todas sus subzonas. */
-export function useDeleteZoneGroupMutation() {
-  return useZoneSetMutation<ZoneGroupInput>(deleteSportZoneGroup);
-}
-
-/** POST — alta de subzona dentro de una zona. */
-export function useCreateSubzoneMutation() {
-  return useZoneSetMutation<ZoneGroupInput>(createSportSubzone);
-}
-
-/** DELETE — baja de una subzona; el servidor compacta los índices restantes. */
-export function useDeleteSubzoneMutation() {
-  return useZoneSetMutation<SubzoneInput>(deleteSportSubzone);
+  return useMutation<UserIntensityZone[], unknown, ReplaceSportZonesInput>({
+    mutationFn: replaceSportZones,
+    onSuccess: (zones, vars) => {
+      queryClient.setQueryData(sportZonesQueryKey(vars.sportProfileId), zones);
+    },
+  });
 }

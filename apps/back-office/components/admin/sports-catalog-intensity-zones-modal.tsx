@@ -58,7 +58,7 @@ export function SportsCatalogIntensityZonesModal({
   const discipline = target;
   const t = useDict(sportsCatalogDict);
   const titleId = useId();
-  const { openIntensityMetrics, metricUnitDisplayByCode } = useCatalog();
+  const { openIntensityMetrics, metricUnitDisplayByCode, intensityProfiles } = useCatalog();
 
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [rows, setRows] = useState<ZoneDraftRow[]>([]);
@@ -237,6 +237,45 @@ export function SportsCatalogIntensityZonesModal({
     );
   }
 
+  function handleLoadProfile(profileId: string) {
+    const profile = intensityProfiles.rows.find((p) => p.id === profileId);
+    if (!profile) return;
+
+    let nextOrder = 0;
+    const nextRows = profile.zones.map((zone) => {
+      const metricValues: Record<string, ZoneMetricDraft> = {};
+
+      for (const metric of metrics) {
+        metricValues[metric.id] = { from: '', to: '' };
+      }
+
+      for (const val of zone.metricValues) {
+        if (metricValues[val.metricId]) {
+          metricValues[val.metricId] = {
+            from: val.lowerValue.toString(),
+            to: val.upperValue.toString(),
+          };
+        }
+      }
+
+      const row: ZoneDraftRow = {
+        id: crypto.randomUUID(),
+        order: nextOrder++,
+        zoneNumber: zone.zoneNumber,
+        subzoneCode: zone.subzoneCode ?? null,
+        metricValues,
+      };
+
+      return row;
+    });
+
+    const normalizedRows = normalizeRows(sortRows(nextRows));
+    setRows(normalizedRows);
+    setExpandedZones(buildDefaultExpandedZones(normalizedRows));
+    setActiveCell(null);
+    setActiveDraft({ from: '', to: '' });
+  }
+
   async function handleSave() {
     setSaving(true);
     setFieldError(null);
@@ -384,16 +423,38 @@ export function SportsCatalogIntensityZonesModal({
                       {metrics.length} métrica{metrics.length === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => addZoneGroup()}
-                    disabled={isBusy}
-                    className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
-                    style={{ color: 'var(--color-on-primary)' }}
-                  >
-                    <Icon name="plus" size={13} strokeWidth={2.5} />
-                    {t.intensityZones.addZone}
-                  </button>
+                  <div className="ml-auto flex items-center gap-2">
+                    {intensityProfiles.rows.length > 0 && (
+                      <select
+                        className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                        onChange={(e) => {
+                          handleLoadProfile(e.target.value);
+                          e.target.value = '';
+                        }}
+                        defaultValue=""
+                        disabled={isBusy}
+                      >
+                        <option value="" disabled>
+                          Cargar perfil de intensidad...
+                        </option>
+                        {intensityProfiles.rows.map((profile) => (
+                          <option key={profile.id} value={profile.id}>
+                            {profile.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => addZoneGroup()}
+                      disabled={isBusy}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                      style={{ color: 'var(--color-on-primary)' }}
+                    >
+                      <Icon name="plus" size={13} strokeWidth={2.5} />
+                      {t.intensityZones.addZone}
+                    </button>
+                  </div>
                 </div>
 
                 {/*

@@ -232,20 +232,6 @@ export interface CalendarDayDetailVM {
   weekStats: CalendarWeekStatVM[];
 }
 
-export interface CalendarSeasonSummaryVM {
-  volumeHours: number;
-  volumeMinutes: number;
-  totalDistanceKm: number;
-  totalSessions: number;
-  averageLoad: number;
-  sports: {
-    sport: CalendarSportGlyph;
-    label?: string;
-    color?: string;
-    percent: number;
-  }[];
-}
-
 export interface CalendarViewProps {
   /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
   dateRangeLabel: string;
@@ -253,8 +239,6 @@ export interface CalendarViewProps {
   activeTab: CalendarViewTab;
   /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
   sportFilterLabel: string;
-  /** Resumen de temporada. */
-  seasonSummary?: CalendarSeasonSummaryVM;
 
   /** Grid de mes lista para render. */
   monthGrid: CalendarMonthGrid;

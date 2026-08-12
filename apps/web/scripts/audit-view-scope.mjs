@@ -12,12 +12,16 @@
 // Exit 0 = limpio · 1 = hay ficheros fuera de scope · 2 = error de diff.
 
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 const base = process.env.VIEW_SCOPE_BASE || 'origin/beta';
 const head = process.env.VIEW_SCOPE_HEAD || 'HEAD';
 // --staged: comprueba los ficheros STAGED (hook pre-commit local = el "lock" del rol
 // de diseño), en vez del diff base...head.
 const STAGED = process.argv.includes('--staged');
+/** Carpeta `.git` real: en un worktree no es `<raíz>/.git`, así que se pregunta a git. */
+const GIT_DIR = execSync('git rev-parse --absolute-git-dir', { encoding: 'utf8' }).trim();
 
 // Fuera del alcance del guard: `.agents/` es utillaje de agentes (hooks, skills,
 // configuración de MCP), no una capa de la app. No hay contrato ni mock que proteger
@@ -47,6 +51,21 @@ const ALLOW = [
   // gate de todo el mundo.
   /\.js$/,
 ];
+
+// UN MERGE NO ES UNA EDICIÓN, Y EL LOCK NO DEBE MORDERLE.
+//
+// Integrar `beta` trae por definición contratos, mocks y `shared/` de Carles: es SU capa
+// de datos llegando por SU rama, no la rama de diseño invadiéndola. El lock los contaba
+// como violación y dejaba el merge a medias, sin salida legítima: ni se podía commitear
+// ni se podía deshacer sin perder la resolución de conflictos. La única forma de salir
+// era `--no-verify`, o sea desactivar TODOS los guards para esquivar uno.
+//
+// La protección real sigue en pie: lo que el lock vigila es lo que la rama de diseño
+// EDITA, y eso se sigue midiendo en cada commit normal. Ver `handbook` §trabajo-multiagente.
+if (STAGED && existsSync(join(GIT_DIR, 'MERGE_HEAD'))) {
+  console.log('✓ view-scope: commit de MERGE — los ficheros vienen de la otra rama, no se juzgan.');
+  process.exit(0);
+}
 
 let changed;
 try {

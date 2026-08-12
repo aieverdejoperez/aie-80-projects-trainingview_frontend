@@ -18,6 +18,7 @@ import {
   MOCK_SIKU_TURN_DETAILS,
   MOCK_SIKU_USAGE_DAYS,
   MOCK_SIKU_USER_USAGE,
+  mockSikuAgentConfigState,
   mockSikuMemoryState,
   mockSikuSettingsState,
 } from './siku-admin-fixtures';
@@ -147,5 +148,21 @@ export const sikuAdminHandlers = [
     mockSikuSettingsState.updated_at = new Date().toISOString();
     mockSikuSettingsState.updated_reason = body.reason;
     return HttpResponse.json(mockSikuSettingsState);
+  }),
+
+  http.get(`${BASE}/agent-config`, () => HttpResponse.json(mockSikuAgentConfigState)),
+
+  http.put(`${BASE}/agent-config`, async ({ request }) => {
+    const body = (await request.json()) as {
+      config?: NonNullable<typeof mockSikuAgentConfigState.config>;
+      reason?: string;
+    };
+    if (!body?.config || !body?.reason) {
+      return HttpResponse.json({ error: 'invalid_body' }, { status: 400 });
+    }
+    mockSikuAgentConfigState.config = body.config;
+    mockSikuAgentConfigState.updated_at = new Date().toISOString();
+    mockSikuAgentConfigState.updated_reason = body.reason;
+    return HttpResponse.json(mockSikuAgentConfigState);
   }),
 ];

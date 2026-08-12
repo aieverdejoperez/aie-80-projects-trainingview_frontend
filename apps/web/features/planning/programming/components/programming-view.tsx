@@ -34,10 +34,9 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarViewProps,
   CalendarViewTab,
-} from '../../calendar/components/calendar-view-props';
-import type { ProgrammingViewProps } from './programming-view-props';
+  ProgrammingViewProps,
+} from './programming-view-props';
 
 const LOAD_TONE: Record<CalendarLoadLevel, 'danger' | 'primary' | 'neutral'> = {
   alta: 'danger',
@@ -257,6 +256,7 @@ const TAB_ICON: Record<CalendarViewTab, string> = {
 function MonthGrid({
   grid,
   dayDetail,
+  apiSync,
   onSelectDay,
   onExpandDay,
   onCreate,
@@ -264,13 +264,14 @@ function MonthGrid({
   onMoveEvent,
   onSelectActivity,
 }: {
-  grid: CalendarViewProps['monthGrid'];
-  dayDetail: CalendarViewProps['dayDetail'];
-  onSelectDay: (dateISO: string) => void;
-  onExpandDay: (dateISO: string) => void;
-  onCreate: (dateISO?: string) => void;
-  onOpenSession: (sessionId: string) => void;
-  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
+  grid: ProgrammingViewProps['monthGrid'];
+  dayDetail: ProgrammingViewProps['dayDetail'];
+  apiSync: ProgrammingViewProps['apiSync'];
+  onSelectDay: ProgrammingViewProps['onSelectDay'];
+  onOpenSession: ProgrammingViewProps['onOpenSession'];
+  onExpandDay: ProgrammingViewProps['onExpandDay'];
+  onCreate: ProgrammingViewProps['onCreate'];
+  onMoveEvent: ProgrammingViewProps['onMoveEvent'];
   onSelectActivity?: (activityId: string) => void;
 }) {
   return (
