@@ -24,7 +24,7 @@ import {
   Undo,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {
   useActivatePlanMutation,
@@ -38,6 +38,7 @@ import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import { usePlanningPersistence } from '../use-planning-persistence';
+import { useUnsavedNavigationGuard } from '../use-unsaved-navigation-guard';
 import { CannotSaveModal } from './cannot-save-modal';
 import { PlanningChartFrame } from './planning-chart-frame';
 import { PlanningEditor } from './planning-editor';
@@ -233,6 +234,11 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   // navegador sólo salta al cerrar la pestaña, no al navegar dentro de la aplicación. Ahora
   // se para, se enseña QUÉ se va a perder y se decide.
   const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
+  /**
+   * Pantalla a la que el usuario intentó irse teniendo cambios sin guardar. El guard ya ha
+   * cancelado esa navegación; aquí se guarda el destino para poder retomarlo cuando decida.
+   */
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const onSelectPlan = (planId: string) => {
     if (planId === planning.id) return;
     if (isDirty) {
@@ -304,6 +310,14 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
     createPlanMutation.isError,
     createPlanMutation.isPending,
   ]);
+
+  // Irse a OTRA PANTALLA con cambios sin guardar. `beforeunload`, de aquí abajo, sólo
+  // cubre cerrar o recargar la pestaña; pulsar «Calendario» o «Personal» no recarga nada,
+  // así que el navegador nunca preguntaba y el trabajo se perdía en silencio.
+  useUnsavedNavigationGuard({
+    enabled: isDirty,
+    onNavigateAttempt: useCallback((href: string) => setPendingHref(href), []),
+  });
 
   // Evento beforeunload para cambios sin guardar
   useEffect(() => {
@@ -406,23 +420,36 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
+      {/* UN SOLO DIÁLOGO PARA LAS DOS FORMAS DE IRSE: cambiar de plan y cambiar de
+          pantalla. Antes sólo cubría la primera, así que pulsar «Calendario» con cambios
+          sin guardar se los llevaba sin decir nada. */}
       <UnsavedChangesModal
-        open={pendingPlanId !== null}
-        onOpenChange={(o) => !o && setPendingPlanId(null)}
+        open={pendingPlanId !== null || pendingHref !== null}
+        onOpenChange={(o) => {
+          if (o) return;
+          setPendingPlanId(null);
+          setPendingHref(null);
+        }}
         changes={summarizePlanningChanges(lastSaved, planning)}
         saving={persistence.status === 'saving'}
         onSave={() => {
           // Guardar y CONTINUAR con lo que el usuario iba a hacer. Guardar y dejarle en
           // el mismo sitio le obligaría a volver a pulsar el plan al que iba.
-          const target = pendingPlanId;
+          const plan = pendingPlanId;
+          const href = pendingHref;
           persistence.savePlan();
           setPendingPlanId(null);
-          if (target) activatePlanMutation.mutate(target);
+          setPendingHref(null);
+          if (plan) activatePlanMutation.mutate(plan);
+          if (href) router.push(href);
         }}
         onDiscard={() => {
-          const target = pendingPlanId;
+          const plan = pendingPlanId;
+          const href = pendingHref;
           setPendingPlanId(null);
-          if (target) activatePlanMutation.mutate(target);
+          setPendingHref(null);
+          if (plan) activatePlanMutation.mutate(plan);
+          if (href) router.push(href);
         }}
       />
       <CannotSaveModal blocker={persistence.blocker} onDismiss={persistence.dismissBlocker} />
