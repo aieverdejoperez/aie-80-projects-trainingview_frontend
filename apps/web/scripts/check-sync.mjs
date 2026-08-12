@@ -107,6 +107,77 @@ try {
   avisosBeta.push('No se pudo traer origin/beta: no des por buena ninguna afirmación sobre ella.');
 }
 
+// 4 · RAMAS LOCALES PODRIDAS.
+//
+// Una rama local vieja no molesta… hasta el día que alguien la mira, la cree buena y trabaja
+// encima. Medido el 12-08-2026 en este clon: `beta` local iba 701 commits por detrás y `main`
+// tenía 2 commits que GitHub no tiene. Ninguna de las dos se usa, y por eso mismo nadie las
+// mira: son exactamente las que engañan. No bloquea; señala.
+for (const linea of git(
+  'for-each-ref',
+  '--format=%(refname:short)|%(upstream:short)|%(upstream:track)',
+  'refs/heads',
+).split('\n')) {
+  const [local, arriba, track] = linea.split('|');
+  if (!local || local === rama || !arriba) continue;
+  const detras = /behind (\d+)/.exec(track || '');
+  const delante = /ahead (\d+)/.exec(track || '');
+  if (delante) {
+    avisosBeta.push(
+      `rama local '${local}' tiene ${delante[1]} commit(s) que ${arriba} no tiene.`,
+      `   Si no los quieres, alinéala: git branch -f ${local} ${arriba} (no estando en ella).`,
+    );
+  } else if (detras && Number(detras[1]) > 200) {
+    avisosBeta.push(
+      `rama local '${local}' va ${detras[1]} commits por detrás de ${arriba}: está podrida.`,
+      `   Bórrala y usa el remoto: git branch -d ${local}`,
+    );
+  }
+}
+
+// 5 · EL FORMATO QUE LLEGA DE FUERA.
+//
+// `apps/web` formatea con ESPACIOS (biome.json: indentStyle "space"). Si alguien ejecuta
+// biome desde la RAÍZ del monorepo —donde no hay biome.json— se aplican los defaults, que
+// son TABULADORES y comillas dobles, y reformatea media app. Pasó el 12-08-2026: llegaron
+// 29 ficheros de `apps/web` tabulados en un solo commit de beta, con 12.127 inserciones que
+// casi todas eran ruido. El diff se vuelve ilegible y esconde los cambios de verdad.
+//
+// Se detecta por la sangría, que es el rastro que deja: un `.tsx` de apps/web con líneas que
+// empiezan por tabulador no ha pasado por el formateador de esta app.
+const tabulados = [];
+try {
+  const listados = git('ls-files', 'features', 'components', 'shared', 'app').split('\n');
+  const { readFileSync } = await import('node:fs');
+  for (const f of listados) {
+    if (!/\.(ts|tsx)$/.test(f)) continue;
+    let texto;
+    try {
+      texto = readFileSync(f, 'utf8');
+    } catch {
+      continue; // borrado en este árbol; no es asunto de esta comprobación
+    }
+    if (/^\t/m.test(texto)) tabulados.push(f);
+  }
+} catch (error) {
+  avisosBeta.push(
+    `No se pudo revisar la sangría: ${error instanceof Error ? error.message : error}`,
+  );
+}
+if (tabulados.length > 0) {
+  problemas.push({
+    que: `${tabulados.length} fichero(s) de apps/web con TABULADORES (apps/web formatea con espacios)`,
+    detalle: [
+      ...tabulados.slice(0, 10),
+      tabulados.length > 10 ? `… y ${tabulados.length - 10} más` : '',
+      'Alguien pasó biome desde la raíz del monorepo. Arréglalo DESDE apps/web:',
+      `  npx biome format --write ${tabulados.slice(0, 3).join(' ')} …`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  });
+}
+
 if (problemas.length === 0) {
   console.log(`✓ sincronía: ${rama} está commiteada y subida; nada pendiente.`);
   if (avisosBeta.length > 0) console.log(`\n⚠ ${avisosBeta.join('\n')}`);
