@@ -152,13 +152,21 @@ function zonePillStyle(zoneNumber: number): React.CSSProperties {
   const hasToken = zoneNumber >= 1 && zoneNumber <= 5;
   return {
     backgroundColor: hasToken ? `var(--color-zone-${zoneNumber})` : 'var(--color-border)',
-    // Z4/Z5 son fondos oscuros (rojo/morado): ahí la tinta negra no contrasta y va la
-    // clara. En el resto, `--color-on-zone`: el NEGRO invariante. Antes ponía
-    // `--color-text-strong`, que es tinta del TEMA y se vuelve blanca en los cuatro temas
-    // oscuros — blanco sobre el verde de Z1 no es poco contraste, es invisible. Es el
-    // mismo fallo que persigue `scripts/audit-ink-on-color.mjs`, que aquí no llega porque
-    // el color se aplica por `style` inline y no por clase.
-    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-on-zone)',
+    // LAS CINCO ZONAS LLEVAN LA MISMA TINTA: `--color-on-zone`, el negro invariante.
+    //
+    // Había una excepción para Z4/Z5 —«son fondos oscuros, ahí va la tinta clara»— y era
+    // mala por dos motivos independientes:
+    //
+    //  1. Usaba `--color-surface`, que NO es «claro»: es la superficie del TEMA, y en los
+    //     cuatro temas oscuros se vuelve oscura. La excepción se comía a sí misma.
+    //  2. Ni siquiera hacía falta. Z4 es oklch(64%) y Z5 oklch(54%): sobre Z4 el negro da
+    //     ~7,6:1 y el blanco ~2,8:1; sobre Z5, ~5,4:1 contra ~3,9:1. El negro gana en las
+    //     dos, así que la excepción se leía PEOR que la regla.
+    //
+    // El guard `scripts/audit-ink-on-color.mjs` no llega hasta aquí porque el fondo se
+    // aplica por `style` inline y una expresión regular no puede seguirlo. Por eso la
+    // regla vive escrita en este comentario.
+    color: 'var(--color-on-zone)',
   };
 }
 

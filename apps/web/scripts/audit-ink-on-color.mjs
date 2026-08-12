@@ -103,7 +103,33 @@ function onlyHover(classes) {
   return (classes.match(/hover:[^\s"']+/g) ?? []).join(' ');
 }
 
+/**
+ * EL MISMO FALLO, PERO POR `style` INLINE.
+ *
+ * El guard leía sólo clases de Tailwind, así que todo lo que pinta el fondo con
+ * `style={{ backgroundColor: 'var(--color-accent)' }}` entraba libre — y ahí es donde más
+ * se usa, porque el color de zona y el del deporte se calculan en tiempo de ejecución.
+ * Se coló en tres sitios a la vez: la píldora de deporte del detalle de sesión, las
+ * chapas Z4/Z5 del panel de zonas y el aviso de factura rectificada.
+ *
+ * Se busca el par dentro del MISMO objeto de estilo: un fondo que es un dato y, a menos de
+ * 200 caracteres, una tinta que se invierte con el tema. El límite de distancia evita
+ * emparejar dos objetos distintos del mismo fichero.
+ */
+const STYLE_BG = String.raw`(?:background|backgroundColor): *['"\`]var\(--color-(?:primary|accent|zone-[1-5]|danger-soft|warn-soft|success-soft|info-soft)`;
+const STYLE_INK = String.raw`color: *['"\`]var\(--color-(?:text[a-z-]*|surface)\)`;
+
 const RULES = [
+  {
+    id: 'tinta-del-tema-sobre-color-por-style-inline',
+    fix: 'El fondo va por `style` pero la tinta también cuenta: usa `--color-on-primary`, `--color-on-zone` o el `-strong` de la familia. `--color-text-*` y `--color-surface` se INVIERTEN con el tema.',
+    // Esta regla necesita ver el bloque entero, no una cadena entrecomillada suelta, así
+    // que se marca para que el recorrido la evalúe sobre la línea completa y sus vecinas.
+    multilinea: true,
+    test: (bloque) =>
+      new RegExp(`${STYLE_BG}[\\s\\S]{0,200}?${STYLE_INK}`).test(bloque) ||
+      new RegExp(`${STYLE_INK}[\\s\\S]{0,200}?${STYLE_BG}`).test(bloque),
+  },
   {
     id: 'tinta-del-tema-sobre-color',
     fix: 'Usa `text-[color:var(--color-on-primary)]` (o `--color-on-zone`): la tinta del tema se vuelve blanca en los temas oscuros.',
@@ -171,8 +197,20 @@ for (const scanDir of SCAN_DIRS) {
       // ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
       // backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
       const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
+      // Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
+      // línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
+      // lo que evita emparejar las dos ramas de un ternario.
+      //
+      // SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
+      // rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
+      // 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
+      // fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
+      const ventana = lines
+        .slice(i, i + 9)
+        .map((l) => l.replace(/\/\/.*$/, ''))
+        .join('\n');
       for (const rule of RULES) {
-        if (segments.some((segment) => rule.test(segment))) {
+        if (rule.multilinea ? rule.test(ventana) : segments.some((s) => rule.test(s))) {
           findings.push({
             file: relative(APP_ROOT, file).split('\\').join('/'),
             line: i + 1,

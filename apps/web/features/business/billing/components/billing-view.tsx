@@ -545,7 +545,11 @@ function InvoiceDocument({
         {(detail.rectifies !== null || detail.rectifiedBy !== null) && (
           <p
             className="mb-4 flex items-start gap-2 rounded-[10px] px-3 py-2 text-xs"
-            style={{ background: 'var(--color-warn-soft)', color: 'var(--color-text-strong)' }}
+            // Tinta INVARIANTE sobre el ámbar. `--color-warn-soft` es el mismo tono claro
+            // en los 19 temas, pero `--color-text-strong` se vuelve BLANCO en los cuatro
+            // oscuros: el aviso de que esta factura está rectificada desaparecía justo
+            // donde más caro sale no leerlo.
+            style={{ background: 'var(--color-warn-soft)', color: 'var(--color-warn-strong)' }}
           >
             <FileWarning size={14} className="mt-0.5 shrink-0" aria-hidden />
             <span>
