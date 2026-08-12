@@ -21,8 +21,11 @@ export interface PerformanceViewProps {
   sport: SportCode;
   /** Ventana temporal seleccionada. */
   period: PerformancePeriodId;
-  /** Comparación con el período anterior activada. */
   compare: boolean;
+  /** Datos para tab de objetivos (mock o API) */
+  goals?: any[];
+  /** Datos para tab de logros (mock o API) */
+  achievements?: any[];
   // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
   // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
   // El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.

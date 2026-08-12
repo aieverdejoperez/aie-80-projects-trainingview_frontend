@@ -212,6 +212,35 @@ export async function getPerformance(
   return PerformanceSummaryResponseSchema.parse(response);
 }
 
+// ─── Mutations (Goals) ──────────────────────────────────────────────────────
+
+export const CreateGoalRequestSchema = z.object({
+  type: GoalSchema.shape.type,
+  sport: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string(),
+  targetValue: z.string().min(1),
+  deadline: isoDate,
+});
+export type CreateGoalRequest = z.infer<typeof CreateGoalRequestSchema>;
+
+export async function createGoal(data: CreateGoalRequest): Promise<void> {
+  await apiClient.post('performance/goals', { json: data });
+}
+
+export const UpdateGoalRequestSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  targetValue: z.string().min(1).optional(),
+  currentValue: z.string().min(1).optional(),
+  status: GoalSchema.shape.status.optional(),
+});
+export type UpdateGoalRequest = z.infer<typeof UpdateGoalRequestSchema>;
+
+export async function updateGoal(id: string, data: UpdateGoalRequest): Promise<void> {
+  await apiClient.put(`performance/goals/${id}`, { json: data });
+}
+
 // ── Findings (endurecimiento strict, 2026-06-05) ───────────────────────────────
 //  P1 · FRONTEND-FIRST: el backend (AppApi) NO expone `performance/summary`. El mock
 //       MSW + fixture `mocks/fixtures/performance.json` SON la spec ejecutable que el

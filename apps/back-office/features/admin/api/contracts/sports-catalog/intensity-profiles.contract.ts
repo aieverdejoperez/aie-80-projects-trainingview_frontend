@@ -25,14 +25,34 @@ export const IntensityProfileZoneSchema = z
 	.strict();
 export type IntensityProfileZone = z.infer<typeof IntensityProfileZoneSchema>;
 
-export const IntensityProfileSchema = z
-	.object({
+export const IntensityProfileSchema = z.preprocess(
+	(val: any) => {
+		if (val && typeof val === "object") {
+			const { intensityZones, ...rest } = val;
+			const zones = intensityZones ?? val.zones ?? [];
+			return {
+				...rest,
+				zones: zones.map((z: any) => {
+					if (z && typeof z === "object") {
+						const { metricRanges, ...zRest } = z;
+						return {
+							...zRest,
+							metricValues: metricRanges ?? z.metricValues ?? [],
+						};
+					}
+					return z;
+				}),
+			};
+		}
+		return val;
+	},
+	z.object({
 		id: z.string().uuid(),
 		name: z.string(),
 		description: z.string().nullable().optional(),
 		zones: z.array(IntensityProfileZoneSchema),
-	})
-	.strict();
+	}).strict()
+);
 export type IntensityProfile = z.infer<typeof IntensityProfileSchema>;
 
 export async function fetchIntensityProfiles(): Promise<IntensityProfile[]> {
@@ -133,6 +153,7 @@ export type UpdateIntensityProfileZoneMetricValueRequest = z.infer<
 
 export const UpdateIntensityProfileZoneRequestSchema = z
 	.object({
+		id: z.string().uuid(),
 		zoneNumber: z.number().int().min(0),
 		subzoneCode: z.string().nullable().optional(),
 		metricValues: z.array(UpdateIntensityProfileZoneMetricValueRequestSchema),
@@ -159,7 +180,14 @@ export async function updateIntensityProfileZones(
 	const response = await apiClient.put(
 		`${GROUP}/intensity-profiles/${body.id}/intensity-zones`,
 		{
-			json: { zones: body.zones },
+			json: {
+				zones: body.zones.map((z) => ({
+					id: z.id,
+					zoneNumber: z.zoneNumber,
+					subzoneCode: z.subzoneCode,
+					metricRanges: z.metricValues,
+				})),
+			},
 			throwHttpErrors: false,
 		},
 	);

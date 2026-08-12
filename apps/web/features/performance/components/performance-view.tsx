@@ -51,6 +51,7 @@ import { useMemo, useState } from 'react';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import type { PerformanceViewProps } from './performance-view-props';
+import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
 
 // Los iconos son NOMBRES del sistema (components/ui/icon), no componentes sueltos de
 // lucide: así una pestaña nueva no puede colar un glifo que no existe en la casa.
@@ -135,8 +136,8 @@ export function PerformanceView(props: PerformanceViewProps) {
           />
         )}
         {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-        {tab === 'goals' && <GoalsTab />}
-        {tab === 'achievements' && <AchievementsTab />}
+        {tab === 'goals' && <GoalsTab goals={props.goals || []} />}
+        {tab === 'achievements' && <AchievementsTab achievements={props.achievements || []} />}
       </div>
     </div>
   );
@@ -1670,12 +1671,12 @@ const LEVEL_XP_LEFT = 240;
  *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
  *    igual de bien y la rejilla vuelve a ser legible.
  */
-export function AchievementsTab() {
+export function AchievementsTab({ achievements }: { achievements: Achievement[] }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
+  const unlocked = achievements.filter((a) => a.unlocked);
   // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una
   // insignia al 76 % es un empujón; una al 0 % es información de catálogo.
-  const pending = MOCK_ACHIEVEMENTS.filter((a) => !a.unlocked).sort(
+  const pending = achievements.filter((a) => !a.unlocked).sort(
     (a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0),
   );
 
@@ -1722,7 +1723,7 @@ export function AchievementsTab() {
           />
           <HeroFigure
             value={String(unlocked.length)}
-            unit={`/ ${MOCK_ACHIEVEMENTS.length}`}
+            unit={`/ ${achievements.length}`}
             label={dict.badges_label}
             foot={`${pending.length} ${dict.badges_pending}`}
           />
@@ -1820,7 +1821,7 @@ const TIER_TOKENS: Record<string, { bg: string; text: string; ring: string }> = 
   },
 };
 
-function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEMENTS)[number] }) {
+function AchievementBadge({ achievement }: { achievement: Achievement }) {
   const tier = TIER_TOKENS[achievement.tier] ?? TIER_TOKENS.bronze!;
   const locked = !achievement.unlocked;
   return (
