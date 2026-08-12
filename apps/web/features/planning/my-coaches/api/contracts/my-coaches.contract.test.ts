@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import seasonListFx from '../../../seasons/api/mocks/fixtures/season-list.json';
 import myCoachesFx from '../mocks/fixtures/my-coaches.json';
 import { CoachRequestSchema, CoachSchema, MyCoachesResponseSchema } from './my-coaches.contract';
 
@@ -113,5 +114,31 @@ describe('contrato my-coaches', () => {
   it('rechaza una solicitud entrante con clave inesperada (strict muerde)', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).requests;
     expect(() => CoachRequestSchema.parse({ ...first, __extra: 1 })).toThrow();
+  });
+
+  // ─── Coherencia entre fixtures: las temporadas de los grants EXISTEN ─────────
+  //
+  // EL FALLO QUE CAZA (visto en pantalla el 12-08-2026): este fixture inventaba sus
+  // propios ids («season-triatlon-2026») mientras `useSeasonListQuery` sirve los reales
+  // («sample-1»…). Con ids que no casan, TODO lo que cuelga del id falla a la vez y en
+  // silencio: la matriz de «Quién ve qué» pinta la MISMA temporada como dos secciones
+  // separadas, el modal de «Dar acceso» ofrece temporadas que la persona ya tiene (la
+  // exclusión compara ids), y el 409 del servidor nunca salta (compara ids también).
+  // Un id inventado en un fixture es una mentira que compila.
+  it('cada seasonId de un grant existe en season-list.json, con su MISMO nombre', () => {
+    const reales = new Map(seasonListFx.seasons.map((s) => [s.id, s.name]));
+    for (const coach of MyCoachesResponseSchema.parse(myCoachesFx).coaches) {
+      for (const grant of coach.grants) {
+        if (grant.target.kind !== 'season') continue;
+        expect(
+          reales.has(grant.target.seasonId ?? ''),
+          `${coach.name}: grant «${grant.id}» apunta a la temporada inexistente «${grant.target.seasonId}»`,
+        ).toBe(true);
+        expect(
+          grant.target.seasonName,
+          `${coach.name}: grant «${grant.id}» dice llamarse distinto que la temporada real`,
+        ).toBe(reales.get(grant.target.seasonId ?? ''));
+      }
+    }
   });
 });

@@ -11,8 +11,17 @@
       "grants": [
         {
           "id": "grant-ana-coaching",
-          "target": { "kind": "coaching", "seasonId": null, "seasonName": null },
-          "access": { "plan": true, "activities": true, "health": true, "metrics": true }
+          "target": {
+            "kind": "coaching",
+            "seasonId": null,
+            "seasonName": null
+          },
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": true,
+            "metrics": true
+          }
         }
       ],
       "sessionsPlanned": 128,
@@ -30,8 +39,17 @@
       "grants": [
         {
           "id": "grant-david-coaching",
-          "target": { "kind": "coaching", "seasonId": null, "seasonName": null },
-          "access": { "plan": false, "activities": true, "health": true, "metrics": false }
+          "target": {
+            "kind": "coaching",
+            "seasonId": null,
+            "seasonName": null
+          },
+          "access": {
+            "plan": false,
+            "activities": true,
+            "health": true,
+            "metrics": false
+          }
         }
       ],
       "sessionsPlanned": 0,
@@ -52,19 +70,29 @@
           "id": "grant-marc-triatlon-2026",
           "target": {
             "kind": "season",
-            "seasonId": "season-triatlon-2026",
+            "seasonId": "sample-1",
             "seasonName": "Planning anual triatlón 2026"
           },
-          "access": { "plan": true, "activities": true, "health": false, "metrics": true }
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": false,
+            "metrics": true
+          }
         },
         {
-          "id": "grant-marc-invierno-2025",
+          "id": "grant-marc-invierno-2024",
           "target": {
             "kind": "season",
-            "seasonId": "season-invierno-2025",
-            "seasonName": "Base de invierno 2025"
+            "seasonId": "sample-5",
+            "seasonName": "Base ciclismo invierno 2024"
           },
-          "access": { "plan": false, "activities": true, "health": false, "metrics": false }
+          "access": {
+            "plan": false,
+            "activities": true,
+            "health": false,
+            "metrics": false
+          }
         }
       ],
       "sessionsPlanned": 46,
@@ -84,10 +112,15 @@
           "id": "grant-laia-triatlon-2026",
           "target": {
             "kind": "season",
-            "seasonId": "season-triatlon-2026",
+            "seasonId": "sample-1",
             "seasonName": "Planning anual triatlón 2026"
           },
-          "access": { "plan": true, "activities": true, "health": false, "metrics": false }
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": false,
+            "metrics": false
+          }
         }
       ],
       "sessionsPlanned": 0,
