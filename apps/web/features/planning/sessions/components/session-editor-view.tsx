@@ -63,7 +63,7 @@ function SessionCardPanel({ tab, showPromptBar }: { tab: EditorTab; showPromptBa
       data-component-id="CMP-R012.C001-EDITOR-RightPanel"
       className="flex h-full min-h-0 flex-col gap-3 overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
     >
-      <SessionEditorTabs />
+      
       <SessionEditorHeader />
       <SessionZoneBar />
       {/* Un solo panel, con id estable y `aria-labelledby` apuntando a la pastilla activa.
@@ -111,7 +111,7 @@ export function SessionEditorView(props: SessionEditorViewProps) {
           </div>
         )}
         <div className="flex min-h-[420px] min-w-0 flex-1 flex-col lg:min-h-0">
-          <SessionCardPanel tab={activeTab} showPromptBar={!isChatOpen} />
+          <SessionCardPanel tab={"training"} showPromptBar={!isChatOpen} />
         </div>
         {/* Futuro panel de biblioteca dedicado (isLibraryOpen). Actualmente la biblioteca
             vive en RightPanelBody; dejamos el condicional preparado. */}
@@ -150,3 +150,4 @@ function ApiSyncHint({
     </span>
   );
 }
+

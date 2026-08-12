@@ -140,8 +140,11 @@ export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
+  if (['draft', 'borrador'].includes(statusStr)) {
     return 'draft';
+  }
+  if (['planned', 'planificada'].includes(statusStr)) {
+    return 'planned';
   }
   return event.scheduled ? 'planned' : 'draft';
 }
@@ -264,6 +267,7 @@ export function buildDayDetail(
         metaLabel: `${event.eventType} · ${event.durationMin} min`,
         timeLabel: timeLabel(event),
         status: toChipStatus(event),
+        isPlayable: toChipStatus(event) === 'planned' && event.sourceModule === 'TrainingSession',
       };
     }),
     kpis: [

@@ -584,7 +584,7 @@ function VerticalSessionChip({
 	) => void;
 }) {
 	const isCompleted = chip.status === "completed";
-	const isDraft = chip.status === "draft";
+	const isPlayable = chip.status === "planned" && chip.sourceModule === "TrainingSession";
 	const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
 	// Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
@@ -831,7 +831,7 @@ function VerticalSessionChip({
 					)}
 				</div>
 
-				{isDraft && (
+				{isPlayable && (
 					<button
 						type="button"
 						className="flex shrink-0 items-center justify-center p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer -mr-1"

@@ -285,6 +285,7 @@ export function SessionRow({
 	onOpen: (sessionId: string) => void;
 }) {
 	const isCompleted = session.status === "completed";
+	const isPlayable = session.isPlayable;
 	const isDraft = session.status === "draft";
 	// El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
 	// backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
@@ -372,7 +373,7 @@ export function SessionRow({
 			<Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
 				{session.timeLabel}
 			</Text>
-			{isDraft && (
+			{isPlayable && (
 				<button
 					type="button"
 					className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"

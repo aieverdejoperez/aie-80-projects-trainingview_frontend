@@ -93,6 +93,10 @@ export default function IntensityProfilesTabPage() {
 								label={t.actions.edit}
 							/>
 							<RowActionButton
+								onClick={() => openIntensityZones(profile, 'intensityProfile')}
+								label={t.actions.zones}
+							/>
+							<RowActionButton
 								onClick={() => void handleDelete(profile)}
 								label={t.actions.delete}
 							/>

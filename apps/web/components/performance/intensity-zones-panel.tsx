@@ -166,7 +166,7 @@ export function pivotZones(zones: readonly UserIntensityZone[]): PivotedZones {
   const groups: ZoneGroupModel[] = [...byZone.entries()]
     .sort(([a], [b]) => a - b)
     .map(([zoneNumber, subzones]) => {
-      const sorted = [...subzones].sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
+      const sorted = [...subzones].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
       const rows: SubzoneRowModel[] = sorted.map((zone) => ({
         zoneNumber,
         sequenceOrder: zone.sequenceOrder,
@@ -293,7 +293,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const [pickedProfileId, setPickedProfileId] = useState<string | null>(null);
   const activeProfile =
-    sports.find((sport: any) => sport.sportProfileId === pickedProfileId) ??
+    sports.find((sport) => sport.sportProfileId === pickedProfileId) ??
     pickDefaultSportProfile(sports);
   const sportProfileId = activeProfile?.sportProfileId ?? null;
 
@@ -362,7 +362,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
     setCellError(null);
     setDrafts((prev) => {
       const next = { ...prev };
-      const range = zone.metricRanges.find((r: any) => r.metricCode === metricCode);
+      const range = zone.metricRanges.find((r) => r.metricCode === metricCode);
       if (sameRange(range, editValue)) {
         if (next[zone.zoneId]) {
           const nextZone = { ...next[zone.zoneId]! };
@@ -391,7 +391,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleAddZone = () => {
     if (!sportProfileId) return;
-    const newZoneNumber = groups.length > 0 ? Math.max(0, ...groups.map((g: any) => g.zoneNumber)) + 1 : 1;
+    const newZoneNumber = groups.length > 0 ? Math.max(0, ...groups.map((g) => g.zoneNumber)) + 1 : 1;
     const newZoneId = crypto.randomUUID();
     const newZone: UserIntensityZone = {
       zoneId: newZoneId,
@@ -401,7 +401,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
       label: subzoneLabel(newZoneNumber, 0, 1),
       colorHex: '#808080',
       loadFactor: 1.0,
-      metricRanges: metrics.map((m: any) => ({
+      metricRanges: metrics.map((m) => ({
         metricId: crypto.randomUUID(),
         metricCode: m,
         lowerValue: null,
@@ -414,8 +414,8 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleAddSubzone = (zoneNumber: number) => {
     if (!sportProfileId) return;
-    const existingSubzones = zones.filter((z: any) => z.zoneNumber === zoneNumber).sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
-    const newSequenceOrder = existingSubzones.length > 0 ? Math.max(...existingSubzones.map((z: any) => z.sequenceOrder)) + 1 : 0;
+    const existingSubzones = zones.filter((z) => z.zoneNumber === zoneNumber).sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+    const newSequenceOrder = existingSubzones.length > 0 ? Math.max(...existingSubzones.map((z) => z.sequenceOrder)) + 1 : 0;
     const newZone: UserIntensityZone = {
       zoneId: crypto.randomUUID(),
       sequenceOrder: newSequenceOrder,
@@ -424,7 +424,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
       label: subzoneLabel(zoneNumber, newSequenceOrder, existingSubzones.length + 1),
       colorHex: existingSubzones[0]?.colorHex ?? '#808080',
       loadFactor: 1.0,
-      metricRanges: metrics.map((m: any) => ({
+      metricRanges: metrics.map((m) => ({
         metricId: crypto.randomUUID(),
         metricCode: m,
         lowerValue: null,
@@ -437,18 +437,18 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleDeleteRow = (row: SubzoneRowModel) => {
     if (!sportProfileId) return;
-    const groupRows = groups.find((g: any) => g.zoneNumber === row.zoneNumber)?.rows ?? [];
-    let updatedZones = zones.filter((z: any) => z.zoneId !== row.zone.zoneId);
+    const groupRows = groups.find((g) => g.zoneNumber === row.zoneNumber)?.rows ?? [];
+    let updatedZones = zones.filter((z) => z.zoneId !== row.zone.zoneId);
     
     // If it was the last row of the zone, the zone disappears. If not, we re-sequence the remaining siblings.
     if (groupRows.length > 1) {
       const remainingSiblings = updatedZones
-        .filter((z: any) => z.zoneNumber === row.zoneNumber)
-        .sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
+        .filter((z) => z.zoneNumber === row.zoneNumber)
+        .sort((a, b) => a.sequenceOrder - b.sequenceOrder);
       
       const siblingIdsToOrder = new Map<string, number>(remainingSiblings.map((s: any, i: number) => [s.zoneId, i]));
       
-      updatedZones = updatedZones.map((z: any) => {
+      updatedZones = updatedZones.map((z) => {
         if (z.zoneNumber === row.zoneNumber) {
           const newOrder = siblingIdsToOrder.get(z.zoneId) ?? 0;
           return { ...z, sequenceOrder: newOrder, label: subzoneLabel(z.zoneNumber as number, newOrder, remainingSiblings.length) };
@@ -463,11 +463,11 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
   const saveAll = async () => {
     if (!sportProfileId || dirtyCount === 0 || busy) return;
     
-    const updatedZones = zones.map((zone: any) => {
+    const updatedZones = zones.map((zone) => {
       const zoneDrafts = liveDrafts[zone.zoneId];
       if (!zoneDrafts) return zone;
 
-      const newMetricRanges = zone.metricRanges.map((mr: any) => {
+      const newMetricRanges = zone.metricRanges.map((mr) => {
         const draft = zoneDrafts[mr.metricCode];
         if (!draft) return mr;
         return {
@@ -916,7 +916,7 @@ function SubzoneRow({
       </span>
 
       {metrics.map((metric) => {
-        const range = row.zone.metricRanges.find((r: any) => r.metricCode === metric);
+        const range = row.zone.metricRanges.find((r) => r.metricCode === metric);
         return (
           <div key={metric} className="self-start pr-2.5">
             {range ? (

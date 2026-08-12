@@ -288,6 +288,7 @@ function SessionChip({
   onOpenSession?: (sessionId: string) => void;
 }) {
   const isCompleted = chip.status === 'completed';
+  const isPlayable = chip.status === 'planned' && chip.sourceModule === 'TrainingSession';
   const isDraft = chip.status === 'draft';
   const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
@@ -367,7 +368,7 @@ function SessionChip({
           </span>
         )}
       </div>
-      {isDraft && (
+      {isPlayable && (
         <button
           type="button"
           className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
