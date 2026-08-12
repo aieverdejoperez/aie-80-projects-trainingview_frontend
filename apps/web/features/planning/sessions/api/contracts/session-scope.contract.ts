@@ -158,13 +158,13 @@ export type SessionException = z.infer<typeof SessionExceptionSchema>;
  */
 export const SESSION_PROVENANCE_SHAPE = {
   /** Ámbito PROPIO de la sesión: dice a quién le cambia la vida editarla. */
-  scope: SessionScopeSchema,
+  scope: SessionScopeSchema.optional(),
   /** De dónde viene esta fila en el calendario que estás mirando. */
-  origin: SessionOriginSchema,
+  origin: SessionOriginSchema.optional(),
   /** Id de la sesión de grupo que esta sustituye, o null si no sustituye a ninguna. */
-  overrideOf: z.string().nullable(),
+  overrideOf: z.string().nullable().optional(),
   /** Hay sobrescritura Y la de grupo cambió después: el atleta va por libre sin saberlo. */
-  divergedFromGroup: z.boolean(),
+  divergedFromGroup: z.boolean().optional(),
 } as const;
 
 export const SessionProvenanceSchema = z.object(SESSION_PROVENANCE_SHAPE).strict();

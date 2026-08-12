@@ -41,12 +41,12 @@ interface SessionDetailModalProps {
 export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailModalProps) {
   const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
   const { data: session } = useSessionDetail(sessionId);
+  const resolveSport = useSportPresentationResolver();
 
   if (!session) return null;
 
   if (!open) return null;
 
-  const resolveSport = useSportPresentationResolver();
   const sportPresentation = resolveSport(session?.sport);
   const sportName: SportGlyphName = (sportPresentation.sport || 'cycling') as SportGlyphName;
   const sportColor = sportPresentation.sportColor || 'var(--color-text-strong)';
