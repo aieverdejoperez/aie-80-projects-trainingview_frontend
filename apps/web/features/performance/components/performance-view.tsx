@@ -1536,7 +1536,7 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-export function GoalsTab() {
+export function GoalsTab({ goals }: { goals: any[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -1545,7 +1545,7 @@ export function GoalsTab() {
             Objetivos activos
           </span>
           <Pill variant="outline" tone="neutral">
-            {MOCK_GOALS.filter((g) => g.status === 'active').length} activos
+            {goals.filter((g) => g.status === 'active').length} activos
           </Pill>
         </div>
         <Button size="sm" eventId="performance.goal.create">
@@ -1554,7 +1554,7 @@ export function GoalsTab() {
       </div>
 
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {MOCK_GOALS.map((g) => (
+        {goals.map((g) => (
           <GoalCard key={g.id} goal={g} />
         ))}
       </ul>
@@ -1570,7 +1570,7 @@ export function GoalsTab() {
   );
 }
 
-function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
+function GoalCard({ goal }: { goal: any }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
@@ -1582,7 +1582,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {goal.title}
             </span>
-            <SportIcon sport={goal.sport} />
+            <SportIcon sport={goal.sport as SportCode} />
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>
