@@ -51,7 +51,7 @@ export default function AdminModerationPage() {
       if (selectedId && !data.items.find((i) => i.id === selectedId)) {
         setSelectedId(data.items[0]?.id ?? null);
       } else if (!selectedId && data.items.length > 0) {
-        setSelectedId(data.items[0]?.id);
+        setSelectedId(data.items[0]?.id ?? null);
       }
     } catch (err) {
       logError('moderation', err);

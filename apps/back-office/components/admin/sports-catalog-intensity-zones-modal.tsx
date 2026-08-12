@@ -14,6 +14,9 @@ import {
   type Metric,
   fetchMetrics,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+// `IntensityProfile` se usaba sin importar: `profile.zones` quedaba `any` en cascada
+// (implicit-any en el `.map`), y por eso el fichero no compilaba en back-office.
+import type { IntensityProfile } from '@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
