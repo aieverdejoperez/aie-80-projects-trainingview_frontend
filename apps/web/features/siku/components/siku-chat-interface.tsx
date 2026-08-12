@@ -55,22 +55,22 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
     context.surface === 'session_generator' ||
     context.surface === 'plan_mutator' ||
     context.surface === 'monitoring_reader'
-      ? context.surface
+      ? (context.surface as SikuSurface)
       : 'session_generator';
 
   const { messages, streamingText, isStreaming, error, sendMessage } = useSikuStream({
     surface: resolvedSurface,
-    buildContext: (): SikuEngineContext => ({
-      surface: resolvedSurface,
-      userId: (context.userId as string) || 'unknown',
-      sport: ((context.sport as string) || 'running') as SikuEngineContext['sport'],
-      currentRoute: (context.currentRoute as string) || '',
-      // Campos opcionales que pasan si existen en el contexto del store
-      ...(context.activePlanningId ? { activePlanningId: context.activePlanningId as string } : {}),
-      ...(context.activeSessionBlocks
-        ? { activeSessionBlocks: context.activeSessionBlocks as SikuEngineContext['activeSessionBlocks'] }
-        : {}),
-    }),
+    buildContext: () =>
+      ({
+        surface: resolvedSurface,
+        userId: (context.userId as string) || 'unknown',
+        sport: (context.sport as string) || 'running',
+        currentRoute: (context.currentRoute as string) || '',
+        // Campos opcionales que pasan si existen en el contexto del store
+        ...(context.activePlanningId
+          ? { activePlanningId: context.activePlanningId as string }
+          : {}),
+      }) as SikuEngineContext,
     onFrontendTool: async (event) => {
       return executeFrontendTool(event, {
         setSelectedNode: () => {},
