@@ -13,7 +13,7 @@ const SeasonReadBaseSchema = z
     name: z.string().min(1),
     sport: z.string().min(1),
     start_date: z.string(),
-    end_date: z.string(),
+    end_date: z.string().nullable(),
     access_mode: AccessModeSchema,
   })
   .strict();
