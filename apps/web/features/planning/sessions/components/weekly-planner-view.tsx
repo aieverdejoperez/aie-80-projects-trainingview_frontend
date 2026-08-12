@@ -6,12 +6,13 @@
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
+import { sportGlyphForCode } from '@/shared/sports-catalog';
 import { Button, KpiStrip, SportGlyph, TabBar, tabPanelProps } from '@/shared/ui';
 import { Bell, ChevronLeft, ChevronRight, Layers, Moon, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WeeklyPlannerViewProps } from './weekly-planner-view-props';
+import { useSportColorResolver } from './weekly-planner/planner-atoms';
 
 const WEEKDAY_LABELS = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -23,10 +24,6 @@ const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 // quedaba corta por su lado.
 function getSportGlyph(sportId: string) {
   return sportGlyphForCode(sportId) ?? 'running';
-}
-
-function getSportColor(sportId: string): string {
-  return defaultSportColor(sportId);
 }
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -82,7 +79,8 @@ function SessionCard({
     session?: WeeklyPlannerViewProps['sessions'][number],
   ) => void;
 }) {
-  const sportColor = getSportColor(session.sportId ?? 'running');
+  const resolveColor = useSportColorResolver();
+  const sportColor = resolveColor(session.sportId ?? 'running');
   const [isDragging, setIsDragging] = useState(false);
 
   return (
@@ -412,6 +410,8 @@ function MonthPlannerGrid({
     };
   });
 
+  const resolveColor = useSportColorResolver();
+
   return (
     <div className="flex h-full w-full flex-col gap-2.5 overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3.5 shadow-xs">
       {/* Day names header */}
@@ -518,7 +518,7 @@ function MonthPlannerGrid({
                 >
                   <span
                     className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] text-white shadow-2xs transition-transform group-hover/item:scale-110"
-                    style={{ backgroundColor: getSportColor(s.sportId ?? 'running') }}
+                    style={{ backgroundColor: resolveColor(s.sportId ?? 'running') }}
                   >
                     <SportGlyph
                       name={getSportGlyph(s.sportId ?? 'running') as never}
@@ -562,6 +562,8 @@ function LibraryPanel({
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {
   const dict = useDict(PLANNING_DICTIONARIES);
+  const resolveColor = useSportColorResolver();
+
   // ── La fila de deportes es UNA fila, siempre ────────────────────────────────
   //
   // El carril mide 300 px y en él caben cuatro tarjetas. El catálogo trae ocho deportes y
@@ -635,7 +637,7 @@ function LibraryPanel({
             const isActive =
               sport.id === selectedSportId ||
               (selectedSportId === '' && sport.sportId === 'swimming');
-            const sportColor = getSportColor(sport.sportId);
+            const sportColor = resolveColor(sport.sportId);
             return (
               <Button
                 key={sport.id}
@@ -1049,6 +1051,7 @@ export function WeeklyPlannerView({
   // La Biblioteca de Sesiones arranca ABIERTA: es de donde se arrastran las sesiones a la
   // semana, así que el flujo principal del planificador no puede empezar detrás de un clic.
   const [libraryOpen, setLibraryOpen] = useState(true);
+  const resolveColor = useSportColorResolver();
 
   // ── Tirar arrastrando fuera de los días ─────────────────────────────────────
   /** Sesión que se está arrastrando ahora mismo (null = no hay arrastre). */
@@ -1232,7 +1235,7 @@ export function WeeklyPlannerView({
           {nextSession ? (
             <span
               className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] text-white"
-              style={{ backgroundColor: getSportColor(nextSession.sportId ?? 'running') }}
+              style={{ backgroundColor: resolveColor(nextSession.sportId ?? 'running') }}
             >
               <SportGlyph
                 name={getSportGlyph(nextSession.sportId ?? 'running') as never}
