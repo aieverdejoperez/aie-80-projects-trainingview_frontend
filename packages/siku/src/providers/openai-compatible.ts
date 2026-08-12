@@ -14,26 +14,22 @@
 //   end_turn. `stream_options.include_usage` para el usage real (si el servidor no lo
 //   manda, 0 — mejor un ledger corto que romper el stream).
 
-import type OpenAI from "openai";
+import type OpenAI from 'openai';
 import type {
-	ChatCompletionChunk,
-	ChatCompletionMessageParam,
-} from "openai/resources/chat/completions";
-import { joinSystemParts } from "../prompt/system-parts";
-import {
-	fromOpenAiFunctionName,
-	toOpenAiFunctionName,
-	toOpenAiToolParam,
-} from "../tools/registry";
-import { ProviderRequestError } from "./errors";
+  ChatCompletionChunk,
+  ChatCompletionMessageParam,
+} from 'openai/resources/chat/completions';
+import { joinSystemParts } from '../prompt/system-parts';
+import { fromOpenAiFunctionName, toOpenAiFunctionName, toOpenAiToolParam } from '../tools/registry';
+import { ProviderRequestError } from './errors';
 import type {
-	LoopContentBlock,
-	LoopMessage,
-	ProviderStreamParams,
-	ProviderToolCall,
-	ProviderTurn,
-	SikuModelProvider,
-} from "./types";
+  LoopContentBlock,
+  LoopMessage,
+  ProviderStreamParams,
+  ProviderToolCall,
+  ProviderTurn,
+  SikuModelProvider,
+} from './types';
 
 /**
  * Mapeo de errores duck-typed por `status` (no `instanceof OpenAI.APIError`): los
@@ -42,29 +38,29 @@ import type {
  * 503/529 → overloaded; resto (conexión rechazada al vLLM, 5xx…) → other.
  */
 function toProviderError(err: unknown): ProviderRequestError {
-	const status =
-		err && typeof err === "object" && "status" in err
-			? (err as { status?: unknown }).status
-			: undefined;
-	if (status === 429) {
-		return new ProviderRequestError(
-			"rate_limit",
-			"El proveedor OpenAI-compatible devolvió 429",
-			err,
-		);
-	}
-	if (status === 503 || status === 529) {
-		return new ProviderRequestError(
-			"overloaded",
-			`El proveedor OpenAI-compatible devolvió ${status}`,
-			err,
-		);
-	}
-	return new ProviderRequestError(
-		"other",
-		"Fallo en la llamada al modelo (OpenAI-compatible)",
-		err,
-	);
+  const status =
+    err && typeof err === 'object' && 'status' in err
+      ? (err as { status?: unknown }).status
+      : undefined;
+  if (status === 429) {
+    return new ProviderRequestError(
+      'rate_limit',
+      'El proveedor OpenAI-compatible devolvió 429',
+      err,
+    );
+  }
+  if (status === 503 || status === 529) {
+    return new ProviderRequestError(
+      'overloaded',
+      `El proveedor OpenAI-compatible devolvió ${status}`,
+      err,
+    );
+  }
+  return new ProviderRequestError(
+    'other',
+    'Fallo en la llamada al modelo (OpenAI-compatible)',
+    err,
+  );
 }
 
 /**
@@ -73,186 +69,157 @@ function toProviderError(err: unknown): ProviderRequestError {
  * de Router v2 hace su trabajo (T1 abierto → T2 Anthropic). Nunca lanzar aquí.
  */
 function parseToolArguments(raw: string): unknown {
-	if (!raw) return {};
-	try {
-		return JSON.parse(raw);
-	} catch {
-		return raw;
-	}
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return raw;
+  }
 }
 
 /** Exportada para tests (openai-tool-mapping.test.ts). */
 export function toOpenAiMessages(
-	system: string,
-	messages: LoopMessage[],
+  system: string,
+  messages: LoopMessage[],
 ): ChatCompletionMessageParam[] {
-	const out: ChatCompletionMessageParam[] = [
-		{ role: "system", content: system },
-	];
-	const toolIdToName = new Map<string, string>();
+  const out: ChatCompletionMessageParam[] = [{ role: 'system', content: system }];
+  const toolIdToName = new Map<string, string>();
 
-	for (const message of messages) {
-		if (typeof message.content === "string") {
-			out.push({ role: message.role, content: message.content });
-			continue;
-		}
-		if (message.role === "assistant") {
-			const text = message.content
-				.filter(
-					(b): b is Extract<LoopContentBlock, { type: "text" }> =>
-						b.type === "text",
-				)
-				.map((b) => b.text)
-				.join("");
-			const toolCalls = message.content
-				.filter(
-					(b): b is Extract<LoopContentBlock, { type: "tool_use" }> =>
-						b.type === "tool_use",
-				)
-				.map((b) => {
-					const fnName = toOpenAiFunctionName(b.name);
-					toolIdToName.set(b.id, fnName);
-					return {
-						id: b.id,
-						type: "function" as const,
-						function: {
-							name: fnName,
-							arguments: JSON.stringify(b.input ?? {}),
-						},
-					};
-				});
-			out.push({
-				role: "assistant",
-				...(text ? { content: text } : {}),
-				...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
-			});
-			continue;
-		}
-		// user: los tool_result van como mensajes `tool` (inmediatamente tras el assistant
-		// con tool_calls, que en la conversación neutra siempre es el mensaje anterior);
-		// el texto restante, como mensaje user normal detrás.
-		for (const block of message.content) {
-			if (block.type === "tool_result") {
-				const msg: any = {
-					role: "tool",
-					tool_call_id: block.tool_use_id,
-					content: block.content,
-				};
-				const name = toolIdToName.get(block.tool_use_id);
-				if (name) msg.name = name; // Workaround for Gemini OpenAI wrapper
-				out.push(msg);
-			}
-		}
-		const userText = message.content
-			.filter(
-				(b): b is Extract<LoopContentBlock, { type: "text" }> =>
-					b.type === "text",
-			)
-			.map((b) => b.text)
-			.join("");
-		if (userText) out.push({ role: "user", content: userText });
-	}
-	return out;
+  for (const message of messages) {
+    if (typeof message.content === 'string') {
+      out.push({ role: message.role, content: message.content });
+      continue;
+    }
+    if (message.role === 'assistant') {
+      const text = message.content
+        .filter((b): b is Extract<LoopContentBlock, { type: 'text' }> => b.type === 'text')
+        .map((b) => b.text)
+        .join('');
+      const toolCalls = message.content
+        .filter((b): b is Extract<LoopContentBlock, { type: 'tool_use' }> => b.type === 'tool_use')
+        .map((b) => {
+          const fnName = toOpenAiFunctionName(b.name);
+          toolIdToName.set(b.id, fnName);
+          return {
+            id: b.id,
+            type: 'function' as const,
+            function: {
+              name: fnName,
+              arguments: JSON.stringify(b.input ?? {}),
+            },
+          };
+        });
+      out.push({
+        role: 'assistant',
+        ...(text ? { content: text } : {}),
+        ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
+      });
+      continue;
+    }
+    // user: los tool_result van como mensajes `tool` (inmediatamente tras el assistant
+    // con tool_calls, que en la conversación neutra siempre es el mensaje anterior);
+    // el texto restante, como mensaje user normal detrás.
+    for (const block of message.content) {
+      if (block.type === 'tool_result') {
+        const msg: any = { role: 'tool', tool_call_id: block.tool_use_id, content: block.content };
+        const name = toolIdToName.get(block.tool_use_id);
+        if (name) msg.name = name; // Workaround for Gemini OpenAI wrapper
+        out.push(msg);
+      }
+    }
+    const userText = message.content
+      .filter((b): b is Extract<LoopContentBlock, { type: 'text' }> => b.type === 'text')
+      .map((b) => b.text)
+      .join('');
+    if (userText) out.push({ role: 'user', content: userText });
+  }
+  return out;
 }
 
 export class OpenAiCompatibleProvider implements SikuModelProvider {
-	readonly name = "openai-compatible" as const;
+  readonly name = 'openai-compatible' as const;
 
-	constructor(private readonly client: OpenAI) {}
+  constructor(private readonly client: OpenAI) {}
 
-	async streamTurn(params: ProviderStreamParams): Promise<ProviderTurn> {
-		let text = "";
-		let finishReason: string | null = null;
-		let usage = { inputTokens: 0, outputTokens: 0 };
-		// tool calls parciales indexados por `index` del delta (id/name llegan en el primer
-		// chunk del slot; `arguments` gotea en varios y se concatena).
-		const pending = new Map<
-			number,
-			{ id: string; name: string; args: string }
-		>();
+  async streamTurn(params: ProviderStreamParams): Promise<ProviderTurn> {
+    let text = '';
+    let finishReason: string | null = null;
+    let usage = { inputTokens: 0, outputTokens: 0 };
+    // tool calls parciales indexados por `index` del delta (id/name llegan en el primer
+    // chunk del slot; `arguments` gotea en varios y se concatena).
+    const pending = new Map<number, { id: string; name: string; args: string }>();
 
-		try {
-			const stream = await this.client.chat.completions.create(
-				{
-					model: params.model,
-					max_tokens: params.maxTokens,
-					stream: true,
-					stream_options: { include_usage: true },
-					// Los modelos OpenAI-compatible no soportan cache_control: si el system llega
-					// troceado (para el caché de Anthropic), se re-une al string de siempre.
-					messages: toOpenAiMessages(
-						typeof params.system === "string"
-							? params.system
-							: joinSystemParts(params.system),
-						params.messages,
-					),
-					tools: params.tools.map(toOpenAiToolParam),
-				},
-				{ signal: params.signal },
-			);
+    try {
+      const stream = await this.client.chat.completions.create(
+        {
+          model: params.model,
+          max_tokens: params.maxTokens,
+          stream: true,
+          stream_options: { include_usage: true },
+          // Los modelos OpenAI-compatible no soportan cache_control: si el system llega
+          // troceado (para el caché de Anthropic), se re-une al string de siempre.
+          messages: toOpenAiMessages(
+            typeof params.system === 'string' ? params.system : joinSystemParts(params.system),
+            params.messages,
+          ),
+          tools: params.tools.map(toOpenAiToolParam),
+        },
+        { signal: params.signal },
+      );
 
-			for await (const chunk of stream as AsyncIterable<ChatCompletionChunk>) {
-				const choice = chunk.choices?.[0];
-				const delta = choice?.delta;
-				if (delta?.content) {
-					text += delta.content;
-					params.onTextDelta(delta.content);
-				}
-				for (const toolDelta of delta?.tool_calls ?? []) {
-					const slot = pending.get(toolDelta.index) ?? {
-						id: "",
-						name: "",
-						args: "",
-					};
-					if (toolDelta.id) slot.id = toolDelta.id;
-					if (toolDelta.function?.name) slot.name += toolDelta.function.name;
-					if (toolDelta.function?.arguments)
-						slot.args += toolDelta.function.arguments;
-					pending.set(toolDelta.index, slot);
-				}
-				if (choice?.finish_reason) finishReason = choice.finish_reason;
-				if (chunk.usage) {
-					usage = {
-						inputTokens: chunk.usage.prompt_tokens ?? 0,
-						outputTokens: chunk.usage.completion_tokens ?? 0,
-					};
-				}
-			}
-		} catch (err) {
-			throw toProviderError(err);
-		}
+      for await (const chunk of stream as AsyncIterable<ChatCompletionChunk>) {
+        const choice = chunk.choices?.[0];
+        const delta = choice?.delta;
+        if (delta?.content) {
+          text += delta.content;
+          params.onTextDelta(delta.content);
+        }
+        for (const toolDelta of delta?.tool_calls ?? []) {
+          const slot = pending.get(toolDelta.index) ?? { id: '', name: '', args: '' };
+          if (toolDelta.id) slot.id = toolDelta.id;
+          if (toolDelta.function?.name) slot.name += toolDelta.function.name;
+          if (toolDelta.function?.arguments) slot.args += toolDelta.function.arguments;
+          pending.set(toolDelta.index, slot);
+        }
+        if (choice?.finish_reason) finishReason = choice.finish_reason;
+        if (chunk.usage) {
+          usage = {
+            inputTokens: chunk.usage.prompt_tokens ?? 0,
+            outputTokens: chunk.usage.completion_tokens ?? 0,
+          };
+        }
+      }
+    } catch (err) {
+      throw toProviderError(err);
+    }
 
-		const toolCalls: ProviderToolCall[] = [...pending.entries()]
-			.sort(([a], [b]) => a - b)
-			.map(([index, slot]) => ({
-				id: slot.id || `call_${index}`,
-				name: fromOpenAiFunctionName(slot.name),
-				input: parseToolArguments(slot.args),
-			}));
+    const toolCalls: ProviderToolCall[] = [...pending.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([index, slot]) => ({
+        id: slot.id || `call_${index}`,
+        name: fromOpenAiFunctionName(slot.name),
+        input: parseToolArguments(slot.args),
+      }));
 
-		const assistantContent: LoopContentBlock[] = [
-			...(text ? [{ type: "text" as const, text }] : []),
-			...toolCalls.map((call) => ({
-				type: "tool_use" as const,
-				id: call.id,
-				name: call.name,
-				input: call.input,
-			})),
-		];
+    const assistantContent: LoopContentBlock[] = [
+      ...(text ? [{ type: 'text' as const, text }] : []),
+      ...toolCalls.map((call) => ({
+        type: 'tool_use' as const,
+        id: call.id,
+        name: call.name,
+        input: call.input,
+      })),
+    ];
 
-		return {
-			// 'length' manda (truncado = terminal); algunos servidores compatibles emiten
-			// finish_reason 'stop' aun con tool calls — si hay tool calls, es tool_use.
-			stopReason:
-				finishReason === "length"
-					? "max_tokens"
-					: toolCalls.length > 0
-						? "tool_use"
-						: "end_turn",
-			text,
-			toolCalls,
-			assistantContent,
-			usage,
-		};
-	}
+    return {
+      // 'length' manda (truncado = terminal); algunos servidores compatibles emiten
+      // finish_reason 'stop' aun con tool calls — si hay tool calls, es tool_use.
+      stopReason:
+        finishReason === 'length' ? 'max_tokens' : toolCalls.length > 0 ? 'tool_use' : 'end_turn',
+      text,
+      toolCalls,
+      assistantContent,
+      usage,
+    };
+  }
 }

@@ -1,2 +1,2 @@
 // Barrel de contracts — monitoring/devices.
-export * from "./devices.contract";
+export * from './devices.contract';

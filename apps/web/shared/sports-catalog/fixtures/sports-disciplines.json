@@ -1,72 +1,72 @@
 [
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01",
-		"sportId": "a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "swimming",
-		"name": "Natación en piscina",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02",
-		"sportId": "a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "swimming-open-water",
-		"name": "Aguas abiertas",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03",
-		"sportId": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "running",
-		"name": "Carrera a pie",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04",
-		"sportId": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "trail-running",
-		"name": "Trail running",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05",
-		"sportId": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "cycling-road",
-		"name": "Ciclismo en ruta",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06",
-		"sportId": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "cycling-mtb",
-		"name": "Ciclismo de montaña",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07",
-		"sportId": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "strength",
-		"name": "Fuerza",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08",
-		"sportId": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "triathlon",
-		"name": "Triatlón",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c09",
-		"sportId": "a1b2c3d4-0007-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "kayak",
-		"name": "Kayak",
-		"isActive": true
-	},
-	{
-		"id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c0a",
-		"sportId": "a1b2c3d4-0008-4e5f-8a6b-7c8d9e0f1a2b",
-		"code": "canoe",
-		"name": "Canoa",
-		"isActive": true
-	}
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01",
+    "sportId": "a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "swimming",
+    "name": "Natación en piscina",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02",
+    "sportId": "a1b2c3d4-0001-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "swimming-open-water",
+    "name": "Aguas abiertas",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03",
+    "sportId": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "running",
+    "name": "Carrera a pie",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04",
+    "sportId": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "trail-running",
+    "name": "Trail running",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05",
+    "sportId": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "cycling-road",
+    "name": "Ciclismo en ruta",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06",
+    "sportId": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "cycling-mtb",
+    "name": "Ciclismo de montaña",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07",
+    "sportId": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "strength",
+    "name": "Fuerza",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08",
+    "sportId": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "triathlon",
+    "name": "Triatlón",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c09",
+    "sportId": "a1b2c3d4-0007-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "kayak",
+    "name": "Kayak",
+    "isActive": true
+  },
+  {
+    "id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c0a",
+    "sportId": "a1b2c3d4-0008-4e5f-8a6b-7c8d9e0f1a2b",
+    "code": "canoe",
+    "name": "Canoa",
+    "isActive": true
+  }
 ]

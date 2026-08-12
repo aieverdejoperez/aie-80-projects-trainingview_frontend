@@ -1,9 +1,9 @@
-import { ReviewsContainer } from "@/features/train-link";
+import { ReviewsContainer } from '@/features/train-link';
 
 export const metadata = {
-	title: "Reviews · TrainingView",
+  title: 'Reviews · TrainingView',
 };
 
 export default function Page() {
-	return <ReviewsContainer />;
+  return <ReviewsContainer />;
 }

@@ -309,6 +309,7 @@ export function CalendarWeekView(props: CalendarViewProps) {
 														{isEditing ? (
 															<input
 																type="text"
+																autoFocus
 																value={currentVal}
 																onChange={(e) =>
 																	handleStatChange(stat.label, e.target.value)
@@ -582,8 +583,9 @@ function VerticalSessionChip({
 		durationMin: number,
 	) => void;
 }) {
-	const isFinished = chip.status === "finished";
-	const isPlanned = chip.status === "planned";
+	const isCompleted = chip.status === "completed";
+	const isDraft = chip.status === "draft";
+	const isPlayable = chip.status === "planned" && chip.sourceModule === "TrainingSession";
 	const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
 	// Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
@@ -698,12 +700,12 @@ function VerticalSessionChip({
 	let chipInlineStyle: React.CSSProperties = {};
 
 	if (chip.sport || chip.sportColor) {
-		if (isFinished) {
+		if (isCompleted) {
 			// REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
 			chipStyleClass =
 				"bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md";
 			chipInlineStyle = { borderColor: sportColor };
-		} else if (isPlanned) {
+		} else if (isDraft) {
 			// PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
 			chipStyleClass =
 				"border-[1.5px] border-dashed shadow-2xs hover:shadow-md";
@@ -767,7 +769,7 @@ function VerticalSessionChip({
 				)}
 			>
 				{chip.sport ? (
-					isFinished ? (
+					isCompleted ? (
 						// Tile badge para REALIZADA
 						<span
 							className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
@@ -775,7 +777,7 @@ function VerticalSessionChip({
 						>
 							<SportGlyph name={chip.sport} size={14} className="text-black" />
 						</span>
-					) : isPlanned ? (
+					) : isDraft ? (
 						// Icono teñido para PLANIFICADA
 						<SportGlyph
 							name={chip.sport}
@@ -803,9 +805,9 @@ function VerticalSessionChip({
 					<span
 						className={cn(
 							"text-xs font-extrabold truncate leading-tight w-full",
-							isFinished
+							isCompleted
 								? "text-[color:var(--color-text-strong)]"
-								: isPlanned
+								: isDraft
 									? ""
 									: "text-[color:var(--color-on-zone)]",
 						)}
@@ -816,9 +818,9 @@ function VerticalSessionChip({
 						<span
 							className={cn(
 								"text-2xs font-semibold truncate leading-tight w-full mt-0.5",
-								isFinished || isPlanned
+								isCompleted || isDraft
 									? "text-[color:var(--color-text-muted)]"
-									: isPlanned
+									: isDraft
 										? "opacity-85"
 										: "text-[color:var(--color-on-zone)]/80",
 							)}
@@ -830,7 +832,7 @@ function VerticalSessionChip({
 					)}
 				</div>
 
-				{isPlanned && (
+				{isPlayable && (
 					<button
 						type="button"
 						className="flex shrink-0 items-center justify-center p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer -mr-1"

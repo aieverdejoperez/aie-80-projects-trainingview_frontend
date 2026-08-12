@@ -1,138 +1,138 @@
 {
-	"items": [
-		{
-			"id": "feed-001",
-			"author": {
-				"id": "usr-ana",
-				"name": "Ana Ferrer",
-				"avatarUrl": "https://i.pravatar.cc/128?img=47"
-			},
-			"kind": "activity",
-			"text": "Tirada larga de domingo. Piernas pesadas pero contenta con el ritmo.",
-			"activitySummary": {
-				"sport": "running",
-				"distanceM": 21097,
-				"durationMin": 112,
-				"date": "2026-06-05"
-			},
-			"createdAtUtc": "2026-06-05T08:42:00Z",
-			"likeCount": 24,
-			"commentCount": 3,
-			"likedByMe": true
-		},
-		{
-			"id": "feed-002",
-			"author": {
-				"id": "usr-marc",
-				"name": "Marc Oliva",
-				"avatarUrl": "https://i.pravatar.cc/128?img=12"
-			},
-			"kind": "achievement",
-			"text": "Primera vez bajando de 40' en 10k. Brutal.",
-			"createdAtUtc": "2026-06-05T07:15:00Z",
-			"likeCount": 58,
-			"commentCount": 9,
-			"likedByMe": false
-		},
-		{
-			"id": "feed-003",
-			"author": {
-				"id": "usr-laia",
-				"name": "Laia Puig"
-			},
-			"kind": "post",
-			"text": "¿Alguien para rodar mañana por la mañana en Collserola? Salida tranquila Z2.",
-			"createdAtUtc": "2026-06-04T19:03:00Z",
-			"likeCount": 7,
-			"commentCount": 5,
-			"likedByMe": false
-		},
-		{
-			"id": "feed-004",
-			"author": {
-				"id": "usr-sergi",
-				"name": "Sergi Bosch",
-				"avatarUrl": "https://i.pravatar.cc/128?img=33"
-			},
-			"kind": "activity",
-			"activitySummary": {
-				"sport": "cycling",
-				"distanceM": 84300,
-				"durationMin": 168,
-				"date": "2026-06-04"
-			},
-			"createdAtUtc": "2026-06-04T16:20:00Z",
-			"likeCount": 41,
-			"commentCount": 2,
-			"likedByMe": true
-		},
-		{
-			"id": "feed-005",
-			"author": {
-				"id": "usr-nuria",
-				"name": "Núria Camps",
-				"avatarUrl": "https://i.pravatar.cc/128?img=5"
-			},
-			"kind": "activity",
-			"text": "Series de natación en piscina larga. Sensaciones de menos a más.",
-			"activitySummary": {
-				"sport": "swimming",
-				"distanceM": 3200,
-				"durationMin": 58,
-				"date": "2026-06-04"
-			},
-			"createdAtUtc": "2026-06-04T12:10:00Z",
-			"likeCount": 13,
-			"commentCount": 1,
-			"likedByMe": false
-		},
-		{
-			"id": "feed-006",
-			"author": {
-				"id": "usr-pau",
-				"name": "Pau Vidal"
-			},
-			"kind": "achievement",
-			"text": "Racha de 30 días entrenando sin fallar uno.",
-			"createdAtUtc": "2026-06-03T21:48:00Z",
-			"likeCount": 92,
-			"commentCount": 14,
-			"likedByMe": true
-		},
-		{
-			"id": "feed-007",
-			"author": {
-				"id": "usr-gemma",
-				"name": "Gemma Roig",
-				"avatarUrl": "https://i.pravatar.cc/128?img=20"
-			},
-			"kind": "post",
-			"text": "Consejo del día: si te duele el tendón, descansa. No seas yo de hace un mes.",
-			"createdAtUtc": "2026-06-03T18:30:00Z",
-			"likeCount": 33,
-			"commentCount": 6,
-			"likedByMe": false
-		},
-		{
-			"id": "feed-008",
-			"author": {
-				"id": "usr-jordi",
-				"name": "Jordi Mas",
-				"avatarUrl": "https://i.pravatar.cc/128?img=68"
-			},
-			"kind": "activity",
-			"text": "Trail corto antes del trabajo. Amanecer increíble ahí arriba.",
-			"activitySummary": {
-				"sport": "trail-running",
-				"distanceM": 9800,
-				"durationMin": 71,
-				"date": "2026-06-03"
-			},
-			"createdAtUtc": "2026-06-03T06:05:00Z",
-			"likeCount": 19,
-			"commentCount": 0,
-			"likedByMe": false
-		}
-	],
-	"nextCursor": "feed-008"
+  "items": [
+    {
+      "id": "feed-001",
+      "author": {
+        "id": "usr-ana",
+        "name": "Ana Ferrer",
+        "avatarUrl": "https://i.pravatar.cc/128?img=47"
+      },
+      "kind": "activity",
+      "text": "Tirada larga de domingo. Piernas pesadas pero contenta con el ritmo.",
+      "activitySummary": {
+        "sport": "running",
+        "distanceM": 21097,
+        "durationMin": 112,
+        "date": "2026-06-05"
+      },
+      "createdAtUtc": "2026-06-05T08:42:00Z",
+      "likeCount": 24,
+      "commentCount": 3,
+      "likedByMe": true
+    },
+    {
+      "id": "feed-002",
+      "author": {
+        "id": "usr-marc",
+        "name": "Marc Oliva",
+        "avatarUrl": "https://i.pravatar.cc/128?img=12"
+      },
+      "kind": "achievement",
+      "text": "Primera vez bajando de 40' en 10k. Brutal.",
+      "createdAtUtc": "2026-06-05T07:15:00Z",
+      "likeCount": 58,
+      "commentCount": 9,
+      "likedByMe": false
+    },
+    {
+      "id": "feed-003",
+      "author": {
+        "id": "usr-laia",
+        "name": "Laia Puig"
+      },
+      "kind": "post",
+      "text": "¿Alguien para rodar mañana por la mañana en Collserola? Salida tranquila Z2.",
+      "createdAtUtc": "2026-06-04T19:03:00Z",
+      "likeCount": 7,
+      "commentCount": 5,
+      "likedByMe": false
+    },
+    {
+      "id": "feed-004",
+      "author": {
+        "id": "usr-sergi",
+        "name": "Sergi Bosch",
+        "avatarUrl": "https://i.pravatar.cc/128?img=33"
+      },
+      "kind": "activity",
+      "activitySummary": {
+        "sport": "cycling",
+        "distanceM": 84300,
+        "durationMin": 168,
+        "date": "2026-06-04"
+      },
+      "createdAtUtc": "2026-06-04T16:20:00Z",
+      "likeCount": 41,
+      "commentCount": 2,
+      "likedByMe": true
+    },
+    {
+      "id": "feed-005",
+      "author": {
+        "id": "usr-nuria",
+        "name": "Núria Camps",
+        "avatarUrl": "https://i.pravatar.cc/128?img=5"
+      },
+      "kind": "activity",
+      "text": "Series de natación en piscina larga. Sensaciones de menos a más.",
+      "activitySummary": {
+        "sport": "swimming",
+        "distanceM": 3200,
+        "durationMin": 58,
+        "date": "2026-06-04"
+      },
+      "createdAtUtc": "2026-06-04T12:10:00Z",
+      "likeCount": 13,
+      "commentCount": 1,
+      "likedByMe": false
+    },
+    {
+      "id": "feed-006",
+      "author": {
+        "id": "usr-pau",
+        "name": "Pau Vidal"
+      },
+      "kind": "achievement",
+      "text": "Racha de 30 días entrenando sin fallar uno.",
+      "createdAtUtc": "2026-06-03T21:48:00Z",
+      "likeCount": 92,
+      "commentCount": 14,
+      "likedByMe": true
+    },
+    {
+      "id": "feed-007",
+      "author": {
+        "id": "usr-gemma",
+        "name": "Gemma Roig",
+        "avatarUrl": "https://i.pravatar.cc/128?img=20"
+      },
+      "kind": "post",
+      "text": "Consejo del día: si te duele el tendón, descansa. No seas yo de hace un mes.",
+      "createdAtUtc": "2026-06-03T18:30:00Z",
+      "likeCount": 33,
+      "commentCount": 6,
+      "likedByMe": false
+    },
+    {
+      "id": "feed-008",
+      "author": {
+        "id": "usr-jordi",
+        "name": "Jordi Mas",
+        "avatarUrl": "https://i.pravatar.cc/128?img=68"
+      },
+      "kind": "activity",
+      "text": "Trail corto antes del trabajo. Amanecer increíble ahí arriba.",
+      "activitySummary": {
+        "sport": "trail-running",
+        "distanceM": 9800,
+        "durationMin": 71,
+        "date": "2026-06-03"
+      },
+      "createdAtUtc": "2026-06-03T06:05:00Z",
+      "likeCount": 19,
+      "commentCount": 0,
+      "likedByMe": false
+    }
+  ],
+  "nextCursor": "feed-008"
 }

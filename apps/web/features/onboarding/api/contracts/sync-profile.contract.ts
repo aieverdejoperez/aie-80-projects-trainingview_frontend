@@ -11,30 +11,28 @@
 // Schema alineado 1:1 con el record C# UpdateProfileRequest (snake_case, time_zone
 // requerido). Gap §8 conocido (PATCH de account vs PUT aquí): ver CLAUDE.md §8.
 
-import { z } from "zod";
+import { z } from 'zod';
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
 export const SyncProfileRequestSchema = z
-	.object({
-		first_name: z.string().trim().min(2).max(80),
-		last_name: z.string().trim().min(2).max(80),
-		birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-		phone: z.string().trim().max(24).nullable().optional(),
-		avatar_url: z.string().url().nullable().optional(),
-		time_zone: z.string().min(2).max(80),
-	})
-	.strict();
+  .object({
+    first_name: z.string().trim().min(2).max(80),
+    last_name: z.string().trim().min(2).max(80),
+    birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    phone: z.string().trim().max(24).nullable().optional(),
+    avatar_url: z.string().url().nullable().optional(),
+    time_zone: z.string().min(2).max(80),
+  })
+  .strict();
 export type SyncProfileRequest = z.infer<typeof SyncProfileRequestSchema>;
 
-export async function syncProfileRequest(
-	body: SyncProfileRequest,
-): Promise<void> {
-	const parsed = SyncProfileRequestSchema.parse(body);
-	try {
-		await apiClient.put("users/me/profile", { json: parsed }).json();
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+export async function syncProfileRequest(body: SyncProfileRequest): Promise<void> {
+  const parsed = SyncProfileRequestSchema.parse(body);
+  try {
+    await apiClient.put('users/me/profile', { json: parsed }).json();
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

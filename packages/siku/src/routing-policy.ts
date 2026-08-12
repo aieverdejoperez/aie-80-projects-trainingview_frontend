@@ -11,7 +11,7 @@
 // segmentar las métricas de producción (% escalated / % accepted por request_kind y
 // tier — siku_turns + feedback_events) por política vigente al comparar.
 
-import type { SikuSurface, Tier } from "./types";
+import type { SikuSurface, Tier } from './types';
 
 export const ROUTING_POLICY_VERSION = 1;
 
@@ -29,10 +29,8 @@ export const ROUTING_POLICY_VERSION = 1;
 export type RoutingPolicyVersion = 1 | 2;
 
 /** 'v2' | '2' → 2; cualquier otro valor (incluido undefined) → 1 (default seguro). */
-export function parseRoutingPolicyVersion(
-	raw: string | undefined | null,
-): RoutingPolicyVersion {
-	return raw === "v2" || raw === "2" ? 2 : 1;
+export function parseRoutingPolicyVersion(raw: string | undefined | null): RoutingPolicyVersion {
+  return raw === 'v2' || raw === '2' ? 2 : 1;
 }
 
 /**
@@ -40,18 +38,15 @@ export function parseRoutingPolicyVersion(
  * T2/T3 son los tiers de calidad/escalado y siguen siendo SIEMPRE Anthropic (el
  * escalado cross-provider de Router v2 depende de ello).
  */
-export function allowsOpenModelForTier(
-	version: RoutingPolicyVersion,
-	tier: Tier,
-): boolean {
-	return version === 2 && tier === "T1";
+export function allowsOpenModelForTier(version: RoutingPolicyVersion, tier: Tier): boolean {
+  return version === 2 && tier === 'T1';
 }
 
 interface SurfacePolicy {
-	/** Primer turno (generación fresca — el modelo construye la sesión desde cero). */
-	firstTurn: Tier;
-	/** Turnos siguientes (refine/Q&A — el contexto ya está construido, basta un tier barato). */
-	followUp: Tier;
+  /** Primer turno (generación fresca — el modelo construye la sesión desde cero). */
+  firstTurn: Tier;
+  /** Turnos siguientes (refine/Q&A — el contexto ya está construido, basta un tier barato). */
+  followUp: Tier;
 }
 
 /**
@@ -60,21 +55,18 @@ interface SurfacePolicy {
  * hasta tener evidencia de evals/producción que justifique moverlas.
  */
 const POLICY: Record<SikuSurface, SurfacePolicy> = {
-	session_generator: { firstTurn: "T2", followUp: "T1" },
-	plan_mutator: { firstTurn: "T2", followUp: "T1" },
-	monitoring_reader: { firstTurn: "T1", followUp: "T1" },
-	// S2 daily: siempre T1 (SIKU_SPEC.md §5) — el escalado §5 vive en daily-recommender.ts.
-	daily_recommender: { firstTurn: "T1", followUp: "T1" },
+  session_generator: { firstTurn: 'T2', followUp: 'T1' },
+  plan_mutator: { firstTurn: 'T2', followUp: 'T1' },
+  monitoring_reader: { firstTurn: 'T1', followUp: 'T1' },
+  // S2 daily: siempre T1 (SIKU_SPEC.md §5) — el escalado §5 vive en daily-recommender.ts.
+  daily_recommender: { firstTurn: 'T1', followUp: 'T1' },
 };
 
 /**
  * Tier inicial del turno según la política vigente. `messageCount` es la longitud del
  * historial recibido en POST /stream: 1 mensaje = primer turno del hilo.
  */
-export function decideInitialTier(
-	surface: SikuSurface,
-	messageCount: number,
-): Tier {
-	const policy = POLICY[surface];
-	return messageCount <= 1 ? policy.firstTurn : policy.followUp;
+export function decideInitialTier(surface: SikuSurface, messageCount: number): Tier {
+  const policy = POLICY[surface];
+  return messageCount <= 1 ? policy.firstTurn : policy.followUp;
 }

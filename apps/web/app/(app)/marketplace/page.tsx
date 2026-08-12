@@ -1,9 +1,9 @@
-import { MarketplaceContainer } from "@/features/marketplace";
+import { MarketplaceContainer } from '@/features/marketplace';
 
 export const metadata = {
-	title: "Marketplace · TrainingView",
+  title: 'Marketplace · TrainingView',
 };
 
 export default function Page() {
-	return <MarketplaceContainer />;
+  return <MarketplaceContainer />;
 }

@@ -4,8 +4,10 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
 
-export const GetApiV1CoachRosterResponse = zod.unknown();
 
-export const GetApiV1CoachTemplatesResponse = zod.unknown();
+export const GetApiV1CoachRosterResponse = zod.unknown()
+
+export const GetApiV1CoachTemplatesResponse = zod.unknown()
+

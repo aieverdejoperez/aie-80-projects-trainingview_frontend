@@ -1,8 +1,8 @@
 {
-	"entries": [
-		{
-			"path": "apps/web/docs/skills",
-			"include_only": ["laurent-merge-review"]
-		}
-	]
+  "entries": [
+    {
+      "path": "apps/web/docs/skills",
+      "include_only": ["laurent-merge-review"]
+    }
+  ]
 }

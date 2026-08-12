@@ -8,45 +8,45 @@
 //
 // AppApi y season-list.handlers implementan este mismo contrato.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
-import { SeasonSchema } from "./_shared";
+import { SeasonSchema } from './_shared';
 
 // La card del listado es un subset del Season. `.strip()` porque el backend
 // puede devolver el Season completo; nos quedamos con los campos del pick sin
 // que el `.strict()` heredado rechace el resto.
 export const SeasonListItemSchema = SeasonSchema.pick({
-	id: true,
-	name: true,
-	sport_id: true,
-	start_date: true,
-	end_date: true,
-	status: true,
-	objectives: true,
-	athlete_id: true,
-	athlete_name: true,
-	group_id: true,
-	group_name: true,
-	periodization_model: true,
-	summary: true,
-	active_planning_id: true,
+  id: true,
+  name: true,
+  sport_id: true,
+  start_date: true,
+  end_date: true,
+  status: true,
+  objectives: true,
+  athlete_id: true,
+  athlete_name: true,
+  group_id: true,
+  group_name: true,
+  periodization_model: true,
+  summary: true,
+  active_planning_id: true,
 }).strip();
 export type SeasonListItem = z.infer<typeof SeasonListItemSchema>;
 
 // Wrapper `.passthrough()`: el backend puede añadir paginación (total, page…)
 // sin romper el parse (decisión ef7c5fe, heredada del contrato anterior).
 export const SeasonListResponseSchema = z
-	.object({
-		seasons: z.array(SeasonListItemSchema),
-	})
-	.passthrough();
+  .object({
+    seasons: z.array(SeasonListItemSchema),
+  })
+  .passthrough();
 export type SeasonListResponse = z.infer<typeof SeasonListResponseSchema>;
 
 // ─── GET season/list ──────────────────────────────────────────────────
 // Lista resumida de temporadas del coach/atleta. La consume useSeasonListQuery
 // (selector de temporada del top-nav + listado del board).
 export async function getSeasonList(): Promise<SeasonListResponse> {
-	const response = await apiClient.get("season/list").json();
-	return SeasonListResponseSchema.parse(response);
+  const response = await apiClient.get('season/list').json();
+  return SeasonListResponseSchema.parse(response);
 }

@@ -1,3 +1,3 @@
 // Barrel — handlers MSW del feature onboarding.
 
-export { onboardingHandlers } from "./handlers";
+export { onboardingHandlers } from './handlers';

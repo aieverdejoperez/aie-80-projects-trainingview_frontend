@@ -23,7 +23,7 @@
 // Vive en `shared/` por el mismo motivo que `access-scopes.ts` y `professional-kind.ts`:
 // lo necesitan varias features a la vez y una feature no puede importar de otra (B1).
 
-import { z } from "zod";
+import { z } from 'zod';
 
 /**
  * Referencia MÍNIMA a una persona: lo justo para pintar una fila y poder enlazarla.
@@ -35,16 +35,16 @@ import { z } from "zod";
  * los comentarios de sesión: texto que no es atribuible ni enlazable).
  */
 export const PersonRefSchema = z
-	.object({
-		/** ÚNICO namespace de persona en todo el producto. */
-		personId: z.string().min(1),
-		name: z.string().min(1),
-		/**
-		 * `null` es una foto que no existe, y se dice con `null` y no con `undefined`: la
-		 * ausencia tiene que ser un valor para que la interfaz pueda decidir (iniciales) en vez
-		 * de tropezarse.
-		 */
-		avatarUrl: z.string().url().nullable().default(null),
-	})
-	.strict();
+  .object({
+    /** ÚNICO namespace de persona en todo el producto. */
+    personId: z.string().min(1),
+    name: z.string().min(1),
+    /**
+     * `null` es una foto que no existe, y se dice con `null` y no con `undefined`: la
+     * ausencia tiene que ser un valor para que la interfaz pueda decidir (iniciales) en vez
+     * de tropezarse.
+     */
+    avatarUrl: z.string().url().nullable().default(null),
+  })
+  .strict();
 export type PersonRef = z.infer<typeof PersonRefSchema>;

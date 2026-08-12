@@ -15,22 +15,19 @@
 //   (skip-modal) solo dispara el skip y navega; no lee ningún campo del response.
 //   Si el producto necesita la fecha de caducidad, debe añadirla el backend (TV-705).
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
-import {
-	type OnboardingProgressView,
-	OnboardingProgressViewSchema,
-} from "./_shared";
+import { type OnboardingProgressView, OnboardingProgressViewSchema } from './_shared';
 
 export const OnboardingSkipResponseSchema = OnboardingProgressViewSchema;
 export type OnboardingSkipResponse = OnboardingProgressView;
 
 export async function skipOnboarding(): Promise<OnboardingSkipResponse> {
-	try {
-		const response = await apiClient.post("onboarding/skip").json();
-		return OnboardingSkipResponseSchema.parse(response);
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+  try {
+    const response = await apiClient.post('onboarding/skip').json();
+    return OnboardingSkipResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

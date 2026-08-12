@@ -1,149 +1,149 @@
 {
-	"granted": [
-		{
-			"id": "grant-laura",
-			"subjectId": "usr-me",
-			"subjectName": "Tú",
-			"granteeId": "coach-laura",
-			"granteeName": "Coach Laura",
-			"granteeRole": "coach",
-			"scopes": ["plan", "activities", "metrics", "health"],
-			"origin": "invitation",
-			"originRef": "inv-laura",
-			"grantedAtMinutesAgo": 337920,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": 180,
-			"status": "active"
-		},
-		{
-			"id": "grant-fuerza",
-			"subjectId": "usr-me",
-			"subjectName": "Tú",
-			"granteeId": "coach-marc",
-			"granteeName": "Marc Solé",
-			"granteeRole": "assistant_coach",
-			"scopes": ["plan"],
-			"origin": "request",
-			"originRef": "req-marc",
-			"grantedAtMinutesAgo": 86400,
-			"expiresAtMinutesAgo": -43200,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": 4320,
-			"status": "active"
-		},
-		{
-			"id": "grant-club",
-			"subjectId": "usr-me",
-			"subjectName": "Tú",
-			"granteeId": "grp-running-madrid",
-			"granteeName": "Running Madrid",
-			"granteeRole": "group_owner",
-			"scopes": ["activities"],
-			"origin": "group",
-			"originRef": "grp-running-madrid",
-			"grantedAtMinutesAgo": 172800,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": null,
-			"status": "active"
-		},
-		{
-			"id": "grant-antiguo",
-			"subjectId": "usr-me",
-			"subjectName": "Tú",
-			"granteeId": "coach-nuria",
-			"granteeName": "Nuria Vidal",
-			"granteeRole": "coach",
-			"scopes": [],
-			"origin": "invitation",
-			"originRef": "inv-nuria",
-			"grantedAtMinutesAgo": 525600,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": 129600,
-			"lastAccessAtMinutesAgo": 130000,
-			"status": "revoked"
-		}
-	],
-	"received": [
-		{
-			"id": "grant-ana",
-			"subjectId": "ath-ana-serrano",
-			"subjectName": "Ana Serrano",
-			"granteeId": "usr-me",
-			"granteeName": "Tú",
-			"granteeRole": "coach",
-			"scopes": ["plan", "activities", "metrics"],
-			"origin": "invitation",
-			"originRef": "inv-ana",
-			"grantedAtMinutesAgo": 259200,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": 45,
-			"status": "active"
-		},
-		{
-			"id": "grant-javier",
-			"subjectId": "ath-javier-martinez",
-			"subjectName": "Javier Martínez",
-			"granteeId": "usr-me",
-			"granteeName": "Tú",
-			"granteeRole": "coach",
-			"scopes": ["plan", "activities", "metrics", "health"],
-			"origin": "request",
-			"originRef": "req-javier",
-			"grantedAtMinutesAgo": 129600,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": 1440,
-			"status": "active"
-		},
-		{
-			"id": "grant-lucia",
-			"subjectId": "ath-lucia-gomez",
-			"subjectName": "Lucía Gómez",
-			"granteeId": "usr-me",
-			"granteeName": "Tú",
-			"granteeRole": "coach",
-			"scopes": ["plan"],
-			"origin": "invitation",
-			"originRef": "inv-lucia",
-			"grantedAtMinutesAgo": 43200,
-			"expiresAtMinutesAgo": null,
-			"revokedAtMinutesAgo": null,
-			"lastAccessAtMinutesAgo": null,
-			"status": "active"
-		}
-	],
-	"audit": {
-		"grant-laura": [
-			{
-				"id": "aud-1",
-				"grantId": "grant-laura",
-				"scope": "health",
-				"actorId": "coach-laura",
-				"actorName": "Coach Laura",
-				"accessedAtMinutesAgo": 180,
-				"resource": "wellness"
-			},
-			{
-				"id": "aud-2",
-				"grantId": "grant-laura",
-				"scope": "health",
-				"actorId": "coach-laura",
-				"actorName": "Coach Laura",
-				"accessedAtMinutesAgo": 2880,
-				"resource": "wellness"
-			},
-			{
-				"id": "aud-3",
-				"grantId": "grant-laura",
-				"scope": "health",
-				"actorId": "coach-laura",
-				"actorName": "Coach Laura",
-				"accessedAtMinutesAgo": 10080,
-				"resource": "monitoring/live/{pin}"
-			}
-		]
-	}
+  "granted": [
+    {
+      "id": "grant-laura",
+      "subjectId": "usr-me",
+      "subjectName": "Tú",
+      "granteeId": "coach-laura",
+      "granteeName": "Coach Laura",
+      "granteeRole": "coach",
+      "scopes": ["plan", "activities", "metrics", "health"],
+      "origin": "invitation",
+      "originRef": "inv-laura",
+      "grantedAtMinutesAgo": 337920,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": 180,
+      "status": "active"
+    },
+    {
+      "id": "grant-fuerza",
+      "subjectId": "usr-me",
+      "subjectName": "Tú",
+      "granteeId": "coach-marc",
+      "granteeName": "Marc Solé",
+      "granteeRole": "assistant_coach",
+      "scopes": ["plan"],
+      "origin": "request",
+      "originRef": "req-marc",
+      "grantedAtMinutesAgo": 86400,
+      "expiresAtMinutesAgo": -43200,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": 4320,
+      "status": "active"
+    },
+    {
+      "id": "grant-club",
+      "subjectId": "usr-me",
+      "subjectName": "Tú",
+      "granteeId": "grp-running-madrid",
+      "granteeName": "Running Madrid",
+      "granteeRole": "group_owner",
+      "scopes": ["activities"],
+      "origin": "group",
+      "originRef": "grp-running-madrid",
+      "grantedAtMinutesAgo": 172800,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": null,
+      "status": "active"
+    },
+    {
+      "id": "grant-antiguo",
+      "subjectId": "usr-me",
+      "subjectName": "Tú",
+      "granteeId": "coach-nuria",
+      "granteeName": "Nuria Vidal",
+      "granteeRole": "coach",
+      "scopes": [],
+      "origin": "invitation",
+      "originRef": "inv-nuria",
+      "grantedAtMinutesAgo": 525600,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": 129600,
+      "lastAccessAtMinutesAgo": 130000,
+      "status": "revoked"
+    }
+  ],
+  "received": [
+    {
+      "id": "grant-ana",
+      "subjectId": "ath-ana-serrano",
+      "subjectName": "Ana Serrano",
+      "granteeId": "usr-me",
+      "granteeName": "Tú",
+      "granteeRole": "coach",
+      "scopes": ["plan", "activities", "metrics"],
+      "origin": "invitation",
+      "originRef": "inv-ana",
+      "grantedAtMinutesAgo": 259200,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": 45,
+      "status": "active"
+    },
+    {
+      "id": "grant-javier",
+      "subjectId": "ath-javier-martinez",
+      "subjectName": "Javier Martínez",
+      "granteeId": "usr-me",
+      "granteeName": "Tú",
+      "granteeRole": "coach",
+      "scopes": ["plan", "activities", "metrics", "health"],
+      "origin": "request",
+      "originRef": "req-javier",
+      "grantedAtMinutesAgo": 129600,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": 1440,
+      "status": "active"
+    },
+    {
+      "id": "grant-lucia",
+      "subjectId": "ath-lucia-gomez",
+      "subjectName": "Lucía Gómez",
+      "granteeId": "usr-me",
+      "granteeName": "Tú",
+      "granteeRole": "coach",
+      "scopes": ["plan"],
+      "origin": "invitation",
+      "originRef": "inv-lucia",
+      "grantedAtMinutesAgo": 43200,
+      "expiresAtMinutesAgo": null,
+      "revokedAtMinutesAgo": null,
+      "lastAccessAtMinutesAgo": null,
+      "status": "active"
+    }
+  ],
+  "audit": {
+    "grant-laura": [
+      {
+        "id": "aud-1",
+        "grantId": "grant-laura",
+        "scope": "health",
+        "actorId": "coach-laura",
+        "actorName": "Coach Laura",
+        "accessedAtMinutesAgo": 180,
+        "resource": "wellness"
+      },
+      {
+        "id": "aud-2",
+        "grantId": "grant-laura",
+        "scope": "health",
+        "actorId": "coach-laura",
+        "actorName": "Coach Laura",
+        "accessedAtMinutesAgo": 2880,
+        "resource": "wellness"
+      },
+      {
+        "id": "aud-3",
+        "grantId": "grant-laura",
+        "scope": "health",
+        "actorId": "coach-laura",
+        "actorName": "Coach Laura",
+        "accessedAtMinutesAgo": 10080,
+        "resource": "monitoring/live/{pin}"
+      }
+    ]
+  }
 }

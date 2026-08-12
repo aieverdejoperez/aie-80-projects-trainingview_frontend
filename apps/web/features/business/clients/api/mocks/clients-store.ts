@@ -13,12 +13,12 @@
 //             ├─→ clients-store (aquí)
 //   suscripciones ─┘
 
-import type { BusinessClient } from "../contracts/business-clients.contract";
-import businessClientsFx from "./fixtures/business-clients.json";
+import type { BusinessClient } from '../contracts/business-clients.contract';
+import businessClientsFx from './fixtures/business-clients.json';
 
 /** Cartera viva. Clon profundo: el fixture importado no se muta jamás. */
 let clients: BusinessClient[] = structuredClone(
-	businessClientsFx.clients,
+  businessClientsFx.clients,
 ) as unknown as BusinessClient[];
 
 /** Moneda de la cartera. Constante del fixture. */
@@ -26,17 +26,15 @@ export const CLIENTS_CURRENCY = businessClientsFx.currency;
 
 /** Lectura. Devuelve una COPIA: nadie muta la cartera por la puerta de atrás. */
 export function readClients(): BusinessClient[] {
-	return structuredClone(clients);
+  return structuredClone(clients);
 }
 
 /** Sustituye la cartera completa (lo usan las mutaciones del handler). */
 export function writeClients(next: BusinessClient[]): void {
-	clients = next;
+  clients = next;
 }
 
 /** Reinicio. Sólo lo usan los tests para no arrastrar estado entre bloques. */
 export function resetClientsStore(): void {
-	clients = structuredClone(
-		businessClientsFx.clients,
-	) as unknown as BusinessClient[];
+  clients = structuredClone(businessClientsFx.clients) as unknown as BusinessClient[];
 }

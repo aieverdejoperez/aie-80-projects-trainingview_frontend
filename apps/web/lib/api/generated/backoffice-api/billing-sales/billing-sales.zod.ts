@@ -4,83 +4,83 @@
  * TrainingView.BackofficeApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 export const GetApiV1BackofficeBillingSalesCouponsResponseItem = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.string().nullish(),
-	discountValue: zod.number().optional(),
-	expiresOn: zod.string().date().nullish(),
-	id: zod.string().uuid().optional(),
-	isActive: zod.boolean().optional(),
-	maxRedemptions: zod.number().int().nullish(),
-	redemptionCount: zod.number().int().optional(),
-	startsOn: zod.string().date().nullish(),
-});
-export const GetApiV1BackofficeBillingSalesCouponsResponse = zod.array(
-	GetApiV1BackofficeBillingSalesCouponsResponseItem,
-);
+  "code": zod.string().nullish(),
+  "discountType": zod.string().nullish(),
+  "discountValue": zod.number().optional(),
+  "expiresOn": zod.string().date().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "redemptionCount": zod.number().int().optional(),
+  "startsOn": zod.string().date().nullish()
+})
+export const GetApiV1BackofficeBillingSalesCouponsResponse = zod.array(GetApiV1BackofficeBillingSalesCouponsResponseItem)
 
 export const PostApiV1BackofficeBillingSalesCouponsBody = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.union([zod.literal(1), zod.literal(2)]).optional(),
-	discountValue: zod.number().optional(),
-	expiresOn: zod.string().date().nullish(),
-	isActive: zod.boolean().optional(),
-	maxRedemptions: zod.number().int().nullish(),
-	startsOn: zod.string().date().nullish(),
-});
+  "code": zod.string().nullish(),
+  "discountType": zod.union([zod.literal(1),zod.literal(2)]).optional(),
+  "discountValue": zod.number().optional(),
+  "expiresOn": zod.string().date().nullish(),
+  "isActive": zod.boolean().optional(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "startsOn": zod.string().date().nullish()
+})
 
 export const PostApiV1BackofficeBillingSalesCouponsResponse = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.string().nullish(),
-	discountValue: zod.number().optional(),
-	expiresOn: zod.string().date().nullish(),
-	id: zod.string().uuid().optional(),
-	isActive: zod.boolean().optional(),
-	maxRedemptions: zod.number().int().nullish(),
-	redemptionCount: zod.number().int().optional(),
-	startsOn: zod.string().date().nullish(),
-});
+  "code": zod.string().nullish(),
+  "discountType": zod.string().nullish(),
+  "discountValue": zod.number().optional(),
+  "expiresOn": zod.string().date().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "redemptionCount": zod.number().int().optional(),
+  "startsOn": zod.string().date().nullish()
+})
 
 export const GetApiV1BackofficeBillingSalesCouponsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const GetApiV1BackofficeBillingSalesCouponsIdResponse = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.string().nullish(),
-	discountValue: zod.number().optional(),
-	expiresOn: zod.string().date().nullish(),
-	id: zod.string().uuid().optional(),
-	isActive: zod.boolean().optional(),
-	maxRedemptions: zod.number().int().nullish(),
-	redemptionCount: zod.number().int().optional(),
-	startsOn: zod.string().date().nullish(),
-});
+  "code": zod.string().nullish(),
+  "discountType": zod.string().nullish(),
+  "discountValue": zod.number().optional(),
+  "expiresOn": zod.string().date().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "redemptionCount": zod.number().int().optional(),
+  "startsOn": zod.string().date().nullish()
+})
 
 export const PutApiV1BackofficeBillingSalesCouponsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PutApiV1BackofficeBillingSalesCouponsIdBody = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.union([zod.literal(1), zod.literal(2)]).optional(),
-	discountValue: zod.number().nullish(),
-	expiresOn: zod.string().date().nullish(),
-	isActive: zod.boolean().nullish(),
-	maxRedemptions: zod.number().int().nullish(),
-	startsOn: zod.string().date().nullish(),
-});
+  "code": zod.string().nullish(),
+  "discountType": zod.union([zod.literal(1),zod.literal(2)]).optional(),
+  "discountValue": zod.number().nullish(),
+  "expiresOn": zod.string().date().nullish(),
+  "isActive": zod.boolean().nullish(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "startsOn": zod.string().date().nullish()
+})
 
 export const PutApiV1BackofficeBillingSalesCouponsIdResponse = zod.object({
-	code: zod.string().nullish(),
-	discountType: zod.string().nullish(),
-	discountValue: zod.number().optional(),
-	expiresOn: zod.string().date().nullish(),
-	id: zod.string().uuid().optional(),
-	isActive: zod.boolean().optional(),
-	maxRedemptions: zod.number().int().nullish(),
-	redemptionCount: zod.number().int().optional(),
-	startsOn: zod.string().date().nullish(),
-});
+  "code": zod.string().nullish(),
+  "discountType": zod.string().nullish(),
+  "discountValue": zod.number().optional(),
+  "expiresOn": zod.string().date().nullish(),
+  "id": zod.string().uuid().optional(),
+  "isActive": zod.boolean().optional(),
+  "maxRedemptions": zod.number().int().nullish(),
+  "redemptionCount": zod.number().int().optional(),
+  "startsOn": zod.string().date().nullish()
+})
+

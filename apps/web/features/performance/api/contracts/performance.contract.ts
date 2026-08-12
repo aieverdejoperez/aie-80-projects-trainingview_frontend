@@ -30,148 +30,142 @@
 //     · Achievement: unlockedAt (solo si unlocked) / progressPct (solo si bloqueado).
 //   Findings al pie.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Sub-esquemas ────────────────────────────────────────────────────────────
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
 
-const TrendSchema = z.enum(["up", "down", "flat"]);
+const TrendSchema = z.enum(['up', 'down', 'flat']);
 
 /** KPI individual de la banda superior (por deporte). */
 export const PerformanceKpiSchema = z
-	.object({
-		label: z.string().min(1),
-		value: z.string().min(1),
-		unit: z.string().optional(),
-		delta: z.number().optional(),
-		trend: TrendSchema.optional(),
-		hint: z.string().optional(),
-	})
-	.strict();
+  .object({
+    label: z.string().min(1),
+    value: z.string().min(1),
+    unit: z.string().optional(),
+    delta: z.number().optional(),
+    trend: TrendSchema.optional(),
+    hint: z.string().optional(),
+  })
+  .strict();
 export type PerformanceKpi = z.infer<typeof PerformanceKpiSchema>;
 
 /** Bucket semanal de la serie de volumen/carga (12 semanas). */
 export const WeeklyBucketSchema = z
-	.object({
-		weekStartIso: isoDate,
-		weekLabel: z.string().min(1),
-		distanceKm: z.number(),
-		durationMin: z.number(),
-		sessions: z.number().int(),
-		loadScore: z.number(),
-		acwr: z.number(),
-	})
-	.strict();
+  .object({
+    weekStartIso: isoDate,
+    weekLabel: z.string().min(1),
+    distanceKm: z.number(),
+    durationMin: z.number(),
+    sessions: z.number().int(),
+    loadScore: z.number(),
+    acwr: z.number(),
+  })
+  .strict();
 export type WeeklyBucket = z.infer<typeof WeeklyBucketSchema>;
 
 /** Porción de la distribución por zonas de intensidad. */
 export const ZoneSliceSchema = z
-	.object({
-		id: z.string().min(1),
-		label: z.string().min(1),
-		pct: z.number(),
-		colorVar: z.string().min(1),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    pct: z.number(),
+    colorVar: z.string().min(1),
+  })
+  .strict();
 export type ZoneSlice = z.infer<typeof ZoneSliceSchema>;
 
 /** Punto del Performance Management Chart (CTL/ATL/TSB). */
 export const PmcPointSchema = z
-	.object({
-		date: isoDate,
-		ctl: z.number(),
-		atl: z.number(),
-		tsb: z.number(),
-	})
-	.strict();
+  .object({
+    date: isoDate,
+    ctl: z.number(),
+    atl: z.number(),
+    tsb: z.number(),
+  })
+  .strict();
 export type PmcPoint = z.infer<typeof PmcPointSchema>;
 
 /** Punto de la serie de evolución por distancia. */
 export const EvolutionPointSchema = z
-	.object({
-		date: isoDate,
-		value: z.number(),
-		isPr: z.boolean().optional(),
-	})
-	.strict();
+  .object({
+    date: isoDate,
+    value: z.number(),
+    isPr: z.boolean().optional(),
+  })
+  .strict();
 export type EvolutionPoint = z.infer<typeof EvolutionPointSchema>;
 
 /** Récord personal / mejor esfuerzo. */
 export const BestEffortSchema = z
-	.object({
-		id: z.string().min(1),
-		distance: z.string().min(1),
-		bestTime: z.string().min(1),
-		bestPace: z.string().optional(),
-		date: isoDate,
-		sessionId: z.string().optional(),
-		source: z.enum(["activity", "manual"]),
-		delta: z.number().optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    distance: z.string().min(1),
+    bestTime: z.string().min(1),
+    bestPace: z.string().optional(),
+    date: isoDate,
+    sessionId: z.string().optional(),
+    source: z.enum(['activity', 'manual']),
+    delta: z.number().optional(),
+  })
+  .strict();
 export type BestEffort = z.infer<typeof BestEffortSchema>;
 
 /** Métricas de adherencia y consistencia del período. */
 export const AdherenceSchema = z
-	.object({
-		adherencePct: z.number(),
-		consistencyPct: z.number(),
-		plannedSessions: z.number().int(),
-		completedSessions: z.number().int(),
-		missedSessions: z.number().int(),
-		daysActive: z.number().int(),
-		daysTotal: z.number().int(),
-	})
-	.strict();
+  .object({
+    adherencePct: z.number(),
+    consistencyPct: z.number(),
+    plannedSessions: z.number().int(),
+    completedSessions: z.number().int(),
+    missedSessions: z.number().int(),
+    daysActive: z.number().int(),
+    daysTotal: z.number().int(),
+  })
+  .strict();
 export type Adherence = z.infer<typeof AdherenceSchema>;
 
 /** Objetivo del usuario. */
 export const GoalSchema = z
-	.object({
-		id: z.string().min(1),
-		type: z.enum([
-			"volume",
-			"sessions",
-			"frequency",
-			"intensity",
-			"pace",
-			"personalRecord",
-			"eventCompletion",
-		]),
-		sport: z.string().min(1),
-		title: z.string().min(1),
-		description: z.string(),
-		targetValue: z.string().min(1),
-		currentValue: z.string().min(1),
-		progressPct: z.number(),
-		deadline: isoDate,
-		status: z.enum(["active", "paused", "completed", "abandoned"]),
-		source: z.enum(["self", "platform", "coach"]),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    type: z.enum([
+      'volume',
+      'sessions',
+      'frequency',
+      'intensity',
+      'pace',
+      'personalRecord',
+      'eventCompletion',
+    ]),
+    sport: z.string().min(1),
+    title: z.string().min(1),
+    description: z.string(),
+    targetValue: z.string().min(1),
+    currentValue: z.string().min(1),
+    progressPct: z.number(),
+    deadline: isoDate,
+    status: z.enum(['active', 'paused', 'completed', 'abandoned']),
+    source: z.enum(['self', 'platform', 'coach']),
+  })
+  .strict();
 export type Goal = z.infer<typeof GoalSchema>;
 
 /** Logro / badge desbloqueable. */
 export const AchievementSchema = z
-	.object({
-		id: z.string().min(1),
-		category: z.enum([
-			"onboarding",
-			"training",
-			"social",
-			"integration",
-			"competition",
-		]),
-		title: z.string().min(1),
-		description: z.string(),
-		tier: z.enum(["unique", "bronze", "silver", "gold", "diamond"]),
-		unlocked: z.boolean(),
-		unlockedAt: z.string().optional(),
-		progressPct: z.number().optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    category: z.enum(['onboarding', 'training', 'social', 'integration', 'competition']),
+    title: z.string().min(1),
+    description: z.string(),
+    tier: z.enum(['unique', 'bronze', 'silver', 'gold', 'diamond']),
+    unlocked: z.boolean(),
+    unlockedAt: z.string().optional(),
+    progressPct: z.number().optional(),
+  })
+  .strict();
 export type Achievement = z.infer<typeof AchievementSchema>;
 
 // ─── Respuesta agregada ──────────────────────────────────────────────────────
@@ -182,76 +176,69 @@ export type Achievement = z.infer<typeof AchievementSchema>;
  * `sport` solicitado; los objetivos y logros son cross-sport.
  */
 export const PerformanceSummaryResponseSchema = z
-	.object({
-		sport: z.string().min(1),
-		period: z.enum(["7d", "28d", "90d", "6m", "1y", "all", "custom"]),
-		kpis: z.array(PerformanceKpiSchema),
-		weeklySeries: z.array(WeeklyBucketSchema),
-		zoneDistribution: z.array(ZoneSliceSchema),
-		pmc: z.array(PmcPointSchema),
-		bestEfforts: z.array(BestEffortSchema),
-		evolution: z.array(EvolutionPointSchema),
-		adherence: AdherenceSchema,
-		goals: z.array(GoalSchema),
-		achievements: z.array(AchievementSchema),
-		streakDays: z.number().int(),
-		streakBest: z.number().int(),
-	})
-	.strict();
-export type PerformanceSummaryResponse = z.infer<
-	typeof PerformanceSummaryResponseSchema
->;
+  .object({
+    sport: z.string().min(1),
+    period: z.enum(['7d', '28d', '90d', '6m', '1y', 'all', 'custom']),
+    kpis: z.array(PerformanceKpiSchema),
+    weeklySeries: z.array(WeeklyBucketSchema),
+    zoneDistribution: z.array(ZoneSliceSchema),
+    pmc: z.array(PmcPointSchema),
+    bestEfforts: z.array(BestEffortSchema),
+    evolution: z.array(EvolutionPointSchema),
+    adherence: AdherenceSchema,
+    goals: z.array(GoalSchema),
+    achievements: z.array(AchievementSchema),
+    streakDays: z.number().int(),
+    streakBest: z.number().int(),
+  })
+  .strict();
+export type PerformanceSummaryResponse = z.infer<typeof PerformanceSummaryResponseSchema>;
 
 export interface PerformanceRequest {
-	/** Slug de deporte (p.ej. "running"). Opcional → backend usa el principal. */
-	sport?: string;
-	/** Ventana temporal. Opcional → backend usa "28d" por defecto. */
-	period?: PerformanceSummaryResponse["period"];
+  /** Slug de deporte (p.ej. "running"). Opcional → backend usa el principal. */
+  sport?: string;
+  /** Ventana temporal. Opcional → backend usa "28d" por defecto. */
+  period?: PerformanceSummaryResponse['period'];
 }
 
 export async function getPerformance(
-	params?: PerformanceRequest,
+  params?: PerformanceRequest,
 ): Promise<PerformanceSummaryResponse> {
-	const searchParams: Record<string, string> = {};
-	if (params?.sport) searchParams.sport = params.sport;
-	if (params?.period) searchParams.period = params.period;
+  const searchParams: Record<string, string> = {};
+  if (params?.sport) searchParams.sport = params.sport;
+  if (params?.period) searchParams.period = params.period;
 
-	const response = await apiClient
-		.get("performance/summary", { searchParams })
-		.json();
-	return PerformanceSummaryResponseSchema.parse(response);
+  const response = await apiClient.get('performance/summary', { searchParams }).json();
+  return PerformanceSummaryResponseSchema.parse(response);
 }
 
 // ─── Mutations (Goals) ──────────────────────────────────────────────────────
 
 export const CreateGoalRequestSchema = z.object({
-	type: GoalSchema.shape.type,
-	sport: z.string().min(1),
-	title: z.string().min(1),
-	description: z.string(),
-	targetValue: z.string().min(1),
-	deadline: isoDate,
+  type: GoalSchema.shape.type,
+  sport: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string(),
+  targetValue: z.string().min(1),
+  deadline: isoDate,
 });
 export type CreateGoalRequest = z.infer<typeof CreateGoalRequestSchema>;
 
 export async function createGoal(data: CreateGoalRequest): Promise<void> {
-	await apiClient.post("performance/goals", { json: data });
+  await apiClient.post('performance/goals', { json: data });
 }
 
 export const UpdateGoalRequestSchema = z.object({
-	title: z.string().min(1).optional(),
-	description: z.string().optional(),
-	targetValue: z.string().min(1).optional(),
-	currentValue: z.string().min(1).optional(),
-	status: GoalSchema.shape.status.optional(),
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  targetValue: z.string().min(1).optional(),
+  currentValue: z.string().min(1).optional(),
+  status: GoalSchema.shape.status.optional(),
 });
 export type UpdateGoalRequest = z.infer<typeof UpdateGoalRequestSchema>;
 
-export async function updateGoal(
-	id: string,
-	data: UpdateGoalRequest,
-): Promise<void> {
-	await apiClient.put(`performance/goals/${id}`, { json: data });
+export async function updateGoal(id: string, data: UpdateGoalRequest): Promise<void> {
+  await apiClient.put(`performance/goals/${id}`, { json: data });
 }
 
 // ── Findings (endurecimiento strict, 2026-06-05) ───────────────────────────────

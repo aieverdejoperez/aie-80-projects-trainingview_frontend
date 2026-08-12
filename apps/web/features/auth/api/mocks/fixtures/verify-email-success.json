@@ -1,10 +1,10 @@
 {
-	"_mock_id": "MOCK-auth-verify-email-success",
-	"_contract": "DTO-AuthSessionResponse (AuthVerifyEmailResponse = AuthLoginResponse)",
-	"_note": "Verificar el email inicia sesión: el endpoint devuelve el formato canónico del backend (AuthSessionResponse), igual que login. El {success:true} anterior era un shape obsoleto que no casaba con el contrato.",
-	"userId": "11111111-1111-4111-8111-111111111111",
-	"sessionId": "33333333-3333-4333-8333-333333333333",
-	"accessToken": "mock-verify-email-access-token",
-	"accessTokenExpiresAt": "2030-01-01T00:00:00.000Z",
-	"refreshTokenExpiresAt": "2030-01-08T00:00:00.000Z"
+  "_mock_id": "MOCK-auth-verify-email-success",
+  "_contract": "DTO-AuthSessionResponse (AuthVerifyEmailResponse = AuthLoginResponse)",
+  "_note": "Verificar el email inicia sesión: el endpoint devuelve el formato canónico del backend (AuthSessionResponse), igual que login. El {success:true} anterior era un shape obsoleto que no casaba con el contrato.",
+  "userId": "11111111-1111-4111-8111-111111111111",
+  "sessionId": "33333333-3333-4333-8333-333333333333",
+  "accessToken": "mock-verify-email-access-token",
+  "accessTokenExpiresAt": "2030-01-01T00:00:00.000Z",
+  "refreshTokenExpiresAt": "2030-01-08T00:00:00.000Z"
 }

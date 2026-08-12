@@ -22,50 +22,45 @@
 //
 // Estado: contrato + mock listos (spec ejecutable).
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Enum del tipo de elemento de biblioteca ───────────────────────
-export const LibraryItemKindSchema = z.enum([
-	"activity",
-	"session",
-	"workout",
-	"plan",
-]);
+export const LibraryItemKindSchema = z.enum(['activity', 'session', 'workout', 'plan']);
 export type LibraryItemKind = z.infer<typeof LibraryItemKindSchema>;
 
 // ─── Elemento reutilizable de la biblioteca ────────────────────────
 export const LibraryItemSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		kind: LibraryItemKindSchema,
-		/** Deporte/disciplina al que pertenece el elemento. */
-		sport: z.string().min(1),
-		/** Duración estimada en minutos (no todos los kinds la tienen). */
-		durationMin: z.number().int().min(0).optional(),
-		/** Descripción libre del elemento. */
-		description: z.string().optional(),
-		/** Etiquetas para filtrado/descubrimiento. */
-		tags: z.array(z.string()),
-		/** Última modificación, ISO 8601 en UTC (offset Z). */
-		updatedAtUtc: z.string().datetime({ offset: true }),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    kind: LibraryItemKindSchema,
+    /** Deporte/disciplina al que pertenece el elemento. */
+    sport: z.string().min(1),
+    /** Duración estimada en minutos (no todos los kinds la tienen). */
+    durationMin: z.number().int().min(0).optional(),
+    /** Descripción libre del elemento. */
+    description: z.string().optional(),
+    /** Etiquetas para filtrado/descubrimiento. */
+    tags: z.array(z.string()),
+    /** Última modificación, ISO 8601 en UTC (offset Z). */
+    updatedAtUtc: z.string().datetime({ offset: true }),
+  })
+  .strict();
 export type LibraryItem = z.infer<typeof LibraryItemSchema>;
 
 export const LibraryResponseSchema = z
-	.object({
-		items: z.array(LibraryItemSchema),
-	})
-	.strict();
+  .object({
+    items: z.array(LibraryItemSchema),
+  })
+  .strict();
 export type LibraryResponse = z.infer<typeof LibraryResponseSchema>;
 
 export interface LibraryParams {
-	/** Búsqueda libre por nombre/etiqueta (opcional). */
-	q?: string;
-	/** Filtro opcional por tipo de elemento. */
-	kind?: LibraryItemKind;
+  /** Búsqueda libre por nombre/etiqueta (opcional). */
+  q?: string;
+  /** Filtro opcional por tipo de elemento. */
+  kind?: LibraryItemKind;
 }
 
 // ─── SESIÓN de biblioteca (detalle) ────────────────────────────────
@@ -78,11 +73,11 @@ export interface LibraryParams {
 
 /** Minutos en una zona de intensidad. `zone` es la etiqueta canónica Z1…Z5. */
 export const LibraryZoneSliceSchema = z
-	.object({
-		zone: z.enum(["Z1", "Z2", "Z3", "Z4", "Z5"]),
-		minutes: z.number().min(0),
-	})
-	.strict();
+  .object({
+    zone: z.enum(['Z1', 'Z2', 'Z3', 'Z4', 'Z5']),
+    minutes: z.number().min(0),
+  })
+  .strict();
 export type LibraryZoneSlice = z.infer<typeof LibraryZoneSliceSchema>;
 
 // ─── ÁRBOL DE TRABAJO de una actividad ─────────────────────────────
@@ -101,165 +96,155 @@ export const LibraryZoneCodeSchema = z.string().regex(/^Z[1-5][A-C]?$/);
  * pinta en la línea: sirve para que el total del bloque salga de sus propias filas.
  */
 const workLineFields = {
-	/** Cantidad, ya rotulada: "4×100m", "100m", o el rango de repes "1º-2º". */
-	amount: z.string().min(1),
-	/** Técnica o matiz: "Pull - Palas", "50m Crol/50m Esp.", "Suave". */
-	note: z.string().optional(),
-	zone: LibraryZoneCodeSchema.optional(),
-	/** Descanso ya rotulado, p. ej. `d./20"`. */
-	rest: z.string().optional(),
-	distanceM: z.number().int().min(0).optional(),
-	durationSec: z.number().int().min(0).optional(),
-	/** Ritmo ya formateado por el backend, p. ej. "1'40/100m". */
-	pace: z.string().optional(),
-	hrRange: z.string().optional(),
-	tssShare: z.number().min(0).optional(),
-	rpe: z.number().min(0).max(10).optional(),
+  /** Cantidad, ya rotulada: "4×100m", "100m", o el rango de repes "1º-2º". */
+  amount: z.string().min(1),
+  /** Técnica o matiz: "Pull - Palas", "50m Crol/50m Esp.", "Suave". */
+  note: z.string().optional(),
+  zone: LibraryZoneCodeSchema.optional(),
+  /** Descanso ya rotulado, p. ej. `d./20"`. */
+  rest: z.string().optional(),
+  distanceM: z.number().int().min(0).optional(),
+  durationSec: z.number().int().min(0).optional(),
+  /** Ritmo ya formateado por el backend, p. ej. "1'40/100m". */
+  pace: z.string().optional(),
+  hrRange: z.string().optional(),
+  tssShare: z.number().min(0).optional(),
+  rpe: z.number().min(0).max(10).optional(),
 };
 
 /** Variante de una serie: "las repes 1ª-2ª van así, las 3ª-4ª asá". */
 export const LibraryWorkLineSchema = z
-	.object({ id: z.string().min(1), ...workLineFields })
-	.strict();
+  .object({ id: z.string().min(1), ...workLineFields })
+  .strict();
 export type LibraryWorkLine = z.infer<typeof LibraryWorkLineSchema>;
 
 /** Hoja del árbol: una serie, con sus variantes por repetición si las tiene. */
 export const LibraryWorkSetSchema = z
-	.object({
-		id: z.string().min(1),
-		type: z.literal("set"),
-		...workLineFields,
-		variants: z.array(LibraryWorkLineSchema),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    type: z.literal('set'),
+    ...workLineFields,
+    variants: z.array(LibraryWorkLineSchema),
+  })
+  .strict();
 export type LibraryWorkSet = z.infer<typeof LibraryWorkSetSchema>;
 
 /** Bloque: repite a sus hijos `repeat` veces con `rest` entre vueltas. */
 export interface LibraryWorkBlock {
-	id: string;
-	type: "block";
-	/** Nº de vueltas. Ausente = no repite (el bloque sólo agrupa). */
-	repeat?: number;
-	/** Descanso entre vueltas, ya rotulado (`d./3'`). */
-	rest?: string;
-	children: LibraryWorkNode[];
+  id: string;
+  type: 'block';
+  /** Nº de vueltas. Ausente = no repite (el bloque sólo agrupa). */
+  repeat?: number;
+  /** Descanso entre vueltas, ya rotulado (`d./3'`). */
+  rest?: string;
+  children: LibraryWorkNode[];
 }
 
 export type LibraryWorkNode = LibraryWorkSet | LibraryWorkBlock;
 
 export const LibraryWorkBlockSchema: z.ZodType<LibraryWorkBlock> = z.lazy(() =>
-	z
-		.object({
-			id: z.string().min(1),
-			type: z.literal("block"),
-			repeat: z.number().int().min(1).optional(),
-			rest: z.string().optional(),
-			children: z.array(LibraryWorkNodeSchema),
-		})
-		.strict(),
+  z
+    .object({
+      id: z.string().min(1),
+      type: z.literal('block'),
+      repeat: z.number().int().min(1).optional(),
+      rest: z.string().optional(),
+      children: z.array(LibraryWorkNodeSchema),
+    })
+    .strict(),
 );
 
 export const LibraryWorkNodeSchema: z.ZodType<LibraryWorkNode> = z.lazy(() =>
-	z.union([LibraryWorkSetSchema, LibraryWorkBlockSchema]),
+  z.union([LibraryWorkSetSchema, LibraryWorkBlockSchema]),
 );
 
 /** Una actividad de la sesión: un deporte con su bloque de trabajo. */
 export const LibraryActivitySchema = z
-	.object({
-		id: z.string().min(1),
-		/** Código del catálogo de deportes. Nunca una etiqueta traducida. */
-		sport: z.string().min(1),
-		distanceM: z.number().int().min(0).optional(),
-		durationMin: z.number().min(0),
-		pace: z.string().optional(),
-		hrRange: z.string().optional(),
-		tss: z.number().min(0).optional(),
-		tssShare: z.number().min(0).optional(),
-		series: z.string().optional(),
-		rest: z.string().optional(),
-		rpe: z.number().min(0).max(10).optional(),
-		/** Reparto de la actividad por zona: pinta la barra de intensidad. */
-		zones: z.array(LibraryZoneSliceSchema),
-		/** Rótulo de progresión, p. ej. "Progresivo Z2→Z3". */
-		progression: z.string().optional(),
-		/** Árbol de bloques de la actividad. Vacío = actividad continua, sin estructura. */
-		work: z.array(LibraryWorkNodeSchema),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    /** Código del catálogo de deportes. Nunca una etiqueta traducida. */
+    sport: z.string().min(1),
+    distanceM: z.number().int().min(0).optional(),
+    durationMin: z.number().min(0),
+    pace: z.string().optional(),
+    hrRange: z.string().optional(),
+    tss: z.number().min(0).optional(),
+    tssShare: z.number().min(0).optional(),
+    series: z.string().optional(),
+    rest: z.string().optional(),
+    rpe: z.number().min(0).max(10).optional(),
+    /** Reparto de la actividad por zona: pinta la barra de intensidad. */
+    zones: z.array(LibraryZoneSliceSchema),
+    /** Rótulo de progresión, p. ej. "Progresivo Z2→Z3". */
+    progression: z.string().optional(),
+    /** Árbol de bloques de la actividad. Vacío = actividad continua, sin estructura. */
+    work: z.array(LibraryWorkNodeSchema),
+  })
+  .strict();
 export type LibraryActivity = z.infer<typeof LibraryActivitySchema>;
 
 /** Transición entre dos actividades (triatlón / brick). */
 export const LibraryTransitionSchema = z
-	.object({
-		id: z.string().min(1),
-		/** Va DESPUÉS de esta actividad. */
-		afterActivityId: z.string().min(1),
-		minutes: z.number().min(0),
-		label: z.string().min(1),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    /** Va DESPUÉS de esta actividad. */
+    afterActivityId: z.string().min(1),
+    minutes: z.number().min(0),
+    label: z.string().min(1),
+  })
+  .strict();
 export type LibraryTransition = z.infer<typeof LibraryTransitionSchema>;
 
 export const LibrarySessionSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		/** Quién la puede usar: sólo yo o todo el equipo. */
-		scope: z.enum(["own", "team"]),
-		/** Etiqueta de forma de la sesión (p. ej. "Brick"); ausente si no aplica. */
-		shape: z.string().optional(),
-		activities: z.array(LibraryActivitySchema).min(1),
-		transitions: z.array(LibraryTransitionSchema),
-		updatedAtUtc: z.string().datetime({ offset: true }),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    /** Quién la puede usar: sólo yo o todo el equipo. */
+    scope: z.enum(['own', 'team']),
+    /** Etiqueta de forma de la sesión (p. ej. "Brick"); ausente si no aplica. */
+    shape: z.string().optional(),
+    activities: z.array(LibraryActivitySchema).min(1),
+    transitions: z.array(LibraryTransitionSchema),
+    updatedAtUtc: z.string().datetime({ offset: true }),
+  })
+  .strict();
 export type LibrarySession = z.infer<typeof LibrarySessionSchema>;
 
 export const LibrarySessionsResponseSchema = z
-	.object({ sessions: z.array(LibrarySessionSchema) })
-	.strict();
-export type LibrarySessionsResponse = z.infer<
-	typeof LibrarySessionsResponseSchema
->;
+  .object({ sessions: z.array(LibrarySessionSchema) })
+  .strict();
+export type LibrarySessionsResponse = z.infer<typeof LibrarySessionsResponseSchema>;
 
 /** GET planning/library/sessions → sesiones reutilizables con su detalle. */
 export async function getLibrarySessions(): Promise<LibrarySessionsResponse> {
-	const response = await apiClient.get("planning/library/sessions").json();
-	return LibrarySessionsResponseSchema.parse(response);
+  const response = await apiClient.get('planning/library/sessions').json();
+  return LibrarySessionsResponseSchema.parse(response);
 }
 
 /** GET planning/library → biblioteca de elementos reutilizables. */
-export async function getLibrary(
-	params?: LibraryParams,
-): Promise<LibraryResponse> {
-	const searchParams: Record<string, string> = {};
-	if (params?.q) searchParams.q = params.q;
-	if (params?.kind) searchParams.kind = params.kind;
+export async function getLibrary(params?: LibraryParams): Promise<LibraryResponse> {
+  const searchParams: Record<string, string> = {};
+  if (params?.q) searchParams.q = params.q;
+  if (params?.kind) searchParams.kind = params.kind;
 
-	const response = await apiClient
-		.get("planning/library", { searchParams })
-		.json();
-	return LibraryResponseSchema.parse(response);
+  const response = await apiClient.get('planning/library', { searchParams }).json();
+  return LibraryResponseSchema.parse(response);
 }
 
 export const SaveLibrarySessionRequestSchema = z
-	.object({
-		sourceSessionId: z.string().uuid(),
-		name: z.string().min(1),
-		scope: z.enum(["own", "team"]).optional(),
-	})
-	.strict();
-export type SaveLibrarySessionRequest = z.infer<
-	typeof SaveLibrarySessionRequestSchema
->;
+  .object({
+    sourceSessionId: z.string().uuid(),
+    name: z.string().min(1),
+    scope: z.enum(['own', 'team']).optional(),
+  })
+  .strict();
+export type SaveLibrarySessionRequest = z.infer<typeof SaveLibrarySessionRequestSchema>;
 
 /** POST planning/library/sessions → guarda una sesión en la biblioteca. */
 export async function saveLibrarySession(
-	request: SaveLibrarySessionRequest,
+  request: SaveLibrarySessionRequest,
 ): Promise<LibrarySession> {
-	const payload = SaveLibrarySessionRequestSchema.parse(request);
-	const response = await apiClient
-		.post("planning/library/sessions", { json: payload })
-		.json();
-	return LibrarySessionSchema.parse(response);
+  const payload = SaveLibrarySessionRequestSchema.parse(request);
+  const response = await apiClient.post('planning/library/sessions', { json: payload }).json();
+  return LibrarySessionSchema.parse(response);
 }

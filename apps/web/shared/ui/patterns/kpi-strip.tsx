@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // KpiStrip — LA banda de indicadores de la app. Una sola.
 //
@@ -36,123 +36,116 @@
 //    documenta como el borde que el diseño pide para las cajas de contenido; `--color-border`
 //    es un paso más oscuro y hacía que la banda pesara más que las tarjetas de al lado.
 
-import type * as React from "react";
+import type * as React from 'react';
 
-import { cn } from "@/shared/utils/cn";
+import { cn } from '@/shared/utils/cn';
 
-import { Icon } from "@/components/ui/icon";
+import { Icon } from '@/components/ui/icon';
 
 export interface KpiItem {
-	key: string;
-	/** Rótulo micro, en versalitas. Se trunca: un rótulo de dos líneas descuadra la fila. */
-	label: string;
-	value: React.ReactNode;
-	/** Unidad, en pequeño y junto a la cifra («km», «%», «h»). */
-	unit?: string;
-	/** Variación YA FORMATEADA («+12 %», «−3»). La banda no calcula, sólo pinta. */
-	delta?: string;
-	/** Sólo `down` se tiñe. Ver la nota de arriba sobre la guirnalda de flechas verdes. */
-	deltaTone?: "up" | "down" | "flat";
-	/** Pie de celda, una línea. Se trunca. */
-	hint?: string;
-	/** 0–100. Filete de 2 px bajo la cifra; cuesta 2 px UNA vez, no por tarjeta. */
-	progressPct?: number;
+  key: string;
+  /** Rótulo micro, en versalitas. Se trunca: un rótulo de dos líneas descuadra la fila. */
+  label: string;
+  value: React.ReactNode;
+  /** Unidad, en pequeño y junto a la cifra («km», «%», «h»). */
+  unit?: string;
+  /** Variación YA FORMATEADA («+12 %», «−3»). La banda no calcula, sólo pinta. */
+  delta?: string;
+  /** Sólo `down` se tiñe. Ver la nota de arriba sobre la guirnalda de flechas verdes. */
+  deltaTone?: 'up' | 'down' | 'flat';
+  /** Pie de celda, una línea. Se trunca. */
+  hint?: string;
+  /** 0–100. Filete de 2 px bajo la cifra; cuesta 2 px UNA vez, no por tarjeta. */
+  progressPct?: number;
 }
 
 export interface KpiStripProps {
-	items: readonly KpiItem[];
-	/**
-	 * Rótulo del GRUPO para lector de pantalla («Resumen de la semana»). Se llama
-	 * `ariaLabel` y no `label` porque no es copy visible —aterriza en el `aria-label` de la
-	 * banda— y `KpiItem.label`, que sí lo es, ya ocupa ese nombre. Dos props llamadas igual,
-	 * una visible y otra no, es lo que un guard de i18n no puede distinguir.
-	 */
-	ariaLabel: string;
-	className?: string;
+  items: readonly KpiItem[];
+  /**
+   * Rótulo del GRUPO para lector de pantalla («Resumen de la semana»). Se llama
+   * `ariaLabel` y no `label` porque no es copy visible —aterriza en el `aria-label` de la
+   * banda— y `KpiItem.label`, que sí lo es, ya ocupa ese nombre. Dos props llamadas igual,
+   * una visible y otra no, es lo que un guard de i18n no puede distinguir.
+   */
+  ariaLabel: string;
+  className?: string;
 }
 
 export function KpiStrip({ items, ariaLabel, className }: KpiStripProps) {
-	if (items.length === 0) return null;
-	return (
-		<section
-			aria-label={ariaLabel}
-			className={cn(
-				"overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]",
-				className,
-			)}
-		>
-			<div className="scrollbar-none flex min-w-full overflow-x-auto">
-				{items.map((item, i) => (
-					<KpiCell key={item.key} item={item} first={i === 0} />
-				))}
-			</div>
-		</section>
-	);
+  if (items.length === 0) return null;
+  return (
+    <section
+      aria-label={ariaLabel}
+      className={cn(
+        'overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]',
+        className,
+      )}
+    >
+      <div className="scrollbar-none flex min-w-full overflow-x-auto">
+        {items.map((item, i) => (
+          <KpiCell key={item.key} item={item} first={i === 0} />
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function KpiCell({ item, first }: { item: KpiItem; first: boolean }) {
-	const down = item.deltaTone === "down";
-	const trendIcon =
-		item.deltaTone === "up" ? "trending" : down ? "trending-down" : null;
-	return (
-		<div
-			className={cn(
-				// `flex-1` reparte el ancho sobrante cuando caben todas; `min-w` es el suelo por
-				// debajo del cual la banda prefiere deslizarse a estrujar un rótulo.
-				"flex min-w-[148px] flex-1 flex-col gap-0.5 px-3 py-2",
-				!first && "border-[color:var(--color-card-border)] border-l",
-			)}
-		>
-			<span className="truncate text-2xs font-medium uppercase tracking-[0.6px] text-[color:var(--color-label)]">
-				{item.label}
-			</span>
+  const down = item.deltaTone === 'down';
+  const trendIcon = item.deltaTone === 'up' ? 'trending' : down ? 'trending-down' : null;
+  return (
+    <div
+      className={cn(
+        // `flex-1` reparte el ancho sobrante cuando caben todas; `min-w` es el suelo por
+        // debajo del cual la banda prefiere deslizarse a estrujar un rótulo.
+        'flex min-w-[148px] flex-1 flex-col gap-0.5 px-3 py-2',
+        !first && 'border-[color:var(--color-card-border)] border-l',
+      )}
+    >
+      <span className="truncate text-2xs font-medium uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+        {item.label}
+      </span>
 
-			<span className="flex items-baseline gap-1">
-				<span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none tracking-[-0.3px] text-[color:var(--color-text-strong)]">
-					{item.value}
-				</span>
-				{item.unit && (
-					<span className="text-xs font-medium text-[color:var(--color-label)]">
-						{item.unit}
-					</span>
-				)}
-				{item.delta && (
-					<span
-						className={cn(
-							"ml-auto inline-flex shrink-0 items-center gap-0.5 text-2xs font-semibold",
-							down
-								? "text-[color:var(--color-danger)]"
-								: "text-[color:var(--color-label)]",
-						)}
-					>
-						{trendIcon && <Icon name={trendIcon} size={10} aria-hidden />}
-						{item.delta}
-					</span>
-				)}
-			</span>
+      <span className="flex items-baseline gap-1">
+        <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none tracking-[-0.3px] text-[color:var(--color-text-strong)]">
+          {item.value}
+        </span>
+        {item.unit && (
+          <span className="text-xs font-medium text-[color:var(--color-label)]">{item.unit}</span>
+        )}
+        {item.delta && (
+          <span
+            className={cn(
+              'ml-auto inline-flex shrink-0 items-center gap-0.5 text-2xs font-semibold',
+              down ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-label)]',
+            )}
+          >
+            {trendIcon && <Icon name={trendIcon} size={10} aria-hidden />}
+            {item.delta}
+          </span>
+        )}
+      </span>
 
-			{(typeof item.progressPct === "number" || item.hint) && (
-				<div className="mt-0.5 flex flex-col gap-1">
-					{typeof item.progressPct === "number" && (
-						<div
-							aria-hidden
-							className="h-[2px] w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
-						>
-							<div
-								className="h-full rounded-full bg-[color:var(--color-primary)]"
-								style={{
-									width: `${Math.max(0, Math.min(100, item.progressPct))}%`,
-								}}
-							/>
-						</div>
-					)}
-					{item.hint && (
-						<span className="truncate text-2xs leading-[13px] text-[color:var(--color-label)]">
-							{item.hint}
-						</span>
-					)}
-				</div>
-			)}
-		</div>
-	);
+      {(typeof item.progressPct === 'number' || item.hint) && (
+        <div className="mt-0.5 flex flex-col gap-1">
+          {typeof item.progressPct === 'number' && (
+            <div
+              aria-hidden
+              className="h-[2px] w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
+            >
+              <div
+                className="h-full rounded-full bg-[color:var(--color-primary)]"
+                style={{ width: `${Math.max(0, Math.min(100, item.progressPct))}%` }}
+              />
+            </div>
+          )}
+          {item.hint && (
+            <span className="truncate text-2xs leading-[13px] text-[color:var(--color-label)]">
+              {item.hint}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

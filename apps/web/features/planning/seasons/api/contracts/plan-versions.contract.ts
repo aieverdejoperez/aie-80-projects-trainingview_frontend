@@ -18,15 +18,11 @@
 //   POST plan/:planId/activate         → Planning (la recién activada; el
 //                                        backend desactiva la anterior)
 
-import { apiClient } from "@/lib/api/client";
-import {
-	SELF,
-	type Subject,
-	subjectSearchParams,
-} from "@/lib/coaching/subject";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
+import { z } from 'zod';
 
-import { PlanningSchema } from "./_shared";
+import { PlanningSchema } from './_shared';
 
 /**
  * Opciones de red con el sujeto (`lib/coaching/subject.ts`) ya traducido a query.
@@ -35,46 +31,42 @@ import { PlanningSchema } from "./_shared";
  * petición del caso de siempre queda literalmente igual que antes, sin `?` de más que
  * pudiera romper una caché HTTP o un matcher de MSW mal anclado.
  */
-function subjectOptions(
-	subject: Subject,
-): { searchParams: Record<string, string> } | undefined {
-	const searchParams = subjectSearchParams(subject);
-	return Object.keys(searchParams).length > 0 ? { searchParams } : undefined;
+function subjectOptions(subject: Subject): { searchParams: Record<string, string> } | undefined {
+  const searchParams = subjectSearchParams(subject);
+  return Object.keys(searchParams).length > 0 ? { searchParams } : undefined;
 }
 
 // Resumen de una versión (fila del selector de planificaciones, sin árbol).
 export const PlanVersionSummarySchema = PlanningSchema.pick({
-	id: true,
-	name: true,
-	season_id: true,
-	is_active: true,
-	start_date: true,
-	end_date: true,
-	updated_at: true,
+  id: true,
+  name: true,
+  season_id: true,
+  is_active: true,
+  start_date: true,
+  end_date: true,
+  updated_at: true,
 }).strip();
 export type PlanVersionSummary = z.infer<typeof PlanVersionSummarySchema>;
 
 export const PlanVersionListResponseSchema = z
-	.object({
-		plannings: z.array(PlanVersionSummarySchema),
-	})
-	.passthrough();
-export type PlanVersionListResponse = z.infer<
-	typeof PlanVersionListResponseSchema
->;
+  .object({
+    plannings: z.array(PlanVersionSummarySchema),
+  })
+  .passthrough();
+export type PlanVersionListResponse = z.infer<typeof PlanVersionListResponseSchema>;
 
 // ─── GET season/:seasonId/plan/list ───────────────────────────────────
 // El sujeto viaja también aquí: el selector de versiones tiene que enseñar las del
 // atleta que se está mirando. Si se quedara con las del entrenador, el desplegable
 // ofrecería activar planificaciones que no son de esa persona.
 export async function getPlanVersions(
-	seasonId: string,
-	subject: Subject = SELF,
+  seasonId: string,
+  subject: Subject = SELF,
 ): Promise<PlanVersionListResponse> {
-	const response = await apiClient
-		.get(`season/${seasonId}/plan/list`, subjectOptions(subject))
-		.json();
-	return PlanVersionListResponseSchema.parse(response);
+  const response = await apiClient
+    .get(`season/${seasonId}/plan/list`, subjectOptions(subject))
+    .json();
+  return PlanVersionListResponseSchema.parse(response);
 }
 
 // ─── POST season/:seasonId/plan/create ────────────────────────────────
@@ -83,33 +75,31 @@ export async function getPlanVersions(
 // Fechas opcionales: heredan el marco de la temporada; una re-plan puede acotar
 // su rango al tiempo restante (la fecha de la carrera A no se mueve).
 export const PlanCreateRequestSchema = z
-	.object({
-		name: z.string().min(1).max(120),
-		copy_from_plan_id: z.string().optional(),
-		start_date: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD")
-			.optional(),
-		end_date: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD")
-			.optional(),
-	})
-	.strict();
+  .object({
+    name: z.string().min(1).max(120),
+    copy_from_plan_id: z.string().optional(),
+    start_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD')
+      .optional(),
+    end_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD')
+      .optional(),
+  })
+  .strict();
 export type PlanCreateRequest = z.input<typeof PlanCreateRequestSchema>;
 
 export const PlanCreateResponseSchema = PlanningSchema;
 export type PlanCreateResponse = z.infer<typeof PlanCreateResponseSchema>;
 
 export async function createPlan(
-	seasonId: string,
-	body: PlanCreateRequest,
+  seasonId: string,
+  body: PlanCreateRequest,
 ): Promise<PlanCreateResponse> {
-	const parsed = PlanCreateRequestSchema.parse(body);
-	const response = await apiClient
-		.post(`season/${seasonId}/plan/create`, { json: parsed })
-		.json();
-	return PlanCreateResponseSchema.parse(response);
+  const parsed = PlanCreateRequestSchema.parse(body);
+  const response = await apiClient.post(`season/${seasonId}/plan/create`, { json: parsed }).json();
+  return PlanCreateResponseSchema.parse(response);
 }
 
 // ─── GET season/:seasonId/plan/active ─────────────────────────────────
@@ -119,13 +109,13 @@ export const ActivePlanResponseSchema = PlanningSchema;
 export type ActivePlanResponse = z.infer<typeof ActivePlanResponseSchema>;
 
 export async function getActivePlan(
-	seasonId: string,
-	subject: Subject = SELF,
+  seasonId: string,
+  subject: Subject = SELF,
 ): Promise<ActivePlanResponse> {
-	const response = await apiClient
-		.get(`season/${seasonId}/plan/active`, subjectOptions(subject))
-		.json();
-	return ActivePlanResponseSchema.parse(response);
+  const response = await apiClient
+    .get(`season/${seasonId}/plan/active`, subjectOptions(subject))
+    .json();
+  return ActivePlanResponseSchema.parse(response);
 }
 
 // ─── POST plan/:planId/activate ───────────────────────────────────────
@@ -134,9 +124,7 @@ export async function getActivePlan(
 export const ActivatePlanResponseSchema = PlanningSchema;
 export type ActivatePlanResponse = z.infer<typeof ActivatePlanResponseSchema>;
 
-export async function activatePlan(
-	planId: string,
-): Promise<ActivatePlanResponse> {
-	const response = await apiClient.post(`plan/${planId}/activate`).json();
-	return ActivatePlanResponseSchema.parse(response);
+export async function activatePlan(planId: string): Promise<ActivatePlanResponse> {
+  const response = await apiClient.post(`plan/${planId}/activate`).json();
+  return ActivatePlanResponseSchema.parse(response);
 }

@@ -34,10 +34,10 @@
 // Errores: `ToHttpResult` devuelve 400 `{ errorCode, errorMessage }` — el shape que
 // `normalizeApiError` ya sabe leer (code ← errorCode, message ← errorMessage).
 
-import { z } from "zod";
+import { z } from 'zod';
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
 /** #RRGGBB. Estricto a 7 caracteres: ver Z2 en la cabecera. */
 export const ZONE_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -46,25 +46,19 @@ export const ZONE_COLOR_HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
  * Rango para una métrica específica de la zona.
  */
 export const UserIntensityZoneMetricRangeSchema = z
-	.object({
-		metricId: z.string().uuid(),
-		metricCode: z.string().min(1),
-		lowerValue: z.number().nullable(),
-		upperValue: z.number().nullable(),
-	})
-	.strict();
-export type UserIntensityZoneMetricRange = z.infer<
-	typeof UserIntensityZoneMetricRangeSchema
->;
+  .object({
+    metricId: z.string().uuid(),
+    metricCode: z.string().min(1),
+    lowerValue: z.number().nullable(),
+    upperValue: z.number().nullable(),
+  })
+  .strict();
+export type UserIntensityZoneMetricRange = z.infer<typeof UserIntensityZoneMetricRangeSchema>;
 
-export function subzoneLabel(
-	zoneNumber: number,
-	sequenceOrder: number,
-	totalSiblings: number,
-) {
-	if (totalSiblings === 1) return `Z${zoneNumber}`;
-	const char = String.fromCharCode("A".charCodeAt(0) + sequenceOrder);
-	return `Z${zoneNumber}${char}`;
+export function subzoneLabel(zoneNumber: number, sequenceOrder: number, totalSiblings: number) {
+  if (totalSiblings === 1) return `Z${zoneNumber}`;
+  const char = String.fromCharCode('A'.charCodeAt(0) + sequenceOrder);
+  return `Z${zoneNumber}${char}`;
 }
 
 /**
@@ -72,17 +66,17 @@ export function subzoneLabel(
  * Espejo 1:1 de `UserIntensityZoneEntryView` (record C#, serializado camelCase).
  */
 export const UserIntensityZoneSchema = z
-	.object({
-		zoneId: z.string().uuid(),
-		sequenceOrder: z.number().int(),
-		zoneNumber: z.number().int(),
-		subzoneCode: z.string().nullable(),
-		label: z.string(),
-		colorHex: z.string().regex(ZONE_COLOR_HEX_PATTERN),
-		loadFactor: z.number(),
-		metricRanges: z.array(UserIntensityZoneMetricRangeSchema),
-	})
-	.strict();
+  .object({
+    zoneId: z.string().uuid(),
+    sequenceOrder: z.number().int(),
+    zoneNumber: z.number().int(),
+    subzoneCode: z.string().nullable(),
+    label: z.string(),
+    colorHex: z.string().regex(ZONE_COLOR_HEX_PATTERN),
+    loadFactor: z.number(),
+    metricRanges: z.array(UserIntensityZoneMetricRangeSchema),
+  })
+  .strict();
 export type UserIntensityZone = z.infer<typeof UserIntensityZoneSchema>;
 
 export const UserIntensityZoneListSchema = z.array(UserIntensityZoneSchema);
@@ -92,31 +86,29 @@ export const UserIntensityZoneListSchema = z.array(UserIntensityZoneSchema);
  * Espejo de `ReplaceZonesRequest` (record C#).
  */
 export const ReplaceZonesRequestSchema = z
-	.object({
-		zones: UserIntensityZoneListSchema,
-	})
-	.strict();
+  .object({
+    zones: UserIntensityZoneListSchema,
+  })
+  .strict();
 export type ReplaceZonesRequest = z.infer<typeof ReplaceZonesRequestSchema>;
 
 function zonesPath(sportProfileId: string): string {
-	return `users/me/sports/${encodeURIComponent(sportProfileId)}/zones`;
+  return `users/me/sports/${encodeURIComponent(sportProfileId)}/zones`;
 }
 
 /** GET — zonas del deporte, ordenadas por (metricCode, zoneNumber) desde el backend. */
-export async function getSportZones(
-	sportProfileId: string,
-): Promise<UserIntensityZone[]> {
-	try {
-		const response = await apiClient.get(zonesPath(sportProfileId)).json();
-		return UserIntensityZoneListSchema.parse(response);
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+export async function getSportZones(sportProfileId: string): Promise<UserIntensityZone[]> {
+  try {
+    const response = await apiClient.get(zonesPath(sportProfileId)).json();
+    return UserIntensityZoneListSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 export interface ReplaceSportZonesInput {
-	sportProfileId: string;
-	body: ReplaceZonesRequest;
+  sportProfileId: string;
+  body: ReplaceZonesRequest;
 }
 
 /**
@@ -124,16 +116,16 @@ export interface ReplaceSportZonesInput {
  * Quien llama puede sembrar la caché con el resultado sin un GET extra.
  */
 export async function replaceSportZones({
-	sportProfileId,
-	body,
+  sportProfileId,
+  body,
 }: ReplaceSportZonesInput): Promise<UserIntensityZone[]> {
-	const parsed = ReplaceZonesRequestSchema.parse(body);
-	try {
-		const response = await apiClient
-			.put(zonesPath(sportProfileId), { json: parsed })
-			.json();
-		return UserIntensityZoneListSchema.parse(response);
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+  const parsed = ReplaceZonesRequestSchema.parse(body);
+  try {
+    const response = await apiClient
+      .put(zonesPath(sportProfileId), { json: parsed })
+      .json();
+    return UserIntensityZoneListSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

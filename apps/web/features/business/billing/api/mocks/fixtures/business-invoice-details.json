@@ -1,678 +1,678 @@
 {
-	"inv_010": {
-		"id": "inv_010",
-		"reference": "F-2026-0148",
-		"series": "F",
-		"number": 148,
-		"kind": "standard",
-		"status": "draft",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-08-06T00:00:00+00:00",
-		"dueAtUtc": "2026-08-20T00:00:00+00:00",
-		"sentAtUtc": null,
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Bruno Lacasa Ferrer",
-			"taxId": "50112233F",
-			"address": "Carrer de Provença 315, 6è 2a",
-			"postalCode": "08037",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "bruno.lacasa@example.com"
-		},
-		"clientId": "cli_012",
-		"clientName": "Bruno Lacasa",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching mensual - agosto 2026",
-				"quantity": 1,
-				"unitPriceCents": 7438,
-				"vatRate": 21,
-				"subtotalCents": 7438
-			}
-		],
-		"totals": {
-			"subtotalCents": 7438,
-			"vatCents": 1562,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 9000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": "Borrador: el número no queda asignado hasta la emisión.",
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_008": {
-		"id": "inv_008",
-		"reference": "F-2026-0145",
-		"series": "F",
-		"number": 145,
-		"kind": "standard",
-		"status": "sent",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-08-05T00:00:00+00:00",
-		"dueAtUtc": "2026-08-19T00:00:00+00:00",
-		"sentAtUtc": "2026-08-05T00:00:00+00:00",
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Ana Serrano Puig",
-			"taxId": "46812345K",
-			"address": "Carrer d'Aribau 44, 4t 1a",
-			"postalCode": "08011",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "ana.serrano@example.com"
-		},
-		"clientId": "cli_001",
-		"clientName": "Ana Serrano",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Plan Maratón 12 semanas - bloque 2 de 4",
-				"quantity": 1,
-				"unitPriceCents": 14876,
-				"vatRate": 21,
-				"subtotalCents": 14876
-			}
-		],
-		"totals": {
-			"subtotalCents": 14876,
-			"vatCents": 3124,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 18000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_009": {
-		"id": "inv_009",
-		"reference": "F-2026-0146",
-		"series": "F",
-		"number": 146,
-		"kind": "standard",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-08-01T00:00:00+00:00",
-		"dueAtUtc": "2026-08-15T00:00:00+00:00",
-		"sentAtUtc": "2026-08-01T00:00:00+00:00",
-		"paidAtUtc": "2026-08-06T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Javier Martínez Mora",
-			"taxId": "39456789T",
-			"address": "Passeig de Gràcia 88, 5è 1a",
-			"postalCode": "08008",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "javier.martinez@example.com"
-		},
-		"clientId": "cli_010",
-		"clientName": "Javier Martínez",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching premium - agosto 2026",
-				"quantity": 1,
-				"unitPriceCents": 12397,
-				"vatRate": 21,
-				"subtotalCents": 12397
-			}
-		],
-		"totals": {
-			"subtotalCents": 12397,
-			"vatCents": 2603,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 15000
-		},
-		"paymentMethod": "card",
-		"paymentReference": "Visa **** 4417",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_007": {
-		"id": "inv_007",
-		"reference": "F-2026-0143",
-		"series": "F",
-		"number": 143,
-		"kind": "standard",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-07-28T00:00:00+00:00",
-		"dueAtUtc": "2026-08-11T00:00:00+00:00",
-		"sentAtUtc": "2026-07-28T00:00:00+00:00",
-		"paidAtUtc": "2026-08-02T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Diego Torres Comas",
-			"taxId": "47654321B",
-			"address": "Carrer de Sardenya 305, 1r 2a",
-			"postalCode": "08025",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "diego.torres@example.com"
-		},
-		"clientId": "cli_005",
-		"clientName": "Diego Torres",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Plan Trail trimestral - jul/sep 2026",
-				"quantity": 1,
-				"unitPriceCents": 19835,
-				"vatRate": 21,
-				"subtotalCents": 19835
-			}
-		],
-		"totals": {
-			"subtotalCents": 19835,
-			"vatCents": 4165,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 24000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_006": {
-		"id": "inv_006",
-		"reference": "F-2026-0140",
-		"series": "F",
-		"number": 140,
-		"kind": "standard",
-		"status": "overdue",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-07-17T00:00:00+00:00",
-		"dueAtUtc": "2026-07-31T00:00:00+00:00",
-		"sentAtUtc": "2026-07-17T00:00:00+00:00",
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Sara Ruiz Vidal",
-			"taxId": "44987654L",
-			"address": "Carrer de Girona 128, 4t 3a",
-			"postalCode": "08037",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "sara.ruiz@example.com"
-		},
-		"clientId": "cli_002",
-		"clientName": "Sara Ruiz",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Sesión de vídeo-análisis de técnica de carrera",
-				"quantity": 1,
-				"unitPriceCents": 5372,
-				"vatRate": 21,
-				"subtotalCents": 5372
-			}
-		],
-		"totals": {
-			"subtotalCents": 5372,
-			"vatCents": 1128,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 6500
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_005": {
-		"id": "inv_005",
-		"reference": "F-2026-0138",
-		"series": "F",
-		"number": 138,
-		"kind": "standard",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-07-15T00:00:00+00:00",
-		"dueAtUtc": "2026-07-29T00:00:00+00:00",
-		"sentAtUtc": "2026-07-15T00:00:00+00:00",
-		"paidAtUtc": "2026-07-18T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Javier Martínez Mora",
-			"taxId": "39456789T",
-			"address": "Passeig de Gràcia 88, 5è 1a",
-			"postalCode": "08008",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "javier.martinez@example.com"
-		},
-		"clientId": "cli_010",
-		"clientName": "Javier Martínez",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching premium - julio 2026",
-				"quantity": 1,
-				"unitPriceCents": 12397,
-				"vatRate": 21,
-				"subtotalCents": 12397
-			}
-		],
-		"totals": {
-			"subtotalCents": 12397,
-			"vatCents": 2603,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 15000
-		},
-		"paymentMethod": "card",
-		"paymentReference": "Visa **** 4417",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_004": {
-		"id": "inv_004",
-		"reference": "F-2026-0131",
-		"series": "F",
-		"number": 131,
-		"kind": "standard",
-		"status": "overdue",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-07-06T00:00:00+00:00",
-		"dueAtUtc": "2026-07-20T00:00:00+00:00",
-		"sentAtUtc": "2026-07-06T00:00:00+00:00",
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Pablo Ruiz Ruiz",
-			"taxId": "78123456M",
-			"address": "Carrer d'Urgell 210, 3r 2a",
-			"postalCode": "08036",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "pablo.ruiz@example.com"
-		},
-		"clientId": "cli_007",
-		"clientName": "Pablo Ruiz",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching mensual - julio 2026",
-				"quantity": 1,
-				"unitPriceCents": 7438,
-				"vatRate": 21,
-				"subtotalCents": 7438
-			},
-			{
-				"id": "lin_2",
-				"description": "Test de umbral en laboratorio",
-				"quantity": 1,
-				"unitPriceCents": 4959,
-				"vatRate": 21,
-				"subtotalCents": 4959
-			}
-		],
-		"totals": {
-			"subtotalCents": 12397,
-			"vatCents": 2603,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 15000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_003": {
-		"id": "inv_003",
-		"reference": "F-2026-0125",
-		"series": "F",
-		"number": 125,
-		"kind": "standard",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-06-30T00:00:00+00:00",
-		"dueAtUtc": "2026-07-14T00:00:00+00:00",
-		"sentAtUtc": "2026-06-30T00:00:00+00:00",
-		"paidAtUtc": "2026-07-10T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Prats Fisioteràpia SL",
-			"taxId": "B65432198",
-			"address": "Carrer Major 12, baixos",
-			"postalCode": "08172",
-			"city": "Sant Cugat del Vallès",
-			"country": "ES",
-			"email": "elena.prats@example.com"
-		},
-		"clientId": "cli_015",
-		"clientName": "Elena Prats",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Plan Élite anual - temporada 2026/27",
-				"quantity": 1,
-				"unitPriceCents": 79339,
-				"vatRate": 21,
-				"subtotalCents": 79339
-			}
-		],
-		"totals": {
-			"subtotalCents": 79339,
-			"vatCents": 16661,
-			"withholdingRate": 15,
-			"withholdingCents": 11901,
-			"totalCents": 84099
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": "Retención del 15 % de IRPF: la factura se emite a una sociedad.",
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_011": {
-		"id": "inv_011",
-		"reference": "F-2026-0121",
-		"series": "F",
-		"number": 121,
-		"kind": "standard",
-		"status": "rectified",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-06-25T00:00:00+00:00",
-		"dueAtUtc": "2026-07-09T00:00:00+00:00",
-		"sentAtUtc": "2026-06-25T00:00:00+00:00",
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Lucía Gómez Nogués",
-			"taxId": "43219876P",
-			"address": "Carrer de Rosselló 240, 2n 1a",
-			"postalCode": "08008",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "lucia.gomez@example.com"
-		},
-		"clientId": "cli_016",
-		"clientName": "Lucía Gómez",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching premium - julio 2026",
-				"quantity": 1,
-				"unitPriceCents": 12397,
-				"vatRate": 21,
-				"subtotalCents": 12397
-			}
-		],
-		"totals": {
-			"subtotalCents": 12397,
-			"vatCents": 2603,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 15000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": "Emitida con el concepto equivocado. Corregida por R-2026-0001.",
-		"rectifies": null,
-		"rectifiedBy": {
-			"id": "inv_012",
-			"reference": "R-2026-0001",
-			"issuedAtUtc": "2026-06-28T00:00:00+00:00"
-		}
-	},
-	"inv_012": {
-		"id": "inv_012",
-		"reference": "R-2026-0001",
-		"series": "R",
-		"number": 1,
-		"kind": "rectification",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-06-28T00:00:00+00:00",
-		"dueAtUtc": "2026-06-28T00:00:00+00:00",
-		"sentAtUtc": "2026-06-28T00:00:00+00:00",
-		"paidAtUtc": "2026-06-28T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Lucía Gómez Nogués",
-			"taxId": "43219876P",
-			"address": "Carrer de Rosselló 240, 2n 1a",
-			"postalCode": "08008",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "lucia.gomez@example.com"
-		},
-		"clientId": "cli_016",
-		"clientName": "Lucía Gómez",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Anulación íntegra de la factura F-2026-0121",
-				"quantity": 1,
-				"unitPriceCents": -12397,
-				"vatRate": 21,
-				"subtotalCents": -12397
-			}
-		],
-		"totals": {
-			"subtotalCents": -12397,
-			"vatCents": -2603,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": -15000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": "Rectificativa por anulación (RD 1619/2012, art. 15).",
-		"rectifies": {
-			"id": "inv_011",
-			"reference": "F-2026-0121",
-			"issuedAtUtc": "2026-06-25T00:00:00+00:00"
-		},
-		"rectifiedBy": null
-	},
-	"inv_002": {
-		"id": "inv_002",
-		"reference": "F-2026-0118",
-		"series": "F",
-		"number": 118,
-		"kind": "standard",
-		"status": "overdue",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-06-21T00:00:00+00:00",
-		"dueAtUtc": "2026-07-05T00:00:00+00:00",
-		"sentAtUtc": "2026-06-21T00:00:00+00:00",
-		"paidAtUtc": null,
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Marc Vidal Díaz",
-			"taxId": "52901234R",
-			"address": "Avinguda Diagonal 402, 2n 3a",
-			"postalCode": "08013",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "marc.vidal@example.com"
-		},
-		"clientId": "cli_003",
-		"clientName": "Marc Vidal",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Coaching mensual - julio 2026",
-				"quantity": 1,
-				"unitPriceCents": 7438,
-				"vatRate": 21,
-				"subtotalCents": 7438
-			}
-		],
-		"totals": {
-			"subtotalCents": 7438,
-			"vatCents": 1562,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 9000
-		},
-		"paymentMethod": "direct_debit",
-		"paymentReference": "Domiciliación **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	},
-	"inv_001": {
-		"id": "inv_001",
-		"reference": "F-2026-0112",
-		"series": "F",
-		"number": 112,
-		"kind": "standard",
-		"status": "paid",
-		"currency": "EUR",
-		"issuedAtUtc": "2026-05-12T00:00:00+00:00",
-		"dueAtUtc": "2026-05-26T00:00:00+00:00",
-		"sentAtUtc": "2026-05-12T00:00:00+00:00",
-		"paidAtUtc": "2026-05-20T00:00:00+00:00",
-		"issuer": {
-			"name": "TrainingView Coaching SL",
-			"taxId": "B87654321",
-			"address": "Carrer de Balmes 191, 3r 2a",
-			"postalCode": "08006",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "facturacion@trainingview.es"
-		},
-		"customer": {
-			"name": "Ana Serrano Puig",
-			"taxId": "46812345K",
-			"address": "Carrer d'Aribau 44, 4t 1a",
-			"postalCode": "08011",
-			"city": "Barcelona",
-			"country": "ES",
-			"email": "ana.serrano@example.com"
-		},
-		"clientId": "cli_001",
-		"clientName": "Ana Serrano",
-		"lines": [
-			{
-				"id": "lin_1",
-				"description": "Plan Maratón 12 semanas - bloque 1 de 4",
-				"quantity": 1,
-				"unitPriceCents": 14876,
-				"vatRate": 21,
-				"subtotalCents": 14876
-			}
-		],
-		"totals": {
-			"subtotalCents": 14876,
-			"vatCents": 3124,
-			"withholdingRate": 0,
-			"withholdingCents": 0,
-			"totalCents": 18000
-		},
-		"paymentMethod": "transfer",
-		"paymentReference": "ES91 **** **** **** **** 3241",
-		"notes": null,
-		"rectifies": null,
-		"rectifiedBy": null
-	}
+  "inv_010": {
+    "id": "inv_010",
+    "reference": "F-2026-0148",
+    "series": "F",
+    "number": 148,
+    "kind": "standard",
+    "status": "draft",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-08-06T00:00:00+00:00",
+    "dueAtUtc": "2026-08-20T00:00:00+00:00",
+    "sentAtUtc": null,
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Bruno Lacasa Ferrer",
+      "taxId": "50112233F",
+      "address": "Carrer de Provença 315, 6è 2a",
+      "postalCode": "08037",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "bruno.lacasa@example.com"
+    },
+    "clientId": "cli_012",
+    "clientName": "Bruno Lacasa",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching mensual - agosto 2026",
+        "quantity": 1,
+        "unitPriceCents": 7438,
+        "vatRate": 21,
+        "subtotalCents": 7438
+      }
+    ],
+    "totals": {
+      "subtotalCents": 7438,
+      "vatCents": 1562,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 9000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": "Borrador: el número no queda asignado hasta la emisión.",
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_008": {
+    "id": "inv_008",
+    "reference": "F-2026-0145",
+    "series": "F",
+    "number": 145,
+    "kind": "standard",
+    "status": "sent",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-08-05T00:00:00+00:00",
+    "dueAtUtc": "2026-08-19T00:00:00+00:00",
+    "sentAtUtc": "2026-08-05T00:00:00+00:00",
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Ana Serrano Puig",
+      "taxId": "46812345K",
+      "address": "Carrer d'Aribau 44, 4t 1a",
+      "postalCode": "08011",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "ana.serrano@example.com"
+    },
+    "clientId": "cli_001",
+    "clientName": "Ana Serrano",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Plan Maratón 12 semanas - bloque 2 de 4",
+        "quantity": 1,
+        "unitPriceCents": 14876,
+        "vatRate": 21,
+        "subtotalCents": 14876
+      }
+    ],
+    "totals": {
+      "subtotalCents": 14876,
+      "vatCents": 3124,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 18000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_009": {
+    "id": "inv_009",
+    "reference": "F-2026-0146",
+    "series": "F",
+    "number": 146,
+    "kind": "standard",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-08-01T00:00:00+00:00",
+    "dueAtUtc": "2026-08-15T00:00:00+00:00",
+    "sentAtUtc": "2026-08-01T00:00:00+00:00",
+    "paidAtUtc": "2026-08-06T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Javier Martínez Mora",
+      "taxId": "39456789T",
+      "address": "Passeig de Gràcia 88, 5è 1a",
+      "postalCode": "08008",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "javier.martinez@example.com"
+    },
+    "clientId": "cli_010",
+    "clientName": "Javier Martínez",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching premium - agosto 2026",
+        "quantity": 1,
+        "unitPriceCents": 12397,
+        "vatRate": 21,
+        "subtotalCents": 12397
+      }
+    ],
+    "totals": {
+      "subtotalCents": 12397,
+      "vatCents": 2603,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 15000
+    },
+    "paymentMethod": "card",
+    "paymentReference": "Visa **** 4417",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_007": {
+    "id": "inv_007",
+    "reference": "F-2026-0143",
+    "series": "F",
+    "number": 143,
+    "kind": "standard",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-07-28T00:00:00+00:00",
+    "dueAtUtc": "2026-08-11T00:00:00+00:00",
+    "sentAtUtc": "2026-07-28T00:00:00+00:00",
+    "paidAtUtc": "2026-08-02T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Diego Torres Comas",
+      "taxId": "47654321B",
+      "address": "Carrer de Sardenya 305, 1r 2a",
+      "postalCode": "08025",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "diego.torres@example.com"
+    },
+    "clientId": "cli_005",
+    "clientName": "Diego Torres",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Plan Trail trimestral - jul/sep 2026",
+        "quantity": 1,
+        "unitPriceCents": 19835,
+        "vatRate": 21,
+        "subtotalCents": 19835
+      }
+    ],
+    "totals": {
+      "subtotalCents": 19835,
+      "vatCents": 4165,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 24000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_006": {
+    "id": "inv_006",
+    "reference": "F-2026-0140",
+    "series": "F",
+    "number": 140,
+    "kind": "standard",
+    "status": "overdue",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-07-17T00:00:00+00:00",
+    "dueAtUtc": "2026-07-31T00:00:00+00:00",
+    "sentAtUtc": "2026-07-17T00:00:00+00:00",
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Sara Ruiz Vidal",
+      "taxId": "44987654L",
+      "address": "Carrer de Girona 128, 4t 3a",
+      "postalCode": "08037",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "sara.ruiz@example.com"
+    },
+    "clientId": "cli_002",
+    "clientName": "Sara Ruiz",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Sesión de vídeo-análisis de técnica de carrera",
+        "quantity": 1,
+        "unitPriceCents": 5372,
+        "vatRate": 21,
+        "subtotalCents": 5372
+      }
+    ],
+    "totals": {
+      "subtotalCents": 5372,
+      "vatCents": 1128,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 6500
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_005": {
+    "id": "inv_005",
+    "reference": "F-2026-0138",
+    "series": "F",
+    "number": 138,
+    "kind": "standard",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-07-15T00:00:00+00:00",
+    "dueAtUtc": "2026-07-29T00:00:00+00:00",
+    "sentAtUtc": "2026-07-15T00:00:00+00:00",
+    "paidAtUtc": "2026-07-18T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Javier Martínez Mora",
+      "taxId": "39456789T",
+      "address": "Passeig de Gràcia 88, 5è 1a",
+      "postalCode": "08008",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "javier.martinez@example.com"
+    },
+    "clientId": "cli_010",
+    "clientName": "Javier Martínez",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching premium - julio 2026",
+        "quantity": 1,
+        "unitPriceCents": 12397,
+        "vatRate": 21,
+        "subtotalCents": 12397
+      }
+    ],
+    "totals": {
+      "subtotalCents": 12397,
+      "vatCents": 2603,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 15000
+    },
+    "paymentMethod": "card",
+    "paymentReference": "Visa **** 4417",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_004": {
+    "id": "inv_004",
+    "reference": "F-2026-0131",
+    "series": "F",
+    "number": 131,
+    "kind": "standard",
+    "status": "overdue",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-07-06T00:00:00+00:00",
+    "dueAtUtc": "2026-07-20T00:00:00+00:00",
+    "sentAtUtc": "2026-07-06T00:00:00+00:00",
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Pablo Ruiz Ruiz",
+      "taxId": "78123456M",
+      "address": "Carrer d'Urgell 210, 3r 2a",
+      "postalCode": "08036",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "pablo.ruiz@example.com"
+    },
+    "clientId": "cli_007",
+    "clientName": "Pablo Ruiz",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching mensual - julio 2026",
+        "quantity": 1,
+        "unitPriceCents": 7438,
+        "vatRate": 21,
+        "subtotalCents": 7438
+      },
+      {
+        "id": "lin_2",
+        "description": "Test de umbral en laboratorio",
+        "quantity": 1,
+        "unitPriceCents": 4959,
+        "vatRate": 21,
+        "subtotalCents": 4959
+      }
+    ],
+    "totals": {
+      "subtotalCents": 12397,
+      "vatCents": 2603,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 15000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_003": {
+    "id": "inv_003",
+    "reference": "F-2026-0125",
+    "series": "F",
+    "number": 125,
+    "kind": "standard",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-06-30T00:00:00+00:00",
+    "dueAtUtc": "2026-07-14T00:00:00+00:00",
+    "sentAtUtc": "2026-06-30T00:00:00+00:00",
+    "paidAtUtc": "2026-07-10T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Prats Fisioteràpia SL",
+      "taxId": "B65432198",
+      "address": "Carrer Major 12, baixos",
+      "postalCode": "08172",
+      "city": "Sant Cugat del Vallès",
+      "country": "ES",
+      "email": "elena.prats@example.com"
+    },
+    "clientId": "cli_015",
+    "clientName": "Elena Prats",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Plan Élite anual - temporada 2026/27",
+        "quantity": 1,
+        "unitPriceCents": 79339,
+        "vatRate": 21,
+        "subtotalCents": 79339
+      }
+    ],
+    "totals": {
+      "subtotalCents": 79339,
+      "vatCents": 16661,
+      "withholdingRate": 15,
+      "withholdingCents": 11901,
+      "totalCents": 84099
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": "Retención del 15 % de IRPF: la factura se emite a una sociedad.",
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_011": {
+    "id": "inv_011",
+    "reference": "F-2026-0121",
+    "series": "F",
+    "number": 121,
+    "kind": "standard",
+    "status": "rectified",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-06-25T00:00:00+00:00",
+    "dueAtUtc": "2026-07-09T00:00:00+00:00",
+    "sentAtUtc": "2026-06-25T00:00:00+00:00",
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Lucía Gómez Nogués",
+      "taxId": "43219876P",
+      "address": "Carrer de Rosselló 240, 2n 1a",
+      "postalCode": "08008",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "lucia.gomez@example.com"
+    },
+    "clientId": "cli_016",
+    "clientName": "Lucía Gómez",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching premium - julio 2026",
+        "quantity": 1,
+        "unitPriceCents": 12397,
+        "vatRate": 21,
+        "subtotalCents": 12397
+      }
+    ],
+    "totals": {
+      "subtotalCents": 12397,
+      "vatCents": 2603,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 15000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": "Emitida con el concepto equivocado. Corregida por R-2026-0001.",
+    "rectifies": null,
+    "rectifiedBy": {
+      "id": "inv_012",
+      "reference": "R-2026-0001",
+      "issuedAtUtc": "2026-06-28T00:00:00+00:00"
+    }
+  },
+  "inv_012": {
+    "id": "inv_012",
+    "reference": "R-2026-0001",
+    "series": "R",
+    "number": 1,
+    "kind": "rectification",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-06-28T00:00:00+00:00",
+    "dueAtUtc": "2026-06-28T00:00:00+00:00",
+    "sentAtUtc": "2026-06-28T00:00:00+00:00",
+    "paidAtUtc": "2026-06-28T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Lucía Gómez Nogués",
+      "taxId": "43219876P",
+      "address": "Carrer de Rosselló 240, 2n 1a",
+      "postalCode": "08008",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "lucia.gomez@example.com"
+    },
+    "clientId": "cli_016",
+    "clientName": "Lucía Gómez",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Anulación íntegra de la factura F-2026-0121",
+        "quantity": 1,
+        "unitPriceCents": -12397,
+        "vatRate": 21,
+        "subtotalCents": -12397
+      }
+    ],
+    "totals": {
+      "subtotalCents": -12397,
+      "vatCents": -2603,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": -15000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": "Rectificativa por anulación (RD 1619/2012, art. 15).",
+    "rectifies": {
+      "id": "inv_011",
+      "reference": "F-2026-0121",
+      "issuedAtUtc": "2026-06-25T00:00:00+00:00"
+    },
+    "rectifiedBy": null
+  },
+  "inv_002": {
+    "id": "inv_002",
+    "reference": "F-2026-0118",
+    "series": "F",
+    "number": 118,
+    "kind": "standard",
+    "status": "overdue",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-06-21T00:00:00+00:00",
+    "dueAtUtc": "2026-07-05T00:00:00+00:00",
+    "sentAtUtc": "2026-06-21T00:00:00+00:00",
+    "paidAtUtc": null,
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Marc Vidal Díaz",
+      "taxId": "52901234R",
+      "address": "Avinguda Diagonal 402, 2n 3a",
+      "postalCode": "08013",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "marc.vidal@example.com"
+    },
+    "clientId": "cli_003",
+    "clientName": "Marc Vidal",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Coaching mensual - julio 2026",
+        "quantity": 1,
+        "unitPriceCents": 7438,
+        "vatRate": 21,
+        "subtotalCents": 7438
+      }
+    ],
+    "totals": {
+      "subtotalCents": 7438,
+      "vatCents": 1562,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 9000
+    },
+    "paymentMethod": "direct_debit",
+    "paymentReference": "Domiciliación **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  },
+  "inv_001": {
+    "id": "inv_001",
+    "reference": "F-2026-0112",
+    "series": "F",
+    "number": 112,
+    "kind": "standard",
+    "status": "paid",
+    "currency": "EUR",
+    "issuedAtUtc": "2026-05-12T00:00:00+00:00",
+    "dueAtUtc": "2026-05-26T00:00:00+00:00",
+    "sentAtUtc": "2026-05-12T00:00:00+00:00",
+    "paidAtUtc": "2026-05-20T00:00:00+00:00",
+    "issuer": {
+      "name": "TrainingView Coaching SL",
+      "taxId": "B87654321",
+      "address": "Carrer de Balmes 191, 3r 2a",
+      "postalCode": "08006",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "facturacion@trainingview.es"
+    },
+    "customer": {
+      "name": "Ana Serrano Puig",
+      "taxId": "46812345K",
+      "address": "Carrer d'Aribau 44, 4t 1a",
+      "postalCode": "08011",
+      "city": "Barcelona",
+      "country": "ES",
+      "email": "ana.serrano@example.com"
+    },
+    "clientId": "cli_001",
+    "clientName": "Ana Serrano",
+    "lines": [
+      {
+        "id": "lin_1",
+        "description": "Plan Maratón 12 semanas - bloque 1 de 4",
+        "quantity": 1,
+        "unitPriceCents": 14876,
+        "vatRate": 21,
+        "subtotalCents": 14876
+      }
+    ],
+    "totals": {
+      "subtotalCents": 14876,
+      "vatCents": 3124,
+      "withholdingRate": 0,
+      "withholdingCents": 0,
+      "totalCents": 18000
+    },
+    "paymentMethod": "transfer",
+    "paymentReference": "ES91 **** **** **** **** 3241",
+    "notes": null,
+    "rectifies": null,
+    "rectifiedBy": null
+  }
 }
