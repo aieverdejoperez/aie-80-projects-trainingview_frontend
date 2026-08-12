@@ -4,110 +4,110 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 export const GetApiV1TrainingSessionsQueryParams = zod.object({
-	seasonId: zod.string().optional(),
-	status: zod.string().optional(),
-	athleteId: zod.string().uuid().optional(),
-});
+  "seasonId": zod.string().optional(),
+  "status": zod.string().optional(),
+  "athleteId": zod.string().uuid().optional()
+})
 
 export const GetApiV1TrainingSessionsResponseItem = zod.object({
-	athleteId: zod.string().nullish(),
-	blockCount: zod.number().int().optional(),
-	date: zod.string().nullish(),
-	distanceM: zod.number().int().nullish(),
-	durationMin: zod.number().int().nullish(),
-	id: zod.string().nullish(),
-	seasonId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	status: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
-export const GetApiV1TrainingSessionsResponse = zod.array(
-	GetApiV1TrainingSessionsResponseItem,
-);
+  "athleteId": zod.string().nullish(),
+  "blockCount": zod.number().int().optional(),
+  "date": zod.string().nullish(),
+  "distanceM": zod.number().int().nullish(),
+  "durationMin": zod.number().int().nullish(),
+  "id": zod.string().nullish(),
+  "seasonId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
+export const GetApiV1TrainingSessionsResponse = zod.array(GetApiV1TrainingSessionsResponseItem)
 
 export const PostApiV1TrainingSessionsBody = zod.object({
-	blocks: zod.unknown().nullish(),
-	date: zod.string().nullish(),
-	intensityProfileId: zod.string().nullish(),
-	materialProfileId: zod.string().nullish(),
-	seasonId: zod.string().nullish(),
-	specificSportId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
+  "blocks": zod.unknown().nullish(),
+  "date": zod.string().nullish(),
+  "intensityProfileId": zod.string().nullish(),
+  "materialProfileId": zod.string().nullish(),
+  "seasonId": zod.string().nullish(),
+  "specificSportId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
 
 export const PostApiV1TrainingSessionsResponse = zod.object({
-	athleteId: zod.string().nullish(),
-	blocks: zod.unknown().optional(),
-	chat: zod.array(zod.unknown()).nullish(),
-	date: zod.string().nullish(),
-	dirty: zod.boolean().optional(),
-	id: zod.string().nullish(),
-	intensityProfileId: zod.string().nullish(),
-	materialProfileId: zod.string().nullish(),
-	seasonId: zod.string().nullish(),
-	specificSportId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	status: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
+  "athleteId": zod.string().nullish(),
+  "blocks": zod.unknown().optional(),
+  "chat": zod.array(zod.unknown()).nullish(),
+  "date": zod.string().nullish(),
+  "dirty": zod.boolean().optional(),
+  "id": zod.string().nullish(),
+  "intensityProfileId": zod.string().nullish(),
+  "materialProfileId": zod.string().nullish(),
+  "seasonId": zod.string().nullish(),
+  "specificSportId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
 
 export const GetApiV1TrainingSessionsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const GetApiV1TrainingSessionsIdResponse = zod.object({
-	athleteId: zod.string().nullish(),
-	blocks: zod.unknown().optional(),
-	chat: zod.array(zod.unknown()).nullish(),
-	date: zod.string().nullish(),
-	dirty: zod.boolean().optional(),
-	id: zod.string().nullish(),
-	intensityProfileId: zod.string().nullish(),
-	materialProfileId: zod.string().nullish(),
-	seasonId: zod.string().nullish(),
-	specificSportId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	status: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
+  "athleteId": zod.string().nullish(),
+  "blocks": zod.unknown().optional(),
+  "chat": zod.array(zod.unknown()).nullish(),
+  "date": zod.string().nullish(),
+  "dirty": zod.boolean().optional(),
+  "id": zod.string().nullish(),
+  "intensityProfileId": zod.string().nullish(),
+  "materialProfileId": zod.string().nullish(),
+  "seasonId": zod.string().nullish(),
+  "specificSportId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
 
 export const PatchApiV1TrainingSessionsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PatchApiV1TrainingSessionsIdBody = zod.object({
-	blocks: zod.unknown().nullish(),
-	date: zod.string().nullish(),
-	intensityProfileId: zod.string().nullish(),
-	materialProfileId: zod.string().nullish(),
-	specificSportId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	status: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
+  "blocks": zod.unknown().nullish(),
+  "date": zod.string().nullish(),
+  "intensityProfileId": zod.string().nullish(),
+  "materialProfileId": zod.string().nullish(),
+  "specificSportId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
 
 export const PatchApiV1TrainingSessionsIdResponse = zod.object({
-	athleteId: zod.string().nullish(),
-	blocks: zod.unknown().optional(),
-	chat: zod.array(zod.unknown()).nullish(),
-	date: zod.string().nullish(),
-	dirty: zod.boolean().optional(),
-	id: zod.string().nullish(),
-	intensityProfileId: zod.string().nullish(),
-	materialProfileId: zod.string().nullish(),
-	seasonId: zod.string().nullish(),
-	specificSportId: zod.string().nullish(),
-	sportId: zod.string().nullish(),
-	status: zod.string().nullish(),
-	time: zod.string().nullish(),
-	title: zod.string().nullish(),
-});
+  "athleteId": zod.string().nullish(),
+  "blocks": zod.unknown().optional(),
+  "chat": zod.array(zod.unknown()).nullish(),
+  "date": zod.string().nullish(),
+  "dirty": zod.boolean().optional(),
+  "id": zod.string().nullish(),
+  "intensityProfileId": zod.string().nullish(),
+  "materialProfileId": zod.string().nullish(),
+  "seasonId": zod.string().nullish(),
+  "specificSportId": zod.string().nullish(),
+  "sportId": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "time": zod.string().nullish(),
+  "title": zod.string().nullish()
+})
+

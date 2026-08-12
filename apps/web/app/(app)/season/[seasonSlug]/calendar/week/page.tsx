@@ -1,18 +1,16 @@
-import { Suspense } from "react";
+import { Suspense } from 'react';
 
-import { CalendarContainer } from "@/features/planning/calendar";
-import { AutoSkeleton } from "@/shared/ui";
+import { CalendarContainer } from '@/features/planning/calendar';
+import { AutoSkeleton } from '@/shared/ui';
 
 export const metadata = {
-	title: "Semana · Calendario · TrainingView",
+  title: 'Semana · Calendario · TrainingView',
 };
 
 export default function Page() {
-	return (
-		<Suspense
-			fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}
-		>
-			<CalendarContainer activeView="week" />
-		</Suspense>
-	);
+  return (
+    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
+      <CalendarContainer activeView="week" />
+    </Suspense>
+  );
 }

@@ -15,21 +15,15 @@
 // petición de red que delatara el fallo. react-query compara las claves por VALOR, así que
 // basta con que el sujeto viaje en el objeto de params.
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 
-import {
-	type CalendarViewRequest,
-	getCalendarView,
-} from "../contracts/calendar-view.contract";
+import { type CalendarViewRequest, getCalendarView } from '../contracts/calendar-view.contract';
 
-export function useCalendarViewQuery(
-	params: CalendarViewRequest,
-	enabled = true,
-) {
-	return useQuery({
-		queryKey: ["planning", "calendar", params],
-		queryFn: () => getCalendarView(params),
-		enabled: enabled && params.fromUtc.length > 0 && params.toUtc.length > 0,
-		staleTime: 60 * 1000,
-	});
+export function useCalendarViewQuery(params: CalendarViewRequest, enabled = true) {
+  return useQuery({
+    queryKey: ['planning', 'calendar', params],
+    queryFn: () => getCalendarView(params),
+    enabled: enabled && params.fromUtc.length > 0 && params.toUtc.length > 0,
+    staleTime: 60 * 1000,
+  });
 }

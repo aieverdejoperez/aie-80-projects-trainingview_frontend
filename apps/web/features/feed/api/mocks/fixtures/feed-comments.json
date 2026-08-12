@@ -1,36 +1,36 @@
 {
-	"comments": [
-		{
-			"id": "cmt-001",
-			"itemId": "feed-001",
-			"author": {
-				"id": "usr-marc",
-				"name": "Marc Oliva",
-				"avatarUrl": "https://i.pravatar.cc/128?img=12"
-			},
-			"text": "¡Qué ritmazo para una larga! Bien ahí.",
-			"createdAtUtc": "2026-06-05T09:01:00Z"
-		},
-		{
-			"id": "cmt-002",
-			"itemId": "feed-001",
-			"author": {
-				"id": "usr-laia",
-				"name": "Laia Puig"
-			},
-			"text": "Las piernas pesadas en domingo son ley.",
-			"createdAtUtc": "2026-06-05T09:12:00Z"
-		},
-		{
-			"id": "cmt-003",
-			"itemId": "feed-001",
-			"author": {
-				"id": "usr-sergi",
-				"name": "Sergi Bosch",
-				"avatarUrl": "https://i.pravatar.cc/128?img=33"
-			},
-			"text": "Nos vemos en la próxima salida larga.",
-			"createdAtUtc": "2026-06-05T10:30:00Z"
-		}
-	]
+  "comments": [
+    {
+      "id": "cmt-001",
+      "itemId": "feed-001",
+      "author": {
+        "id": "usr-marc",
+        "name": "Marc Oliva",
+        "avatarUrl": "https://i.pravatar.cc/128?img=12"
+      },
+      "text": "¡Qué ritmazo para una larga! Bien ahí.",
+      "createdAtUtc": "2026-06-05T09:01:00Z"
+    },
+    {
+      "id": "cmt-002",
+      "itemId": "feed-001",
+      "author": {
+        "id": "usr-laia",
+        "name": "Laia Puig"
+      },
+      "text": "Las piernas pesadas en domingo son ley.",
+      "createdAtUtc": "2026-06-05T09:12:00Z"
+    },
+    {
+      "id": "cmt-003",
+      "itemId": "feed-001",
+      "author": {
+        "id": "usr-sergi",
+        "name": "Sergi Bosch",
+        "avatarUrl": "https://i.pravatar.cc/128?img=33"
+      },
+      "text": "Nos vemos en la próxima salida larga.",
+      "createdAtUtc": "2026-06-05T10:30:00Z"
+    }
+  ]
 }

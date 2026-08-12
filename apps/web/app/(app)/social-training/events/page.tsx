@@ -1,9 +1,9 @@
-import { EventsContainer } from "@/features/social-training/events";
+import { EventsContainer } from '@/features/social-training/events';
 
 export const metadata = {
-	title: "Eventos · TrainingView",
+  title: 'Eventos · TrainingView',
 };
 
 export default function Page() {
-	return <EventsContainer />;
+  return <EventsContainer />;
 }

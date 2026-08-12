@@ -35,10 +35,10 @@
 //    la repetición", no trabajo adicional.
 
 import type {
-	LibraryWorkBlockVM,
-	LibraryWorkLineVM,
-	LibraryWorkNodeVM,
-} from "../components/library-view-props";
+  LibraryWorkBlockVM,
+  LibraryWorkLineVM,
+  LibraryWorkNodeVM,
+} from '../components/library-view-props';
 
 /**
  * Un nodo del resumen. Conserva la jerarquía del árbol de trabajo:
@@ -47,22 +47,17 @@ import type {
  *  · `line`  = una serie, con sus variantes por repetición colgando de ella.
  */
 export type WorkSummaryNode =
-	| {
-			kind: "line";
-			id: string;
-			line: LibraryWorkLineVM;
-			variants: LibraryWorkLineVM[];
-	  }
-	| {
-			kind: "group";
-			id: string;
-			repeatLabel?: string;
-			restLabel?: string;
-			children: WorkSummaryNode[];
-	  };
+  | { kind: 'line'; id: string; line: LibraryWorkLineVM; variants: LibraryWorkLineVM[] }
+  | {
+      kind: 'group';
+      id: string;
+      repeatLabel?: string;
+      restLabel?: string;
+      children: WorkSummaryNode[];
+    };
 
 function isBlock(node: LibraryWorkNodeVM): node is LibraryWorkBlockVM {
-	return node.type === "block";
+  return node.type === 'block';
 }
 
 /**
@@ -73,45 +68,40 @@ function isBlock(node: LibraryWorkNodeVM): node is LibraryWorkBlockVM {
  * del padre: pintarlo como grupo abriría una caja vacía delante de sus hijos. Es lo mismo
  * que hace el árbol desplegado, así que las dos vistas anidan igual.
  */
-export function groupWork(
-	nodes: ReadonlyArray<LibraryWorkNodeVM>,
-	prefix = "",
-): WorkSummaryNode[] {
-	const out: WorkSummaryNode[] = [];
+export function groupWork(nodes: ReadonlyArray<LibraryWorkNodeVM>, prefix = ''): WorkSummaryNode[] {
+  const out: WorkSummaryNode[] = [];
 
-	for (const node of nodes) {
-		if (isBlock(node)) {
-			const children = groupWork(node.children, `${prefix}${node.id}-`);
-			if (node.repeatLabel || node.restLabel) {
-				out.push({
-					kind: "group",
-					id: `${prefix}${node.id}`,
-					repeatLabel: node.repeatLabel,
-					restLabel: node.restLabel,
-					children,
-				});
-			} else {
-				out.push(...children);
-			}
-			continue;
-		}
+  for (const node of nodes) {
+    if (isBlock(node)) {
+      const children = groupWork(node.children, `${prefix}${node.id}-`);
+      if (node.repeatLabel || node.restLabel) {
+        out.push({
+          kind: 'group',
+          id: `${prefix}${node.id}`,
+          repeatLabel: node.repeatLabel,
+          restLabel: node.restLabel,
+          children,
+        });
+      } else {
+        out.push(...children);
+      }
+      continue;
+    }
 
-		out.push({
-			kind: "line",
-			id: `${prefix}${node.id}`,
-			line: node,
-			variants: node.variants,
-		});
-	}
+    out.push({
+      kind: 'line',
+      id: `${prefix}${node.id}`,
+      line: node,
+      variants: node.variants,
+    });
+  }
 
-	return out;
+  return out;
 }
 
 /** Los datos de una línea, en el mismo orden en que se pintan. */
 function lineText(line: LibraryWorkLineVM): string {
-	return [line.amount, line.note, line.zone, line.rest]
-		.filter(Boolean)
-		.join(" ");
+  return [line.amount, line.note, line.zone, line.rest].filter(Boolean).join(' ');
 }
 
 /**
@@ -122,19 +112,15 @@ function lineText(line: LibraryWorkLineVM): string {
  * sin ellos se leía una ristra donde el `2x` parecía un tramo más.
  */
 export function workSummaryText(nodes: ReadonlyArray<WorkSummaryNode>): string {
-	return nodes
-		.map((node) => {
-			if (node.kind === "group") {
-				const marca = [node.repeatLabel, node.restLabel]
-					.filter(Boolean)
-					.join(" ");
-				const dentro = workSummaryText(node.children);
-				return [marca, dentro && `(${dentro})`].filter(Boolean).join(" ");
-			}
-			return [lineText(node.line), ...node.variants.map(lineText)]
-				.filter(Boolean)
-				.join(" + ");
-		})
-		.filter(Boolean)
-		.join(" + ");
+  return nodes
+    .map((node) => {
+      if (node.kind === 'group') {
+        const marca = [node.repeatLabel, node.restLabel].filter(Boolean).join(' ');
+        const dentro = workSummaryText(node.children);
+        return [marca, dentro && `(${dentro})`].filter(Boolean).join(' ');
+      }
+      return [lineText(node.line), ...node.variants.map(lineText)].filter(Boolean).join(' + ');
+    })
+    .filter(Boolean)
+    .join(' + ');
 }

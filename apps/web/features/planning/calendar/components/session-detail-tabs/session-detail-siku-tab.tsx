@@ -347,7 +347,7 @@ export function SessionDetailSikuTab({
 			b.multiZones.forEach((mz) => {
 				if (mz.reps) {
 					const match = mz.reps.match(/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i);
-					if (match?.[1] && match[2]) {
+					if (match && match[1] && match[2]) {
 						const count = Number.parseInt(match[1], 10);
 						const dist = match[2].trim();
 						totalReps += count;
@@ -364,7 +364,7 @@ export function SessionDetailSikuTab({
 
 				if (mz.dist) {
 					const distMatch = mz.dist.match(/(\d+)\s*m/i);
-					if (distMatch?.[1]) {
+					if (distMatch && distMatch[1]) {
 						totalMeters += Number.parseInt(distMatch[1], 10);
 					}
 				}
@@ -795,9 +795,10 @@ export function SessionDetailSikuTab({
 
 		return list.map((item) => ({
 			...item,
-			pct: item.pct?.includes("%")
-				? item.pct
-				: `${Math.round(100 / totalCount)}%`,
+			pct:
+				item.pct && item.pct.includes("%")
+					? item.pct
+					: `${Math.round(100 / totalCount)}%`,
 		}));
 	}, [blocks]);
 
@@ -818,7 +819,7 @@ export function SessionDetailSikuTab({
 							hr: "",
 							rest: activeBlock.recuperacion || "",
 							rpe: "",
-							pct: `${Math.round(100 / activeBlock.zonesList?.length)}%`,
+							pct: `${Math.round(100 / activeBlock.zonesList!.length)}%`,
 						};
 					})
 				: activeBlock.isMultiZone && activeBlock.multiZones
@@ -851,7 +852,7 @@ export function SessionDetailSikuTab({
 		if (query.includes("Más intensa") || query.includes("intensa")) {
 			const newBlocks: IntervalBlock[] = [
 				{
-					id: "block-intense-1",
+					id: `block-intense-1`,
 					badgeText: "Z4",
 					badgeColor: "bg-[#FF8A00] text-white",
 					zonesList: [{ code: "Z4", color: "bg-[#FF8A00] text-white" }],
@@ -869,7 +870,7 @@ export function SessionDetailSikuTab({
 					isMultiZone: false,
 				},
 				{
-					id: "block-intense-2",
+					id: `block-intense-2`,
 					badgeText: "Z5",
 					badgeColor: "bg-[#FF3B30] text-white",
 					zonesList: [{ code: "Z5", color: "bg-[#FF3B30] text-white" }],
@@ -936,7 +937,7 @@ export function SessionDetailSikuTab({
 		} else if (query.includes("Acortar") || query.includes("45 min")) {
 			const newBlocks: IntervalBlock[] = [
 				{
-					id: "block-short-1",
+					id: `block-short-1`,
 					badgeText: "Z2",
 					badgeColor: "bg-[#50E3C2] text-[#1A1C1D]",
 					zonesList: [{ code: "Z2", color: "bg-[#50E3C2] text-[#1A1C1D]" }],
@@ -954,7 +955,7 @@ export function SessionDetailSikuTab({
 					isMultiZone: false,
 				},
 				{
-					id: "block-short-2",
+					id: `block-short-2`,
 					badgeText: "Z3",
 					badgeColor: "bg-[#FFD000] text-[#1A1C1D]",
 					zonesList: [{ code: "Z3", color: "bg-[#FFD000] text-[#1A1C1D]" }],
@@ -1357,8 +1358,8 @@ export function SessionDetailSikuTab({
 															editForm.multiZones &&
 															editForm.multiZones.length > 0
 																? [...editForm.multiZones, newZoneItem]
-																: editForm.zonesList
-																		?.map((z) => ({
+																: editForm
+																		.zonesList!.map((z) => ({
 																			zone: z.code,
 																			zoneColor: z.color,
 																			label: `Tramo ${z.code}`,
@@ -1398,7 +1399,7 @@ export function SessionDetailSikuTab({
 											<div className="flex items-center gap-2 flex-wrap pt-1">
 												{(editForm.multiZones && editForm.multiZones.length > 0
 													? editForm.multiZones
-													: editForm.zonesList?.map((z) => ({
+													: editForm.zonesList!.map((z) => ({
 															zone: z.code,
 															zoneColor: z.color,
 															label: `Tramo ${z.code}`,
@@ -1439,7 +1440,7 @@ export function SessionDetailSikuTab({
 																		onClick={(e) => {
 																			e.stopPropagation();
 																			const updatedMulti =
-																				editForm.multiZones?.filter(
+																				editForm.multiZones!.filter(
 																					(_, i) => i !== idx,
 																				);
 																			const newZonesList = Array.from(
@@ -1475,7 +1476,7 @@ export function SessionDetailSikuTab({
 												const activeMultiList: MultiZoneItem[] =
 													editForm.multiZones && editForm.multiZones.length > 0
 														? editForm.multiZones
-														: editForm.zonesList?.map((z) => ({
+														: editForm.zonesList!.map((z) => ({
 																zone: z.code,
 																zoneColor: z.color,
 																label: `Tramo ${z.code}`,
@@ -2108,7 +2109,7 @@ export function SessionDetailSikuTab({
 														const match = mz.reps.match(
 															/(\d+)\s*[x×]\s*(\d+\s*m?|\d+)/i,
 														);
-														if (match?.[1] && match[2]) {
+														if (match && match[1] && match[2]) {
 															const count = Number.parseInt(match[1], 10);
 															const dist = match[2].trim();
 															totalReps += count;
@@ -2128,7 +2129,7 @@ export function SessionDetailSikuTab({
 
 													if (mz.dist) {
 														const distMatch = mz.dist.match(/(\d+)\s*m/i);
-														if (distMatch?.[1]) {
+														if (distMatch && distMatch[1]) {
 															totalMeters += Number.parseInt(distMatch[1], 10);
 														}
 													}
@@ -2273,7 +2274,7 @@ export function SessionDetailSikuTab({
 										<div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
 											{(block.multiZones && block.multiZones.length > 0
 												? block.multiZones
-												: block.zonesList?.map((z, i) => ({
+												: block.zonesList!.map((z, i) => ({
 														zone: z.code,
 														zoneColor: z.color,
 														label: `Tramo ${z.code}`,
@@ -2286,7 +2287,7 @@ export function SessionDetailSikuTab({
 														hr: "FC 140-176",
 														rest: block.recuperacion || "desc 30 s",
 														rpe: `RPE ${5 + i}`,
-														pct: `${Math.round(100 / block.zonesList?.length)}%`,
+														pct: `${Math.round(100 / block.zonesList!.length)}%`,
 													}))
 											).map((mz, idx) => {
 												const zInfo = getZoneColorInfo(mz.zone);
@@ -2651,9 +2652,10 @@ export function SessionDetailSikuTab({
 													: ""
 											}`}
 											style={{
-												width: z.pct?.includes("%")
-													? z.pct
-													: `${100 / activeZonesList.length}%`,
+												width:
+													z.pct && z.pct.includes("%")
+														? z.pct
+														: `${100 / activeZonesList.length}%`,
 											}}
 											title={`${z.zone}: Clic para ver información detallada`}
 											onClick={() =>

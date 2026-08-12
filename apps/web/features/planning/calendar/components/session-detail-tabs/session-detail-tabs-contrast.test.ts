@@ -116,7 +116,7 @@ function invariantTokens(): Record<string, string> {
 			"",
 		);
 		for (const m of css.matchAll(/(--color-[a-z0-9-]+)\s*:\s*([^;]+);/gi))
-			out[m[1]!] = m[2]?.trim();
+			out[m[1]!] = m[2]!.trim();
 	}
 	return out;
 }

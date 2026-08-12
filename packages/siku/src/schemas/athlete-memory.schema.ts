@@ -12,66 +12,61 @@
 //   `restrictions` lleva `declared_at` (el prompt de §4.2 muestra la fecha y la
 //   retención necesita el timestamp).
 
-import { z } from "zod";
+import { z } from 'zod';
 
 /** Fact acotado — nunca texto libre ilimitado (guardrail F4). */
 const boundedFact = (maxLength: number) => z.string().min(1).max(maxLength);
 
 export const MemoryPreferenceSchema = z
-	.object({
-		fact: boundedFact(120),
-		confidence: z.number().min(0).max(1),
-		seen: z.number().int().min(1),
-		last_seen: z.string().datetime(),
-	})
-	.strict();
+  .object({
+    fact: boundedFact(120),
+    confidence: z.number().min(0).max(1),
+    seen: z.number().int().min(1),
+    last_seen: z.string().datetime(),
+  })
+  .strict();
 export type MemoryPreference = z.infer<typeof MemoryPreferenceSchema>;
 
 export const MemoryEquipmentSchema = z
-	.object({
-		fact: boundedFact(60), // "no usa: pull boya (PB)", "piscina de 50m habitual"
-		seen: z.number().int().min(1),
-		last_seen: z.string().datetime(),
-	})
-	.strict();
+  .object({
+    fact: boundedFact(60), // "no usa: pull boya (PB)", "piscina de 50m habitual"
+    seen: z.number().int().min(1),
+    last_seen: z.string().datetime(),
+  })
+  .strict();
 export type MemoryEquipment = z.infer<typeof MemoryEquipmentSchema>;
 
 export const MemoryLoadResponseSchema = z
-	.object({
-		fact: boundedFact(120), // "suele recortar el volumen de Z4 un ~20%"
-		seen: z.number().int().min(1),
-		last_seen: z.string().datetime(),
-	})
-	.strict();
+  .object({
+    fact: boundedFact(120), // "suele recortar el volumen de Z4 un ~20%"
+    seen: z.number().int().min(1),
+    last_seen: z.string().datetime(),
+  })
+  .strict();
 export type MemoryLoadResponse = z.infer<typeof MemoryLoadResponseSchema>;
 
 export const MemoryRestrictionSchema = z
-	.object({
-		fact: boundedFact(120),
-		/** SOLO declarado explícitamente por el usuario — nunca inferido (§4.1). */
-		declared_by_user: z.literal(true),
-		declared_at: z.string().datetime(),
-	})
-	.strict();
+  .object({
+    fact: boundedFact(120),
+    /** SOLO declarado explícitamente por el usuario — nunca inferido (§4.1). */
+    declared_by_user: z.literal(true),
+    declared_at: z.string().datetime(),
+  })
+  .strict();
 export type MemoryRestriction = z.infer<typeof MemoryRestrictionSchema>;
 
 export const AthleteMemoryFactsSchema = z
-	.object({
-		preferences: z.array(MemoryPreferenceSchema).max(15),
-		equipment: z.array(MemoryEquipmentSchema).max(20),
-		load_response: z.array(MemoryLoadResponseSchema).max(10),
-		restrictions: z.array(MemoryRestrictionSchema).max(10),
-	})
-	.strict();
+  .object({
+    preferences: z.array(MemoryPreferenceSchema).max(15),
+    equipment: z.array(MemoryEquipmentSchema).max(20),
+    load_response: z.array(MemoryLoadResponseSchema).max(10),
+    restrictions: z.array(MemoryRestrictionSchema).max(10),
+  })
+  .strict();
 export type AthleteMemoryFacts = z.infer<typeof AthleteMemoryFactsSchema>;
 
 export function emptyAthleteMemoryFacts(): AthleteMemoryFacts {
-	return {
-		preferences: [],
-		equipment: [],
-		load_response: [],
-		restrictions: [],
-	};
+  return { preferences: [], equipment: [], load_response: [], restrictions: [] };
 }
 
 /**
@@ -82,23 +77,21 @@ export function emptyAthleteMemoryFacts(): AthleteMemoryFacts {
  * apagado — es un derecho RGPD independiente de la captura.
  */
 export const SikuMemoryResponseSchema = z
-	.object({
-		schema_version: z.literal("1"),
-		enabled: z.boolean(),
-		consent_at: z.string().datetime().nullable(),
-		updated_at: z.string().datetime().nullable(),
-		facts: AthleteMemoryFactsSchema,
-	})
-	.strict();
+  .object({
+    schema_version: z.literal('1'),
+    enabled: z.boolean(),
+    consent_at: z.string().datetime().nullable(),
+    updated_at: z.string().datetime().nullable(),
+    facts: AthleteMemoryFactsSchema,
+  })
+  .strict();
 export type SikuMemoryResponse = z.infer<typeof SikuMemoryResponseSchema>;
 
 /** Respuesta de DELETE /api/siku/memory (§4.3 borrado total inmediato, RGPD). */
 export const SikuMemoryDeleteResponseSchema = z
-	.object({
-		schema_version: z.literal("1"),
-		deleted: z.literal(true),
-	})
-	.strict();
-export type SikuMemoryDeleteResponse = z.infer<
-	typeof SikuMemoryDeleteResponseSchema
->;
+  .object({
+    schema_version: z.literal('1'),
+    deleted: z.literal(true),
+  })
+  .strict();
+export type SikuMemoryDeleteResponse = z.infer<typeof SikuMemoryDeleteResponseSchema>;

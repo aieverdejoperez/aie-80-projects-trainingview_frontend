@@ -1,2 +1,2 @@
-export { verifyTrainingviewJwt } from "./verify-jwt";
-export type { VerifyJwtOptions, VerifyJwtResult } from "./verify-jwt";
+export { verifyTrainingviewJwt } from './verify-jwt';
+export type { VerifyJwtOptions, VerifyJwtResult } from './verify-jwt';

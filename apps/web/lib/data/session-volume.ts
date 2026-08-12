@@ -5,20 +5,20 @@
 // se contradecía a sí mismo: cabecera 3.9 km, chips de bloque 3.55 km y tira 6.25 km
 // para la MISMA sesión. Módulo puro (sin React) para que lo pueda importar cualquiera.
 
-import type { V6ExerciseNode } from "./session-editor-types";
+import type { V6ExerciseNode } from './session-editor-types';
 
 /** Parsea "100m" → 100 · "30''" → 0 (m only) · "1'" → 0 (m only). */
 export function parseMeters(volume?: string): number {
-	if (!volume) return 0;
-	const m = volume.match(/^(\d+(?:\.\d+)?)\s*m$/);
-	return m ? Number.parseFloat(m[1]!) : 0;
+  if (!volume) return 0;
+  const m = volume.match(/^(\d+(?:\.\d+)?)\s*m$/);
+  return m ? Number.parseFloat(m[1]!) : 0;
 }
 
 /** Parsea "8x", "12x", "3x" → 8/12/3. */
 function parseMultiplier(mult?: string): number {
-	if (!mult) return 1;
-	const m = mult.match(/^(\d+)x$/);
-	return m ? Number.parseInt(m[1]!, 10) : 1;
+  if (!mult) return 1;
+  const m = mult.match(/^(\d+)x$/);
+  return m ? Number.parseInt(m[1]!, 10) : 1;
 }
 
 /**
@@ -37,27 +37,22 @@ function parseMultiplier(mult?: string): number {
  *   multiplier aplica a la suma. Ej: `3x` con (4x200m + 100m suave) = 3×900.
  */
 export function computeTotalMeters(node: V6ExerciseNode): number {
-	const ownMult = parseMultiplier(node.multiplier);
-	const ownVolume = parseMeters(node.volume);
-	const children = node.children ?? [];
+  const ownMult = parseMultiplier(node.multiplier);
+  const ownVolume = parseMeters(node.volume);
+  const children = node.children ?? [];
 
-	if (ownVolume > 0) return ownVolume * ownMult;
+  if (ownVolume > 0) return ownVolume * ownMult;
 
-	const childrenSum = children.reduce(
-		(acc, c) => acc + computeTotalMeters(c),
-		0,
-	);
+  const childrenSum = children.reduce((acc, c) => acc + computeTotalMeters(c), 0);
 
-	// Si todos los children son info Variación, ya enumeran las reps → no multiplicar
-	const allVariations =
-		children.length > 0 &&
-		children.every((c) => c.kind === "info" && c.prefix === "Variación");
+  // Si todos los children son info Variación, ya enumeran las reps → no multiplicar
+  const allVariations =
+    children.length > 0 && children.every((c) => c.kind === 'info' && c.prefix === 'Variación');
 
-	return allVariations ? childrenSum : childrenSum * ownMult;
+  return allVariations ? childrenSum : childrenSum * ownMult;
 }
 
 export function formatMeters(m: number): string {
-	if (m >= 1000)
-		return `${(m / 1000).toFixed(m % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, "")}km`;
-	return `${m}m`;
+  if (m >= 1000) return `${(m / 1000).toFixed(m % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, '')}km`;
+  return `${m}m`;
 }

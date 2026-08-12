@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 /**
  * Devuelve una versión retrasada (debounced) de `value`. El valor devuelto solo
@@ -11,12 +11,12 @@ import { useEffect, useState } from "react";
  * responsivo; solo el valor consumido aguas abajo se debouncea.
  */
 export function useDebounce<T>(value: T, delayMs = 250): T {
-	const [debounced, setDebounced] = useState<T>(value);
+  const [debounced, setDebounced] = useState<T>(value);
 
-	useEffect(() => {
-		const timer = setTimeout(() => setDebounced(value), delayMs);
-		return () => clearTimeout(timer);
-	}, [value, delayMs]);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
 
-	return debounced;
+  return debounced;
 }

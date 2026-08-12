@@ -4,2046 +4,1569 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from "zod";
+import * as zod from 'zod';
+
 
 export const GetApiV1ActivityActivityIdVisibilityParams = zod.object({
-	activityId: zod.string().uuid(),
-});
+  "activityId": zod.string().uuid()
+})
 
 export const GetApiV1ActivityActivityIdVisibilityResponse = zod.object({
-	activity_id: zod.string().uuid().optional(),
-	configured_is_public: zod.boolean().nullish(),
-	effective_is_public: zod.boolean().optional(),
-	resolved_from: zod.string().nullish(),
-});
+  "activity_id": zod.string().uuid().optional(),
+  "configured_is_public": zod.boolean().nullish(),
+  "effective_is_public": zod.boolean().optional(),
+  "resolved_from": zod.string().nullish()
+})
 
 export const PutApiV1ActivityActivityIdVisibilityParams = zod.object({
-	activityId: zod.string().uuid(),
-});
+  "activityId": zod.string().uuid()
+})
 
-export const PutApiV1ActivityActivityIdVisibilityBody = zod.unknown();
+export const PutApiV1ActivityActivityIdVisibilityBody = zod.unknown()
 
 export const PutApiV1ActivityActivityIdVisibilityResponse = zod.object({
-	activity_id: zod.string().uuid().optional(),
-	configured_is_public: zod.boolean().nullish(),
-	effective_is_public: zod.boolean().optional(),
-	resolved_from: zod.string().nullish(),
-});
+  "activity_id": zod.string().uuid().optional(),
+  "configured_is_public": zod.boolean().nullish(),
+  "effective_is_public": zod.boolean().optional(),
+  "resolved_from": zod.string().nullish()
+})
 
 export const GetApiV1PlanPlanIdParams = zod.object({
-	planId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid()
+})
 
 export const GetApiV1PlanPlanIdResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PatchApiV1PlanPlanIdParams = zod.object({
-	planId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid()
+})
 
 export const PatchApiV1PlanPlanIdBody = zod.object({
-	end_date: zod.string().nullish(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	replace_periodization_model: zod.boolean().optional(),
-	start_date: zod.string().nullish(),
-});
+  "end_date": zod.string().nullish(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "replace_periodization_model": zod.boolean().optional(),
+  "start_date": zod.string().nullish()
+})
 
 export const PatchApiV1PlanPlanIdResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PostApiV1PlanPlanIdActivateParams = zod.object({
-	planId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid()
+})
 
 export const PostApiV1PlanPlanIdActivateResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PostApiV1PlanPlanIdCycleScheduleBulkParams = zod.object({
-	planId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid()
+})
 
 export const PostApiV1PlanPlanIdCycleScheduleBulkBody = zod.object({
-	cycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				create: zod.boolean().optional(),
-				end_date: zod.string().nullish(),
-				focus: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-				type: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	level: zod.string().nullish(),
-	macro_id: zod.string().uuid().nullish(),
-	meso_id: zod.string().uuid().nullish(),
-});
+  "cycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "create": zod.boolean().optional(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "level": zod.string().nullish(),
+  "macro_id": zod.string().uuid().nullish(),
+  "meso_id": zod.string().uuid().nullish()
+})
 
 export const PostApiV1PlanPlanIdCycleScheduleBulkResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PostApiV1PlanPlanIdMacrocycleParams = zod.object({
-	planId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid()
+})
 
 export const PostApiV1PlanPlanIdMacrocycleBody = zod.object({
-	color: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	name: zod.string().nullish(),
-	objective_id: zod.string().uuid().nullish(),
-	objectives: zod.array(zod.string()).nullish(),
-	start_date: zod.string().nullish(),
-});
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const PostApiV1PlanPlanIdMacrocycleResponse = zod.object({
-	color: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	mesocycles: zod
-		.array(
-			zod.object({
-				end_date: zod.string().nullish(),
-				focus_label: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				microcycles: zod
-					.array(
-						zod.object({
-							days: zod
-								.array(
-									zod.object({
-										date: zod.string().nullish(),
-										id: zod.string().nullish(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions: zod
-											.array(
-												zod.object({
-													category: zod.string().nullish(),
-													description: zod.string().nullish(),
-													distance_km: zod.number().nullish(),
-													duration_min: zod.number().int().optional(),
-													id: zod.string().uuid().optional(),
-													intensity: zod.string().nullish(),
-													name: zod.string().nullish(),
-													sport_discipline_id: zod.string().uuid().optional(),
-													type: zod.string().nullish(),
-													zones: zod
-														.array(
-															zod.object({
-																distance_km: zod.number().nullish(),
-																minutes: zod.number().int().nullish(),
-																zone: zod.string().nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-									}),
-								)
-								.nullish(),
-							end_date: zod.string().nullish(),
-							focus: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							name: zod.string().nullish(),
-							notes: zod.string().nullish(),
-							sessions_count: zod.number().int().nullish(),
-							start_date: zod.string().nullish(),
-							target_tss: zod.number().int().nullish(),
-							total_minutes: zod.number().int().nullish(),
-							zone_minutes: zod
-								.object({
-									Z1: zod.number().optional(),
-									Z2: zod.number().optional(),
-									Z3: zod.number().optional(),
-									Z4: zod.number().optional(),
-									Z5: zod.number().optional(),
-								})
-								.optional(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-				type: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	objective_id: zod.string().uuid().nullish(),
-	objectives: zod.array(zod.string()).nullish(),
-	start_date: zod.string().nullish(),
-});
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const DeleteApiV1PlanPlanIdMacrocycleMacroIdParams = zod.object({
-	planId: zod.string().uuid(),
-	macroId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdResponse = zod.unknown();
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdResponse = zod.unknown()
 
 export const PatchApiV1PlanPlanIdMacrocycleMacroIdParams = zod.object({
-	planId: zod.string().uuid(),
-	macroId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid()
+})
 
 export const PatchApiV1PlanPlanIdMacrocycleMacroIdBody = zod.object({
-	color: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	name: zod.string().nullish(),
-	objective_id: zod.string().uuid().nullish(),
-	objectives: zod.array(zod.string()).nullish(),
-	start_date: zod.string().nullish(),
-});
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const PatchApiV1PlanPlanIdMacrocycleMacroIdResponse = zod.object({
-	color: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	mesocycles: zod
-		.array(
-			zod.object({
-				end_date: zod.string().nullish(),
-				focus_label: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				microcycles: zod
-					.array(
-						zod.object({
-							days: zod
-								.array(
-									zod.object({
-										date: zod.string().nullish(),
-										id: zod.string().nullish(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions: zod
-											.array(
-												zod.object({
-													category: zod.string().nullish(),
-													description: zod.string().nullish(),
-													distance_km: zod.number().nullish(),
-													duration_min: zod.number().int().optional(),
-													id: zod.string().uuid().optional(),
-													intensity: zod.string().nullish(),
-													name: zod.string().nullish(),
-													sport_discipline_id: zod.string().uuid().optional(),
-													type: zod.string().nullish(),
-													zones: zod
-														.array(
-															zod.object({
-																distance_km: zod.number().nullish(),
-																minutes: zod.number().int().nullish(),
-																zone: zod.string().nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-									}),
-								)
-								.nullish(),
-							end_date: zod.string().nullish(),
-							focus: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							name: zod.string().nullish(),
-							notes: zod.string().nullish(),
-							sessions_count: zod.number().int().nullish(),
-							start_date: zod.string().nullish(),
-							target_tss: zod.number().int().nullish(),
-							total_minutes: zod.number().int().nullish(),
-							zone_minutes: zod
-								.object({
-									Z1: zod.number().optional(),
-									Z2: zod.number().optional(),
-									Z3: zod.number().optional(),
-									Z4: zod.number().optional(),
-									Z5: zod.number().optional(),
-								})
-								.optional(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-				type: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	objective_id: zod.string().uuid().nullish(),
-	objectives: zod.array(zod.string()).nullish(),
-	start_date: zod.string().nullish(),
-});
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleParams = zod.object({
-	planId: zod.string().uuid(),
-	macroId: zod.string().uuid(),
-});
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid()
+})
 
 export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleBody = zod.object({
-	end_date: zod.string().nullish(),
-	focus_label: zod.string().nullish(),
-	name: zod.string().nullish(),
-	objectives: zod.array(zod.string()).nullish(),
-	start_date: zod.string().nullish(),
-	type: zod.string().nullish(),
-});
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleResponse = zod.object(
-	{
-		end_date: zod.string().nullish(),
-		focus_label: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		microcycles: zod
-			.array(
-				zod.object({
-					days: zod
-						.array(
-							zod.object({
-								date: zod.string().nullish(),
-								id: zod.string().nullish(),
-								name: zod.string().nullish(),
-								notes: zod.string().nullish(),
-								sessions: zod
-									.array(
-										zod.object({
-											category: zod.string().nullish(),
-											description: zod.string().nullish(),
-											distance_km: zod.number().nullish(),
-											duration_min: zod.number().int().optional(),
-											id: zod.string().uuid().optional(),
-											intensity: zod.string().nullish(),
-											name: zod.string().nullish(),
-											sport_discipline_id: zod.string().uuid().optional(),
-											type: zod.string().nullish(),
-											zones: zod
-												.array(
-													zod.object({
-														distance_km: zod.number().nullish(),
-														minutes: zod.number().int().nullish(),
-														zone: zod.string().nullish(),
-													}),
-												)
-												.nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
-						.nullish(),
-					end_date: zod.string().nullish(),
-					focus: zod.string().nullish(),
-					id: zod.string().uuid().optional(),
-					name: zod.string().nullish(),
-					notes: zod.string().nullish(),
-					sessions_count: zod.number().int().nullish(),
-					start_date: zod.string().nullish(),
-					target_tss: zod.number().int().nullish(),
-					total_minutes: zod.number().int().nullish(),
-					zone_minutes: zod
-						.object({
-							Z1: zod.number().optional(),
-							Z2: zod.number().optional(),
-							Z3: zod.number().optional(),
-							Z4: zod.number().optional(),
-							Z5: zod.number().optional(),
-						})
-						.optional(),
-				}),
-			)
-			.nullish(),
-		name: zod.string().nullish(),
-		objectives: zod.array(zod.string()).nullish(),
-		start_date: zod.string().nullish(),
-		type: zod.string().nullish(),
-	},
-);
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleResponse = zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-	});
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdResponse =
-	zod.unknown();
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdResponse = zod.unknown()
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdBody =
-	zod.object({
-		end_date: zod.string().nullish(),
-		focus_label: zod.string().nullish(),
-		name: zod.string().nullish(),
-		objectives: zod.array(zod.string()).nullish(),
-		start_date: zod.string().nullish(),
-		type: zod.string().nullish(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdBody = zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdResponse =
-	zod.object({
-		end_date: zod.string().nullish(),
-		focus_label: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		microcycles: zod
-			.array(
-				zod.object({
-					days: zod
-						.array(
-							zod.object({
-								date: zod.string().nullish(),
-								id: zod.string().nullish(),
-								name: zod.string().nullish(),
-								notes: zod.string().nullish(),
-								sessions: zod
-									.array(
-										zod.object({
-											category: zod.string().nullish(),
-											description: zod.string().nullish(),
-											distance_km: zod.number().nullish(),
-											duration_min: zod.number().int().optional(),
-											id: zod.string().uuid().optional(),
-											intensity: zod.string().nullish(),
-											name: zod.string().nullish(),
-											sport_discipline_id: zod.string().uuid().optional(),
-											type: zod.string().nullish(),
-											zones: zod
-												.array(
-													zod.object({
-														distance_km: zod.number().nullish(),
-														minutes: zod.number().int().nullish(),
-														zone: zod.string().nullish(),
-													}),
-												)
-												.nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
-						.nullish(),
-					end_date: zod.string().nullish(),
-					focus: zod.string().nullish(),
-					id: zod.string().uuid().optional(),
-					name: zod.string().nullish(),
-					notes: zod.string().nullish(),
-					sessions_count: zod.number().int().nullish(),
-					start_date: zod.string().nullish(),
-					target_tss: zod.number().int().nullish(),
-					total_minutes: zod.number().int().nullish(),
-					zone_minutes: zod
-						.object({
-							Z1: zod.number().optional(),
-							Z2: zod.number().optional(),
-							Z3: zod.number().optional(),
-							Z4: zod.number().optional(),
-							Z5: zod.number().optional(),
-						})
-						.optional(),
-				}),
-			)
-			.nullish(),
-		name: zod.string().nullish(),
-		objectives: zod.array(zod.string()).nullish(),
-		start_date: zod.string().nullish(),
-		type: zod.string().nullish(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdResponse = zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleBody =
-	zod.object({
-		end_date: zod.string().nullish(),
-		focus: zod.string().nullish(),
-		name: zod.string().nullish(),
-		notes: zod.string().nullish(),
-		replace_target_tss: zod.boolean().optional(),
-		start_date: zod.string().nullish(),
-		target_tss: zod.number().int().nullish(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleBody = zod.object({
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "replace_target_tss": zod.boolean().optional(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleResponse =
-	zod.object({
-		days: zod
-			.array(
-				zod.object({
-					date: zod.string().nullish(),
-					id: zod.string().nullish(),
-					name: zod.string().nullish(),
-					notes: zod.string().nullish(),
-					sessions: zod
-						.array(
-							zod.object({
-								category: zod.string().nullish(),
-								description: zod.string().nullish(),
-								distance_km: zod.number().nullish(),
-								duration_min: zod.number().int().optional(),
-								id: zod.string().uuid().optional(),
-								intensity: zod.string().nullish(),
-								name: zod.string().nullish(),
-								sport_discipline_id: zod.string().uuid().optional(),
-								type: zod.string().nullish(),
-								zones: zod
-									.array(
-										zod.object({
-											distance_km: zod.number().nullish(),
-											minutes: zod.number().int().nullish(),
-											zone: zod.string().nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
-						.nullish(),
-				}),
-			)
-			.nullish(),
-		end_date: zod.string().nullish(),
-		focus: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		name: zod.string().nullish(),
-		notes: zod.string().nullish(),
-		sessions_count: zod.number().int().nullish(),
-		start_date: zod.string().nullish(),
-		target_tss: zod.number().int().nullish(),
-		total_minutes: zod.number().int().nullish(),
-		zone_minutes: zod
-			.object({
-				Z1: zod.number().optional(),
-				Z2: zod.number().optional(),
-				Z3: zod.number().optional(),
-				Z4: zod.number().optional(),
-				Z5: zod.number().optional(),
-			})
-			.optional(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleResponse = zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-		microId: zod.string().uuid(),
-	});
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid(),
+  "microId": zod.string().uuid()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdResponse =
-	zod.unknown();
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdResponse = zod.unknown()
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-		microId: zod.string().uuid(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid(),
+  "microId": zod.string().uuid()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdBody =
-	zod.object({
-		end_date: zod.string().nullish(),
-		focus: zod.string().nullish(),
-		name: zod.string().nullish(),
-		notes: zod.string().nullish(),
-		replace_target_tss: zod.boolean().optional(),
-		start_date: zod.string().nullish(),
-		target_tss: zod.number().int().nullish(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdBody = zod.object({
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "replace_target_tss": zod.boolean().optional(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdResponse =
-	zod.object({
-		days: zod
-			.array(
-				zod.object({
-					date: zod.string().nullish(),
-					id: zod.string().nullish(),
-					name: zod.string().nullish(),
-					notes: zod.string().nullish(),
-					sessions: zod
-						.array(
-							zod.object({
-								category: zod.string().nullish(),
-								description: zod.string().nullish(),
-								distance_km: zod.number().nullish(),
-								duration_min: zod.number().int().optional(),
-								id: zod.string().uuid().optional(),
-								intensity: zod.string().nullish(),
-								name: zod.string().nullish(),
-								sport_discipline_id: zod.string().uuid().optional(),
-								type: zod.string().nullish(),
-								zones: zod
-									.array(
-										zod.object({
-											distance_km: zod.number().nullish(),
-											minutes: zod.number().int().nullish(),
-											zone: zod.string().nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
-						.nullish(),
-				}),
-			)
-			.nullish(),
-		end_date: zod.string().nullish(),
-		focus: zod.string().nullish(),
-		id: zod.string().uuid().optional(),
-		name: zod.string().nullish(),
-		notes: zod.string().nullish(),
-		sessions_count: zod.number().int().nullish(),
-		start_date: zod.string().nullish(),
-		target_tss: zod.number().int().nullish(),
-		total_minutes: zod.number().int().nullish(),
-		zone_minutes: zod
-			.object({
-				Z1: zod.number().optional(),
-				Z2: zod.number().optional(),
-				Z3: zod.number().optional(),
-				Z4: zod.number().optional(),
-				Z5: zod.number().optional(),
-			})
-			.optional(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdResponse = zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-		microId: zod.string().uuid(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid(),
+  "microId": zod.string().uuid()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanBody =
-	zod.object({
-		category: zod.string().nullish(),
-		date: zod.string().nullish(),
-		description: zod.string().nullish(),
-		distance_km: zod.number().nullish(),
-		duration_min: zod.number().int().nullish(),
-		intensity: zod.string().nullish(),
-		name: zod.string().nullish(),
-		sport_discipline_id: zod.string().uuid().nullish(),
-		type: zod.string().nullish(),
-		zones: zod
-			.array(
-				zod.object({
-					distance_km: zod.number().nullish(),
-					minutes: zod.number().int().nullish(),
-					zone: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanBody = zod.object({
+  "category": zod.string().nullish(),
+  "date": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().nullish(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().nullish(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})
 
-export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanResponse =
-	zod.object({
-		category: zod.string().nullish(),
-		description: zod.string().nullish(),
-		distance_km: zod.number().nullish(),
-		duration_min: zod.number().int().optional(),
-		id: zod.string().uuid().optional(),
-		intensity: zod.string().nullish(),
-		name: zod.string().nullish(),
-		sport_discipline_id: zod.string().uuid().optional(),
-		type: zod.string().nullish(),
-		zones: zod
-			.array(
-				zod.object({
-					distance_km: zod.number().nullish(),
-					minutes: zod.number().int().nullish(),
-					zone: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PostApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanResponse = zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-		microId: zod.string().uuid(),
-		sessionPlanId: zod.string().uuid(),
-	});
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid(),
+  "microId": zod.string().uuid(),
+  "sessionPlanId": zod.string().uuid()
+})
 
-export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdResponse =
-	zod.unknown();
+export const DeleteApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdResponse = zod.unknown()
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdParams =
-	zod.object({
-		planId: zod.string().uuid(),
-		macroId: zod.string().uuid(),
-		mesoId: zod.string().uuid(),
-		microId: zod.string().uuid(),
-		sessionPlanId: zod.string().uuid(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdParams = zod.object({
+  "planId": zod.string().uuid(),
+  "macroId": zod.string().uuid(),
+  "mesoId": zod.string().uuid(),
+  "microId": zod.string().uuid(),
+  "sessionPlanId": zod.string().uuid()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdBody =
-	zod.object({
-		category: zod.string().nullish(),
-		date: zod.string().nullish(),
-		description: zod.string().nullish(),
-		distance_km: zod.number().nullish(),
-		duration_min: zod.number().int().nullish(),
-		intensity: zod.string().nullish(),
-		name: zod.string().nullish(),
-		sport_discipline_id: zod.string().uuid().nullish(),
-		type: zod.string().nullish(),
-		zones: zod
-			.array(
-				zod.object({
-					distance_km: zod.number().nullish(),
-					minutes: zod.number().int().nullish(),
-					zone: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdBody = zod.object({
+  "category": zod.string().nullish(),
+  "date": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().nullish(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().nullish(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})
 
-export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdResponse =
-	zod.object({
-		category: zod.string().nullish(),
-		description: zod.string().nullish(),
-		distance_km: zod.number().nullish(),
-		duration_min: zod.number().int().optional(),
-		id: zod.string().uuid().optional(),
-		intensity: zod.string().nullish(),
-		name: zod.string().nullish(),
-		sport_discipline_id: zod.string().uuid().optional(),
-		type: zod.string().nullish(),
-		zones: zod
-			.array(
-				zod.object({
-					distance_km: zod.number().nullish(),
-					minutes: zod.number().int().nullish(),
-					zone: zod.string().nullish(),
-				}),
-			)
-			.nullish(),
-	});
+export const PatchApiV1PlanPlanIdMacrocycleMacroIdMesocycleMesoIdMicrocycleMicroIdSessionPlanSessionPlanIdResponse = zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})
 
 export const GetApiV1PlanificationPlanificationIdVisibilityParams = zod.object({
-	planificationId: zod.string().uuid(),
-});
+  "planificationId": zod.string().uuid()
+})
 
-export const GetApiV1PlanificationPlanificationIdVisibilityResponse =
-	zod.object({
-		configured_is_public: zod.boolean().nullish(),
-		effective_is_public: zod.boolean().optional(),
-		planification_id: zod.string().uuid().optional(),
-	});
+export const GetApiV1PlanificationPlanificationIdVisibilityResponse = zod.object({
+  "configured_is_public": zod.boolean().nullish(),
+  "effective_is_public": zod.boolean().optional(),
+  "planification_id": zod.string().uuid().optional()
+})
 
 export const PutApiV1PlanificationPlanificationIdVisibilityParams = zod.object({
-	planificationId: zod.string().uuid(),
-});
+  "planificationId": zod.string().uuid()
+})
 
-export const PutApiV1PlanificationPlanificationIdVisibilityBody = zod.unknown();
+export const PutApiV1PlanificationPlanificationIdVisibilityBody = zod.unknown()
 
-export const PutApiV1PlanificationPlanificationIdVisibilityResponse =
-	zod.object({
-		configured_is_public: zod.boolean().nullish(),
-		effective_is_public: zod.boolean().optional(),
-		planification_id: zod.string().uuid().optional(),
-	});
+export const PutApiV1PlanificationPlanificationIdVisibilityResponse = zod.object({
+  "configured_is_public": zod.boolean().nullish(),
+  "effective_is_public": zod.boolean().optional(),
+  "planification_id": zod.string().uuid().optional()
+})
 
-export const PostApiV1PlanificationPlanificationIdVisibilityResetParams =
-	zod.object({
-		planificationId: zod.string().uuid(),
-	});
+export const PostApiV1PlanificationPlanificationIdVisibilityResetParams = zod.object({
+  "planificationId": zod.string().uuid()
+})
 
-export const PostApiV1PlanificationPlanificationIdVisibilityResetBody =
-	zod.unknown();
+export const PostApiV1PlanificationPlanificationIdVisibilityResetBody = zod.unknown()
 
-export const PostApiV1PlanificationPlanificationIdVisibilityResetResponse =
-	zod.object({
-		counts: zod
-			.object({
-				private_count: zod.number().int().optional(),
-				public_count: zod.number().int().optional(),
-				unresolved_count: zod.number().int().optional(),
-			})
-			.optional(),
-		planifications: zod
-			.array(
-				zod.object({
-					activities: zod
-						.array(
-							zod.object({
-								activity_id: zod.string().uuid().optional(),
-								name: zod.string().nullish(),
-								state: zod.string().nullish(),
-							}),
-						)
-						.nullish(),
-					counts: zod
-						.object({
-							private_count: zod.number().int().optional(),
-							public_count: zod.number().int().optional(),
-							unresolved_count: zod.number().int().optional(),
-						})
-						.optional(),
-					name: zod.string().nullish(),
-					planification_id: zod.string().uuid().optional(),
-				}),
-			)
-			.nullish(),
-		review_token: zod.string().nullish(),
-		target_is_public: zod.boolean().optional(),
-	});
+export const PostApiV1PlanificationPlanificationIdVisibilityResetResponse = zod.object({
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "planifications": zod.array(zod.object({
+  "activities": zod.array(zod.object({
+  "activity_id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "state": zod.string().nullish()
+})).nullish(),
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "name": zod.string().nullish(),
+  "planification_id": zod.string().uuid().optional()
+})).nullish(),
+  "review_token": zod.string().nullish(),
+  "target_is_public": zod.boolean().optional()
+})
 
-export const GetApiV1PlanificationPlanificationIdVisibilityReviewParams =
-	zod.object({
-		planificationId: zod.string().uuid(),
-	});
+export const GetApiV1PlanificationPlanificationIdVisibilityReviewParams = zod.object({
+  "planificationId": zod.string().uuid()
+})
 
-export const GetApiV1PlanificationPlanificationIdVisibilityReviewResponse =
-	zod.object({
-		counts: zod
-			.object({
-				private_count: zod.number().int().optional(),
-				public_count: zod.number().int().optional(),
-				unresolved_count: zod.number().int().optional(),
-			})
-			.optional(),
-		planifications: zod
-			.array(
-				zod.object({
-					activities: zod
-						.array(
-							zod.object({
-								activity_id: zod.string().uuid().optional(),
-								name: zod.string().nullish(),
-								state: zod.string().nullish(),
-							}),
-						)
-						.nullish(),
-					counts: zod
-						.object({
-							private_count: zod.number().int().optional(),
-							public_count: zod.number().int().optional(),
-							unresolved_count: zod.number().int().optional(),
-						})
-						.optional(),
-					name: zod.string().nullish(),
-					planification_id: zod.string().uuid().optional(),
-				}),
-			)
-			.nullish(),
-		review_token: zod.string().nullish(),
-		target_is_public: zod.boolean().optional(),
-	});
+export const GetApiV1PlanificationPlanificationIdVisibilityReviewResponse = zod.object({
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "planifications": zod.array(zod.object({
+  "activities": zod.array(zod.object({
+  "activity_id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "state": zod.string().nullish()
+})).nullish(),
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "name": zod.string().nullish(),
+  "planification_id": zod.string().uuid().optional()
+})).nullish(),
+  "review_token": zod.string().nullish(),
+  "target_is_public": zod.boolean().optional()
+})
 
-export const GetApiV1PlanningTemplatesResponse = zod.unknown();
+export const GetApiV1PlanningTemplatesResponse = zod.unknown()
 
 export const PostApiV1PlanningTemplatesBody = zod.object({
-	name: zod.string().nullish(),
-	planificationId: zod.string().uuid().optional(),
-});
+  "name": zod.string().nullish(),
+  "planificationId": zod.string().uuid().optional()
+})
 
-export const PostApiV1PlanningTemplatesResponse = zod.unknown();
+export const PostApiV1PlanningTemplatesResponse = zod.unknown()
 
 export const DeleteApiV1PlanningTemplatesIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const DeleteApiV1PlanningTemplatesIdResponse = zod.unknown();
+export const DeleteApiV1PlanningTemplatesIdResponse = zod.unknown()
 
 export const GetApiV1PlanningTemplatesIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const GetApiV1PlanningTemplatesIdResponse = zod.unknown();
+export const GetApiV1PlanningTemplatesIdResponse = zod.unknown()
 
 export const PostApiV1PlanningTemplatesIdApplyParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PostApiV1PlanningTemplatesIdApplyBody = zod.object({
-	name: zod.string().nullish(),
-	seasonId: zod.string().uuid().optional(),
-	startDate: zod.string().nullish(),
-});
+  "name": zod.string().nullish(),
+  "seasonId": zod.string().uuid().optional(),
+  "startDate": zod.string().nullish()
+})
 
-export const PostApiV1PlanningTemplatesIdApplyResponse = zod.unknown();
+export const PostApiV1PlanningTemplatesIdApplyResponse = zod.unknown()
 
 export const PostApiV1SeasonCreateBody = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish()
+})
 
 export const PostApiV1SeasonCreateResponse = zod.object({
-	active_planning_id: zod.string().uuid().nullish(),
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	summary: zod
-		.object({
-			distance_km: zod.number().int().nullish(),
-			duration_weeks: zod.number().int().optional(),
-			peak_load: zod.number().int().nullish(),
-			volume_h: zod.number().int().nullish(),
-		})
-		.optional(),
-	updated_at: zod.string().nullish(),
-});
+  "active_planning_id": zod.string().uuid().nullish(),
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "summary": zod.object({
+  "distance_km": zod.number().int().nullish(),
+  "duration_weeks": zod.number().int().optional(),
+  "peak_load": zod.number().int().nullish(),
+  "volume_h": zod.number().int().nullish()
+}).optional(),
+  "updated_at": zod.string().nullish()
+})
 
 export const GetApiV1SeasonListResponse = zod.object({
-	seasons: zod
-		.array(
-			zod.object({
-				active_planning_id: zod.string().uuid().nullish(),
-				athlete_id: zod.string().uuid().nullish(),
-				athlete_name: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				group_id: zod.string().uuid().nullish(),
-				group_name: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				name: zod.string().nullish(),
-				objectives: zod
-					.array(
-						zod.object({
-							date: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							location: zod.string().nullish(),
-							name: zod.string().nullish(),
-							notes: zod.string().nullish(),
-							priority: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				sport_id: zod.string().uuid().nullish(),
-				start_date: zod.string().nullish(),
-				status: zod.string().nullish(),
-				summary: zod
-					.object({
-						distance_km: zod.number().int().nullish(),
-						duration_weeks: zod.number().int().optional(),
-						peak_load: zod.number().int().nullish(),
-						volume_h: zod.number().int().nullish(),
-					})
-					.optional(),
-				updated_at: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-});
+  "seasons": zod.array(zod.object({
+  "active_planning_id": zod.string().uuid().nullish(),
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "summary": zod.object({
+  "distance_km": zod.number().int().nullish(),
+  "duration_weeks": zod.number().int().optional(),
+  "peak_load": zod.number().int().nullish(),
+  "volume_h": zod.number().int().nullish()
+}).optional(),
+  "updated_at": zod.string().nullish()
+})).nullish()
+})
 
 export const DeleteApiV1SeasonIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const DeleteApiV1SeasonIdResponse = zod.unknown();
+export const DeleteApiV1SeasonIdResponse = zod.unknown()
 
 export const PatchApiV1SeasonIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PatchApiV1SeasonIdBody = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const PatchApiV1SeasonIdResponse = zod.object({
-	active_planning_id: zod.string().uuid().nullish(),
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	summary: zod
-		.object({
-			distance_km: zod.number().int().nullish(),
-			duration_weeks: zod.number().int().optional(),
-			peak_load: zod.number().int().nullish(),
-			volume_h: zod.number().int().nullish(),
-		})
-		.optional(),
-	updated_at: zod.string().nullish(),
-});
+  "active_planning_id": zod.string().uuid().nullish(),
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "summary": zod.object({
+  "distance_km": zod.number().int().nullish(),
+  "duration_weeks": zod.number().int().optional(),
+  "peak_load": zod.number().int().nullish(),
+  "volume_h": zod.number().int().nullish()
+}).optional(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PostApiV1SeasonIdDuplicateParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PostApiV1SeasonIdDuplicateResponse = zod.object({
-	active_planning_id: zod.string().uuid().nullish(),
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	summary: zod
-		.object({
-			distance_km: zod.number().int().nullish(),
-			duration_weeks: zod.number().int().optional(),
-			peak_load: zod.number().int().nullish(),
-			volume_h: zod.number().int().nullish(),
-		})
-		.optional(),
-	updated_at: zod.string().nullish(),
-});
+  "active_planning_id": zod.string().uuid().nullish(),
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "summary": zod.object({
+  "distance_km": zod.number().int().nullish(),
+  "duration_weeks": zod.number().int().optional(),
+  "peak_load": zod.number().int().nullish(),
+  "volume_h": zod.number().int().nullish()
+}).optional(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PatchApiV1SeasonIdStatusParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
 export const PatchApiV1SeasonIdStatusBody = zod.object({
-	status: zod.string().nullish(),
-});
+  "status": zod.string().nullish()
+})
 
 export const PatchApiV1SeasonIdStatusResponse = zod.object({
-	active_planning_id: zod.string().uuid().nullish(),
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	name: zod.string().nullish(),
-	objectives: zod
-		.array(
-			zod.object({
-				date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				location: zod.string().nullish(),
-				name: zod.string().nullish(),
-				notes: zod.string().nullish(),
-				priority: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	sport_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	summary: zod
-		.object({
-			distance_km: zod.number().int().nullish(),
-			duration_weeks: zod.number().int().optional(),
-			peak_load: zod.number().int().nullish(),
-			volume_h: zod.number().int().nullish(),
-		})
-		.optional(),
-	updated_at: zod.string().nullish(),
-});
+  "active_planning_id": zod.string().uuid().nullish(),
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "location": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "priority": zod.string().nullish()
+})).nullish(),
+  "sport_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "summary": zod.object({
+  "distance_km": zod.number().int().nullish(),
+  "duration_weeks": zod.number().int().optional(),
+  "peak_load": zod.number().int().nullish(),
+  "volume_h": zod.number().int().nullish()
+}).optional(),
+  "updated_at": zod.string().nullish()
+})
 
 export const GetApiV1SeasonSeasonIdPlanActiveParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const GetApiV1SeasonSeasonIdPlanActiveResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const PostApiV1SeasonSeasonIdPlanCreateParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const PostApiV1SeasonSeasonIdPlanCreateBody = zod.object({
-	copy_from_plan_id: zod.string().nullish(),
-	end_date: zod.string().nullish(),
-	name: zod.string().nullish(),
-	start_date: zod.string().nullish(),
-});
+  "copy_from_plan_id": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "start_date": zod.string().nullish()
+})
 
 export const PostApiV1SeasonSeasonIdPlanCreateResponse = zod.object({
-	athlete_id: zod.string().uuid().nullish(),
-	athlete_name: zod.string().nullish(),
-	discipline_summary: zod
-		.array(
-			zod.object({
-				session_count: zod.number().int().optional(),
-				sport_discipline_id: zod.string().uuid().optional(),
-				total_minutes: zod.number().int().optional(),
-			}),
-		)
-		.nullish(),
-	end_date: zod.string().nullish(),
-	group_id: zod.string().uuid().nullish(),
-	group_name: zod.string().nullish(),
-	id: zod.string().uuid().optional(),
-	is_active: zod.boolean().optional(),
-	macrocycles: zod
-		.array(
-			zod.object({
-				color: zod.string().nullish(),
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				mesocycles: zod
-					.array(
-						zod.object({
-							end_date: zod.string().nullish(),
-							focus_label: zod.string().nullish(),
-							id: zod.string().uuid().optional(),
-							microcycles: zod
-								.array(
-									zod.object({
-										days: zod
-											.array(
-												zod.object({
-													date: zod.string().nullish(),
-													id: zod.string().nullish(),
-													name: zod.string().nullish(),
-													notes: zod.string().nullish(),
-													sessions: zod
-														.array(
-															zod.object({
-																category: zod.string().nullish(),
-																description: zod.string().nullish(),
-																distance_km: zod.number().nullish(),
-																duration_min: zod.number().int().optional(),
-																id: zod.string().uuid().optional(),
-																intensity: zod.string().nullish(),
-																name: zod.string().nullish(),
-																sport_discipline_id: zod
-																	.string()
-																	.uuid()
-																	.optional(),
-																type: zod.string().nullish(),
-																zones: zod
-																	.array(
-																		zod.object({
-																			distance_km: zod.number().nullish(),
-																			minutes: zod.number().int().nullish(),
-																			zone: zod.string().nullish(),
-																		}),
-																	)
-																	.nullish(),
-															}),
-														)
-														.nullish(),
-												}),
-											)
-											.nullish(),
-										end_date: zod.string().nullish(),
-										focus: zod.string().nullish(),
-										id: zod.string().uuid().optional(),
-										name: zod.string().nullish(),
-										notes: zod.string().nullish(),
-										sessions_count: zod.number().int().nullish(),
-										start_date: zod.string().nullish(),
-										target_tss: zod.number().int().nullish(),
-										total_minutes: zod.number().int().nullish(),
-										zone_minutes: zod
-											.object({
-												Z1: zod.number().optional(),
-												Z2: zod.number().optional(),
-												Z3: zod.number().optional(),
-												Z4: zod.number().optional(),
-												Z5: zod.number().optional(),
-											})
-											.optional(),
-									}),
-								)
-								.nullish(),
-							name: zod.string().nullish(),
-							objectives: zod.array(zod.string()).nullish(),
-							start_date: zod.string().nullish(),
-							type: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				name: zod.string().nullish(),
-				objective_id: zod.string().uuid().nullish(),
-				objectives: zod.array(zod.string()).nullish(),
-				start_date: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-	name: zod.string().nullish(),
-	periodization_model: zod.string().nullish(),
-	season_id: zod.string().uuid().nullish(),
-	start_date: zod.string().nullish(),
-	status: zod.string().nullish(),
-	updated_at: zod.string().nullish(),
-});
+  "athlete_id": zod.string().uuid().nullish(),
+  "athlete_name": zod.string().nullish(),
+  "discipline_summary": zod.array(zod.object({
+  "session_count": zod.number().int().optional(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "total_minutes": zod.number().int().optional()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "group_id": zod.string().uuid().nullish(),
+  "group_name": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "macrocycles": zod.array(zod.object({
+  "color": zod.string().nullish(),
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "mesocycles": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "focus_label": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "microcycles": zod.array(zod.object({
+  "days": zod.array(zod.object({
+  "date": zod.string().nullish(),
+  "id": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions": zod.array(zod.object({
+  "category": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "distance_km": zod.number().nullish(),
+  "duration_min": zod.number().int().optional(),
+  "id": zod.string().uuid().optional(),
+  "intensity": zod.string().nullish(),
+  "name": zod.string().nullish(),
+  "sport_discipline_id": zod.string().uuid().optional(),
+  "type": zod.string().nullish(),
+  "zones": zod.array(zod.object({
+  "distance_km": zod.number().nullish(),
+  "minutes": zod.number().int().nullish(),
+  "zone": zod.string().nullish()
+})).nullish()
+})).nullish()
+})).nullish(),
+  "end_date": zod.string().nullish(),
+  "focus": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "sessions_count": zod.number().int().nullish(),
+  "start_date": zod.string().nullish(),
+  "target_tss": zod.number().int().nullish(),
+  "total_minutes": zod.number().int().nullish(),
+  "zone_minutes": zod.object({
+  "Z1": zod.number().optional(),
+  "Z2": zod.number().optional(),
+  "Z3": zod.number().optional(),
+  "Z4": zod.number().optional(),
+  "Z5": zod.number().optional()
+}).optional()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish(),
+  "type": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "objective_id": zod.string().uuid().nullish(),
+  "objectives": zod.array(zod.string()).nullish(),
+  "start_date": zod.string().nullish()
+})).nullish(),
+  "name": zod.string().nullish(),
+  "periodization_model": zod.string().nullish(),
+  "season_id": zod.string().uuid().nullish(),
+  "start_date": zod.string().nullish(),
+  "status": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})
 
 export const GetApiV1SeasonSeasonIdPlanListParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const GetApiV1SeasonSeasonIdPlanListResponse = zod.object({
-	plannings: zod
-		.array(
-			zod.object({
-				end_date: zod.string().nullish(),
-				id: zod.string().uuid().optional(),
-				is_active: zod.boolean().optional(),
-				name: zod.string().nullish(),
-				season_id: zod.string().uuid().optional(),
-				start_date: zod.string().nullish(),
-				updated_at: zod.string().nullish(),
-			}),
-		)
-		.nullish(),
-});
+  "plannings": zod.array(zod.object({
+  "end_date": zod.string().nullish(),
+  "id": zod.string().uuid().optional(),
+  "is_active": zod.boolean().optional(),
+  "name": zod.string().nullish(),
+  "season_id": zod.string().uuid().optional(),
+  "start_date": zod.string().nullish(),
+  "updated_at": zod.string().nullish()
+})).nullish()
+})
 
 export const GetApiV1SeasonSeasonIdVisibilityParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const GetApiV1SeasonSeasonIdVisibilityResponse = zod.object({
-	is_public: zod.boolean().optional(),
-	season_id: zod.string().uuid().optional(),
-});
+  "is_public": zod.boolean().optional(),
+  "season_id": zod.string().uuid().optional()
+})
 
 export const PutApiV1SeasonSeasonIdVisibilityParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const PutApiV1SeasonSeasonIdVisibilityBody = zod.object({
-	is_public: zod.boolean().nullish(),
-	reset_descendants: zod.boolean().optional(),
-	review_token: zod.string().nullish(),
-});
+  "is_public": zod.boolean().nullish(),
+  "reset_descendants": zod.boolean().optional(),
+  "review_token": zod.string().nullish()
+})
 
 export const PutApiV1SeasonSeasonIdVisibilityResponse = zod.object({
-	is_public: zod.boolean().optional(),
-	season_id: zod.string().uuid().optional(),
-});
+  "is_public": zod.boolean().optional(),
+  "season_id": zod.string().uuid().optional()
+})
 
 export const PostApiV1SeasonSeasonIdVisibilityResetParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
-export const PostApiV1SeasonSeasonIdVisibilityResetBody = zod.unknown();
+export const PostApiV1SeasonSeasonIdVisibilityResetBody = zod.unknown()
 
 export const PostApiV1SeasonSeasonIdVisibilityResetResponse = zod.object({
-	counts: zod
-		.object({
-			private_count: zod.number().int().optional(),
-			public_count: zod.number().int().optional(),
-			unresolved_count: zod.number().int().optional(),
-		})
-		.optional(),
-	planifications: zod
-		.array(
-			zod.object({
-				activities: zod
-					.array(
-						zod.object({
-							activity_id: zod.string().uuid().optional(),
-							name: zod.string().nullish(),
-							state: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				counts: zod
-					.object({
-						private_count: zod.number().int().optional(),
-						public_count: zod.number().int().optional(),
-						unresolved_count: zod.number().int().optional(),
-					})
-					.optional(),
-				name: zod.string().nullish(),
-				planification_id: zod.string().uuid().optional(),
-			}),
-		)
-		.nullish(),
-	review_token: zod.string().nullish(),
-	target_is_public: zod.boolean().optional(),
-});
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "planifications": zod.array(zod.object({
+  "activities": zod.array(zod.object({
+  "activity_id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "state": zod.string().nullish()
+})).nullish(),
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "name": zod.string().nullish(),
+  "planification_id": zod.string().uuid().optional()
+})).nullish(),
+  "review_token": zod.string().nullish(),
+  "target_is_public": zod.boolean().optional()
+})
 
 export const GetApiV1SeasonSeasonIdVisibilityReviewParams = zod.object({
-	seasonId: zod.string().uuid(),
-});
+  "seasonId": zod.string().uuid()
+})
 
 export const GetApiV1SeasonSeasonIdVisibilityReviewResponse = zod.object({
-	counts: zod
-		.object({
-			private_count: zod.number().int().optional(),
-			public_count: zod.number().int().optional(),
-			unresolved_count: zod.number().int().optional(),
-		})
-		.optional(),
-	planifications: zod
-		.array(
-			zod.object({
-				activities: zod
-					.array(
-						zod.object({
-							activity_id: zod.string().uuid().optional(),
-							name: zod.string().nullish(),
-							state: zod.string().nullish(),
-						}),
-					)
-					.nullish(),
-				counts: zod
-					.object({
-						private_count: zod.number().int().optional(),
-						public_count: zod.number().int().optional(),
-						unresolved_count: zod.number().int().optional(),
-					})
-					.optional(),
-				name: zod.string().nullish(),
-				planification_id: zod.string().uuid().optional(),
-			}),
-		)
-		.nullish(),
-	review_token: zod.string().nullish(),
-	target_is_public: zod.boolean().optional(),
-});
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "planifications": zod.array(zod.object({
+  "activities": zod.array(zod.object({
+  "activity_id": zod.string().uuid().optional(),
+  "name": zod.string().nullish(),
+  "state": zod.string().nullish()
+})).nullish(),
+  "counts": zod.object({
+  "private_count": zod.number().int().optional(),
+  "public_count": zod.number().int().optional(),
+  "unresolved_count": zod.number().int().optional()
+}).optional(),
+  "name": zod.string().nullish(),
+  "planification_id": zod.string().uuid().optional()
+})).nullish(),
+  "review_token": zod.string().nullish(),
+  "target_is_public": zod.boolean().optional()
+})
 
-export const GetApiV1TrainingActivitiesResponse = zod.unknown();
+export const GetApiV1TrainingActivitiesResponse = zod.unknown()
 
 export const GetApiV1TrainingActivitiesIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const GetApiV1TrainingActivitiesIdResponse = zod.unknown();
+export const GetApiV1TrainingActivitiesIdResponse = zod.unknown()
 
-export const GetApiV1TrainingPlanificationsResponse = zod.unknown();
+export const GetApiV1TrainingPlanificationsResponse = zod.unknown()
 
 export const GetApiV1TrainingPlanificationsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const GetApiV1TrainingPlanificationsIdResponse = zod.unknown();
+export const GetApiV1TrainingPlanificationsIdResponse = zod.unknown()
 
-export const GetApiV1TrainingSeasonsResponse = zod.unknown();
+export const GetApiV1TrainingSeasonsResponse = zod.unknown()
 
 export const GetApiV1TrainingSeasonsIdParams = zod.object({
-	id: zod.string().uuid(),
-});
+  "id": zod.string().uuid()
+})
 
-export const GetApiV1TrainingSeasonsIdResponse = zod.unknown();
+export const GetApiV1TrainingSeasonsIdResponse = zod.unknown()
+

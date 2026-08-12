@@ -169,7 +169,7 @@ describe("CalendarView", () => {
 		// container (triathlon as CalendarSportGlyph). Forzamos ese valor crudo aquí.
 		detail.sessions[0]!.sport = "triathlon" as never;
 		const grid = makeGrid();
-		grid.weeks[0]?.[1]?.chips[0]!.sport = "triathlon" as never;
+		grid.weeks[0]![1]!.chips[0]!.sport = "triathlon" as never;
 
 		expect(() =>
 			renderWithProviders(

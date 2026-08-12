@@ -1,581 +1,562 @@
 {
-	"sessions": [
-		{
-			"id": "libses-tri-brick-01",
-			"name": "Triatlón · Serie combinada",
-			"scope": "team",
-			"shape": "Brick",
-			"updatedAtUtc": "2026-07-28T09:12:00Z",
-			"activities": [
-				{
-					"id": "act-1",
-					"sport": "swimming",
-					"distanceM": 3800,
-					"durationMin": 72,
-					"pace": "1'47/100m",
-					"hrRange": "140-165",
-					"tss": 95,
-					"tssShare": 95,
-					"series": "2×(2×100 + 300)",
-					"rpe": 6,
-					"progression": "Progresivo Z2→Z3",
-					"zones": [
-						{ "zone": "Z1", "minutes": 12 },
-						{ "zone": "Z2", "minutes": 45 },
-						{ "zone": "Z3", "minutes": 15 }
-					],
-					"work": [
-						{
-							"id": "act-1-b1",
-							"type": "block",
-							"repeat": 2,
-							"rest": "d./3'",
-							"children": [
-								{
-									"id": "act-1-b1-b1",
-									"type": "block",
-									"repeat": 2,
-									"rest": "d./1'",
-									"children": [
-										{
-											"id": "act-1-b1-b1-s1",
-											"type": "set",
-											"amount": "4×100m",
-											"note": "Pull - Palas",
-											"distanceM": 400,
-											"durationSec": 400,
-											"pace": "1'40/100m",
-											"hrRange": "140-150",
-											"tssShare": 12,
-											"rpe": 5,
-											"variants": [
-												{
-													"id": "act-1-b1-b1-s1-v1",
-													"amount": "1º-2º",
-													"zone": "Z2A",
-													"rest": "d./20\""
-												},
-												{
-													"id": "act-1-b1-b1-s1-v2",
-													"amount": "3º-4º",
-													"note": "50m Crol/50m Esp.",
-													"zone": "Z2B",
-													"rest": "d./30\""
-												}
-											]
-										},
-										{
-											"id": "act-1-b1-b1-s2",
-											"type": "set",
-											"amount": "100m",
-											"note": "Suave",
-											"zone": "Z1A",
-											"distanceM": 100,
-											"durationSec": 120,
-											"rpe": 3,
-											"variants": []
-										}
-									]
-								},
-								{
-									"id": "act-1-b1-s1",
-									"type": "set",
-									"amount": "300m",
-									"note": "Esp.",
-									"zone": "Z2A",
-									"distanceM": 300,
-									"durationSec": 330,
-									"pace": "1'50/100m",
-									"hrRange": "145-155",
-									"tssShare": 9,
-									"variants": []
-								},
-								{
-									"id": "act-1-b1-b2",
-									"type": "block",
-									"repeat": 2,
-									"rest": "d./1'",
-									"children": [
-										{
-											"id": "act-1-b1-b2-s1",
-											"type": "set",
-											"amount": "300m",
-											"note": "Esp.",
-											"zone": "Z2A",
-											"distanceM": 300,
-											"durationSec": 330,
-											"pace": "1'50/100m",
-											"hrRange": "150-160",
-											"tssShare": 9,
-											"variants": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
-				{
-					"id": "act-2",
-					"sport": "cycling",
-					"distanceM": 24000,
-					"durationMin": 62,
-					"pace": "23,2 km/h",
-					"hrRange": "120-165",
-					"tss": 78,
-					"tssShare": 78,
-					"series": "3×8'",
-					"rpe": 7,
-					"progression": "Progresivo Z1→Z4→Z5",
-					"zones": [
-						{ "zone": "Z1", "minutes": 27 },
-						{ "zone": "Z4", "minutes": 30 },
-						{ "zone": "Z5", "minutes": 5 }
-					],
-					"work": [
-						{
-							"id": "act-2-s1",
-							"type": "set",
-							"amount": "15'",
-							"note": "Rodaje",
-							"zone": "Z1",
-							"durationSec": 900,
-							"hrRange": "120-130",
-							"variants": []
-						},
-						{
-							"id": "act-2-b1",
-							"type": "block",
-							"repeat": 3,
-							"rest": "d./5'",
-							"children": [
-								{
-									"id": "act-2-b1-s1",
-									"type": "set",
-									"amount": "8'",
-									"note": "Al umbral",
-									"durationSec": 480,
-									"hrRange": "155-168",
-									"tssShare": 18,
-									"rpe": 8,
-									"variants": [
-										{
-											"id": "act-2-b1-s1-v1",
-											"amount": "1º-2º",
-											"note": "90-95 rpm",
-											"zone": "Z4",
-											"rest": "d./5'"
-										},
-										{
-											"id": "act-2-b1-s1-v2",
-											"amount": "3º",
-											"note": "Todo lo que quede",
-											"zone": "Z5",
-											"rest": "d./5'"
-										}
-									]
-								}
-							]
-						},
-						{
-							"id": "act-2-s2",
-							"type": "set",
-							"amount": "10'",
-							"note": "Suave",
-							"zone": "Z1",
-							"durationSec": 600,
-							"hrRange": "110-125",
-							"variants": []
-						}
-					]
-				},
-				{
-					"id": "act-3",
-					"sport": "running",
-					"distanceM": 5000,
-					"durationMin": 27,
-					"pace": "5'24/km",
-					"hrRange": "125-160",
-					"tss": 42,
-					"tssShare": 42,
-					"series": "2×5'",
-					"rpe": 6,
-					"progression": "Progresivo Z2→Z3",
-					"zones": [
-						{ "zone": "Z1", "minutes": 5 },
-						{ "zone": "Z2", "minutes": 12 },
-						{ "zone": "Z3", "minutes": 10 }
-					],
-					"work": [
-						{
-							"id": "act-3-s1",
-							"type": "set",
-							"amount": "10'",
-							"note": "Rodaje de piernas",
-							"zone": "Z2",
-							"distanceM": 2000,
-							"durationSec": 600,
-							"pace": "5'00/km",
-							"variants": []
-						},
-						{
-							"id": "act-3-b1",
-							"type": "block",
-							"repeat": 2,
-							"rest": "d./2'",
-							"children": [
-								{
-									"id": "act-3-b1-s1",
-									"type": "set",
-									"amount": "5'",
-									"note": "Ritmo objetivo",
-									"zone": "Z3",
-									"distanceM": 1100,
-									"durationSec": 300,
-									"pace": "4'32/km",
-									"hrRange": "150-160",
-									"rpe": 7,
-									"variants": []
-								}
-							]
-						},
-						{
-							"id": "act-3-s2",
-							"type": "set",
-							"amount": "5'",
-							"note": "Vuelta a la calma",
-							"zone": "Z1",
-							"distanceM": 800,
-							"durationSec": 300,
-							"pace": "6'15/km",
-							"variants": []
-						}
-					]
-				}
-			],
-			"transitions": [
-				{
-					"id": "t1",
-					"afterActivityId": "act-1",
-					"minutes": 3,
-					"label": "piscina → bici"
-				},
-				{
-					"id": "t2",
-					"afterActivityId": "act-2",
-					"minutes": 2,
-					"label": "bici → carrera (brick)"
-				}
-			]
-		},
-		{
-			"id": "libses-swim-umbral-01",
-			"name": "Natación · Umbral 4×200",
-			"scope": "own",
-			"updatedAtUtc": "2026-07-30T17:40:00Z",
-			"activities": [
-				{
-					"id": "act-s1",
-					"sport": "swimming",
-					"distanceM": 1300,
-					"durationMin": 30,
-					"pace": "2'00/100m",
-					"hrRange": "120-168",
-					"tss": 35,
-					"tssShare": 35,
-					"series": "4×200",
-					"rpe": 7,
-					"zones": [
-						{ "zone": "Z1", "minutes": 11 },
-						{ "zone": "Z4", "minutes": 19 }
-					],
-					"work": [
-						{
-							"id": "act-s1-s1",
-							"type": "set",
-							"amount": "300m",
-							"note": "Calentamiento",
-							"zone": "Z1",
-							"distanceM": 300,
-							"durationSec": 390,
-							"pace": "2'10/100m",
-							"variants": []
-						},
-						{
-							"id": "act-s1-b1",
-							"type": "block",
-							"repeat": 4,
-							"rest": "d./45\"",
-							"children": [
-								{
-									"id": "act-s1-b1-s1",
-									"type": "set",
-									"amount": "200m",
-									"note": "Al umbral",
-									"zone": "Z4",
-									"distanceM": 200,
-									"durationSec": 240,
-									"pace": "2'00/100m",
-									"hrRange": "158-168",
-									"tssShare": 8,
-									"rpe": 8,
-									"variants": []
-								}
-							]
-						},
-						{
-							"id": "act-s1-s2",
-							"type": "set",
-							"amount": "200m",
-							"note": "Suave",
-							"zone": "Z1",
-							"distanceM": 200,
-							"durationSec": 260,
-							"pace": "2'10/100m",
-							"variants": []
-						}
-					]
-				}
-			],
-			"transitions": []
-		},
-		{
-			"id": "libses-run-series-01",
-			"name": "Carrera · Series 6×800",
-			"scope": "own",
-			"updatedAtUtc": "2026-07-26T07:05:00Z",
-			"activities": [
-				{
-					"id": "act-r1",
-					"sport": "running",
-					"distanceM": 10000,
-					"durationMin": 56,
-					"pace": "4'05/km",
-					"hrRange": "155-172",
-					"tss": 72,
-					"tssShare": 72,
-					"series": "6×800",
-					"rest": "2'",
-					"rpe": 8,
-					"progression": "Progresivo Z3→Z4",
-					"zones": [
-						{ "zone": "Z1", "minutes": 12 },
-						{ "zone": "Z2", "minutes": 16 },
-						{ "zone": "Z4", "minutes": 28 }
-					],
-					"work": [
-						{
-							"id": "act-r1-s1",
-							"type": "set",
-							"amount": "3 km",
-							"note": "Rodaje",
-							"zone": "Z2",
-							"distanceM": 3000,
-							"durationSec": 900,
-							"pace": "5'00/km",
-							"variants": []
-						},
-						{
-							"id": "act-r1-b1",
-							"type": "block",
-							"repeat": 6,
-							"rest": "d./2'",
-							"children": [
-								{
-									"id": "act-r1-b1-s1",
-									"type": "set",
-									"amount": "800m",
-									"note": "Ritmo 10k",
-									"distanceM": 800,
-									"durationSec": 190,
-									"pace": "3'58/km",
-									"hrRange": "160-172",
-									"tssShare": 9,
-									"rpe": 8,
-									"variants": [
-										{
-											"id": "act-r1-b1-s1-v1",
-											"amount": "1º-3º",
-											"note": "Controlado",
-											"zone": "Z3",
-											"rest": "d./2'"
-										},
-										{
-											"id": "act-r1-b1-s1-v2",
-											"amount": "4º-6º",
-											"note": "Progresando",
-											"zone": "Z4",
-											"rest": "d./2'"
-										}
-									]
-								}
-							]
-						},
-						{
-							"id": "act-r1-s2",
-							"type": "set",
-							"amount": "2,2 km",
-							"note": "Vuelta a la calma",
-							"zone": "Z1",
-							"distanceM": 2200,
-							"durationSec": 700,
-							"pace": "5'18/km",
-							"variants": []
-						}
-					]
-				}
-			],
-			"transitions": []
-		},
-		{
-			"id": "libses-bike-ftp-01",
-			"name": "Ciclismo · Intervalos de FTP",
-			"scope": "team",
-			"updatedAtUtc": "2026-07-22T16:20:00Z",
-			"activities": [
-				{
-					"id": "act-b1",
-					"sport": "cycling",
-					"distanceM": 45000,
-					"durationMin": 90,
-					"hrRange": "135-160",
-					"tss": 110,
-					"tssShare": 110,
-					"series": "4×8'",
-					"rest": "4'",
-					"rpe": 8,
-					"zones": [
-						{ "zone": "Z2", "minutes": 58 },
-						{ "zone": "Z4", "minutes": 32 }
-					],
-					"work": [
-						{
-							"id": "act-b1-s1",
-							"type": "set",
-							"amount": "20'",
-							"note": "Progresivo",
-							"zone": "Z2",
-							"durationSec": 1200,
-							"hrRange": "125-140",
-							"variants": []
-						},
-						{
-							"id": "act-b1-b1",
-							"type": "block",
-							"repeat": 4,
-							"rest": "d./4'",
-							"children": [
-								{
-									"id": "act-b1-b1-s1",
-									"type": "set",
-									"amount": "8'",
-									"note": "95-100% FTP",
-									"zone": "Z4",
-									"durationSec": 480,
-									"hrRange": "150-160",
-									"tssShare": 20,
-									"rpe": 8,
-									"variants": []
-								}
-							]
-						},
-						{
-							"id": "act-b1-s2",
-							"type": "set",
-							"amount": "26'",
-							"note": "Suave",
-							"zone": "Z2",
-							"durationSec": 1560,
-							"hrRange": "120-135",
-							"variants": []
-						}
-					]
-				}
-			],
-			"transitions": []
-		},
-		{
-			"id": "libses-strength-01",
-			"name": "Fuerza · Tren inferior máximo",
-			"scope": "own",
-			"updatedAtUtc": "2026-07-19T11:00:00Z",
-			"activities": [
-				{
-					"id": "act-f1",
-					"sport": "strength",
-					"durationMin": 45,
-					"tss": 38,
-					"tssShare": 38,
-					"series": "5×5",
-					"rest": "3'",
-					"rpe": 7,
-					"zones": [
-						{ "zone": "Z1", "minutes": 10 },
-						{ "zone": "Z2", "minutes": 35 }
-					],
-					"work": [
-						{
-							"id": "act-f1-s1",
-							"type": "set",
-							"amount": "10'",
-							"note": "Movilidad de cadera",
-							"zone": "Z1",
-							"durationSec": 600,
-							"variants": []
-						},
-						{
-							"id": "act-f1-b1",
-							"type": "block",
-							"repeat": 5,
-							"rest": "d./3'",
-							"children": [
-								{
-									"id": "act-f1-b1-s1",
-									"type": "set",
-									"amount": "5 reps",
-									"note": "Sentadilla trasera",
-									"zone": "Z2",
-									"durationSec": 60,
-									"rpe": 8,
-									"variants": [
-										{
-											"id": "act-f1-b1-s1-v1",
-											"amount": "1º-2º",
-											"note": "80% 1RM",
-											"rest": "d./3'"
-										},
-										{
-											"id": "act-f1-b1-s1-v2",
-											"amount": "3º-5º",
-											"note": "85% 1RM",
-											"rest": "d./3'"
-										}
-									]
-								}
-							]
-						},
-						{
-							"id": "act-f1-b2",
-							"type": "block",
-							"repeat": 3,
-							"rest": "d./90\"",
-							"children": [
-								{
-									"id": "act-f1-b2-s1",
-									"type": "set",
-									"amount": "8 reps",
-									"note": "Peso muerto rumano",
-									"zone": "Z2",
-									"durationSec": 60,
-									"rpe": 7,
-									"variants": []
-								}
-							]
-						}
-					]
-				}
-			],
-			"transitions": []
-		}
-	]
+  "sessions": [
+    {
+      "id": "libses-tri-brick-01",
+      "name": "Triatlón · Serie combinada",
+      "scope": "team",
+      "shape": "Brick",
+      "updatedAtUtc": "2026-07-28T09:12:00Z",
+      "activities": [
+        {
+          "id": "act-1",
+          "sport": "swimming",
+          "distanceM": 3800,
+          "durationMin": 72,
+          "pace": "1'47/100m",
+          "hrRange": "140-165",
+          "tss": 95,
+          "tssShare": 95,
+          "series": "2×(2×100 + 300)",
+          "rpe": 6,
+          "progression": "Progresivo Z2→Z3",
+          "zones": [
+            { "zone": "Z1", "minutes": 12 },
+            { "zone": "Z2", "minutes": 45 },
+            { "zone": "Z3", "minutes": 15 }
+          ],
+          "work": [
+            {
+              "id": "act-1-b1",
+              "type": "block",
+              "repeat": 2,
+              "rest": "d./3'",
+              "children": [
+                {
+                  "id": "act-1-b1-b1",
+                  "type": "block",
+                  "repeat": 2,
+                  "rest": "d./1'",
+                  "children": [
+                    {
+                      "id": "act-1-b1-b1-s1",
+                      "type": "set",
+                      "amount": "4×100m",
+                      "note": "Pull - Palas",
+                      "distanceM": 400,
+                      "durationSec": 400,
+                      "pace": "1'40/100m",
+                      "hrRange": "140-150",
+                      "tssShare": 12,
+                      "rpe": 5,
+                      "variants": [
+                        {
+                          "id": "act-1-b1-b1-s1-v1",
+                          "amount": "1º-2º",
+                          "zone": "Z2A",
+                          "rest": "d./20\""
+                        },
+                        {
+                          "id": "act-1-b1-b1-s1-v2",
+                          "amount": "3º-4º",
+                          "note": "50m Crol/50m Esp.",
+                          "zone": "Z2B",
+                          "rest": "d./30\""
+                        }
+                      ]
+                    },
+                    {
+                      "id": "act-1-b1-b1-s2",
+                      "type": "set",
+                      "amount": "100m",
+                      "note": "Suave",
+                      "zone": "Z1A",
+                      "distanceM": 100,
+                      "durationSec": 120,
+                      "rpe": 3,
+                      "variants": []
+                    }
+                  ]
+                },
+                {
+                  "id": "act-1-b1-s1",
+                  "type": "set",
+                  "amount": "300m",
+                  "note": "Esp.",
+                  "zone": "Z2A",
+                  "distanceM": 300,
+                  "durationSec": 330,
+                  "pace": "1'50/100m",
+                  "hrRange": "145-155",
+                  "tssShare": 9,
+                  "variants": []
+                },
+                {
+                  "id": "act-1-b1-b2",
+                  "type": "block",
+                  "repeat": 2,
+                  "rest": "d./1'",
+                  "children": [
+                    {
+                      "id": "act-1-b1-b2-s1",
+                      "type": "set",
+                      "amount": "300m",
+                      "note": "Esp.",
+                      "zone": "Z2A",
+                      "distanceM": 300,
+                      "durationSec": 330,
+                      "pace": "1'50/100m",
+                      "hrRange": "150-160",
+                      "tssShare": 9,
+                      "variants": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "act-2",
+          "sport": "cycling",
+          "distanceM": 24000,
+          "durationMin": 62,
+          "pace": "23,2 km/h",
+          "hrRange": "120-165",
+          "tss": 78,
+          "tssShare": 78,
+          "series": "3×8'",
+          "rpe": 7,
+          "progression": "Progresivo Z1→Z4→Z5",
+          "zones": [
+            { "zone": "Z1", "minutes": 27 },
+            { "zone": "Z4", "minutes": 30 },
+            { "zone": "Z5", "minutes": 5 }
+          ],
+          "work": [
+            {
+              "id": "act-2-s1",
+              "type": "set",
+              "amount": "15'",
+              "note": "Rodaje",
+              "zone": "Z1",
+              "durationSec": 900,
+              "hrRange": "120-130",
+              "variants": []
+            },
+            {
+              "id": "act-2-b1",
+              "type": "block",
+              "repeat": 3,
+              "rest": "d./5'",
+              "children": [
+                {
+                  "id": "act-2-b1-s1",
+                  "type": "set",
+                  "amount": "8'",
+                  "note": "Al umbral",
+                  "durationSec": 480,
+                  "hrRange": "155-168",
+                  "tssShare": 18,
+                  "rpe": 8,
+                  "variants": [
+                    {
+                      "id": "act-2-b1-s1-v1",
+                      "amount": "1º-2º",
+                      "note": "90-95 rpm",
+                      "zone": "Z4",
+                      "rest": "d./5'"
+                    },
+                    {
+                      "id": "act-2-b1-s1-v2",
+                      "amount": "3º",
+                      "note": "Todo lo que quede",
+                      "zone": "Z5",
+                      "rest": "d./5'"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "act-2-s2",
+              "type": "set",
+              "amount": "10'",
+              "note": "Suave",
+              "zone": "Z1",
+              "durationSec": 600,
+              "hrRange": "110-125",
+              "variants": []
+            }
+          ]
+        },
+        {
+          "id": "act-3",
+          "sport": "running",
+          "distanceM": 5000,
+          "durationMin": 27,
+          "pace": "5'24/km",
+          "hrRange": "125-160",
+          "tss": 42,
+          "tssShare": 42,
+          "series": "2×5'",
+          "rpe": 6,
+          "progression": "Progresivo Z2→Z3",
+          "zones": [
+            { "zone": "Z1", "minutes": 5 },
+            { "zone": "Z2", "minutes": 12 },
+            { "zone": "Z3", "minutes": 10 }
+          ],
+          "work": [
+            {
+              "id": "act-3-s1",
+              "type": "set",
+              "amount": "10'",
+              "note": "Rodaje de piernas",
+              "zone": "Z2",
+              "distanceM": 2000,
+              "durationSec": 600,
+              "pace": "5'00/km",
+              "variants": []
+            },
+            {
+              "id": "act-3-b1",
+              "type": "block",
+              "repeat": 2,
+              "rest": "d./2'",
+              "children": [
+                {
+                  "id": "act-3-b1-s1",
+                  "type": "set",
+                  "amount": "5'",
+                  "note": "Ritmo objetivo",
+                  "zone": "Z3",
+                  "distanceM": 1100,
+                  "durationSec": 300,
+                  "pace": "4'32/km",
+                  "hrRange": "150-160",
+                  "rpe": 7,
+                  "variants": []
+                }
+              ]
+            },
+            {
+              "id": "act-3-s2",
+              "type": "set",
+              "amount": "5'",
+              "note": "Vuelta a la calma",
+              "zone": "Z1",
+              "distanceM": 800,
+              "durationSec": 300,
+              "pace": "6'15/km",
+              "variants": []
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        { "id": "t1", "afterActivityId": "act-1", "minutes": 3, "label": "piscina → bici" },
+        { "id": "t2", "afterActivityId": "act-2", "minutes": 2, "label": "bici → carrera (brick)" }
+      ]
+    },
+    {
+      "id": "libses-swim-umbral-01",
+      "name": "Natación · Umbral 4×200",
+      "scope": "own",
+      "updatedAtUtc": "2026-07-30T17:40:00Z",
+      "activities": [
+        {
+          "id": "act-s1",
+          "sport": "swimming",
+          "distanceM": 1300,
+          "durationMin": 30,
+          "pace": "2'00/100m",
+          "hrRange": "120-168",
+          "tss": 35,
+          "tssShare": 35,
+          "series": "4×200",
+          "rpe": 7,
+          "zones": [{ "zone": "Z1", "minutes": 11 }, { "zone": "Z4", "minutes": 19 }],
+          "work": [
+            {
+              "id": "act-s1-s1",
+              "type": "set",
+              "amount": "300m",
+              "note": "Calentamiento",
+              "zone": "Z1",
+              "distanceM": 300,
+              "durationSec": 390,
+              "pace": "2'10/100m",
+              "variants": []
+            },
+            {
+              "id": "act-s1-b1",
+              "type": "block",
+              "repeat": 4,
+              "rest": "d./45\"",
+              "children": [
+                {
+                  "id": "act-s1-b1-s1",
+                  "type": "set",
+                  "amount": "200m",
+                  "note": "Al umbral",
+                  "zone": "Z4",
+                  "distanceM": 200,
+                  "durationSec": 240,
+                  "pace": "2'00/100m",
+                  "hrRange": "158-168",
+                  "tssShare": 8,
+                  "rpe": 8,
+                  "variants": []
+                }
+              ]
+            },
+            {
+              "id": "act-s1-s2",
+              "type": "set",
+              "amount": "200m",
+              "note": "Suave",
+              "zone": "Z1",
+              "distanceM": 200,
+              "durationSec": 260,
+              "pace": "2'10/100m",
+              "variants": []
+            }
+          ]
+        }
+      ],
+      "transitions": []
+    },
+    {
+      "id": "libses-run-series-01",
+      "name": "Carrera · Series 6×800",
+      "scope": "own",
+      "updatedAtUtc": "2026-07-26T07:05:00Z",
+      "activities": [
+        {
+          "id": "act-r1",
+          "sport": "running",
+          "distanceM": 10000,
+          "durationMin": 56,
+          "pace": "4'05/km",
+          "hrRange": "155-172",
+          "tss": 72,
+          "tssShare": 72,
+          "series": "6×800",
+          "rest": "2'",
+          "rpe": 8,
+          "progression": "Progresivo Z3→Z4",
+          "zones": [
+            { "zone": "Z1", "minutes": 12 },
+            { "zone": "Z2", "minutes": 16 },
+            { "zone": "Z4", "minutes": 28 }
+          ],
+          "work": [
+            {
+              "id": "act-r1-s1",
+              "type": "set",
+              "amount": "3 km",
+              "note": "Rodaje",
+              "zone": "Z2",
+              "distanceM": 3000,
+              "durationSec": 900,
+              "pace": "5'00/km",
+              "variants": []
+            },
+            {
+              "id": "act-r1-b1",
+              "type": "block",
+              "repeat": 6,
+              "rest": "d./2'",
+              "children": [
+                {
+                  "id": "act-r1-b1-s1",
+                  "type": "set",
+                  "amount": "800m",
+                  "note": "Ritmo 10k",
+                  "distanceM": 800,
+                  "durationSec": 190,
+                  "pace": "3'58/km",
+                  "hrRange": "160-172",
+                  "tssShare": 9,
+                  "rpe": 8,
+                  "variants": [
+                    {
+                      "id": "act-r1-b1-s1-v1",
+                      "amount": "1º-3º",
+                      "note": "Controlado",
+                      "zone": "Z3",
+                      "rest": "d./2'"
+                    },
+                    {
+                      "id": "act-r1-b1-s1-v2",
+                      "amount": "4º-6º",
+                      "note": "Progresando",
+                      "zone": "Z4",
+                      "rest": "d./2'"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "act-r1-s2",
+              "type": "set",
+              "amount": "2,2 km",
+              "note": "Vuelta a la calma",
+              "zone": "Z1",
+              "distanceM": 2200,
+              "durationSec": 700,
+              "pace": "5'18/km",
+              "variants": []
+            }
+          ]
+        }
+      ],
+      "transitions": []
+    },
+    {
+      "id": "libses-bike-ftp-01",
+      "name": "Ciclismo · Intervalos de FTP",
+      "scope": "team",
+      "updatedAtUtc": "2026-07-22T16:20:00Z",
+      "activities": [
+        {
+          "id": "act-b1",
+          "sport": "cycling",
+          "distanceM": 45000,
+          "durationMin": 90,
+          "hrRange": "135-160",
+          "tss": 110,
+          "tssShare": 110,
+          "series": "4×8'",
+          "rest": "4'",
+          "rpe": 8,
+          "zones": [{ "zone": "Z2", "minutes": 58 }, { "zone": "Z4", "minutes": 32 }],
+          "work": [
+            {
+              "id": "act-b1-s1",
+              "type": "set",
+              "amount": "20'",
+              "note": "Progresivo",
+              "zone": "Z2",
+              "durationSec": 1200,
+              "hrRange": "125-140",
+              "variants": []
+            },
+            {
+              "id": "act-b1-b1",
+              "type": "block",
+              "repeat": 4,
+              "rest": "d./4'",
+              "children": [
+                {
+                  "id": "act-b1-b1-s1",
+                  "type": "set",
+                  "amount": "8'",
+                  "note": "95-100% FTP",
+                  "zone": "Z4",
+                  "durationSec": 480,
+                  "hrRange": "150-160",
+                  "tssShare": 20,
+                  "rpe": 8,
+                  "variants": []
+                }
+              ]
+            },
+            {
+              "id": "act-b1-s2",
+              "type": "set",
+              "amount": "26'",
+              "note": "Suave",
+              "zone": "Z2",
+              "durationSec": 1560,
+              "hrRange": "120-135",
+              "variants": []
+            }
+          ]
+        }
+      ],
+      "transitions": []
+    },
+    {
+      "id": "libses-strength-01",
+      "name": "Fuerza · Tren inferior máximo",
+      "scope": "own",
+      "updatedAtUtc": "2026-07-19T11:00:00Z",
+      "activities": [
+        {
+          "id": "act-f1",
+          "sport": "strength",
+          "durationMin": 45,
+          "tss": 38,
+          "tssShare": 38,
+          "series": "5×5",
+          "rest": "3'",
+          "rpe": 7,
+          "zones": [{ "zone": "Z1", "minutes": 10 }, { "zone": "Z2", "minutes": 35 }],
+          "work": [
+            {
+              "id": "act-f1-s1",
+              "type": "set",
+              "amount": "10'",
+              "note": "Movilidad de cadera",
+              "zone": "Z1",
+              "durationSec": 600,
+              "variants": []
+            },
+            {
+              "id": "act-f1-b1",
+              "type": "block",
+              "repeat": 5,
+              "rest": "d./3'",
+              "children": [
+                {
+                  "id": "act-f1-b1-s1",
+                  "type": "set",
+                  "amount": "5 reps",
+                  "note": "Sentadilla trasera",
+                  "zone": "Z2",
+                  "durationSec": 60,
+                  "rpe": 8,
+                  "variants": [
+                    {
+                      "id": "act-f1-b1-s1-v1",
+                      "amount": "1º-2º",
+                      "note": "80% 1RM",
+                      "rest": "d./3'"
+                    },
+                    {
+                      "id": "act-f1-b1-s1-v2",
+                      "amount": "3º-5º",
+                      "note": "85% 1RM",
+                      "rest": "d./3'"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "act-f1-b2",
+              "type": "block",
+              "repeat": 3,
+              "rest": "d./90\"",
+              "children": [
+                {
+                  "id": "act-f1-b2-s1",
+                  "type": "set",
+                  "amount": "8 reps",
+                  "note": "Peso muerto rumano",
+                  "zone": "Z2",
+                  "durationSec": 60,
+                  "rpe": 7,
+                  "variants": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "transitions": []
+    }
+  ]
 }
