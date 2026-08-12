@@ -17,7 +17,6 @@ import type {
   CalendarDayDetailVM,
   CalendarDaySessionVM,
   CalendarLoadLevel,
-  CalendarSportGlyph,
 } from '../components/calendar-view-props';
 
 /** Clave de agrupación de los eventos sin temporada asignada. */
@@ -119,8 +118,6 @@ export function eventsOfSeason(
   return events.filter((event) => (event.seasonId ?? null) === seasonId);
 }
 
-
-
 // ── Estado visual del evento ──────────────────────────────────────────────────
 
 export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
@@ -143,7 +140,7 @@ export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada', 'planned'].includes(statusStr)) {
+  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
     return 'draft';
   }
   return event.scheduled ? 'planned' : 'draft';
