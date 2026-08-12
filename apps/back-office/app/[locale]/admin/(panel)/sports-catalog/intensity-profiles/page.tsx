@@ -19,11 +19,7 @@ import {
 
 export default function IntensityProfilesTabPage() {
 	const t = useDict(sportsCatalogDict);
-	const {
-		intensityProfiles,
-		openCreate,
-		openEdit,
-	} = useCatalog();
+	const { intensityProfiles, openCreate, openEdit } = useCatalog();
 	const { rows, loading, error, errorMessage } = intensityProfiles;
 	const router = useRouter();
 	const pathname = usePathname();
@@ -45,7 +41,7 @@ export default function IntensityProfilesTabPage() {
 			intensityProfiles.reload();
 			if (!pathname.endsWith("/pro")) {
 				const base = pathname.split("/sports-catalog")[0];
-				router.push(base + "/sports-catalog/pro");
+				router.push(`${base}/sports-catalog/pro`);
 			}
 		} catch (err) {
 			logError("sports-catalog-intensity-profiles-delete", err);
@@ -93,7 +89,7 @@ export default function IntensityProfilesTabPage() {
 								label={t.actions.edit}
 							/>
 							<RowActionButton
-								onClick={() => openIntensityZones(profile, 'intensityProfile')}
+								onClick={() => openIntensityZones(profile, "intensityProfile")}
 								label={t.actions.zones}
 							/>
 							<RowActionButton

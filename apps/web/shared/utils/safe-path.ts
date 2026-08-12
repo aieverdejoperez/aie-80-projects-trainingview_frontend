@@ -11,16 +11,20 @@
 // Uso:  router.push(safeInternalPath(params.get('next'), ROUTES.app.home()))
 
 function hasControlChars(value: string): boolean {
-  for (let i = 0; i < value.length; i++) {
-    if (value.charCodeAt(i) < 0x20) return true;
-  }
-  return false;
+	for (let i = 0; i < value.length; i++) {
+		if (value.charCodeAt(i) < 0x20) return true;
+	}
+	return false;
 }
 
-export function safeInternalPath(value: string | null | undefined, fallback: string): string {
-  if (!value) return fallback;
-  // Debe empezar por un UNICO '/' y no ser '//' ni '/\'.
-  if (value[0] !== '/' || value[1] === '/' || value[1] === '\\') return fallback;
-  if (hasControlChars(value)) return fallback;
-  return value;
+export function safeInternalPath(
+	value: string | null | undefined,
+	fallback: string,
+): string {
+	if (!value) return fallback;
+	// Debe empezar por un UNICO '/' y no ser '//' ni '/\'.
+	if (value[0] !== "/" || value[1] === "/" || value[1] === "\\")
+		return fallback;
+	if (hasControlChars(value)) return fallback;
+	return value;
 }

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // useLiveTelemetryQuery — TanStack Query hook para GET monitoring/live/{pin}.
 //
@@ -8,18 +8,18 @@
 // backoff encima del intervalo de 1 s (el 404 ya se traduce a `null` en el
 // contrato, así que no cuenta como error).
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 
-import { getLiveTelemetry } from '../contracts/live-telemetry.contract';
+import { getLiveTelemetry } from "../contracts/live-telemetry.contract";
 
 export function useLiveTelemetryQuery(pin: string) {
-  return useQuery({
-    queryKey: ['monitoring', 'live', pin],
-    queryFn: () => getLiveTelemetry(pin),
-    enabled: pin.length > 0,
-    refetchInterval: 1000,
-    refetchIntervalInBackground: true,
-    staleTime: 0,
-    retry: false,
-  });
+	return useQuery({
+		queryKey: ["monitoring", "live", pin],
+		queryFn: () => getLiveTelemetry(pin),
+		enabled: pin.length > 0,
+		refetchInterval: 1000,
+		refetchIntervalInBackground: true,
+		staleTime: 0,
+		retry: false,
+	});
 }

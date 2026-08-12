@@ -6,9 +6,10 @@
 // Todo lo que toque la caché de mensajería sale de aquí.
 
 export const messagingKeys = {
-  all: ['messaging'] as const,
-  /** Lista de hilos de la bandeja. */
-  threads: () => [...messagingKeys.all, 'threads'] as const,
-  /** Histórico paginado de un hilo (infinite query). */
-  messages: (threadId: string) => [...messagingKeys.all, 'messages', threadId] as const,
+	all: ["messaging"] as const,
+	/** Lista de hilos de la bandeja. */
+	threads: () => [...messagingKeys.all, "threads"] as const,
+	/** Histórico paginado de un hilo (infinite query). */
+	messages: (threadId: string) =>
+		[...messagingKeys.all, "messages", threadId] as const,
 } as const;

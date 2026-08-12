@@ -1,6 +1,6 @@
+import { readBackofficeJson } from "@/lib/admin/api-error";
 import { apiClient } from "@shared/api";
 import { z } from "zod";
-import { readBackofficeJson } from "@/lib/admin/api-error";
 import { GROUP } from "./shared";
 
 // ── Intensity Profiles ──────────────────────────────────────────────────────
@@ -46,12 +46,14 @@ export const IntensityProfileSchema = z.preprocess(
 		}
 		return val;
 	},
-	z.object({
-		id: z.string().uuid(),
-		name: z.string(),
-		description: z.string().nullable().optional(),
-		zones: z.array(IntensityProfileZoneSchema),
-	}).strict()
+	z
+		.object({
+			id: z.string().uuid(),
+			name: z.string(),
+			description: z.string().nullable().optional(),
+			zones: z.array(IntensityProfileZoneSchema),
+		})
+		.strict(),
 );
 export type IntensityProfile = z.infer<typeof IntensityProfileSchema>;
 
@@ -123,12 +125,9 @@ export async function updateIntensityProfile(
 }
 
 export async function deleteIntensityProfile(id: string): Promise<void> {
-	const response = await apiClient.delete(
-		`${GROUP}/intensity-profiles/${id}`,
-		{
-			throwHttpErrors: false,
-		},
-	);
+	const response = await apiClient.delete(`${GROUP}/intensity-profiles/${id}`, {
+		throwHttpErrors: false,
+	});
 	if (!response.ok) {
 		await readBackofficeJson(
 			response,

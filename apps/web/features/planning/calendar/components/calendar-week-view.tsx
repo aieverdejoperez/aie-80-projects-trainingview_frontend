@@ -309,7 +309,6 @@ export function CalendarWeekView(props: CalendarViewProps) {
 														{isEditing ? (
 															<input
 																type="text"
-																autoFocus
 																value={currentVal}
 																onChange={(e) =>
 																	handleStatChange(stat.label, e.target.value)
@@ -583,9 +582,10 @@ function VerticalSessionChip({
 		durationMin: number,
 	) => void;
 }) {
-	const isCompleted = chip.status === "completed";
-	const isDraft = chip.status === "draft";
-	const isPlayable = chip.status === "planned" && chip.sourceModule === "TrainingSession";
+	const isCompleted = chip.status === "finished";
+	const isDraft = chip.status === "planned";
+	const isPlayable =
+		chip.status === "planned" && chip.sourceModule === "TrainingSession";
 	const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
 	// Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.

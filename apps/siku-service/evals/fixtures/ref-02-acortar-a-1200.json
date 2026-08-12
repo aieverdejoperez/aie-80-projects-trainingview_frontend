@@ -1,63 +1,63 @@
 {
-  "case_id": "ref-02-acortar-a-1200",
-  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-  "text": "Recortada a 1200m: acorto calentamiento y dejo la serie en 7x100 para que quepa en tu tiempo.",
-  "tool_calls": ["session.refine"],
-  "blocks": [
-    {
-      "id": "ref02-wu",
-      "kind": "warmup",
-      "label": "Calentamiento",
-      "distance_m": 300,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "ref02-wu-n73",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "300m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        }
-      ]
-    },
-    {
-      "id": "ref02-ms",
-      "kind": "mainset",
-      "label": "Serie principal",
-      "distance_m": 700,
-      "intensity": "Z3",
-      "nodes": [
-        {
-          "id": "ref02-ms-n74",
-          "level": 1,
-          "kind": "exercise",
-          "multiplier": "7x",
-          "volume": "100m",
-          "zone": "Z3",
-          "rest": {
-            "mode": "d",
-            "value": "20''"
-          }
-        }
-      ]
-    },
-    {
-      "id": "ref02-cd",
-      "kind": "cooldown",
-      "label": "Vuelta a la calma",
-      "distance_m": 200,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "ref02-cd-n75",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "200m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        }
-      ]
-    }
-  ]
+	"case_id": "ref-02-acortar-a-1200",
+	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+	"text": "Recortada a 1200m: acorto calentamiento y dejo la serie en 7x100 para que quepa en tu tiempo.",
+	"tool_calls": ["session.refine"],
+	"blocks": [
+		{
+			"id": "ref02-wu",
+			"kind": "warmup",
+			"label": "Calentamiento",
+			"distance_m": 300,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "ref02-wu-n73",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "300m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				}
+			]
+		},
+		{
+			"id": "ref02-ms",
+			"kind": "mainset",
+			"label": "Serie principal",
+			"distance_m": 700,
+			"intensity": "Z3",
+			"nodes": [
+				{
+					"id": "ref02-ms-n74",
+					"level": 1,
+					"kind": "exercise",
+					"multiplier": "7x",
+					"volume": "100m",
+					"zone": "Z3",
+					"rest": {
+						"mode": "d",
+						"value": "20''"
+					}
+				}
+			]
+		},
+		{
+			"id": "ref02-cd",
+			"kind": "cooldown",
+			"label": "Vuelta a la calma",
+			"distance_m": 200,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "ref02-cd-n75",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "200m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				}
+			]
+		}
+	]
 }

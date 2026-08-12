@@ -31,11 +31,11 @@
 //
 // Casing camelCase end-to-end. Importes monetarios en CÉNTIMOS ENTEROS + currency ISO-4217.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 /** Mes ISO `YYYY-MM`. */
-const MonthKey = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM');
+const MonthKey = z.string().regex(/^\d{4}-\d{2}$/, "YYYY-MM");
 /** Fecha-hora ISO 8601 con offset (siempre UTC en las respuestas). */
 const IsoDateTime = z.string().datetime({ offset: true });
 
@@ -48,21 +48,21 @@ const IsoDateTime = z.string().datetime({ offset: true });
  * de los dos para descuadrar los índices.
  */
 export const ReportsRevenuePointSchema = z
-  .object({
-    month: MonthKey,
-    /** Facturación del mes en céntimos. */
-    amountCents: z.number().int().min(0),
-    /**
-     * `true` si el mes NO ha cerrado todavía. La vista tiene que pintarlo distinto: un mes
-     * a medias comparado con doce meses cerrados parece una caída y no lo es.
-     */
-    partial: z.boolean(),
-    /** Altas del mes. */
-    newClients: z.number().int().min(0),
-    /** Bajas del mes. */
-    churnedClients: z.number().int().min(0),
-  })
-  .strict();
+	.object({
+		month: MonthKey,
+		/** Facturación del mes en céntimos. */
+		amountCents: z.number().int().min(0),
+		/**
+		 * `true` si el mes NO ha cerrado todavía. La vista tiene que pintarlo distinto: un mes
+		 * a medias comparado con doce meses cerrados parece una caída y no lo es.
+		 */
+		partial: z.boolean(),
+		/** Altas del mes. */
+		newClients: z.number().int().min(0),
+		/** Bajas del mes. */
+		churnedClients: z.number().int().min(0),
+	})
+	.strict();
 export type ReportsRevenuePoint = z.infer<typeof ReportsRevenuePointSchema>;
 
 /**
@@ -75,17 +75,17 @@ export type ReportsRevenuePoint = z.infer<typeof ReportsRevenuePointSchema>;
  * cuyo medio de pago está roto y va a fallar el próximo cargo.
  */
 export const ReportsForecastSchema = z
-  .object({
-    /** Ingreso recurrente mensual, normalizado a mes. La MISMA cifra que el Resumen. */
-    mrrCents: z.number().int().min(0),
-    /** Previsión para el mes siguiente, en céntimos. */
-    nextMonthCents: z.number().int().min(0),
-    /** Del recurrente, lo que está en riesgo por un medio de pago roto. */
-    atRiskCents: z.number().int().min(0),
-    /** Cuántas suscripciones vivas lo están. */
-    atRiskSubscriptions: z.number().int().min(0),
-  })
-  .strict();
+	.object({
+		/** Ingreso recurrente mensual, normalizado a mes. La MISMA cifra que el Resumen. */
+		mrrCents: z.number().int().min(0),
+		/** Previsión para el mes siguiente, en céntimos. */
+		nextMonthCents: z.number().int().min(0),
+		/** Del recurrente, lo que está en riesgo por un medio de pago roto. */
+		atRiskCents: z.number().int().min(0),
+		/** Cuántas suscripciones vivas lo están. */
+		atRiskSubscriptions: z.number().int().min(0),
+	})
+	.strict();
 export type ReportsForecast = z.infer<typeof ReportsForecastSchema>;
 
 /**
@@ -97,36 +97,39 @@ export type ReportsForecast = z.infer<typeof ReportsForecastSchema>;
  * anulada, no una deuda. Meterla en el pendiente inflaría lo que parece que te deben.
  */
 export const ReportsCollectionSchema = z
-  .object({
-    /** Emitido (sin borradores ni rectificadas): lo que se ha reclamado de verdad. */
-    invoicedCents: z.number().int().min(0),
-    /** De eso, lo cobrado. */
-    collectedCents: z.number().int().min(0),
-    /** Emitido y aún sin cobrar, dentro de plazo. */
-    outstandingCents: z.number().int().min(0),
-    /** Emitido, sin cobrar y fuera de plazo. */
-    overdueCents: z.number().int().min(0),
-    /** Importe rectificado (anulado). No es deuda. */
-    rectifiedCents: z.number().int().min(0),
-    /** Facturas vencidas (recuento). */
-    overdueInvoices: z.number().int().min(0),
-    /** Porcentaje entero de lo emitido que ya se ha cobrado. */
-    collectedPct: z.number().int().min(0).max(100),
-  })
-  .strict()
-  .superRefine((collection, ctx) => {
-    // La identidad tiene que cerrar: lo emitido es lo cobrado + lo pendiente + lo vencido.
-    // Sin esta comprobación, un backend podría servir cuatro cifras que no suman y la
-    // pantalla las pintaría tan contenta.
-    const sum = collection.collectedCents + collection.outstandingCents + collection.overdueCents;
-    if (sum !== collection.invoicedCents) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['invoicedCents'],
-        message: 'Lo emitido debe ser igual a cobrado + pendiente + vencido.',
-      });
-    }
-  });
+	.object({
+		/** Emitido (sin borradores ni rectificadas): lo que se ha reclamado de verdad. */
+		invoicedCents: z.number().int().min(0),
+		/** De eso, lo cobrado. */
+		collectedCents: z.number().int().min(0),
+		/** Emitido y aún sin cobrar, dentro de plazo. */
+		outstandingCents: z.number().int().min(0),
+		/** Emitido, sin cobrar y fuera de plazo. */
+		overdueCents: z.number().int().min(0),
+		/** Importe rectificado (anulado). No es deuda. */
+		rectifiedCents: z.number().int().min(0),
+		/** Facturas vencidas (recuento). */
+		overdueInvoices: z.number().int().min(0),
+		/** Porcentaje entero de lo emitido que ya se ha cobrado. */
+		collectedPct: z.number().int().min(0).max(100),
+	})
+	.strict()
+	.superRefine((collection, ctx) => {
+		// La identidad tiene que cerrar: lo emitido es lo cobrado + lo pendiente + lo vencido.
+		// Sin esta comprobación, un backend podría servir cuatro cifras que no suman y la
+		// pantalla las pintaría tan contenta.
+		const sum =
+			collection.collectedCents +
+			collection.outstandingCents +
+			collection.overdueCents;
+		if (sum !== collection.invoicedCents) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				path: ["invoicedCents"],
+				message: "Lo emitido debe ser igual a cobrado + pendiente + vencido.",
+			});
+		}
+	});
 export type ReportsCollection = z.infer<typeof ReportsCollectionSchema>;
 
 /**
@@ -139,21 +142,21 @@ export type ReportsCollection = z.infer<typeof ReportsCollectionSchema>;
  * nulo los once restantes.
  */
 export const ReportsServiceSchema = z
-  .object({
-    serviceId: z.string().min(1),
-    name: z.string().min(1),
-    /** Suscripciones vivas del servicio. */
-    liveSubscriptions: z.number().int().min(0),
-    /** Aportación al ingreso recurrente mensual, en céntimos. */
-    mrrCents: z.number().int().min(0),
-    /** Cuota sobre el MRR total, en porcentaje entero. */
-    sharePct: z.number().int().min(0).max(100),
-    /** Ingreso medio por cliente y mes en ese servicio, en céntimos. */
-    avgTicketCents: z.number().int().min(0),
-    /** `true` si el servicio ya no se vende (archivado) pero conserva clientes. */
-    archived: z.boolean(),
-  })
-  .strict();
+	.object({
+		serviceId: z.string().min(1),
+		name: z.string().min(1),
+		/** Suscripciones vivas del servicio. */
+		liveSubscriptions: z.number().int().min(0),
+		/** Aportación al ingreso recurrente mensual, en céntimos. */
+		mrrCents: z.number().int().min(0),
+		/** Cuota sobre el MRR total, en porcentaje entero. */
+		sharePct: z.number().int().min(0).max(100),
+		/** Ingreso medio por cliente y mes en ese servicio, en céntimos. */
+		avgTicketCents: z.number().int().min(0),
+		/** `true` si el servicio ya no se vende (archivado) pero conserva clientes. */
+		archived: z.boolean(),
+	})
+	.strict();
 export type ReportsService = z.infer<typeof ReportsServiceSchema>;
 
 /**
@@ -166,41 +169,41 @@ export type ReportsService = z.infer<typeof ReportsServiceSchema>;
  * que el número quiera decir algo.
  */
 export const ReportsRetentionPointSchema = z
-  .object({
-    month: MonthKey,
-    /** Clientes con los que empezó el mes. */
-    startedWith: z.number().int().min(0),
-    churned: z.number().int().min(0),
-    /** Porcentaje entero retenido. 100 = no se fue nadie. */
-    retentionPct: z.number().int().min(0).max(100),
-  })
-  .strict();
+	.object({
+		month: MonthKey,
+		/** Clientes con los que empezó el mes. */
+		startedWith: z.number().int().min(0),
+		churned: z.number().int().min(0),
+		/** Porcentaje entero retenido. 100 = no se fue nadie. */
+		retentionPct: z.number().int().min(0).max(100),
+	})
+	.strict();
 export type ReportsRetentionPoint = z.infer<typeof ReportsRetentionPointSchema>;
 
 export const BusinessReportsSchema = z
-  .object({
-    currency: z.string().length(3),
-    generatedAtUtc: IsoDateTime,
-    /** Mes en curso (el `partial` de la serie). */
-    month: MonthKey,
-    /** Serie de ingreso + movimiento de cartera. La MISMA que la del Resumen. */
-    revenue: z.array(ReportsRevenuePointSchema),
-    /** Media mensual de los meses CERRADOS, en céntimos. */
-    averageCents: z.number().int().min(0),
-    /** Total facturado en el periodo, en céntimos. */
-    totalCents: z.number().int().min(0),
-    /** Variación del último mes cerrado frente al anterior, en % entero. null si no hay. */
-    deltaPct: z.number().int().nullable(),
-    forecast: ReportsForecastSchema,
-    collection: ReportsCollectionSchema,
-    services: z.array(ReportsServiceSchema),
-    retention: z.array(ReportsRetentionPointSchema),
-  })
-  .strict();
+	.object({
+		currency: z.string().length(3),
+		generatedAtUtc: IsoDateTime,
+		/** Mes en curso (el `partial` de la serie). */
+		month: MonthKey,
+		/** Serie de ingreso + movimiento de cartera. La MISMA que la del Resumen. */
+		revenue: z.array(ReportsRevenuePointSchema),
+		/** Media mensual de los meses CERRADOS, en céntimos. */
+		averageCents: z.number().int().min(0),
+		/** Total facturado en el periodo, en céntimos. */
+		totalCents: z.number().int().min(0),
+		/** Variación del último mes cerrado frente al anterior, en % entero. null si no hay. */
+		deltaPct: z.number().int().nullable(),
+		forecast: ReportsForecastSchema,
+		collection: ReportsCollectionSchema,
+		services: z.array(ReportsServiceSchema),
+		retention: z.array(ReportsRetentionPointSchema),
+	})
+	.strict();
 export type BusinessReports = z.infer<typeof BusinessReportsSchema>;
 
 /** GET business/reports → informe derivado de suscripciones + facturas + clientes. */
 export async function getBusinessReports(): Promise<BusinessReports> {
-  const response = await apiClient.get('business/reports').json();
-  return BusinessReportsSchema.parse(response);
+	const response = await apiClient.get("business/reports").json();
+	return BusinessReportsSchema.parse(response);
 }

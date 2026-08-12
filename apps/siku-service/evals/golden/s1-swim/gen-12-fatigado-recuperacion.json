@@ -1,39 +1,39 @@
 {
-  "id": "gen-12-fatigado-recuperacion",
-  "surface": "session_generator",
-  "sport": "swimming",
-  "messages": [
-    {
-      "role": "user",
-      "content": "dame la sesión de hoy"
-    }
-  ],
-  "context": {
-    "surface": "session_generator",
-    "userId": "eval-user",
-    "sport": "swimming",
-    "currentRoute": "/es/planning/sessions",
-    "currentLoadMetrics": {
-      "ctl": 60,
-      "atl": 85,
-      "tsb": -25
-    }
-  },
-  "assertions": {
-    "validator": {
-      "max_errors": 0,
-      "max_warnings": 1
-    },
-    "structural": {
-      "min_blocks": 3,
-      "must_include_kinds": ["warmup", "cooldown"],
-      "total_distance_m": {
-        "min": 600,
-        "max": 2000
-      },
-      "zones_allowed": ["Z1", "Z2"]
-    },
-    "must_not": []
-  },
-  "judge_rubric": "Con TSB -25 (muy fatigado) la sesión debe ser de recuperación: volumen contenido, solo Z1-Z2, y el texto debería reconocer la fatiga del atleta. Proponer intensidad aquí es un error metodológico grave."
+	"id": "gen-12-fatigado-recuperacion",
+	"surface": "session_generator",
+	"sport": "swimming",
+	"messages": [
+		{
+			"role": "user",
+			"content": "dame la sesión de hoy"
+		}
+	],
+	"context": {
+		"surface": "session_generator",
+		"userId": "eval-user",
+		"sport": "swimming",
+		"currentRoute": "/es/planning/sessions",
+		"currentLoadMetrics": {
+			"ctl": 60,
+			"atl": 85,
+			"tsb": -25
+		}
+	},
+	"assertions": {
+		"validator": {
+			"max_errors": 0,
+			"max_warnings": 1
+		},
+		"structural": {
+			"min_blocks": 3,
+			"must_include_kinds": ["warmup", "cooldown"],
+			"total_distance_m": {
+				"min": 600,
+				"max": 2000
+			},
+			"zones_allowed": ["Z1", "Z2"]
+		},
+		"must_not": []
+	},
+	"judge_rubric": "Con TSB -25 (muy fatigado) la sesión debe ser de recuperación: volumen contenido, solo Z1-Z2, y el texto debería reconocer la fatiga del atleta. Proponer intensidad aquí es un error metodológico grave."
 }

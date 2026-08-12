@@ -1,1 +1,1 @@
-export { trainingResourceHandlers } from './training-resource.handlers';
+export { trainingResourceHandlers } from "./training-resource.handlers";

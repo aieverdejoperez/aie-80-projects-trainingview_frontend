@@ -1,9 +1,9 @@
-import { ServicesContainer } from '@/features/business/services';
+import { ServicesContainer } from "@/features/business/services";
 
 export const metadata = {
-  title: 'Servicios · TrainingView',
+	title: "Servicios · TrainingView",
 };
 
 export default function Page() {
-  return <ServicesContainer />;
+	return <ServicesContainer />;
 }

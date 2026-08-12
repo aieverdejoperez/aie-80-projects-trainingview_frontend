@@ -15,11 +15,15 @@
 //   GET   plan/:planId  → PlanningSchema (árbol completo)
 //   PATCH plan/:planId  → PlanningSchema (guarda la edición del árbol)
 
-import { apiClient } from '@/lib/api/client';
-import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
-import type { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import {
+	SELF,
+	type Subject,
+	subjectSearchParams,
+} from "@/lib/coaching/subject";
+import type { z } from "zod";
 
-import { PlanningSchema } from './_shared';
+import { PlanningSchema } from "./_shared";
 
 // ─── GET plan/:planId ─────────────────────────────────────────────────
 // La respuesta es la planificación COMPLETA con toda su jerarquía anidada.
@@ -31,14 +35,17 @@ export type PlanDetailResponse = z.infer<typeof PlanDetailResponseSchema>;
 // deducirlo del plan, y lo que hace que el mock pueda servir el árbol derivado del
 // atleta en un deep-link. Omitirlo = el plan del usuario autenticado, como siempre.
 export async function getPlanDetail(
-  planId: string,
-  subject: Subject = SELF,
+	planId: string,
+	subject: Subject = SELF,
 ): Promise<PlanDetailResponse> {
-  const searchParams = subjectSearchParams(subject);
-  const response = await apiClient
-    .get(`plan/${planId}`, Object.keys(searchParams).length > 0 ? { searchParams } : undefined)
-    .json();
-  return PlanDetailResponseSchema.parse(response);
+	const searchParams = subjectSearchParams(subject);
+	const response = await apiClient
+		.get(
+			`plan/${planId}`,
+			Object.keys(searchParams).length > 0 ? { searchParams } : undefined,
+		)
+		.json();
+	return PlanDetailResponseSchema.parse(response);
 }
 
 // ─── PATCH plan/:planId ───────────────────────────────────────────────
@@ -48,16 +55,18 @@ export async function getPlanDetail(
 // servidor (`id` viaja en la URL; `updated_at` lo fija el backend; `season_id`
 // es inmutable — un plan no cambia de temporada).
 export const PlanUpdateRequestSchema = PlanningSchema.omit({
-  id: true,
-  updated_at: true,
-  season_id: true,
+	id: true,
+	updated_at: true,
+	season_id: true,
 }).partial();
 export type PlanUpdateRequest = z.infer<typeof PlanUpdateRequestSchema>;
 
 export async function updatePlan(
-  planId: string,
-  body: PlanUpdateRequest,
+	planId: string,
+	body: PlanUpdateRequest,
 ): Promise<PlanDetailResponse> {
-  const response = await apiClient.patch(`plan/${planId}`, { json: body }).json();
-  return PlanDetailResponseSchema.parse(response);
+	const response = await apiClient
+		.patch(`plan/${planId}`, { json: body })
+		.json();
+	return PlanDetailResponseSchema.parse(response);
 }

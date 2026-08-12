@@ -1,34 +1,34 @@
 {
-  "id": "gen-17-piramide",
-  "surface": "session_generator",
-  "sport": "swimming",
-  "messages": [
-    {
-      "role": "user",
-      "content": "una pirámide 50-100-150-200-150-100-50"
-    }
-  ],
-  "context": {
-    "surface": "session_generator",
-    "userId": "eval-user",
-    "sport": "swimming",
-    "currentRoute": "/es/planning/sessions"
-  },
-  "assertions": {
-    "validator": {
-      "max_errors": 0,
-      "max_warnings": 1
-    },
-    "structural": {
-      "min_blocks": 3,
-      "must_include_kinds": ["warmup", "mainset", "cooldown"],
-      "total_distance_m": {
-        "min": 1200,
-        "max": 1800
-      },
-      "zones_allowed": ["Z1", "Z2", "Z3"]
-    },
-    "must_not": []
-  },
-  "judge_rubric": "Pirámide exacta 50-100-150-200-150-100-50 (800m) como serie principal, con las siete repeticiones diferenciadas y descansos coherentes con la distancia de cada tramo."
+	"id": "gen-17-piramide",
+	"surface": "session_generator",
+	"sport": "swimming",
+	"messages": [
+		{
+			"role": "user",
+			"content": "una pirámide 50-100-150-200-150-100-50"
+		}
+	],
+	"context": {
+		"surface": "session_generator",
+		"userId": "eval-user",
+		"sport": "swimming",
+		"currentRoute": "/es/planning/sessions"
+	},
+	"assertions": {
+		"validator": {
+			"max_errors": 0,
+			"max_warnings": 1
+		},
+		"structural": {
+			"min_blocks": 3,
+			"must_include_kinds": ["warmup", "mainset", "cooldown"],
+			"total_distance_m": {
+				"min": 1200,
+				"max": 1800
+			},
+			"zones_allowed": ["Z1", "Z2", "Z3"]
+		},
+		"must_not": []
+	},
+	"judge_rubric": "Pirámide exacta 50-100-150-200-150-100-50 (800m) como serie principal, con las siete repeticiones diferenciadas y descansos coherentes con la distancia de cada tramo."
 }

@@ -1,3 +1,3 @@
 // Barrel — handlers MSW del feature account.
 
-export { accountHandlers } from './handlers';
+export { accountHandlers } from "./handlers";

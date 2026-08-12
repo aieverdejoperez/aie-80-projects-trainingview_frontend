@@ -50,6 +50,6 @@ describe("calendar activity identity", () => {
 			resolveNeutral,
 		);
 		expect(chip.startAtUtc).toBe("2026-07-06T00:00:00Z");
-		expect(chip.status).toBe("draft");
+		expect(chip.status).toBe("planned");
 	});
 });

@@ -1,25 +1,25 @@
 {
-  "protocols": [
-    {
-      "id": "ftp-20min",
-      "name": "Test FTP 20 min",
-      "sport": "cycling",
-      "description": "Esfuerzo máximo sostenido de 20 minutos; FTP = 95% de la potencia media.",
-      "durationMin": 45
-    },
-    {
-      "id": "ftp-ramp",
-      "name": "Test rampa incremental",
-      "sport": "cycling",
-      "description": "Rampa de potencia hasta el agotamiento; estima FTP desde el último minuto.",
-      "durationMin": 30
-    },
-    {
-      "id": "threshold-run-30min",
-      "name": "Test umbral running 30 min",
-      "sport": "running",
-      "description": "30 minutos a ritmo máximo sostenible; FC umbral = media de los últimos 20 minutos.",
-      "durationMin": 40
-    }
-  ]
+	"protocols": [
+		{
+			"id": "ftp-20min",
+			"name": "Test FTP 20 min",
+			"sport": "cycling",
+			"description": "Esfuerzo máximo sostenido de 20 minutos; FTP = 95% de la potencia media.",
+			"durationMin": 45
+		},
+		{
+			"id": "ftp-ramp",
+			"name": "Test rampa incremental",
+			"sport": "cycling",
+			"description": "Rampa de potencia hasta el agotamiento; estima FTP desde el último minuto.",
+			"durationMin": 30
+		},
+		{
+			"id": "threshold-run-30min",
+			"name": "Test umbral running 30 min",
+			"sport": "running",
+			"description": "30 minutos a ritmo máximo sostenible; FC umbral = media de los últimos 20 minutos.",
+			"durationMin": 40
+		}
+	]
 }

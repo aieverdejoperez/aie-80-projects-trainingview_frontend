@@ -1,34 +1,34 @@
 {
-  "id": "gen-14-tecnica-braza",
-  "surface": "session_generator",
-  "sport": "swimming",
-  "messages": [
-    {
-      "role": "user",
-      "content": "técnica de braza, 8x50 con descanso amplio"
-    }
-  ],
-  "context": {
-    "surface": "session_generator",
-    "userId": "eval-user",
-    "sport": "swimming",
-    "currentRoute": "/es/planning/sessions"
-  },
-  "assertions": {
-    "validator": {
-      "max_errors": 0,
-      "max_warnings": 1
-    },
-    "structural": {
-      "min_blocks": 3,
-      "must_include_kinds": ["warmup", "mainset", "cooldown"],
-      "total_distance_m": {
-        "min": 800,
-        "max": 1500
-      },
-      "zones_allowed": ["Z1", "Z2"]
-    },
-    "must_not": []
-  },
-  "judge_rubric": "Serie principal de 8x50 de técnica de braza (Bra, tipo Tec) con descanso amplio (≥30 segundos), intensidad baja — la técnica no se trabaja fatigado."
+	"id": "gen-14-tecnica-braza",
+	"surface": "session_generator",
+	"sport": "swimming",
+	"messages": [
+		{
+			"role": "user",
+			"content": "técnica de braza, 8x50 con descanso amplio"
+		}
+	],
+	"context": {
+		"surface": "session_generator",
+		"userId": "eval-user",
+		"sport": "swimming",
+		"currentRoute": "/es/planning/sessions"
+	},
+	"assertions": {
+		"validator": {
+			"max_errors": 0,
+			"max_warnings": 1
+		},
+		"structural": {
+			"min_blocks": 3,
+			"must_include_kinds": ["warmup", "mainset", "cooldown"],
+			"total_distance_m": {
+				"min": 800,
+				"max": 1500
+			},
+			"zones_allowed": ["Z1", "Z2"]
+		},
+		"must_not": []
+	},
+	"judge_rubric": "Serie principal de 8x50 de técnica de braza (Bra, tipo Tec) con descanso amplio (≥30 segundos), intensidad baja — la técnica no se trabaja fatigado."
 }

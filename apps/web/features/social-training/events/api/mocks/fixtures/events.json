@@ -1,53 +1,53 @@
 {
-  "events": [
-    {
-      "id": "evt-marato-bcn",
-      "name": "Marató Barcelona 2026",
-      "sport": "running",
-      "startAtUtc": "2026-11-08T07:30:00+00:00",
-      "location": "Avinguda Maria Cristina, Barcelona",
-      "attendeeCount": 1820,
-      "attending": false,
-      "type": "race"
-    },
-    {
-      "id": "evt-long-run-sunday",
-      "name": "Rodaje largo dominical",
-      "sport": "running",
-      "startAtUtc": "2026-06-14T07:00:00+00:00",
-      "location": "Parc de la Ciutadella",
-      "attendeeCount": 34,
-      "attending": true,
-      "type": "group_session"
-    },
-    {
-      "id": "evt-trail-clinic",
-      "name": "Clínica de técnica en bajadas",
-      "sport": "trail",
-      "startAtUtc": "2026-06-21T08:00:00+00:00",
-      "location": "Vallvidrera",
-      "attendeeCount": 18,
-      "attending": false,
-      "type": "clinic"
-    },
-    {
-      "id": "evt-virtual-pacing",
-      "name": "Webinar: estrategia de ritmo",
-      "sport": "triathlon",
-      "startAtUtc": "2026-06-18T18:00:00+00:00",
-      "attendeeCount": 210,
-      "attending": true,
-      "type": "clinic"
-    },
-    {
-      "id": "evt-cycle-club-ride",
-      "name": "Salida de club al Tibidabo",
-      "sport": "cycling",
-      "startAtUtc": "2026-06-15T08:30:00+00:00",
-      "location": "Plaça de Catalunya",
-      "attendeeCount": 27,
-      "attending": false,
-      "type": "group_session"
-    }
-  ]
+	"events": [
+		{
+			"id": "evt-marato-bcn",
+			"name": "Marató Barcelona 2026",
+			"sport": "running",
+			"startAtUtc": "2026-11-08T07:30:00+00:00",
+			"location": "Avinguda Maria Cristina, Barcelona",
+			"attendeeCount": 1820,
+			"attending": false,
+			"type": "race"
+		},
+		{
+			"id": "evt-long-run-sunday",
+			"name": "Rodaje largo dominical",
+			"sport": "running",
+			"startAtUtc": "2026-06-14T07:00:00+00:00",
+			"location": "Parc de la Ciutadella",
+			"attendeeCount": 34,
+			"attending": true,
+			"type": "group_session"
+		},
+		{
+			"id": "evt-trail-clinic",
+			"name": "Clínica de técnica en bajadas",
+			"sport": "trail",
+			"startAtUtc": "2026-06-21T08:00:00+00:00",
+			"location": "Vallvidrera",
+			"attendeeCount": 18,
+			"attending": false,
+			"type": "clinic"
+		},
+		{
+			"id": "evt-virtual-pacing",
+			"name": "Webinar: estrategia de ritmo",
+			"sport": "triathlon",
+			"startAtUtc": "2026-06-18T18:00:00+00:00",
+			"attendeeCount": 210,
+			"attending": true,
+			"type": "clinic"
+		},
+		{
+			"id": "evt-cycle-club-ride",
+			"name": "Salida de club al Tibidabo",
+			"sport": "cycling",
+			"startAtUtc": "2026-06-15T08:30:00+00:00",
+			"location": "Plaça de Catalunya",
+			"attendeeCount": 27,
+			"attending": false,
+			"type": "group_session"
+		}
+	]
 }

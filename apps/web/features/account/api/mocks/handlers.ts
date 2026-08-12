@@ -4,29 +4,31 @@
 // Cubre todos los endpoints declarados en features/account/api/contracts/.
 // Stateful en memoria por sesión (el cliente verá el cambio reflejado tras un PATCH).
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { ROUTES } from '@/lib/routes/gen';
-import { http, HttpResponse } from 'msw';
-import type { ProfileExtras, UserProfileView } from '../contracts';
-import integrationsFx from './fixtures/integrations.json';
-import notificationsFx from './fixtures/notifications.json';
-import preferencesFx from './fixtures/preferences.json';
-import privacyFx from './fixtures/privacy.json';
-import profileExtrasFx from './fixtures/profile-extras.json';
-import publicProfileFx from './fixtures/public-profile.json';
-import securityEventsFx from './fixtures/security-events.json';
-import sessionsFx from './fixtures/sessions.json';
-import subscriptionFx from './fixtures/subscription.json';
-import userProfileFx from './fixtures/user-profile.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { ROUTES } from "@/lib/routes/gen";
+import { http, HttpResponse } from "msw";
+import type { ProfileExtras, UserProfileView } from "../contracts";
+import integrationsFx from "./fixtures/integrations.json";
+import notificationsFx from "./fixtures/notifications.json";
+import preferencesFx from "./fixtures/preferences.json";
+import privacyFx from "./fixtures/privacy.json";
+import profileExtrasFx from "./fixtures/profile-extras.json";
+import publicProfileFx from "./fixtures/public-profile.json";
+import securityEventsFx from "./fixtures/security-events.json";
+import sessionsFx from "./fixtures/sessions.json";
+import subscriptionFx from "./fixtures/subscription.json";
+import userProfileFx from "./fixtures/user-profile.json";
 
 const API = getApiBaseUrl();
 
 // Los fixtures llevan claves meta `_mock_id` / `_contract` para trazabilidad. Los
 // contratos Zod ahora son `.strict()` → hay que quitarlas antes de responder, o
 // el parse del cliente fallaría con "unrecognized key".
-function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mock_id' | '_contract'> {
-  const { _mock_id, _contract, ...rest } = obj;
-  return rest;
+function stripMeta<T extends Record<string, unknown>>(
+	obj: T,
+): Omit<T, "_mock_id" | "_contract"> {
+	const { _mock_id, _contract, ...rest } = obj;
+	return rest;
 }
 
 // ── State stateful en memoria ─────────────────────────────────────────────
@@ -43,30 +45,36 @@ let profileState: ProfileState = JSON.parse(JSON.stringify(userProfileFx));
 // en UserProfileView → viven en GET /users/me/profile-extras hasta TV-705.
 let extrasState: ProfileExtras = JSON.parse(JSON.stringify(profileExtrasFx));
 // email vive en auth/me (no en UserProfileView); para el label otpauth del 2FA basta el dev user.
-const ACCOUNT_EMAIL = 'marti.verdejo@trainingview.es';
+const ACCOUNT_EMAIL = "marti.verdejo@trainingview.es";
 let sessionsState: SessionsState = JSON.parse(JSON.stringify(sessionsFx));
 let privacyState: PrivacyState = JSON.parse(JSON.stringify(privacyFx));
 let notifState: NotifState = JSON.parse(JSON.stringify(notificationsFx));
-let integrationsState: IntegrationsState = JSON.parse(JSON.stringify(integrationsFx));
-let subscriptionState: SubscriptionState = JSON.parse(JSON.stringify(subscriptionFx));
-let preferencesState: PreferencesState = JSON.parse(JSON.stringify(preferencesFx));
+let integrationsState: IntegrationsState = JSON.parse(
+	JSON.stringify(integrationsFx),
+);
+let subscriptionState: SubscriptionState = JSON.parse(
+	JSON.stringify(subscriptionFx),
+);
+let preferencesState: PreferencesState = JSON.parse(
+	JSON.stringify(preferencesFx),
+);
 
 // 2FA enrollment in-flight
 let pendingEnrollmentId: string | null = null;
 
 // Data export request
 let dataExportState: {
-  status: 'idle' | 'pending' | 'ready' | 'expired';
-  requested_at: string | null;
-  ready_at: string | null;
-  expires_at: string | null;
-  download_url: string | null;
+	status: "idle" | "pending" | "ready" | "expired";
+	requested_at: string | null;
+	ready_at: string | null;
+	expires_at: string | null;
+	download_url: string | null;
 } = {
-  status: 'idle',
-  requested_at: null,
-  ready_at: null,
-  expires_at: null,
-  download_url: null,
+	status: "idle",
+	requested_at: null,
+	ready_at: null,
+	expires_at: null,
+	download_url: null,
 };
 
 // Merge stateful del perfil, compartido por PUT (verbo real del contrato) y PATCH
@@ -75,338 +83,408 @@ let dataExportState: {
 // ValidationProblem con las claves en NOMBRE DE PROPIEDAD C#. Reproducirlo aquí evita
 // que el mock acepte payloads que el backend real rechaza (nombre vacío, dataURL).
 //   backend/src/Apps/AppApi/Endpoints/UserProfile/UserProfileEndpoints.cs
-function validateProfilePut(body: Record<string, unknown>): Record<string, string[]> | null {
-  const errors: Record<string, string[]> = {};
-  const requiredText: Array<[string, string]> = [
-    ['first_name', 'FirstName'],
-    ['last_name', 'LastName'],
-    ['time_zone', 'TimeZone'],
-  ];
-  for (const [key, member] of requiredText) {
-    if (key in body && !String(body[key] ?? '').trim()) {
-      errors[member] = ['The field is required.'];
-    }
-  }
-  const avatarUrl = body.avatar_url;
-  if (typeof avatarUrl === 'string' && !/^https?:\/\//i.test(avatarUrl)) {
-    errors.AvatarUrl = ['The AvatarUrl field is not a valid fully-qualified http URL.'];
-  }
-  return Object.keys(errors).length > 0 ? errors : null;
+function validateProfilePut(
+	body: Record<string, unknown>,
+): Record<string, string[]> | null {
+	const errors: Record<string, string[]> = {};
+	const requiredText: Array<[string, string]> = [
+		["first_name", "FirstName"],
+		["last_name", "LastName"],
+		["time_zone", "TimeZone"],
+	];
+	for (const [key, member] of requiredText) {
+		if (key in body && !String(body[key] ?? "").trim()) {
+			errors[member] = ["The field is required."];
+		}
+	}
+	const avatarUrl = body.avatar_url;
+	if (typeof avatarUrl === "string" && !/^https?:\/\//i.test(avatarUrl)) {
+		errors.AvatarUrl = [
+			"The AvatarUrl field is not a valid fully-qualified http URL.",
+		];
+	}
+	return Object.keys(errors).length > 0 ? errors : null;
 }
 
 async function mergeProfileUpdate({ request }: { request: Request }) {
-  const body = (await request.json()) as Record<string, unknown>;
-  const validationErrors = validateProfilePut(body);
-  if (validationErrors) {
-    return HttpResponse.json(
-      {
-        type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
-        title: 'One or more validation errors occurred.',
-        status: 400,
-        errors: validationErrors,
-      },
-      { status: 400 },
-    );
-  }
-  // Campos del backend (UserProfileView)
-  profileState = {
-    ...profileState,
-    firstName: (body.first_name as string) ?? profileState.firstName,
-    lastName: (body.last_name as string) ?? profileState.lastName,
-    birthDate: (body.birthdate as string) ?? profileState.birthDate,
-    phone: body.phone !== undefined ? (body.phone as string | null) : profileState.phone,
-    // El DTO del PUT usa time_zone (snake_case C#); el shape FE previo usa timezone.
-    timeZone: (body.time_zone as string) ?? (body.timezone as string) ?? profileState.timeZone,
-    avatarUrl:
-      body.avatar_url !== undefined ? (body.avatar_url as string | null) : profileState.avatarUrl,
-  };
-  // Campos FE-first (profile-extras), pendientes de BE (TV-705)
-  extrasState = {
-    ...extrasState,
-    handle: (body.handle as string) ?? extrasState.handle,
-    bio: (body.bio as string) ?? extrasState.bio,
-    city: (body.city as string) ?? extrasState.city,
-    country: body.country !== undefined ? (body.country as string | null) : extrasState.country,
-    locale: (body.locale as string) ?? extrasState.locale,
-  };
-  return HttpResponse.json(profileState);
+	const body = (await request.json()) as Record<string, unknown>;
+	const validationErrors = validateProfilePut(body);
+	if (validationErrors) {
+		return HttpResponse.json(
+			{
+				type: "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+				title: "One or more validation errors occurred.",
+				status: 400,
+				errors: validationErrors,
+			},
+			{ status: 400 },
+		);
+	}
+	// Campos del backend (UserProfileView)
+	profileState = {
+		...profileState,
+		firstName: (body.first_name as string) ?? profileState.firstName,
+		lastName: (body.last_name as string) ?? profileState.lastName,
+		birthDate: (body.birthdate as string) ?? profileState.birthDate,
+		phone:
+			body.phone !== undefined
+				? (body.phone as string | null)
+				: profileState.phone,
+		// El DTO del PUT usa time_zone (snake_case C#); el shape FE previo usa timezone.
+		timeZone:
+			(body.time_zone as string) ??
+			(body.timezone as string) ??
+			profileState.timeZone,
+		avatarUrl:
+			body.avatar_url !== undefined
+				? (body.avatar_url as string | null)
+				: profileState.avatarUrl,
+	};
+	// Campos FE-first (profile-extras), pendientes de BE (TV-705)
+	extrasState = {
+		...extrasState,
+		handle: (body.handle as string) ?? extrasState.handle,
+		bio: (body.bio as string) ?? extrasState.bio,
+		city: (body.city as string) ?? extrasState.city,
+		country:
+			body.country !== undefined
+				? (body.country as string | null)
+				: extrasState.country,
+		locale: (body.locale as string) ?? extrasState.locale,
+	};
+	return HttpResponse.json(profileState);
 }
 
 export const accountHandlers = [
-  // ─── API-GET-users-handle-availability ─────────────────────────────────
-  http.get(`${API}/users/handle-availability`, ({ request }) => {
-    const url = new URL(request.url);
-    const handle = (url.searchParams.get('handle') ?? '').toLowerCase();
-    if (!/^[a-z0-9_-]{3,30}$/.test(handle)) {
-      return HttpResponse.json({ handle, available: false, suggestions: [] });
-    }
-    const taken = ['marti', 'admin', 'pedro', 'carles', 'siku', 'training', 'trainingview'];
-    const isTaken = taken.includes(handle);
-    if (!isTaken) {
-      return HttpResponse.json({ handle, available: true, suggestions: [] });
-    }
-    return HttpResponse.json({
-      handle,
-      available: false,
-      suggestions: [
-        `${handle}-tv`,
-        `${handle}_${Math.floor(Math.random() * 99) + 1}`,
-        `${handle}.es`,
-      ],
-    });
-  }),
+	// ─── API-GET-users-handle-availability ─────────────────────────────────
+	http.get(`${API}/users/handle-availability`, ({ request }) => {
+		const url = new URL(request.url);
+		const handle = (url.searchParams.get("handle") ?? "").toLowerCase();
+		if (!/^[a-z0-9_-]{3,30}$/.test(handle)) {
+			return HttpResponse.json({ handle, available: false, suggestions: [] });
+		}
+		const taken = [
+			"marti",
+			"admin",
+			"pedro",
+			"carles",
+			"siku",
+			"training",
+			"trainingview",
+		];
+		const isTaken = taken.includes(handle);
+		if (!isTaken) {
+			return HttpResponse.json({ handle, available: true, suggestions: [] });
+		}
+		return HttpResponse.json({
+			handle,
+			available: false,
+			suggestions: [
+				`${handle}-tv`,
+				`${handle}_${Math.floor(Math.random() * 99) + 1}`,
+				`${handle}.es`,
+			],
+		});
+	}),
 
-  // ─── GET/PUT/PATCH users/me/profile — strict UserProfileView (camelCase) ──
-  // El contrato real escribe con PUT (updateUserProfile → apiClient.put); el PATCH
-  // se conserva por compatibilidad. Misma lógica de merge en ambos verbos: acepta
-  // el DTO snake_case del PUT (time_zone) y el shape FE previo (timezone).
-  http.get(`${API}/users/me/profile`, () => HttpResponse.json(profileState)),
-  http.put(`${API}/users/me/profile`, mergeProfileUpdate),
-  http.patch(`${API}/users/me/profile`, mergeProfileUpdate),
-  // ─── GET users/me/profile-extras (FE-first, TV-705) ─────────────────────
-  http.get(`${API}/users/me/profile-extras`, () => HttpResponse.json(extrasState)),
+	// ─── GET/PUT/PATCH users/me/profile — strict UserProfileView (camelCase) ──
+	// El contrato real escribe con PUT (updateUserProfile → apiClient.put); el PATCH
+	// se conserva por compatibilidad. Misma lógica de merge en ambos verbos: acepta
+	// el DTO snake_case del PUT (time_zone) y el shape FE previo (timezone).
+	http.get(`${API}/users/me/profile`, () => HttpResponse.json(profileState)),
+	http.put(`${API}/users/me/profile`, mergeProfileUpdate),
+	http.patch(`${API}/users/me/profile`, mergeProfileUpdate),
+	// ─── GET users/me/profile-extras (FE-first, TV-705) ─────────────────────
+	http.get(`${API}/users/me/profile-extras`, () =>
+		HttpResponse.json(extrasState),
+	),
 
-  // ─── API-POST-auth-change-password ─────────────────────────────────────
-  http.post(`${API}/auth/change-password`, async ({ request }) => {
-    const body = (await request.json()) as {
-      current_password?: string;
-      new_password?: string;
-    };
-    if (!body?.current_password || !body?.new_password) {
-      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 400 });
-    }
-    if (body.current_password === 'wrong') {
-      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
-    }
-    if (body.new_password.length < 8) {
-      return HttpResponse.json({ error: 'password_invalid' }, { status: 400 });
-    }
-    return HttpResponse.json({ ok: true, sessionsInvalidated: 2 });
-  }),
+	// ─── API-POST-auth-change-password ─────────────────────────────────────
+	http.post(`${API}/auth/change-password`, async ({ request }) => {
+		const body = (await request.json()) as {
+			current_password?: string;
+			new_password?: string;
+		};
+		if (!body?.current_password || !body?.new_password) {
+			return HttpResponse.json(
+				{ error: "invalid_credentials" },
+				{ status: 400 },
+			);
+		}
+		if (body.current_password === "wrong") {
+			return HttpResponse.json(
+				{ error: "invalid_credentials" },
+				{ status: 401 },
+			);
+		}
+		if (body.new_password.length < 8) {
+			return HttpResponse.json({ error: "password_invalid" }, { status: 400 });
+		}
+		return HttpResponse.json({ ok: true, sessionsInvalidated: 2 });
+	}),
 
-  // ─── 2FA Enrollment / Management ───────────────────────────────────────
-  http.get(`${API}/auth/2fa/status`, () =>
-    HttpResponse.json({
-      status: extrasState.two_factor_enabled
-        ? 'enabled'
-        : pendingEnrollmentId
-          ? 'pending'
-          : 'disabled',
-      isEnabled: extrasState.two_factor_enabled,
-      enabledAt: extrasState.two_factor_enabled ? new Date().toISOString() : null,
-      enrollmentExpiresAt: pendingEnrollmentId
-        ? new Date(Date.now() + 5 * 60 * 1000).toISOString()
-        : null,
-    }),
-  ),
+	// ─── 2FA Enrollment / Management ───────────────────────────────────────
+	http.get(`${API}/auth/2fa/status`, () =>
+		HttpResponse.json({
+			status: extrasState.two_factor_enabled
+				? "enabled"
+				: pendingEnrollmentId
+					? "pending"
+					: "disabled",
+			isEnabled: extrasState.two_factor_enabled,
+			enabledAt: extrasState.two_factor_enabled
+				? new Date().toISOString()
+				: null,
+			enrollmentExpiresAt: pendingEnrollmentId
+				? new Date(Date.now() + 5 * 60 * 1000).toISOString()
+				: null,
+		}),
+	),
 
-  http.post(`${API}/auth/2fa/enroll/start`, () => {
-    pendingEnrollmentId = `enroll_${Date.now().toString(36)}`;
-    const secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-    const issuer = 'TrainingView';
-    const account = ACCOUNT_EMAIL;
-    const uri = `otpauth://totp/${encodeURIComponent(`${issuer}:${account}`)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
-    // QR generado client-side en el componente. Aquí devolvemos un placeholder data-url
-    // pequeño (1x1 transparente) que el componente sustituye con su renderer real.
-    const transparentPx =
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
-    return HttpResponse.json({
-      enrollment_id: pendingEnrollmentId,
-      qr_code_data_url: transparentPx,
-      secret,
-      uri,
-    });
-  }),
+	http.post(`${API}/auth/2fa/enroll/start`, () => {
+		pendingEnrollmentId = `enroll_${Date.now().toString(36)}`;
+		const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+		const issuer = "TrainingView";
+		const account = ACCOUNT_EMAIL;
+		const uri = `otpauth://totp/${encodeURIComponent(`${issuer}:${account}`)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
+		// QR generado client-side en el componente. Aquí devolvemos un placeholder data-url
+		// pequeño (1x1 transparente) que el componente sustituye con su renderer real.
+		const transparentPx =
+			"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=";
+		return HttpResponse.json({
+			enrollment_id: pendingEnrollmentId,
+			qr_code_data_url: transparentPx,
+			secret,
+			uri,
+		});
+	}),
 
-  http.post(`${API}/auth/2fa/enroll/verify`, async ({ request }) => {
-    const body = (await request.json()) as {
-      enrollment_id?: string;
-      code?: string;
-    };
-    if (!body?.enrollment_id || body.enrollment_id !== pendingEnrollmentId) {
-      return HttpResponse.json({ error: 'invalid_token' }, { status: 400 });
-    }
-    if (!body?.code || body.code === '000000') {
-      return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
-    }
-    extrasState = { ...extrasState, two_factor_enabled: true };
-    pendingEnrollmentId = null;
-    const recovery_codes = Array.from({ length: 10 }).map(() =>
-      Math.random().toString(36).substring(2, 12).padEnd(10, '0').toUpperCase().slice(0, 10),
-    );
-    return HttpResponse.json({ enrolled: true, recovery_codes });
-  }),
+	http.post(`${API}/auth/2fa/enroll/verify`, async ({ request }) => {
+		const body = (await request.json()) as {
+			enrollment_id?: string;
+			code?: string;
+		};
+		if (!body?.enrollment_id || body.enrollment_id !== pendingEnrollmentId) {
+			return HttpResponse.json({ error: "invalid_token" }, { status: 400 });
+		}
+		if (!body?.code || body.code === "000000") {
+			return HttpResponse.json({ error: "invalid_code" }, { status: 400 });
+		}
+		extrasState = { ...extrasState, two_factor_enabled: true };
+		pendingEnrollmentId = null;
+		const recovery_codes = Array.from({ length: 10 }).map(() =>
+			Math.random()
+				.toString(36)
+				.substring(2, 12)
+				.padEnd(10, "0")
+				.toUpperCase()
+				.slice(0, 10),
+		);
+		return HttpResponse.json({ enrolled: true, recovery_codes });
+	}),
 
-  http.post(`${API}/auth/2fa/disable`, async ({ request }) => {
-    const body = (await request.json()) as {
-      current_password?: string;
-      totp_code?: string;
-    };
-    if (!body?.current_password || body.current_password === 'wrong') {
-      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
-    }
-    if (!body?.totp_code || body.totp_code === '000000') {
-      return HttpResponse.json({ error: 'invalid_code' }, { status: 400 });
-    }
-    extrasState = { ...extrasState, two_factor_enabled: false };
-    return HttpResponse.json({ ok: true });
-  }),
+	http.post(`${API}/auth/2fa/disable`, async ({ request }) => {
+		const body = (await request.json()) as {
+			current_password?: string;
+			totp_code?: string;
+		};
+		if (!body?.current_password || body.current_password === "wrong") {
+			return HttpResponse.json(
+				{ error: "invalid_credentials" },
+				{ status: 401 },
+			);
+		}
+		if (!body?.totp_code || body.totp_code === "000000") {
+			return HttpResponse.json({ error: "invalid_code" }, { status: 400 });
+		}
+		extrasState = { ...extrasState, two_factor_enabled: false };
+		return HttpResponse.json({ ok: true });
+	}),
 
-  http.post(`${API}/auth/2fa/regenerate-recovery`, () => {
-    const recovery_codes = Array.from({ length: 10 }).map(() =>
-      Math.random().toString(36).substring(2, 12).padEnd(10, '0').toUpperCase().slice(0, 10),
-    );
-    return HttpResponse.json({ enrolled: true, recovery_codes });
-  }),
+	http.post(`${API}/auth/2fa/regenerate-recovery`, () => {
+		const recovery_codes = Array.from({ length: 10 }).map(() =>
+			Math.random()
+				.toString(36)
+				.substring(2, 12)
+				.padEnd(10, "0")
+				.toUpperCase()
+				.slice(0, 10),
+		);
+		return HttpResponse.json({ enrolled: true, recovery_codes });
+	}),
 
-  // ─── Sessions activas ──────────────────────────────────────────────────
-  http.get(`${API}/auth/sessions`, () => HttpResponse.json(stripMeta(sessionsState))),
-  http.delete(`${API}/auth/sessions/:id`, ({ params }) => {
-    const id = String(params.id);
-    sessionsState = {
-      ...sessionsState,
-      sessions: sessionsState.sessions.filter((s) => s.id !== id),
-    };
-    return HttpResponse.json({ ok: true });
-  }),
-  http.post(`${API}/auth/sessions/revoke-others`, () => {
-    const before = sessionsState.sessions.length;
-    sessionsState = {
-      ...sessionsState,
-      sessions: sessionsState.sessions.filter((s) => s.is_current),
-    };
-    return HttpResponse.json({
-      ok: true,
-      revoked: before - sessionsState.sessions.length,
-    });
-  }),
+	// ─── Sessions activas ──────────────────────────────────────────────────
+	http.get(`${API}/auth/sessions`, () =>
+		HttpResponse.json(stripMeta(sessionsState)),
+	),
+	http.delete(`${API}/auth/sessions/:id`, ({ params }) => {
+		const id = String(params.id);
+		sessionsState = {
+			...sessionsState,
+			sessions: sessionsState.sessions.filter((s) => s.id !== id),
+		};
+		return HttpResponse.json({ ok: true });
+	}),
+	http.post(`${API}/auth/sessions/revoke-others`, () => {
+		const before = sessionsState.sessions.length;
+		sessionsState = {
+			...sessionsState,
+			sessions: sessionsState.sessions.filter((s) => s.is_current),
+		};
+		return HttpResponse.json({
+			ok: true,
+			revoked: before - sessionsState.sessions.length,
+		});
+	}),
 
-  // ─── Security events ──────────────────────────────────────────────────
-  http.get(`${API}/auth/security-events`, () => HttpResponse.json(stripMeta(securityEventsFx))),
+	// ─── Security events ──────────────────────────────────────────────────
+	http.get(`${API}/auth/security-events`, () =>
+		HttpResponse.json(stripMeta(securityEventsFx)),
+	),
 
-  // ─── Privacidad ───────────────────────────────────────────────────────
-  http.get(`${API}/users/me/privacy`, () => HttpResponse.json(stripMeta(privacyState))),
-  http.patch(`${API}/users/me/privacy`, async ({ request }) => {
-    const body = (await request.json()) as Partial<PrivacyState>;
-    privacyState = { ...privacyState, ...body };
-    return HttpResponse.json(stripMeta(privacyState));
-  }),
+	// ─── Privacidad ───────────────────────────────────────────────────────
+	http.get(`${API}/users/me/privacy`, () =>
+		HttpResponse.json(stripMeta(privacyState)),
+	),
+	http.patch(`${API}/users/me/privacy`, async ({ request }) => {
+		const body = (await request.json()) as Partial<PrivacyState>;
+		privacyState = { ...privacyState, ...body };
+		return HttpResponse.json(stripMeta(privacyState));
+	}),
 
-  // ─── Data export (RGPD Art.20) ────────────────────────────────────────
-  http.get(`${API}/users/me/data-export`, () => HttpResponse.json(dataExportState)),
-  http.post(`${API}/users/me/data-export`, () => {
-    dataExportState = {
-      status: 'pending',
-      requested_at: new Date().toISOString(),
-      ready_at: null,
-      expires_at: null,
-      download_url: null,
-    };
-    return HttpResponse.json(dataExportState);
-  }),
+	// ─── Data export (RGPD Art.20) ────────────────────────────────────────
+	http.get(`${API}/users/me/data-export`, () =>
+		HttpResponse.json(dataExportState),
+	),
+	http.post(`${API}/users/me/data-export`, () => {
+		dataExportState = {
+			status: "pending",
+			requested_at: new Date().toISOString(),
+			ready_at: null,
+			expires_at: null,
+			download_url: null,
+		};
+		return HttpResponse.json(dataExportState);
+	}),
 
-  // ─── Delete account ───────────────────────────────────────────────────
-  http.post(`${API}/users/me/delete`, async ({ request }) => {
-    const body = (await request.json()) as {
-      current_password?: string;
-      confirmation?: string;
-    };
-    if (!body?.current_password || body.current_password === 'wrong') {
-      return HttpResponse.json({ error: 'invalid_credentials' }, { status: 401 });
-    }
-    if (body.confirmation !== 'ELIMINAR') {
-      return HttpResponse.json({ error: 'invalid_confirmation' }, { status: 400 });
-    }
-    return HttpResponse.json({
-      ok: true,
-      effective_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    });
-  }),
+	// ─── Delete account ───────────────────────────────────────────────────
+	http.post(`${API}/users/me/delete`, async ({ request }) => {
+		const body = (await request.json()) as {
+			current_password?: string;
+			confirmation?: string;
+		};
+		if (!body?.current_password || body.current_password === "wrong") {
+			return HttpResponse.json(
+				{ error: "invalid_credentials" },
+				{ status: 401 },
+			);
+		}
+		if (body.confirmation !== "ELIMINAR") {
+			return HttpResponse.json(
+				{ error: "invalid_confirmation" },
+				{ status: 400 },
+			);
+		}
+		return HttpResponse.json({
+			ok: true,
+			effective_at: new Date(
+				Date.now() + 30 * 24 * 60 * 60 * 1000,
+			).toISOString(),
+		});
+	}),
 
-  // ─── Notificaciones ───────────────────────────────────────────────────
-  http.get(`${API}/users/me/notifications`, () => HttpResponse.json(stripMeta(notifState))),
-  http.patch(`${API}/users/me/notifications`, async ({ request }) => {
-    const body = (await request.json()) as Partial<NotifState>;
-    notifState = { ...notifState, ...body };
-    return HttpResponse.json(stripMeta(notifState));
-  }),
+	// ─── Notificaciones ───────────────────────────────────────────────────
+	http.get(`${API}/users/me/notifications`, () =>
+		HttpResponse.json(stripMeta(notifState)),
+	),
+	http.patch(`${API}/users/me/notifications`, async ({ request }) => {
+		const body = (await request.json()) as Partial<NotifState>;
+		notifState = { ...notifState, ...body };
+		return HttpResponse.json(stripMeta(notifState));
+	}),
 
-  // ─── Integraciones ────────────────────────────────────────────────────
-  http.get(`${API}/users/me/integrations`, () => HttpResponse.json(stripMeta(integrationsState))),
-  http.delete(`${API}/users/me/integrations/:provider`, ({ params }) => {
-    const provider = String(params.provider);
-    integrationsState = {
-      ...integrationsState,
-      integrations: integrationsState.integrations.map((i) =>
-        i.provider === provider
-          ? {
-              ...i,
-              connected: false,
-              connected_at: null,
-              last_sync_at: null,
-              scopes: [],
-            }
-          : i,
-      ),
-    };
-    return HttpResponse.json({ ok: true });
-  }),
-  http.post(`${API}/users/me/integrations/oauth-start`, async ({ request }) => {
-    const body = (await request.json()) as { provider?: string };
-    const provider = body?.provider ?? 'garmin';
-    return HttpResponse.json({
-      redirect_url: `${ROUTES.app.settings.integrations()}?connected=${provider}`,
-      state: `mock-${provider}-${Date.now().toString(36)}`,
-    });
-  }),
+	// ─── Integraciones ────────────────────────────────────────────────────
+	http.get(`${API}/users/me/integrations`, () =>
+		HttpResponse.json(stripMeta(integrationsState)),
+	),
+	http.delete(`${API}/users/me/integrations/:provider`, ({ params }) => {
+		const provider = String(params.provider);
+		integrationsState = {
+			...integrationsState,
+			integrations: integrationsState.integrations.map((i) =>
+				i.provider === provider
+					? {
+							...i,
+							connected: false,
+							connected_at: null,
+							last_sync_at: null,
+							scopes: [],
+						}
+					: i,
+			),
+		};
+		return HttpResponse.json({ ok: true });
+	}),
+	http.post(`${API}/users/me/integrations/oauth-start`, async ({ request }) => {
+		const body = (await request.json()) as { provider?: string };
+		const provider = body?.provider ?? "garmin";
+		return HttpResponse.json({
+			redirect_url: `${ROUTES.app.settings.integrations()}?connected=${provider}`,
+			state: `mock-${provider}-${Date.now().toString(36)}`,
+		});
+	}),
 
-  // ─── Suscripción ──────────────────────────────────────────────────────
-  http.get(`${API}/users/me/subscription`, () => HttpResponse.json(stripMeta(subscriptionState))),
-  http.post(`${API}/users/me/subscription/pause`, () => {
-    subscriptionState = {
-      ...subscriptionState,
-      subscription: { ...subscriptionState.subscription, status: 'paused' },
-    };
-    return HttpResponse.json(subscriptionState.subscription);
-  }),
-  http.post(`${API}/users/me/subscription/cancel`, () => {
-    subscriptionState = {
-      ...subscriptionState,
-      subscription: {
-        ...subscriptionState.subscription,
-        cancel_at_period_end: true,
-      },
-    };
-    return HttpResponse.json(subscriptionState.subscription);
-  }),
+	// ─── Suscripción ──────────────────────────────────────────────────────
+	http.get(`${API}/users/me/subscription`, () =>
+		HttpResponse.json(stripMeta(subscriptionState)),
+	),
+	http.post(`${API}/users/me/subscription/pause`, () => {
+		subscriptionState = {
+			...subscriptionState,
+			subscription: { ...subscriptionState.subscription, status: "paused" },
+		};
+		return HttpResponse.json(subscriptionState.subscription);
+	}),
+	http.post(`${API}/users/me/subscription/cancel`, () => {
+		subscriptionState = {
+			...subscriptionState,
+			subscription: {
+				...subscriptionState.subscription,
+				cancel_at_period_end: true,
+			},
+		};
+		return HttpResponse.json(subscriptionState.subscription);
+	}),
 
-  // ─── Preferencias ─────────────────────────────────────────────────────
-  http.get(`${API}/users/me/preferences`, () => HttpResponse.json(stripMeta(preferencesState))),
-  http.patch(`${API}/users/me/preferences`, async ({ request }) => {
-    const body = (await request.json()) as Partial<PreferencesState>;
-    preferencesState = { ...preferencesState, ...body };
-    return HttpResponse.json(stripMeta(preferencesState));
-  }),
+	// ─── Preferencias ─────────────────────────────────────────────────────
+	http.get(`${API}/users/me/preferences`, () =>
+		HttpResponse.json(stripMeta(preferencesState)),
+	),
+	http.patch(`${API}/users/me/preferences`, async ({ request }) => {
+		const body = (await request.json()) as Partial<PreferencesState>;
+		preferencesState = { ...preferencesState, ...body };
+		return HttpResponse.json(stripMeta(preferencesState));
+	}),
 
-  // ─── Perfil público (R17 — /perfil/[handle]) ──────────────────────────
-  http.get(`${API}/users/by-handle/:handle`, ({ params }) => {
-    const handle = String(params.handle);
-    const isSelf = handle === extrasState.handle;
-    return HttpResponse.json({
-      ...stripMeta(publicProfileFx),
-      handle,
-      display_name: isSelf
-        ? `${profileState.firstName} ${profileState.lastName}`.trim()
-        : publicProfileFx.display_name,
-      bio: isSelf ? extrasState.bio : publicProfileFx.bio,
-      avatar_url: isSelf ? profileState.avatarUrl : publicProfileFx.avatar_url,
-      is_self: isSelf,
-    });
-  }),
-  http.post(`${API}/users/by-handle/:handle/follow`, () =>
-    HttpResponse.json({ ok: true, following: true }),
-  ),
-  http.post(`${API}/users/by-handle/:handle/unfollow`, () =>
-    HttpResponse.json({ ok: true, following: false }),
-  ),
+	// ─── Perfil público (R17 — /perfil/[handle]) ──────────────────────────
+	http.get(`${API}/users/by-handle/:handle`, ({ params }) => {
+		const handle = String(params.handle);
+		const isSelf = handle === extrasState.handle;
+		return HttpResponse.json({
+			...stripMeta(publicProfileFx),
+			handle,
+			display_name: isSelf
+				? `${profileState.firstName} ${profileState.lastName}`.trim()
+				: publicProfileFx.display_name,
+			bio: isSelf ? extrasState.bio : publicProfileFx.bio,
+			avatar_url: isSelf ? profileState.avatarUrl : publicProfileFx.avatar_url,
+			is_self: isSelf,
+		});
+	}),
+	http.post(`${API}/users/by-handle/:handle/follow`, () =>
+		HttpResponse.json({ ok: true, following: true }),
+	),
+	http.post(`${API}/users/by-handle/:handle/unfollow`, () =>
+		HttpResponse.json({ ok: true, following: false }),
+	),
 ];

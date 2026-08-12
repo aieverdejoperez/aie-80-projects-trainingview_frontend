@@ -1,47 +1,47 @@
 {
-  "_mock_id": "MOCK-users-me-integrations",
-  "integrations": [
-    {
-      "provider": "garmin",
-      "connected": true,
-      "connected_at": "2026-04-22T10:18:00.000Z",
-      "last_sync_at": "2026-05-05T07:32:00.000Z",
-      "scopes": ["activities:read", "wellness:read", "fit_files:read"]
-    },
-    {
-      "provider": "strava",
-      "connected": false,
-      "connected_at": null,
-      "last_sync_at": null,
-      "scopes": []
-    },
-    {
-      "provider": "apple_health",
-      "connected": false,
-      "connected_at": null,
-      "last_sync_at": null,
-      "scopes": []
-    },
-    {
-      "provider": "google_fit",
-      "connected": false,
-      "connected_at": null,
-      "last_sync_at": null,
-      "scopes": []
-    },
-    {
-      "provider": "polar",
-      "connected": false,
-      "connected_at": null,
-      "last_sync_at": null,
-      "scopes": []
-    },
-    {
-      "provider": "wahoo",
-      "connected": false,
-      "connected_at": null,
-      "last_sync_at": null,
-      "scopes": []
-    }
-  ]
+	"_mock_id": "MOCK-users-me-integrations",
+	"integrations": [
+		{
+			"provider": "garmin",
+			"connected": true,
+			"connected_at": "2026-04-22T10:18:00.000Z",
+			"last_sync_at": "2026-05-05T07:32:00.000Z",
+			"scopes": ["activities:read", "wellness:read", "fit_files:read"]
+		},
+		{
+			"provider": "strava",
+			"connected": false,
+			"connected_at": null,
+			"last_sync_at": null,
+			"scopes": []
+		},
+		{
+			"provider": "apple_health",
+			"connected": false,
+			"connected_at": null,
+			"last_sync_at": null,
+			"scopes": []
+		},
+		{
+			"provider": "google_fit",
+			"connected": false,
+			"connected_at": null,
+			"last_sync_at": null,
+			"scopes": []
+		},
+		{
+			"provider": "polar",
+			"connected": false,
+			"connected_at": null,
+			"last_sync_at": null,
+			"scopes": []
+		},
+		{
+			"provider": "wahoo",
+			"connected": false,
+			"connected_at": null,
+			"last_sync_at": null,
+			"scopes": []
+		}
+	]
 }

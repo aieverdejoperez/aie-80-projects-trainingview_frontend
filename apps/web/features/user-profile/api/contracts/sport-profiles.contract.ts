@@ -24,40 +24,40 @@
 // su schema entero solo para tirarlo sería ruido. Los elementos de `sports` sí van
 // `.strict()`: son la parte que este contrato afirma conocer.
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { normalizeApiError } from '@/lib/api/api-error';
-import { apiClient } from '@/lib/api/client';
+import { normalizeApiError } from "@/lib/api/api-error";
+import { apiClient } from "@/lib/api/client";
 
 /** Espejo 1:1 de `UserSportProfile` (record C#, serializado camelCase). */
 export const UserSportProfileSchema = z
-  .object({
-    sportProfileId: z.string().uuid(),
-    sportId: z.number().int(),
-    /** Código del catálogo: 'running', 'cycling', 'swimming'… */
-    sportCode: z.string().min(1),
-    isPrimary: z.boolean(),
-    level: z.string().nullable(),
-    weeklySessionsTarget: z.number().int().nullable(),
-    preferredSessionDurationMin: z.number().int().nullable(),
-    primaryGoal: z.string().nullable(),
-    experienceYears: z.number().int().nullable(),
-  })
-  .strict();
+	.object({
+		sportProfileId: z.string().uuid(),
+		sportId: z.number().int(),
+		/** Código del catálogo: 'running', 'cycling', 'swimming'… */
+		sportCode: z.string().min(1),
+		isPrimary: z.boolean(),
+		level: z.string().nullable(),
+		weeklySessionsTarget: z.number().int().nullable(),
+		preferredSessionDurationMin: z.number().int().nullable(),
+		primaryGoal: z.string().nullable(),
+		experienceYears: z.number().int().nullable(),
+	})
+	.strict();
 export type UserSportProfile = z.infer<typeof UserSportProfileSchema>;
 
 const SportProfilesEnvelopeSchema = z.object({
-  sports: z.array(UserSportProfileSchema),
+	sports: z.array(UserSportProfileSchema),
 });
 
 /** GET /users/me/profile → solo la lista de perfiles deportivos. */
 export async function getUserSportProfiles(): Promise<UserSportProfile[]> {
-  try {
-    const response = await apiClient.get('users/me/profile').json();
-    return SportProfilesEnvelopeSchema.parse(response).sports;
-  } catch (error) {
-    throw await normalizeApiError(error);
-  }
+	try {
+		const response = await apiClient.get("users/me/profile").json();
+		return SportProfilesEnvelopeSchema.parse(response).sports;
+	} catch (error) {
+		throw await normalizeApiError(error);
+	}
 }
 
 /**
@@ -65,7 +65,7 @@ export async function getUserSportProfiles(): Promise<UserSportProfile[]> {
  * Devuelve `null` con lista vacía (usuario sin deportes → no hay zonas que editar).
  */
 export function pickDefaultSportProfile(
-  sports: readonly UserSportProfile[],
+	sports: readonly UserSportProfile[],
 ): UserSportProfile | null {
-  return sports.find((sport) => sport.isPrimary) ?? sports[0] ?? null;
+	return sports.find((sport) => sport.isPrimary) ?? sports[0] ?? null;
 }

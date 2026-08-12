@@ -1,99 +1,99 @@
 {
-  "case_id": "gen-08-sprints-z5",
-  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-  "text": "Sesión de velocidad de 1600m: calentamiento progresivo, 8x25 a tope con descanso amplio y técnica suave entre medias.",
-  "tool_calls": ["session.generate"],
-  "blocks": [
-    {
-      "id": "gen08-wu",
-      "kind": "warmup",
-      "label": "Calentamiento",
-      "distance_m": 600,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "gen08-wu-n27",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "400m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        },
-        {
-          "id": "gen08-wu-n28",
-          "level": 1,
-          "kind": "exercise",
-          "multiplier": "4x",
-          "volume": "50m",
-          "exerciseType": "Prog",
-          "zone": "Z2",
-          "rest": {
-            "mode": "d",
-            "value": "15''"
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen08-ms",
-      "kind": "mainset",
-      "label": "Sprints",
-      "distance_m": 200,
-      "intensity": "Z5",
-      "nodes": [
-        {
-          "id": "gen08-ms-n29",
-          "level": 1,
-          "kind": "exercise",
-          "multiplier": "8x",
-          "volume": "25m",
-          "exerciseType": "Sprint",
-          "zone": "Z5",
-          "rest": {
-            "mode": "d",
-            "value": "45''"
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen08-tec",
-      "kind": "block",
-      "label": "Técnica entre esfuerzos",
-      "distance_m": 400,
-      "intensity": "Z2",
-      "nodes": [
-        {
-          "id": "gen08-tec-n30",
-          "level": 1,
-          "kind": "exercise",
-          "multiplier": "8x",
-          "volume": "50m",
-          "exerciseType": "Tec",
-          "zone": "Z2",
-          "rest": {
-            "mode": "d",
-            "value": "15''"
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen08-cd",
-      "kind": "cooldown",
-      "label": "Vuelta a la calma",
-      "distance_m": 400,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "gen08-cd-n31",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "400m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        }
-      ]
-    }
-  ]
+	"case_id": "gen-08-sprints-z5",
+	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+	"text": "Sesión de velocidad de 1600m: calentamiento progresivo, 8x25 a tope con descanso amplio y técnica suave entre medias.",
+	"tool_calls": ["session.generate"],
+	"blocks": [
+		{
+			"id": "gen08-wu",
+			"kind": "warmup",
+			"label": "Calentamiento",
+			"distance_m": 600,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "gen08-wu-n27",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "400m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				},
+				{
+					"id": "gen08-wu-n28",
+					"level": 1,
+					"kind": "exercise",
+					"multiplier": "4x",
+					"volume": "50m",
+					"exerciseType": "Prog",
+					"zone": "Z2",
+					"rest": {
+						"mode": "d",
+						"value": "15''"
+					}
+				}
+			]
+		},
+		{
+			"id": "gen08-ms",
+			"kind": "mainset",
+			"label": "Sprints",
+			"distance_m": 200,
+			"intensity": "Z5",
+			"nodes": [
+				{
+					"id": "gen08-ms-n29",
+					"level": 1,
+					"kind": "exercise",
+					"multiplier": "8x",
+					"volume": "25m",
+					"exerciseType": "Sprint",
+					"zone": "Z5",
+					"rest": {
+						"mode": "d",
+						"value": "45''"
+					}
+				}
+			]
+		},
+		{
+			"id": "gen08-tec",
+			"kind": "block",
+			"label": "Técnica entre esfuerzos",
+			"distance_m": 400,
+			"intensity": "Z2",
+			"nodes": [
+				{
+					"id": "gen08-tec-n30",
+					"level": 1,
+					"kind": "exercise",
+					"multiplier": "8x",
+					"volume": "50m",
+					"exerciseType": "Tec",
+					"zone": "Z2",
+					"rest": {
+						"mode": "d",
+						"value": "15''"
+					}
+				}
+			]
+		},
+		{
+			"id": "gen08-cd",
+			"kind": "cooldown",
+			"label": "Vuelta a la calma",
+			"distance_m": 400,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "gen08-cd-n31",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "400m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				}
+			]
+		}
+	]
 }

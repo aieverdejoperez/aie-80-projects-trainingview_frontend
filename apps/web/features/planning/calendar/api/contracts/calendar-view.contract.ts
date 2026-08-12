@@ -42,67 +42,71 @@
 // clave de más o un nombre distinto revientan el parse, que es exactamente lo que queremos
 // para enterarnos del drift en el primer render y no en producción.
 
-import { apiClient } from '@/lib/api/client';
-import { SELF, type Subject, subjectSearchParams } from '@/lib/coaching/subject';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import {
+	SELF,
+	type Subject,
+	subjectSearchParams,
+} from "@/lib/coaching/subject";
+import { z } from "zod";
 
 const CalendarSessionPlanZoneSchema = z
-  .object({
-    zone: z.string(),
-    minutes: z.number().int().nullable(),
-    distanceKm: z.number().nullable(),
-  })
-  .strict();
+	.object({
+		zone: z.string(),
+		minutes: z.number().int().nullable(),
+		distanceKm: z.number().nullable(),
+	})
+	.strict();
 
 export const CalendarSessionPlanSnapshotSchema = z
-  .object({
-    sportDisciplineId: z.string().uuid(),
-    name: z.string().nullable(),
-    type: z.string(),
-    durationMinutes: z.number().int().min(0),
-    intensity: z.string(),
-    description: z.string(),
-    category: z.string().nullable(),
-    distanceKm: z.number().nullable(),
-    zones: z.array(CalendarSessionPlanZoneSchema).nullable(),
-  })
-  .strict();
+	.object({
+		sportDisciplineId: z.string().uuid(),
+		name: z.string().nullable(),
+		type: z.string(),
+		durationMinutes: z.number().int().min(0),
+		intensity: z.string(),
+		description: z.string(),
+		category: z.string().nullable(),
+		distanceKm: z.number().nullable(),
+		zones: z.array(CalendarSessionPlanZoneSchema).nullable(),
+	})
+	.strict();
 
 export const CalendarEventSchema = z
-  .object({
-    eventId: z.string().uuid(),
-    userId: z.string().uuid(),
-    /** Temporada del evento. Clave de la agrupación por temporada (sustituye a calendarId). */
-    seasonId: z.string().nullable(),
-    /** Disciplina deportiva del evento. Hoy solo el id: no hay catálogo cableado en el FE. */
-    sportDisciplineId: z.string().uuid(),
-    /** Sesión PLANIFICADA de la que nace el evento (si viene del plan). */
-    sessionPlanId: z.string().uuid().nullable(),
-    /** Sesión concreta ya materializada. */
-    sessionId: z.string().uuid().nullable(),
-    /** Resultado de la sesión (si ya se ejecutó y se registró). */
-    sessionResultId: z.string().uuid().nullable(),
-    /** Módulo origen del evento (p.ej. "TrainingSession"). */
-    sourceModule: z.string(),
-    /** Tipo de evento (p.ej. "ActivityScheduled"). */
-    eventType: z.string(),
-    /** True si el evento tiene hueco en el calendario; false = vive en el plan sin programar. */
-    scheduled: z.boolean(),
-    /** Instante de inicio en UTC. Null mientras el evento no está programado (F2, F3). */
-    startAtUtc: z.string().nullable(),
-    /** Instante de fin en UTC. Null mientras el evento no está programado (F2, F3). */
-    endAtUtc: z.string().nullable(),
-    /** Día del evento (F3: formato no validado a propósito). */
-    date: z.string().nullable(),
-    /** Duración del evento en minutos. */
-    durationMin: z.number().int(),
-    /** Título del evento; nullable (serializado siempre, no omitido). */
-    title: z.string().nullable(),
-    /** Estado del evento, string libre en el DTO (F4). */
-    status: z.string(),
-    sessionPlan: CalendarSessionPlanSnapshotSchema.nullable().optional(),
-  })
-  .strict();
+	.object({
+		eventId: z.string().uuid(),
+		userId: z.string().uuid(),
+		/** Temporada del evento. Clave de la agrupación por temporada (sustituye a calendarId). */
+		seasonId: z.string().nullable(),
+		/** Disciplina deportiva del evento. Hoy solo el id: no hay catálogo cableado en el FE. */
+		sportDisciplineId: z.string().uuid(),
+		/** Sesión PLANIFICADA de la que nace el evento (si viene del plan). */
+		sessionPlanId: z.string().uuid().nullable(),
+		/** Sesión concreta ya materializada. */
+		sessionId: z.string().uuid().nullable(),
+		/** Resultado de la sesión (si ya se ejecutó y se registró). */
+		sessionResultId: z.string().uuid().nullable(),
+		/** Módulo origen del evento (p.ej. "TrainingSession"). */
+		sourceModule: z.string(),
+		/** Tipo de evento (p.ej. "ActivityScheduled"). */
+		eventType: z.string(),
+		/** True si el evento tiene hueco en el calendario; false = vive en el plan sin programar. */
+		scheduled: z.boolean(),
+		/** Instante de inicio en UTC. Null mientras el evento no está programado (F2, F3). */
+		startAtUtc: z.string().nullable(),
+		/** Instante de fin en UTC. Null mientras el evento no está programado (F2, F3). */
+		endAtUtc: z.string().nullable(),
+		/** Día del evento (F3: formato no validado a propósito). */
+		date: z.string().nullable(),
+		/** Duración del evento en minutos. */
+		durationMin: z.number().int(),
+		/** Título del evento; nullable (serializado siempre, no omitido). */
+		title: z.string().nullable(),
+		/** Estado del evento, string libre en el DTO (F4). */
+		status: z.string(),
+		sessionPlan: CalendarSessionPlanSnapshotSchema.nullable().optional(),
+	})
+	.strict();
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
 
 /** La respuesta es un array directo de cabeceras de evento. */
@@ -114,46 +118,51 @@ export type CalendarViewResponse = z.infer<typeof CalendarViewResponseSchema>;
  * server-side y son OPCIONALES (omitirlos = sin filtrar por ese eje).
  */
 export interface CalendarViewRequest {
-  /** Inicio del rango, ISO 8601 en UTC. */
-  fromUtc: string;
-  /** Fin del rango, ISO 8601 en UTC. */
-  toUtc: string;
-  /** Solo eventos de esta temporada. */
-  seasonId?: string;
-  /** Solo eventos de esta planificación. */
-  planificationId?: string;
-  /** True = solo eventos con sesión planificada asociada; false = solo los que no la tienen. */
-  hasSessionPlan?: boolean;
-  /**
-   * DE QUIÉN son los eventos (`lib/coaching/subject.ts`). Omitirlo o pasar `self`
-   * pide los del usuario autenticado, que es lo que este endpoint ha hecho siempre:
-   * el scope de `GET /activities/calendar` es el usuario y así se queda para el
-   * atleta. `athlete`/`group` añaden `athleteId`/`groupId` y el filtro es
-   * server-side, como el resto — traerse la temporada entera del entrenador para
-   * filtrarla en cliente sería descargar 24 calendarios para pintar uno.
-   */
-  subject?: Subject;
+	/** Inicio del rango, ISO 8601 en UTC. */
+	fromUtc: string;
+	/** Fin del rango, ISO 8601 en UTC. */
+	toUtc: string;
+	/** Solo eventos de esta temporada. */
+	seasonId?: string;
+	/** Solo eventos de esta planificación. */
+	planificationId?: string;
+	/** True = solo eventos con sesión planificada asociada; false = solo los que no la tienen. */
+	hasSessionPlan?: boolean;
+	/**
+	 * DE QUIÉN son los eventos (`lib/coaching/subject.ts`). Omitirlo o pasar `self`
+	 * pide los del usuario autenticado, que es lo que este endpoint ha hecho siempre:
+	 * el scope de `GET /activities/calendar` es el usuario y así se queda para el
+	 * atleta. `athlete`/`group` añaden `athleteId`/`groupId` y el filtro es
+	 * server-side, como el resto — traerse la temporada entera del entrenador para
+	 * filtrarla en cliente sería descargar 24 calendarios para pintar uno.
+	 */
+	subject?: Subject;
 }
 
 /** Construye los searchParams omitiendo los filtros no informados (nunca manda `undefined`). */
-export function toCalendarSearchParams(params: CalendarViewRequest): Record<string, string> {
-  const search: Record<string, string> = {
-    fromUtc: params.fromUtc,
-    toUtc: params.toUtc,
-  };
-  if (params.seasonId) search.seasonId = params.seasonId;
-  if (params.planificationId) search.planificationId = params.planificationId;
-  if (params.hasSessionPlan !== undefined) search.hasSessionPlan = String(params.hasSessionPlan);
-  // `self` no aporta ninguna clave: la petición queda byte a byte como antes.
-  Object.assign(search, subjectSearchParams(params.subject ?? SELF));
-  return search;
+export function toCalendarSearchParams(
+	params: CalendarViewRequest,
+): Record<string, string> {
+	const search: Record<string, string> = {
+		fromUtc: params.fromUtc,
+		toUtc: params.toUtc,
+	};
+	if (params.seasonId) search.seasonId = params.seasonId;
+	if (params.planificationId) search.planificationId = params.planificationId;
+	if (params.hasSessionPlan !== undefined)
+		search.hasSessionPlan = String(params.hasSessionPlan);
+	// `self` no aporta ninguna clave: la petición queda byte a byte como antes.
+	Object.assign(search, subjectSearchParams(params.subject ?? SELF));
+	return search;
 }
 
-export async function getCalendarView(params: CalendarViewRequest): Promise<CalendarViewResponse> {
-  const response = await apiClient
-    .get('activities/calendar', {
-      searchParams: toCalendarSearchParams(params),
-    })
-    .json();
-  return CalendarViewResponseSchema.parse(response);
+export async function getCalendarView(
+	params: CalendarViewRequest,
+): Promise<CalendarViewResponse> {
+	const response = await apiClient
+		.get("activities/calendar", {
+			searchParams: toCalendarSearchParams(params),
+		})
+		.json();
+	return CalendarViewResponseSchema.parse(response);
 }

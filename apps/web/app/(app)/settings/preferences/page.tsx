@@ -1,9 +1,9 @@
-import { PreferencesContainer } from '@/features/account';
+import { PreferencesContainer } from "@/features/account";
 
 export const metadata = {
-  title: 'Preferencias · TrainingView',
+	title: "Preferencias · TrainingView",
 };
 
 export default function Page() {
-  return <PreferencesContainer />;
+	return <PreferencesContainer />;
 }

@@ -4,66 +4,64 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const GetApiV1IntegrationsResponse = zod.object({
-  "integrations": zod.array(zod.object({
-  "available": zod.boolean().optional(),
-  "connected": zod.boolean().optional(),
-  "connectedAt": zod.string().nullish(),
-  "lastSyncAt": zod.string().nullish(),
-  "provider": zod.string().nullish(),
-  "scopes": zod.array(zod.string()).nullish()
-})).nullish()
-})
+	integrations: zod
+		.array(
+			zod.object({
+				available: zod.boolean().optional(),
+				connected: zod.boolean().optional(),
+				connectedAt: zod.string().nullish(),
+				lastSyncAt: zod.string().nullish(),
+				provider: zod.string().nullish(),
+				scopes: zod.array(zod.string()).nullish(),
+			}),
+		)
+		.nullish(),
+});
 
 export const DeleteApiV1IntegrationsProviderParams = zod.object({
-  "provider": zod.string()
-})
+	provider: zod.string(),
+});
 
 export const DeleteApiV1IntegrationsProviderResponse = zod.object({
-  "available": zod.boolean().optional(),
-  "connected": zod.boolean().optional(),
-  "connectedAt": zod.string().nullish(),
-  "lastSyncAt": zod.string().nullish(),
-  "provider": zod.string().nullish(),
-  "scopes": zod.array(zod.string()).nullish()
-})
+	available: zod.boolean().optional(),
+	connected: zod.boolean().optional(),
+	connectedAt: zod.string().nullish(),
+	lastSyncAt: zod.string().nullish(),
+	provider: zod.string().nullish(),
+	scopes: zod.array(zod.string()).nullish(),
+});
 
 export const GetApiV1IntegrationsProviderAuthUrlParams = zod.object({
-  "provider": zod.string()
-})
+	provider: zod.string(),
+});
 
 export const GetApiV1IntegrationsProviderAuthUrlQueryParams = zod.object({
-  "redirectUri": zod.string()
-})
+	redirectUri: zod.string(),
+});
 
 export const GetApiV1IntegrationsProviderAuthUrlResponse = zod.object({
-  "state": zod.string().nullish(),
-  "url": zod.string().nullish()
-})
+	state: zod.string().nullish(),
+	url: zod.string().nullish(),
+});
 
 export const PostApiV1IntegrationsProviderLinkParams = zod.object({
-  "provider": zod.string()
-})
-
-
-
-
+	provider: zod.string(),
+});
 
 export const PostApiV1IntegrationsProviderLinkBody = zod.object({
-  "code": zod.string().min(1),
-  "scope": zod.string().nullish(),
-  "state": zod.string().min(1)
-})
+	code: zod.string().min(1),
+	scope: zod.string().nullish(),
+	state: zod.string().min(1),
+});
 
 export const PostApiV1IntegrationsProviderLinkResponse = zod.object({
-  "available": zod.boolean().optional(),
-  "connected": zod.boolean().optional(),
-  "connectedAt": zod.string().nullish(),
-  "lastSyncAt": zod.string().nullish(),
-  "provider": zod.string().nullish(),
-  "scopes": zod.array(zod.string()).nullish()
-})
-
+	available: zod.boolean().optional(),
+	connected: zod.boolean().optional(),
+	connectedAt: zod.string().nullish(),
+	lastSyncAt: zod.string().nullish(),
+	provider: zod.string().nullish(),
+	scopes: zod.array(zod.string()).nullish(),
+});

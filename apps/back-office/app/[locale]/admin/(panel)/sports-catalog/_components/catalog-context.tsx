@@ -6,6 +6,7 @@ import {
 	type ExerciseVariant,
 	type Factor,
 	type FactorCategory,
+	type IntensityProfile,
 	type Metric,
 	type MetricUnitDefinition,
 	type Sport,
@@ -14,11 +15,10 @@ import {
 	fetchExercises,
 	fetchFactorCategories,
 	fetchFactors,
+	fetchIntensityProfiles,
 	fetchMetricUnitDefinitions,
 	fetchMetrics,
 	fetchSports,
-	type IntensityProfile,
-	fetchIntensityProfiles,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
 import {
 	type ReactNode,
@@ -115,7 +115,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 	);
 	const factors = useCatalogList<Factor>(fetchFactors);
 	const categories = useCatalogList<FactorCategory>(fetchFactorCategories);
-	const intensityProfiles = useCatalogList<IntensityProfile>(fetchIntensityProfiles);
+	const intensityProfiles = useCatalogList<IntensityProfile>(
+		fetchIntensityProfiles,
+	);
 
 	const modals = useCatalogModals();
 

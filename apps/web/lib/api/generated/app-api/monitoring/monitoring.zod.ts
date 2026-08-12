@@ -4,50 +4,48 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const DeleteApiV1MonitoringLivePinParams = zod.object({
-  "pin": zod.string()
-})
+	pin: zod.string(),
+});
 
-export const DeleteApiV1MonitoringLivePinResponse = zod.unknown()
+export const DeleteApiV1MonitoringLivePinResponse = zod.unknown();
 
 export const GetApiV1MonitoringLivePinParams = zod.object({
-  "pin": zod.string()
-})
+	pin: zod.string(),
+});
 
 export const GetApiV1MonitoringLivePinResponse = zod.object({
-  "cadence": zod.number().optional(),
-  "elapsedSeconds": zod.number().int().optional(),
-  "heartRate": zod.number().optional(),
-  "intervalIndex": zod.number().int().optional(),
-  "isPaused": zod.boolean().optional(),
-  "isRunning": zod.boolean().optional(),
-  "power": zod.number().optional(),
-  "progress": zod.number().optional(),
-  "smO2": zod.number().optional(),
-  "targetPower": zod.number().optional(),
-  "thb": zod.number().optional()
-})
+	cadence: zod.number().optional(),
+	elapsedSeconds: zod.number().int().optional(),
+	heartRate: zod.number().optional(),
+	intervalIndex: zod.number().int().optional(),
+	isPaused: zod.boolean().optional(),
+	isRunning: zod.boolean().optional(),
+	power: zod.number().optional(),
+	progress: zod.number().optional(),
+	smO2: zod.number().optional(),
+	targetPower: zod.number().optional(),
+	thb: zod.number().optional(),
+});
 
 export const PostApiV1MonitoringLivePinTelemetryParams = zod.object({
-  "pin": zod.string()
-})
+	pin: zod.string(),
+});
 
 export const PostApiV1MonitoringLivePinTelemetryBody = zod.object({
-  "cadence": zod.number().optional(),
-  "elapsedSeconds": zod.number().int().optional(),
-  "heartRate": zod.number().optional(),
-  "intervalIndex": zod.number().int().optional(),
-  "isPaused": zod.boolean().optional(),
-  "isRunning": zod.boolean().optional(),
-  "power": zod.number().optional(),
-  "progress": zod.number().optional(),
-  "smO2": zod.number().optional(),
-  "targetPower": zod.number().optional(),
-  "thb": zod.number().optional()
-})
+	cadence: zod.number().optional(),
+	elapsedSeconds: zod.number().int().optional(),
+	heartRate: zod.number().optional(),
+	intervalIndex: zod.number().int().optional(),
+	isPaused: zod.boolean().optional(),
+	isRunning: zod.boolean().optional(),
+	power: zod.number().optional(),
+	progress: zod.number().optional(),
+	smO2: zod.number().optional(),
+	targetPower: zod.number().optional(),
+	thb: zod.number().optional(),
+});
 
-export const PostApiV1MonitoringLivePinTelemetryResponse = zod.unknown()
-
+export const PostApiV1MonitoringLivePinTelemetryResponse = zod.unknown();

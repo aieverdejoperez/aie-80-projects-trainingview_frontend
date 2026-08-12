@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Hooks TanStack Query de «QUÉ HA HECHO ESTE MIEMBRO DEL EQUIPO».
 //
@@ -21,13 +21,13 @@
 // regla de los hooks, y deja a cada panel su propio cargando / error / reintentar: que
 // se caiga el registro de uno no puede vaciar el de los otros cuatro.
 
-import { useQueries } from '@tanstack/react-query';
+import { useQueries } from "@tanstack/react-query";
 
 import {
-  type TeamMemberActivityResponse,
-  type TeamMemberChange,
-  getTeamMemberActivity,
-} from '../contracts/member-activity.contract';
+	type TeamMemberActivityResponse,
+	type TeamMemberChange,
+	getTeamMemberActivity,
+} from "../contracts/member-activity.contract";
 
 /**
  * Lo que cabe en un desplegable sin convertirlo en una auditoría. La pregunta que se
@@ -36,29 +36,41 @@ import {
 export const TEAM_MEMBER_ACTIVITY_LIMIT = 20;
 
 /** Prefijo PROPIO: ver arriba por qué no cuelga de `MY_TEAM_QUERY_KEY`. */
-export const TEAM_MEMBER_ACTIVITY_QUERY_KEY = ['planning', 'team-member-activity'] as const;
+export const TEAM_MEMBER_ACTIVITY_QUERY_KEY = [
+	"planning",
+	"team-member-activity",
+] as const;
 
 /**
  * La temporada forma parte de la identidad de la caché: lo que alguien hizo en la
  * temporada de triatlón no es lo que hizo en la de fuerza.
  */
-export function teamMemberActivityQueryKey(memberId: string, seasonSlug = '', limit = 0) {
-  return [...TEAM_MEMBER_ACTIVITY_QUERY_KEY, memberId, seasonSlug, limit] as const;
+export function teamMemberActivityQueryKey(
+	memberId: string,
+	seasonSlug = "",
+	limit = 0,
+) {
+	return [
+		...TEAM_MEMBER_ACTIVITY_QUERY_KEY,
+		memberId,
+		seasonSlug,
+		limit,
+	] as const;
 }
 
 /** Lo que necesita un panel para pintarse: el dato Y en qué estado está pedirlo. */
 export interface TeamMemberActivityState {
-  entries: TeamMemberChange[];
-  hasMore: boolean;
-  loading: boolean;
-  error: boolean;
+	entries: TeamMemberChange[];
+	hasMore: boolean;
+	loading: boolean;
+	error: boolean;
 }
 
 export interface TeamMemberActivityQueries {
-  /** Sólo lleva a los miembros pedidos: quien no está desplegado no está aquí. */
-  byMember: ReadonlyMap<string, TeamMemberActivityState>;
-  /** Vuelve a pedir el registro de UNO. Lo usa el botón de reintentar de su panel. */
-  retry: (memberId: string) => void;
+	/** Sólo lleva a los miembros pedidos: quien no está desplegado no está aquí. */
+	byMember: ReadonlyMap<string, TeamMemberActivityState>;
+	/** Vuelve a pedir el registro de UNO. Lo usa el botón de reintentar de su panel. */
+	retry: (memberId: string) => void;
 }
 
 /**
@@ -66,37 +78,41 @@ export interface TeamMemberActivityQueries {
  * petición, que es lo que tiene que pasar al entrar en la pantalla.
  */
 export function useTeamMemberActivityQueries(
-  memberIds: readonly string[],
-  seasonSlug = '',
+	memberIds: readonly string[],
+	seasonSlug = "",
 ): TeamMemberActivityQueries {
-  const results = useQueries({
-    queries: memberIds.map((memberId) => ({
-      queryKey: teamMemberActivityQueryKey(memberId, seasonSlug, TEAM_MEMBER_ACTIVITY_LIMIT),
-      queryFn: (): Promise<TeamMemberActivityResponse> =>
-        getTeamMemberActivity(memberId, {
-          seasonSlug: seasonSlug || undefined,
-          limit: TEAM_MEMBER_ACTIVITY_LIMIT,
-        }),
-      staleTime: 60 * 1000,
-    })),
-  });
+	const results = useQueries({
+		queries: memberIds.map((memberId) => ({
+			queryKey: teamMemberActivityQueryKey(
+				memberId,
+				seasonSlug,
+				TEAM_MEMBER_ACTIVITY_LIMIT,
+			),
+			queryFn: (): Promise<TeamMemberActivityResponse> =>
+				getTeamMemberActivity(memberId, {
+					seasonSlug: seasonSlug || undefined,
+					limit: TEAM_MEMBER_ACTIVITY_LIMIT,
+				}),
+			staleTime: 60 * 1000,
+		})),
+	});
 
-  const byMember = new Map<string, TeamMemberActivityState>();
-  memberIds.forEach((memberId, index) => {
-    const result = results[index];
-    byMember.set(memberId, {
-      entries: result?.data?.entries ?? [],
-      hasMore: result?.data?.hasMore ?? false,
-      loading: result?.isPending ?? true,
-      error: result?.isError ?? false,
-    });
-  });
+	const byMember = new Map<string, TeamMemberActivityState>();
+	memberIds.forEach((memberId, index) => {
+		const result = results[index];
+		byMember.set(memberId, {
+			entries: result?.data?.entries ?? [],
+			hasMore: result?.data?.hasMore ?? false,
+			loading: result?.isPending ?? true,
+			error: result?.isError ?? false,
+		});
+	});
 
-  return {
-    byMember,
-    retry: (memberId: string) => {
-      const index = memberIds.indexOf(memberId);
-      if (index >= 0) results[index]?.refetch();
-    },
-  };
+	return {
+		byMember,
+		retry: (memberId: string) => {
+			const index = memberIds.indexOf(memberId);
+			if (index >= 0) results[index]?.refetch();
+		},
+	};
 }
