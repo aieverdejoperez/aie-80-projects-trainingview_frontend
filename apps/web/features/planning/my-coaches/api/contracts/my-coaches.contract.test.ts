@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import seasonListFx from '../../../seasons/api/mocks/fixtures/season-list.json';
 import myCoachesFx from '../mocks/fixtures/my-coaches.json';
+import personActivityFx from '../mocks/fixtures/person-activity.json';
 import { CoachRequestSchema, CoachSchema, MyCoachesResponseSchema } from './my-coaches.contract';
 
 describe('contrato my-coaches', () => {
@@ -138,6 +139,37 @@ describe('contrato my-coaches', () => {
           grant.target.seasonName,
           `${coach.name}: grant «${grant.id}» dice llamarse distinto que la temporada real`,
         ).toBe(reales.get(grant.target.seasonId ?? ''));
+      }
+    }
+  });
+
+  // El MISMO freno para el registro de actividad. Se quedó corto la primera vez: cubrí
+  // los grants y a la hora reincidió el fixture VECINO — person-activity.json llevaba los
+  // mismos ids inventados, así que «Anotó Movilidad de cadera» no podía decir en qué
+  // temporada. La clase es «fixture que nombra una temporada», no «fixture de grants».
+  it('cada seasonId del registro de actividad existe en season-list.json, con su nombre', () => {
+    const reales = new Map(seasonListFx.seasons.map((s) => [s.id, s.name]));
+    for (const [who, payload] of Object.entries(
+      personActivityFx as Record<string, { entries: Array<Record<string, unknown>> }>,
+    )) {
+      for (const entry of payload.entries) {
+        const seasonId = entry.seasonId as string | null;
+        if (seasonId === null) {
+          // Una lectura global puede no colgar de temporada; un CAMBIO, no. Un cambio
+          // sin «dónde» es la mentira que esta pantalla pagó: se ve QUÉ tocó y no DÓNDE.
+          expect(
+            entry.action,
+            `${who}: «${entry.action}» es un cambio y no dice en qué temporada pasó`,
+          ).toBe('access.read');
+          continue;
+        }
+        expect(
+          reales.has(seasonId),
+          `${who}: entrada «${entry.id}» apunta a la temporada inexistente «${seasonId}»`,
+        ).toBe(true);
+        expect(entry.seasonName, `${who}: entrada «${entry.id}» con nombre descuadrado`).toBe(
+          reales.get(seasonId),
+        );
       }
     }
   });

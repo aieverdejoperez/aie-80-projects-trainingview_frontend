@@ -1,7 +1,7 @@
 {
   "teamName": "Equipo Endurance Pro",
   "season": {
-    "id": "season-triatlon-2026",
+    "id": "sample-1",
     "slug": "planning-anual-triatlon-2026-ample1",
     "name": "Planning anual triatlón 2026"
   },
@@ -42,7 +42,7 @@
           "count": 6,
           "scope": {
             "kind": "season",
-            "seasonId": "season-triatlon-2026",
+            "seasonId": "sample-1",
             "seasonName": "Planning anual triatlón 2026"
           }
         },
@@ -51,7 +51,7 @@
           "kind": "needs_plan",
           "scope": {
             "kind": "season",
-            "seasonId": "season-triatlon-2026",
+            "seasonId": "sample-1",
             "seasonName": "Planning anual triatlón 2026"
           }
         }

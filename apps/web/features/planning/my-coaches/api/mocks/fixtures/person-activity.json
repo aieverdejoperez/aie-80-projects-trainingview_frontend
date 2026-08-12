@@ -12,7 +12,7 @@
         "action": "session.created",
         "resourceLabel": "Series 6×800 Z4 · mar 12 ago",
         "resourceHref": null,
-        "seasonId": "season-triatlon-2026",
+        "seasonId": "sample-1",
         "seasonName": "Planning anual triatlón 2026",
         "atUtc": "2026-08-10T09:12:00+00:00"
       },
@@ -27,7 +27,7 @@
         "action": "plan.version.activated",
         "resourceLabel": "Bloque de carga · semana 32",
         "resourceHref": null,
-        "seasonId": "season-triatlon-2026",
+        "seasonId": "sample-1",
         "seasonName": "Planning anual triatlón 2026",
         "atUtc": "2026-08-09T18:40:00+00:00"
       },
@@ -77,8 +77,8 @@
         "action": "metric.recorded",
         "resourceLabel": "Movilidad de cadera · 32°",
         "resourceHref": null,
-        "seasonId": null,
-        "seasonName": null,
+        "seasonId": "sample-1",
+        "seasonName": "Planning anual triatlón 2026",
         "atUtc": "2026-08-05T11:00:00+00:00"
       }
     ],
@@ -97,7 +97,7 @@
         "action": "session.updated",
         "resourceLabel": "Rodaje largo Z2 · dom 10 ago",
         "resourceHref": null,
-        "seasonId": "season-triatlon-2026",
+        "seasonId": "sample-1",
         "seasonName": "Planning anual triatlón 2026",
         "atUtc": "2026-08-04T09:05:00+00:00"
       }

@@ -76,7 +76,9 @@ describe('planning/my-team · el roster de UNA temporada', () => {
   it('otra temporada, otro ámbito: el fixture no se cuela con su temporada de demo', async () => {
     const other = await team.getMyTeam('temporada-de-fuerza-zz9k1p');
 
-    expect(other.season?.id).not.toBe('season-triatlon-2026');
+    // `sample-1` es el id CANÓNICO de la temporada de demo (el mismo que season-list.json;
+    // el 12-08 se retiraron los ids inventados tipo «season-triatlon-2026»).
+    expect(other.season?.id).not.toBe('sample-1');
     for (const task of other.members.flatMap((m) => m.tasks)) {
       if (task.scope.kind === 'season') expect(task.scope.seasonId).toBe(other.season?.id);
     }
@@ -147,7 +149,7 @@ describe('planning/my-team · qué ha hecho cada miembro', () => {
       // La fila se lee sin resolver ningún id contra otra petición.
       expect(entry.resourceLabel.length).toBeGreaterThan(0);
       if (entry.scope.kind === 'season') {
-        expect(entry.scope.seasonId).toBe('season-triatlon-2026');
+        expect(entry.scope.seasonId).toBe('sample-1');
         expect(entry.scope.seasonName).toBe('Planning anual triatlón 2026');
       }
     }
