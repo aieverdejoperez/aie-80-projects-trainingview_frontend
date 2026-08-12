@@ -28,6 +28,12 @@ import {
   updateSport,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
 import {
+  CreateIntensityProfileRequestSchema,
+  type IntensityProfile,
+  createIntensityProfile,
+  updateIntensityProfile,
+} from '@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract';
+import {
   CreateFactorCategoryRequestSchema,
   createFactorCategory,
   updateFactorCategory,
@@ -58,6 +64,7 @@ export async function submitCatalogForm({
     | Factor
     | FactorCategory
     | ExerciseVariant
+    | IntensityProfile
     | null;
   name: string;
   code: string;
@@ -123,6 +130,10 @@ export async function submitCatalogForm({
     });
     if (editing) await updateExerciseVariant({ ...input, id: editing.id });
     else await createExerciseVariant(input);
+  } else if (entity === 'intensityProfile') {
+    const input = CreateIntensityProfileRequestSchema.parse({ name });
+    if (editing) await updateIntensityProfile({ ...input, id: editing.id });
+    else await createIntensityProfile(input);
   } else {
     const input = CreateFactorCategoryRequestSchema.parse({ name });
     if (editing) await updateFactorCategory({ ...input, id: editing.id });
