@@ -1,5 +1,23 @@
 # Carles: qué hacer, en orden
 
+## Registro de destrozos — qué encontré, y si te lo arreglé yo o te espera
+
+Una línea por hallazgo, con el comando para reproducirlo. 🟢 = lo arreglé yo (mira cómo,
+para la próxima) · 🔴 = sigue vivo, te toca. Sin reproche: son hechos, y están aquí para
+que sepas qué se tocó y qué tener en cuenta.
+
+| Fecha | Qué y dónde | Cómo se ve | Estado |
+|---|---|---|---|
+| 12-08 | `beta` no compilaba: `<GoalsTab />` sin `goals` (TS2741) en `performance-view.tsx:138`, del commit `720f426a` (push directo, sin CI) | `npx tsc --noEmit` sobre beta | 🟢 arreglado en laurent (`ae57ef4b^..`); tu App Router luego lo resolvió por props, y me quedé tu versión |
+| 12-08 | 35 ficheros de `apps/web` reformateados con TABS y comillas dobles (biome desde la raíz), 12.127 inserciones de ruido | `git show origin/beta:<fichero> \| grep -cP '^\t'` | 🟢 normalizados al formato de `apps/web` en los merges; el guard `sync:check` ahora lo caza al llegar |
+| 12-08 | `goals?: any[]` / `achievements?: any[]` en `performance-view-props.ts` y `GoalsTab({goals: any[]})` — **el `any` explícito tumba el pre-commit de todos** (noExplicitAny); reintroducido después de que ya lo tipara una vez | `npx biome check features/performance` | 🟢 tipados con `Goal`/`Achievement` del contrato (merge `9085540b`) |
+| 12-08 | Dos `(val: any)` en `apps/back-office/.../intensity-profiles.contract.ts` — mismo motivo, bloqueaba el commit del merge | `npx biome check` desde back-office | 🟢 tipados `unknown` + estrechamiento, mismo comportamiento — es tu contrato: revísalo |
+| 12-08 | 6 scripts `refactor*.py` commiteados en la raíz del repo | `git ls-tree --name-only origin/beta \| grep '\.py$'` | 🔴 siguen en beta: bórralos tú |
+| 12-08 | `feature/laurent-merge` viva a 80 commits de laurent, y 23 ramas remotas tuyas ya integradas sin borrar | `git rev-list --left-right --count origin/laurent...origin/feature/laurent-merge` | 🔴 te toca: `git push origin --delete` |
+| 12-08 | Test `zones.handlers.test.ts` llama a 4 funciones que ya no existen (refactor JSONB) — `tsc` no lo ve, SWC revienta al servir | `git grep -cE "createSportZoneGroup\|deleteSportZoneGroup\|createSportSubzone\|deleteSportSubzone" origin/beta -- apps/web/.../zones.handlers.test.ts` → 12 | 🔴 sigue vivo |
+
+
+
 **12-08-2026, tarde.** Cada afirmación lleva el comando con el que la he medido — córrelo
 antes que creerme. Están ordenadas por daño, no por culpa: la 1 está rota ahora mismo.
 
