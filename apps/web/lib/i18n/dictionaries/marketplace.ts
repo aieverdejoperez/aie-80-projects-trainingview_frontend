@@ -5,29 +5,29 @@
 // Fallback honesto: en/ca/fr/de/it/pt = es hasta traducción real (TV-559). El
 // i18n:audit los marca como deuda pendiente — no se inventan traducciones.
 
-import type { Locale } from '../locales';
+import type { Locale } from "../locales";
 
 export type MarketplaceDict = {
-  filter_aria: string;
-  filter_all: string;
-  catalog_error: string;
-  catalog_empty: string;
+	filter_aria: string;
+	filter_all: string;
+	catalog_error: string;
+	catalog_empty: string;
 };
 
 const es: MarketplaceDict = {
-  filter_aria: 'Filtrar por categoría',
-  filter_all: 'Todas',
-  catalog_error: 'No se pudo cargar el catálogo. Reintenta en unos segundos.',
-  catalog_empty: 'No hay productos en esta categoría.',
+	filter_aria: "Filtrar por categoría",
+	filter_all: "Todas",
+	catalog_error: "No se pudo cargar el catálogo. Reintenta en unos segundos.",
+	catalog_empty: "No hay productos en esta categoría.",
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).
 export const MARKETPLACE_DICTIONARIES: Record<Locale, MarketplaceDict> = {
-  es,
-  en: es,
-  ca: es,
-  fr: es,
-  de: es,
-  it: es,
-  pt: es,
+	es,
+	en: es,
+	ca: es,
+	fr: es,
+	de: es,
+	it: es,
+	pt: es,
 };

@@ -1,5 +1,5 @@
-import { RelationshipsContainer } from '@/features/relationships';
+import { RelationshipsContainer } from "@/features/relationships";
 
 export default function RelationshipsPage() {
-  return <RelationshipsContainer />;
+	return <RelationshipsContainer />;
 }

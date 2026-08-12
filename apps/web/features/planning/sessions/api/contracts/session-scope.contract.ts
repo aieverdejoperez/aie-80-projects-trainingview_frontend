@@ -92,8 +92,8 @@
 // ENDURECIDO strict-by-default (patrón profile.contract.ts): una clave de más revienta
 // el parse, que es donde queremos enterarnos del drift.
 
-import { SUBJECT_QUERY_PARAM, type Subject } from '@/lib/coaching/subject';
-import { z } from 'zod';
+import { SUBJECT_QUERY_PARAM, type Subject } from "@/lib/coaching/subject";
+import { z } from "zod";
 
 // ─── Ámbito ────────────────────────────────────────────────────────
 /**
@@ -101,9 +101,11 @@ import { z } from 'zod';
  * `{ athleteId?, groupId? }` porque los dos a la vez —o ninguno— no significan nada, y
  * un tipo que permite representar lo imposible acaba teniéndolo en la base de datos.
  */
-export const SessionScopeSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('athlete'), athleteId: z.string().min(1) }).strict(),
-  z.object({ kind: z.literal('group'), groupId: z.string().min(1) }).strict(),
+export const SessionScopeSchema = z.discriminatedUnion("kind", [
+	z
+		.object({ kind: z.literal("athlete"), athleteId: z.string().min(1) })
+		.strict(),
+	z.object({ kind: z.literal("group"), groupId: z.string().min(1) }).strict(),
 ]);
 export type SessionScope = z.infer<typeof SessionScopeSchema>;
 
@@ -115,15 +117,15 @@ export type SessionScope = z.infer<typeof SessionScopeSchema>;
  * que quiera escribir "viene de Triatlón Élite" pida el listado de grupos y cruce por
  * su cuenta. Un nombre son 20 bytes; una petición extra por pantalla, no.
  */
-export const SessionOriginSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('personal') }).strict(),
-  z
-    .object({
-      kind: z.literal('group'),
-      groupId: z.string().min(1),
-      groupName: z.string(),
-    })
-    .strict(),
+export const SessionOriginSchema = z.discriminatedUnion("kind", [
+	z.object({ kind: z.literal("personal") }).strict(),
+	z
+		.object({
+			kind: z.literal("group"),
+			groupId: z.string().min(1),
+			groupName: z.string(),
+		})
+		.strict(),
 ]);
 export type SessionOrigin = z.infer<typeof SessionOriginSchema>;
 
@@ -135,17 +137,17 @@ export type SessionOrigin = z.infer<typeof SessionOriginSchema>;
  * venir el segundo caso (aplazada, opcional…): con el enum eso es un valor más; con el
  * booleano es una migración.
  */
-export const SessionExceptionKindSchema = z.enum(['removed']);
+export const SessionExceptionKindSchema = z.enum(["removed"]);
 export type SessionExceptionKind = z.infer<typeof SessionExceptionKindSchema>;
 
 export const SessionExceptionSchema = z
-  .object({
-    athleteId: z.string().min(1),
-    /** Id de la sesión DE GRUPO afectada. Nunca el de una personal. */
-    sessionId: z.string().min(1),
-    kind: SessionExceptionKindSchema,
-  })
-  .strict();
+	.object({
+		athleteId: z.string().min(1),
+		/** Id de la sesión DE GRUPO afectada. Nunca el de una personal. */
+		sessionId: z.string().min(1),
+		kind: SessionExceptionKindSchema,
+	})
+	.strict();
 export type SessionException = z.infer<typeof SessionExceptionSchema>;
 
 // ─── Trío de procedencia que lleva toda fila resuelta ──────────────
@@ -157,17 +159,19 @@ export type SessionException = z.infer<typeof SessionExceptionSchema>;
  * duplicar sus campos ni permitir que las dos definiciones se separen con el tiempo.
  */
 export const SESSION_PROVENANCE_SHAPE = {
-  /** Ámbito PROPIO de la sesión: dice a quién le cambia la vida editarla. */
-  scope: SessionScopeSchema.optional(),
-  /** De dónde viene esta fila en el calendario que estás mirando. */
-  origin: SessionOriginSchema.optional(),
-  /** Id de la sesión de grupo que esta sustituye, o null si no sustituye a ninguna. */
-  overrideOf: z.string().nullable().optional(),
-  /** Hay sobrescritura Y la de grupo cambió después: el atleta va por libre sin saberlo. */
-  divergedFromGroup: z.boolean().optional(),
+	/** Ámbito PROPIO de la sesión: dice a quién le cambia la vida editarla. */
+	scope: SessionScopeSchema.optional(),
+	/** De dónde viene esta fila en el calendario que estás mirando. */
+	origin: SessionOriginSchema.optional(),
+	/** Id de la sesión de grupo que esta sustituye, o null si no sustituye a ninguna. */
+	overrideOf: z.string().nullable().optional(),
+	/** Hay sobrescritura Y la de grupo cambió después: el atleta va por libre sin saberlo. */
+	divergedFromGroup: z.boolean().optional(),
 } as const;
 
-export const SessionProvenanceSchema = z.object(SESSION_PROVENANCE_SHAPE).strict();
+export const SessionProvenanceSchema = z
+	.object(SESSION_PROVENANCE_SHAPE)
+	.strict();
 export type SessionProvenance = z.infer<typeof SessionProvenanceSchema>;
 
 // ─── Puente con el sujeto de la URL ────────────────────────────────
@@ -179,10 +183,13 @@ export type SessionProvenance = z.infer<typeof SessionProvenanceSchema>;
  * conoce su propio id de atleta con fiabilidad, y mandarlo mal es peor que no mandarlo
  * —sin `scope` el backend usa al usuario autenticado, que es exactamente lo correcto—.
  */
-export function subjectToScope(subject: Subject | null | undefined): SessionScope | null {
-  if (!subject || subject.kind === 'self') return null;
-  if (subject.kind === 'athlete') return { kind: 'athlete', athleteId: subject.id };
-  return { kind: 'group', groupId: subject.id };
+export function subjectToScope(
+	subject: Subject | null | undefined,
+): SessionScope | null {
+	if (!subject || subject.kind === "self") return null;
+	if (subject.kind === "athlete")
+		return { kind: "athlete", athleteId: subject.id };
+	return { kind: "group", groupId: subject.id };
 }
 
 /**
@@ -190,20 +197,23 @@ export function subjectToScope(subject: Subject | null | undefined): SessionScop
  * meter el `scope`. Reutiliza los nombres que el backend ya entiende
  * (`SUBJECT_QUERY_PARAM`) en vez de estrenar `scopeKind`/`scopeId`.
  */
-export function scopeSearchParams(scope: SessionScope | null | undefined): Record<string, string> {
-  if (!scope) return {};
-  if (scope.kind === 'athlete') return { [SUBJECT_QUERY_PARAM.athlete]: scope.athleteId };
-  return { [SUBJECT_QUERY_PARAM.group]: scope.groupId };
+export function scopeSearchParams(
+	scope: SessionScope | null | undefined,
+): Record<string, string> {
+	if (!scope) return {};
+	if (scope.kind === "athlete")
+		return { [SUBJECT_QUERY_PARAM.athlete]: scope.athleteId };
+	return { [SUBJECT_QUERY_PARAM.group]: scope.groupId };
 }
 
 /** Id del ámbito, sea del tipo que sea. Para logs, claves y comparaciones. */
 export function scopeId(scope: SessionScope): string {
-  return scope.kind === 'athlete' ? scope.athleteId : scope.groupId;
+	return scope.kind === "athlete" ? scope.athleteId : scope.groupId;
 }
 
 /** ¿La fila que estás viendo se edita para TODO un grupo? */
 export function isGroupScoped(value: { scope: SessionScope }): boolean {
-  return value.scope.kind === 'group';
+	return value.scope.kind === "group";
 }
 
 /**
@@ -214,8 +224,8 @@ export function isGroupScoped(value: { scope: SessionScope }): boolean {
  * (para implementarla). Tenerla escrita tres veces es tenerla mal dos.
  */
 export function writeCreatesException(
-  scope: SessionScope | null | undefined,
-  target: { scope: SessionScope },
+	scope: SessionScope | null | undefined,
+	target: { scope: SessionScope },
 ): boolean {
-  return scope?.kind === 'athlete' && target.scope.kind === 'group';
+	return scope?.kind === "athlete" && target.scope.kind === "group";
 }

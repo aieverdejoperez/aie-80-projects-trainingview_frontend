@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // useUpdateProfileMutation — wrap del contract `updateUserProfile` (PUT
 // /users/me/profile) en TanStack `useMutation`. Feature account (R047 / R24.C01).
@@ -12,23 +12,25 @@
 // `ProfileSaveError` con `fieldErrors`: el container los pinta en su campo en vez
 // de un "algo ha ido mal" (ver profile.contract.ts).
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from "@tanstack/react-query";
 
 import {
-  type UserProfile,
-  type UserProfileUpdate,
-  updateUserProfile,
-} from '../contracts/profile.contract';
+	type UserProfile,
+	type UserProfileUpdate,
+	updateUserProfile,
+} from "../contracts/profile.contract";
 
 export interface UseUpdateProfileMutationOptions {
-  onSuccess?: (data: UserProfile) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: UserProfile) => void;
+	onError?: (error: unknown) => void;
 }
 
-export function useUpdateProfileMutation(options: UseUpdateProfileMutationOptions = {}) {
-  return useMutation<UserProfile, unknown, UserProfileUpdate>({
-    mutationFn: (body) => updateUserProfile(body),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+export function useUpdateProfileMutation(
+	options: UseUpdateProfileMutationOptions = {},
+) {
+	return useMutation<UserProfile, unknown, UserProfileUpdate>({
+		mutationFn: (body) => updateUserProfile(body),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }

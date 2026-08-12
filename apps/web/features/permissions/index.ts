@@ -7,5 +7,5 @@
 // El VOCABULARIO (los cuatro ámbitos) NO vive aquí sino en `shared/permissions`: las
 // features que exponen datos ajenos tienen que poder referirse a él sin importar de otra
 // feature (guard B1).
-export * from './api/contracts/access-grants.contract';
-export * from './api/queries';
+export * from "./api/contracts/access-grants.contract";
+export * from "./api/queries";

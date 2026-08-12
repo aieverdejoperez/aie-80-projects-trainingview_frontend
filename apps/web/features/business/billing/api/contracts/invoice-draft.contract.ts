@@ -30,46 +30,51 @@
 // DINERO en CÉNTIMOS ENTEROS. Los porcentajes de IVA y retención viajan como enteros
 // (21, 15), no como 0.21: los tipos impositivos son números legales, no fracciones.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
-import { BusinessInvoiceDetailSchema } from './business-invoices.contract';
+import { BusinessInvoiceDetailSchema } from "./business-invoices.contract";
 
 /**
  * Cada cuánto se cobra. Coincide con `BillingPeriod` del catálogo de servicios para que
  * elegir un servicio pueda rellenar esto sin traducir nada por el camino.
  */
-export const InvoiceRecurrenceSchema = z.enum(['one_off', 'monthly', 'quarterly', 'yearly']);
+export const InvoiceRecurrenceSchema = z.enum([
+	"one_off",
+	"monthly",
+	"quarterly",
+	"yearly",
+]);
 export type InvoiceRecurrence = z.infer<typeof InvoiceRecurrenceSchema>;
 
 /** Una línea del borrador. `serviceId` sólo cuando sale del catálogo. */
 export const InvoiceDraftLineSchema = z
-  .object({
-    /** Servicio del catálogo del que sale la línea, si sale de uno. */
-    serviceId: z.string().min(1).nullable(),
-    description: z.string().min(1),
-    quantity: z.number().positive(),
-    unitPriceCents: z.number().int().min(0),
-    /** Tipo de IVA en enteros (21, 10, 4, 0). */
-    vatRate: z.number().int().min(0).max(100),
-  })
-  .strict();
+	.object({
+		/** Servicio del catálogo del que sale la línea, si sale de uno. */
+		serviceId: z.string().min(1).nullable(),
+		description: z.string().min(1),
+		quantity: z.number().positive(),
+		unitPriceCents: z.number().int().min(0),
+		/** Tipo de IVA en enteros (21, 10, 4, 0). */
+		vatRate: z.number().int().min(0).max(100),
+	})
+	.strict();
 export type InvoiceDraftLine = z.infer<typeof InvoiceDraftLineSchema>;
 
 export const CreateInvoiceRequestSchema = z
-  .object({
-    clientId: z.string().min(1),
-    lines: z.array(InvoiceDraftLineSchema).min(1),
-    recurrence: InvoiceRecurrenceSchema,
-    /** Retención de IRPF en enteros (15, 7, 0). Un autónomo español factura con ella. */
-    withholdingRate: z.number().int().min(0).max(100),
-    /** Días desde la emisión hasta el vencimiento. */
-    dueInDays: z.number().int().min(0).max(180),
-    notes: z.string().nullable(),
-    /** `false` = guardar como borrador. `true` = emitir con número. */
-    issue: z.boolean(),
-  })
-  .strict();
+	.object({
+		clientId: z.string().min(1),
+		lines: z.array(InvoiceDraftLineSchema).min(1),
+		recurrence: InvoiceRecurrenceSchema,
+		/** Retención de IRPF en enteros (15, 7, 0). Un autónomo español factura con ella. */
+		withholdingRate: z.number().int().min(0).max(100),
+		/** Días desde la emisión hasta el vencimiento. */
+		dueInDays: z.number().int().min(0).max(180),
+		notes: z.string().nullable(),
+		/** `false` = guardar como borrador. `true` = emitir con número. */
+		issue: z.boolean(),
+	})
+	.strict();
 export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
 
 /**
@@ -83,29 +88,34 @@ export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
  * líneas con tipos distintos.
  */
 export function draftTotals(
-  lines: InvoiceDraftLine[],
-  withholdingRate: number,
-): { subtotalCents: number; vatCents: number; withholdingCents: number; totalCents: number } {
-  let subtotalCents = 0;
-  let vatCents = 0;
-  for (const line of lines) {
-    const base = Math.round(line.quantity * line.unitPriceCents);
-    subtotalCents += base;
-    vatCents += Math.round((base * line.vatRate) / 100);
-  }
-  const withholdingCents = Math.round((subtotalCents * withholdingRate) / 100);
-  return {
-    subtotalCents,
-    vatCents,
-    withholdingCents,
-    totalCents: subtotalCents + vatCents - withholdingCents,
-  };
+	lines: InvoiceDraftLine[],
+	withholdingRate: number,
+): {
+	subtotalCents: number;
+	vatCents: number;
+	withholdingCents: number;
+	totalCents: number;
+} {
+	let subtotalCents = 0;
+	let vatCents = 0;
+	for (const line of lines) {
+		const base = Math.round(line.quantity * line.unitPriceCents);
+		subtotalCents += base;
+		vatCents += Math.round((base * line.vatRate) / 100);
+	}
+	const withholdingCents = Math.round((subtotalCents * withholdingRate) / 100);
+	return {
+		subtotalCents,
+		vatCents,
+		withholdingCents,
+		totalCents: subtotalCents + vatCents - withholdingCents,
+	};
 }
 
 /** POST business/invoices → la factura recién creada (borrador o emitida). */
 export async function createInvoice(body: CreateInvoiceRequest) {
-  const response = await apiClient
-    .post('business/invoices', { json: CreateInvoiceRequestSchema.parse(body) })
-    .json();
-  return BusinessInvoiceDetailSchema.parse(response);
+	const response = await apiClient
+		.post("business/invoices", { json: CreateInvoiceRequestSchema.parse(body) })
+		.json();
+	return BusinessInvoiceDetailSchema.parse(response);
 }

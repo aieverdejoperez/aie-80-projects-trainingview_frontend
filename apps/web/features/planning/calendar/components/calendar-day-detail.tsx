@@ -284,9 +284,8 @@ export function SessionRow({
 	session: CalendarDaySessionVM;
 	onOpen: (sessionId: string) => void;
 }) {
-	const isCompleted = session.status === "completed";
-	const isPlayable = session.isPlayable;
-	const isDraft = session.status === "draft";
+	const isFinished = session.status === "finished";
+	const isPlanned = session.status === "planned";
 	// El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
 	// backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
 	// que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de
@@ -306,7 +305,7 @@ export function SessionRow({
 					aria-hidden
 					className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
 				/>
-			) : isCompleted ? (
+			) : isFinished ? (
 				// REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
 				<span
 					aria-hidden
@@ -319,7 +318,7 @@ export function SessionRow({
 						className="text-black"
 					/>
 				</span>
-			) : isDraft ? (
+			) : isPlanned ? (
 				// PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
 				<span
 					aria-hidden
@@ -373,7 +372,7 @@ export function SessionRow({
 			<Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
 				{session.timeLabel}
 			</Text>
-			{isPlayable && (
+			{isPlanned && (
 				<button
 					type="button"
 					className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"

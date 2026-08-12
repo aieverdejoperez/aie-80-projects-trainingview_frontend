@@ -36,9 +36,9 @@
 // una temporada, es exactamente la mentira que R014 pagó y que `TeamScope` existe para
 // impedir.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
-import { TeamScopeSchema } from './my-team.contract';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
+import { TeamScopeSchema } from "./my-team.contract";
 
 /**
  * QUIÉN hizo algo. Es la persona MÁS el papel con el que actuó, porque la misma persona
@@ -50,13 +50,20 @@ import { TeamScopeSchema } from './my-team.contract';
  * no hizo — el «yo no puse eso» — justo en las entradas que más extrañan al usuario.
  */
 export const TeamActorRefSchema = z
-  .object({
-    personId: z.string().min(1),
-    name: z.string().min(1),
-    avatarUrl: z.string().url().nullable().default(null),
-    kind: z.enum(['coach', 'assistant_coach', 'athlete', 'staff', 'system', 'siku']),
-  })
-  .strict();
+	.object({
+		personId: z.string().min(1),
+		name: z.string().min(1),
+		avatarUrl: z.string().url().nullable().default(null),
+		kind: z.enum([
+			"coach",
+			"assistant_coach",
+			"athlete",
+			"staff",
+			"system",
+			"siku",
+		]),
+	})
+	.strict();
 export type TeamActorRef = z.infer<typeof TeamActorRefSchema>;
 
 /**
@@ -70,54 +77,56 @@ export type TeamActorRef = z.infer<typeof TeamActorRefSchema>;
  * registrar quién accedió; esto es dónde se enseña.
  */
 export const TeamMemberActionSchema = z.enum([
-  'session.created',
-  'session.updated',
-  'session.deleted',
-  'plan.version.activated',
-  'metric.recorded',
-  'access.read',
+	"session.created",
+	"session.updated",
+	"session.deleted",
+	"plan.version.activated",
+	"metric.recorded",
+	"access.read",
 ]);
 export type TeamMemberAction = z.infer<typeof TeamMemberActionSchema>;
 
 export const TeamMemberChangeSchema = z
-  .object({
-    id: z.string().min(1),
-    actor: TeamActorRefSchema,
-    action: TeamMemberActionSchema,
-    /**
-     * Cómo se llama lo que tocó, YA legible: «Series 6×800 Z4 · mar 12 ago». El id suelto
-     * no sirve en una lista que se lee de un vistazo, y resolverlo en el cliente obligaría
-     * a pedir la sesión, el plan o la métrica una por una.
-     */
-    resourceLabel: z.string().min(1),
-    /** Adónde lleva la fila. `null` cuando el recurso ya no existe (una sesión borrada). */
-    resourceHref: z.string().min(1).nullable(),
-    /**
-     * SOBRE QUÉ pasó. `kind: 'season'` con su id y su nombre = pasó en esa temporada;
-     * `kind: 'team'` = no cuelga de ninguna (una lectura de la ficha de una persona).
-     * Sin este campo la fila sería un hecho sin ámbito, y arriba pone el nombre de UNA
-     * temporada: el lector completaría el hueco con la temporada equivocada.
-     */
-    scope: TeamScopeSchema,
-    atUtc: z.string().datetime({ offset: true }),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		actor: TeamActorRefSchema,
+		action: TeamMemberActionSchema,
+		/**
+		 * Cómo se llama lo que tocó, YA legible: «Series 6×800 Z4 · mar 12 ago». El id suelto
+		 * no sirve en una lista que se lee de un vistazo, y resolverlo en el cliente obligaría
+		 * a pedir la sesión, el plan o la métrica una por una.
+		 */
+		resourceLabel: z.string().min(1),
+		/** Adónde lleva la fila. `null` cuando el recurso ya no existe (una sesión borrada). */
+		resourceHref: z.string().min(1).nullable(),
+		/**
+		 * SOBRE QUÉ pasó. `kind: 'season'` con su id y su nombre = pasó en esa temporada;
+		 * `kind: 'team'` = no cuelga de ninguna (una lectura de la ficha de una persona).
+		 * Sin este campo la fila sería un hecho sin ámbito, y arriba pone el nombre de UNA
+		 * temporada: el lector completaría el hueco con la temporada equivocada.
+		 */
+		scope: TeamScopeSchema,
+		atUtc: z.string().datetime({ offset: true }),
+	})
+	.strict();
 export type TeamMemberChange = z.infer<typeof TeamMemberChangeSchema>;
 
 export const TeamMemberActivityResponseSchema = z
-  .object({
-    /** A quién contesta. Viaja de vuelta para que la respuesta no dependa del orden. */
-    memberId: z.string().min(1),
-    entries: z.array(TeamMemberChangeSchema),
-    /**
-     * `true` cuando hay más de lo que cabe en la página. Alguien con dos temporadas de
-     * historia tiene cientos de entradas y no se traen todas para enseñar las diez
-     * últimas.
-     */
-    hasMore: z.boolean().default(false),
-  })
-  .strict();
-export type TeamMemberActivityResponse = z.infer<typeof TeamMemberActivityResponseSchema>;
+	.object({
+		/** A quién contesta. Viaja de vuelta para que la respuesta no dependa del orden. */
+		memberId: z.string().min(1),
+		entries: z.array(TeamMemberChangeSchema),
+		/**
+		 * `true` cuando hay más de lo que cabe en la página. Alguien con dos temporadas de
+		 * historia tiene cientos de entradas y no se traen todas para enseñar las diez
+		 * últimas.
+		 */
+		hasMore: z.boolean().default(false),
+	})
+	.strict();
+export type TeamMemberActivityResponse = z.infer<
+	typeof TeamMemberActivityResponseSchema
+>;
 
 /**
  * GET planning/my-team/members/{memberId}/activity?season={slug}&limit={n}
@@ -129,15 +138,17 @@ export type TeamMemberActivityResponse = z.infer<typeof TeamMemberActivityRespon
  * contestar «¿qué ha tocado últimamente?», no para auditar.
  */
 export async function getTeamMemberActivity(
-  memberId: string,
-  options: { seasonSlug?: string; limit?: number } = {},
+	memberId: string,
+	options: { seasonSlug?: string; limit?: number } = {},
 ): Promise<TeamMemberActivityResponse> {
-  const search = new URLSearchParams();
-  if (options.seasonSlug) search.set('season', options.seasonSlug);
-  if (options.limit) search.set('limit', String(options.limit));
-  const query = search.toString();
-  const response = await apiClient
-    .get(`planning/my-team/members/${memberId}/activity${query ? `?${query}` : ''}`)
-    .json();
-  return TeamMemberActivityResponseSchema.parse(response);
+	const search = new URLSearchParams();
+	if (options.seasonSlug) search.set("season", options.seasonSlug);
+	if (options.limit) search.set("limit", String(options.limit));
+	const query = search.toString();
+	const response = await apiClient
+		.get(
+			`planning/my-team/members/${memberId}/activity${query ? `?${query}` : ""}`,
+		)
+		.json();
+	return TeamMemberActivityResponseSchema.parse(response);
 }

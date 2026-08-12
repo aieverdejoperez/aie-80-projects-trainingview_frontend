@@ -1,4 +1,4 @@
-import { defineConfig } from 'orval';
+import { defineConfig } from "orval";
 
 /**
  * Genera schemas Zod a partir del OpenAPI real del backend .NET.
@@ -17,24 +17,24 @@ import { defineConfig } from 'orval';
  * determinista y funcionar sin backend levantado ni SDK de .NET instalado.
  */
 const zodOutput = {
-  client: 'zod' as const,
-  mode: 'tags-split' as const,
-  fileExtension: '.zod.ts',
-  override: {
-    zod: {
-      // El frontend está en zod 3 (`zod@^3.23.8`). `variant: 'mini'` es zod 4 y rompería.
-      version: 3 as const,
-    },
-  },
+	client: "zod" as const,
+	mode: "tags-split" as const,
+	fileExtension: ".zod.ts",
+	override: {
+		zod: {
+			// El frontend está en zod 3 (`zod@^3.23.8`). `variant: 'mini'` es zod 4 y rompería.
+			version: 3 as const,
+		},
+	},
 };
 
 export default defineConfig({
-  appApi: {
-    input: { target: './api-spec/app-api.json' },
-    output: { ...zodOutput, target: './lib/api/generated/app-api' },
-  },
-  backofficeApi: {
-    input: { target: './api-spec/backoffice-api.json' },
-    output: { ...zodOutput, target: './lib/api/generated/backoffice-api' },
-  },
+	appApi: {
+		input: { target: "./api-spec/app-api.json" },
+		output: { ...zodOutput, target: "./lib/api/generated/app-api" },
+	},
+	backofficeApi: {
+		input: { target: "./api-spec/backoffice-api.json" },
+		output: { ...zodOutput, target: "./lib/api/generated/backoffice-api" },
+	},
 });

@@ -1,241 +1,241 @@
 {
-  "thr-ana": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": "Ana está escribiendo…",
-    "messages": [
-      {
-        "id": "m-ana-01",
-        "threadId": "thr-ana",
-        "senderId": "usr-me",
-        "authorKind": "system",
-        "authorName": null,
-        "authorInitials": null,
-        "kind": "system",
-        "text": "Has compartido un plan con Ana",
-        "sentAtUtc": "2026-06-04T16:30:00Z"
-      },
-      {
-        "id": "m-ana-02",
-        "threadId": "thr-ana",
-        "senderId": "usr-me",
-        "authorKind": "me",
-        "authorName": null,
-        "authorInitials": null,
-        "kind": "plan",
-        "text": "",
-        "sentAtUtc": "2026-06-04T16:32:00Z",
-        "readAtUtc": "2026-06-04T16:40:00Z",
-        "plan": {
-          "eyebrow": "Plan de entrenamiento",
-          "title": "Semana 16 ajustada",
-          "subtitle": "7 sesiones · 9h 30m total · Triatlón OPEN",
-          "ctaLabel": "Ver plan",
-          "icon": "swim",
-          "href": null
-        }
-      },
-      {
-        "id": "m-ana-03",
-        "threadId": "thr-ana",
-        "senderId": "usr-ana",
-        "authorKind": "peer",
-        "authorName": "Ana Serrano",
-        "authorInitials": "AS",
-        "kind": "image",
-        "text": "Foto de la sesión en pista",
-        "sentAtUtc": "2026-06-05T07:48:00Z",
-        "image": { "url": null, "aspect": 2 }
-      },
-      {
-        "id": "m-ana-04",
-        "threadId": "thr-ana",
-        "senderId": "usr-ana",
-        "authorKind": "peer",
-        "authorName": "Ana Serrano",
-        "authorInitials": "AS",
-        "kind": "voice",
-        "text": "",
-        "sentAtUtc": "2026-06-05T07:55:00Z",
-        "voice": {
-          "durationLabel": "0:14",
-          "durationSec": 14,
-          "waveform": [
-            33, 53, 73, 47, 87, 60, 100, 40, 67, 80, 53, 93, 47, 73, 33, 60, 40, 27, 53, 67, 87, 47,
-            33, 60
-          ]
-        }
-      },
-      {
-        "id": "m-ana-05",
-        "threadId": "thr-ana",
-        "senderId": "usr-me",
-        "authorKind": "me",
-        "authorName": null,
-        "authorInitials": null,
-        "kind": "file",
-        "text": "",
-        "sentAtUtc": "2026-06-05T07:52:00Z",
-        "readAtUtc": "2026-06-05T07:53:00Z",
-        "file": {
-          "name": "Informe_fuerza_S16.pdf",
-          "metaLabel": "PDF · 1,2 MB",
-          "url": null
-        }
-      },
-      {
-        "id": "m-ana-06",
-        "threadId": "thr-ana",
-        "senderId": "usr-siku",
-        "authorKind": "assistant",
-        "authorName": "SIKU",
-        "authorInitials": "SK",
-        "kind": "text",
-        "text": "He preparado un resumen de tu carga semanal. ¿Quieres que ajuste la sesión del jueves?",
-        "sentAtUtc": "2026-06-05T07:58:00Z"
-      },
-      {
-        "id": "m-ana-07",
-        "threadId": "thr-ana",
-        "senderId": "usr-ana",
-        "authorKind": "peer",
-        "authorName": "Ana Serrano",
-        "authorInitials": "AS",
-        "kind": "text",
-        "text": "Perfecto, nos vemos en la piscina el lunes",
-        "sentAtUtc": "2026-06-05T08:42:00Z"
-      }
-    ]
-  },
-  "thr-siku": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-siku-01",
-        "threadId": "thr-siku",
-        "senderId": "usr-siku",
-        "authorKind": "assistant",
-        "authorName": "SIKU",
-        "authorInitials": "SK",
-        "kind": "text",
-        "text": "Tu resumen semanal está listo: 4 de 6 sesiones completadas y 420 TSS acumulados.",
-        "sentAtUtc": "2026-06-05T08:05:00Z"
-      }
-    ]
-  },
-  "thr-laura": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-laura-01",
-        "threadId": "thr-laura",
-        "senderId": "usr-me",
-        "authorKind": "me",
-        "authorName": null,
-        "authorInitials": null,
-        "kind": "plan",
-        "text": "",
-        "sentAtUtc": "2026-06-05T07:15:00Z",
-        "readAtUtc": "2026-06-05T07:20:00Z",
-        "plan": {
-          "eyebrow": "Plan de entrenamiento",
-          "title": "Semana 17 · bloque de fuerza",
-          "subtitle": "5 sesiones · 6h 15m total",
-          "ctaLabel": "Ver plan",
-          "icon": "gym",
-          "href": null
-        }
-      },
-      {
-        "id": "m-laura-02",
-        "threadId": "thr-laura",
-        "senderId": "usr-laura",
-        "authorKind": "peer",
-        "authorName": "Coach Laura",
-        "authorInitials": "CL",
-        "kind": "text",
-        "text": "Lo reviso esta tarde y te digo.",
-        "sentAtUtc": "2026-06-05T07:22:00Z"
-      }
-    ]
-  },
-  "thr-club": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-club-01",
-        "threadId": "thr-club",
-        "senderId": "usr-club-admin",
-        "authorKind": "peer",
-        "authorName": "Dirección técnica",
-        "authorInitials": "DT",
-        "kind": "file",
-        "text": "Nuevo horario para las sesiones de tarde",
-        "sentAtUtc": "2026-06-04T18:20:00Z",
-        "file": {
-          "name": "Horarios_tarde_junio.pdf",
-          "metaLabel": "PDF · 340 KB",
-          "url": null
-        }
-      }
-    ]
-  },
-  "thr-javier": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-jav-01",
-        "threadId": "thr-javier",
-        "senderId": "usr-javier",
-        "authorKind": "peer",
-        "authorName": "Javier Martínez",
-        "authorInitials": "JM",
-        "kind": "text",
-        "text": "Gracias por la sesión de hoy, las series han ido muy bien.",
-        "sentAtUtc": "2026-06-04T16:10:00Z"
-      }
-    ]
-  },
-  "thr-garcia": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-gar-01",
-        "threadId": "thr-garcia",
-        "senderId": "usr-garcia",
-        "authorKind": "peer",
-        "authorName": "Dr. García",
-        "authorInitials": "DG",
-        "kind": "file",
-        "text": "Los resultados de la analítica están listos",
-        "sentAtUtc": "2026-06-02T10:00:00Z",
-        "file": {
-          "name": "Analitica_junio.pdf",
-          "metaLabel": "PDF · 820 KB",
-          "url": null
-        }
-      }
-    ]
-  },
-  "thr-equipo": {
-    "currentUserId": "usr-me",
-    "peerTypingLabel": null,
-    "messages": [
-      {
-        "id": "m-eq-01",
-        "threadId": "thr-equipo",
-        "senderId": "usr-marc",
-        "authorKind": "peer",
-        "authorName": "Marc Vidal",
-        "authorInitials": "MV",
-        "kind": "text",
-        "text": "¿Quién se apunta al sábado?",
-        "sentAtUtc": "2026-06-02T09:30:00Z"
-      }
-    ]
-  }
+	"thr-ana": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": "Ana está escribiendo…",
+		"messages": [
+			{
+				"id": "m-ana-01",
+				"threadId": "thr-ana",
+				"senderId": "usr-me",
+				"authorKind": "system",
+				"authorName": null,
+				"authorInitials": null,
+				"kind": "system",
+				"text": "Has compartido un plan con Ana",
+				"sentAtUtc": "2026-06-04T16:30:00Z"
+			},
+			{
+				"id": "m-ana-02",
+				"threadId": "thr-ana",
+				"senderId": "usr-me",
+				"authorKind": "me",
+				"authorName": null,
+				"authorInitials": null,
+				"kind": "plan",
+				"text": "",
+				"sentAtUtc": "2026-06-04T16:32:00Z",
+				"readAtUtc": "2026-06-04T16:40:00Z",
+				"plan": {
+					"eyebrow": "Plan de entrenamiento",
+					"title": "Semana 16 ajustada",
+					"subtitle": "7 sesiones · 9h 30m total · Triatlón OPEN",
+					"ctaLabel": "Ver plan",
+					"icon": "swim",
+					"href": null
+				}
+			},
+			{
+				"id": "m-ana-03",
+				"threadId": "thr-ana",
+				"senderId": "usr-ana",
+				"authorKind": "peer",
+				"authorName": "Ana Serrano",
+				"authorInitials": "AS",
+				"kind": "image",
+				"text": "Foto de la sesión en pista",
+				"sentAtUtc": "2026-06-05T07:48:00Z",
+				"image": { "url": null, "aspect": 2 }
+			},
+			{
+				"id": "m-ana-04",
+				"threadId": "thr-ana",
+				"senderId": "usr-ana",
+				"authorKind": "peer",
+				"authorName": "Ana Serrano",
+				"authorInitials": "AS",
+				"kind": "voice",
+				"text": "",
+				"sentAtUtc": "2026-06-05T07:55:00Z",
+				"voice": {
+					"durationLabel": "0:14",
+					"durationSec": 14,
+					"waveform": [
+						33, 53, 73, 47, 87, 60, 100, 40, 67, 80, 53, 93, 47, 73, 33, 60, 40,
+						27, 53, 67, 87, 47, 33, 60
+					]
+				}
+			},
+			{
+				"id": "m-ana-05",
+				"threadId": "thr-ana",
+				"senderId": "usr-me",
+				"authorKind": "me",
+				"authorName": null,
+				"authorInitials": null,
+				"kind": "file",
+				"text": "",
+				"sentAtUtc": "2026-06-05T07:52:00Z",
+				"readAtUtc": "2026-06-05T07:53:00Z",
+				"file": {
+					"name": "Informe_fuerza_S16.pdf",
+					"metaLabel": "PDF · 1,2 MB",
+					"url": null
+				}
+			},
+			{
+				"id": "m-ana-06",
+				"threadId": "thr-ana",
+				"senderId": "usr-siku",
+				"authorKind": "assistant",
+				"authorName": "SIKU",
+				"authorInitials": "SK",
+				"kind": "text",
+				"text": "He preparado un resumen de tu carga semanal. ¿Quieres que ajuste la sesión del jueves?",
+				"sentAtUtc": "2026-06-05T07:58:00Z"
+			},
+			{
+				"id": "m-ana-07",
+				"threadId": "thr-ana",
+				"senderId": "usr-ana",
+				"authorKind": "peer",
+				"authorName": "Ana Serrano",
+				"authorInitials": "AS",
+				"kind": "text",
+				"text": "Perfecto, nos vemos en la piscina el lunes",
+				"sentAtUtc": "2026-06-05T08:42:00Z"
+			}
+		]
+	},
+	"thr-siku": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-siku-01",
+				"threadId": "thr-siku",
+				"senderId": "usr-siku",
+				"authorKind": "assistant",
+				"authorName": "SIKU",
+				"authorInitials": "SK",
+				"kind": "text",
+				"text": "Tu resumen semanal está listo: 4 de 6 sesiones completadas y 420 TSS acumulados.",
+				"sentAtUtc": "2026-06-05T08:05:00Z"
+			}
+		]
+	},
+	"thr-laura": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-laura-01",
+				"threadId": "thr-laura",
+				"senderId": "usr-me",
+				"authorKind": "me",
+				"authorName": null,
+				"authorInitials": null,
+				"kind": "plan",
+				"text": "",
+				"sentAtUtc": "2026-06-05T07:15:00Z",
+				"readAtUtc": "2026-06-05T07:20:00Z",
+				"plan": {
+					"eyebrow": "Plan de entrenamiento",
+					"title": "Semana 17 · bloque de fuerza",
+					"subtitle": "5 sesiones · 6h 15m total",
+					"ctaLabel": "Ver plan",
+					"icon": "gym",
+					"href": null
+				}
+			},
+			{
+				"id": "m-laura-02",
+				"threadId": "thr-laura",
+				"senderId": "usr-laura",
+				"authorKind": "peer",
+				"authorName": "Coach Laura",
+				"authorInitials": "CL",
+				"kind": "text",
+				"text": "Lo reviso esta tarde y te digo.",
+				"sentAtUtc": "2026-06-05T07:22:00Z"
+			}
+		]
+	},
+	"thr-club": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-club-01",
+				"threadId": "thr-club",
+				"senderId": "usr-club-admin",
+				"authorKind": "peer",
+				"authorName": "Dirección técnica",
+				"authorInitials": "DT",
+				"kind": "file",
+				"text": "Nuevo horario para las sesiones de tarde",
+				"sentAtUtc": "2026-06-04T18:20:00Z",
+				"file": {
+					"name": "Horarios_tarde_junio.pdf",
+					"metaLabel": "PDF · 340 KB",
+					"url": null
+				}
+			}
+		]
+	},
+	"thr-javier": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-jav-01",
+				"threadId": "thr-javier",
+				"senderId": "usr-javier",
+				"authorKind": "peer",
+				"authorName": "Javier Martínez",
+				"authorInitials": "JM",
+				"kind": "text",
+				"text": "Gracias por la sesión de hoy, las series han ido muy bien.",
+				"sentAtUtc": "2026-06-04T16:10:00Z"
+			}
+		]
+	},
+	"thr-garcia": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-gar-01",
+				"threadId": "thr-garcia",
+				"senderId": "usr-garcia",
+				"authorKind": "peer",
+				"authorName": "Dr. García",
+				"authorInitials": "DG",
+				"kind": "file",
+				"text": "Los resultados de la analítica están listos",
+				"sentAtUtc": "2026-06-02T10:00:00Z",
+				"file": {
+					"name": "Analitica_junio.pdf",
+					"metaLabel": "PDF · 820 KB",
+					"url": null
+				}
+			}
+		]
+	},
+	"thr-equipo": {
+		"currentUserId": "usr-me",
+		"peerTypingLabel": null,
+		"messages": [
+			{
+				"id": "m-eq-01",
+				"threadId": "thr-equipo",
+				"senderId": "usr-marc",
+				"authorKind": "peer",
+				"authorName": "Marc Vidal",
+				"authorInitials": "MV",
+				"kind": "text",
+				"text": "¿Quién se apunta al sábado?",
+				"sentAtUtc": "2026-06-02T09:30:00Z"
+			}
+		]
+	}
 }

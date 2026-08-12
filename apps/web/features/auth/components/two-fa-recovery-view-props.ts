@@ -5,10 +5,10 @@
 // hay acceso al autenticador TOTP.
 
 export interface TwoFaRecoveryViewProps {
-  code: string;
-  codeError?: string;
-  serverError?: { title: string; body: string };
-  loading: boolean;
-  onCodeChange: (value: string) => void;
-  onSubmit: () => void;
+	code: string;
+	codeError?: string;
+	serverError?: { title: string; body: string };
+	loading: boolean;
+	onCodeChange: (value: string) => void;
+	onSubmit: () => void;
 }
