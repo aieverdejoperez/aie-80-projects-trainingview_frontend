@@ -88,8 +88,8 @@ interface CatalogContextValue {
 	openTranslations: (entity: CatalogEntity, row: CatalogRow) => void;
 	openIntensityMetrics: (discipline: Discipline) => void;
 	openIntensityZones: (
-		target: Discipline | Exercise,
-		type: "discipline" | "exercise",
+		target: Discipline | Exercise | IntensityProfile,
+		type: "discipline" | "exercise" | "intensityProfile",
 	) => void;
 
 	closeModal: () => void;

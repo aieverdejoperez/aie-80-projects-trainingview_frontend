@@ -105,6 +105,7 @@ export function calendarChipToSessionCard(
 		sport: chip.sport,
 		colorHex: chip.sportColor,
 		status: chip.status,
+		isPlayable: chip.status === 'planned' && chip.sourceModule === 'TrainingSession',
 	};
 }
 
@@ -187,6 +188,8 @@ export interface CalendarDaySessionVM {
 	timeLabel: string;
 	/** Estado de la sesión (planned | completed | skipped | draft). */
 	status?: "planned" | "completed" | "skipped" | "draft";
+	/** Si true, muestra el botón de play para iniciar/programar la sesión. */
+	isPlayable?: boolean;
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */

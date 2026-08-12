@@ -16,7 +16,8 @@ import {
   type ResolvedSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
-import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
+import { useDeleteSessionMutation } from '../api/queries';
+import { useScheduleActivityMutation } from '../../activities/api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
 import type {
   PlannerPeriodUnit,
@@ -200,7 +201,7 @@ function WeeklyPlannerBoard({
   // mismo, así que los dos arrastres acaban en la misma función. Antes cada vista escribía
   // en su propio mapa (día de la semana vs fecha) y ninguna de las dos llamaba al backend:
   // el movimiento se perdía al cambiar de vista y desde luego al recargar.
-  const updateSession = useUpdateSessionMutation();
+  const scheduleActivity = useScheduleActivityMutation();
 
   const moveSessionToDate = useCallback(
     (sessionId: string, dateISO: string) => {
@@ -215,8 +216,8 @@ function WeeklyPlannerBoard({
       if (!persisted) return;
       // `onError` por llamada (no del hook) para tener a mano el id y la fecha que hay que
       // deshacer. Un 409 aquí es de dominio (sesión completada = inmutable): se dice.
-      updateSession.mutate(
-        { id: sessionId, body: { date: dateISO } },
+      scheduleActivity.mutate(
+        { activityId: sessionId, body: { startAtUtc: new Date(dateISO + 'T' + (persisted?.time || '00:00') + ':00Z').toISOString() } },
         {
           onError: (error: unknown) => {
             setSessionDateOverrides((prev) => {
@@ -230,7 +231,7 @@ function WeeklyPlannerBoard({
         },
       );
     },
-    [sessions, sessionDateOverrides, updateSession],
+    [sessions, sessionDateOverrides, scheduleActivity],
   );
 
   /** Vista de SEMANA: el día de la rejilla se traduce a la fecha de esa columna. */
@@ -276,10 +277,12 @@ function WeeklyPlannerBoard({
       setDiscardedIds((prev) => (prev.includes(sessionId) ? prev : [...prev, sessionId]));
       // Las creadas en local y las de demo no existen en backend: basta con quitarlas.
       setCreatedSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      const isPersisted = (sessions ?? []).some((s) => s.id === sessionId);
+      const persisted = (sessions ?? []).find((s) => s.id === sessionId);
+      const isPersisted = Boolean(persisted);
       if (!isPersisted) return;
       // `onError` por llamada (no del hook) para tener a mano el id que hay que devolver.
-      deleteSession.mutate(sessionId, {
+      if (!(persisted as any)?.originalSessionId) { setDiscardError('No se pueden borrar actividades de calendario sin sesión.'); return; }
+      deleteSession.mutate((persisted as any).originalSessionId, {
         onError: (error: unknown) => {
           setDiscardedIds((prev) => prev.filter((discarded) => discarded !== sessionId));
           setDiscardError(sessionErrorMessage(error));
@@ -529,3 +532,5 @@ function WeeklyPlannerBoard({
     </>
   );
 }
+
+

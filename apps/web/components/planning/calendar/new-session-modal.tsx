@@ -359,48 +359,56 @@ export function NewSessionModal({
           label: 'Natación',
           mapsTo: 'swimming' as ActivityType,
           color: '#1565C0',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c02',
           label: 'Ciclismo',
           mapsTo: 'cycling-road' as ActivityType,
           color: '#E65100',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03',
           label: 'Carrera',
           mapsTo: 'running' as ActivityType,
           color: '#2E7D32',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04',
           label: 'Fuerza',
           mapsTo: 'strength' as ActivityType,
           color: '#6D4C41',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
           label: 'Triatlón',
           mapsTo: 'brick' as ActivityType,
           color: '#7B1FA2',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c06',
           label: 'Trail',
           mapsTo: 'trail' as ActivityType,
           color: '#37474F',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c07',
           label: 'Kayak',
           mapsTo: 'swimming' as ActivityType,
           color: '#0288D1',
+          type: 'Deportiva',
         },
         {
           id: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
           label: 'Senderismo',
           mapsTo: 'running' as ActivityType,
           color: '#388E3C',
+          type: 'Deportiva',
         },
       ];
     }
@@ -409,6 +417,7 @@ export function NewSessionModal({
       label: s.name,
       mapsTo: (s.code as ActivityType) ?? 'running',
       color: s.colorHex || '#2E7D32',
+      type: s.type || 'Deportiva',
     }));
   }, [sports]);
 
@@ -659,7 +668,7 @@ function BrowseStep({
   selectedDisciplineId: string | null;
   selectedSport: ActivityType;
   onSelectDiscipline: (disciplineId: string) => void;
-  sportsList: { id: string; label: string; mapsTo: ActivityType; color: string }[];
+  sportsList: { id: string; label: string; mapsTo: ActivityType; color: string; type: string }[];
   disciplines: SportDiscipline[];
   libraryItems: ApiLibraryItem[];
   onPickLibrary: (item: ApiLibraryItem, statusFilter: string) => void;
@@ -671,6 +680,13 @@ function BrowseStep({
     'todas' | 'planificada' | 'programada' | 'realizada'
   >('todas');
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
+
+  const displaySports = useMemo(() => {
+    if (selectedTipo === 'deporte') {
+      return sportsList.filter((s) => s.type === 'Deportiva');
+    }
+    return sportsList.filter((s) => s.type === 'Profesional');
+  }, [sportsList, selectedTipo]);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -716,68 +732,68 @@ function BrowseStep({
           </div>
         </section>
 
-        {/* SECCIÓN 2: DEPORTE (Exactamente 2 filas x 4 columnas, 8 deportes totales sin borrar nada) */}
-        {selectedTipo === 'deporte' && (
-          <section>
-            <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
-              DEPORTE
-            </span>
-            <div className="grid grid-cols-4 grid-rows-2 gap-2">
-              {sportsList.slice(0, 8).map((sport) => {
-                const isSelected = sport.id === selectedSportId;
+        {/* SECCIÓN 2: DEPORTE O PROFESIONAL (Exactamente 2 filas x 4 columnas, 8 totales sin borrar nada) */}
+        <section>
+          <span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
+            {selectedTipo === 'deporte'
+              ? 'DEPORTE'
+              : TIPOS.find((t) => t.id === selectedTipo)?.label.toUpperCase()}
+          </span>
+          <div className="grid grid-cols-4 grid-rows-2 gap-2">
+            {displaySports.slice(0, 8).map((sport) => {
+              const isSelected = sport.id === selectedSportId;
 
-                return (
-                  <button
-                    key={sport.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSportId(sport.id);
-                      onSelectDiscipline(sport.id); // For fallback map
+              return (
+                <button
+                  key={sport.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSportId(sport.id);
+                    onSelectDiscipline(sport.id); // For fallback map
+                  }}
+                  disabled={isSaving}
+                  className={cn(
+                    'flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left',
+                    isSelected
+                      ? 'bg-[#F8FFD6] border-[#CCFF00]'
+                      : 'bg-white border-[#E2E2E7] hover:bg-[#F3F3F5]',
+                  )}
+                >
+                  <span
+                    className="flex size-7 shrink-0 items-center justify-center rounded-[8px] font-bold text-white shadow-xs"
+                    style={{
+                      backgroundColor: sport.color,
                     }}
-                    disabled={isSaving}
-                    className={cn(
-                      'flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left',
-                      isSelected
-                        ? 'bg-[#F8FFD6] border-[#CCFF00]'
-                        : 'bg-white border-[#E2E2E7] hover:bg-[#F3F3F5]',
-                    )}
                   >
-                    <span
-                      className="flex size-7 shrink-0 items-center justify-center rounded-[8px] font-bold text-white shadow-xs"
-                      style={{
-                        backgroundColor: sport.color,
-                      }}
-                    >
-                      <SportGlyph
-                        name={getSportGlyphName(sport.mapsTo)}
-                        size={16}
-                        className="text-white"
-                      />
-                    </span>
-                    <span className="text-xs font-bold text-[#1A1C1D] truncate">{sport.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    <SportGlyph
+                      name={getSportGlyphName(sport.mapsTo)}
+                      size={16}
+                      className="text-white"
+                    />
+                  </span>
+                  <span className="text-xs font-bold text-[#1A1C1D] truncate">{sport.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            {selectedSportId &&
-              (() => {
-                const sportObj = sportsList.find((s) => s.id === selectedSportId);
+          {selectedSportId &&
+            (() => {
+              const sportObj = displaySports.find((s) => s.id === selectedSportId);
 
-                if (!sportObj) return null;
+              if (!sportObj) return null;
 
-                return (
-                  <ModalityPicker
-                    sport={sportObj}
-                    modalities={disciplines.filter((d) => d.sportId === selectedSportId)}
-                    selectedDisciplineId={selectedDisciplineId}
-                    onSelectDiscipline={onSelectDiscipline}
-                    disabled={isSaving}
-                  />
-                );
-              })()}
-          </section>
-        )}
+              return (
+                <ModalityPicker
+                  sport={sportObj}
+                  modalities={disciplines.filter((d) => d.sportId === selectedSportId)}
+                  selectedDisciplineId={selectedDisciplineId}
+                  onSelectDiscipline={onSelectDiscipline}
+                  disabled={isSaving}
+                />
+              );
+            })()}
+        </section>
 
         {/* SECCIÓN 3: CONTENEDOR TARJETA BIBLIOTECA FIGMA AMPLIADA (Node 18652:19666 3-Estados de Sesión) */}
         {(() => {
