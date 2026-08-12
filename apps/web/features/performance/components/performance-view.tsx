@@ -862,7 +862,10 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
   const W = 900;
   const H = 220;
   const padL = 36;
-  const padR = 12;
+  // Margen derecho ancho: cada línea termina con su VALOR DE HOY escrito al lado del
+  // punto. Es la pregunta con la que se abre esta tarjeta —¿cómo estoy hoy?— y estaba
+  // contestada solo en la leyenda de abajo, a un viaje de vista de distancia del dato.
+  const padR = 56;
   const padT = 12;
   const padB = 24;
   const innerW = W - padL - padR;
@@ -889,20 +892,42 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
     { key: 'tsb', color: 'var(--color-info)', label: 'TSB · Forma' },
   ];
 
+  // Etiquetas de cierre sin pisarse: si dos valores de hoy caen cerca (fitness y fatiga
+  // suelen), se separan a un mínimo de 13px manteniendo el orden vertical.
+  const finales = series
+    .map((s) => ({ ...s, vy: y(points[points.length - 1]![s.key]) }))
+    .sort((a, b) => a.vy - b.vy);
+  for (let i = 1; i < finales.length; i++) {
+    const prev = finales[i - 1]!;
+    const cur = finales[i]!;
+    if (cur.vy - prev.vy < 13) cur.vy = prev.vy + 13;
+  }
+
+  const hoy = points[points.length - 1]!;
+
   return (
     <div className="flex flex-col gap-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[220px] w-full">
+        <defs>
+          {/* El suelo bajo el fitness se DESVANECE. La versión anterior era un bloque
+              plano hasta el fondo del lienzo: con el mínimo en negativo, media tarjeta
+              quedaba pintada de gris — un muro, no una sombra. El mismo degradado que ya
+              usa Evolución: una familia, un truco. */}
+          <linearGradient id="pmc-suelo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-text-strong)" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="var(--color-text-strong)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {/* Tres referencias y basta: el CERO (la única línea con significado — encima
-            hay forma, debajo fatiga), y el techo/suelo escritos en voz baja. Las seis
-            filas punteadas con su columna de números eran una hoja de cálculo pintada
-            encima del dato. */}
+            hay forma, debajo fatiga), y el techo/suelo escritos en voz baja. */}
         <line
           x1={padL}
           x2={W - padR}
           y1={y(0)}
           y2={y(0)}
-          stroke="var(--color-border)"
+          stroke="var(--color-text-faint)"
           strokeWidth={1}
+          opacity={0.5}
         />
         {[min, max].map((v) => (
           <text
@@ -925,11 +950,9 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
         >
           0
         </text>
-        {/* Un suelo suave bajo el fitness ancla la lectura sin pedir rejilla. */}
         <path
           d={`${points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.ctl)}`).join(' ')} L ${x(points.length - 1)} ${y(min)} L ${x(0)} ${y(min)} Z`}
-          fill="var(--color-text-strong)"
-          opacity={0.05}
+          fill="url(#pmc-suelo)"
         />
         {series.map((s) => {
           const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`).join(' ');
@@ -944,15 +967,26 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
                 strokeWidth={2}
                 strokeDasharray={s.key === 'atl' ? '6 4' : undefined}
               />
-              <circle
-                cx={x(points.length - 1)}
-                cy={y(points[points.length - 1]![s.key])}
-                r={3.5}
-                fill={s.color}
-              />
+              <circle cx={x(points.length - 1)} cy={y(hoy[s.key])} r={3.5} fill={s.color} />
             </g>
           );
         })}
+        {/* El valor de HOY, escrito donde termina cada línea. Es la pregunta con la que
+            se abre la tarjeta y estaba contestada solo en la leyenda, a un viaje de vista
+            del dato. La tinta va en onyx —el color ya lo pone el punto de al lado— y las
+            etiquetas se separan si dos valores caen juntos. */}
+        {finales.map((s) => (
+          <text
+            key={s.key}
+            x={W - padR + 8}
+            y={s.vy + 3}
+            fontSize="10"
+            fontWeight="700"
+            fill="var(--color-text-strong)"
+          >
+            {hoy[s.key].toFixed(0)}
+          </text>
+        ))}
         {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
           <text
             key={i}
@@ -960,30 +994,27 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
             y={H - 6}
             fontSize="9"
             textAnchor="middle"
-            fill="var(--color-text-muted)"
+            fill={i === points.length - 1 ? 'var(--color-text-strong)' : 'var(--color-text-faint)'}
+            fontWeight={i === points.length - 1 ? 700 : 400}
           >
             {points[i]!.date.slice(5)}
           </text>
         ))}
       </svg>
       <div className="flex flex-wrap gap-3 text-2xs">
-        {series.map((s) => {
-          const last = points[points.length - 1]!;
-          const value = last[s.key];
-          return (
-            <div key={s.key} className="flex items-center gap-1.5">
-              <span
-                className="inline-block h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: s.color }}
-                aria-hidden
-              />
-              <span className="text-[color:var(--color-text-muted)]">{s.label}</span>
-              <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
-                {value.toFixed(1)}
-              </span>
-            </div>
-          );
-        })}
+        {series.map((s) => (
+          <div key={s.key} className="flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: s.color }}
+              aria-hidden
+            />
+            <span className="text-[color:var(--color-text-muted)]">{s.label}</span>
+            <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+              {hoy[s.key].toFixed(1)}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
