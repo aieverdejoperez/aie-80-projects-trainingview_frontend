@@ -454,8 +454,8 @@ function DayCell({
           chip={chip}
           isSelected={isSelected}
           dayDetail={dayDetail}
-          onClick={() => {
-            onSelectDay(cell.dateISO);
+          onClick={(e) => {
+            e.stopPropagation();
             if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
               onSelectActivity?.(chip.activityId ?? chip.eventId);
           }}
@@ -512,7 +512,7 @@ function SessionChip({
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLElement>) => void;
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
