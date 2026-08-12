@@ -426,7 +426,7 @@ export function PerformanceTab({
           <LoadACWRChart weekly={weekly} />
         </Card>
         <Card title="Distribución por zonas" subtitle="% tiempo en zona · período actual">
-          <ZoneDonut zones={zones} />
+          <ZoneBars zones={zones} />
         </Card>
         <Card title="Adherencia y consistencia" subtitle="Plan vs. ejecución">
           <AdherenceWidget />
@@ -734,71 +734,49 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
 
 // ─── Zone distribution donut ────────────────────────────────────────────────
 
-function ZoneDonut({
+// FUERA EL DONUT. La casa ya tiene una forma para «tiempo por zonas» —la banda apilada
+// que pinta Inicio— y esta tarjeta hablaba otro dialecto: una tarta cuyo centro repetía
+// literalmente la primera fila de su propia leyenda (el mismo dato, dos veces, uno al
+// lado del otro). Ahora: la banda arriba (la proporción se VE de un golpe) y una fila
+// por zona con su riel — la leyenda ES la gráfica, no una tabla junto a un dibujo.
+function ZoneBars({
   zones,
 }: { zones: { id: string; label: string; pct: number; colorVar: string }[] }) {
-  const cx = 80;
-  const cy = 80;
-  const r = 62;
-  const stroke = 14;
-  let cumulative = 0;
-  const arcs = zones.map((z) => {
-    const startPct = cumulative;
-    cumulative += z.pct;
-    return { ...z, startPct, endPct: cumulative };
-  });
-  // El centro dice el dato por el que se abre esta tarjeta: DÓNDE pasas el tiempo.
-  // Antes ponía «tiempo 100%», que es verdad por definición y no informa de nada.
-  const dominante = zones.reduce((a, b) => (b.pct > a.pct ? b : a), zones[0]!);
-
+  const maxPct = Math.max(1, ...zones.map((z) => z.pct));
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-[160px_1fr]">
-      <div className="flex items-center justify-center">
-        <svg viewBox="0 0 160 160" className="h-[160px] w-[160px]">
-          {/* Anillo fino y con un respiro de 2,5° entre arcos: los colores de zona son
-              DATOS del sistema y se tocan menos entre sí — sin el hueco, cinco tintes
-              pegados a 22px de grosor eran una tarta de feria. */}
-          {arcs.map((a) => (
-            <path
-              key={a.id}
-              d={describeArc(
-                cx,
-                cy,
-                r,
-                (a.startPct / 100) * 360 + 1.25,
-                Math.max((a.startPct / 100) * 360 + 1.5, (a.endPct / 100) * 360 - 1.25),
-              )}
-              fill="none"
-              stroke={a.colorVar}
-              strokeWidth={stroke}
-              strokeLinecap="round"
-            />
-          ))}
-          <text
-            x={cx}
-            y={cy - 4}
-            textAnchor="middle"
-            fontSize="22"
-            fontWeight="700"
-            fill="var(--color-text-strong)"
-          >
-            {`${dominante.pct}%`}
-          </text>
-          <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10" fill="var(--color-text-muted)">
-            {dominante.label}
-          </text>
-        </svg>
-      </div>
-      <ul className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-4">
+      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
         {zones.map((z) => (
-          <li key={z.id} className="flex items-center gap-2 text-xs">
+          <span
+            key={z.id}
+            className="h-full rounded-full"
+            style={{ width: `${z.pct}%`, backgroundColor: z.colorVar }}
+            title={`${z.label} · ${z.pct}%`}
+          />
+        ))}
+      </div>
+      <ul className="flex flex-col gap-2">
+        {zones.map((z) => (
+          <li key={z.id} className="flex items-center gap-2.5 text-xs">
             <span
-              className="inline-block h-3 w-3 shrink-0 rounded-sm"
+              className="inline-flex w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] py-0.5 text-2xs font-black text-[color:var(--color-on-zone)]"
               style={{ backgroundColor: z.colorVar }}
-              aria-hidden
-            />
-            <span className="flex-1 text-[color:var(--color-text)]">{z.label}</span>
-            <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+            >
+              {z.label.split(' ')[0]}
+            </span>
+            <span className="w-28 shrink-0 truncate text-[color:var(--color-text)]">
+              {z.label.split('· ')[1] ?? z.label}
+            </span>
+            {/* El riel de cada fila va relativo al MÁXIMO, no a 100: con porcentajes
+                pequeños (3%, 1%) un riel sobre 100 son cinco líneas casi vacías que no
+                comparan nada. Sobre el máximo, la jerarquía se lee de un vistazo. */}
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${(z.pct / maxPct) * 100}%`, backgroundColor: z.colorVar }}
+              />
+            </span>
+            <span className="w-9 text-right font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
               {z.pct}%
             </span>
           </li>
@@ -808,18 +786,6 @@ function ZoneDonut({
   );
 }
 
-function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
-  // SVG arc path. startAngle/endAngle in degrees, 0 = top.
-  const startRad = ((startAngle - 90) * Math.PI) / 180;
-  const endRad = ((endAngle - 90) * Math.PI) / 180;
-  const x1 = cx + r * Math.cos(startRad);
-  const y1 = cy + r * Math.sin(startRad);
-  const x2 = cx + r * Math.cos(endRad);
-  const y2 = cy + r * Math.sin(endRad);
-  const large = endAngle - startAngle <= 180 ? 0 : 1;
-  return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
-}
-
 // ─── Adherence widget ───────────────────────────────────────────────────────
 
 function AdherenceWidget() {
@@ -827,11 +793,12 @@ function AdherenceWidget() {
   const a = ADHERENCE_DATA;
   return (
     <div className="grid grid-cols-2 gap-3">
-      {/* Adherencia = lo TUYO hecho del plan: el mismo lima que en Inicio significa
-          «hecho dentro del plan». Consistencia va en la tinta de la marca — dos
-          semánticos aquí (verde + azul) eran dos alarmas sin ningún estado que avisar. */}
-      <SemiGauge label={dict.adherence_label} pct={a.adherencePct} accent="var(--color-primary)" />
-      <SemiGauge
+      {/* Cifra + riel de 4px, la forma de Inicio — fuera los medidores de salpicadero.
+          Adherencia en lima (= lo TUYO hecho del plan, como en Inicio); consistencia en
+          la tinta de la marca. Dos semánticos aquí (verde + azul) eran dos alarmas sin
+          ningún estado que avisar. */}
+      <PctTrack label={dict.adherence_label} pct={a.adherencePct} accent="var(--color-primary)" />
+      <PctTrack
         label={dict.consistency_label}
         pct={a.consistencyPct}
         accent="var(--color-text-strong)"
@@ -845,32 +812,18 @@ function AdherenceWidget() {
   );
 }
 
-function SemiGauge({ label, pct, accent }: { label: string; pct: number; accent: string }) {
-  const radius = 50;
-  const circ = Math.PI * radius;
-  const offset = circ * (1 - pct / 100);
+function PctTrack({ label, pct, accent }: { label: string; pct: number; accent: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-2">
-      <svg viewBox="0 0 120 70" className="h-[70px] w-[120px]">
-        <path
-          d="M 10 60 A 50 50 0 0 1 110 60"
-          fill="none"
-          stroke="var(--color-border-soft)"
-          strokeWidth="8"
-          strokeLinecap="round"
+    <div className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-3">
+      <span className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none text-[color:var(--color-text-strong)]">
+        {pct}
+        <span className="text-sm font-semibold text-[color:var(--color-text-muted)]">%</span>
+      </span>
+      <span className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+        <span
+          className="block h-full rounded-full"
+          style={{ width: `${pct}%`, backgroundColor: accent }}
         />
-        <path
-          d="M 10 60 A 50 50 0 0 1 110 60"
-          fill="none"
-          stroke={accent}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
-        {pct}%
       </span>
       <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {label}
@@ -982,7 +935,15 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
           const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`).join(' ');
           return (
             <g key={s.key}>
-              <path d={d} fill="none" stroke={s.color} strokeWidth={2} />
+              {/* La fatiga va PUNTEADA: tres líneas que solo se distinguen por el color
+                  dejan fuera a quien no distingue ese color, y ésta es la que avisa. */}
+              <path
+                d={d}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={2}
+                strokeDasharray={s.key === 'atl' ? '6 4' : undefined}
+              />
               <circle
                 cx={x(points.length - 1)}
                 cy={y(points[points.length - 1]![s.key])}
@@ -1166,13 +1127,23 @@ function EvolutionLineChart({
           y={y(v) + 3}
           fontSize="9"
           textAnchor="end"
-          fill="var(--color-text-muted)"
+          fill="var(--color-text-faint)"
         >
-          {v.toFixed(1)}
+          {fmtPace(v)}
         </text>
       ))}
     </svg>
   );
+}
+
+/**
+ * Un ritmo se escribe m:ss, no en segundos con decimal: «209.2» en el eje no se lo lee
+ * nadie que entrene — «3:29» sí. El dato de la serie son segundos por km/100m.
+ */
+function fmtPace(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 // ─── PR widget ──────────────────────────────────────────────────────────────
