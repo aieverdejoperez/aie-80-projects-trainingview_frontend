@@ -2,10 +2,10 @@
 
 import {
   type CoachTemplate,
-  SikuCoachAssistantModal,
   TemplateLibrary,
   useCoachTemplatesQuery,
 } from '@/features/coach';
+import { SikuCoachAssistantModal } from '../components/SikuCoachAssistantModal';
 import { ContextSwitcher } from '@/features/identity';
 import Link from 'next/link';
 import { useState } from 'react';

@@ -3,7 +3,7 @@
 import { SikuChatInterface } from '@/features/siku/components/siku-chat-interface';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { X } from 'lucide-react';
-import type { CoachTemplate } from '../api/contracts/coach.contract';
+import type { CoachTemplate } from '@/features/coach';
 
 interface SikuCoachAssistantModalProps {
   isOpen: boolean;

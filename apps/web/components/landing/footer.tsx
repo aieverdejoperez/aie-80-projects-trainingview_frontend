@@ -61,7 +61,7 @@ const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
 export function Footer() {
   const rawPath = usePathname() ?? '/';
   const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
-  const isMonitoring = path === '/monitoring';
+  const isMonitoring = path === ROUTES.monitoring();
 
   const linkClass = `text-sm transition-colors duration-150 ease-out focus-visible:underline focus-visible:outline-none ${
     isMonitoring

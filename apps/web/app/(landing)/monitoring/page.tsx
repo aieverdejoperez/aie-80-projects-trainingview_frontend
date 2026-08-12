@@ -41,21 +41,21 @@ export default function MonitoringPage() {
             <div className="ml-8 flex items-center gap-4">
               <div className="monitoring-avatar-group">
                 <Image
-                  src="/monitoring/coach.jpg"
+                  src="/landing-monitoring/coach.jpg"
                   alt="Coach"
                   width={40}
                   height={40}
                   className="monitoring-avatar"
                 />
                 <Image
-                  src="/monitoring/sprint.jpg"
+                  src="/landing-monitoring/sprint.jpg"
                   alt="Athlete"
                   width={40}
                   height={40}
                   className="monitoring-avatar"
                 />
                 <Image
-                  src="/monitoring/tablet.jpg"
+                  src="/landing-monitoring/tablet.jpg"
                   alt="Data"
                   width={40}
                   height={40}
@@ -73,7 +73,7 @@ export default function MonitoringPage() {
         {/* Top Right Middle - Sprint Athlete */}
         <div className="monitoring-card col-span-1 row-span-1 aspect-square relative">
           <Image
-            src="/monitoring/sprint.jpg"
+            src="/landing-monitoring/sprint.jpg"
             alt="Athlete Sprints"
             fill
             className="object-cover object-center"
@@ -98,7 +98,7 @@ export default function MonitoringPage() {
             </span>
             <div className="w-16 h-16 rounded-full overflow-hidden border-4 border-gray-800 relative">
               <Image
-                src="/monitoring/coach.jpg"
+                src="/landing-monitoring/coach.jpg"
                 alt="Coach Profile"
                 fill
                 className="object-cover"
@@ -138,7 +138,7 @@ export default function MonitoringPage() {
             <span className="font-bold tracking-wide text-sm text-white">LIVE MATCH DATA</span>
           </div>
           <div className="flex-1 relative rounded-xl overflow-hidden mt-2 border border-white/10">
-            <Image src="/monitoring/match.jpg" alt="Live Match" fill className="object-cover" />
+            <Image src="/landing-monitoring/match.jpg" alt="Live Match" fill className="object-cover" />
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors cursor-pointer group">
               <button className="monitoring-play-btn group-hover:scale-110 transition-transform bg-white/20 border border-white/30">
                 <Play size={20} className="text-white ml-1" fill="currentColor" />
@@ -150,7 +150,7 @@ export default function MonitoringPage() {
         {/* Bottom Left - Recovery */}
         <div className="monitoring-card col-span-1 aspect-square relative">
           <Image
-            src="/monitoring/recovery.jpg"
+            src="/landing-monitoring/recovery.jpg"
             alt="Athlete Recovery"
             fill
             className="object-cover"
@@ -164,7 +164,7 @@ export default function MonitoringPage() {
         {/* Bottom Middle - Tablet Data */}
         <div className="monitoring-card col-span-1 aspect-square relative">
           <Image
-            src="/monitoring/tablet.jpg"
+            src="/landing-monitoring/tablet.jpg"
             alt="Performance Data"
             fill
             className="object-cover"
@@ -186,7 +186,7 @@ export default function MonitoringPage() {
         <div className="monitoring-card bg-[#0f172a] border border-slate-800 col-span-2 relative overflow-hidden flex items-center h-full">
           <div className="absolute inset-y-0 right-0 w-2/3">
             <Image
-              src="/monitoring/lift.jpg"
+              src="/landing-monitoring/lift.jpg"
               alt="Strength & Conditioning"
               fill
               className="object-cover object-right opacity-60 mix-blend-luminosity"

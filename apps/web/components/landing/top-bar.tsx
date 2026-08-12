@@ -31,7 +31,7 @@ export function TopBar() {
   const isActive = (href: string) =>
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
-  const isMonitoring = path === '/monitoring';
+  const isMonitoring = path === ROUTES.monitoring();
 
   return (
     <header

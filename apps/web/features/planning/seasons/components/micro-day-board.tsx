@@ -70,7 +70,7 @@ export function MicroDayBoard({
         id: discipline.id,
         label: discipline.name,
         sportName: sport?.name ?? 'Deporte',
-        color: sport?.colorHex ?? '#888888',
+        color: sport?.colorHex ?? 'var(--color-text-muted)',
       };
     });
 
