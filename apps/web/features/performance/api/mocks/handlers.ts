@@ -15,4 +15,14 @@ export const performanceHandlers = [
   // GET performance/summary?sport&period → PerformanceSummaryResponse
   // Mock transport: devuelve el fixture (no filtra por sport/period; suficiente como spec).
   http.get(`${API}/performance/summary`, () => HttpResponse.json(performanceFx)),
+
+  // POST performance/goals → 200 OK
+  http.post(`${API}/performance/goals`, async () => {
+    return HttpResponse.json({}, { status: 200 });
+  }),
+
+  // PUT performance/goals/:id → 200 OK
+  http.put(`${API}/performance/goals/:id`, async () => {
+    return HttpResponse.json({}, { status: 200 });
+  }),
 ];

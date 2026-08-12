@@ -140,7 +140,7 @@ export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada', 'planned'].includes(statusStr)) {
+  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
     return 'draft';
   }
   return event.scheduled ? 'planned' : 'draft';

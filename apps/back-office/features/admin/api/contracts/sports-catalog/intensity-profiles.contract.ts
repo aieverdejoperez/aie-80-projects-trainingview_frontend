@@ -23,14 +23,39 @@ export const IntensityProfileZoneSchema = z
   .strict();
 export type IntensityProfileZone = z.infer<typeof IntensityProfileZoneSchema>;
 
-export const IntensityProfileSchema = z
-  .object({
-    id: z.string().uuid(),
-    name: z.string(),
-    description: z.string().nullable().optional(),
-    zones: z.array(IntensityProfileZoneSchema),
-  })
-  .strict();
+export const IntensityProfileSchema = z.preprocess(
+  // `unknown` + estrechamiento, no `any`: el pre-commit rechaza noExplicitAny, y el input
+  // de un preprocess ES desconocido por definición — el schema de abajo lo valida después.
+  (val: unknown) => {
+    if (val && typeof val === 'object') {
+      const { intensityZones, ...rest } = val as Record<string, unknown>;
+      const zones = (intensityZones ?? (rest as { zones?: unknown[] }).zones ?? []) as unknown[];
+      return {
+        ...rest,
+        zones: zones.map((z: unknown) => {
+          if (z && typeof z === 'object') {
+            const { metricRanges, ...zRest } = z as Record<string, unknown>;
+            return {
+              ...zRest,
+              metricValues:
+                metricRanges ?? (zRest as { metricValues?: unknown }).metricValues ?? [],
+            };
+          }
+          return z;
+        }),
+      };
+    }
+    return val;
+  },
+  z
+    .object({
+      id: z.string().uuid(),
+      name: z.string(),
+      description: z.string().nullable().optional(),
+      zones: z.array(IntensityProfileZoneSchema),
+    })
+    .strict(),
+);
 export type IntensityProfile = z.infer<typeof IntensityProfileSchema>;
 
 export async function fetchIntensityProfiles(): Promise<IntensityProfile[]> {
@@ -120,6 +145,7 @@ export type UpdateIntensityProfileZoneMetricValueRequest = z.infer<
 
 export const UpdateIntensityProfileZoneRequestSchema = z
   .object({
+    id: z.string().uuid(),
     zoneNumber: z.number().int().min(0),
     subzoneCode: z.string().nullable().optional(),
     metricValues: z.array(UpdateIntensityProfileZoneMetricValueRequestSchema),
@@ -144,7 +170,14 @@ export async function updateIntensityProfileZones(
 ): Promise<IntensityProfile> {
   const body = UpdateIntensityProfileZonesRequestSchema.parse(input);
   const response = await apiClient.put(`${GROUP}/intensity-profiles/${body.id}/intensity-zones`, {
-    json: { zones: body.zones },
+    json: {
+      zones: body.zones.map((z) => ({
+        id: z.id,
+        zoneNumber: z.zoneNumber,
+        subzoneCode: z.subzoneCode,
+        metricRanges: z.metricValues,
+      })),
+    },
     throwHttpErrors: false,
   });
   const payload = await readBackofficeJson<unknown>(

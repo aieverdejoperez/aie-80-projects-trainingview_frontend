@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
 import type { Metadata } from 'next';
 import { Hanken_Grotesk, Montserrat } from 'next/font/google';
 import { headers } from 'next/headers';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 import './globals.css';
 
@@ -42,7 +43,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html className={`${montserrat.variable} ${hankenGrotesk.variable}`} lang={locale}>
       <body>
-        <Providers initialLocale={locale}>{children}</Providers>
+        <NuqsAdapter>
+          <Providers initialLocale={locale}>{children}</Providers>
+        </NuqsAdapter>
       </body>
     </html>
   );

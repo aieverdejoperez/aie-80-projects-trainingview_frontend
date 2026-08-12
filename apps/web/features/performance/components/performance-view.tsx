@@ -25,7 +25,6 @@ import {
   BEST_EFFORTS_BY_SPORT,
   INTENSITY_PROFILES,
   KPI_BAND_BY_SPORT,
-  MOCK_ACHIEVEMENTS,
   PERFORMANCE_PERIODS,
   type PerformancePeriodId,
   SPORT_PROFILE_BY_SPORT,
@@ -47,10 +46,10 @@ import { cn } from '@/lib/utils/cn';
 import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 
+// Solo TIPOS del contrato (B8 lo permite): `any[]` aquí ya tumbó el pre-commit dos veces.
+import type { Achievement, Goal } from '@/features/performance/api/contracts/performance.contract';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
-// Sólo el TIPO del contrato: B8 permite `import type` desde `api/`, no valores.
-import type { Goal } from '../api/contracts/performance.contract';
 import type { PerformanceViewProps } from './performance-view-props';
 
 // Los iconos son NOMBRES del sistema (components/ui/icon), no componentes sueltos de
@@ -136,13 +135,8 @@ export function PerformanceView(props: PerformanceViewProps) {
           />
         )}
         {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-        {/* OBJETIVOS Y LOGROS YA NO SE PINTAN AQUÍ.
-            La migración a App Router les dio ruta propia (`performance/goals`,
-            `performance/achievements`), y ahí cada página resuelve su `usePerformanceQuery`
-            y le pasa los datos al tab. Esta vista es pura —no consulta— así que no tiene
-            de dónde sacar `goals`: llamarlas desde aquí sin datos era el error de tipos
-            `Property 'goals' is missing` que venía de beta. Si algún día vuelven a vivir
-            dentro de la vista, entran por props, no por una llamada vacía. */}
+        {tab === 'goals' && <GoalsTab goals={props.goals || []} />}
+        {tab === 'achievements' && <AchievementsTab achievements={props.achievements || []} />}
       </div>
     </div>
   );
@@ -1676,14 +1670,14 @@ const LEVEL_XP_LEFT = 240;
  *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
  *    igual de bien y la rejilla vuelve a ser legible.
  */
-export function AchievementsTab() {
+export function AchievementsTab({ achievements }: { achievements: Achievement[] }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
+  const unlocked = achievements.filter((a) => a.unlocked);
   // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una
   // insignia al 76 % es un empujón; una al 0 % es información de catálogo.
-  const pending = MOCK_ACHIEVEMENTS.filter((a) => !a.unlocked).sort(
-    (a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0),
-  );
+  const pending = achievements
+    .filter((a) => !a.unlocked)
+    .sort((a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0));
 
   return (
     <div className="flex flex-col gap-4">
@@ -1728,7 +1722,7 @@ export function AchievementsTab() {
           />
           <HeroFigure
             value={String(unlocked.length)}
-            unit={`/ ${MOCK_ACHIEVEMENTS.length}`}
+            unit={`/ ${achievements.length}`}
             label={dict.badges_label}
             foot={`${pending.length} ${dict.badges_pending}`}
           />
@@ -1826,7 +1820,7 @@ const TIER_TOKENS: Record<string, { bg: string; text: string; ring: string }> = 
   },
 };
 
-function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEMENTS)[number] }) {
+function AchievementBadge({ achievement }: { achievement: Achievement }) {
   const tier = TIER_TOKENS[achievement.tier] ?? TIER_TOKENS.bronze!;
   const locked = !achievement.unlocked;
   return (

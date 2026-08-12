@@ -9,6 +9,7 @@
 // puro: recibe el estado de UI (tab/deporte/período/comparar) + handlers, y emite
 // eventos; nunca toca store ni api/.
 
+import type { Achievement, Goal } from '@/features/performance/api/contracts/performance.contract';
 import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
 
 /** Pestañas de la pantalla performance. */
@@ -21,8 +22,12 @@ export interface PerformanceViewProps {
   sport: SportCode;
   /** Ventana temporal seleccionada. */
   period: PerformancePeriodId;
-  /** Comparación con el período anterior activada. */
   compare: boolean;
+  /** Datos para el tab de objetivos (mock o API). Tipados del contrato: `any[]` aquí
+      tumba el pre-commit (noExplicitAny) y deja pasar cualquier forma rota. */
+  goals?: Goal[];
+  /** Datos para el tab de logros (mock o API). */
+  achievements?: Achievement[];
   // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
   // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
   // El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.
