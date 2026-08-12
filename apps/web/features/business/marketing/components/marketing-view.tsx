@@ -9,6 +9,7 @@ import { BUSINESS_DICTIONARIES } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody, CardHeader, CardTitle } from '@/shared/ui';
+import { KpiStrip } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
 import { Text } from '@/shared/ui';
 import type { CampaignChannel } from '../api/contracts/business-marketing.contract';
@@ -139,24 +140,23 @@ function CampaignCard({ campaign }: { campaign: MarketingCampaign }) {
           {CHANNEL_LABEL[campaign.channel]}
         </Pill>
 
-        <dl className="mt-1 grid grid-cols-2 gap-3 border-t border-[color:var(--color-border)] pt-3">
-          <div>
-            <dt className="text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
-              Alcance
-            </dt>
-            <dd className="mt-0.5 text-lg font-semibold text-[color:var(--color-text-strong)]">
-              {formatNumber(campaign.reach)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-2xs font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
-              Conversiones
-            </dt>
-            <dd className="mt-0.5 text-lg font-semibold text-[color:var(--color-text-strong)]">
-              {formatNumber(campaign.conversions)}
-            </dd>
-          </div>
-        </dl>
+        {/* Las dos cifras de la campaña. ERAN dos columnas colgando de un `border-t`: media
+            caja: una línea arriba y nada a los lados, así que a igual tamaño de letra pesaban
+            distinto que las mismas dos cifras en Inicio o en Informes. Con la banda compartida
+            las tres pantallas enseñan un número igual, y aquí además la conversión queda
+            pegada al alcance con el mismo filete que separa el resto de la app. */}
+        <KpiStrip
+          className="mt-1"
+          ariaLabel={campaign.name}
+          items={[
+            { key: 'reach', label: 'Alcance', value: formatNumber(campaign.reach) },
+            {
+              key: 'conversions',
+              label: 'Conversiones',
+              value: formatNumber(campaign.conversions),
+            },
+          ]}
+        />
       </CardBody>
     </Card>
   );

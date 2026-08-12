@@ -12,8 +12,10 @@ import { useSubject } from '@/lib/coaching/use-subject';
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
 // lo encuentre ya en los datos y no tenga que volver a pedirlo.
-import { sessionErrorMessage } from '../api/contracts/sessions.contract';
-type ResolvedSessionSummary = any;
+import {
+  type ResolvedSessionSummary,
+  sessionErrorMessage,
+} from '../api/contracts/sessions.contract';
 import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
 import type {

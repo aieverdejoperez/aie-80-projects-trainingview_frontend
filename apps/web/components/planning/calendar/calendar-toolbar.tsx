@@ -14,6 +14,7 @@ import {
   startOfWeek,
 } from '@/lib/data/calendar-utils';
 import { cn } from '@/lib/utils/cn';
+import { TabBar } from '@/shared/ui';
 import { ChevronLeft, ChevronRight, Filter, LayoutGrid, Rows3 } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -125,32 +126,29 @@ export function CalendarToolbarRow() {
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
-        <div
-          role="tablist"
-          aria-label="Vista del calendario"
-          className="flex items-center gap-0.5 rounded-md bg-[color:var(--color-surface-muted)]/60 p-0.5"
-        >
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="tab"
-              aria-selected={view === v.id}
-              onClick={() => setView(v.id)}
-              className={cn(
-                'h-6 rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-                view === v.id
-                  ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                  : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-              )}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
+        {/* Día · Semana · Mes · Año · Lista. ERA una cápsula gris escrita a mano, MUY parecida
+            a la de la app pero no igual: radio `rounded-md` en vez de píldora, `gap-0.5` y
+            pastilla de 24 px de alto. El aspecto casi-igual es el peor de los casos —se ve que
+            algo baila y no se sabe el qué—. Y sobre todo le faltaba el teclado: se anunciaba
+            como `role="tablist"` y no respondía a las flechas, que es prometer un
+            comportamiento y no darlo. `TabBar` trae las dos cosas. */}
+        <TabBar
+          id="calendar-toolbar"
+          ariaLabel="Vista del calendario"
+          eventId="planning.calendar.tab.select"
+          value={view}
+          onChange={setView}
+          tabs={VIEWS.map((v) => ({ key: v.id, label: v.label }))}
+        />
 
         <span className="h-5 w-px bg-[color:var(--color-border-soft)]" aria-hidden />
 
+        {/* Apilado / Carriles se queda como está y NO pasa a `TabBar`: son dos botones de 24 px
+            SIN rótulo, y la pieza compartida es explícitamente «rótulo en caja normal, sin
+            icono». Para migrarla habría que inventarles un texto («Apilado», «Carriles») que
+            hoy sólo vive en el `title`, y esos dos rótulos duplicarían el ancho de la barra
+            justo al lado de las cinco pestañas de vista, que son las que mandan aquí. Además
+            no conmuta un panel: cambia cómo se dibuja el MISMO panel. */}
         <div
           role="tablist"
           aria-label="Modo de visualización"
@@ -184,7 +182,7 @@ export function CalendarToolbarRow() {
               className={cn(
                 'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 filterCount > 0
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-primary)] hover:text-[var(--color-on-primary)]'
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[var(--color-on-primary)]'
                   : 'bg-[color:var(--color-surface-muted)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >

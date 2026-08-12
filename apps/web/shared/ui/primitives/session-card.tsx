@@ -22,12 +22,12 @@
 //  · No decide el color: sale del catálogo deportivo (`colorHex`) y, si aún no ha llegado,
 //    del color por defecto del deporte. Nunca un hexadecimal escrito aquí.
 
+import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
 import { NEUTRAL_SPORT_COLOR, defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import Link from 'next/link';
 import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
 import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
-import { Icon } from '@/components/ui/icon';
 
 /**
  * Estado de la sesión. Es lo que decide el DISEÑO de la cajita, no un adorno:
@@ -246,8 +246,16 @@ export function SessionCard({
     <>
       {styles.useTileBadge ? (
         <span
-          className={cn('flex shrink-0 items-center justify-center rounded-md shadow-2xs', styles.tileClassName)}
-          style={{ width: tilePx, height: tilePx, backgroundColor: styles.tileBg, ...styles.tileStyle }}
+          className={cn(
+            'flex shrink-0 items-center justify-center rounded-md shadow-2xs',
+            styles.tileClassName,
+          )}
+          style={{
+            width: tilePx,
+            height: tilePx,
+            backgroundColor: styles.tileBg,
+            ...styles.tileStyle,
+          }}
         >
           <SportGlyph
             name={glyph}

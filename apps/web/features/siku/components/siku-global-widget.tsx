@@ -1,14 +1,30 @@
 'use client';
 
+import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { useMemo } from 'react';
+import type { SikuContext } from '../store';
 import { useSikuStore } from '../store';
 import { SikuChatInterface } from './siku-chat-interface';
 
 export function SikuGlobalWidget() {
   const { isOpen, context, closeGlobalSiku, openGlobalSiku } = useSikuStore();
   const pathname = usePathname();
+
+  // Enriquecer el contexto del store con los campos obligatorios del backend
+  // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
+  const enrichedContext = useMemo<SikuContext>(() => {
+    const token = getAccessToken();
+    const userId = token ? getAccessTokenUserId(token) ?? 'unknown' : 'unknown';
+    return {
+      ...context,
+      userId,
+      sport: (context.sport as string) || 'running',
+      currentRoute: pathname ?? '',
+    };
+  }, [context, pathname]);
 
   // Ocultar si estamos en una ruta que ya tiene su propio SIKU widget especializado
   // (evita duplicación del botón flotante en /plan o conflictos en /sessions/editor)
@@ -67,7 +83,7 @@ export function SikuGlobalWidget() {
 
         {/* Chat Interface */}
         <div className="flex-1 overflow-hidden">
-          <SikuChatInterface context={context} mode="global" />
+          <SikuChatInterface context={enrichedContext} mode="global" />
         </div>
       </div>
     </>

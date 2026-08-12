@@ -11,8 +11,8 @@
 // sigue interceptado por MSW.
 
 export {
-	REAL_MODULES,
-	isRealModule,
-	isRealApiPath,
-	isAdminPathname,
-} from "@shared/auth";
+  REAL_MODULES,
+  isRealModule,
+  isRealApiPath,
+  isAdminPathname,
+} from '@shared/auth';

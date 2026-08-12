@@ -5,7 +5,13 @@
 import { describe, expect, it } from 'vitest';
 
 import myTeamFx from '../mocks/fixtures/my-team.json';
-import { MyTeamResponseSchema, TeamMemberSchema } from './my-team.contract';
+import {
+  InviteTeamMemberRequestSchema,
+  MyTeamResponseSchema,
+  TeamMemberSchema,
+  TeamScopeSchema,
+  TeamTaskSchema,
+} from './my-team.contract';
 
 describe('contrato my-team', () => {
   // ─── Test 1 · golden ───────────────────────────────────────────────────────
@@ -78,5 +84,77 @@ describe('contrato my-team', () => {
       expect(member.expiresAtUtc).toBeDefined();
       expect(member.email).toBeDefined();
     }
+  });
+
+  // ─── El ÁMBITO, que es lo que R014 pagó caro por no tener ─────────────────
+  //
+  // Sin estos tres, `scope` es un campo decorativo: se puede mandar una tarea que dice
+  // "de una temporada" sin decir cuál, y la pantalla la pinta bajo el título de la
+  // temporada que estés mirando. Es exactamente el error de `my-coaches`.
+
+  it('un ámbito de temporada tiene que decir QUÉ temporada', () => {
+    expect(() =>
+      TeamScopeSchema.parse({ kind: 'season', seasonId: null, seasonName: null }),
+    ).toThrow();
+    expect(() =>
+      TeamScopeSchema.parse({ kind: 'season', seasonId: 'season-x', seasonName: 'X' }),
+    ).not.toThrow();
+    // El ámbito de equipo sí puede no llevar temporada: es lo que significa.
+    expect(() => TeamScopeSchema.parse({ kind: 'team' })).not.toThrow();
+  });
+
+  it('una tarea NO puede viajar sin ámbito', () => {
+    const task = { id: 't1', kind: 'complete_sessions', count: 3 };
+    expect(() => TeamTaskSchema.parse(task)).toThrow();
+    expect(() =>
+      TeamTaskSchema.parse({
+        ...task,
+        scope: { kind: 'season', seasonId: 'season-x', seasonName: 'X' },
+      }),
+    ).not.toThrow();
+  });
+
+  it('rechaza una clase de tarea que no está en el vocabulario', () => {
+    // Una tarea sin productor entra por aquí: nombre plausible, cero datos detrás.
+    expect(() =>
+      TeamTaskSchema.parse({ id: 't1', kind: 'pending_review', scope: { kind: 'team' } }),
+    ).toThrow();
+  });
+
+  it('las tareas del fixture llevan todas su ámbito y su cuenta cuando la afirman', () => {
+    const members = MyTeamResponseSchema.parse(myTeamFx).members;
+    const tasks = members.flatMap((m) => m.tasks);
+    // CONTROL: si el fixture se queda sin tareas, todo lo de abajo pasa en vacío.
+    expect(tasks.length).toBeGreaterThan(0);
+    for (const task of tasks) {
+      if (task.scope.kind === 'season') expect(task.scope.seasonId).toBeTruthy();
+      // `count` es "cuántas", nunca cero: cero es no tener la tarea.
+      if (task.count !== null) expect(task.count).toBeGreaterThan(0);
+    }
+    // Y la que se cuenta, se cuenta: sin esto un `count: null` colado pasaría de largo.
+    const counted = tasks.filter((t) => t.kind === 'complete_sessions');
+    expect(counted.length).toBeGreaterThan(0);
+    for (const task of counted) expect(task.count).not.toBeNull();
+  });
+
+  it('el fixture declara a qué temporada contesta', () => {
+    const parsed = MyTeamResponseSchema.parse(myTeamFx);
+    expect(parsed.season).not.toBeNull();
+    // Toda tarea de temporada del fixture apunta a ESA temporada y no a otra.
+    for (const task of parsed.members.flatMap((m) => m.tasks)) {
+      if (task.scope.kind === 'season') expect(task.scope.seasonId).toBe(parsed.season?.id);
+    }
+  });
+
+  it('una invitación tiene que decir a qué se invita', () => {
+    const body = { email: 'a@b.com', role: 'athlete' as const, sports: ['triatlon'] };
+    // Sin `scope` no compila y no parsea: al aceptar no habría dónde caer.
+    expect(() => InviteTeamMemberRequestSchema.parse(body)).toThrow();
+    expect(() =>
+      InviteTeamMemberRequestSchema.parse({
+        ...body,
+        scope: { kind: 'season', seasonId: 'season-x', seasonName: 'X' },
+      }),
+    ).not.toThrow();
   });
 });

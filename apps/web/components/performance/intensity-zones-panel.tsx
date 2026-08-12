@@ -39,8 +39,7 @@
 //    que allí se acepta deja al entrenador sin poder guardar un estado legítimo.
 //  · Los errores son ESTADO, nunca excepciones que tumben la pantalla — CLAUDE.md §3.
 
-import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Alert, Button } from '@/shared/ui';
 import { Icon } from '@/components/ui/icon';
 import {
   type ReplaceSportZonesInput,
@@ -114,7 +113,7 @@ function zonePillStyle(zoneNumber: number): React.CSSProperties {
   const hasToken = zoneNumber >= 1 && zoneNumber <= 5;
   return {
     backgroundColor: hasToken ? `var(--color-zone-${zoneNumber})` : 'var(--color-border)',
-    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-text-strong)',
+    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-on-zone)',
   };
 }
 
@@ -167,7 +166,7 @@ export function pivotZones(zones: readonly UserIntensityZone[]): PivotedZones {
   const groups: ZoneGroupModel[] = [...byZone.entries()]
     .sort(([a], [b]) => a - b)
     .map(([zoneNumber, subzones]) => {
-      const sorted = [...subzones].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+      const sorted = [...subzones].sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
       const rows: SubzoneRowModel[] = sorted.map((zone) => ({
         zoneNumber,
         sequenceOrder: zone.sequenceOrder,
@@ -294,7 +293,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const [pickedProfileId, setPickedProfileId] = useState<string | null>(null);
   const activeProfile =
-    sports.find((sport) => sport.sportProfileId === pickedProfileId) ??
+    sports.find((sport: any) => sport.sportProfileId === pickedProfileId) ??
     pickDefaultSportProfile(sports);
   const sportProfileId = activeProfile?.sportProfileId ?? null;
 
@@ -363,7 +362,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
     setCellError(null);
     setDrafts((prev) => {
       const next = { ...prev };
-      const range = zone.metricRanges.find(r => r.metricCode === metricCode);
+      const range = zone.metricRanges.find((r: any) => r.metricCode === metricCode);
       if (sameRange(range, editValue)) {
         if (next[zone.zoneId]) {
           const nextZone = { ...next[zone.zoneId]! };
@@ -392,7 +391,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleAddZone = () => {
     if (!sportProfileId) return;
-    const newZoneNumber = groups.length > 0 ? Math.max(...groups.map(g => g.zoneNumber)) + 1 : 1;
+    const newZoneNumber = groups.length > 0 ? Math.max(0, ...groups.map((g: any) => g.zoneNumber)) + 1 : 1;
     const newZoneId = crypto.randomUUID();
     const newZone: UserIntensityZone = {
       zoneId: newZoneId,
@@ -402,7 +401,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
       label: subzoneLabel(newZoneNumber, 0, 1),
       colorHex: '#808080',
       loadFactor: 1.0,
-      metricRanges: metrics.map(m => ({
+      metricRanges: metrics.map((m: any) => ({
         metricId: crypto.randomUUID(),
         metricCode: m,
         lowerValue: null,
@@ -415,8 +414,8 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleAddSubzone = (zoneNumber: number) => {
     if (!sportProfileId) return;
-    const existingSubzones = zones.filter(z => z.zoneNumber === zoneNumber).sort((a, b) => a.sequenceOrder - b.sequenceOrder);
-    const newSequenceOrder = existingSubzones.length > 0 ? Math.max(...existingSubzones.map(z => z.sequenceOrder)) + 1 : 0;
+    const existingSubzones = zones.filter((z: any) => z.zoneNumber === zoneNumber).sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
+    const newSequenceOrder = existingSubzones.length > 0 ? Math.max(...existingSubzones.map((z: any) => z.sequenceOrder)) + 1 : 0;
     const newZone: UserIntensityZone = {
       zoneId: crypto.randomUUID(),
       sequenceOrder: newSequenceOrder,
@@ -425,7 +424,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
       label: subzoneLabel(zoneNumber, newSequenceOrder, existingSubzones.length + 1),
       colorHex: existingSubzones[0]?.colorHex ?? '#808080',
       loadFactor: 1.0,
-      metricRanges: metrics.map(m => ({
+      metricRanges: metrics.map((m: any) => ({
         metricId: crypto.randomUUID(),
         metricCode: m,
         lowerValue: null,
@@ -438,21 +437,21 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
 
   const handleDeleteRow = (row: SubzoneRowModel) => {
     if (!sportProfileId) return;
-    const groupRows = groups.find(g => g.zoneNumber === row.zoneNumber)?.rows ?? [];
-    let updatedZones = zones.filter(z => z.zoneId !== row.zone.zoneId);
+    const groupRows = groups.find((g: any) => g.zoneNumber === row.zoneNumber)?.rows ?? [];
+    let updatedZones = zones.filter((z: any) => z.zoneId !== row.zone.zoneId);
     
     // If it was the last row of the zone, the zone disappears. If not, we re-sequence the remaining siblings.
     if (groupRows.length > 1) {
       const remainingSiblings = updatedZones
-        .filter(z => z.zoneNumber === row.zoneNumber)
-        .sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+        .filter((z: any) => z.zoneNumber === row.zoneNumber)
+        .sort((a: any, b: any) => a.sequenceOrder - b.sequenceOrder);
       
-      const siblingIdsToOrder = new Map(remainingSiblings.map((s, i) => [s.zoneId, i]));
+      const siblingIdsToOrder = new Map<string, number>(remainingSiblings.map((s: any, i: number) => [s.zoneId, i]));
       
-      updatedZones = updatedZones.map(z => {
+      updatedZones = updatedZones.map((z: any) => {
         if (z.zoneNumber === row.zoneNumber) {
           const newOrder = siblingIdsToOrder.get(z.zoneId) ?? 0;
-          return { ...z, sequenceOrder: newOrder, label: subzoneLabel(z.zoneNumber, newOrder, remainingSiblings.length) };
+          return { ...z, sequenceOrder: newOrder, label: subzoneLabel(z.zoneNumber as number, newOrder, remainingSiblings.length) };
         }
         return z;
       });
@@ -464,11 +463,11 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
   const saveAll = async () => {
     if (!sportProfileId || dirtyCount === 0 || busy) return;
     
-    const updatedZones = zones.map(zone => {
+    const updatedZones = zones.map((zone: any) => {
       const zoneDrafts = liveDrafts[zone.zoneId];
       if (!zoneDrafts) return zone;
 
-      const newMetricRanges = zone.metricRanges.map(mr => {
+      const newMetricRanges = zone.metricRanges.map((mr: any) => {
         const draft = zoneDrafts[mr.metricCode];
         if (!draft) return mr;
         return {
@@ -503,7 +502,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
     `${metrics.length} ${metrics.length === 1 ? dict.zones_summary_metric : dict.zones_summary_metrics}`,
   ].join(' · ');
 
-  const gridTemplate = `48px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
+  const gridTemplate = `76px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
 
   return (
     <>
@@ -583,7 +582,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
                 className="grid items-center rounded-[10px] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
                 style={{ gridTemplateColumns: gridTemplate }}
               >
-                <span className="justify-self-end pr-2 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
+                <span className="justify-self-end pr-3.5 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
                   {dict.zones_column_zone}
                 </span>
                 {metrics.map((metric) => {
@@ -669,7 +668,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
             type="button"
             size="sm"
             variant="ghost"
-            data-event-id="performance.zones.discard"
+            eventId="performance.zones.discard"
             disabled={busy}
             onClick={resetEditingState}
           >
@@ -680,7 +679,7 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
           type="button"
           size="sm"
           variant="primary"
-          data-event-id="performance.zones.save"
+          eventId="performance.zones.save"
           disabled={dirtyCount === 0 || busy}
           onClick={() => void saveAll()}
         >
@@ -758,7 +757,7 @@ function LoadFailure({
     <Alert tone="danger" title={title}>
       <span className="flex flex-wrap items-center gap-3">
         <span>{message}</span>
-        <Button type="button" size="sm" variant="secondary" onClick={onRetry}>
+        <Button type="button" size="sm" variant="secondary" onClick={onRetry} eventId="performance.zones.retry">
           {retryLabel}
         </Button>
       </span>
@@ -912,12 +911,12 @@ function SubzoneRow({
       data-subzone-index={row.sequenceOrder}
       data-subzone-label={row.label}
     >
-      <span className="justify-self-end truncate pr-2 text-[13px] font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
+      <span className="justify-self-end truncate pr-3.5 text-[13px] font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
         {row.label}
       </span>
 
       {metrics.map((metric) => {
-        const range = row.zone.metricRanges.find(r => r.metricCode === metric);
+        const range = row.zone.metricRanges.find((r: any) => r.metricCode === metric);
         return (
           <div key={metric} className="self-start pr-2.5">
             {range ? (

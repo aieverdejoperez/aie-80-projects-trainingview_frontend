@@ -278,7 +278,7 @@ export function SessionDetailMaterialTab() {
           size="md"
           disabled={pending.length === 0}
           onClick={markAllReady}
-          className="flex items-center justify-center gap-2 rounded-full border-0 bg-[color:var(--color-accent)] py-3 text-xs font-black text-[color:var(--color-text-strong)] shadow-xs"
+          className="flex items-center justify-center gap-2 rounded-full border-0 bg-[color:var(--color-accent)] py-3 text-xs font-black text-[color:var(--color-on-primary)] shadow-xs"
         >
           <CheckCircle2 size={16} />
           {pending.length === 0 ? 'Todo preparado' : 'Marcar todo preparado'}
@@ -409,7 +409,7 @@ function MaterialRow({
         className={cn(
           'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold',
           item.source === 'siku'
-            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
             : 'border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
         )}
       >
@@ -619,7 +619,7 @@ function AddMaterialForm({
                 className={cn(
                   'rounded-full px-3 text-xs font-bold normal-case',
                   on
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                     : 'border border-[color:var(--color-border)]',
                 )}
               >
@@ -761,7 +761,7 @@ function AddMaterialForm({
           variant="primary"
           size="md"
           onClick={submit}
-          className="flex-1 rounded-full border-0 bg-[color:var(--color-accent)] py-3 text-xs font-black text-[color:var(--color-text-strong)]"
+          className="flex-1 rounded-full border-0 bg-[color:var(--color-accent)] py-3 text-xs font-black text-[color:var(--color-on-primary)]"
         >
           Añadir
         </Button>

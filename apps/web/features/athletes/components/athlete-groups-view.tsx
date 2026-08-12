@@ -20,9 +20,8 @@
 import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
-import { cn } from '@/lib/utils/cn';
 import { defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
-import { Spinner, SportTile, Text } from '@/shared/ui';
+import { Spinner, SportTile, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import { Globe, Layers, Lock, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { formatRelative } from '../lib/athlete-health';
@@ -91,47 +90,43 @@ export function AthleteGroupsView({
         </div>
       </header>
 
-      <div role="tablist" aria-label={t.scope_label} className="flex items-center gap-2">
-        {SCOPES.map((s) => {
-          const active = s === scope;
-          return (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              data-event-id="athletes.groups.change_scope"
-              onClick={() => onChangeScope(s)}
-              className={cn(
-                'flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors',
-                active
-                  ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
-                  : 'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-              )}
-            >
-              {s === 'mine' ? t.scope_mine : t.scope_discover}
-              <span className="font-mono text-3xs tabular-nums opacity-75">{counts[s]}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* MIS GRUPOS / DESCUBRIR. La activa iba en lima SÓLIDO, exactamente el mismo relleno
+          que el botón «Crear grupo» que está tres centímetros más arriba en la misma
+          columna: el único botón de la pantalla que provoca algo y la pestaña donde ya
+          estás se pintaban igual. Y las inactivas llevaban borde propio, así que la fila se
+          leía como dos botones sueltos y no como un grupo del que se elige uno. La cápsula
+          gris agrupa, y el lima vuelve a significar sólo «crear». */}
+      <TabBar
+        id="athlete-groups"
+        ariaLabel={t.scope_label}
+        eventId="athletes.groups.tab.select"
+        value={scope}
+        onChange={onChangeScope}
+        tabs={SCOPES.map((s) => ({
+          key: s,
+          label: s === 'mine' ? t.scope_mine : t.scope_discover,
+          count: counts[s],
+        }))}
+      />
 
-      {groups.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-[16px] border border-dashed border-[color:var(--color-border)] px-6 py-14 text-center">
-          <Layers size={26} strokeWidth={1.6} className="text-[color:var(--color-label)]" />
-          <Text className="text-sm font-semibold text-[color:var(--color-text-strong)]">
-            {scope === 'mine' ? t.empty_mine : t.empty_discover}
-          </Text>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <GroupCard group={g} now={now} t={t} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div {...tabPanelProps('athlete-groups', scope)}>
+        {groups.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-[16px] border border-dashed border-[color:var(--color-border)] px-6 py-14 text-center">
+            <Layers size={26} strokeWidth={1.6} className="text-[color:var(--color-label)]" />
+            <Text className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              {scope === 'mine' ? t.empty_mine : t.empty_discover}
+            </Text>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <GroupCard group={g} now={now} t={t} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

@@ -124,14 +124,28 @@ export function AthleteGroupDetailContainer({
 
   const [memberWeekCount, setMemberWeekCount] = useState<WeekRange>(1);
 
-  // Detalle y semana SÓLO del miembro abierto y sólo si es atleta tuyo: son dos peticiones
-  // por persona y nadie las mira con la fila cerrada.
+  /**
+   * LA SEMANA SE PIDE PARA TODOS, sea o no atleta tuyo. Antes sólo se pedía para los
+   * tuyos, y por eso al resto había que enseñarles otra ficha: sin semana no había nada
+   * que pintar en la mitad izquierda del panel.
+   *
+   * De un miembro externo la semana se pide como `member` y con el grupo por delante: el
+   * id es el del MIEMBRO (no hay id de atleta) y el vínculo que autoriza la lectura es el
+   * grupo que compartís. Ver `athlete-week.contract.ts`.
+   */
+  const weekSubject = expandido ? (athleteId ? 'athlete' : 'member') : null;
+  const weekId = athleteId ?? expandido?.id ?? null;
+  const weekGroupId = athleteId ? undefined : groupId;
+
+  // El DETALLE sí es sólo de los tuyos: un miembro externo no tiene temporada, ni plan, ni
+  // cobros que pedir. `athletes/undefined` sería un 404 garantizado.
   const memberDetail = useAthleteDetailQuery(athleteId);
-  const memberWeek = useAthleteWeekQuery(athleteId ? 'athlete' : null, athleteId, null);
+  const memberWeek = useAthleteWeekQuery(weekSubject, weekId, null, weekGroupId);
   const memberNextWeek = useAthleteWeekQuery(
-    athleteId && memberWeekCount === 2 ? 'athlete' : null,
-    athleteId,
+    memberWeekCount === 2 ? weekSubject : null,
+    weekId,
     nextMondayISO(now),
+    weekGroupId,
   );
 
   const memberWeeks = useMemo(() => {
@@ -161,7 +175,7 @@ export function AthleteGroupDetailContainer({
         memberWeeks={memberWeeks}
         memberWeekCount={memberWeekCount}
         isMemberDetailLoading={Boolean(athleteId) && memberDetail.isPending}
-        isMemberWeekLoading={Boolean(athleteId) && memberWeek.isPending}
+        isMemberWeekLoading={Boolean(weekSubject) && memberWeek.isPending}
         sessionHref={sessionHref}
         assignPlanHref={assignPlanHref}
         scheduleHref={(id) => scheduleHref(id, now.toISOString().slice(0, 10))}

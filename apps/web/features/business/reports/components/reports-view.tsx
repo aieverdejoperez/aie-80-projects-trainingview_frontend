@@ -59,8 +59,8 @@
 import { BUSINESS_DICTIONARIES, type BusinessDict } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Text } from '@/shared/ui';
-import { AlertTriangle, TrendingDown, TrendingUp } from 'lucide-react';
+import { KpiStrip, Text } from '@/shared/ui';
+import { AlertTriangle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type {
   BusinessReports,
@@ -181,7 +181,7 @@ export function ReportsView({ data, loading, error }: ReportsViewProps) {
         <Notice>{t.empty}</Notice>
       ) : (
         <>
-          <KpiStrip data={data} t={t} />
+          <KpiCinta data={data} t={t} />
 
           {/* Fila 1 — la curva del ingreso y lo que viene. Las dos tarjetas se estiran a la
               misma altura (defecto de grid) para que la banda sea un rectángulo y no una
@@ -256,81 +256,62 @@ function DataLabel({ children }: { children: ReactNode }) {
  * Salen de los mismos agregados que los gráficos de abajo, así que la cinta no puede
  * contradecirlos. Y el RECURRENTE es, a propósito, la misma cifra que enseña el Resumen:
  * es el número por el que se comprueba que las dos pantallas dicen la verdad.
+ *
+ * LA FORMA la pone ahora `shared/ui/patterns/kpi-strip.tsx`. Aquí había una rejilla
+ * `md:grid-cols-3 xl:grid-cols-5` de `gap-px` sobre fondo de borde: cinco cifras no las
+ * reparte ni 3 ni 2, así que entre `md` y `xl` la cuarta y la quinta caían a una fila
+ * huérfana estirada a media pantalla — y esa fila era justo el recurrente y el cobrado.
+ * Se van también los dos olivas y las flechas: cinco cifras seguidas con tres tintas
+ * distintas es una guirnalda, y el color deja de señalar. La caída SÍ se queda en rojo,
+ * porque es lo único de la cinta sobre lo que hay que actuar. El signo la acompaña, así que
+ * el color no carga solo con el significado ni cuando no se distingue.
  */
-function KpiStrip({ data, t }: { data: BusinessReports; t: ReportsDict }) {
+function KpiCinta({ data, t }: { data: BusinessReports; t: ReportsDict }) {
   const down = data.deltaPct !== null && data.deltaPct < 0;
 
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] md:grid-cols-3 xl:grid-cols-5">
-      <Kpi
-        label={t.kpi_total}
-        value={formatMoney(data.totalCents, data.currency)}
-        hint={`${data.revenue.length} ${t.kpi_months}`}
-      />
-      <Kpi
-        label={t.kpi_average}
-        value={formatMoney(data.averageCents, data.currency)}
-        hint={t.kpi_average_hint}
-      />
-      <Kpi
-        label={t.kpi_delta}
-        value={data.deltaPct === null ? '—' : signedPct(data.deltaPct)}
-        hint={t.kpi_delta_hint}
-        // El tono sólo aparece si el dato ES un estado: una caída. Subir es lo normal.
-        tone={down ? 'var(--color-danger)' : undefined}
-        icon={
-          data.deltaPct === null ? undefined : down ? (
-            <TrendingDown size={13} aria-hidden />
-          ) : (
-            <TrendingUp size={13} aria-hidden />
-          )
-        }
-      />
-      <Kpi
-        label={t.kpi_mrr}
-        value={formatMoney(data.forecast.mrrCents, data.currency)}
-        hint={t.kpi_mrr_hint}
-        tone={INK}
-      />
-      <Kpi
-        label={t.kpi_collected}
-        value={`${data.collection.collectedPct} %`}
-        hint={t.kpi_collected_hint}
-        tone={INK}
-      />
-    </dl>
-  );
-}
-
-function Kpi({
-  label,
-  value,
-  hint,
-  tone,
-  icon,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: string;
-  icon?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3">
-      <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-        {label}
-      </dt>
-      {/* Figuras proporcionales (sin tabular-nums): a este tamaño las de ancho fijo se
-          ven sueltas. `tabular-nums` se reserva para columnas que alinean. */}
-      <dd
-        className="flex items-center gap-1.5 font-[family-name:var(--font-display)] text-[22px] font-extrabold leading-none"
-        style={{ color: tone ?? 'var(--color-text-strong)' }}
-      >
-        {icon}
-        {value}
-      </dd>
-      {hint && <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>}
-    </div>
+    <KpiStrip
+      ariaLabel={t.title}
+      items={[
+        {
+          key: 'total',
+          label: t.kpi_total,
+          value: formatMoney(data.totalCents, data.currency),
+          hint: `${data.revenue.length} ${t.kpi_months}`,
+        },
+        {
+          key: 'average',
+          label: t.kpi_average,
+          value: formatMoney(data.averageCents, data.currency),
+          hint: t.kpi_average_hint,
+        },
+        {
+          key: 'delta',
+          label: t.kpi_delta,
+          value:
+            data.deltaPct === null ? (
+              '—'
+            ) : down ? (
+              <span style={{ color: 'var(--color-danger)' }}>{signedPct(data.deltaPct)}</span>
+            ) : (
+              signedPct(data.deltaPct)
+            ),
+          hint: t.kpi_delta_hint,
+        },
+        {
+          key: 'mrr',
+          label: t.kpi_mrr,
+          value: formatMoney(data.forecast.mrrCents, data.currency),
+          hint: t.kpi_mrr_hint,
+        },
+        {
+          key: 'collected',
+          label: t.kpi_collected,
+          value: `${data.collection.collectedPct} %`,
+          hint: t.kpi_collected_hint,
+        },
+      ]}
+    />
   );
 }
 

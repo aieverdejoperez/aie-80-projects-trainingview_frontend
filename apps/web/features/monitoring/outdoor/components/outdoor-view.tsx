@@ -9,6 +9,7 @@ import { MONITORING_DICTIONARIES } from '@/lib/i18n/dictionaries/monitoring';
 import { useDict } from '@/lib/i18n/provider';
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
+import { KpiStrip } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
 import type { OutdoorViewProps } from './outdoor-view-props';
 
@@ -78,34 +79,65 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
               </span>
             ) : null}
           </div>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <MetricCard label={t.metric_time} value={formatElapsed(live.metrics.elapsedSec)} />
-            <MetricCard
-              label={t.metric_distance}
-              value={(live.metrics.distanceM / 1000).toFixed(2)}
-              unit="km"
-            />
-            {typeof live.metrics.hr === 'number' ? (
-              <MetricCard label={t.metric_heart_rate} value={String(live.metrics.hr)} unit="ppm" />
-            ) : null}
-            {typeof live.metrics.paceMinKm === 'number' ? (
-              <MetricCard
-                label={t.metric_pace}
-                value={formatPace(live.metrics.paceMinKm)}
-                unit={t.unit_pace}
-              />
-            ) : null}
-            {typeof live.metrics.speedKmh === 'number' ? (
-              <MetricCard
-                label={t.metric_speed}
-                value={live.metrics.speedKmh.toFixed(1)}
-                unit="km/h"
-              />
-            ) : null}
-            {typeof live.metrics.powerW === 'number' ? (
-              <MetricCard label={t.metric_power} value={String(live.metrics.powerW)} unit="W" />
-            ) : null}
-          </ul>
+          {/* Las métricas en vivo. ERA una tarjeta por métrica —borde, fondo y sombra propios,
+              `md:grid-cols-3`—, y eso las pesaba igual que un objeto accionable cuando aquí no
+              se puede hacer nada con ellas. Y el número de tarjetas depende de lo que mande el
+              dispositivo (ritmo, velocidad y potencia son opcionales): con cuatro salía una
+              fila de tres y otra de una, estirada a un tercio de pantalla. La banda reparte lo
+              que haya y desliza si no cabe. Era código IDÉNTICO al de indoor, y ahora las dos
+              pantallas comparten la pieza en vez de la copia. */}
+          <KpiStrip
+            ariaLabel="Métricas en directo"
+            items={[
+              { key: 'time', label: t.metric_time, value: formatElapsed(live.metrics.elapsedSec) },
+              {
+                key: 'distance',
+                label: t.metric_distance,
+                value: (live.metrics.distanceM / 1000).toFixed(2),
+                unit: 'km',
+              },
+              ...(typeof live.metrics.hr === 'number'
+                ? [
+                    {
+                      key: 'hr',
+                      label: t.metric_heart_rate,
+                      value: String(live.metrics.hr),
+                      unit: 'ppm',
+                    },
+                  ]
+                : []),
+              ...(typeof live.metrics.paceMinKm === 'number'
+                ? [
+                    {
+                      key: 'pace',
+                      label: t.metric_pace,
+                      value: formatPace(live.metrics.paceMinKm),
+                      unit: t.unit_pace,
+                    },
+                  ]
+                : []),
+              ...(typeof live.metrics.speedKmh === 'number'
+                ? [
+                    {
+                      key: 'speed',
+                      label: t.metric_speed,
+                      value: live.metrics.speedKmh.toFixed(1),
+                      unit: 'km/h',
+                    },
+                  ]
+                : []),
+              ...(typeof live.metrics.powerW === 'number'
+                ? [
+                    {
+                      key: 'power',
+                      label: t.metric_power,
+                      value: String(live.metrics.powerW),
+                      unit: 'W',
+                    },
+                  ]
+                : []),
+            ]}
+          />
           {live.metrics.gps ? (
             <Card>
               <CardBody className="flex items-center gap-3">
@@ -124,37 +156,11 @@ export function OutdoorView({ live, loading, error }: OutdoorViewProps) {
   );
 }
 
-function MetricCard({ label, value, unit }: { label: string; value: string; unit?: string }) {
-  return (
-    <li>
-      <Card>
-        <CardBody className="gap-1">
-          <span className="text-xs font-medium uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            {label}
-          </span>
-          <span className="text-3xl font-semibold leading-none tracking-tight text-[color:var(--color-text-strong)]">
-            {value}
-            {unit ? (
-              <span className="ml-1 text-sm font-medium text-[color:var(--color-text-muted)]">
-                {unit}
-              </span>
-            ) : null}
-          </span>
-        </CardBody>
-      </Card>
-    </li>
-  );
-}
-
+/** El esqueleto imita AHORA la banda —una caja, no seis tarjetas—, que es lo que aparece
+ *  cuando llegan los datos. Un esqueleto con otra forma que el contenido produce un salto de
+ *  maquetación en cada carga. */
 function MetricsSkeleton() {
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <li
-          key={i}
-          className="h-[84px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-        />
-      ))}
-    </ul>
+    <div className="h-[58px] animate-pulse rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)]" />
   );
 }

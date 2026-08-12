@@ -23,7 +23,37 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-export const WeekSubjectKindSchema = z.enum(['athlete', 'group']);
+/**
+ * QUIÉN es el sujeto de la semana.
+ *
+ * · `athlete` — alguien de TU roster (`GET athletes`). Tú le planificas, así que la semana
+ *   trae plan (`totals.plannedTss > 0`), descansos decididos por ti y sesiones sin hacer.
+ * · `group`   — un grupo entero: la semana compartida que el club entrena junto.
+ * · `member`  — una persona de un grupo tuyo que NO entrena contigo (`GroupMember` con
+ *   `athleteId: null`).
+ *
+ * ⚠️ BACKEND · POR QUÉ EXISTE `member` Y QUÉ TIENE QUE DEVOLVER.
+ * Antes de esto la ficha desplegada de un miembro externo era OTRA pantalla —un gráfico de
+ * barras de volumen por día y dos cifras— porque no había forma de pedir su semana. Dos
+ * fichas distintas para el mismo gesto: el entrenador abría a dos personas de la misma
+ * tabla y le contestaban cosas distintas. Ahora la ficha es UNA y este subject es lo que la
+ * alimenta para todo el mundo.
+ *
+ * Qué devuelve el servidor para `member`, y qué NO:
+ *  · SÍ las sesiones que esa persona ha REGISTRADO (`done: true`) — es lo mismo que ya
+ *    alimenta `weeklyVolume` y `lastActivityAtUtc` en la tabla de miembros, sólo que
+ *    repartido por días en vez de sumado.
+ *  · SÍ el plan del GRUPO cuando el grupo tiene uno: es lo que sostiene la columna
+ *    "Cumplimiento" de la tabla, así que la semana y la tabla tienen que salir del mismo
+ *    sitio o se contradicen a 200 px de distancia.
+ *  · NO el plan individual: nadie le ha planificado a esta persona. Cuando no hay plan,
+ *    `totals.plannedTss` es 0 y la ficha lo DICE con palabras en vez de pintar un 0 %.
+ *
+ * AUTORIZACIÓN: ver la semana de un miembro se permite porque compartís grupo, así que la
+ * petición manda `groupId`. Sin él el servidor no puede comprobar el vínculo y debe
+ * responder 403 — no 200 con datos vacíos, que se leería como "no entrena".
+ */
+export const WeekSubjectKindSchema = z.enum(['athlete', 'group', 'member']);
 export type WeekSubjectKind = z.infer<typeof WeekSubjectKindSchema>;
 
 /** Una sesión colocada en un día concreto de la semana. */
@@ -88,12 +118,19 @@ export interface AthleteWeekParams {
   id: string;
   /** Lunes de la semana pedida (YYYY-MM-DD). Sin él, la semana en curso. */
   week?: string;
+  /**
+   * Grupo por el que se pide, OBLIGATORIO cuando `subject` es `member`: es lo que autoriza
+   * la lectura (ver la semana de alguien que no es tuyo sólo se permite si compartís
+   * grupo). Se ignora en los otros dos casos.
+   */
+  groupId?: string;
 }
 
-/** GET athletes/week → la semana del atleta o del grupo indicado. */
+/** GET athletes/week → la semana del atleta, del grupo o del miembro indicado. */
 export async function getAthleteWeek(params: AthleteWeekParams): Promise<AthleteWeek> {
   const searchParams: Record<string, string> = { subject: params.subject, id: params.id };
   if (params.week) searchParams.week = params.week;
+  if (params.groupId) searchParams.groupId = params.groupId;
   const response = await apiClient.get('athletes/week', { searchParams }).json();
   return AthleteWeekSchema.parse(response);
 }

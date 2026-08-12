@@ -27,7 +27,7 @@ export function DashboardContainer() {
   const [remindError, setRemindError] = useState(false);
 
   const remindMutation = useRemindPaymentMutation({
-    onSuccess: (response: any) => {
+    onSuccess: (response) => {
       setRemindingPaymentId(null);
       setRemindedPaymentIds((ids) =>
         ids.includes(response.paymentId) ? ids : [...ids, response.paymentId],

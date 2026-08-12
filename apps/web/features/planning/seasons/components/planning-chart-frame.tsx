@@ -1,7 +1,7 @@
 'use client';
 
 import { LOAD_METRIC_COLORS } from '@/lib/planning-palette';
-import { cn } from '@/lib/utils/cn';
+import { TabBar, tabPanelProps } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { BarChart3 } from 'lucide-react';
@@ -11,10 +11,10 @@ import { usePlanningCreatorStore } from '../store';
 
 type ChartType = 'volume_time' | 'zone_intensity' | 'metrics';
 
-const CHART_TABS: Array<{ value: ChartType; label: string }> = [
-  { value: 'volume_time', label: 'Volumen × Tiempo' },
-  { value: 'zone_intensity', label: 'Zona × Intensidad' },
-  { value: 'metrics', label: '+ Métrica' },
+const CHART_TABS: Array<{ key: ChartType; label: string }> = [
+  { key: 'volume_time', label: 'Volumen × Tiempo' },
+  { key: 'zone_intensity', label: 'Zona × Intensidad' },
+  { key: 'metrics', label: '+ Métrica' },
 ];
 
 const LOAD_LEGEND = [
@@ -26,7 +26,7 @@ const LOAD_LEGEND = [
 export function PlanningChartFrame() {
   const [chartType, setChartType] = useState<ChartType>('volume_time');
 
-  const activeTab = CHART_TABS.find((t) => t.value === chartType)!;
+  const activeTab = CHART_TABS.find((t) => t.key === chartType)!;
 
   return (
     <div
@@ -38,22 +38,22 @@ export function PlanningChartFrame() {
           CARGA · BLOQUE HASTA META
         </span>
 
-        <div className="flex flex-1 items-center justify-center gap-1.5">
-          {CHART_TABS.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => setChartType(tab.value)}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                chartType === tab.value
-                  ? 'border-[color:var(--color-primary)] text-[color:var(--color-text-strong)]'
-                  : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)]',
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* QUÉ GRÁFICO SE VE. La activa sólo cambiaba el COLOR DEL BORDE —lima frente a
+            gris, 1 px de diferencia—: sobre una cabecera que ya tiene tres líneas de
+            leyenda de colores, ese borde es indistinguible, y el chart de debajo cambiaba
+            entero sin que se viera de dónde. Además no había ni `role="tab"` ni
+            `aria-selected`: para un lector de pantalla eran tres botones cualesquiera y el
+            cambio del panel no se anunciaba. La cápsula marca el activo por relieve, que se
+            ve aunque la cabecera esté llena de color. */}
+        <div className="flex flex-1 items-center justify-center">
+          <TabBar
+            id="planning-chart"
+            ariaLabel="Gráfico de carga"
+            eventId="planning.chart.tab.select"
+            value={chartType}
+            onChange={setChartType}
+            tabs={CHART_TABS}
+          />
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -73,7 +73,7 @@ export function PlanningChartFrame() {
         </div>
       </header>
 
-      <div className="tv-fade-up p-5">
+      <div {...tabPanelProps('planning-chart', chartType)} className="tv-fade-up p-5">
         {chartType === 'volume_time' ? (
           <VolumeTimeChart />
         ) : (
@@ -244,7 +244,7 @@ function VolumeTimeChart() {
                 aria-label={`${m.label}, ${formatMinutes(m.volume)} de volumen`}
               >
                 {heightPct > 12 && (
-                  <span className="self-center px-1 pt-1 text-3xs font-semibold tabular-nums text-white">
+                  <span className="self-center px-1 pt-1 text-3xs font-semibold tabular-nums text-[color:var(--color-on-zone)]">
                     {formatMinutes(m.volume)}
                   </span>
                 )}

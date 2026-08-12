@@ -219,7 +219,7 @@ function NumberEditor({
       <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
         {label}
       </p>
-      <div className="flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
+      <div className="flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-text-strong)]">
         <input
           type="text"
           inputMode="decimal"

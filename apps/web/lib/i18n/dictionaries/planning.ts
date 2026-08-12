@@ -48,6 +48,8 @@ export type PlanningDict = {
     load_baja: string;
     day_loading: string;
     day_empty: string;
+    /** Cerrar el panel del día y devolver el ancho al calendario. */
+    day_hide: string;
     rest: string;
     day_sessions: string;
     day_no_sessions: string;
@@ -190,6 +192,18 @@ export type PlanningDict = {
     section_active: string;
     section_invited: string;
     section_past: string;
+    /**
+     * Secciones por ÁMBITO. El `_hint` no es decoración: dice la CONSECUENCIA de estar en
+     * esa sección, que es lo que convierte un título en algo comprobable.
+     */
+    scope_all: string;
+    scope_all_hint: string;
+    scope_season_hint: string;
+    scope_undeclared: string;
+    scope_undeclared_hint: string;
+    scope_past: string;
+    /** Qué es esta pantalla frente a Teams: una lista es «los que me ven», otra «los que veo». */
+    vs_team: string;
     request_wants: string;
     request_athletes: string;
     request_athletes_one: string;
@@ -219,11 +233,114 @@ export type PlanningDict = {
     action_resend: string;
     action_cancel: string;
     action_reinvite: string;
+    /**
+     * Las DOS PREGUNTAS de la pantalla, una por pestaña: «a quién tengo» y «qué ve cada
+     * uno». La segunda no se puede contestar desde la primera sin abrir el modal de
+     * permisos de cada persona, una por una.
+     */
+    tabs_label: string;
+    tab_people: string;
+    tab_matrix: string;
+    /**
+     * Matriz personas × ámbitos. `health_*` va aparte del resto porque la salud es
+     * categoría especial (RGPD art. 9) y es la pregunta que trae aquí a la gente.
+     */
+    matrix: {
+      title: string;
+      subtitle: string;
+      col_person: string;
+      health_flag: string;
+      health_none: string;
+      health_some: string;
+      health_some_one: string;
+      health_pending: string;
+      yes: string;
+      no: string;
+      pending: string;
+      row_pending: string;
+      /**
+       * Etiqueta accesible de la casilla: dice a QUIÉN se le retira QUÉ Y DÓNDE. El
+       * "dónde" no es adorno: sin él, dos casillas de la misma persona en dos temporadas
+       * distintas se anuncian igual y quien navega a ciegas no puede saber cuál pulsa.
+       */
+      cell_revoke: string;
+      empty: string;
+      /**
+       * Cabecera de cada bloque de la tabla: SOBRE QUÉ alcanza lo que hay debajo.
+       *
+       * Es la corrección de un error grave: la matriz listaba a cada persona una sola vez
+       * con cuatro permisos, sin decir sobre qué temporada, así que un preparador invitado
+       * a UNA temporada se leía como si viera todas. El permiso es (persona × ámbito ×
+       * recurso) y la tabla tiene que enseñar los tres.
+       */
+      section_all: string;
+      section_all_hint: string;
+      section_season_hint: string;
+      /** «Ana Ferrández (todo tu entrenamiento)» en el recuento de salud. */
+      health_where: string;
+      /** Una persona viva sin ninguna concesión: existe la relación, no el acceso. */
+      section_none: string;
+      section_none_hint: string;
+    };
+    /**
+     * LA FICHA DE UNA PERSONA, abierta. Contesta cuatro preguntas en este orden: quién
+     * es · qué ve de ti · sobre qué temporadas · QUÉ HA HECHO.
+     *
+     * `activity_*` es lo nuevo de verdad: hasta ahora la fila sólo sabía decir cuándo
+     * alguien ESCRIBIÓ («tocó tu plan»), y «miró tu peso» —que es otra pregunta— no se
+     * decía en ninguna parte. Y `activity_empty_*` no puede ser un «sin actividad» a
+     * secas: el registro de autoría no existe todavía en el modelo, y callarlo haría
+     * creer que esa persona no ha hecho nada.
+     */
+    person_panel: {
+      aria: string;
+      close: string;
+      /** Botón de la fila que abre la ficha. `open_aria` dice de quién. */
+      open: string;
+      open_aria: string;
+      who_title: string;
+      no_kind: string;
+      scope_title: string;
+      scope_season_hint: string;
+      activity_title: string;
+      activity_subtitle: string;
+      activity_error: string;
+      /** `{count}` entradas enseñadas cuando el servidor dice que hay más. */
+      activity_more: string;
+      activity_empty_title: string;
+      activity_empty_body: string;
+      /** Marca la LECTURA frente a la escritura: no cambió nada, lo consultó. */
+      read_flag: string;
+      /** Qué hizo, una por `AuthoredAction`. */
+      action_session_created: string;
+      action_session_updated: string;
+      action_session_deleted: string;
+      action_plan_activated: string;
+      action_metric_recorded: string;
+      action_read: string;
+      /** Cuando quien actuó no fue la persona sino el asistente o el propio sistema. */
+      actor_siku: string;
+      actor_system: string;
+    };
     invite_modal: {
       title: string;
       subtitle: string;
       email_label: string;
       email_placeholder: string;
+      /** QUÉ ES la persona. Primera pregunta: decide si se piden deportes o no. */
+      kind_label: string;
+      kind_options: Record<
+        | 'head_coach'
+        | 'assistant_coach'
+        | 'strength_coach'
+        | 'physio'
+        | 'nutritionist'
+        | 'psychologist'
+        | 'physician'
+        | 'other',
+        string
+      >;
+      kind_no_sports_hint: string;
       sports_label: string;
       /** A QUÉ se le invita: todo mi entrenamiento o una temporada concreta. */
       target_label: string;
@@ -254,10 +371,45 @@ export type PlanningDict = {
       hint_activities: string;
       hint_metrics: string;
       hint_health: string;
+      /**
+       * SOBRE QUÉ alcanza lo que se está editando. El modal cambia UNA concesión, no «los
+       * permisos de esta persona»: sin decir el ámbito, cuatro interruptores se leen como
+       * globales y se retira de menos creyendo haber retirado de todo.
+       */
+      scope_label: string;
+      scope_all_hint: string;
+      scope_season_hint: string;
       cancel: string;
       submit: string;
       submitting: string;
       error_submit: string;
+    };
+    /**
+     * DAR ACCESO A OTRA TEMPORADA a alguien que ya está en tu equipo.
+     *
+     * Era el hueco que dejaba el modelo a medias: se podían cambiar los permisos de un
+     * ámbito existente y retirarlo, pero no ELEGIR a qué temporadas o calendarios entra
+     * una persona. Sin esto, ampliar el alcance de alguien obligaba a volver a invitarlo.
+     */
+    add_grant_modal: {
+      title: string;
+      subtitle: string;
+      scope_label: string;
+      access_label: string;
+      season_hint: string;
+      /** Ya tiene todos los ámbitos posibles: no es un error, es que no queda nada. */
+      nothing_left: string;
+      /** Conceder un ámbito sin ningún permiso dentro no concede nada. */
+      pick_one: string;
+      cancel: string;
+      submit: string;
+      submitting: string;
+      error_submit: string;
+      /** Botón que lo abre, en la tarjeta de la persona. */
+      open: string;
+      /** Retirar UNA temporada sin terminar la relación. */
+      remove: string;
+      remove_aria: string;
     };
     end_modal: {
       title: string;
@@ -317,6 +469,65 @@ export type PlanningDict = {
     action_remove: string;
     action_resend: string;
     action_cancel: string;
+    work: {
+      title: string;
+      title_no_season: string;
+      none: string;
+      pending: string;
+      pending_one: string;
+      up_to_date: string;
+      section_pending: string;
+      section_pending_one: string;
+      scope_team: string;
+      accept_invite: string;
+      accept_invite_hint: string;
+      complete_sessions: string;
+      complete_sessions_one: string;
+      complete_sessions_hint: string;
+      needs_plan: string;
+      needs_plan_hint: string;
+      needs_plan_access: string;
+      needs_plan_access_hint: string;
+    };
+    /**
+     * QUÉ HA HECHO cada persona del equipo (el registro del desplegable).
+     *
+     * `empty_*` NO puede ser un «sin actividad»: eso diría que esa persona no ha hecho
+     * nada, y lo que pasa es otra cosa —las sesiones, las versiones del plan y las
+     * métricas todavía no guardan quién las tocó—. Es un hueco de MODELO y el sitio
+     * donde se nota es justo éste. Mismo criterio que `my_coaches.person_panel`.
+     *
+     * `empty_invited_*` es el OTRO vacío, y sí tiene productor: quien no ha aceptado la
+     * invitación no ha podido hacer nada todavía, y eso se puede afirmar mirando su
+     * `status`. Meterlo en el mismo cajón que la falta de registro sería excusar con un
+     * hueco de backend algo que sí sabemos.
+     */
+    activity: {
+      title: string;
+      subtitle: string;
+      error: string;
+      /** "Se enseñan las {count} últimas. Hay más." */
+      more: string;
+      empty_title: string;
+      /** Recibe {name}. */
+      empty_body: string;
+      empty_invited_title: string;
+      /** Recibe {name}. */
+      empty_invited_body: string;
+      read_flag: string;
+      /** Marca de la entrada que NO cuelga de la temporada que estás mirando. */
+      scope_team: string;
+      action_session_created: string;
+      action_session_updated: string;
+      action_session_deleted: string;
+      action_plan_activated: string;
+      action_metric_recorded: string;
+      action_read: string;
+      actor_siku: string;
+      actor_system: string;
+    };
+    /** Etiqueta del disparador que cubre la tarjeta entera: "{name} · {work}". */
+    toggle_aria: string;
     invite_modal: {
       title: string;
       subtitle: string;
@@ -678,6 +889,7 @@ const es: PlanningDict = {
     load_baja: 'baja',
     day_loading: 'Cargando el detalle del día…',
     day_empty: 'Selecciona un día para ver su detalle.',
+    day_hide: 'Ocultar',
     rest: 'Descanso',
     day_sessions: 'Sesiones',
     day_no_sessions: 'Sin sesiones este día.',
@@ -804,10 +1016,17 @@ const es: PlanningDict = {
     summary_active_one: '{count} activo',
     summary_pending_one: '{count} pendiente',
     summary_past_one: '{count} anterior',
-    section_requests: 'Solicitudes recibidas',
+    section_requests: 'Pendiente de mí',
     section_active: 'Coaches activos',
     section_invited: 'Invitaciones enviadas',
     section_past: 'Relaciones anteriores',
+    scope_all: 'Todo mi entrenamiento',
+    scope_all_hint: 'Te ven en todas tus temporadas, ahora y las que vengan.',
+    scope_season_hint: 'Sólo esta temporada · {count} sesiones planificadas entre todos',
+    scope_undeclared: 'Sin ámbito declarado',
+    scope_undeclared_hint: 'Relaciones antiguas: te ven todo porque nadie dijo hasta dónde.',
+    scope_past: 'Ya no trabajan conmigo',
+    vs_team: 'Quién te entrena y qué ve de ti. Para ver a quién entrenas tú, ve a Teams.',
     request_wants: 'quiere entrenarte',
     request_athletes: 'Entrena a {count} atletas',
     request_athletes_one: 'Entrena a {count} atleta',
@@ -837,11 +1056,76 @@ const es: PlanningDict = {
     action_resend: 'Reenviar',
     action_cancel: 'Cancelar',
     action_reinvite: 'Volver a invitar',
+    tabs_label: 'Vistas de Personal',
+    tab_people: 'Mi gente',
+    tab_matrix: 'Quién ve qué',
+    matrix: {
+      title: 'Qué ve cada uno de ti',
+      subtitle:
+        'Agrupado por lo que alcanza. Una fila por persona y ámbito; pulsa una casilla para retirar ese permiso.',
+      col_person: 'Persona',
+      health_flag: 'Categoría especial (RGPD art. 9)',
+      health_none: 'Nadie ve tu salud',
+      health_some: '{count} personas ven tu salud',
+      health_some_one: '{count} persona ve tu salud',
+      health_pending: '{count} más la verán si aceptan',
+      yes: 'Sí',
+      no: 'No',
+      pending: 'Al aceptar',
+      row_pending: 'Invitación pendiente: aún no ve nada',
+      cell_revoke: 'Retirar «{scope}» a {name} en {scopeName}',
+      empty: 'Nadie tiene hoy una relación viva contigo: nadie ve nada tuyo.',
+      section_all: 'Todo tu entrenamiento',
+      section_all_hint: 'Todas tus temporadas, las de ahora y las que vengan',
+      section_season_hint: 'Sólo esta temporada',
+      health_where: '{name} ({scopeName})',
+      section_none: 'Sin acceso a nada',
+      section_none_hint: 'La relación existe, pero hoy no ven nada tuyo',
+    },
+    person_panel: {
+      aria: 'Ficha de la persona',
+      close: 'Cerrar',
+      open: 'Ver ficha',
+      open_aria: 'Abrir la ficha de {name}',
+      who_title: 'Quién es',
+      no_kind: 'Sin papel declarado',
+      scope_title: 'Sobre qué temporadas',
+      scope_season_hint: 'Sólo esa temporada. Las demás no las ve.',
+      activity_title: 'Qué ha hecho',
+      activity_subtitle:
+        'Lo que ha tocado y lo que ha mirado de ti, de lo más reciente a lo más antiguo. Una lectura no cambió nada tuyo: lo consultó.',
+      activity_error: 'No se pudo cargar lo que ha hecho. Reintenta en unos segundos.',
+      activity_more: 'Se enseñan las {count} últimas. Hay más.',
+      activity_empty_title: 'Aquí no falta actividad: falta el registro',
+      activity_empty_body:
+        'Las sesiones, las versiones del plan y las métricas todavía no guardan quién las tocó, así que no hay de dónde contarlo. No significa que {name} no haya hecho nada.',
+      read_flag: 'Lectura',
+      action_session_created: 'Programó',
+      action_session_updated: 'Cambió',
+      action_session_deleted: 'Borró',
+      action_plan_activated: 'Activó',
+      action_metric_recorded: 'Anotó',
+      action_read: 'Miró',
+      actor_siku: 'Lo hizo el asistente, no esta persona',
+      actor_system: 'Lo hizo el sistema, no esta persona',
+    },
     invite_modal: {
       title: 'Invitar a un coach',
       subtitle: 'Le llegará un correo. Podrás retirarle el acceso cuando quieras.',
       email_label: 'Correo del coach',
       email_placeholder: 'nombre@ejemplo.com',
+      kind_label: 'Qué es esta persona',
+      kind_options: {
+        head_coach: 'Entrenador principal',
+        assistant_coach: 'Entrenador asistente',
+        strength_coach: 'Preparador de fuerza',
+        physio: 'Fisioterapeuta',
+        nutritionist: 'Nutricionista',
+        psychologist: 'Psicólogo/a',
+        physician: 'Médico/a',
+        other: 'Otro',
+      },
+      kind_no_sports_hint: 'No entrena disciplinas, así que no hace falta elegir ninguna.',
       sports_label: 'Qué quieres que te entrene',
       target_label: 'A qué le invitas',
       target_coaching: 'Todo mi entrenamiento',
@@ -872,10 +1156,29 @@ const es: PlanningDict = {
       hint_activities: 'Ve tus entrenamientos completados y cómo los ejecutaste.',
       hint_metrics: 'Ve tus umbrales y curvas de rendimiento.',
       hint_health: 'Ve tu peso, tu sueño, tu fatiga y tus lesiones.',
+      scope_label: 'Alcanza',
+      scope_all_hint: 'todas tus temporadas',
+      scope_season_hint: 'sólo esta temporada',
       cancel: 'Cancelar',
       submit: 'Guardar permisos',
       submitting: 'Guardando…',
       error_submit: 'No se pudieron guardar los permisos.',
+    },
+    add_grant_modal: {
+      title: 'Dar acceso a {name}',
+      subtitle: 'Elige a qué le dejas entrar y qué verá dentro. Sólo ahí, no en el resto.',
+      scope_label: 'A qué le das acceso',
+      access_label: 'Qué verá ahí',
+      season_hint: 'Sólo esta temporada y su calendario',
+      nothing_left: 'Ya tiene acceso a todo lo que puedes darle.',
+      pick_one: 'Elige al menos una cosa: un acceso sin permisos no deja ver nada.',
+      cancel: 'Cancelar',
+      submit: 'Dar acceso',
+      submitting: 'Dando acceso…',
+      error_submit: 'No se pudo dar el acceso. Puede que ya lo tuviera.',
+      open: 'Dar acceso a otra temporada',
+      remove: 'Quitar',
+      remove_aria: 'Quitar el acceso de {name} a {scopeName}',
     },
     end_modal: {
       title: 'Finalizar la relación',
@@ -938,6 +1241,50 @@ const es: PlanningDict = {
     action_remove: 'Quitar',
     action_resend: 'Reenviar',
     action_cancel: 'Cancelar',
+    work: {
+      title: 'Lo que le toca en {season}',
+      title_no_season: 'Lo que le toca ahora',
+      none: 'Nada pendiente por aquí.',
+      pending: '{count} pendientes',
+      pending_one: '{count} pendiente',
+      up_to_date: 'Al día',
+      section_pending: '{count} con trabajo pendiente',
+      section_pending_one: '{count} con trabajo pendiente',
+      scope_team: 'Todo el equipo',
+      accept_invite: 'Aceptar la invitación',
+      accept_invite_hint: 'Hasta que no entre no ve el plan ni se le puede programar nada.',
+      complete_sessions: '{count} sesiones del plan sin completar',
+      complete_sessions_one: '{count} sesión del plan sin completar',
+      complete_sessions_hint: 'Ya pasaron y siguen sin marcar.',
+      needs_plan: 'Sin nada programado por delante',
+      needs_plan_hint: 'Está en la temporada y no tiene ninguna sesión futura.',
+      needs_plan_access: 'Sólo puede leer el plan',
+      needs_plan_access_hint: 'Para programar sesiones necesita permiso de edición.',
+    },
+    activity: {
+      title: 'Qué ha hecho',
+      subtitle:
+        'Lo que ha tocado y lo que ha mirado, de lo más reciente a lo más antiguo. Una lectura no cambió nada: lo consultó.',
+      error: 'No se pudo cargar lo que ha hecho. Reintenta en unos segundos.',
+      more: 'Se enseñan las {count} últimas. Hay más.',
+      empty_title: 'Aquí no falta actividad: falta el registro',
+      empty_body:
+        'Las sesiones, las versiones del plan y las métricas todavía no guardan quién las tocó, así que no hay de dónde contarlo. No significa que {name} no haya hecho nada.',
+      empty_invited_title: 'Todavía no ha entrado',
+      empty_invited_body:
+        '{name} no ha aceptado la invitación, así que aún no ha podido tocar nada del equipo.',
+      read_flag: 'Lectura',
+      scope_team: 'Fuera de esta temporada',
+      action_session_created: 'Programó',
+      action_session_updated: 'Cambió',
+      action_session_deleted: 'Borró',
+      action_plan_activated: 'Activó',
+      action_metric_recorded: 'Anotó',
+      action_read: 'Miró',
+      actor_siku: 'Lo hizo el asistente, no esta persona',
+      actor_system: 'Lo hizo el sistema, no esta persona',
+    },
+    toggle_aria: '{name} · {work}',
     invite_modal: {
       title: 'Invitar al equipo',
       subtitle: 'Le llegará un correo con el acceso al equipo de esta temporada.',

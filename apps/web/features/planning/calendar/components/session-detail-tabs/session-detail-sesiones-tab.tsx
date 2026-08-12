@@ -462,7 +462,7 @@ export function SessionDetailSesionesTab({
                           e.stopPropagation();
                           handleUseSession(card.id, card.title);
                         }}
-                        className={`rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-4 py-2 uppercase transition-all duration-200 ${
+                        className={`rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-4 py-2 uppercase transition-all duration-200 ${
                           isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                         }`}
                       >
@@ -542,16 +542,21 @@ export function SessionDetailSesionesTab({
                   <div className="divide-y divide-[color:var(--color-border-soft)]/50 pt-1">
                     {card.subTable.map((row, idx) => {
                       const zoneCode = row.zone;
+                      // Las cinco zonas llevan la MISMA tinta: `--color-on-zone`, el negro
+                      // invariante. Z5 escribía en blanco por ser la más oscura, pero
+                      // sobre su morado el blanco da 3,9:1 y el negro 5,4:1 — la excepción
+                      // se leía peor que la regla. Y el negro sale del token, no de
+                      // `text-black`, para que exista un solo sitio donde cambiarlo.
                       const zoneBg =
                         zoneCode === 'Z1'
-                          ? 'bg-[color:var(--color-zone-1)] text-black'
+                          ? 'bg-[color:var(--color-zone-1)] text-[color:var(--color-on-zone)]'
                           : zoneCode === 'Z2'
-                            ? 'bg-[color:var(--color-zone-2)] text-black'
+                            ? 'bg-[color:var(--color-zone-2)] text-[color:var(--color-on-zone)]'
                             : zoneCode === 'Z3'
-                              ? 'bg-[color:var(--color-zone-3)] text-black'
+                              ? 'bg-[color:var(--color-zone-3)] text-[color:var(--color-on-zone)]'
                               : zoneCode === 'Z4'
-                                ? 'bg-[color:var(--color-zone-4)] text-black'
-                                : 'bg-[color:var(--color-zone-5)] text-white';
+                                ? 'bg-[color:var(--color-zone-4)] text-[color:var(--color-on-zone)]'
+                                : 'bg-[color:var(--color-zone-5)] text-[color:var(--color-on-zone)]';
 
                       return (
                         <div

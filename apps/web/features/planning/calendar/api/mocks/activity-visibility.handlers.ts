@@ -23,7 +23,10 @@ type ActivityVisibilityOverride = { configuredIsPublic: boolean };
 const records = new Map<string, ActivityRecord>();
 for (const record of activityVisibilityFx.activities as ActivityRecord[])
   records.set(record.activity_id, record);
-for (const event of calendarViewFx as Array<{ eventId: string; sourceModule?: string }>) {
+for (const event of calendarViewFx as Array<{
+  eventId: string;
+  sourceModule?: string;
+}>) {
   if (event.sourceModule === 'TrainingSession' && !records.has(event.eventId)) {
     records.set(event.eventId, {
       activity_id: event.eventId,
@@ -83,7 +86,11 @@ function resolve(activityId: string) {
   const configuredIsPublic =
     activityVisibilityOverrides.get(activityId)?.configuredIsPublic ?? null;
   if (context.reason)
-    return { configuredIsPublic, effectiveIsPublic: false, resolvedFrom: 'safe_default' as Origin };
+    return {
+      configuredIsPublic,
+      effectiveIsPublic: false,
+      resolvedFrom: 'safe_default' as Origin,
+    };
   if (configuredIsPublic !== null)
     return {
       configuredIsPublic,
@@ -138,7 +145,10 @@ export const activityVisibilityHandlers = [
       );
     }
     if (body.is_public === null) activityVisibilityOverrides.delete(activityId);
-    else activityVisibilityOverrides.set(activityId, { configuredIsPublic: body.is_public });
+    else
+      activityVisibilityOverrides.set(activityId, {
+        configuredIsPublic: body.is_public,
+      });
     return HttpResponse.json(wire(activityId, resolve(activityId)!));
   }),
 ];

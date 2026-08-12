@@ -1,10 +1,15 @@
 'use client';
 
+import { KpiStrip } from '@/shared/ui';
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { SessionTelemetryRangeArgs } from '../session-detail-ui-mock';
 import type { SessionDetailDto } from '../session-detail-ui-types';
 // import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
-const useSessionTelemetryRange = () => ({ mutate: (args: any) => {}, isPending: false });
+const useSessionTelemetryRange = () => ({
+  mutate: (_args?: SessionTelemetryRangeArgs) => {},
+  isPending: false,
+});
 
 interface SessionDetailGraficaTabProps {
   session?: SessionDetailDto | null;
@@ -214,49 +219,22 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
       className="flex flex-col gap-6 select-none"
       data-component-id="CMP-SessionDetailGraficaTab"
     >
-      {/* 1. TOP SUMMARY KPIS ROW (1:1 Figma Node 18682:59255 Spec) */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-2 border-b border-[color:var(--color-border-soft)]">
-        <div className="flex flex-col">
-          <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
-            DISTANCIA
-          </span>
-          <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
-            {totalDistanceKm} <span className="text-xs font-bold text-[#858C94]">km</span>
-          </span>
-        </div>
-        <div className="flex flex-col">
-          <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
-            TIEMPO
-          </span>
-          <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
-            {totalDurationStr}
-          </span>
-        </div>
-        <div className="flex flex-col">
-          <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
-            VEL. MEDIA
-          </span>
-          <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
-            {baseAvgSpeed} <span className="text-xs font-bold text-[#858C94]">km/h</span>
-          </span>
-        </div>
-        <div className="flex flex-col">
-          <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
-            POTENCIA
-          </span>
-          <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
-            {baseAvgPower} <span className="text-xs font-bold text-[#858C94]">W</span>
-          </span>
-        </div>
-        <div className="flex flex-col">
-          <span className="text-3xs font-extrabold text-[#858C94] uppercase tracking-wider">
-            FC MEDIA
-          </span>
-          <span className="text-2xl font-black text-[#1A1C1D] tracking-tight">
-            {baseAvgHr} <span className="text-xs font-bold text-[#858C94]">ppm</span>
-          </span>
-        </div>
-      </div>
+      {/* Las cinco cifras de cabecera. Estaban en `sm:grid-cols-5` colgando de un
+          `border-b` y con los colores escritos a pelo en hexadecimal (`#858C94`, `#1A1C1D`):
+          en modo oscuro esa tinta se queda clavada en gris claro sobre fondo oscuro y el
+          guard B7 los persigue. Con la banda, el color sale de los tokens y desaparecen los
+          dos hex; y cinco es primo, así que ninguna rejilla de N columnas lo reparte sin
+          dejar una fila huérfana. */}
+      <KpiStrip
+        ariaLabel="Resumen de la actividad"
+        items={[
+          { key: 'distancia', label: 'Distancia', value: totalDistanceKm, unit: 'km' },
+          { key: 'tiempo', label: 'Tiempo', value: totalDurationStr },
+          { key: 'velocidad', label: 'Vel. media', value: baseAvgSpeed, unit: 'km/h' },
+          { key: 'potencia', label: 'Potencia', value: baseAvgPower, unit: 'W' },
+          { key: 'fc', label: 'FC media', value: baseAvgHr, unit: 'ppm' },
+        ]}
+      />
 
       {/* 2. STREAMS MAIN CARD (1:1 Figma Node 18682:59255) */}
       <div className="flex flex-col gap-5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs">

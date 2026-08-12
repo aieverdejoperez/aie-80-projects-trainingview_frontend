@@ -9,6 +9,7 @@ import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
 import { feedHandlers } from '@/features/feed/mocks';
 import { homeHandlers } from '@/features/home/mocks';
+import { invitationsHandlers } from '@/features/invitations/api/mocks';
 import { marketplaceHandlers } from '@/features/marketplace/mocks';
 import { messagingHandlers } from '@/features/messaging/mocks';
 import { monitoringHandlers } from '@/features/monitoring/mocks';
@@ -47,6 +48,9 @@ const ALL_APP_HANDLERS = [
   ...homeHandlers,
   ...athletesHandlers,
   ...accessGrantsHandlers,
+  // Invitaciones recibidas: la pantalla de llegada del circuito de alta. Mock CON estado
+  // mutable (aceptar mueve, rechazar quita) — ver invitations.handlers.ts.
+  ...invitationsHandlers,
 ];
 
 // Mock SELECTIVO: descarta los handlers de endpoints marcados como REALES en

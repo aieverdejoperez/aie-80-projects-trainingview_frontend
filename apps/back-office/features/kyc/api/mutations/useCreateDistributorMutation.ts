@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createDistributor } from "@/features/admin/api/contracts/kyc-distributors.contract";
-import { KYC_DISTRIBUTORS_QUERY_KEY } from "../queries/useDistributorsQuery";
+import { createDistributor } from '@/features/kyc/api/contracts/kyc-distributors.contract';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { KYC_DISTRIBUTORS_QUERY_KEY } from '../queries/useDistributorsQuery';
 
 export function useCreateDistributorMutation() {
   const queryClient = useQueryClient();

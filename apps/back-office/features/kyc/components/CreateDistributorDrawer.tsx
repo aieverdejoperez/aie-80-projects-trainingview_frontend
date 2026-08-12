@@ -1,31 +1,31 @@
-import { useState } from "react";
-import { Button, Input, Label, Icon } from "@shared/ui";
-import { useCreateDistributorMutation } from "../api/mutations/useCreateDistributorMutation";
-import * as Dialog from "@radix-ui/react-dialog";
+import * as Dialog from '@radix-ui/react-dialog';
+import { Button, Icon, Input, Label } from '@shared/ui';
+import { useState } from 'react';
+import { useCreateDistributorMutation } from '../api/mutations/useCreateDistributorMutation';
 
 export function CreateDistributorDrawer() {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [licenses, setLicenses] = useState<number>(0);
   const [credentials, setCredentials] = useState<{ email: string; password?: string } | null>(null);
-  
+
   const createMutation = useCreateDistributorMutation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || licenses <= 0) return;
-    
+
     try {
       const response = await createMutation.mutateAsync({
         name,
         contactEmail: email,
-        totalLicensesGranted: licenses
+        totalLicensesGranted: licenses,
       });
-      
+
       setCredentials({
         email: email,
-        password: response.generatedPassword
+        password: response.generatedPassword,
       });
     } catch (err) {
       console.error(err);
@@ -34,8 +34,8 @@ export function CreateDistributorDrawer() {
 
   const handleReset = () => {
     setOpen(false);
-    setName("");
-    setEmail("");
+    setName('');
+    setEmail('');
     setLicenses(0);
     setCredentials(null);
   };
@@ -43,9 +43,11 @@ export function CreateDistributorDrawer() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="primary" eventId={"kyc-create-distributor-drawer" as any}>Crear Fundación / ESAL</Button>
+        <Button variant="primary" eventId={'backoffice.kyc.distributor.create.open'}>
+          Crear Fundación / ESAL
+        </Button>
       </Dialog.Trigger>
-      
+
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-text-strong)]/30 backdrop-blur-[1px]" />
         <Dialog.Content className="fixed right-0 top-0 z-50 flex h-screen w-full max-w-[420px] flex-col bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]">
@@ -69,16 +71,30 @@ export function CreateDistributorDrawer() {
             {credentials ? (
               <div className="flex flex-col gap-4">
                 <div className="rounded-md bg-green-50 p-4 border border-green-200">
-                  <h3 className="text-sm font-medium text-green-800">¡Distribuidor creado con éxito!</h3>
+                  <h3 className="text-sm font-medium text-green-800">
+                    ¡Distribuidor creado con éxito!
+                  </h3>
                   <div className="mt-2 text-sm text-green-700">
-                    <p>Por favor, copia las credenciales y envíalas a la fundación de forma segura.</p>
+                    <p>
+                      Por favor, copia las credenciales y envíalas a la fundación de forma segura.
+                    </p>
                     <div className="mt-3 p-3 bg-white rounded border border-green-100 font-mono text-xs break-all">
-                      <p><strong>Email:</strong> {credentials.email}</p>
-                      <p><strong>Contraseña temporal:</strong> {credentials.password || "(Solo se mostró una vez)"}</p>
+                      <p>
+                        <strong>Email:</strong> {credentials.email}
+                      </p>
+                      <p>
+                        <strong>Contraseña temporal:</strong>{' '}
+                        {credentials.password || '(Solo se mostró una vez)'}
+                      </p>
                     </div>
                   </div>
                 </div>
-                <Button onClick={handleReset} variant="ghost" className="w-full" eventId={"kyc-create-distributor-close" as any}>
+                <Button
+                  onClick={handleReset}
+                  variant="ghost"
+                  className="w-full"
+                  eventId={'backoffice.kyc.distributor.create.close'}
+                >
                   Cerrar
                 </Button>
               </div>
@@ -86,7 +102,7 @@ export function CreateDistributorDrawer() {
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="name">Nombre de la Fundación</Label>
-                  <Input 
+                  <Input
                     id="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -96,7 +112,7 @@ export function CreateDistributorDrawer() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="email">Email de Contacto</Label>
-                  <Input 
+                  <Input
                     id="email"
                     type="email"
                     value={email}
@@ -107,23 +123,33 @@ export function CreateDistributorDrawer() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="licenses">Licencias Asignadas (Cupo)</Label>
-                  <Input 
+                  <Input
                     id="licenses"
                     type="number"
                     min="1"
-                    value={licenses || ""}
-                    onChange={(e) => setLicenses(parseInt(e.target.value) || 0)}
+                    value={licenses || ''}
+                    onChange={(e) => setLicenses(Number.parseInt(e.target.value) || 0)}
                     placeholder="Cantidad de licencias"
                     required
                   />
                 </div>
 
                 <div className="mt-4 flex justify-end gap-3">
-                  <Button type="button" variant="ghost" onClick={handleReset} eventId={"kyc-create-distributor-cancel" as any}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={handleReset}
+                    eventId={'backoffice.kyc.distributor.create.cancel'}
+                  >
                     Cancelar
                   </Button>
-                  <Button type="submit" variant="primary" disabled={createMutation.isPending} eventId={"kyc-create-distributor-submit" as any}>
-                    {createMutation.isPending ? "Creando..." : "Crear y Generar Clave"}
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={createMutation.isPending}
+                    eventId={'backoffice.kyc.distributor.create.submit'}
+                  >
+                    {createMutation.isPending ? 'Creando...' : 'Crear y Generar Clave'}
                   </Button>
                 </div>
               </form>

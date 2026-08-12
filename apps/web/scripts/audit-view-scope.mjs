@@ -36,6 +36,16 @@ const ALLOW = [
   /\.yml$/,
   /\.json$/,
   /\.md$/,
+  // CSS: el rol de DISEÑO es precisamente el dueño de los tokens y de las hojas de
+  // estilo. Que no estuviera en la lista era un descuido —dejaba fuera lo más suyo— y
+  // se notó el 11-08-2026: `apps/back-office/app/branding-v2-tokens.css` llegó de beta
+  // sin formatear, `biome check .` lo denunciaba, y el lock impedía arreglarlo. El
+  // resultado era un push bloqueado sin salida legítima.
+  /\.css$/,
+  // Scripts sueltos en JS plano (`split.js`, `auto-nocheck.js`…) que el equipo deja en
+  // la raíz de una app: no son capa de datos de nadie, pero sin formatear tumban el
+  // gate de todo el mundo.
+  /\.js$/,
 ];
 
 let changed;

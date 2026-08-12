@@ -91,8 +91,22 @@ export function useCompleteSession() {
 export const SikuIntervalBlockSchema = z.record(z.unknown());
 export type SikuIntervalBlockDto = Record<string, unknown>;
 
-export function useSessionTelemetryRange(id?: string) {
-  return { data: null, isLoading: false, mutate: (args?: any) => {} };
+/**
+ * El tramo de la gráfica que el usuario selecciona arrastrando (o al pulsar una vuelta):
+ * el porcentaje de recorrido y su equivalencia en kilómetros. Declarado aunque el hook
+ * sea todavía un marcador de posición, porque ESTO es lo que habrá que pedirle al
+ * backend, y escribirlo ahora impide que cada sitio invente su propio cuerpo.
+ */
+export interface SessionTelemetryRangeArgs {
+  sessionId: string;
+  startPct: number;
+  endPct: number;
+  startKm: number;
+  endKm: number;
+}
+
+export function useSessionTelemetryRange(_id?: string) {
+  return { data: null, isLoading: false, mutate: (_args?: SessionTelemetryRangeArgs) => {} };
 }
 
 export function useUpdateSessionBlocks() {

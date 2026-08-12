@@ -287,6 +287,141 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
       await expect(messages.postThreadRead(firstThreadId)).resolves.toEqual({ ok: true });
     });
 
+    // ⭐ ESTE ES EL CASO QUE PUEDE PONERSE ROJO, y el que faltaba: el test de arriba
+    // pasaba en verde con el mock viejo, que devolvia { ok: true } y NO tocaba nada.
+    // El badge de no leidos se quedaba clavado y ningun test se enteraba. Aqui se
+    // afirma el EFECTO, no la respuesta. Se elige un hilo con no leidos > 0 y se
+    // comprueba que existe (si no existiera, la prueba no probaria nada).
+    it('read BAJA de verdad el contador de no leidos', async () => {
+      const before = await threads.getThreads();
+      const unread = before.find((t) => t.unreadCount > 0);
+      expect(unread, 'la fixture necesita al menos un hilo con no leidos').toBeDefined();
+      if (!unread) return;
+
+      await messages.postThreadRead(unread.id);
+
+      const after = await threads.getThreads();
+      expect(after.find((t) => t.id === unread.id)?.unreadCount).toBe(0);
+    });
+
+    it('enviar mueve la fila de la bandeja: vista previa y fecha', async () => {
+      const targetId = 'thr-javier';
+      const text = `Nos vemos el martes ${Date.now()}`;
+      const before = (await threads.getThreads()).find((t) => t.id === targetId);
+      expect(before, 'la fixture necesita el hilo thr-javier').toBeDefined();
+      if (!before) return;
+
+      const sent = await messages.postMessage(targetId, {
+        clientMessageId: messages.newClientMessageId(),
+        text,
+      });
+
+      const after = (await threads.getThreads()).find((t) => t.id === targetId);
+      expect(after?.lastMessage?.text).toBe(text);
+      expect(after?.lastMessage?.fromMe).toBe(true);
+      // `updatedAtUtc` es la senal que dispara la sincronizacion en vivo: si no se
+      // mueve, un mensaje nuevo no aparece solo NUNCA.
+      expect(after?.updatedAtUtc).toBe(sent.sentAtUtc);
+      expect(Date.parse(after?.updatedAtUtc ?? '')).toBeGreaterThan(
+        Date.parse(before.updatedAtUtc),
+      );
+    });
+  });
+
+  describe('PUT muted — el productor que le faltaba a Thread.muted', () => {
+    it('silencia y reactiva, y el cambio se ve en la bandeja', async () => {
+      const settings = await import('../contracts/thread-settings.contract');
+      const before = (await threads.getThreads()).find((t) => t.id === 'thr-ana');
+      expect(before?.muted).toBe(false);
+
+      const muted = await settings.setThreadMuted('thr-ana', true);
+      expect(muted.muted).toBe(true);
+      expect((await threads.getThreads()).find((t) => t.id === 'thr-ana')?.muted).toBe(true);
+
+      const unmuted = await settings.setThreadMuted('thr-ana', false);
+      expect(unmuted.muted).toBe(false);
+      expect((await threads.getThreads()).find((t) => t.id === 'thr-ana')?.muted).toBe(false);
+    });
+
+    it('silenciar NO sube el hilo en la bandeja: no es actividad', async () => {
+      const settings = await import('../contracts/thread-settings.contract');
+      const before = (await threads.getThreads()).find((t) => t.id === 'thr-ana');
+      await settings.setThreadMuted('thr-ana', true);
+      const after = (await threads.getThreads()).find((t) => t.id === 'thr-ana');
+      expect(after?.updatedAtUtc).toBe(before?.updatedAtUtc);
+      await settings.setThreadMuted('thr-ana', false);
+    });
+
+    it('un hilo que no existe da 404, no un 200 silencioso', async () => {
+      const settings = await import('../contracts/thread-settings.contract');
+      await expect(settings.setThreadMuted('thr-no-existe', true)).rejects.toThrow();
+    });
+  });
+
+  describe('POST uploads — el binario del adjunto', () => {
+    // ⚠️ El cuerpo se compone A MANO en vez de con `new FormData()` + `new File()`.
+    // No es capricho: en jsdom, `FormData.append` rechaza un `File` de undici y
+    // `request.formData()` revienta —realms distintos—, así que la prueba fallaba por el
+    // ENTORNO y no por el código. Medido antes de escribir esto. Lo que se manda aquí es
+    // exactamente lo que pone un navegador en el cable, que es lo que hay que probar.
+    const BOUNDARY = 'tvtestboundary';
+    const CRLF = String.fromCharCode(13, 10);
+
+    async function upload(filename: string, contentType: string, bytes: number) {
+      const body = [
+        `--${BOUNDARY}`,
+        `Content-Disposition: form-data; name="file"; filename="${filename}"`,
+        `Content-Type: ${contentType}`,
+        '',
+        'x'.repeat(bytes),
+        `--${BOUNDARY}--`,
+        '',
+      ].join(CRLF);
+      const response = await fetch('http://localhost/api/v1/messaging/uploads', {
+        method: 'POST',
+        headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
+        body,
+      });
+      return { status: response.status, json: await response.json() };
+    }
+
+    it('devuelve un uploadId, clasifica por tipo y mide el tamaño real', async () => {
+      const uploads = await import('../contracts/uploads.contract');
+
+      const image = await upload('sesion.png', 'image/png', 3);
+      expect(image.status).toBe(201);
+      const parsedImage = uploads.UploadedAttachmentSchema.parse(image.json);
+      expect(parsedImage.uploadId).toBeTruthy();
+      expect(parsedImage.kind).toBe('image');
+      expect(parsedImage.sizeBytes).toBe(3);
+      // El ratio SÓLO viaja en imágenes: es lo que reserva el hueco sin salto de layout.
+      expect(parsedImage.aspect).toBeGreaterThan(0);
+
+      const doc = await upload('informe.pdf', 'application/pdf', 2048);
+      const parsedDoc = uploads.UploadedAttachmentSchema.parse(doc.json);
+      expect(parsedDoc.kind).toBe('file');
+      expect(parsedDoc.aspect).toBeUndefined();
+      expect(parsedDoc.sizeBytes).toBe(2048);
+      // La etiqueta la escribe el SERVIDOR, no el cliente.
+      expect(parsedDoc.metaLabel).toBe('PDF · 2 KB');
+    });
+
+    it('una nota de voz se clasifica como `voice`, no como fichero', async () => {
+      const voice = await upload('nota.webm', 'audio/webm', 12);
+      expect((voice.json as { kind: string }).kind).toBe('voice');
+    });
+
+    it('sin fichero responde 400, no un 201 con un uploadId inventado', async () => {
+      const response = await fetch('http://localhost/api/v1/messaging/uploads', {
+        method: 'POST',
+        headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
+        body: `--${BOUNDARY}--${CRLF}`,
+      });
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('POST typing', () => {
     it('typing no lanza nunca: es una señal de cortesía', async () => {
       await expect(messages.postThreadTyping(firstThreadId)).resolves.toBeUndefined();
       await expect(messages.postThreadTyping('thr-no-existe')).resolves.toBeUndefined();

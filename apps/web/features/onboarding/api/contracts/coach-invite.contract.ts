@@ -17,7 +17,9 @@ import { apiClient } from '@/lib/api/client';
 
 export const CoachInviteLinkViewSchema = z
   .object({
-    // URL pública de invitación (trainingview.com/inv/{code}).
+    // URL pública de invitación. Resuelve contra la landing de token de
+    // `features/invitations`, que es la pantalla que el enlace necesita para no morir en un
+    // 404 (antes apuntaba a un `/inv/{code}` que no existía en la aplicación).
     invite_url: z.string().url(),
     code: z.string().min(4).max(40),
     // Data-URL o ruta del QR generado.

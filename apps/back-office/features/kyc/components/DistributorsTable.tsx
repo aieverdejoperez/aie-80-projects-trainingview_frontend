@@ -1,8 +1,7 @@
-import { useDistributorsQuery } from "../api/queries/useDistributorsQuery";
-import { ADMIN_ROUTES } from "@/lib/admin/routes";
-import { Button } from "@shared/ui";
-import Link from "next/link";
-import { cn } from "@shared/utils/cn";
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { Button } from '@shared/ui';
+import { cn } from '@shared/utils/cn';
+import { useDistributorsQuery } from '../api/queries/useDistributorsQuery';
 
 export function DistributorsTable() {
   const { data: distributors, isLoading } = useDistributorsQuery();
@@ -33,16 +32,22 @@ export function DistributorsTable() {
             <Th className="text-right">Licencias Concedidas</Th>
             <Th className="text-right">Licencias Usadas</Th>
             <Th className="text-right">Disponibles</Th>
-            <Th></Th>
+            <Th />
           </tr>
         </thead>
         <tbody>
           {distributors.map((distributor) => {
-            const disponibles = distributor.totalLicensesGranted - distributor.totalLicensesAssigned;
+            const disponibles =
+              distributor.totalLicensesGranted - distributor.totalLicensesAssigned;
             return (
-              <tr key={distributor.id} className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]">
+              <tr
+                key={distributor.id}
+                className="border-t border-[color:var(--color-border-soft)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+              >
                 <Td>
-                  <span className="font-medium text-[color:var(--color-text-strong)]">{distributor.name}</span>
+                  <span className="font-medium text-[color:var(--color-text-strong)]">
+                    {distributor.name}
+                  </span>
                 </Td>
                 <Td>{distributor.contactEmail}</Td>
                 <Td className="text-right">
@@ -52,12 +57,24 @@ export function DistributorsTable() {
                   <span className="font-mono text-[13px]">{distributor.totalLicensesAssigned}</span>
                 </Td>
                 <Td className="text-right">
-                  <span className={cn("font-mono text-[13px] font-bold", disponibles === 0 ? "text-red-500" : "text-green-600")}>
+                  <span
+                    className={cn(
+                      'font-mono text-[13px] font-bold',
+                      disponibles === 0 ? 'text-red-500' : 'text-green-600',
+                    )}
+                  >
                     {disponibles}
                   </span>
                 </Td>
                 <Td className="text-right">
-                  <Button variant="ghost" className="h-7 px-2 text-[11px]" onClick={() => window.location.href = `${ADMIN_ROUTES.kyc()}/${distributor.id}`} eventId={"kyc-view-distributor-detail" as any}>
+                  <Button
+                    variant="ghost"
+                    className="h-7 px-2 text-[11px]"
+                    onClick={() => {
+                      window.location.href = `${ADMIN_ROUTES.kyc()}/${distributor.id}`;
+                    }}
+                    eventId={'backoffice.kyc.distributor.open'}
+                  >
                     Ver detalle
                   </Button>
                 </Td>
@@ -72,16 +89,17 @@ export function DistributorsTable() {
 
 function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
   return (
-    <th className={cn("px-3 py-2 text-left font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]", className)}>
+    <th
+      className={cn(
+        'px-3 py-2 text-left font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]',
+        className,
+      )}
+    >
       {children}
     </th>
   );
 }
 
 function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <td className={cn("px-3 py-2 text-[color:var(--color-text)]", className)}>
-      {children}
-    </td>
-  );
+  return <td className={cn('px-3 py-2 text-[color:var(--color-text)]', className)}>{children}</td>;
 }

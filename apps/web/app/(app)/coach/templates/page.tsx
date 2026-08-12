@@ -1,11 +1,7 @@
 'use client';
 
-import {
-  type CoachTemplate,
-  SikuCoachAssistantModal,
-  TemplateLibrary,
-  useCoachTemplatesQuery,
-} from '@/features/coach';
+import { SikuCoachAssistantModal } from '@/components/coach/siku-coach-assistant-modal';
+import { type CoachTemplate, TemplateLibrary, useCoachTemplatesQuery } from '@/features/coach';
 import { ContextSwitcher } from '@/features/identity';
 import Link from 'next/link';
 import { useState } from 'react';

@@ -35,6 +35,16 @@ export type AttentionReason =
   | 'risk'
   /** Cumplimiento por debajo del umbral de vigilancia. */
   | 'low_compliance'
+  /**
+   * Activo y SIN TEMPORADA planificada. No es lo mismo que `no_plan` y hasta ahora no se
+   * podía distinguir: `no_plan` mira si hay una sesión el jueves, esto mira si hay una
+   * periodización. Alguien puede tener sesiones sueltas puestas a mano y ninguna
+   * temporada detrás, y la acción que toca —sentarse a planificarle el ciclo— no es la
+   * misma que ponerle una sesión.
+   *
+   * Se puede levantar desde que `season` viaja en el resumen del roster.
+   */
+  | 'no_season'
   /** Activo pero sin nada programado por delante. */
   | 'no_plan'
   /** Cuota vencida sin cobrar. */
@@ -57,12 +67,20 @@ export interface AttentionItem {
  * lesionar, no cobrar una cuota no. Cambiar la prioridad de la lista es reordenar este
  * array — nada más depende de él.
  */
-const SEVERITY: AttentionReason[] = ['overload', 'risk', 'low_compliance', 'no_plan', 'payment'];
+const SEVERITY: AttentionReason[] = [
+  'overload',
+  'risk',
+  'low_compliance',
+  'no_season',
+  'no_plan',
+  'payment',
+];
 
 const LEVEL_BY_REASON: Record<AttentionReason, HealthLevel> = {
   overload: 'bad',
   risk: 'bad',
   low_compliance: 'bad',
+  no_season: 'warn',
   no_plan: 'warn',
   payment: 'warn',
 };
@@ -77,6 +95,12 @@ function reasonsFor(athlete: AthleteSummary): AttentionReason[] {
   if (athlete.status === 'risk' && !found.includes('overload')) found.push('risk');
   if (compliancePct(athlete.completedSessions, athlete.plannedSessions) < COMPLIANCE_WARN) {
     found.push('low_compliance');
+  }
+  // Sin temporada. Misma valla que abajo: en pausa o en descanso no tenerla es lo
+  // esperado, y perseguir a quien está donde debe estar es cómo se vacía de sentido una
+  // lista de avisos.
+  if (!athlete.season && (athlete.status === 'active' || athlete.status === 'risk')) {
+    found.push('no_season');
   }
   // Solo para quien debería estar entrenando: en descanso o en pausa no tener sesión
   // programada es lo esperado.

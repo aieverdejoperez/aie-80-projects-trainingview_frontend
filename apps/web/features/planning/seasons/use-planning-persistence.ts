@@ -16,9 +16,26 @@ import { usePlanningCreatorStore } from './store';
 
 export type PlanningSyncStatus = 'loading' | 'saving' | 'saved' | 'warning' | 'error';
 
+/**
+ * Lo que IMPIDE guardar. No es un error de red: es el plan que todavía no se puede
+ * mandar, y por tanto algo que el entrenador puede arreglar él mismo si se le dice
+ * dónde. Sale del hook como DATO —no como texto ya montado— para que la pantalla
+ * decida cómo enseñarlo; antes era un `window.alert` con la frase dentro.
+ */
+export type SaveBlocker =
+  | {
+      kind: 'missing-discipline';
+      /** Una entrada por sesión sin modalidad, con el sitio donde encontrarla. */
+      sessions: Array<{ id: string; name: string; where: string }>;
+    }
+  | { kind: 'out-of-range'; message: string };
+
 export interface PlanningPersistence {
   status: PlanningSyncStatus;
   error: string | null;
+  /** Motivo por el que el último intento de guardar no llegó a salir. */
+  blocker: SaveBlocker | null;
+  dismissBlocker: () => void;
   savePlan: (options?: { isAutoSave?: boolean }) => Promise<void>;
   createMacrocycle: () => void;
   updateMacrocycle: (macroId: string, patch: Partial<MacrocycleCreator>) => void;
@@ -62,6 +79,21 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'No se han podido guardar los cambios.';
 }
 
+/**
+ * «martes 14 de abril» a partir del ISO del día. Se construye desde las tres partes de
+ * la fecha, no con `new Date(iso)`: parsear «2026-04-14» como UTC y pintarlo en un huso
+ * al oeste devuelve el día anterior, y el aviso mandaría al entrenador al día que no es.
+ */
+function formatDayLabel(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
 export function usePlanningPersistence(): PlanningPersistence {
   const season = useActiveSeason();
   const hydratePlanning = usePlanningCreatorStore((state) => state.hydratePlanning);
@@ -86,6 +118,7 @@ export function usePlanningPersistence(): PlanningPersistence {
 
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastWarning, setLastWarning] = useState<string | null>(null);
+  const [blocker, setBlocker] = useState<SaveBlocker | null>(null);
 
   // DE QUIÉN es el plan que se está editando (`lib/coaching/subject.ts`). Sale de la URL,
   // que es donde el carril escribe la selección; sin sujeto es el del propio usuario y
@@ -114,6 +147,10 @@ export function usePlanningPersistence(): PlanningPersistence {
   const begin = () => {
     setLastError(null);
     setLastWarning(null);
+    // El bloqueo se borra AL EMPEZAR, no al cerrar el diálogo: si el entrenador arregla
+    // la modalidad y vuelve a guardar, el aviso viejo no puede seguir en pantalla
+    // acusándole de algo que ya ha corregido.
+    setBlocker(null);
   };
 
   const applyLocalCascades = (result: ReturnType<typeof proposeCycleCreation>) => {
@@ -153,22 +190,29 @@ export function usePlanningPersistence(): PlanningPersistence {
     }
     try {
       const { active: currentState } = usePlanningCreatorStore.getState();
+      // Se recoge DÓNDE está cada sesión, no sólo cuántas hay. «Hay 3 sesiones sin
+      // modalidad» obliga a repasar el plan entero a mano; «Series · Base 1, martes 14»
+      // se arregla en un clic.
       const sessionsWithoutDiscipline = currentState.macrocycles.flatMap((macro) =>
         macro.mesocycles.flatMap((meso) =>
           meso.microcycles.flatMap((micro) =>
             micro.days.flatMap((day) =>
-              day.sessions.filter((session) => !session.sport_discipline_id),
+              day.sessions
+                .filter((session) => !session.sport_discipline_id)
+                .map((session) => ({
+                  id: session.id,
+                  name: session.name,
+                  where: `${micro.name} · ${day.name || formatDayLabel(day.date)}`,
+                })),
             ),
           ),
         ),
       );
       if (sessionsWithoutDiscipline.length > 0) {
         if (!options?.isAutoSave) {
-          window.alert(
-            `⚠️ No se puede guardar\n\nHay ${sessionsWithoutDiscipline.length} sesión(es) sin modalidad asignada.\n\nSolución: Revisa los días y asegúrate de seleccionar una modalidad en cada sesión antes de guardar (busca el selector en color rojo).`,
-          );
+          setBlocker({ kind: 'missing-discipline', sessions: sessionsWithoutDiscipline });
         }
-        return; // Abort silently without error banner
+        return; // El autoguardado calla: no interrumpe a quien está escribiendo.
       }
 
       const fitted = fitPlanningWithinRange(
@@ -178,9 +222,9 @@ export function usePlanningPersistence(): PlanningPersistence {
       );
       if (!fitted.ok) {
         if (!options?.isAutoSave) {
-          window.alert(`⚠️ No se puede guardar\n\n${fitted.message}`);
+          setBlocker({ kind: 'out-of-range', message: fitted.message });
         }
-        return; // Abort silently
+        return; // El autoguardado calla, igual que arriba.
       }
       const planningToSave = fitted.planning;
       const response = await updatePlan.mutateAsync({
@@ -238,6 +282,8 @@ export function usePlanningPersistence(): PlanningPersistence {
             ? 'saving'
             : 'saved',
     error: lastError ?? lastWarning,
+    blocker,
+    dismissBlocker: () => setBlocker(null),
 
     savePlan,
 

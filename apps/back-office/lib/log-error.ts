@@ -11,16 +11,16 @@
  * el envío del evento saneado aquí en la rama de producción.
  */
 export function logError(scope: string, err: unknown): void {
-	if (process.env.NODE_ENV !== "production") {
-		console.error(`[${scope}]`, err);
-		return;
-	}
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(`[${scope}]`, err);
+    return;
+  }
 
-	const code =
-		typeof err === "object" && err !== null && "code" in err
-			? String((err as { code: unknown }).code)
-			: undefined;
-	const message = err instanceof Error ? err.message : "error desconocido";
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : undefined;
+  const message = err instanceof Error ? err.message : 'error desconocido';
 
-	console.error(`[${scope}] ${code ? `${code}: ` : ""}${message}`);
+  console.error(`[${scope}] ${code ? `${code}: ` : ''}${message}`);
 }

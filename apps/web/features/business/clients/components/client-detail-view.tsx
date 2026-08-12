@@ -37,7 +37,7 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { Button, KpiStrip, Text } from '@/shared/ui';
 import { AlertTriangle, ArrowLeft, Ban, Pause, Play, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -228,34 +228,6 @@ function DataLabel({ children }: { children: ReactNode }) {
   );
 }
 
-/** Cifra con su rótulo. `tone` sólo se usa donde el dato ES un estado. */
-function Figure({
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3">
-      <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-        {label}
-      </dt>
-      <dd
-        className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums"
-        style={{ color: tone ?? 'var(--color-text-strong)' }}
-      >
-        {value}
-      </dd>
-      {hint && <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>}
-    </div>
-  );
-}
-
 // ─── 1 + 2. Quién es y cuánto vale ─────────────────────────────────────────
 
 function IdentityCard({
@@ -313,7 +285,12 @@ function IdentityCard({
       </div>
 
       {/* EL EMBUDO COMO ACCIÓN. En la lista los pasos filtran; aquí MUEVEN. Es la misma
-          hilera y por eso se reconoce, pero aquí cada paso es una decisión comercial. */}
+          hilera y por eso se reconoce, pero aquí cada paso es una decisión comercial.
+          Y POR ESO ESTO NO ES UNA BARRA DE PESTAÑAS, aunque se le parezca: en la cartera
+          pulsar un paso recorta una tabla, aquí lanza un PATCH (`updateClient.mutate`) que
+          cambia el estado del cliente en el servidor. Una `TabBar` navega con las flechas del
+          teclado y cambia de pestaña al llegar a ella: aquí eso sería dar de baja a un
+          cliente por pasar el foco. Se queda como botones, que es lo que son. */}
       <div className="flex flex-col gap-1.5 border-t border-[color:var(--color-border-soft)] pt-3">
         <DataLabel>{t.detail_lifecycle}</DataLabel>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -349,41 +326,57 @@ function IdentityCard({
         </div>
       </div>
 
-      {/* CUÁNTO VALE. `gap-px` sobre fondo de borde: la rejilla la dibujan los huecos, sin
-          una sola línea extra. Mismo tratamiento que la cinta de la cartera. */}
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] md:grid-cols-5">
-        <Figure
-          label={t.detail_ltv}
-          value={formatMoney(client.lifetimeValueCents, currency)}
-          tone={client.lifetimeValueCents > 0 ? INK : undefined}
-        />
-        <Figure
-          label={t.detail_plan}
-          value={client.plan ?? EMPTY_CELL}
-          hint={
-            client.planPriceCents !== null && client.billingCycle !== null
-              ? `${formatMoney(client.planPriceCents, currency)} ${cycleLabel(client.billingCycle, t)}`
-              : undefined
-          }
-        />
-        <Figure label={t.detail_seniority} value={seniority} hint={shortDate(client.joinedAtUtc)} />
-        <Figure
-          label={t.detail_renews}
-          value={client.renewsOnUtc === null ? EMPTY_CELL : shortDate(client.renewsOnUtc)}
-        />
-        <Figure
-          label={t.detail_sessions}
-          value={String(client.sessionsLast30)}
-          hint={t.detail_sessions_hint}
-          // Cero sesiones en un mes en un cliente vivo es la señal de fuga más barata que hay.
-          tone={
-            client.sessionsLast30 === 0 &&
-            (client.status === 'active' || client.status === 'paused')
-              ? 'var(--color-danger)'
-              : undefined
-          }
-        />
-      </dl>
+      {/* CUÁNTO VALE. ERA una rejilla `md:grid-cols-5` de `gap-px` sobre fondo de borde. Cinco
+          es primo: ningún número de columnas entre 1 y 5 lo reparte, así que por debajo de
+          `md` («grid-cols-2») la quinta celda —las sesiones, que es la señal de fuga— se
+          quedaba sola estirada a media pantalla. La banda compartida reparte cuando caben las
+          cinco y desliza cuando no, sin fila huérfana.
+          Se cae el oliva del LTV: era la tinta de dato de este módulo y aquí sólo decoraba una
+          cifra que ya destaca por tamaño. Se queda el rojo de las cero sesiones, que es lo
+          único de la fila sobre lo que hay que hacer algo hoy. */}
+      <KpiStrip
+        ariaLabel={t.detail_lifecycle}
+        items={[
+          {
+            key: 'ltv',
+            label: t.detail_ltv,
+            value: formatMoney(client.lifetimeValueCents, currency),
+          },
+          {
+            key: 'plan',
+            label: t.detail_plan,
+            value: client.plan ?? EMPTY_CELL,
+            hint:
+              client.planPriceCents !== null && client.billingCycle !== null
+                ? `${formatMoney(client.planPriceCents, currency)} ${cycleLabel(client.billingCycle, t)}`
+                : undefined,
+          },
+          {
+            key: 'seniority',
+            label: t.detail_seniority,
+            value: seniority,
+            hint: shortDate(client.joinedAtUtc),
+          },
+          {
+            key: 'renews',
+            label: t.detail_renews,
+            value: client.renewsOnUtc === null ? EMPTY_CELL : shortDate(client.renewsOnUtc),
+          },
+          {
+            key: 'sessions',
+            label: t.detail_sessions,
+            // Cero sesiones en un mes en un cliente vivo es la señal de fuga más barata que hay.
+            value:
+              client.sessionsLast30 === 0 &&
+              (client.status === 'active' || client.status === 'paused') ? (
+                <span style={{ color: 'var(--color-danger)' }}>{client.sessionsLast30}</span>
+              ) : (
+                String(client.sessionsLast30)
+              ),
+            hint: t.detail_sessions_hint,
+          },
+        ]}
+      />
     </Card>
   );
 }

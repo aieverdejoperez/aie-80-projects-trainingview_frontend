@@ -57,7 +57,7 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { Button, KpiStrip, Text } from '@/shared/ui';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -422,25 +422,41 @@ function CashCard({ data, t }: { data: BusinessDashboard; t: DashDict }) {
           </Text>
         </div>
 
-        {/* Las tres cifras que descomponen la previsión. El tono sólo aparece donde el dato
-            ES un estado: verde lo que entró, rojo lo vencido; lo programado es neutro
-            porque todavía no es ni bueno ni malo. */}
-        <dl className="flex shrink-0 gap-5">
-          <Figure
-            label={t.cash_collected}
-            value={formatMoney(collections.collectedCents, currency)}
-            tone={INK}
-          />
-          <Figure
-            label={t.cash_scheduled}
-            value={formatMoney(collections.scheduledCents, currency)}
-          />
-          <Figure
-            label={t.cash_overdue}
-            value={formatMoney(collections.overdueCents, currency)}
-            tone={collections.overdueCents > 0 ? 'var(--color-danger)' : undefined}
-          />
-        </dl>
+        {/* Las tres cifras que descomponen la previsión. ERAN tres columnas sueltas de `flex
+            gap-5` sin caja: tres cifras del mismo rango pegadas al canto derecho de la
+            tarjeta, sin nada que dijera dónde acaba una y empieza la siguiente más que el
+            hueco. La banda compartida les pone el marco y los filetes que ya tienen las
+            cifras de Inicio y de Rendimiento, y de paso el rótulo micro con el mismo peso.
+            Se cae el oliva de lo cobrado —era tinta de módulo sobre una cifra que no es una
+            alerta— y se queda el rojo de lo vencido, que sí lo es. */}
+        <KpiStrip
+          className="shrink-0"
+          ariaLabel={`${t.cash_title} ${monthName(data.month)}`}
+          items={[
+            {
+              key: 'collected',
+              label: t.cash_collected,
+              value: formatMoney(collections.collectedCents, currency),
+            },
+            {
+              key: 'scheduled',
+              label: t.cash_scheduled,
+              value: formatMoney(collections.scheduledCents, currency),
+            },
+            {
+              key: 'overdue',
+              label: t.cash_overdue,
+              value:
+                collections.overdueCents > 0 ? (
+                  <span style={{ color: 'var(--color-danger)' }}>
+                    {formatMoney(collections.overdueCents, currency)}
+                  </span>
+                ) : (
+                  formatMoney(collections.overdueCents, currency)
+                ),
+            },
+          ]}
+        />
       </div>
 
       <CollectionMeter collections={collections} pct={collectedPct} t={t} />
@@ -460,21 +476,6 @@ function CashCard({ data, t }: { data: BusinessDashboard; t: DashDict }) {
         <RevenueChart points={data.revenueTrend} currency={currency} t={t} />
       )}
     </Card>
-  );
-}
-
-/** Cifra de apoyo con su rótulo. Alineada a la izquierda: se leen en fila, no en tarjeta. */
-function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-3xs uppercase tracking-wide text-[color:var(--color-label)]">{label}</dt>
-      <dd
-        className="text-[17px] font-extrabold leading-none tabular-nums"
-        style={{ color: tone ?? 'var(--color-text-strong)' }}
-      >
-        {value}
-      </dd>
-    </div>
   );
 }
 
@@ -799,7 +800,13 @@ function EngineCard({ data, t }: { data: BusinessDashboard; t: DashDict }) {
         </Text>
       </div>
 
-      {/* Movimiento de cartera: lo que EXPLICA que el recurrente suba o baje. */}
+      {/* Movimiento de cartera: lo que EXPLICA que el recurrente suba o baje.
+          Estas tres NO pasan a la banda de indicadores compartida, y es por el ancho: esta
+          tarjeta vive en la columna de 352 px de la fila 1 (`xl:grid-cols-[…_352px]`), que
+          con el `p-4` deja ~320 útiles, y la banda pide 148 px de suelo por celda → 444 para
+          tres. «Neto» quedaría fuera de vista en todo escritorio y sin barra de scroll que lo
+          avise. Deslizar es lo correcto cuando lo estrecho es la VENTANA; aquí lo estrecho es
+          un carril fijo. */}
       <div className="grid grid-cols-3 gap-2 border-t border-[color:var(--color-border-soft)] pt-3">
         <FlowFigure label={t.flow_new} value={`+${newThisMonth}`} tone="var(--color-success)" />
         <FlowFigure

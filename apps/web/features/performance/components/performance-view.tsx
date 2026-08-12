@@ -18,8 +18,6 @@
 // veinte, cada uno con su tamaño, y ninguno pasaba por el mapa de la casa.
 
 import { IntensityZonesPanel } from '@/components/performance/intensity-zones-panel';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
@@ -41,6 +39,13 @@ import {
   buildWeeklySeries,
 } from '@/lib/data/performance-mocks';
 import { cn } from '@/lib/utils/cn';
+// CHAPAS: `Pill` del sistema, no el `Badge` de `components/ui`. El `Badge` era la única
+// chapa de toda la app que no era `Pill` (28 ficheros lo usan, éste era el único que no) y
+// traía variantes que en el sistema no existen —`default`, `secondary`—, así que las chapas
+// de Rendimiento tenían padding, radio y peso propios. `secondary` ↦ `outline/neutral`;
+// `outline` de un objetivo de plataforma ↦ `outline/primary`, que es lo que ya distingue un
+// reto en el resto del producto.
+import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
@@ -114,19 +119,25 @@ export function PerformanceView(props: PerformanceViewProps) {
     >
       <TabsBar tab={tab} onTabChange={onTabChange} />
 
-      {tab === 'performance' && (
-        <PerformanceTab
-          sport={sport}
-          onSportChange={onSportChange}
-          period={period}
-          onPeriodChange={onPeriodChange}
-          compare={compare}
-          onCompareChange={onCompareChange}
-        />
-      )}
-      {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-      {tab === 'goals' && <GoalsTab />}
-      {tab === 'achievements' && <AchievementsTab />}
+      {/* El PANEL que gobierna la pestaña. Las pestañas ya declaraban
+          `aria-controls="performance-panel-…"` pero ese id no existía en el árbol: la
+          promesa estaba escrita y no apuntaba a nada, que es peor que no anunciarla.
+          `tabPanelProps` escribe el par id ↔ aria-labelledby una sola vez. */}
+      <div {...tabPanelProps('performance', tab)} className="flex flex-col gap-4">
+        {tab === 'performance' && (
+          <PerformanceTab
+            sport={sport}
+            onSportChange={onSportChange}
+            period={period}
+            onPeriodChange={onPeriodChange}
+            compare={compare}
+            onCompareChange={onCompareChange}
+          />
+        )}
+        {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
+        {tab === 'goals' && <GoalsTab />}
+        {tab === 'achievements' && <AchievementsTab />}
+      </div>
     </div>
   );
 }
@@ -181,7 +192,7 @@ function PageHeader({
           <Icon name="perf" size={14} />
           Comparar período
         </button>
-        <Button size="sm" variant="secondary">
+        <Button size="sm" variant="secondary" eventId="performance.export_pdf">
           <Icon name="shield" size={14} /> Exportar PDF
         </Button>
       </div>
@@ -294,43 +305,27 @@ function PeriodPicker({
 
 // ─── Tabs ───────────────────────────────────────────────────────────────────
 
+/**
+ * LAS MISMAS PESTAÑAS QUE EL RESTO DE LA APP — y ahora, literalmente el mismo componente.
+ *
+ * Esta pantalla se había inventado su propio lenguaje: rótulos en VERSALITAS con icono,
+ * solapa de esquinas redondeadas y un subrayado lima sobre una línea divisoria. Se corrigió
+ * copiando aquí la forma de Personal, que es exactamente el error que trajo a Laurent a
+ * preguntar «¿por qué el diseño del apartado no es el mismo?»: dos copias del mismo criterio
+ * son dos criterios en cuanto uno de los dos se toca. La forma vive ahora en
+ * `shared/ui/patterns/tab-bar.tsx` y aquí sólo quedan los datos.
+ */
 function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
-    <nav
-      role="tablist"
-      aria-label={dict.tabs_aria}
-      className="flex items-end border-b border-[color:var(--color-border)]"
-    >
-      {TABS.map((t) => {
-        const isActive = t.id === tab;
-        return (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={isActive}
-            type="button"
-            onClick={() => onTabChange(t.id)}
-            className={cn(
-              'group relative flex items-center gap-1.5 rounded-t-[var(--radius-md)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider outline-none transition-colors',
-              isActive
-                ? 'text-[color:var(--color-text-strong)]'
-                : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]/40 hover:text-[color:var(--color-text)]',
-            )}
-          >
-            <Icon name={t.icon} size={14} />
-            <span>{t.label}</span>
-            <span
-              aria-hidden
-              className={cn(
-                'pointer-events-none absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-[color:var(--color-primary)] transition-opacity duration-200',
-                isActive ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-          </button>
-        );
-      })}
-    </nav>
+    <TabBar
+      id="performance"
+      ariaLabel={dict.tabs_aria}
+      eventId="performance.tab.select"
+      value={tab}
+      onChange={onTabChange}
+      tabs={TABS.map((t) => ({ key: t.id, label: t.label }))}
+    />
   );
 }
 
@@ -400,7 +395,23 @@ function PerformanceTab({
 
       <AlertBanner />
 
-      <KPIBand kpis={kpis} />
+      {/* LA MISMA BANDA QUE INICIO — y ahora el mismo componente. Aquí había cinco
+          tarjetas sueltas, cada una con su borde, su fondo y su sombra, en una rejilla
+          `grid-cols-2 md:3 xl:5` que dejaba siempre una fila huérfana (cinco es primo).
+          El porqué de la forma está en `shared/ui/patterns/kpi-strip.tsx`; aquí sólo los
+          datos. `delta` se formatea en el borde: la banda pinta, no calcula. */}
+      <KpiStrip
+        ariaLabel="Resumen del período"
+        items={kpis.map((kpi) => ({
+          key: kpi.label,
+          label: kpi.label,
+          value: kpi.value,
+          unit: kpi.unit,
+          hint: kpi.hint,
+          delta: kpi.delta === undefined ? undefined : `${kpi.delta > 0 ? '+' : ''}${kpi.delta}%`,
+          deltaTone: kpi.trend,
+        }))}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Volumen semanal" subtitle="Distancia (km) · 12 semanas">
@@ -437,69 +448,6 @@ function PerformanceTab({
           <PRWidget efforts={efforts} />
         </Card>
       </div>
-    </div>
-  );
-}
-
-function KPIBand({
-  kpis,
-}: {
-  kpis: {
-    label: string;
-    value: string;
-    unit?: string;
-    delta?: number;
-    trend?: 'up' | 'down' | 'flat';
-    hint?: string;
-  }[];
-}) {
-  return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-      {kpis.map((kpi) => {
-        const isUp = kpi.trend === 'up';
-        const isDown = kpi.trend === 'down';
-        const trendIcon: IconName | null = isUp ? 'trending' : isDown ? 'trending-down' : null;
-        return (
-          <div
-            key={kpi.label}
-            className="group flex flex-col gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 transition-shadow duration-150 hover:shadow-[var(--shadow-md)]"
-          >
-            <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
-              {kpi.label}
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none text-[color:var(--color-text-strong)]">
-                {kpi.value}
-              </span>
-              {kpi.unit && (
-                <span className="text-xs font-medium text-[color:var(--color-text-muted)]">
-                  {kpi.unit}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 text-2xs">
-              {kpi.delta !== undefined && (
-                <span
-                  className={cn(
-                    // Subir NO se pinta de verde. Con cinco KPIs a la vez, cinco flechas
-                    // verdes son una guirnalda: el color deja de señalar y pasa a ser
-                    // decoración. Aquí lo normal va en gris y sólo se tiñe lo que es una
-                    // mala noticia, que es lo único sobre lo que hay que actuar.
-                    'inline-flex items-center gap-0.5 font-semibold',
-                    isDown && 'text-[color:var(--color-danger)]',
-                    !isDown && 'text-[color:var(--color-text-muted)]',
-                  )}
-                >
-                  {trendIcon && <Icon name={trendIcon} size={12} />}
-                  {kpi.delta > 0 ? '+' : ''}
-                  {kpi.delta}%
-                </span>
-              )}
-              {kpi.hint && <span className="text-[color:var(--color-text-faint)]">{kpi.hint}</span>}
-            </div>
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -1256,7 +1204,11 @@ function IntensityProfileHeader({
           <Icon name="heart" size={16} />
         </span>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {/* `basis-[220px]` y NO `min-w-0`: con base 0 este bloque decía medir nada, la fila
+            nunca se partía y el selector de perfil —que no baja de 212 px— se salía 48 px
+            por la derecha a 390 px. Con la base puesta en lo que mide de verdad, es el botón
+            «Nuevo perfil» el que baja de línea. */}
+        <div className="flex flex-1 basis-[220px] flex-col gap-0.5">
           <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Perfil de intensidad activo
           </span>
@@ -1274,7 +1226,7 @@ function IntensityProfileHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Button size="sm" variant="primary">
+          <Button size="sm" eventId="performance.zones.profile.new">
             <Icon name="plus" size={14} /> Nuevo perfil
           </Button>
         </div>
@@ -1397,7 +1349,9 @@ function ProfileDropdown({
                         {p.name}
                       </span>
                       {p.isDefault && (
-                        <Badge variant="secondary">{dict.profile_default_badge}</Badge>
+                        <Pill variant="outline" tone="neutral">
+                          {dict.profile_default_badge}
+                        </Pill>
                       )}
                     </div>
                     {p.description && (
@@ -1472,7 +1426,7 @@ function ZonesTab({
           title="Perfil del deporte"
           subtitle={`Valores de referencia · ${labelForSport(sport)}`}
           action={
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="ghost" eventId="performance.zones.edit_all">
               <Icon name="sliders" size={14} /> Editar todo
             </Button>
           }
@@ -1590,11 +1544,11 @@ function GoalsTab() {
           <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
             Objetivos activos
           </span>
-          <Badge variant="secondary">
+          <Pill variant="outline" tone="neutral">
             {MOCK_GOALS.filter((g) => g.status === 'active').length} activos
-          </Badge>
+          </Pill>
         </div>
-        <Button size="sm" variant="primary">
+        <Button size="sm" eventId="performance.goal.create">
           <Icon name="plus" size={14} /> Crear objetivo
         </Button>
       </div>
@@ -1632,9 +1586,9 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>
-        <Badge variant={goal.source === 'platform' ? 'outline' : 'secondary'}>
+        <Pill variant="outline" tone={goal.source === 'platform' ? 'primary' : 'neutral'}>
           {goal.source === 'platform' ? 'Reto' : goal.source === 'coach' ? 'Coach' : 'Personal'}
-        </Badge>
+        </Pill>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -1675,7 +1629,7 @@ function ChallengeCard({
       <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
       <button
         type="button"
-        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
+        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
       >
         Suscribirme
       </button>
@@ -1936,7 +1890,18 @@ function LeaderRow({ scope, rank, total }: { scope: string; rank: number; total:
   const fmt = new Intl.NumberFormat('es-ES');
 
   return (
-    <li className="flex items-center gap-3 border-b border-[color:var(--color-border-soft)] py-2.5 last:border-b-0">
+    // TRES ANCHOS FIJOS Y UNA BARRA QUE NO PUEDE ENCOGER MÁS.
+    //
+    // La fila iba `flex` sin permiso para partirse, con `w-32 + w-20 + w-40` en `shrink-0`:
+    // 322 px de anchos fijos más 36 de huecos = 358, y en móvil la tarjeta da 336. La barra
+    // llevaba `flex-1 min-w-0`, así que era la única que cedía —hasta 0— y aun así faltaban
+    // 22 px: la fila desbordaba y «de 38.612» se salía de la tarjeta.
+    //
+    // La barra es lo único de esta fila que no es un dato sino una imagen del dato, así que
+    // es lo que baja de línea: en estrecho ocupa su propio renglón a lo ancho (que además
+    // es donde mejor se lee una proporción) y desde 640 px vuelve a su sitio entre la
+    // posición y el contexto.
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[color:var(--color-border-soft)] py-2.5 last:border-b-0">
       <span className="w-32 shrink-0 truncate text-2xs font-bold uppercase tracking-widest text-[color:var(--color-label)]">
         {scope}
       </span>
@@ -1946,13 +1911,13 @@ function LeaderRow({ scope, rank, total }: { scope: string; rank: number; total:
         </span>
         <span className="text-2xs text-[color:var(--color-text-muted)]">.º</span>
       </span>
-      <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+      <span className="order-last h-1 w-full min-w-0 basis-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)] sm:order-none sm:w-auto sm:flex-1 sm:basis-0">
         <span
           className="block h-full rounded-full bg-[color:var(--color-text-strong)]"
           style={{ width: `${Math.max(2, 100 - topPct)}%` }}
         />
       </span>
-      <span className="w-40 shrink-0 text-right text-2xs text-[color:var(--color-text-muted)]">
+      <span className="ml-auto shrink-0 text-right text-2xs text-[color:var(--color-text-muted)] sm:ml-0 sm:w-40">
         Top {topPct}% de {fmt.format(total)}
       </span>
     </li>

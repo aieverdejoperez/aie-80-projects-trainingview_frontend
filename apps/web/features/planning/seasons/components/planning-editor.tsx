@@ -1,13 +1,23 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+// BOTON DEL SISTEMA, NO EL LEGACY. `components/ui/button` no declara `eventId`, asi
+// que anadir un macrociclo, un mesociclo o un microciclo —las tres acciones que
+// construyen el plan entero— no dejaban rastro en ningun sitio. Ademas ese boton usa
+// `rounded-lg` frente a la capsula del sistema y admite una variante `outline` que en
+// el resto de la app no existe: el editor se veia distinto del producto que lo rodea.
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton } from '@/shared/ui';
+import { AutoSkeleton, Button } from '@/shared/ui';
 import { differenceInDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MesoType, MicroFocus } from '../api/contracts/planning-creator.contract';
+import type {
+  MacrocycleCreator,
+  MesoType,
+  MesocycleCreator,
+  MicroFocus,
+  MicrocycleCreator,
+} from '../api/contracts/planning-creator.contract';
 import {
   macroColor as macroPaletteColor,
   softColor as macroSoftColor,
@@ -16,6 +26,11 @@ import {
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
 import type { PlanningPersistence } from '../use-planning-persistence';
+import {
+  type DeleteCycleImpact,
+  type DeleteCycleKind,
+  DeleteCycleModal,
+} from './delete-cycle-modal';
 
 const MESO_TYPE_LABELS: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -62,6 +77,12 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
   const selectMeso = usePlanningCreatorStore((s) => s.selectMeso);
   const selectMicro = usePlanningCreatorStore((s) => s.selectMicro);
   const [showDaysColumn, setShowDaysColumn] = useState(false);
+
+  // El editor no tiene deshacer: un borrado se lleva por delante lo que cuelga debajo y no
+  // vuelve. Por eso la papelera ya no ejecuta, sólo APARCA la intención aquí; quien borra
+  // de verdad es el diálogo. Se guarda el recuento ya calculado —no los ids— porque se
+  // toma con el árbol todavía intacto y así el modal no necesita conocer el store.
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
 
   useEffect(() => {
     if (selectedMacroId && !macrocycles.find((m) => m.id === selectedMacroId)) {
@@ -176,9 +197,18 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
 
       <div id="planning-editor-body">
         <div
+          // UN PELDAÑO, NO UN SALTO.
+          //
+          // Pasaba de una columna a TRES (o cuatro) de golpe en `md`, que son 768 px: cada
+          // columna se quedaba en 244 px y ahí no cabe lo que lleva dentro. Medido a 820 px,
+          // la cabecera decía «MESOCICLOS · PREP. ES…» y los campos de fecha del ciclo
+          // abierto enseñaban «20/04/20:». Una columna de ciclos necesita ~300 px porque
+          // lleva dos campos de fecha lado a lado; por debajo de eso no se estrecha, se
+          // rompe. Así que dos columnas en tableta y el reparto completo cuando el ancho da
+          // para las tres (1024) o las cuatro (1280).
           className={cn(
-            'grid grid-cols-1 gap-3 p-4',
-            showDaysColumn ? 'md:grid-cols-4' : 'md:grid-cols-3',
+            'grid grid-cols-1 gap-3 p-4 md:grid-cols-2',
+            showDaysColumn ? 'xl:grid-cols-4' : 'lg:grid-cols-3',
           )}
         >
           {/* Columna 1: Macrociclos */}
@@ -188,7 +218,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             empty={macrocycles.length === 0 ? 'Empieza creando tu primer macrociclo.' : null}
             emptyAction={
               macrocycles.length === 0 ? (
-                <Button size="sm" variant="primary" onClick={addMacrocycle}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  eventId="planning.plan.macrocycle.add"
+                  eventProps={{ placement: 'empty' }}
+                  onClick={addMacrocycle}
+                >
                   <Plus className="h-3.5 w-3.5" /> Crear macrociclo
                 </Button>
               ) : null
@@ -199,6 +235,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.macrocycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={addMacrocycle}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir macrociclo
@@ -219,11 +257,14 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   softBg={macroSoftColor(macroIdx)}
                   title={macro.name}
                   meta={formatWeeksRange(macro.start_date, macro.end_date)}
-                  onRemove={() => {
-                    if (confirm(`¿Eliminar macrociclo «${macro.name}»?`)) {
-                      removeMacrocycle(macro.id);
-                    }
-                  }}
+                  onRemove={() =>
+                    setPendingDelete({
+                      kind: 'macro',
+                      name: macro.name,
+                      impact: macroImpact(macro),
+                      run: () => removeMacrocycle(macro.id),
+                    })
+                  }
                   inlinePanel={
                     isSelected ? (
                       <MacroInlinePanel
@@ -254,7 +295,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
             }
             emptyAction={
               selectedMacro && selectedMacro.mesocycles.length === 0 ? (
-                <Button size="sm" variant="primary" onClick={() => addMesocycle(selectedMacro.id)}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  eventId="planning.plan.mesocycle.add"
+                  eventProps={{ placement: 'empty' }}
+                  onClick={() => addMesocycle(selectedMacro.id)}
+                >
                   <Plus className="h-3.5 w-3.5" /> Crear mesociclo
                 </Button>
               ) : null
@@ -265,6 +312,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.mesocycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={() => addMesocycle(selectedMacro.id)}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir mesociclo
@@ -291,11 +340,14 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   meta={formatWeeksRange(meso.start_date, meso.end_date)}
                   badge={MESO_TYPE_LABELS[meso.type]}
                   badgeColor={mesoPaletteColor(selectedMacroIdx, mesoIdx)}
-                  onRemove={() => {
-                    if (confirm(`¿Eliminar mesociclo «${meso.name}»?`)) {
-                      removeMesocycle(selectedMacro.id, meso.id);
-                    }
-                  }}
+                  onRemove={() =>
+                    setPendingDelete({
+                      kind: 'meso',
+                      name: meso.name,
+                      impact: mesoImpact(meso),
+                      run: () => removeMesocycle(selectedMacro.id, meso.id),
+                    })
+                  }
                   inlinePanel={
                     mesoSelected ? (
                       <MacroInlinePanel
@@ -337,6 +389,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 <Button
                   size="sm"
                   variant="primary"
+                  eventId="planning.plan.microcycle.add"
+                  eventProps={{ placement: 'empty' }}
                   onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
                 >
                   <Plus className="h-3.5 w-3.5" /> Crear microciclo
@@ -349,6 +403,8 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   size="sm"
                   variant="secondary"
                   className="w-full text-xs"
+                  eventId="planning.plan.microcycle.add"
+                  eventProps={{ placement: 'list' }}
                   onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir microciclo
@@ -382,9 +438,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   title={micro.name}
                   meta={`${MICRO_FOCUS_LABELS[micro.focus]} · ${formatDaysRange(micro.start_date, micro.end_date)}${sessionCount > 0 ? ` · ${sessionCount} ses.` : ''}`}
                   onRemove={() => {
-                    if (selectedMacro && confirm(`¿Eliminar microciclo «${micro.name}»?`)) {
-                      removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id);
-                    }
+                    if (!selectedMacro) return;
+                    setPendingDelete({
+                      kind: 'micro',
+                      name: micro.name,
+                      impact: microImpact(micro),
+                      run: () => removeMicrocycle(selectedMacro.id, selectedMeso.id, micro.id),
+                    });
                   }}
                   inlinePanel={
                     micro.id === selectedMicroId ? (
@@ -450,10 +510,14 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                     title={`Día ${idx + 1} · ${dayLabel}`}
                     meta={sessionsLabel}
                     onRemove={() => {
-                      if (!canRemove) return;
-                      if (selectedMacro && confirm(`¿Eliminar el día ${idx + 1} (${dayLabel})?`)) {
-                        removeDay(selectedMacro.id, selectedMeso!.id, selectedMicro.id, day.id);
-                      }
+                      if (!canRemove || !selectedMacro) return;
+                      setPendingDelete({
+                        kind: 'day',
+                        name: `${idx + 1} · ${dayLabel}`,
+                        impact: { sessions: day.sessions.length },
+                        run: () =>
+                          removeDay(selectedMacro.id, selectedMeso!.id, selectedMicro.id, day.id),
+                      });
                     }}
                     removable={canRemove}
                   />
@@ -463,8 +527,64 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
           )}
         </div>
       </div>
+
+      {pendingDelete ? (
+        <DeleteCycleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setPendingDelete(null);
+          }}
+          kind={pendingDelete.kind}
+          name={pendingDelete.name}
+          impact={pendingDelete.impact}
+          onConfirm={() => {
+            pendingDelete.run();
+            setPendingDelete(null);
+          }}
+        />
+      ) : null}
     </div>
   );
+}
+
+// ─── Borrado con aviso ─────────────────────────────────────────────────────────
+
+/** Un borrado pedido y todavía sin confirmar. `run` es la acción ya cerrada sobre sus ids. */
+type PendingDelete = {
+  kind: DeleteCycleKind;
+  name: string;
+  impact: DeleteCycleImpact;
+  run: () => void;
+};
+
+function countSessions(micros: MicrocycleCreator[]) {
+  return micros.reduce(
+    (acc, micro) => acc + micro.days.reduce((sum, day) => sum + day.sessions.length, 0),
+    0,
+  );
+}
+
+// Cada nivel enseña SÓLO lo que se entiende como pérdida. Los días no se cuentan en el
+// macro ni en el meso a propósito: son estructura automática del rango, y un «84 días»
+// junto a «48 sesiones» tapa el dato que de verdad duele, que son las sesiones.
+function macroImpact(macro: MacrocycleCreator): DeleteCycleImpact {
+  const micros = macro.mesocycles.flatMap((meso) => meso.microcycles);
+  return {
+    mesocycles: macro.mesocycles.length,
+    microcycles: micros.length,
+    sessions: countSessions(micros),
+  };
+}
+
+function mesoImpact(meso: MesocycleCreator): DeleteCycleImpact {
+  return {
+    microcycles: meso.microcycles.length,
+    sessions: countSessions(meso.microcycles),
+  };
+}
+
+function microImpact(micro: MicrocycleCreator): DeleteCycleImpact {
+  return { days: micro.days.length, sessions: countSessions([micro]) };
 }
 
 // ─── Column ────────────────────────────────────────────────────────────────────
@@ -658,7 +778,11 @@ function CycleRow({
             className="shrink-0 rounded-md px-1.5 py-0.5 text-2xs font-semibold"
             style={{
               backgroundColor: softBg,
-              color: badgeColor ?? 'var(--color-text-muted)',
+              // NEGRO, no el color del mesociclo. La chapa pintaba el texto con el MISMO
+              // color del que sale su fondo —un ámbar claro sobre un ámbar clarito— y la
+              // etiqueta no se leía: el color ya lo dice el fondo, la tinta sólo tiene
+              // que dejar leer la palabra.
+              color: 'var(--color-on-zone)',
             }}
           >
             {badge}

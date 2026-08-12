@@ -213,7 +213,7 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-medium',
               session.source === 'siku' &&
-                'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]',
+                'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]',
               session.source === 'coach' &&
                 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]',
               session.source === 'plan' &&
