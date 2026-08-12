@@ -584,6 +584,7 @@ function VerticalSessionChip({
 	) => void;
 }) {
 	const isCompleted = chip.status === "completed";
+	const isDraft = chip.status === "draft";
 	const isPlayable = chip.status === "planned" && chip.sourceModule === "TrainingSession";
 	const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 

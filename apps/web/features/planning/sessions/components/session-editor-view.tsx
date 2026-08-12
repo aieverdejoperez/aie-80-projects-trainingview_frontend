@@ -16,7 +16,7 @@
 
 import { SessionChartTab } from '@/components/sesiones/session-chart-tab';
 import { SessionEditorHeader } from '@/components/sesiones/session-editor-header';
-import { EDITOR_TABPANEL_ID, SessionEditorTabs } from '@/components/sesiones/session-editor-tabs';
+import { EDITOR_TABPANEL_ID } from '@/components/sesiones/session-editor-tabs';
 import { SessionMaterialTab } from '@/components/sesiones/session-material-tab';
 import { SessionPerformanceTab } from '@/components/sesiones/session-performance-tab';
 import { SessionSocialTab } from '@/components/sesiones/session-social-tab';
@@ -150,4 +150,5 @@ function ApiSyncHint({
     </span>
   );
 }
+
 
