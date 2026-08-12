@@ -64,6 +64,7 @@ export const SportSchema = z.object({
    * tiene que tratar el caso "ausente" por separado.
    */
   colorHex: z.string().nullable().default(null),
+  type: z.enum(['Deportiva', 'Generica', 'Profesional']).default('Deportiva'),
 });
 export type Sport = z.infer<typeof SportSchema>;
 
