@@ -15,6 +15,8 @@ que sepas qué se tocó y qué tener en cuenta.
 | 12-08 | 6 scripts `refactor*.py` commiteados en la raíz del repo | `git ls-tree --name-only origin/beta \| grep '\.py$'` | 🔴 siguen en beta: bórralos tú |
 | 12-08 | `feature/laurent-merge` viva a 80 commits de laurent, y 23 ramas remotas tuyas ya integradas sin borrar | `git rev-list --left-right --count origin/laurent...origin/feature/laurent-merge` | 🔴 te toca: `git push origin --delete` |
 | 12-08 | Test `zones.handlers.test.ts` llama a 4 funciones que ya no existen (refactor JSONB) — `tsc` no lo ve, SWC revienta al servir | `git grep -cE "createSportZoneGroup\|deleteSportZoneGroup\|createSportSubzone\|deleteSportSubzone" origin/beta -- apps/web/.../zones.handlers.test.ts` → 12 | 🔴 sigue vivo |
+| 12-08 | Tu `getMyNotifications` (NotifPanel + API real) revienta en consola con `ZodError: expected array, received object` — el backend devuelve un objeto envoltorio y el parser espera el array pelado | abre cualquier pantalla con el panel de notificaciones y mira la consola (`[tv-error] query ZodError`) | 🔴 sigue vivo, es de tu integración live |
+| 12-08 | `--color-warning` NO existe en el tema (es `--color-warn`): la línea de Fatiga del PMC era invisible y dos avisos iban sin tinte | `grep -rn "color-warning[^-]" apps/web` | 🟢 barrido completo, 0 restantes (`9025fb7d`) |
 
 
 
