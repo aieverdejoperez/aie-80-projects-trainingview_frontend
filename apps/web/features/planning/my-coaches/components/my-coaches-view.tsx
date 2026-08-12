@@ -442,115 +442,84 @@ function CoachTabs({
  *  · Retirar no estrena mutación: la casilla abre el MISMO modal de permisos que el botón
  *    de la ficha. Un solo sitio donde se consiente, dos caminos hasta él.
  */
-/** Una fila de la matriz: QUIÉN, y CUÁL de sus concesiones se está mirando. */
+/** Una fila de la matriz: UNA concesión de la persona bajo cuya cabecera se pinta. */
 interface MatrixRowData {
-  coach: Coach;
   grant: CoachGrant;
-  /**
-   * Primera vez que esta persona aparece en la tabla. Sólo ahí se ofrece «dar acceso a
-   * otra temporada»: quien tiene tres ámbitos sale en tres secciones, y repetirle el
-   * mismo botón tres veces sugiere tres acciones distintas cuando es una.
-   */
-  firstForCoach: boolean;
+  /** «Todo tu entrenamiento», el nombre de la temporada, o «No ve nada». */
+  scopeLabel: string;
+  scopeHint: string;
 }
 
-interface MatrixSection {
-  key: string;
-  title: string;
-  hint: string;
+interface PersonSection {
+  coach: Coach;
   rows: MatrixRowData[];
 }
 
 /**
- * La tabla, partida POR ÁMBITO.
+ * La tabla, partida POR PERSONA — cada persona una cabecera, y debajo UNA FILA POR
+ * CONCESIÓN con el nombre de su ámbito y sus cuatro casillas.
  *
- * EL ERROR QUE CORRIGE. Antes había una fila por persona con cuatro casillas, y la
- * pantalla no decía sobre qué alcanzaban: un preparador invitado a UNA temporada se leía
- * exactamente igual que el entrenador principal, que las ve todas. En una pantalla de
- * consentimiento eso no es una imprecisión, es decirle al atleta que ha cedido más de lo
- * que cedió.
+ * POR QUÉ SE LE DIO LA VUELTA (12-08-2026). La versión anterior agrupaba por ámbito:
+ * contestaba «¿quién ve esta temporada?» pero no la pregunta con la que se revisa el
+ * consentimiento, que es «¿qué ve Marc?». Y tenía un efecto que Laurent señaló con el
+ * dedo: al DAR acceso a una temporada nueva, la concesión recién creada aparecía en una
+ * sección lejana, en vez de debajo de la persona a la que se le acaba de dar — parecía
+ * que guardar no había hecho nada. Ahora el resultado de «Dar acceso» aparece
+ * exactamente donde se pulsó el botón.
  *
- * El permiso es (persona × ámbito × recurso), así que la unidad de la tabla es la
- * CONCESIÓN, no la persona. Quien tiene dos aparece dos veces, bajo dos cabeceras, con
- * los permisos que le corresponden en cada una — y se retiran por separado, que es lo que
- * hace falta para poder sacar a alguien de una temporada sin sacarlo de las demás.
+ * Lo que la versión por-ámbito hacía bien SE CONSERVA: la unidad sigue siendo la
+ * CONCESIÓN (quien tiene dos temporadas tiene dos filas, con permisos y retirada
+ * independientes), y «¿quién ve mi salud, y dónde?» lo contesta el banner de arriba con
+ * nombre y ámbito, que siempre fue su sitio.
  *
- * ORDEN: primero lo que más alcanza. «Todo tu entrenamiento» arriba porque es la cesión
- * más amplia y la que hay que revisar antes; después una sección por temporada; y al
- * final quien no ve nada, que se enseña en vez de omitirse porque «no aparece en la
- * tabla» y «no ve nada» tienen que poder distinguirse.
+ * ORDEN dentro de cada persona: primero «Todo tu entrenamiento» (la cesión más amplia se
+ * revisa antes), después las temporadas por nombre. Quien no ve nada conserva su fila
+ * «No ve nada»: que no aparezca y que no vea nada tienen que poder distinguirse.
  */
-function matrixSections(people: Coach[], t: Dict): MatrixSection[] {
-  const all: MatrixRowData[] = [];
-  const none: MatrixRowData[] = [];
-  const bySeason = new Map<string, { name: string; rows: MatrixRowData[] }>();
-
-  for (const coach of people) {
+function personSections(people: Coach[], t: Dict): PersonSection[] {
+  const sections: PersonSection[] = people.map((coach) => {
     if (coach.grants.length === 0) {
       // Sin concesión no hay `grant` que enseñar, pero la persona sí existe. Se fabrica
-      // una fila vacía para que la tabla pueda decir «no ve nada» con todas sus casillas
-      // en «No», que es información, y no dejarla fuera, que parecería un olvido.
-      none.push({
+      // una fila vacía con todas sus casillas en «No», que es información.
+      return {
         coach,
-        firstForCoach: false,
-        grant: {
-          id: `${coach.id}-sin-acceso`,
-          target: { kind: 'coaching', seasonId: null, seasonName: null },
-          access: { plan: false, activities: false, health: false, metrics: false },
-        },
-      });
-      continue;
+        rows: [
+          {
+            scopeLabel: t.matrix.section_none,
+            scopeHint: t.matrix.section_none_hint,
+            grant: {
+              id: `${coach.id}-sin-acceso`,
+              target: { kind: 'coaching', seasonId: null, seasonName: null },
+              access: { plan: false, activities: false, health: false, metrics: false },
+            },
+          },
+        ],
+      };
     }
-    for (const grant of coach.grants) {
-      if (grant.target.kind === 'coaching' || !grant.target.seasonId) {
-        all.push({ coach, grant, firstForCoach: false });
-        continue;
-      }
-      const id = grant.target.seasonId;
-      const entry = bySeason.get(id) ?? { name: grant.target.seasonName ?? id, rows: [] };
-      entry.rows.push({ coach, grant, firstForCoach: false });
-      bySeason.set(id, entry);
-    }
-  }
-
-  const sections: MatrixSection[] = [];
-  if (all.length > 0) {
-    sections.push({
-      key: 'all',
-      title: t.matrix.section_all,
-      hint: t.matrix.section_all_hint,
-      rows: all,
-    });
-  }
-  for (const [id, entry] of bySeason) {
-    sections.push({
-      key: `season-${id}`,
-      title: entry.name,
-      hint: t.matrix.section_season_hint,
-      rows: entry.rows,
-    });
-  }
-  if (none.length > 0) {
-    sections.push({
-      key: 'none',
-      title: t.matrix.section_none,
-      hint: t.matrix.section_none_hint,
-      rows: none,
-    });
-  }
-  // Se marca la PRIMERA aparición de cada persona recorriendo las secciones en el mismo
-  // orden en que se pintan. No se puede decidir al construir cada fila: «primera» depende
-  // del orden final de las secciones, que se fija justo aquí arriba.
-  const vistos = new Set<string>();
-  for (const section of sections) {
-    for (const row of section.rows) {
-      if (!vistos.has(row.coach.id)) {
-        row.firstForCoach = true;
-        vistos.add(row.coach.id);
-      }
-    }
-  }
-  return sections;
+    const coaching = coach.grants.filter((g) => g.target.kind === 'coaching' || !g.target.seasonId);
+    const seasons = coach.grants
+      .filter((g) => g.target.kind === 'season' && g.target.seasonId)
+      .sort((a, b) => (a.target.seasonName ?? '').localeCompare(b.target.seasonName ?? '', 'es'));
+    return {
+      coach,
+      rows: [
+        ...coaching.map((grant) => ({
+          grant,
+          scopeLabel: t.matrix.section_all,
+          scopeHint: t.matrix.section_all_hint,
+        })),
+        ...seasons.map((grant) => ({
+          grant,
+          scopeLabel: grant.target.seasonName ?? (grant.target.seasonId as string),
+          scopeHint: t.matrix.section_season_hint,
+        })),
+      ],
+    };
+  });
+  // Quien no ve nada, al final: la revisión empieza por quien más alcanza.
+  return sections.sort(
+    (a, b) => Number(a.coach.grants.length === 0) - Number(b.coach.grants.length === 0),
+  );
 }
 
 function AccessMatrix({
@@ -575,7 +544,7 @@ function AccessMatrix({
     health: t.access_health,
   };
 
-  const sections = matrixSections(people, t);
+  const sections = personSections(people, t);
 
   // Una invitación pendiente lleva el acceso que se le OFRECE, no el que ya tiene.
   // Sumarla al recuento contestaría mal justo la pregunta que trae aquí a la gente, así
@@ -586,7 +555,7 @@ function AccessMatrix({
   const healthRows = sections.flatMap((section) =>
     section.rows
       .filter((row) => row.grant.access.health)
-      .map((row) => ({ ...row, scopeName: section.title })),
+      .map((row) => ({ coach: section.coach, scopeName: row.scopeLabel })),
   );
   const seeHealth = healthRows.filter((row) => row.coach.relationship === 'active');
   const willSeeHealth = healthRows.filter((row) => row.coach.relationship === 'invited');
@@ -688,40 +657,24 @@ function AccessMatrix({
               ))}
             </tr>
           </thead>
-          {/* Un `<tbody>` por ámbito. Es lo que permite que la cabecera del grupo sea una
-              fila de la propia tabla —alineada con las columnas, no flotando encima— y
-              que un lector de pantalla anuncie el ámbito antes de las filas que cubre. */}
+          {/* Un `<tbody>` por PERSONA. Su cabecera es una fila de la propia tabla
+              —alineada con las columnas, no flotando encima— y un lector de pantalla
+              anuncia a la persona antes de sus concesiones. El botón de «dar acceso»
+              vive en la cabecera: es una acción sobre la persona, y así lo que crea
+              aparece JUSTO DEBAJO de donde se pulsó. */}
           {sections.map((section) => (
-            <tbody key={section.key}>
-              <tr>
-                <th
-                  scope="colgroup"
-                  colSpan={1 + MATRIX_SCOPES.length}
-                  className="px-3 pt-5 pb-1.5 text-left"
-                >
-                  <span className="flex flex-wrap items-baseline gap-x-2">
-                    <Text as="span" size="sm" weight="semibold" tone="strong">
-                      {section.title}
-                    </Text>
-                    <Text as="span" size="xs" tone="faint">
-                      {section.hint}
-                    </Text>
-                  </span>
-                </th>
-              </tr>
+            <tbody key={section.coach.id}>
+              <PersonHeaderRow coach={section.coach} t={t} onAddGrant={onAddGrant} />
               {section.rows.map((row) => (
                 <MatrixRow
-                  // La clave lleva las DOS mitades: la misma persona aparece en varias
-                  // secciones y con el id del coach a secas React reutilizaría la fila.
-                  key={`${row.coach.id}-${row.grant.id}`}
-                  coach={row.coach}
+                  key={row.grant.id}
+                  coach={section.coach}
                   grant={row.grant}
-                  scopeName={section.title}
-                  firstForCoach={row.firstForCoach}
+                  scopeLabel={row.scopeLabel}
+                  scopeHint={row.scopeHint}
                   labels={labels}
                   t={t}
                   onOpenAccess={onOpenAccess}
-                  onAddGrant={onAddGrant}
                 />
               ))}
             </tbody>
@@ -732,32 +685,25 @@ function AccessMatrix({
   );
 }
 
-function MatrixRow({
+/**
+ * La cabecera de cada persona: quién es, qué es, y la acción de ampliarle el acceso.
+ * DAR acceso vive aquí —es una acción sobre la PERSONA, no sobre un ámbito— y lo que
+ * crea aparece como fila justo debajo. Se retira desde la fila del ámbito, que es la
+ * que sabe cuál.
+ */
+function PersonHeaderRow({
   coach,
-  grant,
-  scopeName,
-  firstForCoach,
-  labels,
   t,
-  onOpenAccess,
   onAddGrant,
 }: {
   coach: Coach;
-  /** LA CONCESIÓN de esta fila. Los permisos salen de aquí, no del coach. */
-  grant: CoachGrant;
-  /** Nombre del ámbito, para que la etiqueta accesible de la casilla diga dónde. */
-  scopeName: string;
-  labels: Record<MatrixScope, string>;
   t: Dict;
-  onOpenAccess: (coachId: string, grantId: string) => void;
   onAddGrant: (coachId: string) => void;
-  /** Ver `MatrixRowData.firstForCoach`. */
-  firstForCoach: boolean;
 }) {
   const pending = coach.relationship === 'invited';
-  // Bajo el nombre, QUÉ ES esta persona —del vocabulario cerrado— porque una fila sin
-  // papel obliga a recordar de memoria a quién se le está mirando el permiso. En una
-  // invitación pendiente manda decir que aún no ve nada.
+  // Bajo el nombre, QUÉ ES esta persona —del vocabulario cerrado— porque una cabecera
+  // sin papel obliga a recordar de memoria a quién se le están mirando los permisos. En
+  // una invitación pendiente manda decir que aún no ve nada.
   const subtitle = pending
     ? t.matrix.row_pending
     : coach.professionalKind
@@ -765,9 +711,9 @@ function MatrixRow({
       : (coach.role ?? null);
 
   return (
-    <tr className="group border-[color:var(--color-border-soft)] border-b last:border-b-0">
-      <th scope="row" className="px-3 py-2 text-left font-normal">
-        <span className="flex items-center gap-2.5">
+    <tr>
+      <th scope="colgroup" colSpan={5} className="px-3 pt-5 pb-1.5 text-left font-normal">
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Avatar name={coach.name} avatarUrl={coach.avatarUrl ?? undefined} size={28} />
           <span className="flex min-w-0 flex-col">
             <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
@@ -778,26 +724,58 @@ function MatrixRow({
                 {subtitle}
               </Text>
             )}
-            {/* DAR acceso a otra temporada, desde la propia matriz.
-                Aquí es donde se contesta «¿quién ve qué?», así que aquí es donde hay que
-                poder cambiarlo: mandar al usuario a la otra pestaña para ampliar el
-                alcance rompe la revisión por la mitad. Va bajo el nombre y no en una
-                columna nueva porque es una acción sobre la PERSONA, no sobre un ámbito.
-                Se retira desde la línea del ámbito, que es la que sabe cuál. */}
-            {firstForCoach && (
-              <Button
-                eventId="planning.coaches.grant.open"
-                variant="ghost"
-                size="sm"
-                eventProps={{ coachId: coach.id }}
-                onClick={() => onAddGrant(coach.id)}
-                className="h-auto w-fit rounded-[var(--radius-sm)] px-1 py-0 normal-case"
-              >
-                <Icon name="plus" size={11} aria-hidden />
-                {t.add_grant_modal.open}
-              </Button>
-            )}
           </span>
+          <Button
+            eventId="planning.coaches.grant.open"
+            variant="ghost"
+            size="sm"
+            eventProps={{ coachId: coach.id }}
+            onClick={() => onAddGrant(coach.id)}
+            className="h-auto w-fit rounded-[var(--radius-sm)] px-1 py-0 normal-case"
+          >
+            <Icon name="plus" size={11} aria-hidden />
+            {t.add_grant_modal.open}
+          </Button>
+        </span>
+      </th>
+    </tr>
+  );
+}
+
+function MatrixRow({
+  coach,
+  grant,
+  scopeLabel,
+  scopeHint,
+  labels,
+  t,
+  onOpenAccess,
+}: {
+  coach: Coach;
+  /** LA CONCESIÓN de esta fila. Los permisos salen de aquí, no del coach. */
+  grant: CoachGrant;
+  /** Nombre del ámbito de esta concesión — es la primera celda de la fila. */
+  scopeLabel: string;
+  scopeHint: string;
+  labels: Record<MatrixScope, string>;
+  t: Dict;
+  onOpenAccess: (coachId: string, grantId: string) => void;
+}) {
+  const pending = coach.relationship === 'invited';
+  const scopeName = scopeLabel;
+
+  return (
+    <tr className="group border-[color:var(--color-border-soft)] border-b last:border-b-0">
+      <th scope="row" className="px-3 py-2 pl-[46px] text-left font-normal">
+        {/* La sangría alinea el ámbito con el nombre de la persona de arriba: la fila se
+            lee como «de Marc: esta temporada», no como una entrada suelta. */}
+        <span className="flex min-w-0 flex-col">
+          <Text as="span" size="sm" weight="semibold" tone="strong" truncate>
+            {scopeLabel}
+          </Text>
+          <Text as="span" size="xs" tone="faint" truncate>
+            {scopeHint}
+          </Text>
         </span>
       </th>
       {MATRIX_SCOPES.map((scope) => (
