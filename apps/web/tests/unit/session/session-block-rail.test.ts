@@ -54,7 +54,11 @@ describe('resolveBlockRail', () => {
    */
   it('no sube nada cuando el cuerpo tiene más de un nodo', () => {
     const cuerpo = [
-      nodo({ id: 'g', multiplier: '2x', children: [nodo({ id: 'a', volume: '200m' })] }),
+      nodo({
+        id: 'g',
+        multiplier: '2x',
+        children: [nodo({ id: 'a', volume: '200m' })],
+      }),
       nodo({ id: 'suelto', volume: '50m' }),
     ];
     const { rail, nodes, hoisted } = resolveBlockRail(nodo({ id: 'raiz', volume: '450m' }), cuerpo);
@@ -74,7 +78,11 @@ describe('resolveBlockRail', () => {
 
   it('el nodo raíz manda sobre el hijo: no se suben dos repeticiones a la vez', () => {
     const { rail, hoisted } = resolveBlockRail(nodo({ id: 'raiz', multiplier: '3x' }), [
-      nodo({ id: 'g', multiplier: '4x', children: [nodo({ id: 'a', volume: '100m' })] }),
+      nodo({
+        id: 'g',
+        multiplier: '4x',
+        children: [nodo({ id: 'a', volume: '100m' })],
+      }),
     ]);
     expect(rail).toEqual({ repeatLabel: '3x', restLabel: undefined });
     expect(hoisted).toBe(false);

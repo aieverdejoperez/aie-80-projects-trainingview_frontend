@@ -48,7 +48,10 @@ function recurrenceLabel(value: InvoiceRecurrence, t: BillingDict): string {
 }
 
 function euros(cents: number): string {
-  return (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+  return (cents / 100).toLocaleString('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+  });
 }
 
 export interface NewInvoiceModalProps {

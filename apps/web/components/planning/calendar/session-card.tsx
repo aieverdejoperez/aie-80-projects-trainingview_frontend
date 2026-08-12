@@ -16,14 +16,14 @@ interface SessionCardProps {
 
 const STATUS_DOT: Record<SessionStatus, string> = {
   planned: 'var(--color-text-faint)',
-  completed: 'var(--color-success)',
+  finished: 'var(--color-success)',
   missed: 'var(--color-danger)',
   live: 'var(--color-warn)',
 };
 
 const STATUS_LABEL: Record<SessionStatus, string> = {
   planned: 'Planificada',
-  completed: 'Completada',
+  finished: 'Completada',
   missed: 'No realizada',
   live: 'En vivo',
 };
@@ -164,7 +164,7 @@ export function SessionCard({ session, variant = 'detailed', draggable = true }:
           'focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
           selected &&
             'border-[color:var(--color-primary)] ring-2 ring-[color:var(--color-primary-soft)]',
-          session.status === 'completed' && 'opacity-95',
+          session.status === 'finished' && 'opacity-95',
           session.status === 'missed' && 'opacity-70',
         )}
         style={{ borderLeftColor: meta.color, borderLeftWidth: '3px' }}

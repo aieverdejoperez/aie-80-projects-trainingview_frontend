@@ -11,7 +11,7 @@
 // parse del contrato (activityId uuid) fallaría. El cableado limpio exige que el
 // calendario renderice desde useCalendarViewQuery (uuids reales), refactor en curso
 // en PR #69 / worktree tv-fe-calendario que no se duplica aquí. Al aterrizar:
-// sustituir update(id, { status: 'completed' }) por la mutación (con estado
+// sustituir update(id, { status: 'finished' }) por la mutación (con estado
 // optimista + rollback: la latencia se vuelve visible al dejar el store local).
 
 import { useCalendarStore } from '@/lib/data/calendar-store';
@@ -66,8 +66,8 @@ export function SessionQuickActions({ session }: Props) {
           className="tv-anim-popover z-50 min-w-[180px] overflow-hidden rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
         >
           <Item
-            onSelect={() => update(session.id, { status: 'completed' })}
-            disabled={session.status === 'completed'}
+            onSelect={() => update(session.id, { status: 'finished' })}
+            disabled={session.status === 'finished'}
           >
             <CheckCircle2 size={13} strokeWidth={2} className="text-[color:var(--color-success)]" />
             Marcar completada

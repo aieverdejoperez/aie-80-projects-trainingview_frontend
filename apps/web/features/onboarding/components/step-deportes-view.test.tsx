@@ -20,7 +20,12 @@ import type { StepDeportesViewProps } from './step-deportes-view-props';
 // ninguno montado. Se mockea solo el router: todo lo demás (i18n, presentación del
 // deporte) corre de verdad, que es justo lo que estos tests vigilan.
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    prefetch: vi.fn(),
+  }),
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -42,7 +47,11 @@ const INDOOR_COLOR = 'rgb(207, 95, 19)';
 const SPORTS: StepDeportesViewProps['sports'] = [
   { code: 'running', name: 'Running', color: RUNNING_COLOR },
   { code: 'ciclismo-indoor', name: 'Ciclismo indoor', color: INDOOR_COLOR },
-  { code: 'trailrunning', name: 'Trailrunning', color: 'var(--color-text-strong)' },
+  {
+    code: 'trailrunning',
+    name: 'Trailrunning',
+    color: 'var(--color-text-strong)',
+  },
 ];
 
 function makeProps(overrides: Partial<StepDeportesViewProps> = {}): StepDeportesViewProps {

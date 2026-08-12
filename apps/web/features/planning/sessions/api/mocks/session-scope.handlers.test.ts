@@ -88,7 +88,10 @@ describe('GET training-sessions?athleteId= · calendario RESUELTO', () => {
       groupName: 'Triatlón Élite',
     });
     // El ámbito propio sigue siendo el grupo: editarla ahí les cambia a todos.
-    expect(heredada?.scope).toEqual({ kind: 'group', groupId: 'grp-triatlon-elite' });
+    expect(heredada?.scope).toEqual({
+      kind: 'group',
+      groupId: 'grp-triatlon-elite',
+    });
   });
 
   it('no cuela sesiones de grupos ajenos', async () => {
@@ -158,7 +161,10 @@ describe('GET training-sessions?groupId= · lo que el grupo entrena', () => {
 
     expect(ids(rows)).toEqual(['gses-tri-lun', 'gses-tri-mie', 'gses-tri-sab']);
     for (const row of rows) {
-      expect(row.scope).toEqual({ kind: 'group', groupId: 'grp-triatlon-elite' });
+      expect(row.scope).toEqual({
+        kind: 'group',
+        groupId: 'grp-triatlon-elite',
+      });
       expect(row.origin).toEqual({
         kind: 'group',
         groupId: 'grp-triatlon-elite',
@@ -340,7 +346,10 @@ describe('POST con `scope` de grupo → prescrita a todos de una vez', () => {
 
     expect(response.status).toBe(201);
     const created = await response.json();
-    expect(created.scope).toEqual({ kind: 'group', groupId: 'grp-trail-pirineos' });
+    expect(created.scope).toEqual({
+      kind: 'group',
+      groupId: 'grp-trail-pirineos',
+    });
     // Sin dueño: una sesión de grupo no es de nadie en particular.
     expect('athleteId' in created).toBe(false);
 

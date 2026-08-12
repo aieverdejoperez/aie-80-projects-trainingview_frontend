@@ -147,7 +147,7 @@ export const GoalSchema = z
     currentValue: z.string().min(1),
     progressPct: z.number(),
     deadline: isoDate,
-    status: z.enum(['active', 'paused', 'completed', 'abandoned']),
+    status: z.enum(['active', 'paused', 'finished', 'abandoned']),
     source: z.enum(['self', 'platform', 'coach']),
   })
   .strict();

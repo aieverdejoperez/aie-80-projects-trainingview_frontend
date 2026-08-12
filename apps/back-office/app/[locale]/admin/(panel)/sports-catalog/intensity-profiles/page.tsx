@@ -19,7 +19,7 @@ import {
 
 export default function IntensityProfilesTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { intensityProfiles, openCreate, openEdit } = useCatalog();
+  const { intensityProfiles, openCreate, openEdit, openIntensityZones } = useCatalog();
   const { rows, loading, error, errorMessage } = intensityProfiles;
   const router = useRouter();
   const pathname = usePathname();
@@ -80,6 +80,10 @@ export default function IntensityProfilesTabPage() {
               <RowActionButton
                 onClick={() => openEdit('intensityProfile', profile)}
                 label={t.actions.edit}
+              />
+              <RowActionButton
+                onClick={() => openIntensityZones(profile, 'intensityProfile')}
+                label={t.actions.zones}
               />
               <RowActionButton
                 onClick={() => void handleDelete(profile)}

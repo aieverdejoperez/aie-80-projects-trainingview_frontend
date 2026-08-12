@@ -326,6 +326,9 @@ function shiftMesocycle(meso: Mesocycle, newStart: Date): Mesocycle {
   const originalEnd = isoDate(addDays(newStart, durationDays - 1));
 
   if (shiftedMicros.length > 0) {
+    // `!` y no `?.`: `shiftedMicros.length > 0` YA lo garantiza no-nulo. El 12-08-2026 un
+    // find-replace mecánico de Carles (commit d85ca277, 1.753 ficheros) convirtió esto a
+    // `?.` sin comprobar que compilaba: `string | undefined` no encaja en `mesoEnd: string`.
     const lastMicroEnd = shiftedMicros[shiftedMicros.length - 1]!.end_date;
     mesoEnd = lastMicroEnd > originalEnd ? lastMicroEnd : originalEnd;
   } else {
@@ -360,7 +363,7 @@ function shiftMacrocycle(macro: Macrocycle, newStart: Date): Macrocycle {
   const originalEnd = isoDate(addDays(newStart, durationDays - 1));
 
   if (shiftedMesos.length > 0) {
-    const lastMesoEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date;
+    const lastMesoEnd = shiftedMesos[shiftedMesos.length - 1]!.end_date; // ver nota arriba
     macroEnd = lastMesoEnd > originalEnd ? lastMesoEnd : originalEnd;
   } else {
     macroEnd = originalEnd;
@@ -377,6 +380,7 @@ function shiftMacrocycle(macro: Macrocycle, newStart: Date): Macrocycle {
 function cascadePlanningDates(planning: Planning): Planning {
   if (planning.macrocycles.length === 0) return planning;
 
+  // El `return` de arriba ya descarta el vacío: `!` es correcto. Ver nota de la línea ~329.
   let currentCursor = parseISO(planning.macrocycles[0]!.start_date);
   const updatedMacros: Macrocycle[] = [];
 
@@ -851,6 +855,8 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                       ...meso,
                       microcycles: meso.microcycles.map((micro) => {
                         if (micro.id !== microId) return micro;
+                        // `micro` ya es `Microcycle`: el `as any` era una tirita del mismo
+                        // find-replace, no un tipo que hiciera falta forzar.
                         if (micro.days.length <= 2) return micro;
                         const filtered = micro.days.filter((d) => d.id !== dayId);
                         const start = parseISO(micro.start_date);

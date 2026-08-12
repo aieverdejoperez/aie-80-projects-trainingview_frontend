@@ -106,7 +106,11 @@ function ThreadListPane({
     { key: 'all', label: t.filter_all },
     // El contador sólo aparece si hay algo que contar: «Sin leer 0» es una cifra que
     // ocupa sitio para decir que no hay nada.
-    { key: 'unread', label: t.filter_unread, count: unreadThreadCount || undefined },
+    {
+      key: 'unread',
+      label: t.filter_unread,
+      count: unreadThreadCount || undefined,
+    },
     { key: 'groups', label: t.filter_groups },
   ];
 
@@ -1005,7 +1009,10 @@ function sameLocalDay(a: string, b: string): boolean {
 }
 
 function ClockTime({ iso }: { iso: string }): ReactNode {
-  return new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 /** "Hoy" · "Ayer" · día de la semana si es de esta semana · fecha corta si no. */
@@ -1018,7 +1025,10 @@ function RelativeDay({ iso }: { iso: string }): ReactNode {
   if (days <= 0) return t.day_today;
   if (days === 1) return t.day_yesterday;
   if (days < 7) return date.toLocaleDateString(undefined, { weekday: 'short' });
-  return date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit' });
+  return date.toLocaleDateString(undefined, {
+    day: '2-digit',
+    month: '2-digit',
+  });
 }
 
 function formatDuration(sec: number): string {

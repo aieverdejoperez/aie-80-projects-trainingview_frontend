@@ -197,7 +197,7 @@ function rebuild(planning: Planning): Planning {
       // Meso end: con micros → último micro · sin micros → declared
       const mesoEnd =
         micros.length > 0
-          ? parseISO(micros[micros.length - 1]!.end_date)
+          ? parseISO(micros[micros.length - 1]?.end_date!)
           : addDays(mesoStart, mesoDeclaredDuration);
 
       mesoCursor = addDays(mesoEnd, 1);
@@ -213,7 +213,7 @@ function rebuild(planning: Planning): Planning {
     // Macro end: con mesos → último meso · sin mesos → declared
     const macroEnd =
       mesos.length > 0
-        ? parseISO(mesos[mesos.length - 1]!.end_date)
+        ? parseISO(mesos[mesos.length - 1]?.end_date!)
         : addDays(macroStart, macroDeclaredDuration);
 
     seasonCursor = addDays(macroEnd, 1);
@@ -229,7 +229,7 @@ function rebuild(planning: Planning): Planning {
   // Season end: solo se expande sobre lo declarado, nunca contrae
   const declaredSeasonEnd = parseISO(planning.end_date);
   const childrenSeasonEnd =
-    macros.length > 0 ? parseISO(macros[macros.length - 1]!.end_date) : declaredSeasonEnd;
+    macros.length > 0 ? parseISO(macros[macros.length - 1]?.end_date!) : declaredSeasonEnd;
   const seasonEnd = isAfter(childrenSeasonEnd, declaredSeasonEnd)
     ? childrenSeasonEnd
     : declaredSeasonEnd;

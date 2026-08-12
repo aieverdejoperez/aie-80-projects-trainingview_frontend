@@ -68,6 +68,8 @@ export interface SessionCardVM {
   /** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
   colorHex?: string | null;
   status?: SessionCardStatus;
+  /** Si true, muestra el botón de play para iniciar/programar la sesión. */
+  isPlayable?: boolean;
 }
 
 /** Geometría de la caja por densidad. El color no vive aquí: es el mismo en las dos. */
@@ -89,8 +91,14 @@ const LABEL_SIZE: Record<SessionCardDensity, string> = {
 };
 
 /** Lado de la baldosa de deporte y del pictograma suelto, en px. */
-const TILE_PX: Record<SessionCardDensity, number> = { comfortable: 28, compact: 18 };
-const GLYPH_PX: Record<SessionCardDensity, number> = { comfortable: 24, compact: 15 };
+const TILE_PX: Record<SessionCardDensity, number> = {
+  comfortable: 28,
+  compact: 18,
+};
+const GLYPH_PX: Record<SessionCardDensity, number> = {
+  comfortable: 24,
+  compact: 15,
+};
 
 /**
  * Pictograma de la sesión. Acepta tanto el `code` del catálogo como el propio nombre del
@@ -286,7 +294,7 @@ export function SessionCard({
           {session.subtitle}
         </span>
       </span>
-      {session.status === 'draft' && (
+      {session.isPlayable && (
         <button
           type="button"
           className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"

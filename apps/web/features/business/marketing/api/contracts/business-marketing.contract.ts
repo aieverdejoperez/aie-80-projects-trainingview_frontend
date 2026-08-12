@@ -17,7 +17,7 @@ export const CampaignChannelSchema = z.enum(['email', 'social', 'referral']);
 export type CampaignChannel = z.infer<typeof CampaignChannelSchema>;
 
 /** Estado de la campaña. */
-export const CampaignStatusSchema = z.enum(['draft', 'active', 'paused', 'completed']);
+export const CampaignStatusSchema = z.enum(['planned', 'active', 'paused', 'finished']);
 export type CampaignStatus = z.infer<typeof CampaignStatusSchema>;
 
 /** Campaña de marketing del coach. */

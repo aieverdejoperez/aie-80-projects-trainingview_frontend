@@ -8,7 +8,9 @@ export function useUploadCsvMutation(distributorId: string) {
   return useMutation({
     mutationFn: (file: File) => uploadDistributorCsv(distributorId, file),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId) });
+      queryClient.invalidateQueries({
+        queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId),
+      });
     },
   });
 }

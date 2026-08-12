@@ -128,7 +128,10 @@ export interface AthleteWeekParams {
 
 /** GET athletes/week → la semana del atleta, del grupo o del miembro indicado. */
 export async function getAthleteWeek(params: AthleteWeekParams): Promise<AthleteWeek> {
-  const searchParams: Record<string, string> = { subject: params.subject, id: params.id };
+  const searchParams: Record<string, string> = {
+    subject: params.subject,
+    id: params.id,
+  };
   if (params.week) searchParams.week = params.week;
   if (params.groupId) searchParams.groupId = params.groupId;
   const response = await apiClient.get('athletes/week', { searchParams }).json();

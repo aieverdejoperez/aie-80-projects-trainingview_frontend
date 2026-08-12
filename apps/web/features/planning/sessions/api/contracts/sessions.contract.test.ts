@@ -107,7 +107,7 @@ describe('contrato sessions · listado (GET training-sessions)', () => {
 
 describe('contrato sessions · estado canónico', () => {
   it('acepta los cinco estados del glosario', () => {
-    for (const status of ['draft', 'assigned', 'confirmed', 'completed', 'skipped']) {
+    for (const status of ['planned', 'assigned', 'scheduled', 'finished', 'skipped']) {
       expect(() => SessionStatusSchema.parse(status)).not.toThrow();
     }
   });
@@ -146,7 +146,7 @@ describe('contrato sessions · alta (POST training-sessions)', () => {
   });
 
   it('rechaza `status` en el alta: toda sesión nace en draft', () => {
-    expect(() => CreateSessionRequestSchema.parse({ ...validBody, status: 'confirmed' })).toThrow();
+    expect(() => CreateSessionRequestSchema.parse({ ...validBody, status: 'scheduled' })).toThrow();
   });
 });
 
@@ -156,13 +156,13 @@ describe('contrato sessions · update (PATCH training-sessions/:id)', () => {
     expect(() =>
       UpdateSessionRequestSchema.parse({
         title: 'Nuevo título',
-        status: 'confirmed',
+        status: 'scheduled',
       }),
     ).not.toThrow();
   });
 
   it('rechaza pedir completed o assigned: no son transiciones del editor', () => {
-    expect(() => UpdateSessionRequestSchema.parse({ status: 'completed' })).toThrow();
+    expect(() => UpdateSessionRequestSchema.parse({ status: 'finished' })).toThrow();
     expect(() => UpdateSessionRequestSchema.parse({ status: 'assigned' })).toThrow();
   });
 

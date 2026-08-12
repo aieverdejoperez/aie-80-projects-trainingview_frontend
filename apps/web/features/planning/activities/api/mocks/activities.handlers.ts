@@ -97,10 +97,10 @@ export const activitiesHandlers = [
 
     const statusRaw = ((body as { status?: string }).status ?? 'planned').trim().toLowerCase();
     const mappedStatus =
-      statusRaw === 'draft' || statusRaw === 'planificada' || statusRaw === 'borrador'
-        ? 'draft'
-        : statusRaw === 'completed' || statusRaw === 'realizada'
-          ? 'completed'
+      statusRaw === 'planned' || statusRaw === 'planificada' || statusRaw === 'borrador'
+        ? 'planned'
+        : statusRaw === 'finished' || statusRaw === 'realizada'
+          ? 'finished'
           : statusRaw === 'planned'
             ? 'planned'
             : 'scheduled';
@@ -116,7 +116,7 @@ export const activitiesHandlers = [
       sessionResultId: null,
       sourceModule: 'TrainingSession',
       eventType: 'ActivityScheduled',
-      scheduled: mappedStatus !== 'draft',
+      scheduled: mappedStatus !== 'planned',
       startAtUtc,
       endAtUtc: new Date(new Date(startAtUtc).getTime() + durationMinutes * 60_000).toISOString(),
       date: isoDay(startAtUtc),
@@ -232,7 +232,7 @@ export const activitiesHandlers = [
       ...(durationMin !== undefined && { durationMin }),
       ...(distanceM !== undefined && { distanceM }),
       ...(notes !== undefined && { notes }),
-      status: 'completed',
+      status: 'finished',
     };
     activityResults.set(activityId, result);
     return HttpResponse.json(result, { status: 201 });

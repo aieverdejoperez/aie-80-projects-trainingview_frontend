@@ -42,7 +42,7 @@ export const HomeNextSessionSchema = z
     durationLabel: z.string(),
     detail: z.string(),
     assignedBy: z.string().nullable(),
-    status: z.enum(['pending', 'completed', 'skipped', 'in_progress']),
+    status: z.enum(['pending', 'finished', 'skipped', 'in_progress']),
   })
   .strict();
 export type HomeNextSession = z.infer<typeof HomeNextSessionSchema>;

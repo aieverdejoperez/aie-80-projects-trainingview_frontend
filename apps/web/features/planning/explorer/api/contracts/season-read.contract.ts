@@ -33,7 +33,10 @@ export const SeasonReadSchema = z.discriminatedUnion('access_mode', [
 export type SeasonRead = z.infer<typeof SeasonReadSchema>;
 
 export const SeasonReadPageSchema = z
-  .object({ items: z.array(SeasonReadSchema), next_cursor: z.string().nullable() })
+  .object({
+    items: z.array(SeasonReadSchema),
+    next_cursor: z.string().nullable(),
+  })
   .strict();
 export type SeasonReadPage = z.infer<typeof SeasonReadPageSchema>;
 

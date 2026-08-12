@@ -191,7 +191,10 @@ describe('contrato business/dashboard', () => {
 
   it('una caja que no cuadra NO parsea (el front rechaza el descuadre, no lo pinta)', () => {
     expect(() =>
-      api.CollectionsSchema.parse({ ...dashboard.collections, collectedCents: 1 }),
+      api.CollectionsSchema.parse({
+        ...dashboard.collections,
+        collectedCents: 1,
+      }),
     ).toThrow();
   });
 
@@ -199,7 +202,11 @@ describe('contrato business/dashboard', () => {
     expect(() =>
       api.BusinessDashboardSchema.parse({
         ...dashboard,
-        collections: { ...dashboard.collections, overdueCents: 1, outstandingCents: 999_999 },
+        collections: {
+          ...dashboard.collections,
+          overdueCents: 1,
+          outstandingCents: 999_999,
+        },
       }),
     ).toThrow();
   });

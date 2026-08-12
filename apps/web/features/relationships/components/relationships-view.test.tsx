@@ -41,21 +41,27 @@ describe('RelationshipsView', () => {
     const view = renderView({ onRecipientChange, onRequest });
 
     expect(screen.queryByPlaceholderText(/uuid/i)).not.toBeInTheDocument();
-    const selector = screen.getByRole('combobox', { name: 'Usuario destinatario' });
-    await user.selectOptions(selector, RELATIONSHIP_CANDIDATES[0]!.id);
+    const selector = screen.getByRole('combobox', {
+      name: 'Usuario destinatario',
+    });
+    await user.selectOptions(selector, RELATIONSHIP_CANDIDATES[0]?.id);
     view.rerender(
-      <RelationshipsView {...view.props} recipientId={RELATIONSHIP_CANDIDATES[0]!.id} />,
+      <RelationshipsView {...view.props} recipientId={RELATIONSHIP_CANDIDATES[0]?.id} />,
     );
     await user.click(screen.getByRole('button', { name: 'Solicitar' }));
 
-    expect(onRecipientChange).toHaveBeenCalledWith(RELATIONSHIP_CANDIDATES[0]!.id);
+    expect(onRecipientChange).toHaveBeenCalledWith(RELATIONSHIP_CANDIDATES[0]?.id);
     expect(onRequest).toHaveBeenCalledTimes(1);
   });
 
   it('disables request submission while the request is pending', async () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
-    renderView({ recipientId: RELATIONSHIP_CANDIDATES[0]!.id, requestPending: true, onRequest });
+    renderView({
+      recipientId: RELATIONSHIP_CANDIDATES[0]?.id,
+      requestPending: true,
+      onRequest,
+    });
 
     const button = screen.getByRole('button', { name: /Cargando Solicitar/ });
     expect(button).toBeDisabled();
@@ -71,8 +77,8 @@ describe('RelationshipsView', () => {
 
     await user.click(screen.getByRole('button', { name: 'Aceptar' }));
     await user.click(screen.getByRole('button', { name: 'Rechazar' }));
-    expect(onAccept).toHaveBeenCalledWith(relations[0]!.id);
-    expect(onReject).toHaveBeenCalledWith(relations[0]!.id);
+    expect(onAccept).toHaveBeenCalledWith(relations[0]?.id);
+    expect(onReject).toHaveBeenCalledWith(relations[0]?.id);
 
     // `role="tab"`, no `button`: las cuatro dejaron de ser botones sueltos dentro de un
     // `<nav>` y son la barra de pestañas del sistema, que es lo que anuncia el cambio de

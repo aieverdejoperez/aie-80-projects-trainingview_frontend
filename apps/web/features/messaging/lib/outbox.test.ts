@@ -53,7 +53,13 @@ describe('messaging · outbox', () => {
 
     it('descarta la entrada local cuando el servidor ya trae su clientMessageId', () => {
       const merged = mergeOutbox(
-        [serverMessage({ id: 'msg-9', authorKind: 'me', clientMessageId: 'cmid-1' })],
+        [
+          serverMessage({
+            id: 'msg-9',
+            authorKind: 'me',
+            clientMessageId: 'cmid-1',
+          }),
+        ],
         [entry()],
         'thr-1',
       );
@@ -78,7 +84,11 @@ describe('messaging · outbox', () => {
     it('marca leído lo mío sólo cuando hay readAtUtc', () => {
       const [sent, read] = mergeOutbox(
         [
-          serverMessage({ id: 'a', authorKind: 'me', sentAtUtc: '2026-08-06T10:00:00.000Z' }),
+          serverMessage({
+            id: 'a',
+            authorKind: 'me',
+            sentAtUtc: '2026-08-06T10:00:00.000Z',
+          }),
           serverMessage({
             id: 'b',
             authorKind: 'me',

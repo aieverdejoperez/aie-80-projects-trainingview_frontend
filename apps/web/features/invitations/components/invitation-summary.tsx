@@ -72,11 +72,20 @@ function targetCopy(
   const name = relationTargetName(invitation.target) ?? t.target_all;
   switch (invitation.target.kind) {
     case 'season':
-      return { name, hint: incoming ? t.target_season_hint_in : t.target_season_hint_out };
+      return {
+        name,
+        hint: incoming ? t.target_season_hint_in : t.target_season_hint_out,
+      };
     case 'group':
-      return { name, hint: incoming ? t.target_group_hint_in : t.target_group_hint_out };
+      return {
+        name,
+        hint: incoming ? t.target_group_hint_in : t.target_group_hint_out,
+      };
     default:
-      return { name, hint: incoming ? t.target_all_hint_in : t.target_all_hint_out };
+      return {
+        name,
+        hint: incoming ? t.target_all_hint_in : t.target_all_hint_out,
+      };
   }
 }
 
@@ -148,7 +157,9 @@ export function InvitationSummary({ invitation, t, now, portrait = 44 }: Invitat
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Text as="span" size="xs" tone="faint">
-              {interpolate(t.sent_on, { when: formatRelative(invitation.createdAtUtc, now) })}
+              {interpolate(t.sent_on, {
+                when: formatRelative(invitation.createdAtUtc, now),
+              })}
             </Text>
             {expiry && (
               <Text

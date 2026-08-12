@@ -49,7 +49,7 @@ describe('POST training-sessions', () => {
     expect(response.status).toBe(201);
     const created = await response.json();
     expect(created.id).toBeTruthy();
-    expect(created.status).toBe('draft');
+    expect(created.status).toBe('planned');
     expect(created.blocks).toEqual([]);
     expect(created.chat).toEqual([]);
     expect(created.dirty).toBe(false);
@@ -112,12 +112,12 @@ describe('GET training-sessions/{id}', () => {
 
 describe('PATCH training-sessions/{id} · máquina de estados', () => {
   it('confirma y desconfirma: draft → confirmed → draft', async () => {
-    const confirmed = await patch('sess-swim-001', { status: 'confirmed' });
+    const confirmed = await patch('sess-swim-001', { status: 'scheduled' });
     expect(confirmed.status).toBe(200);
-    expect((await confirmed.json()).status).toBe('confirmed');
+    expect((await confirmed.json()).status).toBe('scheduled');
 
-    const back = await patch('sess-swim-001', { status: 'draft' });
-    expect((await back.json()).status).toBe('draft');
+    const back = await patch('sess-swim-001', { status: 'planned' });
+    expect((await back.json()).status).toBe('planned');
   });
 
   it('devuelve el recurso ENTERO, no un delta', async () => {
@@ -129,7 +129,7 @@ describe('PATCH training-sessions/{id} · máquina de estados', () => {
   });
 
   it('responde 409 invalid_status_transition al pedir completed', async () => {
-    const response = await patch('sess-swim-001', { status: 'completed' });
+    const response = await patch('sess-swim-001', { status: 'finished' });
     expect(response.status).toBe(409);
     expect((await response.json()).errorCode).toBe('invalid_status_transition');
   });

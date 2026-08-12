@@ -30,7 +30,7 @@ export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 // ─── Respuesta ───────────────────────────────────────────────────────────────
 
 /** Estado del pedido tras el checkout. */
-export const CheckoutStatusSchema = z.enum(['confirmed', 'pending_payment']);
+export const CheckoutStatusSchema = z.enum(['scheduled', 'pending_payment']);
 export type CheckoutStatus = z.infer<typeof CheckoutStatusSchema>;
 
 export const CheckoutResponseSchema = z

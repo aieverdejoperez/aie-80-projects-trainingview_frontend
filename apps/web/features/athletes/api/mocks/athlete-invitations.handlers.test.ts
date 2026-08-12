@@ -68,13 +68,21 @@ describe('mock invitaciones · POST athletes/invitations', () => {
 
   it('rechaza invitarse a uno mismo', async () => {
     await expect(
-      contract.sendAthleteInvitation({ identifier: '@coach', target: A_ENTRENAR, message: null }),
+      contract.sendAthleteInvitation({
+        identifier: '@coach',
+        target: A_ENTRENAR,
+        message: null,
+      }),
     ).rejects.toMatchObject({ code: 'self' });
   });
 
   it('rechaza un identificador que no parece de nadie', async () => {
     await expect(
-      contract.sendAthleteInvitation({ identifier: 'xyz', target: A_ENTRENAR, message: null }),
+      contract.sendAthleteInvitation({
+        identifier: 'xyz',
+        target: A_ENTRENAR,
+        message: null,
+      }),
     ).rejects.toMatchObject({ code: 'not_found' });
   });
 

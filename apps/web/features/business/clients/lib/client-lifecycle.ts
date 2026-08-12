@@ -40,7 +40,11 @@ export const RISK_COLOR: Record<ClientRisk, string> = {
 };
 
 /** Peso del riesgo para ordenar la cartera de peor a mejor. */
-export const RISK_WEIGHT: Record<ClientRisk, number> = { high: 0, medium: 1, low: 2 };
+export const RISK_WEIGHT: Record<ClientRisk, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
 
 /** Meses cumplidos desde el alta. Antigüedad = confianza ganada, y es una columna. */
 export function seniorityMonths(joinedAtUtc: string, now: Date = new Date()): number {

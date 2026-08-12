@@ -45,11 +45,11 @@ export function parseDurationToMinutes(duration?: string | number | null): numbe
   if (str.includes('h') || str.includes('m')) {
     let total = 0;
     const hMatch = str.match(/([\d.]+)\s*h/);
-    if (hMatch && hMatch[1]) {
+    if (hMatch?.[1]) {
       total += Number.parseFloat(hMatch[1]) * 60;
     }
     const mMatch = str.match(/([\d.]+)\s*m/);
-    if (mMatch && mMatch[1]) {
+    if (mMatch?.[1]) {
       total += Number.parseFloat(mMatch[1]);
     }
     if (total > 0) return total;

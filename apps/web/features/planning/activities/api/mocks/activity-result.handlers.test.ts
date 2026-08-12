@@ -38,7 +38,9 @@ const post = (id: string, body?: unknown) =>
   });
 
 const del = (id: string) =>
-  fetch(`http://localhost/api/v1/activities/${id}/result`, { method: 'DELETE' });
+  fetch(`http://localhost/api/v1/activities/${id}/result`, {
+    method: 'DELETE',
+  });
 
 describe('MSW resultado de actividad · POST /activities/{activityId}/result', () => {
   // ─── CA-R12-001: cuerpo vacío → 201 sin métricas en el eco ─────────────────
@@ -47,7 +49,7 @@ describe('MSW resultado de actividad · POST /activities/{activityId}/result', (
     expect(response.status).toBe(201);
     const json = await response.json();
     expect(() => ActivityResultViewSchema.parse(json)).not.toThrow();
-    expect(json.status).toBe('completed');
+    expect(json.status).toBe('finished');
     expect(json.activityId).toBe(ACTIVITY_ID);
     expect(typeof json.recordedAtUtc).toBe('string');
     // Omitidos de verdad: las claves no existen (nunca null).

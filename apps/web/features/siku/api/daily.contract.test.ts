@@ -13,22 +13,34 @@ describe('siku daily contract — fixture golden (SIKU_SPEC.md §4.2)', () => {
 
   it('variante día de descanso: ctaApply null es válido (§4.2)', () => {
     expect(() =>
-      SikuDailyResponseSchema.parse({ ...dailyRecommendationFx, ctaApply: null }),
+      SikuDailyResponseSchema.parse({
+        ...dailyRecommendationFx,
+        ctaApply: null,
+      }),
     ).not.toThrow();
   });
 
   it('strict: rechaza claves extra (contrato cerrado)', () => {
     expect(() =>
-      SikuDailyResponseSchema.parse({ ...dailyRecommendationFx, __extra: true }),
+      SikuDailyResponseSchema.parse({
+        ...dailyRecommendationFx,
+        __extra: true,
+      }),
     ).toThrow();
   });
 
   it('model_tier solo admite T1|cached (§4.2)', () => {
     expect(() =>
-      SikuDailyResponseSchema.parse({ ...dailyRecommendationFx, model_tier: 'T3' }),
+      SikuDailyResponseSchema.parse({
+        ...dailyRecommendationFx,
+        model_tier: 'T3',
+      }),
     ).toThrow();
     expect(() =>
-      SikuDailyResponseSchema.parse({ ...dailyRecommendationFx, model_tier: 'cached' }),
+      SikuDailyResponseSchema.parse({
+        ...dailyRecommendationFx,
+        model_tier: 'cached',
+      }),
     ).not.toThrow();
   });
 });

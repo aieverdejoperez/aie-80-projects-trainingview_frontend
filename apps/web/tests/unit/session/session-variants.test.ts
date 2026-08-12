@@ -26,9 +26,24 @@ const serieConVariaciones = nodo({
       prefix: 'Variación',
       children: [
         nodo({ id: 'estilo', text: 'Impares Estilos / Pares Crol' }),
-        nodo({ id: 'a', text: '1º-4º', zone: 'Z1', rest: { mode: 'd', value: "10''" } }),
-        nodo({ id: 'b', text: '5º-10º', zone: 'Z2', rest: { mode: 'd', value: "20''" } }),
-        nodo({ id: 'c', text: '11º-12º', zone: 'Z3', rest: { mode: 'd', value: "30''" } }),
+        nodo({
+          id: 'a',
+          text: '1º-4º',
+          zone: 'Z1',
+          rest: { mode: 'd', value: "10''" },
+        }),
+        nodo({
+          id: 'b',
+          text: '5º-10º',
+          zone: 'Z2',
+          rest: { mode: 'd', value: "20''" },
+        }),
+        nodo({
+          id: 'c',
+          text: '11º-12º',
+          zone: 'Z3',
+          rest: { mode: 'd', value: "30''" },
+        }),
       ],
     }),
   ],

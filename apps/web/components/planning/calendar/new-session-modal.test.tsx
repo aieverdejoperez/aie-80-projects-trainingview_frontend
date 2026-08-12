@@ -104,7 +104,7 @@ beforeEach(() => {
     title: body.title,
     blocks: [],
     chat: [],
-    status: 'draft',
+    status: 'planned',
     dirty: false,
   }));
   createActivityMock.mockResolvedValue({ eventId: EVENT_ID });

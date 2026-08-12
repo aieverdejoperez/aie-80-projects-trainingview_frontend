@@ -89,7 +89,10 @@ describe('perfil de cuenta recién registrada', () => {
   describe('fallbacks visibles', () => {
     it('sin nombre, el display name cae al email de la cuenta', () => {
       const view = UserProfileViewSchema.parse(FRESH_ACCOUNT);
-      const profile = composeUserProfile(view, { email: QA_EMAIL, display_name: null });
+      const profile = composeUserProfile(view, {
+        email: QA_EMAIL,
+        display_name: null,
+      });
       expect(profile.display_name).toBe(QA_EMAIL);
       expect(profile.first_name).toBe('');
     });
@@ -100,7 +103,10 @@ describe('perfil de cuenta recién registrada', () => {
     });
 
     it('una fecha real sí se conserva', () => {
-      const view = UserProfileViewSchema.parse({ ...FRESH_ACCOUNT, birthDate: '1990-04-15' });
+      const view = UserProfileViewSchema.parse({
+        ...FRESH_ACCOUNT,
+        birthDate: '1990-04-15',
+      });
       expect(composeUserProfile(view).date_of_birth).toBe('1990-04-15');
     });
 
@@ -118,7 +124,10 @@ describe('perfil de cuenta recién registrada', () => {
     });
 
     it('cuenta también la zona horaria vacía', () => {
-      const view = UserProfileViewSchema.parse({ ...FRESH_ACCOUNT, timeZone: '' });
+      const view = UserProfileViewSchema.parse({
+        ...FRESH_ACCOUNT,
+        timeZone: '',
+      });
       expect(getMissingProfileFields(view)).toContain('timezone');
     });
 
@@ -158,8 +167,9 @@ describe('perfil de cuenta recién registrada', () => {
 
     it('acepta una URL http(s) de avatar y su borrado explícito', () => {
       expect(
-        UserProfileUpdateSchema.safeParse({ avatar_url: 'https://cdn.trainingview.es/a.png' })
-          .success,
+        UserProfileUpdateSchema.safeParse({
+          avatar_url: 'https://cdn.trainingview.es/a.png',
+        }).success,
       ).toBe(true);
       expect(UserProfileUpdateSchema.safeParse({ avatar_url: null }).success).toBe(true);
     });

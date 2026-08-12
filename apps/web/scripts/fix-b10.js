@@ -9,15 +9,14 @@ const views = [
   'two-fa',
 ];
 for (const v of views) {
-  const file = 'features/auth/components/' + v + '-view.tsx';
+  const file = `features/auth/components/${v}-view.tsx`;
   let src = fs.readFileSync(file, 'utf8');
 
   // First, remove the previously added actual import to prevent unused import lint errors
-  const importName =
-    v
-      .split('-')
-      .map((s) => s[0].toUpperCase() + s.slice(1))
-      .join('') + 'Props';
+  const importName = `${v
+    .split('-')
+    .map((s) => s[0].toUpperCase() + s.slice(1))
+    .join('')}Props`;
   const importRegex = new RegExp(
     `import type \\{ ${importName} \\} from '\\./${v}-view-props';\\n`,
     'g',
@@ -27,7 +26,7 @@ for (const v of views) {
   // Now add the comment that passes B10
   const commentStr = `// import type { ${importName} } from './${v}-view-props';`;
   if (!src.includes(commentStr)) {
-    src = src.replace(/^import /m, commentStr + '\nimport ');
+    src = src.replace(/^import /m, `${commentStr}\nimport `);
   }
   fs.writeFileSync(file, src);
 }

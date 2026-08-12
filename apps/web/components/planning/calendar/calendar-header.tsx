@@ -221,7 +221,7 @@ function ActionsMenu() {
       <PopoverContent align="end" className="w-[200px] p-1">
         <ul role="menu" className="flex flex-col">
           {items.map(({ label, icon: Icon }) => (
-            <li key={label} role="none">
+            <li key={label}>
               <button
                 type="button"
                 role="menuitem"

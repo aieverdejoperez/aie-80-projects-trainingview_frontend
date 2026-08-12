@@ -159,7 +159,7 @@ function toCalendarEvent(session: ResolvedSession<StoredSession>, ownerId: strin
     sessionResultId: null,
     sourceModule: 'TrainingSession',
     eventType: 'ActivityScheduled',
-    scheduled: session.status !== 'draft',
+    scheduled: session.status !== 'planned',
     startAtUtc,
     endAtUtc,
     date: session.date,

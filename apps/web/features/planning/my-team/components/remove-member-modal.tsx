@@ -46,7 +46,9 @@ export function RemoveMemberModal({
   if (!member) return null;
 
   const isInvite = member.status === 'invited';
-  const message = interpolate(isInvite ? tm.message_invite : tm.message, { name: member.name });
+  const message = interpolate(isInvite ? tm.message_invite : tm.message, {
+    name: member.name,
+  });
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

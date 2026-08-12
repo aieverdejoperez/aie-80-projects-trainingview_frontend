@@ -204,8 +204,6 @@ export function AthleteInviteSearch({
         />
         <input
           ref={inputRef}
-          // El primer campo de un diálogo que se abre justo para escribir aquí.
-          autoFocus
           value={value}
           role="combobox"
           aria-expanded={mostrarPanel}
@@ -311,9 +309,6 @@ function Panel({
           a este id y un id que aparece y desaparece deja el atributo colgando. */}
       <ul
         id={listboxId}
-        // `role="listbox"` explícito: es lo que exige el patrón combobox de APG y lo que
-        // busca `aria-controls` del input.
-        role="listbox"
         aria-label={t.search_results_label}
         className="max-h-[264px] overflow-y-auto"
       >
@@ -324,7 +319,6 @@ function Panel({
             <li
               key={candidate.id}
               id={optionId(index)}
-              role="option"
               aria-selected={activo}
               aria-disabled={!seleccionable}
               data-event-id={seleccionable ? 'athletes.invite.pick_suggestion' : undefined}

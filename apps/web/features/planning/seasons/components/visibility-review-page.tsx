@@ -38,8 +38,16 @@ function CountSummary({ review }: { review: VisibilityReview }) {
       <KpiStrip
         ariaLabel="Recuento de excepciones de visibilidad"
         items={[
-          { key: 'public', label: 'Públicas por excepción', value: public_count },
-          { key: 'private', label: 'Privadas por excepción', value: private_count },
+          {
+            key: 'public',
+            label: 'Públicas por excepción',
+            value: public_count,
+          },
+          {
+            key: 'private',
+            label: 'Privadas por excepción',
+            value: private_count,
+          },
           {
             key: 'unresolved',
             label: 'Sin resolver',

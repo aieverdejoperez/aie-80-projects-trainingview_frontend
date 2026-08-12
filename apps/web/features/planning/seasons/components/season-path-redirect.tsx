@@ -22,7 +22,7 @@ export function SeasonPathRedirect({ to }: { to: string }) {
     const search = window.location.search ?? '';
     const locale = pathname?.split('/').filter(Boolean)[0];
     const target = withSeasonSlug(to, seasonSlug);
-    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? '/' + locale + target : target;
+    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? `/${locale}${target}` : target;
     const destination = localizedTarget + search;
     if (redirectedDestination.current === destination) return;
     redirectedDestination.current = destination;

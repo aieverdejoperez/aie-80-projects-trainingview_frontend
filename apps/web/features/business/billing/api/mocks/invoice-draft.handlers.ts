@@ -106,7 +106,7 @@ export const invoiceDraftHandlers = [
       series: 'F-2026',
       number,
       kind: 'invoice',
-      status: issued ? 'sent' : 'draft',
+      status: issued ? 'sent' : 'planned',
       currency: 'EUR',
       issuedAtUtc: iso(0),
       dueAtUtc: iso(body.dueInDays),

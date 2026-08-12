@@ -24,17 +24,17 @@ const CHANNEL_LABEL: Record<CampaignChannel, string> = {
 };
 
 const STATUS_LABEL: Record<CampaignStatus, string> = {
-  draft: 'Borrador',
+  planned: 'Borrador',
   active: 'Activa',
   paused: 'En pausa',
-  completed: 'Completada',
+  finished: 'Completada',
 };
 
 const STATUS_TONE: Record<CampaignStatus, 'success' | 'neutral' | 'primary'> = {
-  draft: 'neutral',
+  planned: 'neutral',
   active: 'success',
   paused: 'neutral',
-  completed: 'primary',
+  finished: 'primary',
 };
 
 /** Formatea enteros con separador de miles es-ES. */
@@ -149,7 +149,11 @@ function CampaignCard({ campaign }: { campaign: MarketingCampaign }) {
           className="mt-1"
           ariaLabel={campaign.name}
           items={[
-            { key: 'reach', label: 'Alcance', value: formatNumber(campaign.reach) },
+            {
+              key: 'reach',
+              label: 'Alcance',
+              value: formatNumber(campaign.reach),
+            },
             {
               key: 'conversions',
               label: 'Conversiones',

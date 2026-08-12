@@ -13,7 +13,10 @@ import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSportPresentationResolver, useSportPresentationResolver } from './sport-presentation';
 
-const scopesPedidos: { sports: string[]; disciplines: string[] } = { sports: [], disciplines: [] };
+const scopesPedidos: { sports: string[]; disciplines: string[] } = {
+  sports: [],
+  disciplines: [],
+};
 
 vi.mock('@/shared/sports-catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/sports-catalog')>()),

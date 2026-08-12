@@ -74,7 +74,10 @@ interface CatalogContextValue {
   openEdit: (entity: CatalogEntity, row: CatalogRow, actionContext?: string) => void;
   openTranslations: (entity: CatalogEntity, row: CatalogRow) => void;
   openIntensityMetrics: (discipline: Discipline) => void;
-  openIntensityZones: (target: Discipline | Exercise, type: 'discipline' | 'exercise') => void;
+  openIntensityZones: (
+    target: Discipline | Exercise | IntensityProfile,
+    type: 'discipline' | 'exercise' | 'intensityProfile',
+  ) => void;
 
   closeModal: () => void;
   closeTranslationModal: () => void;

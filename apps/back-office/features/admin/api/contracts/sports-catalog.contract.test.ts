@@ -237,12 +237,22 @@ describe('sports-catalog contract', () => {
           201,
         ),
       );
-      await createSport({ name: 'Padel', code: 'padel', type: 'Deportiva', colorHex: null });
+      await createSport({
+        name: 'Padel',
+        code: 'padel',
+        type: 'Deportiva',
+        colorHex: null,
+      });
 
       const body = apiClientMock.post.mock.calls[0]?.[1]?.json;
       // "No tiene color" no es lo mismo que "quítale el color": en el alta no hay
       // nada que vaciar y la cadena vacía sobra.
-      expect(body).toEqual({ name: 'Padel', code: 'padel', type: 'Deportiva', colorHex: null });
+      expect(body).toEqual({
+        name: 'Padel',
+        code: 'padel',
+        type: 'Deportiva',
+        colorHex: null,
+      });
       expect(body.colorHex).not.toBe(SPORT_COLOR_CLEAR);
     });
 

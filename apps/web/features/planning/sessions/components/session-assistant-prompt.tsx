@@ -213,7 +213,7 @@ export function SessionAssistantPrompt({
             aria-label="Describe la sesión"
             placeholder={
               sport
-                ? `Ej: calentamiento de 800 m, la serie principal en zona 3 y vuelta a la calma`
+                ? 'Ej: calentamiento de 800 m, la serie principal en zona 3 y vuelta a la calma'
                 : 'Ej: rodaje suave de 45 min en zona 2 con cuatro progresivos al final'
             }
             className="min-h-[180px] w-full flex-1 resize-none bg-transparent px-4 py-3.5 text-sm leading-relaxed text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] disabled:opacity-60"

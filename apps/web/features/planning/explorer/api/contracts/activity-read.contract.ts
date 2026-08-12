@@ -34,7 +34,10 @@ export const ActivityReadSchema = z.discriminatedUnion('access_mode', [
 ]);
 export type ActivityRead = z.infer<typeof ActivityReadSchema>;
 export const ActivityReadPageSchema = z
-  .object({ items: z.array(ActivityReadSchema), next_cursor: z.string().nullable() })
+  .object({
+    items: z.array(ActivityReadSchema),
+    next_cursor: z.string().nullable(),
+  })
   .strict();
 export type ActivityReadPage = z.infer<typeof ActivityReadPageSchema>;
 

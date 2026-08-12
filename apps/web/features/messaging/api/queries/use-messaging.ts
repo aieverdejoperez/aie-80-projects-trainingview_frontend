@@ -86,7 +86,10 @@ export function useThreadMessagesQuery(threadId: string) {
   >({
     queryKey: messagingKeys.messages(threadId),
     queryFn: ({ pageParam }) =>
-      getThreadMessages(threadId, { before: pageParam, limit: MESSAGES_PAGE_SIZE }),
+      getThreadMessages(threadId, {
+        before: pageParam,
+        limit: MESSAGES_PAGE_SIZE,
+      }),
     initialPageParam: null,
     getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
     enabled: Boolean(threadId),

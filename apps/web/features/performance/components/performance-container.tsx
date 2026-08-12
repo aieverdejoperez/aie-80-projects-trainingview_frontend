@@ -35,7 +35,7 @@ export function PerformanceContainer({
   const pathname = usePathname();
 
   // Determinar baseUrl (ej: /es/season/temporada-2027-399050/performance)
-  const baseUrl = pathname.split('/performance')[0] + '/performance';
+  const baseUrl = `${pathname.split('/performance')[0]}/performance`;
 
   // Determinar pestaña activa en base a la ruta
   let activeTab: PerformanceTabId = 'performance';

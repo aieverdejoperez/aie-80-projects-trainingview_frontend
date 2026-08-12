@@ -68,10 +68,16 @@ export function ClientDetailContainer({ clientId }: ClientDetailContainerProps) 
    * antes de la acción.
    */
   const invalidateAll = () => {
-    queryClient.invalidateQueries({ queryKey: BUSINESS_SUBSCRIPTIONS_QUERY_KEY });
+    queryClient.invalidateQueries({
+      queryKey: BUSINESS_SUBSCRIPTIONS_QUERY_KEY,
+    });
     queryClient.invalidateQueries({ queryKey: BUSINESS_CLIENTS_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: ['business', 'clients', 'detail', clientId] });
-    queryClient.invalidateQueries({ queryKey: ['business', 'services', 'list'] });
+    queryClient.invalidateQueries({
+      queryKey: ['business', 'clients', 'detail', clientId],
+    });
+    queryClient.invalidateQueries({
+      queryKey: ['business', 'services', 'list'],
+    });
     queryClient.invalidateQueries({ queryKey: ['business', 'dashboard'] });
   };
 
@@ -94,7 +100,9 @@ export function ClientDetailContainer({ clientId }: ClientDetailContainerProps) 
 
   const updateClient = useUpdateClientMutation({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['business', 'clients', 'detail', clientId] });
+      queryClient.invalidateQueries({
+        queryKey: ['business', 'clients', 'detail', clientId],
+      });
       queryClient.invalidateQueries({ queryKey: BUSINESS_CLIENTS_QUERY_KEY });
     },
     onError: () => setActionError(true),

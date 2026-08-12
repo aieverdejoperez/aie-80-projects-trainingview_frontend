@@ -98,7 +98,11 @@ export function MyCoachesContainer({
    */
   const seasonsQuery = useSeasonListQuery();
   const seasonOptions = useMemo(
-    () => (seasonsQuery.data?.seasons ?? []).map((s) => ({ id: s.id, name: s.name })),
+    () =>
+      (seasonsQuery.data?.seasons ?? []).map((s) => ({
+        id: s.id,
+        name: s.name,
+      })),
     [seasonsQuery.data],
   );
 

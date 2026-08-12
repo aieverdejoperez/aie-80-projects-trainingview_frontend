@@ -97,10 +97,30 @@ describe('useSikuStream — historial con server-tools sin tool frontend', () =>
   it('appendea el mensaje tool con TODOS los resultados server-resueltos (batch único) y propaga is_error', async () => {
     const fetchMock = vi.fn(async () =>
       sseResponse([
-        frame({ type: 'tool_call', id: 't1', name: 'session.generate', input: { a: 1 } }),
-        frame({ type: 'tool_result', tool_call_id: 't1', output: { ok: true }, isError: false }),
-        frame({ type: 'tool_call', id: 't2', name: 'session.validate', input: {} }),
-        frame({ type: 'tool_result', tool_call_id: 't2', output: 'boom', isError: true }),
+        frame({
+          type: 'tool_call',
+          id: 't1',
+          name: 'session.generate',
+          input: { a: 1 },
+        }),
+        frame({
+          type: 'tool_result',
+          tool_call_id: 't1',
+          output: { ok: true },
+          isError: false,
+        }),
+        frame({
+          type: 'tool_call',
+          id: 't2',
+          name: 'session.validate',
+          input: {},
+        }),
+        frame({
+          type: 'tool_result',
+          tool_call_id: 't2',
+          output: 'boom',
+          isError: true,
+        }),
         frame({ type: 'text_done', text: 'Listo, sesión generada.' }),
         frame({ type: 'done' }),
       ]),
@@ -128,14 +148,22 @@ describe('useSikuStream — historial con server-tools sin tool frontend', () =>
     await waitFor(() => expect(result.current.messages).toHaveLength(3));
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
 
-    expect(result.current.messages[0]).toEqual({ role: 'user', content: 'genera una sesión' });
+    expect(result.current.messages[0]).toEqual({
+      role: 'user',
+      content: 'genera una sesión',
+    });
 
     // El assistant lleva el texto + los dos tool_use del turno.
     expect(result.current.messages[1]).toEqual({
       role: 'assistant',
       content: [
         { type: 'text', text: 'Listo, sesión generada.' },
-        { type: 'tool_use', id: 't1', name: 'session.generate', input: { a: 1 } },
+        {
+          type: 'tool_use',
+          id: 't1',
+          name: 'session.generate',
+          input: { a: 1 },
+        },
         { type: 'tool_use', id: 't2', name: 'session.validate', input: {} },
       ],
     });
@@ -145,8 +173,17 @@ describe('useSikuStream — historial con server-tools sin tool frontend', () =>
     expect(result.current.messages[2]).toEqual({
       role: 'tool',
       content: [
-        { type: 'tool_result', tool_use_id: 't1', content: JSON.stringify({ ok: true }) },
-        { type: 'tool_result', tool_use_id: 't2', content: JSON.stringify('boom'), is_error: true },
+        {
+          type: 'tool_result',
+          tool_use_id: 't1',
+          content: JSON.stringify({ ok: true }),
+        },
+        {
+          type: 'tool_result',
+          tool_use_id: 't2',
+          content: JSON.stringify('boom'),
+          is_error: true,
+        },
       ],
     });
 

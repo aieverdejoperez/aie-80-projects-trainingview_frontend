@@ -76,7 +76,10 @@ function formatMoney(cents: number, currency: string): string {
 }
 
 function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 function statusLabel(status: ClientStatus, t: ClientsDict): string {
@@ -229,7 +232,11 @@ export function ClientsView({
                 label: t.summary_mrr,
                 value: formatMoney(summary?.mrrCents ?? 0, currency),
               },
-              { key: 'ltv', label: t.summary_ltv, value: formatMoney(totalLtvCents, currency) },
+              {
+                key: 'ltv',
+                label: t.summary_ltv,
+                value: formatMoney(totalLtvCents, currency),
+              },
               {
                 key: 'at_risk',
                 label: t.summary_at_risk,
@@ -243,7 +250,11 @@ export function ClientsView({
                     String(summary?.atRisk ?? 0)
                   ),
               },
-              { key: 'upsell', label: t.summary_upsell, value: String(upsellCount) },
+              {
+                key: 'upsell',
+                label: t.summary_upsell,
+                value: String(upsellCount),
+              },
             ]}
           />
 

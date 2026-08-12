@@ -35,7 +35,11 @@ export function SessionSummaryTab() {
    * con dos espacios —o sin ninguno— salía a medias y nadie se enteraba.
    */
   const STATS = [
-    { key: 'distance', label: 'Distancia', ...splitUnit(formatDistance(totals.distanceM)) },
+    {
+      key: 'distance',
+      label: 'Distancia',
+      ...splitUnit(formatDistance(totals.distanceM)),
+    },
     { key: 'time', label: 'Tiempo', value: formatTime(totals.durationMin) },
     { key: 'speed', label: 'Vel. media', value: '25,5', unit: 'km/h' },
     { key: 'power', label: 'Potencia', value: '167', unit: 'W' },

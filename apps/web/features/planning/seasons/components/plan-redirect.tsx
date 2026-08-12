@@ -32,7 +32,7 @@ export function PlanRedirect() {
     const base = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), seasonSlug);
     const target = base.replace('[planId]', activePlanningId);
 
-    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? '/' + locale + target : target;
+    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? `/${locale}${target}` : target;
     const destination = localizedTarget + search;
     if (redirectedDestination.current === destination) return;
     redirectedDestination.current = destination;

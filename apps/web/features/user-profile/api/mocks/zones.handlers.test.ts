@@ -46,7 +46,11 @@ afterAll(() => {
 
 /** Cuenta subzonas distintas de una zona, mirando una sola métrica. */
 function subzoneIndicesOf(
-  zones: readonly { metricCode: string; zoneNumber: number; subzoneIndex: number }[],
+  zones: readonly {
+    metricCode: string;
+    zoneNumber: number;
+    subzoneIndex: number;
+  }[],
   zoneNumber: number,
 ): number[] {
   return zones
@@ -244,7 +248,10 @@ describe('zonas · guardado en LOTE (todo-o-nada)', () => {
 
   it('el contrato rechaza un lote vacío antes de tocar la red', async () => {
     await expect(
-      contract.saveZonesBatch({ sportProfileId: SPORT_PROFILE_ID, body: { rows: [] } }),
+      contract.saveZonesBatch({
+        sportProfileId: SPORT_PROFILE_ID,
+        body: { rows: [] },
+      }),
     ).rejects.toThrow();
   });
 });
@@ -322,7 +329,10 @@ describe('zonas · estructura (alta y baja de zona y de subzona)', () => {
 
   it('la baja de SUBZONA COMPACTA los índices restantes (1,3 → 1,2)', async () => {
     // Z3 tiene ya 2 subzonas por el test anterior; se añade una tercera.
-    await contract.createSportSubzone({ sportProfileId: SPORT_PROFILE_ID, zoneNumber: 3 });
+    await contract.createSportSubzone({
+      sportProfileId: SPORT_PROFILE_ID,
+      zoneNumber: 3,
+    });
     expect(subzoneIndicesOf(await contract.getSportZones(SPORT_PROFILE_ID), 3)).toEqual([1, 2, 3]);
 
     // Se borra la de EN MEDIO: sin compactar quedarían 1 y 3 → «Z3A» y «Z3C».
@@ -352,10 +362,16 @@ describe('zonas · estructura (alta y baja de zona y de subzona)', () => {
 
   it('una zona inexistente da error de negocio en alta de subzona y en baja de zona', async () => {
     await expect(
-      contract.createSportSubzone({ sportProfileId: SPORT_PROFILE_ID, zoneNumber: 99 }),
+      contract.createSportSubzone({
+        sportProfileId: SPORT_PROFILE_ID,
+        zoneNumber: 99,
+      }),
     ).rejects.toMatchObject({ code: 'zone_group_not_found' });
     await expect(
-      contract.deleteSportZoneGroup({ sportProfileId: SPORT_PROFILE_ID, zoneNumber: 99 }),
+      contract.deleteSportZoneGroup({
+        sportProfileId: SPORT_PROFILE_ID,
+        zoneNumber: 99,
+      }),
     ).rejects.toMatchObject({ code: 'zone_group_not_found' });
   });
 });

@@ -250,6 +250,8 @@ function SessionCard({
   useEffect(() => setNameDraft(session.name), [session.name]);
   useEffect(() => {
     if (athleteDiscipline && athleteDiscipline.metrics.length > 0 && !selectedMetricId) {
+      // `!`: el `.length > 0` de la condición ya lo garantiza. Mismo destrozo mecánico
+      // que en store.ts/planning-editor.tsx (commit d85ca277 de Carles, 12-08-2026).
       setSelectedMetricId(athleteDiscipline.metrics[0]!.metricId);
     }
   }, [athleteDiscipline, selectedMetricId]);
@@ -517,7 +519,10 @@ function SessionZonePicker({
 
   const defaultZones = ['Z1', 'Z2', 'Z3'];
   const zonesToRender = availableZones?.length
-    ? availableZones.map((z) => ({ code: athleteIntensityZoneCode(z), label: z.label }))
+    ? availableZones.map((z) => ({
+        code: athleteIntensityZoneCode(z),
+        label: z.label,
+      }))
     : defaultZones.map((z) => ({ code: z, label: z }));
 
   const getMinutesForZone = (code: string) => {
@@ -534,6 +539,7 @@ function SessionZonePicker({
       if (totalMin === 0) {
         newZones.splice(existing, 1);
       } else {
+        // `!`: el `if (existing >= 0)` de arriba ya lo garantiza no-nulo.
         newZones[existing] = {
           zone: newZones[existing]!.zone,
           minutes: totalMin,

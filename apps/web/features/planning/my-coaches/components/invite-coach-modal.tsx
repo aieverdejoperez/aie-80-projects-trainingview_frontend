@@ -151,10 +151,22 @@ export function InviteCoachModal({
     });
   }
 
-  const accessRows: Array<{ key: keyof CoachAccess; label: string; hint: string }> = [
+  const accessRows: Array<{
+    key: keyof CoachAccess;
+    label: string;
+    hint: string;
+  }> = [
     { key: 'plan', label: t.access_plan, hint: t.access_modal.hint_plan },
-    { key: 'activities', label: t.access_activities, hint: t.access_modal.hint_activities },
-    { key: 'metrics', label: t.access_metrics, hint: t.access_modal.hint_metrics },
+    {
+      key: 'activities',
+      label: t.access_activities,
+      hint: t.access_modal.hint_activities,
+    },
+    {
+      key: 'metrics',
+      label: t.access_metrics,
+      hint: t.access_modal.hint_metrics,
+    },
     { key: 'health', label: t.access_health, hint: t.access_modal.hint_health },
   ];
 
@@ -326,7 +338,12 @@ export function InviteCoachModal({
                   label={row.label}
                   hint={row.hint}
                   checked={access[row.key]}
-                  onToggle={() => setAccess((prev) => ({ ...prev, [row.key]: !prev[row.key] }))}
+                  onToggle={() =>
+                    setAccess((prev) => ({
+                      ...prev,
+                      [row.key]: !prev[row.key],
+                    }))
+                  }
                 />
               ))}
               {/* Qué pasa al aceptar. Es la frase que convierte una lista de

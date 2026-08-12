@@ -10,7 +10,11 @@ export {
   orderSessionFields,
   orderSessionTotals,
 } from './session-field-order';
-export type { OrderedField, SessionField, SessionTotal } from './session-field-order';
+export type {
+  OrderedField,
+  SessionField,
+  SessionTotal,
+} from './session-field-order';
 
 // Lenguaje visual compartido: carril de repetición + línea de trabajo. Salió de la
 // biblioteca y vive aquí para que el editor de sesiones renderice con lo MISMO.

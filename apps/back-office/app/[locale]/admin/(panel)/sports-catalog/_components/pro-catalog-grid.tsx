@@ -497,7 +497,9 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                                         type="button"
                                         onClick={(ev) => {
                                           ev.preventDefault();
-                                          openCreate('exerciseVariant', { exerciseId: e.id });
+                                          openCreate('exerciseVariant', {
+                                            exerciseId: e.id,
+                                          });
                                         }}
                                         className="text-[9px] font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)] uppercase tracking-wider"
                                       >
@@ -758,7 +760,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            openCreate('exercise', { sportId: row.entity!.id });
+                            openCreate('exercise', { sportId: row.entity?.id });
                           }}
                           className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
@@ -769,7 +771,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           onClick={(e) => {
                             e.stopPropagation();
                             openCreate('discipline', {
-                              sportId: row.entity!.id,
+                              sportId: row.entity?.id,
                             });
                           }}
                           className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
@@ -819,7 +821,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           onClick={(e) => {
                             e.stopPropagation();
                             openCreate('exerciseVariant', {
-                              exerciseId: row.entity!.id,
+                              exerciseId: row.entity?.id,
                             });
                           }}
                           className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
@@ -861,7 +863,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit(
                               'exerciseVariant',
-                              row.meta!.parentVariant as CatalogRow,
+                              row.meta?.parentVariant as CatalogRow,
                               'assign_factors',
                             );
                           }}
@@ -879,7 +881,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit(
                               'exerciseVariant',
-                              row.meta!.parentVariant as CatalogRow,
+                              row.meta?.parentVariant as CatalogRow,
                               'assign_disciplines',
                             );
                           }}
@@ -917,7 +919,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          openCreate('factor', { categoryId: row.entity!.id });
+                          openCreate('factor', { categoryId: row.entity?.id });
                         }}
                         className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-black transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >

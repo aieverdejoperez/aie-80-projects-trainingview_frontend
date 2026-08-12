@@ -178,7 +178,10 @@ function MeterCell({
       >
         <span
           className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: `${Math.min(100, Math.max(2, ratio * 100))}%`, background: color }}
+          style={{
+            width: `${Math.min(100, Math.max(2, ratio * 100))}%`,
+            background: color,
+          }}
         />
         {/* El listón del plan. Va por encima del relleno para que se vea cuándo se rebasa. */}
         {/* Orden invertido a propósito. Con la comparación al revés, el guard de

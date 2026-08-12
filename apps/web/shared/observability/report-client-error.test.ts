@@ -19,7 +19,10 @@ describe('reportClientError', () => {
     flush(); // drena la cola de tests anteriores (el setup global ya quitó los adapters)
     resetClientErrorThrottle();
     beacon = vi.fn(() => true);
-    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    Object.defineProperty(navigator, 'sendBeacon', {
+      value: beacon,
+      configurable: true,
+    });
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     window.history.replaceState({}, '', '/es/planning/calendar?token=secreto');
   });
@@ -31,7 +34,9 @@ describe('reportClientError', () => {
 
   it('emite app.error.boundary (y NUNCA auth.login.error)', () => {
     const seen = captureEvents();
-    const error = Object.assign(new Error('boom en el calendario'), { digest: 'abc123' });
+    const error = Object.assign(new Error('boom en el calendario'), {
+      digest: 'abc123',
+    });
 
     reportClientError({ error, scope: 'root', app: 'web' });
     flush();
@@ -93,7 +98,11 @@ describe('reportClientError', () => {
       reportClientError({
         error: new Error('Request failed'),
         scope: 'api',
-        http: { status: 404, method: 'GET', endpoint: 'https://api.test/api/v1/planning/library' },
+        http: {
+          status: 404,
+          method: 'GET',
+          endpoint: 'https://api.test/api/v1/planning/library',
+        },
       });
     }
     expect(beacon).toHaveBeenCalledTimes(1);
@@ -102,7 +111,11 @@ describe('reportClientError', () => {
     reportClientError({
       error: new Error('Request failed'),
       scope: 'api',
-      http: { status: 500, method: 'GET', endpoint: 'https://api.test/api/v1/activities/calendar' },
+      http: {
+        status: 500,
+        method: 'GET',
+        endpoint: 'https://api.test/api/v1/activities/calendar',
+      },
     });
     expect(beacon).toHaveBeenCalledTimes(2);
   });

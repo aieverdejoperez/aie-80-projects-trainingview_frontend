@@ -1,63 +1,63 @@
 {
-  "case_id": "gen-10-fondo-z2-3000m",
-  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-  "text": "Fondo aeróbico de 3000m: 3x700 en Z2 con descansos cortos para mantener ritmo constante.",
-  "tool_calls": ["session.generate"],
-  "blocks": [
-    {
-      "id": "gen10-wu",
-      "kind": "warmup",
-      "label": "Calentamiento",
-      "distance_m": 500,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "gen10-wu-n35",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "500m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        }
-      ]
-    },
-    {
-      "id": "gen10-ms",
-      "kind": "mainset",
-      "label": "Fondo",
-      "distance_m": 2100,
-      "intensity": "Z2",
-      "nodes": [
-        {
-          "id": "gen10-ms-n36",
-          "level": 1,
-          "kind": "exercise",
-          "multiplier": "3x",
-          "volume": "700m",
-          "zone": "Z2",
-          "rest": {
-            "mode": "d",
-            "value": "45''"
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen10-cd",
-      "kind": "cooldown",
-      "label": "Vuelta a la calma",
-      "distance_m": 400,
-      "intensity": "Z1",
-      "nodes": [
-        {
-          "id": "gen10-cd-n37",
-          "level": 1,
-          "kind": "exercise",
-          "volume": "400m",
-          "zone": "Z1",
-          "exerciseType": "Suave"
-        }
-      ]
-    }
-  ]
+	"case_id": "gen-10-fondo-z2-3000m",
+	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+	"text": "Fondo aeróbico de 3000m: 3x700 en Z2 con descansos cortos para mantener ritmo constante.",
+	"tool_calls": ["session.generate"],
+	"blocks": [
+		{
+			"id": "gen10-wu",
+			"kind": "warmup",
+			"label": "Calentamiento",
+			"distance_m": 500,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "gen10-wu-n35",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "500m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				}
+			]
+		},
+		{
+			"id": "gen10-ms",
+			"kind": "mainset",
+			"label": "Fondo",
+			"distance_m": 2100,
+			"intensity": "Z2",
+			"nodes": [
+				{
+					"id": "gen10-ms-n36",
+					"level": 1,
+					"kind": "exercise",
+					"multiplier": "3x",
+					"volume": "700m",
+					"zone": "Z2",
+					"rest": {
+						"mode": "d",
+						"value": "45''"
+					}
+				}
+			]
+		},
+		{
+			"id": "gen10-cd",
+			"kind": "cooldown",
+			"label": "Vuelta a la calma",
+			"distance_m": 400,
+			"intensity": "Z1",
+			"nodes": [
+				{
+					"id": "gen10-cd-n37",
+					"level": 1,
+					"kind": "exercise",
+					"volume": "400m",
+					"zone": "Z1",
+					"exerciseType": "Suave"
+				}
+			]
+		}
+	]
 }

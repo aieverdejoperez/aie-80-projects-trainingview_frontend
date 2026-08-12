@@ -225,7 +225,9 @@ export function useUpdateSeasonMutation(options: UseSeasonActionOptions = {}) {
     mutationFn: ({ id, body }: { id: string; body: UpdateSeasonRequest }) => updateSeason(id, body),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: SEASON_LIST_KEY });
-      void queryClient.invalidateQueries({ queryKey: activePlanKeyPrefix(data.id) });
+      void queryClient.invalidateQueries({
+        queryKey: activePlanKeyPrefix(data.id),
+      });
       options.onSuccess?.();
     },
     onError: options.onError,
@@ -281,7 +283,9 @@ export function useUpdatePlanMutation(options: UseUpdatePlanMutationOptions = {}
       return updatePlan(planId, body);
     },
     onSuccess: (data, { planId }) => {
-      void queryClient.invalidateQueries({ queryKey: planDetailKeyPrefix(planId) });
+      void queryClient.invalidateQueries({
+        queryKey: planDetailKeyPrefix(planId),
+      });
       if (options.seasonId) {
         void queryClient.invalidateQueries({
           queryKey: activePlanKeyPrefix(options.seasonId),
@@ -371,9 +375,13 @@ function useInvalidatePlan(planId: string, seasonId?: string) {
   return () => {
     // Por PREFIJO: el CRUD de ciclos no sabe de qué sujeto es el plan que acaba de
     // tocar, y no hace falta que lo sepa — se refrescan todos los que hubiera.
-    void queryClient.invalidateQueries({ queryKey: planDetailKeyPrefix(planId) });
+    void queryClient.invalidateQueries({
+      queryKey: planDetailKeyPrefix(planId),
+    });
     if (seasonId) {
-      void queryClient.invalidateQueries({ queryKey: activePlanKeyPrefix(seasonId) });
+      void queryClient.invalidateQueries({
+        queryKey: activePlanKeyPrefix(seasonId),
+      });
     }
   };
 }

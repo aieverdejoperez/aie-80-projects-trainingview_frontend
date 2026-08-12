@@ -39,7 +39,11 @@ export function useTrainingPlanificationsQuery(
   return useInfiniteQuery({
     queryKey: ['training-explorer', 'planification', params],
     queryFn: ({ pageParam }) =>
-      listTrainingPlanifications({ ...params, cursor: pageParam, limit: PAGE_SIZE }),
+      listTrainingPlanifications({
+        ...params,
+        cursor: pageParam,
+        limit: PAGE_SIZE,
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.next_cursor ?? undefined,
     retry: shouldRetryTrainingQuery,
@@ -48,13 +52,20 @@ export function useTrainingPlanificationsQuery(
 }
 
 export function useTrainingActivitiesQuery(
-  params: Omit<TrainingListParams, 'cursor'> & { seasonId?: string; planificationId?: string },
+  params: Omit<TrainingListParams, 'cursor'> & {
+    seasonId?: string;
+    planificationId?: string;
+  },
   enabled = true,
 ) {
   return useInfiniteQuery({
     queryKey: ['training-explorer', 'activity', params],
     queryFn: ({ pageParam }) =>
-      listTrainingActivities({ ...params, cursor: pageParam, limit: PAGE_SIZE }),
+      listTrainingActivities({
+        ...params,
+        cursor: pageParam,
+        limit: PAGE_SIZE,
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.next_cursor ?? undefined,
     retry: shouldRetryTrainingQuery,

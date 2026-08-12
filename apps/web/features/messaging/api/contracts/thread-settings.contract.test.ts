@@ -14,8 +14,12 @@ import { UploadedAttachmentSchema } from './uploads.contract';
 
 describe('SetThreadMutedRequestSchema', () => {
   it('acepta los dos valores del interruptor', () => {
-    expect(SetThreadMutedRequestSchema.parse({ muted: true })).toEqual({ muted: true });
-    expect(SetThreadMutedRequestSchema.parse({ muted: false })).toEqual({ muted: false });
+    expect(SetThreadMutedRequestSchema.parse({ muted: true })).toEqual({
+      muted: true,
+    });
+    expect(SetThreadMutedRequestSchema.parse({ muted: false })).toEqual({
+      muted: false,
+    });
   });
 
   it('exige el campo: un cuerpo vacío no significa "déjalo como está"', () => {
@@ -63,7 +67,10 @@ describe('UploadedAttachmentSchema', () => {
 
   it('strict muerde: un campo que el backend inventa falla ruidoso', () => {
     expect(() =>
-      UploadedAttachmentSchema.parse({ ...VALID_UPLOAD, thumbnailUrl: 'https://x/y.png' }),
+      UploadedAttachmentSchema.parse({
+        ...VALID_UPLOAD,
+        thumbnailUrl: 'https://x/y.png',
+      }),
     ).toThrow();
   });
 

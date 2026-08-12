@@ -63,7 +63,11 @@ const compare = refs[1] ?? 'origin/beta';
 const base = refs[0] ?? 'HEAD';
 
 function git(...gitArgs) {
-  return execFileSync('git', gitArgs, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  return execFileSync('git', gitArgs, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
 }
 
 let mergeBase;
@@ -83,7 +87,11 @@ const suspects = numstat
     const [added, removed, file] = line.split('\t');
     // Los binarios llegan como '-': no tienen líneas que contar.
     if (added === '-' || removed === '-') return null;
-    return { file, net: Number(added) - Number(removed), removed: Number(removed) };
+    return {
+      file,
+      net: Number(added) - Number(removed),
+      removed: Number(removed),
+    };
   })
   .filter((entry) => entry && entry.net <= -threshold)
   .sort((a, b) => a.net - b.net);

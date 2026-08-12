@@ -92,6 +92,9 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       const todayMacro = macrocycles.find(
         (m) => m.start_date <= todayISO && m.end_date >= todayISO,
       );
+      // `!`: el `else if` de arriba ya exige `macrocycles.length > 0`. El 12-08-2026 un
+      // find-replace mecánico de Carles (commit d85ca277) convirtió los `!` de este
+      // fichero en `?.` sin comprobar que compilaba — mismo patrón en todo el fichero.
       selectMacro(todayMacro ? todayMacro.id : macrocycles[0]!.id);
     }
   }, [macrocycles, selectedMacroId, selectMacro]);

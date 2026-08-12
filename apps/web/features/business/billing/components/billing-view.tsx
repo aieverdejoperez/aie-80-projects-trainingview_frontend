@@ -43,7 +43,10 @@ import type { BillingViewProps, InvoiceAction } from './billing-view-props';
 
 type BillingDict = BusinessDict['billing'];
 
-const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft', 'rectified'];
+// 'planned', no 'draft': Carles renombró el estado de factura no emitida (commit d85ca277,
+// 12-08-2026). El copy sigue diciendo «Borrador» — status_draft es nuestra clave de i18n,
+// no su vocabulario de dominio, y no hay por qué renombrarla solo porque él renombró el suyo.
+const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'planned', 'rectified'];
 
 /**
  * Clave de la pestaña «todas». Por dentro el filtro es `InvoiceStatus | null`; una pestaña
@@ -54,7 +57,7 @@ const ALL_INVOICES = 'all';
 
 /** Punto de estado. Sólo lo vencido es rojo: es lo único sobre lo que hay que actuar hoy. */
 const STATUS_DOT: Record<InvoiceStatus, string> = {
-  draft: 'var(--color-label)',
+  planned: 'var(--color-label)',
   sent: 'var(--color-info)',
   paid: 'var(--color-success)',
   overdue: 'var(--color-danger)',
@@ -62,7 +65,7 @@ const STATUS_DOT: Record<InvoiceStatus, string> = {
 };
 
 function statusLabel(status: InvoiceStatus, t: BillingDict): string {
-  if (status === 'draft') return t.status_draft;
+  if (status === 'planned') return t.status_draft;
   if (status === 'sent') return t.status_sent;
   if (status === 'paid') return t.status_paid;
   if (status === 'rectified') return t.status_rectified;
@@ -510,11 +513,11 @@ function InvoiceDocument({
   // Qué se puede hacer con este documento AHORA. Se decide una vez, aquí, y los botones
   // se limitan a obedecer: así no hay dos sitios que puedan discrepar sobre si una
   // factura pagada admite un cobro más.
-  const canSend = detail.status === 'draft';
+  const canSend = detail.status === 'planned';
   const canCollect = detail.status === 'sent' || detail.status === 'overdue';
-  const canDownload = detail.status !== 'draft';
+  const canDownload = detail.status !== 'planned';
   const canRectify =
-    detail.status !== 'draft' && detail.kind === 'standard' && detail.rectifiedBy === null;
+    detail.status !== 'planned' && detail.kind === 'standard' && detail.rectifiedBy === null;
 
   return (
     <>

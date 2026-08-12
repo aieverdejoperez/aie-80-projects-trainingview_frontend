@@ -20,7 +20,9 @@ export function useCreateInvoiceMutation(options?: {
   return useMutation({
     mutationFn: (body: CreateInvoiceRequest) => createInvoice(body),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['business', 'invoices'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['business', 'invoices'],
+      });
       options?.onSuccess?.();
     },
     onError: () => options?.onError?.(),

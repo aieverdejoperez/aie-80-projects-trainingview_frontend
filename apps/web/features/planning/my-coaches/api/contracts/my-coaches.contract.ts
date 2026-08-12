@@ -288,7 +288,9 @@ export type InviteCoachRequest = z.infer<typeof InviteCoachRequestSchema>;
 /** POST planning/my-coaches/invitations → el coach invitado, ya en la lista. */
 export async function inviteCoach(body: InviteCoachRequest): Promise<Coach> {
   const response = await apiClient
-    .post('planning/my-coaches/invitations', { json: InviteCoachRequestSchema.parse(body) })
+    .post('planning/my-coaches/invitations', {
+      json: InviteCoachRequestSchema.parse(body),
+    })
     .json();
   return CoachSchema.parse(response);
 }

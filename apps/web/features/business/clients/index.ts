@@ -5,7 +5,10 @@ export * from './api/queries';
 // Reglas del ciclo de vida (antigüedad, MRR normalizado, candidatos a subir de plan).
 export * from './lib/client-lifecycle';
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
-export type { ClientsViewProps, ClientSort } from './components/clients-view-props';
+export type {
+  ClientsViewProps,
+  ClientSort,
+} from './components/clients-view-props';
 export { ClientsContainer } from './components/clients-container';
 // Ficha del cliente (/business/clients/[clientId]): su valor, su ciclo de vida y —lo que
 // no existía en ninguna otra pantalla— la gestión de sus suscripciones.

@@ -8,7 +8,10 @@ export function CreateDistributorDrawer() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [licenses, setLicenses] = useState<number>(0);
-  const [credentials, setCredentials] = useState<{ email: string; password?: string } | null>(null);
+  const [credentials, setCredentials] = useState<{
+    email: string;
+    password?: string;
+  } | null>(null);
 
   const createMutation = useCreateDistributorMutation();
 

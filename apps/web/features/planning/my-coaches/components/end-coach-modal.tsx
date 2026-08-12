@@ -48,7 +48,9 @@ export function EndCoachModal({
   if (!coach) return null;
 
   const isInvite = coach.relationship === 'invited';
-  const message = interpolate(isInvite ? tm.message_invite : tm.message, { name: coach.name });
+  const message = interpolate(isInvite ? tm.message_invite : tm.message, {
+    name: coach.name,
+  });
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

@@ -73,7 +73,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
     const out: string[] = [];
     for (const sec of NAV) {
       for (const it of sec.items) {
-        if (it.children && it.children.some((c) => pathname.startsWith(c.route))) out.push(it.id);
+        if (it.children?.some((c) => pathname.startsWith(c.route))) out.push(it.id);
       }
     }
     if (out.length === 0 && pathname.endsWith(ROUTES.app.home())) out.push('planning');
@@ -85,7 +85,7 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
   useEffect(() => {
     for (const sec of NAV) {
       for (const it of sec.items) {
-        if (it.children && it.children.some((c) => pathname.startsWith(c.route))) {
+        if (it.children?.some((c) => pathname.startsWith(c.route))) {
           setExpanded((e) => (e.includes(it.id) ? e : [...e, it.id]));
         }
       }
@@ -269,22 +269,23 @@ function NavItemRow({
 }: NavItemRowProps) {
   const isActive = pathname === item.route;
   const hasChildren = !!item.children?.length;
-  const childActive = hasChildren && !!item.children?.some((c) => pathname.startsWith(c.route));
+  const childActive =
+    hasChildren && !!item.children?.some((c) => pathname.startsWith(c.route ?? ''));
   const tint = NAV_ICON_COLORS[item.id] ?? 'var(--color-primary)';
   const headerActive = (isActive && !hasChildren) || childActive;
 
   function handleClick() {
     if (collapsed) {
-      if (hasChildren) onNavigate(item.children![0]!.route);
-      else onNavigate(item.route);
+      if (hasChildren) onNavigate(item.children?.[0]?.route ?? '');
+      else onNavigate(item.route ?? '');
       return;
     }
     if (hasChildren) {
       onToggle();
-      if (!expanded && !childActive) onNavigate(item.children![0]!.route);
+      if (!expanded && !childActive) onNavigate(item.children?.[0]?.route ?? '');
       return;
     }
-    onNavigate(item.route);
+    onNavigate(item.route ?? '');
   }
 
   return (
@@ -366,7 +367,7 @@ function NavItemRow({
               aria-hidden="true"
             />
             <ul className="ml-2.5 flex flex-1 flex-col gap-0.5">
-              {item.children!.map((child) => (
+              {item.children?.map((child) => (
                 <SubNavItem
                   key={child.id}
                   leaf={child}

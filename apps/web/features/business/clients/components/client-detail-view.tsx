@@ -276,7 +276,10 @@ function IdentityCard({
         {client.churnRisk === 'high' && (
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-2xs font-bold"
-            style={{ background: 'var(--color-danger-soft)', color: RISK_COLOR.high }}
+            style={{
+              background: 'var(--color-danger-soft)',
+              color: RISK_COLOR.high,
+            }}
           >
             <AlertTriangle size={13} aria-hidden />
             {t.risk_high_notice}
@@ -437,7 +440,10 @@ function SubscriptionsCard({
         <p
           role="alert"
           className="rounded-[8px] px-3 py-2 text-xs"
-          style={{ background: 'var(--color-danger-soft)', color: 'var(--color-danger)' }}
+          style={{
+            background: 'var(--color-danger-soft)',
+            color: 'var(--color-danger)',
+          }}
         >
           {t.detail_action_error}
         </p>

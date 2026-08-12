@@ -387,7 +387,7 @@ export function SportsCatalogFormModal({
                   value={name}
                   disabled={submitting}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={`Nombre…`}
+                  placeholder={'Nombre…'}
                   className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
                   data-component-id="CMP-SportsCatalogFormModal-Name"
                 />
@@ -482,8 +482,14 @@ export function SportsCatalogFormModal({
                 placeholder="Selecciona el tipo…"
                 options={[
                   { value: 'Deportiva', label: 'Deportiva' },
-                  { value: 'Generica', label: 'Genérica (Alimentación, Fisioterapia...)' },
-                  { value: 'Profesional', label: 'Profesional (Pruebas, Biomecánica...)' },
+                  {
+                    value: 'Generica',
+                    label: 'Genérica (Alimentación, Fisioterapia...)',
+                  },
+                  {
+                    value: 'Profesional',
+                    label: 'Profesional (Pruebas, Biomecánica...)',
+                  },
                 ]}
               />
             )}

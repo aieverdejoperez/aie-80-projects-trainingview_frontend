@@ -22,7 +22,11 @@ const JAVIER = 'ath-javier-martinez';
 const GROUPS: TrainingGroupMembership[] = [
   { groupId: 'grp-tri', groupName: 'Triatlón Élite', memberIds: [ANA, JAVIER] },
   { groupId: 'grp-nat', groupName: 'Natación Máster', memberIds: [ANA] },
-  { groupId: 'grp-otro', groupName: 'Trail Pirineos', memberIds: ['ath-diego-torres'] },
+  {
+    groupId: 'grp-otro',
+    groupName: 'Trail Pirineos',
+    memberIds: ['ath-diego-torres'],
+  },
 ];
 
 function personal(
@@ -153,7 +157,10 @@ describe('resolveAthleteSessions', () => {
   describe('divergencia', () => {
     it('marca divergente cuando la de grupo cambió DESPUÉS de sobrescribirla', () => {
       const base = grupal('g1', 'grp-tri', { version: 4 }); // el coach la editó
-      const override = personal('o1', ANA, { overrideOf: 'g1', overrideBaseVersion: 3 });
+      const override = personal('o1', ANA, {
+        overrideOf: 'g1',
+        overrideBaseVersion: 3,
+      });
 
       const [row] = resolve([override], [base]);
       expect(row?.divergedFromGroup).toBe(true);
@@ -188,7 +195,10 @@ describe('resolveAthleteSessions', () => {
 
   describe('bordes que aparecen solos en producción', () => {
     it('sobrescritura HUÉRFANA (borraron la de grupo): se degrada a personal, no se pierde', () => {
-      const override = personal('o1', ANA, { overrideOf: 'g-borrada', overrideBaseVersion: 2 });
+      const override = personal('o1', ANA, {
+        overrideOf: 'g-borrada',
+        overrideBaseVersion: 2,
+      });
       const [row] = resolve([override], []);
 
       expect(row?.id).toBe('o1');
@@ -200,7 +210,10 @@ describe('resolveAthleteSessions', () => {
 
     it('si el atleta SALE del grupo, su sobrescritura se queda como sesión personal', () => {
       const base = grupal('g1', 'grp-otro'); // grupo del que Ana no es miembro
-      const override = personal('o1', ANA, { overrideOf: 'g1', overrideBaseVersion: 1 });
+      const override = personal('o1', ANA, {
+        overrideOf: 'g1',
+        overrideBaseVersion: 1,
+      });
 
       const [row] = resolve([override], [base]);
       expect(row?.origin).toEqual({ kind: 'personal' });
@@ -209,8 +222,14 @@ describe('resolveAthleteSessions', () => {
 
     it('ordena por fecha, hora e id: el resultado no depende del orden de entrada', () => {
       const a = personal('p-tarde', ANA, { date: '2026-08-12', time: '19:00' });
-      const b = personal('p-pronto', ANA, { date: '2026-08-10', time: '06:00' });
-      const c = grupal('g-medio', 'grp-tri', { date: '2026-08-11', time: '18:00' });
+      const b = personal('p-pronto', ANA, {
+        date: '2026-08-10',
+        time: '06:00',
+      });
+      const c = grupal('g-medio', 'grp-tri', {
+        date: '2026-08-11',
+        time: '18:00',
+      });
 
       expect(resolve([a, b], [c]).map((s) => s.id)).toEqual(['p-pronto', 'g-medio', 'p-tarde']);
       expect(resolve([b, a], [c]).map((s) => s.id)).toEqual(['p-pronto', 'g-medio', 'p-tarde']);

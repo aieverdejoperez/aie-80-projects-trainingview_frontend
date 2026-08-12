@@ -157,7 +157,13 @@ export function PersonDetailPanel({
               : t.scope_all,
           hint: grant.target.kind === 'season' ? p.scope_season_hint : t.scope_all_hint,
         }))
-      : [{ key: 'none', title: t.scope_undeclared, hint: t.scope_undeclared_hint }];
+      : [
+          {
+            key: 'none',
+            title: t.scope_undeclared,
+            hint: t.scope_undeclared_hint,
+          },
+        ];
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

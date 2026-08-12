@@ -505,7 +505,7 @@ function MicroBar({
         backgroundColor: isSelected ? normalFg : normalBg,
         color: isSelected ? 'white' : normalFg,
         animationDelay: `${delay}ms`,
-        ...(isSelected ? { boxShadow: `0 0 0 2px var(--color-text-strong)` } : {}),
+        ...(isSelected ? { boxShadow: '0 0 0 2px var(--color-text-strong)' } : {}),
       }}
       title={`${micro.name} · ${micro.focus}`}
       aria-pressed={isSelected}

@@ -11,7 +11,9 @@ export function useInviteUsersMutation(distributorId: string) {
   return useMutation({
     mutationFn: () => inviteAllDistributorUsers(distributorId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId) });
+      queryClient.invalidateQueries({
+        queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId),
+      });
     },
   });
 }
@@ -22,7 +24,9 @@ export function useInviteSingleUserMutation(distributorId: string) {
   return useMutation({
     mutationFn: (userId: string) => inviteSingleUser(userId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId) });
+      queryClient.invalidateQueries({
+        queryKey: KYC_DISTRIBUTOR_USERS_QUERY_KEY(distributorId),
+      });
     },
   });
 }

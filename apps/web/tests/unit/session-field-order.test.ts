@@ -36,12 +36,21 @@ describe('orden canónico de los campos de una serie', () => {
 
   // `8x100m | Z1A | d./20" |` — sin detalle, sin material: no se pinta hueco.
   it('un campo ausente no deja hueco ni desplaza a los siguientes', () => {
-    const out = orderSessionFields({ volume: '8×100 m', zone: 'Z1', rest: 'd./20"' });
+    const out = orderSessionFields({
+      volume: '8×100 m',
+      zone: 'Z1',
+      rest: 'd./20"',
+    });
     expect(out.map((f) => f.field)).toEqual(['volume', 'zone', 'rest']);
   });
 
   it('descarta los rellenos que se colaron en su día', () => {
-    const out = orderSessionFields({ volume: '400 m', detail: '—', zone: '', gear: '  ' });
+    const out = orderSessionFields({
+      volume: '400 m',
+      detail: '—',
+      zone: '',
+      gear: '  ',
+    });
     expect(out.map((f) => f.field)).toEqual(['volume']);
   });
 
@@ -66,7 +75,10 @@ describe('orden de los totales del pie de sesión', () => {
 
   // `**5.600 m · 13 min 10 s de pausa conocida.**` — sin seco ni trabajo declarados.
   it('omite los totales que la sesión no declara', () => {
-    const out = orderSessionTotals({ distance: '5.600 m', rest: '13 min 10 s' });
+    const out = orderSessionTotals({
+      distance: '5.600 m',
+      rest: '13 min 10 s',
+    });
     expect(out.map((t) => t.field)).toEqual(['distance', 'rest']);
   });
 });

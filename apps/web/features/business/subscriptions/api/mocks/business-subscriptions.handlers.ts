@@ -137,7 +137,9 @@ export const businessSubscriptionsHandlers = [
       return conflict('A canceled subscription cannot be edited');
     }
 
-    const patch = (await request.json()) as Partial<Subscription> & { discount?: never };
+    const patch = (await request.json()) as Partial<Subscription> & {
+      discount?: never;
+    };
     const updated: Subscription = { ...sub, ...patch };
     subscriptions = subscriptions.map((item) => (item.id === sub.id ? updated : item));
     return HttpResponse.json(updated);

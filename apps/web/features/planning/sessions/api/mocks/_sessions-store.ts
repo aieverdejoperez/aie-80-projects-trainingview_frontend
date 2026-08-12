@@ -174,7 +174,7 @@ for (const raw of sessionsFx as unknown as Array<TrainingSession & { athleteId: 
     title: raw.title,
     blocks: (raw.blocks ?? []) as SessionBlock[],
     chat: (raw.chat ?? []) as ChatMessage[],
-    status: raw.status ?? 'draft',
+    status: raw.status ?? 'planned',
     overrideOf: null,
     overrideBaseVersion: null,
     version: 1,
@@ -190,14 +190,14 @@ const groups: TrainingGroupMembership[] = groupsFx.groups.map((group) => ({
 
 for (const group of groupsFx.groups) {
   for (const seed of group.sessions as SeedSession[]) {
-    sessions.push(fromSeed(seed, { kind: 'group', groupId: group.id }, 'confirmed'));
+    sessions.push(fromSeed(seed, { kind: 'group', groupId: group.id }, 'scheduled'));
   }
 }
 
 // 3 · Lo personal de cada atleta del roster.
 for (const athlete of groupsFx.athletes) {
   for (const seed of athlete.sessions as SeedSession[]) {
-    sessions.push(fromSeed(seed, { kind: 'athlete', athleteId: athlete.id }, 'draft'));
+    sessions.push(fromSeed(seed, { kind: 'athlete', athleteId: athlete.id }, 'planned'));
   }
 }
 
@@ -208,7 +208,7 @@ for (const override of groupsFx.overrides) {
   const created = fromSeed(
     override as SeedSession,
     { kind: 'athlete', athleteId: override.athleteId },
-    'draft',
+    'planned',
   );
   created.overrideOf = override.overrideOf;
   created.overrideBaseVersion = base?.version ?? null;
@@ -305,7 +305,11 @@ export function updateStoredSession(
   if (index === -1) return undefined;
   const current = sessions[index];
   if (!current) return undefined;
-  const updated: StoredSession = { ...current, ...patch, version: current.version + 1 };
+  const updated: StoredSession = {
+    ...current,
+    ...patch,
+    version: current.version + 1,
+  };
   sessions[index] = updated;
   return updated;
 }

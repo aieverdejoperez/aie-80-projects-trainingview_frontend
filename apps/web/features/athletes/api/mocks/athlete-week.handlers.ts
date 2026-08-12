@@ -30,17 +30,83 @@ function seedOf(value: string): number {
   return Math.abs(h);
 }
 
-const PLANTILLAS: { title: string; sport: string; min: number; tss: number; summary: string }[] = [
-  { title: 'Rodaje suave', sport: 'running', min: 50, tss: 38, summary: '8 km · Z2' },
-  { title: 'Series 5×400', sport: 'running', min: 45, tss: 62, summary: '10 km · Z3-Z4' },
-  { title: 'Umbral en natación', sport: 'swimming', min: 50, tss: 45, summary: '2000 m · Z3' },
-  { title: 'Técnica y drills', sport: 'swimming', min: 40, tss: 28, summary: '1400 m · Z1-Z2' },
-  { title: 'Salida larga', sport: 'cycling', min: 150, tss: 110, summary: '60 km · Z2' },
-  { title: 'Intervalos de FTP', sport: 'cycling', min: 75, tss: 88, summary: '4×8′ · Z4' },
-  { title: 'Fuerza tren inferior', sport: 'strength', min: 45, tss: 30, summary: '5×5 · RPE 7' },
-  { title: 'Movilidad y core', sport: 'strength', min: 30, tss: 15, summary: '20′ · Z1' },
-  { title: 'Subidas en sendero', sport: 'trail', min: 90, tss: 78, summary: '14 km · D+650' },
-  { title: 'Tirada en montaña', sport: 'trail', min: 120, tss: 95, summary: '20 km · Z2' },
+const PLANTILLAS: {
+  title: string;
+  sport: string;
+  min: number;
+  tss: number;
+  summary: string;
+}[] = [
+  {
+    title: 'Rodaje suave',
+    sport: 'running',
+    min: 50,
+    tss: 38,
+    summary: '8 km · Z2',
+  },
+  {
+    title: 'Series 5×400',
+    sport: 'running',
+    min: 45,
+    tss: 62,
+    summary: '10 km · Z3-Z4',
+  },
+  {
+    title: 'Umbral en natación',
+    sport: 'swimming',
+    min: 50,
+    tss: 45,
+    summary: '2000 m · Z3',
+  },
+  {
+    title: 'Técnica y drills',
+    sport: 'swimming',
+    min: 40,
+    tss: 28,
+    summary: '1400 m · Z1-Z2',
+  },
+  {
+    title: 'Salida larga',
+    sport: 'cycling',
+    min: 150,
+    tss: 110,
+    summary: '60 km · Z2',
+  },
+  {
+    title: 'Intervalos de FTP',
+    sport: 'cycling',
+    min: 75,
+    tss: 88,
+    summary: '4×8′ · Z4',
+  },
+  {
+    title: 'Fuerza tren inferior',
+    sport: 'strength',
+    min: 45,
+    tss: 30,
+    summary: '5×5 · RPE 7',
+  },
+  {
+    title: 'Movilidad y core',
+    sport: 'strength',
+    min: 30,
+    tss: 15,
+    summary: '20′ · Z1',
+  },
+  {
+    title: 'Subidas en sendero',
+    sport: 'trail',
+    min: 90,
+    tss: 78,
+    summary: '14 km · D+650',
+  },
+  {
+    title: 'Tirada en montaña',
+    sport: 'trail',
+    min: 120,
+    tss: 95,
+    summary: '20 km · Z2',
+  },
 ];
 
 /**

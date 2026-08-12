@@ -59,7 +59,10 @@ function dropSessionOn(zone: Element) {
     dataTransfer: {
       getData: (format: string) =>
         format === 'application/json'
-          ? JSON.stringify({ type: 'move-session', session: { id: session.id } })
+          ? JSON.stringify({
+              type: 'move-session',
+              session: { id: session.id },
+            })
           : '',
     },
   });
@@ -122,7 +125,10 @@ describe('WeeklyPlanner · mover una sesión', () => {
     const destino = isoOfDay(VIERNES);
     dropSessionOn(monthCellForDay(Number(destino.slice(8))));
 
-    expect(patchSession.mock.calls[0]?.[0]).toEqual({ id: session.id, body: { date: destino } });
+    expect(patchSession.mock.calls[0]?.[0]).toEqual({
+      id: session.id,
+      body: { date: destino },
+    });
   });
 
   it('soltarla donde ya estaba no llama al backend', () => {

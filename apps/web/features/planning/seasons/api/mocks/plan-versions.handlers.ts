@@ -46,7 +46,9 @@ export const planVersionsHandlers = [
         plannings: [planSummary(athleteActivePlan(seasonId, athleteId))],
       });
     }
-    return HttpResponse.json({ plannings: listPlans(seasonId).map(planSummary) });
+    return HttpResponse.json({
+      plannings: listPlans(seasonId).map(planSummary),
+    });
   }),
 
   // GET season/:seasonId/plan/active → árbol completo de la versión ACTIVA.

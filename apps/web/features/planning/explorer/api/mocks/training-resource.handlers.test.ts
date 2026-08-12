@@ -8,9 +8,21 @@ import {
 
 describe('training resource MSW semantics', () => {
   const items = [
-    { id: 'own', access_mode: 'owner', owner_user_id: '11111111-1111-4111-8111-111111111111' },
-    { id: 'own', access_mode: 'public', owner_user_id: '11111111-1111-4111-8111-111111111111' },
-    { id: 'public', access_mode: 'public', owner_user_id: '22222222-2222-4222-8222-222222222222' },
+    {
+      id: 'own',
+      access_mode: 'owner',
+      owner_user_id: '11111111-1111-4111-8111-111111111111',
+    },
+    {
+      id: 'own',
+      access_mode: 'public',
+      owner_user_id: '11111111-1111-4111-8111-111111111111',
+    },
+    {
+      id: 'public',
+      access_mode: 'public',
+      owner_user_id: '22222222-2222-4222-8222-222222222222',
+    },
     {
       id: 'private-other',
       access_mode: 'owner',
@@ -36,7 +48,11 @@ describe('training resource MSW semantics', () => {
     expect(
       selectTrainingResourceItems(items, 'all', '11111111-1111-4111-8111-111111111111'),
     ).toEqual([
-      { id: 'own', access_mode: 'owner', owner_user_id: '11111111-1111-4111-8111-111111111111' },
+      {
+        id: 'own',
+        access_mode: 'owner',
+        owner_user_id: '11111111-1111-4111-8111-111111111111',
+      },
     ]);
   });
 
@@ -61,12 +77,16 @@ describe('training resource MSW semantics', () => {
     expect(isTrainingRequestAuthenticated(new Request('https://example.test'))).toBe(false);
     expect(
       isTrainingRequestAuthenticated(
-        new Request('https://example.test', { headers: { Authorization: 'Bearer test' } }),
+        new Request('https://example.test', {
+          headers: { Authorization: 'Bearer test' },
+        }),
       ),
     ).toBe(true);
     expect(
       isTrainingRequestAuthenticated(
-        new Request('https://example.test', { headers: { Cookie: 'tv_session=true' } }),
+        new Request('https://example.test', {
+          headers: { Cookie: 'tv_session=true' },
+        }),
       ),
     ).toBe(true);
   });

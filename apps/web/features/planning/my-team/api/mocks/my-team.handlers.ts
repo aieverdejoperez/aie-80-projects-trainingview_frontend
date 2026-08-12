@@ -135,7 +135,11 @@ function resolveSeason(rawUrl: string): TeamSeasonRef | null {
   return { id: `season-${suffix}`, slug, name };
 }
 
-const TEAM_SCOPE: TeamScope = { kind: 'team', seasonId: null, seasonName: null };
+const TEAM_SCOPE: TeamScope = {
+  kind: 'team',
+  seasonId: null,
+  seasonName: null,
+};
 
 function seasonScope(season: TeamSeasonRef): TeamScope {
   return { kind: 'season', seasonId: season.id, seasonName: season.name };
@@ -227,7 +231,12 @@ function serialize(member: MemberFx, season: TeamSeasonRef | null): TeamMember {
     expiresAtUtc: fresh(m.expiresAtUtc),
     tasks: [...derivedTasks(member, season), ...rescope(m.tasks, season)],
     ...(m.nextSession
-      ? { nextSession: { ...m.nextSession, startAtUtc: fresh(m.nextSession.startAtUtc) } }
+      ? {
+          nextSession: {
+            ...m.nextSession,
+            startAtUtc: fresh(m.nextSession.startAtUtc),
+          },
+        }
       : {}),
   } as TeamMember;
 }
@@ -242,7 +251,12 @@ function serialize(member: MemberFx, season: TeamSeasonRef | null): TeamMember {
  */
 interface ActivityEntryFx {
   id: string;
-  actor: { personId: string; name: string; avatarUrl?: string; kind: TeamActorRef['kind'] };
+  actor: {
+    personId: string;
+    name: string;
+    avatarUrl?: string;
+    kind: TeamActorRef['kind'];
+  };
   action: TeamMemberAction;
   resourceLabel: string;
   scope: 'season' | 'team';
@@ -352,7 +366,11 @@ export const myTeamHandlers = [
     // rechazaría un fisio con `sports` o un atleta con `specialty`.
     const invited =
       body.role === 'staff'
-        ? { ...common, role: 'staff' as const, specialty: body.specialty ?? null }
+        ? {
+            ...common,
+            role: 'staff' as const,
+            specialty: body.specialty ?? null,
+          }
         : body.role === 'assistant_coach'
           ? {
               ...common,
@@ -378,7 +396,11 @@ export const myTeamHandlers = [
     // con ese mismo ámbito y no con el del fixture.
     const season =
       body.scope?.kind === 'season' && body.scope.seasonId
-        ? { id: body.scope.seasonId, slug: '', name: body.scope.seasonName ?? body.scope.seasonId }
+        ? {
+            id: body.scope.seasonId,
+            slug: '',
+            name: body.scope.seasonName ?? body.scope.seasonId,
+          }
         : null;
     return HttpResponse.json(serialize(invited as unknown as MemberFx, season), { status: 201 });
   }),

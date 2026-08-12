@@ -210,7 +210,7 @@ export function zoneColor(z: IntensityZone): string {
 
 const STATUS_LABEL: Record<SessionStatus, string> = {
   planned: 'Planificada',
-  completed: 'Completada',
+  finished: 'Completada',
   missed: 'Perdida',
   live: 'En vivo',
 };

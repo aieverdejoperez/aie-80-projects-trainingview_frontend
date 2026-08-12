@@ -103,7 +103,9 @@ function invalidateSessionViews(
   void queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
   void queryClient.invalidateQueries({ queryKey: CALENDAR_KEY });
   if (sessionId) {
-    void queryClient.invalidateQueries({ queryKey: ['session-detail', sessionId] });
+    void queryClient.invalidateQueries({
+      queryKey: ['session-detail', sessionId],
+    });
   }
 }
 

@@ -119,13 +119,17 @@ function formatMoney(cents: number, currency: string): string {
 /** Etiqueta corta del mes (YYYY-MM → «ene»). */
 function monthLabel(month: string): string {
   const [year, mm] = month.split('-');
-  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', { month: 'short' });
+  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', {
+    month: 'short',
+  });
 }
 
 /** Nombre largo del mes en curso, para el rótulo de la caja («agosto»). */
 function monthName(month: string): string {
   const [year, mm] = month.split('-');
-  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', { month: 'long' });
+  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', {
+    month: 'long',
+  });
 }
 
 /** Entero con signo explícito («+1», «−2», «0»): el neto de cartera se lee por su signo. */
@@ -136,7 +140,10 @@ function signed(value: number): string {
 
 /** Fecha corta de calendario («12 ago»). */
 function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 /**
@@ -735,7 +742,9 @@ function EngineCard({ data, t }: { data: BusinessDashboard; t: DashDict }) {
               className="inline-flex items-center gap-1 text-xs font-bold"
               // El color lo pone el DATO: sube verde, baja rojo. Con flecha al lado: el
               // color nunca carga solo con el significado.
-              style={{ color: isDown ? 'var(--color-danger)' : 'var(--color-success)' }}
+              style={{
+                color: isDown ? 'var(--color-danger)' : 'var(--color-success)',
+              }}
             >
               {isDown ? (
                 <TrendingDown size={13} aria-hidden />
@@ -992,7 +1001,10 @@ function OverdueCard({
         <p
           role="alert"
           className="rounded-[8px] px-2 py-1.5 text-xs"
-          style={{ background: 'var(--color-danger-soft)', color: 'var(--color-danger)' }}
+          style={{
+            background: 'var(--color-danger-soft)',
+            color: 'var(--color-danger)',
+          }}
         >
           {t.overdue_remind_error}
         </p>
@@ -1085,7 +1097,10 @@ function IssuesCard({
                 <span
                   aria-hidden
                   className="flex size-7 shrink-0 items-center justify-center rounded-full"
-                  style={{ background: 'var(--color-surface-inset)', color: tone }}
+                  style={{
+                    background: 'var(--color-surface-inset)',
+                    color: tone,
+                  }}
                 >
                   <AlertTriangle size={14} />
                 </span>

@@ -34,7 +34,9 @@ export function DashboardContainer() {
       );
       // El listado trae `remindedAtUtc`: se refresca para que un recargue posterior no
       // dependa del estado local.
-      void queryClient.invalidateQueries({ queryKey: BUSINESS_DASHBOARD_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: BUSINESS_DASHBOARD_QUERY_KEY,
+      });
     },
     onError: () => {
       // Un fallo de red NO puede tumbar la pantalla: es un estado, no una excepción.

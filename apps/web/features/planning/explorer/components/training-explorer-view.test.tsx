@@ -60,7 +60,14 @@ describe('TrainingExplorerView', () => {
       <TrainingExplorerView
         {...baseProps}
         items={
-          [{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never
+          [
+            {
+              id: 'season-1',
+              name: 'Temporada',
+              sport: 'running',
+              access_mode: 'owner',
+            },
+          ] as never
         }
         hasNextPage
         onLoadMore={onLoadMore}
@@ -76,7 +83,14 @@ describe('TrainingExplorerView', () => {
       <TrainingExplorerView
         {...baseProps}
         items={
-          [{ id: 'season-1', name: 'Temporada', sport: 'running', access_mode: 'owner' }] as never
+          [
+            {
+              id: 'season-1',
+              name: 'Temporada',
+              sport: 'running',
+              access_mode: 'owner',
+            },
+          ] as never
         }
         onOpen={onOpen}
       />,

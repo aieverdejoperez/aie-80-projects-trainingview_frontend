@@ -35,7 +35,10 @@ export const PlanificationReadSchema = z.discriminatedUnion('access_mode', [
 ]);
 export type PlanificationRead = z.infer<typeof PlanificationReadSchema>;
 export const PlanificationReadPageSchema = z
-  .object({ items: z.array(PlanificationReadSchema), next_cursor: z.string().nullable() })
+  .object({
+    items: z.array(PlanificationReadSchema),
+    next_cursor: z.string().nullable(),
+  })
   .strict();
 export type PlanificationReadPage = z.infer<typeof PlanificationReadPageSchema>;
 

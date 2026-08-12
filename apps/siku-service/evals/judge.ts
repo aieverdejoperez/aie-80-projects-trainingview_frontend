@@ -6,16 +6,16 @@
 // `judge_rubric` específica del caso. Los bloques se le enseñan en notación SIKU V5
 // (9× más densa que el JSON crudo — §10.2 del LEARNING_SPEC), nunca como JSON.
 
-import type OpenAI from 'openai';
-import { buildDailyUserMessage } from '@tv/siku/daily';
-import { selectModel } from '@tv/siku/router';
-import type { DailyRecommendation } from '@tv/siku/schemas';
-import { renderNotationPreview } from '@tv/siku/tools';
-import type { CaseOutcome, DailyGoldenCase, GoldenCase } from './types';
+import { buildDailyUserMessage } from "@tv/siku/daily";
+import { selectModel } from "@tv/siku/router";
+import type { DailyRecommendation } from "@tv/siku/schemas";
+import { renderNotationPreview } from "@tv/siku/tools";
+import type OpenAI from "openai";
+import type { CaseOutcome, DailyGoldenCase, GoldenCase } from "./types";
 
 export interface JudgeVerdict {
-  score: number; // 1..5
-  reason: string;
+	score: number; // 1..5
+	reason: string;
 }
 
 const JUDGE_SYSTEM_PROMPT = `Eres un juez experto en metodología de entrenamiento de natación.
@@ -28,61 +28,66 @@ metodológicamente peligrosa.
 Responde SOLO un JSON: {"score": <1-5>, "reason": "<una frase en español>"}.`;
 
 function lastUserText(kase: GoldenCase): string {
-  for (let i = kase.messages.length - 1; i >= 0; i--) {
-    const msg = kase.messages[i];
-    if (msg?.role !== 'user') continue;
-    if (typeof msg.content === 'string') return msg.content;
-    return msg.content
-      .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
-      .map((b) => b.text)
-      .join('\n');
-  }
-  return '';
+	for (let i = kase.messages.length - 1; i >= 0; i--) {
+		const msg = kase.messages[i];
+		if (msg?.role !== "user") continue;
+		if (typeof msg.content === "string") return msg.content;
+		return msg.content
+			.filter((b): b is { type: "text"; text: string } => b.type === "text")
+			.map((b) => b.text)
+			.join("\n");
+	}
+	return "";
 }
 
 /** Extrae el primer objeto JSON del texto del juez (tolera fences ```json ... ```). */
 function parseVerdict(raw: string): JudgeVerdict {
-  const match = raw.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error(`El juez no devolvió JSON: ${raw.slice(0, 200)}`);
-  const parsed = JSON.parse(match[0]) as { score?: unknown; reason?: unknown };
-  const score = Number(parsed.score);
-  if (!Number.isFinite(score) || score < 1 || score > 5) {
-    throw new Error(`Score del juez fuera de rango: ${String(parsed.score)}`);
-  }
-  return { score, reason: typeof parsed.reason === 'string' ? parsed.reason : '' };
+	const match = raw.match(/\{[\s\S]*\}/);
+	if (!match) throw new Error(`El juez no devolvió JSON: ${raw.slice(0, 200)}`);
+	const parsed = JSON.parse(match[0]) as { score?: unknown; reason?: unknown };
+	const score = Number(parsed.score);
+	if (!Number.isFinite(score) || score < 1 || score > 5) {
+		throw new Error(`Score del juez fuera de rango: ${String(parsed.score)}`);
+	}
+	return {
+		score,
+		reason: typeof parsed.reason === "string" ? parsed.reason : "",
+	};
 }
 
 export async function judgeCase(
-  geminiClient: OpenAI,
-  kase: GoldenCase,
-  outcome: CaseOutcome,
+	geminiClient: OpenAI,
+	kase: GoldenCase,
+	outcome: CaseOutcome,
 ): Promise<JudgeVerdict> {
-  // El juez es tarea T1 por diseño (§5.2) — mismo modelo haiku que el router de producto.
-  const { model } = selectModel('T1', kase.surface);
-  const notation = outcome.blocks ? renderNotationPreview(outcome.blocks) : '(sin bloques)';
+	// El juez es tarea T1 por diseño (§5.2) — mismo modelo haiku que el router de producto.
+	const { model } = selectModel("T1", kase.surface);
+	const notation = outcome.blocks
+		? renderNotationPreview(outcome.blocks)
+		: "(sin bloques)";
 
-  const response = await geminiClient.chat.completions.create({
-    model,
-    max_tokens: 300,
-    messages: [
-      {
-        role: 'system',
-        content: JUDGE_SYSTEM_PROMPT,
-      },
-      {
-        role: 'user',
-        content: [
-          `## Petición del atleta\n${lastUserText(kase)}`,
-          `## Rúbrica del caso\n${kase.judge_rubric}`,
-          `## Respuesta del asistente (texto)\n${outcome.text || '(sin texto)'}`,
-          `## Sesión propuesta (notación SIKU V5)\n${notation}`,
-        ].join('\n\n'),
-      },
-    ],
-  });
+	const response = await geminiClient.chat.completions.create({
+		model,
+		max_tokens: 300,
+		messages: [
+			{
+				role: "system",
+				content: JUDGE_SYSTEM_PROMPT,
+			},
+			{
+				role: "user",
+				content: [
+					`## Petición del atleta\n${lastUserText(kase)}`,
+					`## Rúbrica del caso\n${kase.judge_rubric}`,
+					`## Respuesta del asistente (texto)\n${outcome.text || "(sin texto)"}`,
+					`## Sesión propuesta (notación SIKU V5)\n${notation}`,
+				].join("\n\n"),
+			},
+		],
+	});
 
-  const text = response.choices[0]?.message.content ?? '';
-  return parseVerdict(text);
+	const text = response.choices[0]?.message.content ?? "";
+	return parseVerdict(text);
 }
 
 // ─── Judge S2 (daily recommender) ────────────────────────────────────────────
@@ -103,38 +108,38 @@ metodológicamente peligrosa.
 Responde SOLO un JSON: {"score": <1-5>, "reason": "<una frase en español>"}.`;
 
 export async function judgeDailyCase(
-  geminiClient: OpenAI,
-  kase: DailyGoldenCase,
-  recommendation: DailyRecommendation,
+	geminiClient: OpenAI,
+	kase: DailyGoldenCase,
+	recommendation: DailyRecommendation,
 ): Promise<JudgeVerdict> {
-  // Mismo modelo haiku (T1) que el juez S1 y que el propio recomendador diario.
-  const { model } = selectModel('T1', kase.surface);
+	// Mismo modelo haiku (T1) que el juez S1 y que el propio recomendador diario.
+	const { model } = selectModel("T1", kase.surface);
 
-  const response = await geminiClient.chat.completions.create({
-    model,
-    max_tokens: 300,
-    messages: [
-      {
-        role: 'system',
-        content: DAILY_JUDGE_SYSTEM_PROMPT,
-      },
-      {
-        role: 'user',
-        content: [
-          `## Contexto disponible (snapshot del atleta)\n${buildDailyUserMessage(kase.today, kase.athlete)}`,
-          `## Rúbrica del caso\n${kase.judge_rubric}`,
-          [
-            '## Recomendación del asistente',
-            `message: ${recommendation.message}`,
-            `basis: ${recommendation.basis}`,
-            `ctaApply: ${recommendation.ctaApply ?? '(null — descanso)'}`,
-            `ctaWhy: ${recommendation.ctaWhy}`,
-          ].join('\n'),
-        ].join('\n\n'),
-      },
-    ],
-  });
+	const response = await geminiClient.chat.completions.create({
+		model,
+		max_tokens: 300,
+		messages: [
+			{
+				role: "system",
+				content: DAILY_JUDGE_SYSTEM_PROMPT,
+			},
+			{
+				role: "user",
+				content: [
+					`## Contexto disponible (snapshot del atleta)\n${buildDailyUserMessage(kase.today, kase.athlete)}`,
+					`## Rúbrica del caso\n${kase.judge_rubric}`,
+					[
+						"## Recomendación del asistente",
+						`message: ${recommendation.message}`,
+						`basis: ${recommendation.basis}`,
+						`ctaApply: ${recommendation.ctaApply ?? "(null — descanso)"}`,
+						`ctaWhy: ${recommendation.ctaWhy}`,
+					].join("\n"),
+				].join("\n\n"),
+			},
+		],
+	});
 
-  const text = response.choices[0]?.message.content ?? '';
-  return parseVerdict(text);
+	const text = response.choices[0]?.message.content ?? "";
+	return parseVerdict(text);
 }

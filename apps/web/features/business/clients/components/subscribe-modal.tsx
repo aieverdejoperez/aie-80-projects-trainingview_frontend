@@ -263,7 +263,10 @@ export function SubscribeModal({
               value={method}
               eventId="business.clients.form.method"
               onChange={pickMethod}
-              options={METHODS.map((item) => ({ value: item, label: methodLabel(item, t) }))}
+              options={METHODS.map((item) => ({
+                value: item,
+                label: methodLabel(item, t),
+              }))}
             />
           </Field>
 

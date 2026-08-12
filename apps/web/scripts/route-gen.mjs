@@ -91,7 +91,7 @@ function flattenConfig(config) {
 function pathTemplate(segments) {
   // segments: ['auth', 'login', '2fa'] → '/auth/login/2fa'
   // params en formato :id se preservan para builders.
-  return '/' + segments.filter(Boolean).join('/');
+  return `/${segments.filter(Boolean).join('/')}`;
 }
 
 function buildersTree(config, flatPages) {
@@ -155,11 +155,11 @@ function buildersTree(config, flatPages) {
   lines.push('// META — locale config + lista path-keys para middleware/lint.');
   lines.push('// ---------------------------------------------------------------------------');
   lines.push('');
-  lines.push(`export const ROUTING_META = {`);
+  lines.push('export const ROUTING_META = {');
   lines.push(`  locales: ${JSON.stringify(config.locales)} as const,`);
   lines.push(`  defaultLocale: ${JSON.stringify(config.defaultLocale)} as const,`);
   lines.push(`  localePrefix: ${JSON.stringify(config.localePrefix)} as const,`);
-  lines.push(`} as const;`);
+  lines.push('} as const;');
   lines.push('');
 
   // Auth-protected paths (para middleware). requiresAuth puede venir a nivel
@@ -170,7 +170,7 @@ function buildersTree(config, flatPages) {
       return p.page.meta?.requiresAuth || p.moduleMeta?.requiresAuth;
     })
     .map((p) => pathTemplate(p.segments));
-  lines.push(`/** Paths que requieren cookie auth válida (consumido por middleware). */`);
+  lines.push('/** Paths que requieren cookie auth válida (consumido por middleware). */');
   lines.push(`export const PROTECTED_PATHS = ${JSON.stringify(protectedPaths)} as const;`);
   lines.push('');
 
@@ -178,7 +178,7 @@ function buildersTree(config, flatPages) {
   const adminPaths = flatPages
     .filter((p) => p.page.meta?.requiresRole)
     .map((p) => pathTemplate(p.segments));
-  lines.push(`/** Paths que requieren rol admin (consumido por middleware). */`);
+  lines.push('/** Paths que requieren rol admin (consumido por middleware). */');
   lines.push(`export const ADMIN_PATHS = ${JSON.stringify(adminPaths)} as const;`);
   lines.push('');
 
@@ -187,7 +187,7 @@ function buildersTree(config, flatPages) {
   const authPaths = flatPages
     .filter((p) => p.moduleMeta?.layout === 'auth')
     .map((p) => pathTemplate(p.segments));
-  lines.push(`/** Paths del cluster de auth (consumido por middleware). */`);
+  lines.push('/** Paths del cluster de auth (consumido por middleware). */');
   lines.push(`export const AUTH_PATHS = ${JSON.stringify(authPaths)} as const;`);
   lines.push('');
 
@@ -311,10 +311,10 @@ function main() {
   writeFileSync(OUT_JSON, jsonContent);
   writeFileSync(OUT_SITEMAP, sitemapContent);
 
-  console.log(`[route-gen] ✅ Generados:`);
-  console.log(`  - ${OUT_GEN.replace(REPO_ROOT + '/', '')}`);
-  console.log(`  - ${OUT_JSON.replace(REPO_ROOT + '/', '')}`);
-  console.log(`  - ${OUT_SITEMAP.replace(REPO_ROOT + '/', '')}`);
+  console.log('[route-gen] ✅ Generados:');
+  console.log(`  - ${OUT_GEN.replace(`${REPO_ROOT}/`, '')}`);
+  console.log(`  - ${OUT_JSON.replace(`${REPO_ROOT}/`, '')}`);
+  console.log(`  - ${OUT_SITEMAP.replace(`${REPO_ROOT}/`, '')}`);
   console.log(`  ${flatPages.length} rutas totales.`);
 }
 

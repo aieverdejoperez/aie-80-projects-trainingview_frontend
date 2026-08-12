@@ -100,7 +100,9 @@ function formatMoney(cents: number, currency: string): string {
 
 function monthLabel(month: string): string {
   const [year, mm] = month.split('-');
-  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', { month: 'short' });
+  return new Date(Number(year), Number(mm) - 1, 1).toLocaleDateString('es-ES', {
+    month: 'short',
+  });
 }
 
 /**
@@ -605,7 +607,10 @@ function ForecastCard({
               <span
                 aria-hidden
                 className="absolute inset-y-0 left-0 rounded-full"
-                style={{ width: `${Math.max(2, riskPct)}%`, background: 'var(--color-danger)' }}
+                style={{
+                  width: `${Math.max(2, riskPct)}%`,
+                  background: 'var(--color-danger)',
+                }}
               />
             </div>
           </>
@@ -635,7 +640,11 @@ function CollectionCard({
   t: ReportsDict;
 }) {
   const rows: { label: string; value: number; tone?: string; hint?: string }[] = [
-    { label: t.collection_collected, value: collection.collectedCents, tone: INK },
+    {
+      label: t.collection_collected,
+      value: collection.collectedCents,
+      tone: INK,
+    },
     { label: t.collection_outstanding, value: collection.outstandingCents },
     {
       label: t.collection_overdue,

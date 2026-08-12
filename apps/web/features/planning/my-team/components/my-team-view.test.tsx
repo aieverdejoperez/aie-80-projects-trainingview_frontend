@@ -44,7 +44,13 @@ const marta: TeamMember = {
       dueAtUtc: null,
       scope: seasonScope,
     },
-    { id: 'marta-plan', kind: 'needs_plan', count: null, dueAtUtc: null, scope: seasonScope },
+    {
+      id: 'marta-plan',
+      kind: 'needs_plan',
+      count: null,
+      dueAtUtc: null,
+      scope: seasonScope,
+    },
   ],
 };
 
@@ -160,7 +166,9 @@ describe('MyTeamView · el desplegable de trabajo por temporada', () => {
   it('cada miembro es un disparador cerrado que dice cuánto le queda', () => {
     render(<MyTeamView {...props()} />);
 
-    const marta = screen.getByRole('button', { name: 'Marta Ibáñez · 2 pendientes' });
+    const marta = screen.getByRole('button', {
+      name: 'Marta Ibáñez · 2 pendientes',
+    });
     expect(marta).toHaveAttribute('aria-expanded', 'false');
 
     // CONTROL del test: quien no tiene nada NO dice un número, dice "Al día". Si el
@@ -221,7 +229,9 @@ describe('MyTeamView · el desplegable de trabajo por temporada', () => {
     // Un control dentro de otro no es alcanzable con el tabulador ni anunciable por un
     // lector. Si alguien "simplificara" esto envolviendo la tarjeta en un <button>, este
     // test se pone rojo: los enlaces quedarían DENTRO del disparador.
-    const links = screen.getAllByRole('link', { name: /Mensaje|Ver calendario/ });
+    const links = screen.getAllByRole('link', {
+      name: /Mensaje|Ver calendario/,
+    });
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect(trigger).not.toContainElement(link);
 
@@ -258,7 +268,12 @@ describe('MyTeamView · el desplegable de trabajo por temporada', () => {
 
   it('sin temporada resuelta no afirma nada "de esta temporada"', () => {
     render(
-      <MyTeamView {...props({ season: null, expandedIds: new Set(['tm-assistant-guillem']) })} />,
+      <MyTeamView
+        {...props({
+          season: null,
+          expandedIds: new Set(['tm-assistant-guillem']),
+        })}
+      />,
     );
     expect(screen.getByText('Lo que le toca ahora')).toBeVisible();
     expect(screen.queryByText(/Lo que le toca en /)).not.toBeInTheDocument();

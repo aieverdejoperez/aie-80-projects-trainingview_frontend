@@ -1232,7 +1232,7 @@ function TranslationCard({
         </div>
 
         <div className="grid gap-3 lg:grid-cols-[160px_minmax(0,1fr)]">
-          <FieldLabel id={`${idPrefix}-locale-${index}`} label="Locale" helper="BCP-47 / Culture">
+          <FieldLabel id={`${idPrefix}-locale-${index}`} label="Locale" helper="ISO 639-1: es, en">
             <input
               id={`${idPrefix}-locale-${index}`}
               type="text"
@@ -1240,7 +1240,7 @@ function TranslationCard({
               ref={registerFieldRef(`translation-locale-${index}`)}
               onChange={(event) => onChange(index, { locale: event.target.value })}
               className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[12.5px] outline-none transition-colors focus-visible:border-[color:var(--color-primary)]"
-              placeholder="es-ES"
+              placeholder="es"
             />
           </FieldLabel>
           <FieldLabel

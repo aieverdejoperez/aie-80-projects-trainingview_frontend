@@ -17,5 +17,15 @@ export {
   reportQueryFailure,
   resetGlobalErrorReporting,
 } from './global-error-reporting';
-export type { ClientErrorReport, ErrorApp, ErrorMethod, ErrorScope } from './client-error-payload';
-export { redact, sanitizeMessage, sanitizeRoute, sanitizeStack } from './redact';
+export type {
+  ClientErrorReport,
+  ErrorApp,
+  ErrorMethod,
+  ErrorScope,
+} from './client-error-payload';
+export {
+  redact,
+  sanitizeMessage,
+  sanitizeRoute,
+  sanitizeStack,
+} from './redact';

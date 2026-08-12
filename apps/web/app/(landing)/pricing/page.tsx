@@ -63,7 +63,7 @@ export default function PricingPage() {
           isHealthSingle ? 'CMP-R001.C013-PCardsSingle' : 'CMP-R001.C002-PricingCardsGrid'
         }
       >
-        <div className={`flex w-full max-w-[1280px] flex-wrap items-stretch justify-center gap-6`}>
+        <div className={'flex w-full max-w-[1280px] flex-wrap items-stretch justify-center gap-6'}>
           {plans.map((p) => (
             <PricingCard
               key={p.slug}

@@ -13,7 +13,7 @@
 //     notes?, status. Los opcionales se OMITEN cuando no tienen valor (JsonIgnore
 //     WhenWritingNull propiedad a propiedad): por eso aquí son `.optional()` y JAMÁS
 //     `.nullable()` — un null serializado es un bug del backend y debe tumbar el parse.
-//   status es siempre "completed": eco de la derivación (session_result_id is not null)
+//   status es siempre "finished": eco de la derivación (session_result_id is not null)
 //     para que el FE actualice sin refetch completo.
 //
 // Errores (sobre {errorCode, errorMessage}, switch explícito en el endpoint):
@@ -58,7 +58,7 @@ export const ActivityResultViewSchema = z
     distanceM: z.number().int().min(0).optional(),
     notes: z.string().max(2000).optional(),
     /** Eco de la derivación: siempre completed. */
-    status: z.literal('completed'),
+    status: z.literal('finished'),
   })
   .strict();
 export type ActivityResultView = z.infer<typeof ActivityResultViewSchema>;

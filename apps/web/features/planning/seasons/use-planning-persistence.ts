@@ -210,7 +210,10 @@ export function usePlanningPersistence(): PlanningPersistence {
       );
       if (sessionsWithoutDiscipline.length > 0) {
         if (!options?.isAutoSave) {
-          setBlocker({ kind: 'missing-discipline', sessions: sessionsWithoutDiscipline });
+          setBlocker({
+            kind: 'missing-discipline',
+            sessions: sessionsWithoutDiscipline,
+          });
         }
         return; // El autoguardado calla: no interrumpe a quien está escribiendo.
       }

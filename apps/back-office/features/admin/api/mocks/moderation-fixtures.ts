@@ -296,7 +296,7 @@ export const MOCK_MODERATION_QUEUE: ModerationItem[] = [
       severity: sev,
       reportCount: (i % 3) + 1,
       reportedReasons: REASONS_DICT[ct]
-        ? [REASONS_DICT[ct]![i % REASONS_DICT[ct]!.length]!]
+        ? [REASONS_DICT[ct]?.[i % REASONS_DICT[ct]?.length]!]
         : ['offensive'],
       createdAt: new Date(NOW - (i + 1) * 3600_000).toISOString(),
       slaSecondsRemaining: (48 - i * 2) * 3600,

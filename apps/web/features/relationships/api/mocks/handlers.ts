@@ -14,7 +14,11 @@ const USERS = new Set([
 let relations = fixture.map((item) => ({ ...item }));
 export const normalizedPair = (left: string, right: string) => [left, right].sort().join(':');
 export const hasLiveRelation = (
-  items: Array<{ requesterUserId: string; recipientUserId: string; status: string }>,
+  items: Array<{
+    requesterUserId: string;
+    recipientUserId: string;
+    status: string;
+  }>,
   left: string,
   right: string,
 ) =>
@@ -77,13 +81,19 @@ function decide(id: string, status: 'active' | 'rejected') {
   const relation = relations.find((item) => item.id === id);
   if (!relation || relation.recipientUserId !== CURRENT_USER_ID)
     return HttpResponse.json(
-      { errorCode: 'relation_not_found', errorMessage: 'La relación no existe.' },
+      {
+        errorCode: 'relation_not_found',
+        errorMessage: 'La relación no existe.',
+      },
       { status: 404 },
     );
   if (relation.status === status) return HttpResponse.json(relation);
   if (relation.status !== 'pending')
     return HttpResponse.json(
-      { errorCode: 'invalid_transition', errorMessage: 'La solicitud ya no está pendiente.' },
+      {
+        errorCode: 'invalid_transition',
+        errorMessage: 'La solicitud ya no está pendiente.',
+      },
       { status: 409 },
     );
   relation.status = status;

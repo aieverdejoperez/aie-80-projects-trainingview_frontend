@@ -8,7 +8,9 @@ const onClose = vi.fn();
 vi.mock('@/lib/i18n/navigation', () => ({
   useLocalizedRouter: () => ({ push: (href: string) => push(`/es${href}`) }),
 }));
-vi.mock('@/features/auth', () => ({ useLogoutMutation: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/features/auth', () => ({
+  useLogoutMutation: () => ({ mutateAsync: vi.fn() }),
+}));
 vi.mock('@/lib/auth/store', () => ({
   useAuthStore: (selector: (state: { logout: () => void }) => unknown) =>
     selector({ logout: vi.fn() }),

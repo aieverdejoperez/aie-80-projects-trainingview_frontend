@@ -61,8 +61,8 @@ describe('batch queue + flush', () => {
 
       expect(received).toHaveLength(1);
       expect(received[0]).toHaveLength(2);
-      expect(received[0]![0]!.id).toBe('a');
-      expect(received[0]![1]!.id).toBe('b');
+      expect(received[0]?.[0]?.id).toBe('a');
+      expect(received[0]?.[1]?.id).toBe('b');
     });
 
     it('flush() no llama al adapter cuando la cola esta vacia', () => {
@@ -114,7 +114,7 @@ describe('batch queue + flush', () => {
 
       // Las tres llegan en un unico batch porque comparten el mismo timer.
       expect(adapter).toHaveBeenCalledTimes(1);
-      expect(adapter.mock.calls[0]![0]).toHaveLength(3);
+      expect(adapter.mock.calls[0]?.[0]).toHaveLength(3);
     });
   });
 
@@ -129,7 +129,7 @@ describe('batch queue + flush', () => {
 
       // No avanzamos el timer; el flush debe haberse disparado al llegar al cap.
       expect(adapter).toHaveBeenCalledOnce();
-      expect(adapter.mock.calls[0]![0]).toHaveLength(200);
+      expect(adapter.mock.calls[0]?.[0]).toHaveLength(200);
     });
   });
 
@@ -144,7 +144,7 @@ describe('batch queue + flush', () => {
       window.dispatchEvent(new Event('pagehide'));
 
       expect(adapter).toHaveBeenCalledOnce();
-      expect(adapter.mock.calls[0]![0]).toHaveLength(1);
+      expect(adapter.mock.calls[0]?.[0]).toHaveLength(1);
     });
 
     it('flushea cuando document.visibilityState pasa a "hidden"', () => {

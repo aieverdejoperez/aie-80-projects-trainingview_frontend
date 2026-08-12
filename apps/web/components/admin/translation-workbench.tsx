@@ -415,7 +415,6 @@ export function TranslationWorkbench({
                   onChange={(event) => setEditing({ ...editing, value: event.target.value })}
                   className="min-h-[120px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-primary)]"
                   placeholder="Escribe la traducción…"
-                  autoFocus
                 />
               </div>
             </div>

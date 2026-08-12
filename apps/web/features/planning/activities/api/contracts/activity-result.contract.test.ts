@@ -17,7 +17,7 @@ function makeMinimalView() {
   return {
     activityId: UUID,
     recordedAtUtc: '2026-07-26T07:30:00Z',
-    status: 'completed',
+    status: 'finished',
   };
 }
 
@@ -93,7 +93,10 @@ describe('contrato activity-result · view (respuesta 201)', () => {
     expect(() => ActivityResultViewSchema.parse({ ...makeMinimalView(), rpe: null })).toThrow();
     expect(() => ActivityResultViewSchema.parse({ ...makeMinimalView(), notes: null })).toThrow();
     expect(() =>
-      ActivityResultViewSchema.parse({ ...makeMinimalView(), durationMin: null }),
+      ActivityResultViewSchema.parse({
+        ...makeMinimalView(),
+        durationMin: null,
+      }),
     ).toThrow();
     expect(() =>
       ActivityResultViewSchema.parse({ ...makeMinimalView(), distanceM: null }),
@@ -103,13 +106,19 @@ describe('contrato activity-result · view (respuesta 201)', () => {
   // ─── status es el eco de la derivación: siempre completed ──────────────────
   it('rechaza un status distinto de completed', () => {
     expect(() =>
-      ActivityResultViewSchema.parse({ ...makeMinimalView(), status: 'planned' }),
+      ActivityResultViewSchema.parse({
+        ...makeMinimalView(),
+        status: 'planned',
+      }),
     ).toThrow();
   });
 
   it('rechaza un activityId que no sea uuid', () => {
     expect(() =>
-      ActivityResultViewSchema.parse({ ...makeMinimalView(), activityId: 'sess_abc' }),
+      ActivityResultViewSchema.parse({
+        ...makeMinimalView(),
+        activityId: 'sess_abc',
+      }),
     ).toThrow();
   });
 });

@@ -40,7 +40,7 @@ export default function MetricsTabPage() {
       metrics.reload();
       if (!pathname.endsWith('/pro')) {
         const base = pathname.split('/sports-catalog')[0];
-        router.push(base + '/sports-catalog/pro');
+        router.push(`${base}/sports-catalog/pro`);
       }
     } catch (err) {
       logError('sports-catalog-metrics-delete', err);

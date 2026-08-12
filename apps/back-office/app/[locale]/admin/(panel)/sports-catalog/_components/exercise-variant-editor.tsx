@@ -278,7 +278,11 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
     : factors.rows;
 
   const groupedFactors = useMemo(() => {
-    const groups: { id: string; label: string; options: typeof factors.rows }[] = [];
+    const groups: {
+      id: string;
+      label: string;
+      options: typeof factors.rows;
+    }[] = [];
     const categoryMap = new Map<string, typeof factors.rows>();
     const ungrouped: typeof factors.rows = [];
 
@@ -298,7 +302,11 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
     }
 
     if (ungrouped.length > 0) {
-      groups.push({ id: 'ungrouped', label: 'Sin categoría', options: ungrouped });
+      groups.push({
+        id: 'ungrouped',
+        label: 'Sin categoría',
+        options: ungrouped,
+      });
     }
     groups.forEach((g) => {
       g.options.sort((a, b) => {
@@ -578,7 +586,10 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                         requiredFactorIds: [...item.requiredFactorIds],
                         requiredFactors: item.requiredFactors
                           ? JSON.parse(JSON.stringify(item.requiredFactors))
-                          : item.requiredFactorIds.map((id) => ({ id, metadata: {} })),
+                          : item.requiredFactorIds.map((id) => ({
+                              id,
+                              metadata: {},
+                            })),
                         disciplineIds: [...item.disciplineIds],
                       });
                       setFactorFilter('');
@@ -605,7 +616,10 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                           requiredFactorIds: [...item.requiredFactorIds],
                           requiredFactors: item.requiredFactors
                             ? JSON.parse(JSON.stringify(item.requiredFactors))
-                            : item.requiredFactorIds.map((id) => ({ id, metadata: {} })),
+                            : item.requiredFactorIds.map((id) => ({
+                                id,
+                                metadata: {},
+                              })),
                           disciplineIds: [...item.disciplineIds],
                         });
                         setFactorFilter('');
@@ -829,7 +843,10 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                                             checked &&
                                             !newFactors.some((f) => f.id === factor.id)
                                           ) {
-                                            newFactors.push({ id: factor.id, metadata: {} });
+                                            newFactors.push({
+                                              id: factor.id,
+                                              metadata: {},
+                                            });
                                           } else if (!checked) {
                                             newFactors = newFactors.filter(
                                               (f) => f.id !== factor.id,
@@ -858,12 +875,18 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                                               if (f.id === factor.id) {
                                                 return {
                                                   ...f,
-                                                  metadata: { ...f.metadata, role: val },
+                                                  metadata: {
+                                                    ...f.metadata,
+                                                    role: val,
+                                                  },
                                                 };
                                               }
                                               return f;
                                             });
-                                            return { ...curr, requiredFactors: nf };
+                                            return {
+                                              ...curr,
+                                              requiredFactors: nf,
+                                            };
                                           });
                                         }}
                                       >
@@ -884,12 +907,18 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
                                               if (f.id === factor.id) {
                                                 return {
                                                   ...f,
-                                                  metadata: { ...f.metadata, contraction: val },
+                                                  metadata: {
+                                                    ...f.metadata,
+                                                    contraction: val,
+                                                  },
                                                 };
                                               }
                                               return f;
                                             });
-                                            return { ...curr, requiredFactors: nf };
+                                            return {
+                                              ...curr,
+                                              requiredFactors: nf,
+                                            };
                                           });
                                         }}
                                       >

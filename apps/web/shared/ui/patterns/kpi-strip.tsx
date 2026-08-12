@@ -135,7 +135,9 @@ function KpiCell({ item, first }: { item: KpiItem; first: boolean }) {
             >
               <div
                 className="h-full rounded-full bg-[color:var(--color-primary)]"
-                style={{ width: `${Math.max(0, Math.min(100, item.progressPct))}%` }}
+                style={{
+                  width: `${Math.max(0, Math.min(100, item.progressPct))}%`,
+                }}
               />
             </div>
           )}

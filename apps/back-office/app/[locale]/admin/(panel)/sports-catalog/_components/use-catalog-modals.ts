@@ -1,4 +1,8 @@
-import type { Discipline, Exercise } from '@/features/admin/api/contracts/sports-catalog.contract';
+import type {
+  Discipline,
+  Exercise,
+  IntensityProfile,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
 import { useCallback, useState } from 'react';
 import type { CatalogEntity, CatalogRow } from './catalog-context';
 
@@ -19,8 +23,8 @@ export interface CatalogIntensityMetricsModalState {
 }
 
 export interface CatalogIntensityZonesModalState {
-  target: Discipline | Exercise | null;
-  type: 'discipline' | 'exercise' | null;
+  target: Discipline | Exercise | IntensityProfile | null;
+  type: 'discipline' | 'exercise' | 'intensityProfile' | null;
 }
 
 export function useCatalogModals() {
@@ -64,7 +68,10 @@ export function useCatalogModals() {
   }, []);
 
   const openIntensityZones = useCallback(
-    (target: Discipline | Exercise, type: 'discipline' | 'exercise') => {
+    (
+      target: Discipline | Exercise | IntensityProfile,
+      type: 'discipline' | 'exercise' | 'intensityProfile',
+    ) => {
       setModal({ entity: null, editing: null });
       setTranslationModal({ entity: null, row: null });
       setIntensityMetricsModal({ discipline: null });

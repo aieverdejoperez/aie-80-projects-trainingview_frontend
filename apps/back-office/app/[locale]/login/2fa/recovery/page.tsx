@@ -31,12 +31,7 @@ function AdminTwoFactorRecoveryContent() {
   const sessionLogin = useAdminSessionStore((state) => state.login);
   const setRole = useAdminPermissionStore((state) => state.setRole);
 
-  const backHref =
-    ADMIN_ROUTES.login.twoFa() +
-    '?challenge=' +
-    encodeURIComponent(challenge) +
-    '&continue=' +
-    encodeURIComponent(continueTo);
+  const backHref = `${ADMIN_ROUTES.login.twoFa()}?challenge=${encodeURIComponent(challenge)}&continue=${encodeURIComponent(continueTo)}`;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

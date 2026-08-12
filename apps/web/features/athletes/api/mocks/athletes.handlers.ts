@@ -28,9 +28,18 @@ const GROUP_DETAILS: Record<string, { description: string; volumeUnit: string }>
     description: 'Salidas de grupo martes y jueves, tirada larga el domingo.',
     volumeUnit: 'km',
   },
-  'grp-ciclismo-btt': { description: 'Rutas de montaña los fines de semana.', volumeUnit: 'km' },
-  'grp-trail-pirineos': { description: 'Desnivel y técnica de bajada.', volumeUnit: 'km' },
-  'grp-fuerza': { description: 'Fuerza aplicada al deporte de resistencia.', volumeUnit: 'min' },
+  'grp-ciclismo-btt': {
+    description: 'Rutas de montaña los fines de semana.',
+    volumeUnit: 'km',
+  },
+  'grp-trail-pirineos': {
+    description: 'Desnivel y técnica de bajada.',
+    volumeUnit: 'km',
+  },
+  'grp-fuerza': {
+    description: 'Fuerza aplicada al deporte de resistencia.',
+    volumeUnit: 'min',
+  },
 };
 
 /**
@@ -312,7 +321,10 @@ function groupDetail(groupId: string) {
 export const athletesHandlers = [
   // GET athletes → { athletes, stats }
   http.get(`${API}/athletes`, () =>
-    HttpResponse.json({ athletes: athletesFx.athletes.map(summaryOf), stats: athletesFx.stats }),
+    HttpResponse.json({
+      athletes: athletesFx.athletes.map(summaryOf),
+      stats: athletesFx.stats,
+    }),
   ),
 
   // GET athletes/groups → { groups, totalMembers }

@@ -18,12 +18,12 @@ let seq = 0;
 
 /** Lista de temporadas creadas en esta sesión (vacía al arrancar). */
 export function listSeasons(): StoredSeason[] {
-  return createdSeasons;
+	return createdSeasons;
 }
 
 /** Busca una temporada creada por id (para el detalle). */
 export function findSeason(id: string): StoredSeason | undefined {
-  return createdSeasons.find((s) => s.id === id);
+	return createdSeasons.find((s) => s.id === id);
 }
 
 /**
@@ -32,13 +32,13 @@ export function findSeason(id: string): StoredSeason | undefined {
  * con PlanningSchema; el listado descarta los campos extra vía `.pick`).
  */
 export function addSeason(body: Record<string, unknown>): StoredSeason {
-  seq += 1;
-  const season: StoredSeason = {
-    ...body,
-    id: `planning_mock_${seq}`,
-    macrocycles: [],
-    updated_at: new Date().toISOString(),
-  };
-  createdSeasons.push(season);
-  return season;
+	seq += 1;
+	const season: StoredSeason = {
+		...body,
+		id: `planning_mock_${seq}`,
+		macrocycles: [],
+		updated_at: new Date().toISOString(),
+	};
+	createdSeasons.push(season);
+	return season;
 }

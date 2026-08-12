@@ -255,7 +255,9 @@ export const userProfileHandlers = [
     const zones = zonesState[sportProfileId];
     if (!zones) return profileNotFound();
 
-    const body = (await request.json().catch(() => null)) as { rows?: unknown[] } | null;
+    const body = (await request.json().catch(() => null)) as {
+      rows?: unknown[];
+    } | null;
     const rows = Array.isArray(body?.rows) ? (body.rows as Partial<MockZone>[]) : null;
     if (!rows || rows.length === 0) {
       return badRequest('zones_batch_empty', 'No hay filas que guardar.');

@@ -194,22 +194,38 @@ describe('panel de zonas de intensidad (rediseño 19742:38)', () => {
     });
 
     // Editar dos celdas de métricas distintas de la misma fila.
-    await user.click(screen.getByRole('button', { name: /Editar rango · Factor de carga · Z1A/ }));
-    const loadUpper = screen.getByRole('textbox', { name: /Hasta · Factor de carga · Z1A/ });
+    await user.click(
+      screen.getByRole('button', {
+        name: /Editar rango · Factor de carga · Z1A/,
+      }),
+    );
+    const loadUpper = screen.getByRole('textbox', {
+      name: /Hasta · Factor de carga · Z1A/,
+    });
     await user.clear(loadUpper);
     // Valores que NO se pisan con Z1B (20–30 y 113–124): el pie prioriza el aviso de
     // solape sobre el «Sin guardar», y aquí lo que se comprueba es el guardado.
     await user.type(loadUpper, '19');
-    await user.click(screen.getByRole('button', { name: /Aplicar rango · Factor de carga · Z1A/ }));
+    await user.click(
+      screen.getByRole('button', {
+        name: /Aplicar rango · Factor de carga · Z1A/,
+      }),
+    );
 
     await user.click(
-      screen.getByRole('button', { name: /Editar rango · Frecuencia cardiaca · Z1A/ }),
+      screen.getByRole('button', {
+        name: /Editar rango · Frecuencia cardiaca · Z1A/,
+      }),
     );
-    const hrUpper = screen.getByRole('textbox', { name: /Hasta · Frecuencia cardiaca · Z1A/ });
+    const hrUpper = screen.getByRole('textbox', {
+      name: /Hasta · Frecuencia cardiaca · Z1A/,
+    });
     await user.clear(hrUpper);
     await user.type(hrUpper, '112');
     await user.click(
-      screen.getByRole('button', { name: /Aplicar rango · Frecuencia cardiaca · Z1A/ }),
+      screen.getByRole('button', {
+        name: /Aplicar rango · Frecuencia cardiaca · Z1A/,
+      }),
     );
 
     // Aceptado en local: la celda ya muestra el nuevo rango y el pie avisa.
@@ -249,11 +265,15 @@ describe('panel de zonas de intensidad (rediseño 19742:38)', () => {
       name: /Editar rango · Frecuencia cardiaca · Z3/,
     });
     await user.click(editCell);
-    const upper = screen.getByRole('textbox', { name: /Hasta · Frecuencia cardiaca · Z3/ });
+    const upper = screen.getByRole('textbox', {
+      name: /Hasta · Frecuencia cardiaca · Z3/,
+    });
     await user.clear(upper);
     await user.type(upper, '151');
     await user.click(
-      screen.getByRole('button', { name: /Aplicar rango · Frecuencia cardiaca · Z3/ }),
+      screen.getByRole('button', {
+        name: /Aplicar rango · Frecuencia cardiaca · Z3/,
+      }),
     );
     await user.click(screen.getByRole('button', { name: 'Guardar zonas' }));
 

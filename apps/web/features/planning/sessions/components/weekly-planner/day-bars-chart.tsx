@@ -45,7 +45,10 @@ export function DayBarsChart({
       {/* Bars */}
       <div className="flex items-end gap-2.5 h-[44px]">
         {WEEKDAY_SHORT.map((label, i) => {
-          const { tss: dayTss, sessionCount } = perDay[i] ?? { tss: 0, sessionCount: 0 };
+          const { tss: dayTss, sessionCount } = perDay[i] ?? {
+            tss: 0,
+            sessionCount: 0,
+          };
           const hasLoad = dayTss > 0 && weekMaxTss > 0;
           const hasContent = hasLoad || sessionCount > 0;
           const h = hasLoad

@@ -88,7 +88,7 @@ export function resolveSeasonIdFromSlug(
     const suffix = idSuffix(p.id);
     return s === suffix || s.endsWith(`-${suffix}`);
   });
-  return candidates.length === 1 ? candidates[0]!.id : null;
+  return candidates.length === 1 ? (candidates[0]?.id ?? null) : null;
 }
 
 /** Interpola el slug en un template de ROUTES que contiene `[seasonSlug]`. */

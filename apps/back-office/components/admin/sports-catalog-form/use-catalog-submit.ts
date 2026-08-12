@@ -80,7 +80,12 @@ export async function submitCatalogForm({
   metricIds: string[];
 }) {
   if (entity === 'sport') {
-    const input = CreateSportRequestSchema.parse({ name, code, colorHex, type });
+    const input = CreateSportRequestSchema.parse({
+      name,
+      code,
+      colorHex,
+      type,
+    });
     if (editing) {
       await updateSport({
         ...input,

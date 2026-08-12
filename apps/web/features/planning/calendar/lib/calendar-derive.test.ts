@@ -71,15 +71,25 @@ describe('eventDateISO', () => {
 
 describe('eventStartInstant', () => {
   it('ancla a las 00:00Z del día un evento sin programar, para que siga siendo pintable', () => {
-    const event = makeEvent({ scheduled: false, startAtUtc: null, date: '2026-07-09' });
+    const event = makeEvent({
+      scheduled: false,
+      startAtUtc: null,
+      date: '2026-07-09',
+    });
     expect(eventStartInstant(event)).toBe('2026-07-09T00:00:00Z');
   });
 });
 
 describe('groupEventsByDay', () => {
   it('agrupa por día y ordena por hora de inicio dentro del día', () => {
-    const tarde = makeEvent({ eventId: 'a', startAtUtc: '2026-07-06T18:00:00+00:00' });
-    const manana = makeEvent({ eventId: 'b', startAtUtc: '2026-07-06T07:00:00+00:00' });
+    const tarde = makeEvent({
+      eventId: 'a',
+      startAtUtc: '2026-07-06T18:00:00+00:00',
+    });
+    const manana = makeEvent({
+      eventId: 'b',
+      startAtUtc: '2026-07-06T07:00:00+00:00',
+    });
     const otroDia = makeEvent({ eventId: 'c', date: '2026-07-07' });
 
     const byDay = groupEventsByDay([tarde, manana, otroDia]);
@@ -89,7 +99,12 @@ describe('groupEventsByDay', () => {
   });
 
   it('descarta los eventos que no se pueden situar en ningún día', () => {
-    const huerfano = makeEvent({ eventId: 'x', date: null, startAtUtc: null, scheduled: false });
+    const huerfano = makeEvent({
+      eventId: 'x',
+      date: null,
+      startAtUtc: null,
+      scheduled: false,
+    });
     expect(groupEventsByDay([huerfano]).size).toBe(0);
   });
 });
@@ -142,10 +157,23 @@ describe('toChipStatus', () => {
 
 describe('buildDayDetail', () => {
   const byDay = groupEventsByDay([
-    makeEvent({ eventId: 'a', durationMin: 60, startAtUtc: '2026-07-06T07:00:00+00:00' }),
-    makeEvent({ eventId: 'b', durationMin: 90, startAtUtc: '2026-07-06T18:30:00+00:00' }),
+    makeEvent({
+      eventId: 'a',
+      durationMin: 60,
+      startAtUtc: '2026-07-06T07:00:00+00:00',
+    }),
+    makeEvent({
+      eventId: 'b',
+      durationMin: 90,
+      startAtUtc: '2026-07-06T18:30:00+00:00',
+    }),
     // Mismo lunes-domingo: alimenta el resumen de semana.
-    makeEvent({ eventId: 'c', durationMin: 30, date: '2026-07-08', startAtUtc: null }),
+    makeEvent({
+      eventId: 'c',
+      durationMin: 30,
+      date: '2026-07-08',
+      startAtUtc: null,
+    }),
   ]);
 
   it('suma el volumen del día y clasifica la carga por ese volumen', () => {

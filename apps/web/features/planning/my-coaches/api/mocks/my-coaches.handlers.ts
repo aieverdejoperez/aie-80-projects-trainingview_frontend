@@ -55,10 +55,16 @@ function inDays(days: number): string {
  */
 type GrantFx = {
   id: string;
-  target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+  target: {
+    kind: 'coaching' | 'season';
+    seasonId: string | null;
+    seasonName: string | null;
+  };
   access: CoachAccess;
 };
-type CoachFx = Omit<(typeof myCoachesFx)['coaches'][number], 'grants'> & { grants: GrantFx[] };
+type CoachFx = Omit<(typeof myCoachesFx)['coaches'][number], 'grants'> & {
+  grants: GrantFx[];
+};
 /** Una entrada del registro de actividad, tal y como la guarda el fixture. */
 type PersonActivityFx = {
   entries: Array<{ atUtc: string } & Record<string, unknown>>;
@@ -74,7 +80,11 @@ const state = {
   // recargas del mock.
   coaches: myCoachesFx.coaches.map((c) => ({
     ...c,
-    grants: c.grants.map((g) => ({ ...g, target: { ...g.target }, access: { ...g.access } })),
+    grants: c.grants.map((g) => ({
+      ...g,
+      target: { ...g.target },
+      access: { ...g.access },
+    })),
   })) as CoachFx[],
   requests: myCoachesFx.requests.map((r) => ({ ...r })) as RequestFx[],
 };
@@ -93,7 +103,10 @@ export const myCoachesHandlers = [
   http.get(`${API}/planning/my-coaches`, () =>
     HttpResponse.json({
       coaches: state.coaches.map(serializeCoach),
-      requests: state.requests.map((r) => ({ ...r, createdAtUtc: fresh(r.createdAtUtc) })),
+      requests: state.requests.map((r) => ({
+        ...r,
+        createdAtUtc: fresh(r.createdAtUtc),
+      })),
     }),
   ),
 
@@ -137,7 +150,11 @@ export const myCoachesHandlers = [
       grants: [
         {
           id: `grant-invited-${state.coaches.length + 1}`,
-          target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
+          target: body.target ?? {
+            kind: 'coaching',
+            seasonId: null,
+            seasonName: null,
+          },
           access: body.access,
         },
       ],
@@ -227,7 +244,11 @@ export const myCoachesHandlers = [
     const coach = state.coaches.find((c) => c.id === params.coachId);
     if (!coach) return new HttpResponse(null, { status: 404 });
     const body = (await request.json()) as {
-      target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+      target: {
+        kind: 'coaching' | 'season';
+        seasonId: string | null;
+        seasonName: string | null;
+      };
       access: CoachAccess;
     };
     const yaTiene = coach.grants.some((g) =>

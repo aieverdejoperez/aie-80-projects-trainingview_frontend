@@ -136,7 +136,11 @@ describe('business/clients · handlers MSW (spec ejecutable del backend)', () =>
 
     it('request: un correo con forma inválida lanza antes de salir a la red', () => {
       expect(() =>
-        api.CreateClientRequestSchema.parse({ name: 'X', email: 'no-es-correo', invite: true }),
+        api.CreateClientRequestSchema.parse({
+          name: 'X',
+          email: 'no-es-correo',
+          invite: true,
+        }),
       ).toThrow();
     });
 

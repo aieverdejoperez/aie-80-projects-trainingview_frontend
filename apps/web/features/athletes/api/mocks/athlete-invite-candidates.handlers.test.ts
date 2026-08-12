@@ -203,8 +203,12 @@ describe('mock buscador de invitables · GET athletes/invitations/candidates', (
    * frases distintas en pantalla y no pueden compartir respuesta.
    */
   it('una consulta más corta que el mínimo es un 400 tipado, no una lista vacía', async () => {
-    await expect(buscar('l')).rejects.toMatchObject({ code: 'query_too_short' });
-    await expect(buscar('  ')).rejects.toMatchObject({ code: 'query_too_short' });
+    await expect(buscar('l')).rejects.toMatchObject({
+      code: 'query_too_short',
+    });
+    await expect(buscar('  ')).rejects.toMatchObject({
+      code: 'query_too_short',
+    });
     // Y el mínimo del mock es EXACTAMENTE el que declara el contrato.
     expect(contract.MIN_QUERY_LENGTH).toBe(2);
     await expect(buscar('lu')).resolves.toBeDefined();

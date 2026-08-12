@@ -87,7 +87,7 @@ export function TopNav({
   const seasonSlug = buildSeasonSlug(activeSeason);
   const resolveNavRoute = (route: string): string => {
     if (!route.includes(SEASON_SLUG_TOKEN)) return route;
-    if (!mounted || !seasonSlug) return route.replace('/' + SEASON_SLUG_TOKEN, '');
+    if (!mounted || !seasonSlug) return route.replace(`/${SEASON_SLUG_TOKEN}`, '');
     return withSeasonSlug(route, seasonSlug);
   };
 
@@ -523,11 +523,11 @@ function SeasonSelector({ userId }: { userId: string | null }) {
             </Link>
           </nav>
           <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
-          <ul role="listbox" aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
+          <ul aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
             {seasons.map((p) => {
               const isActive = p.id === activeId;
               return (
-                <li key={p.id} role="option" aria-selected={isActive}>
+                <li key={p.id} aria-selected={isActive}>
                   <div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
                     <button
                       type="button"

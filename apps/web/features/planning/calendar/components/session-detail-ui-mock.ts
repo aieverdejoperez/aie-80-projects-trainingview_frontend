@@ -37,7 +37,11 @@ export function useSessionDetail(sessionId: string | null) {
                 : `${totalDurationMin}m`,
             intensityLevel: 3,
             intensityLabel: 'Moderado',
-            status: session.status === 'completed' ? 'completed' : 'scheduled',
+            // `session` viene del contrato real de Carles (SessionStatus:
+            // 'planned'|'assigned'|'scheduled'|'finished'|'skipped'); 'completed' es NUESTRO
+            // vocabulario de vista y nunca llega del backend, así que comparar contra él no
+            // podía ser cierto jamás. Es 'finished' lo que hay que reconocer.
+            status: session.status === 'finished' ? 'completed' : 'scheduled',
             description: null,
             zones: [],
             metrics: {},

@@ -1,40 +1,40 @@
 ﻿{
-  "version": 1,
-  "_note": "Archivo IMPERATIVO. Las `directives` son reglas vinculantes para cualquier asistente IA o ingeniero que toque este frontend: se leen y se cumplen ANTES de implementar. No son sugerencias.",
-  "directives": [
-    {
-      "id": "no-downgrade-to-mock",
-      "rule": "PROHIBIDO degradar a mock algo que YA está implementado de verdad. Si una feature, flujo o endpoint tiene implementación real funcionando (p.ej. login real contra el backend), NUNCA la sustituyas por un mock, un flag mock, ni una cookie/marca mock. Mantener lo real implementado es la regla por defecto.",
-      "why": "Regresión real (login TV-531): al migrar el login al split view/container se cambió la conexión real por la marca mock `tv_mock_auth` y se perdió el gate de sesión → el login dejó de funcionar aunque el backend estaba bien. Lo implementado no se vuelve mock.",
-      "enforce": "Antes de tocar un flujo, comprobar si ya tiene implementación real. Si la tiene, no introducir mocks en su lugar. Cualquier excepción se justifica explícitamente y se acuerda con Carles."
-    },
-    {
-      "id": "connect-real-backend-when-available",
-      "rule": "Si en el backend EXISTE un endpoint o capacidad que el frontend puede consumir, CONÉCTALO al backend real (contrato Zod ↔ endpoint real), no lo dejes en mock. Verifica primero la superficie real en `backend/src/apps/webApi` y `backend/src/Apps/BackofficeApi` antes de asumir que hay que mockear.",
-      "why": "El mock es solo para lo que el backend aún no expone. Dejar en mock algo que el backend ya sirve duplica trabajo, desincroniza contratos y oculta integraciones reales disponibles.",
-      "enforce": "Para cada endpoint: ¿existe real en el backend? → conectar (contrato apunta al real). ¿No existe todavía? → crear o mantener mock MSW en frontend y abrir el slice backend real. No pedir stubs transport-only al backend."
-    },
-    {
-      "id": "fetch-before-work-if-stale-2h",
-      "rule": "FETCH OBLIGATORIO antes de tocar el repo si el último fetch tiene más de 2 h. Antes de leer-para-diagnosticar, editar, commitear o desplegar, comprueba la edad de `.git/FETCH_HEAD`; si supera las 2 h, `git fetch --all --prune` y compara la rama activa con `origin/<rama>` ANTES de trabajar. Árbol limpio y behind → `git pull --ff-only`. Árbol sucio y behind → avisar a Carles del drift, no pisar trabajo local.",
-      "why": "`beta` se mueve rápido (FE + diseño + back-office, varios push/día). Trabajar sobre un árbol obsoleto rompe cosas: rutas renombradas (/planning→/season), contratos cambiados, ficheros movidos/borrados, deploys rotos por conflicto.",
-      "enforce": "Regla canónica y mecánica completa en la SSoT del workspace `CLAUDE.md §2.1 (Regla de Frescura)`. No duplicar aquí: leer esa sección y cumplirla. `sync.ps1` cubre el arranque; esta directiva cubre las sesiones largas (>2 h) en las que el repo se quedó atrás."
-    }
-  ],
-  "skills": {
-    "laurent-merge-review": {
-      "source": "local",
-      "sourceType": "local",
-      "skillPath": "apps/web/docs/skills/laurent-merge-review/SKILL.md",
-      "enforced": true,
-      "trigger": "Laurent trabaja en `beta` directo (desde 2026-06-17, rama `laurent` borrada). Este skill aplica si se introduce una rama de diseño separada (design/*, view/*) nuevamente, o al revisar commits de Laurent en `beta` que toquen fuera de `*-view.tsx` antes de hacer merge a `main`."
-    },
-    "figma-implementation": {
-      "source": "local",
-      "sourceType": "local",
-      "skillPath": "apps/web/docs/skills/figma-implementation/SKILL.md",
-      "enforced": true,
-      "trigger": "Antes de tocar layout, estilos o componentes visuales en cualquier *-view.tsx con marcador `// figma-frame:`. También al crear una vista nueva con diseño en Figma. fileKey: YYxnM1ZL3VM9VXW3c0NPYj. Nodos en docs/FIGMA_MAP.md §E."
-    }
-  }
+	"version": 1,
+	"_note": "Archivo IMPERATIVO. Las `directives` son reglas vinculantes para cualquier asistente IA o ingeniero que toque este frontend: se leen y se cumplen ANTES de implementar. No son sugerencias.",
+	"directives": [
+		{
+			"id": "no-downgrade-to-mock",
+			"rule": "PROHIBIDO degradar a mock algo que YA está implementado de verdad. Si una feature, flujo o endpoint tiene implementación real funcionando (p.ej. login real contra el backend), NUNCA la sustituyas por un mock, un flag mock, ni una cookie/marca mock. Mantener lo real implementado es la regla por defecto.",
+			"why": "Regresión real (login TV-531): al migrar el login al split view/container se cambió la conexión real por la marca mock `tv_mock_auth` y se perdió el gate de sesión → el login dejó de funcionar aunque el backend estaba bien. Lo implementado no se vuelve mock.",
+			"enforce": "Antes de tocar un flujo, comprobar si ya tiene implementación real. Si la tiene, no introducir mocks en su lugar. Cualquier excepción se justifica explícitamente y se acuerda con Carles."
+		},
+		{
+			"id": "connect-real-backend-when-available",
+			"rule": "Si en el backend EXISTE un endpoint o capacidad que el frontend puede consumir, CONÉCTALO al backend real (contrato Zod ↔ endpoint real), no lo dejes en mock. Verifica primero la superficie real en `backend/src/apps/webApi` y `backend/src/Apps/BackofficeApi` antes de asumir que hay que mockear.",
+			"why": "El mock es solo para lo que el backend aún no expone. Dejar en mock algo que el backend ya sirve duplica trabajo, desincroniza contratos y oculta integraciones reales disponibles.",
+			"enforce": "Para cada endpoint: ¿existe real en el backend? → conectar (contrato apunta al real). ¿No existe todavía? → crear o mantener mock MSW en frontend y abrir el slice backend real. No pedir stubs transport-only al backend."
+		},
+		{
+			"id": "fetch-before-work-if-stale-2h",
+			"rule": "FETCH OBLIGATORIO antes de tocar el repo si el último fetch tiene más de 2 h. Antes de leer-para-diagnosticar, editar, commitear o desplegar, comprueba la edad de `.git/FETCH_HEAD`; si supera las 2 h, `git fetch --all --prune` y compara la rama activa con `origin/<rama>` ANTES de trabajar. Árbol limpio y behind → `git pull --ff-only`. Árbol sucio y behind → avisar a Carles del drift, no pisar trabajo local.",
+			"why": "`beta` se mueve rápido (FE + diseño + back-office, varios push/día). Trabajar sobre un árbol obsoleto rompe cosas: rutas renombradas (/planning→/season), contratos cambiados, ficheros movidos/borrados, deploys rotos por conflicto.",
+			"enforce": "Regla canónica y mecánica completa en la SSoT del workspace `CLAUDE.md §2.1 (Regla de Frescura)`. No duplicar aquí: leer esa sección y cumplirla. `sync.ps1` cubre el arranque; esta directiva cubre las sesiones largas (>2 h) en las que el repo se quedó atrás."
+		}
+	],
+	"skills": {
+		"laurent-merge-review": {
+			"source": "local",
+			"sourceType": "local",
+			"skillPath": "apps/web/docs/skills/laurent-merge-review/SKILL.md",
+			"enforced": true,
+			"trigger": "Laurent trabaja en `beta` directo (desde 2026-06-17, rama `laurent` borrada). Este skill aplica si se introduce una rama de diseño separada (design/*, view/*) nuevamente, o al revisar commits de Laurent en `beta` que toquen fuera de `*-view.tsx` antes de hacer merge a `main`."
+		},
+		"figma-implementation": {
+			"source": "local",
+			"sourceType": "local",
+			"skillPath": "apps/web/docs/skills/figma-implementation/SKILL.md",
+			"enforced": true,
+			"trigger": "Antes de tocar layout, estilos o componentes visuales en cualquier *-view.tsx con marcador `// figma-frame:`. También al crear una vista nueva con diseño en Figma. fileKey: YYxnM1ZL3VM9VXW3c0NPYj. Nodos en docs/FIGMA_MAP.md §E."
+		}
+	}
 }

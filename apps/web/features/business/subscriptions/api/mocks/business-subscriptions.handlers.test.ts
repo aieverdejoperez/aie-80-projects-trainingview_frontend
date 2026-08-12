@@ -298,13 +298,21 @@ describe('business/subscriptions · handlers MSW (spec ejecutable del backend)',
 
     it('409 al contratar DOS VECES el mismo servicio al mismo cliente (sería doble cobro)', async () => {
       await expect(
-        api.createBusinessSubscription({ clientId: 'cli_001', serviceId: 'svc_001', payment }),
+        api.createBusinessSubscription({
+          clientId: 'cli_001',
+          serviceId: 'svc_001',
+          payment,
+        }),
       ).rejects.toThrow();
     });
 
     it('404 si el servicio no está en el catálogo', async () => {
       await expect(
-        api.createBusinessSubscription({ clientId: 'cli_001', serviceId: 'svc_fantasma', payment }),
+        api.createBusinessSubscription({
+          clientId: 'cli_001',
+          serviceId: 'svc_fantasma',
+          payment,
+        }),
       ).rejects.toThrow();
     });
   });
@@ -350,7 +358,10 @@ describe('business/subscriptions · handlers MSW (spec ejecutable del backend)',
       const base = subscriptions[0];
       if (!base) throw new Error('cartera vacía');
       expect(() =>
-        api.SubscriptionSchema.parse({ ...base, agreedPriceCents: base.listPriceCents - 1 }),
+        api.SubscriptionSchema.parse({
+          ...base,
+          agreedPriceCents: base.listPriceCents - 1,
+        }),
       ).toThrow();
     });
 

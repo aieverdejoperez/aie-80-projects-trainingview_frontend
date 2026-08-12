@@ -32,7 +32,10 @@ const head = process.env.SNAPSHOT_HEAD || 'HEAD';
 const DEPTH = Number(process.env.SNAPSHOT_DEPTH || 400);
 
 const git = (...args) =>
-  execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
+  execFileSync('git', args, {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  }).trim();
 
 let mergeBase;
 let changed;

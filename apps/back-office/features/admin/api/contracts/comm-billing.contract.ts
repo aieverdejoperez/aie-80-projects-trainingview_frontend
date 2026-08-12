@@ -2,12 +2,6 @@
 //
 // ENDURECIDO strict-by-default (réplica del patrón de referencia
 // apps/web/features/account/api/contracts/profile.contract.ts).
-//
-// ── Verdad FE↔BE ────────────────────────────────────────────────────────────
-//   FE-FIRST · No existen endpoints notifications/billing agregados en BackofficeApi
-//     real. El billing real vive en BillingSales (coupons), no este panel MRR/refunds.
-//     → strict-match a los mocks (MOCK_NOTIFICATIONS_ADMIN, MOCK_BILLING_ADMIN).
-//     camelCase, prefix backoffice/*.
 
 import { apiClient } from '@shared/api';
 import { z } from 'zod';

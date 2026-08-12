@@ -40,7 +40,10 @@ export function resetServicesFixture(): void {
 }
 
 /** Suscripciones de un servicio, partidas en vivas y totales (histórico incluido). */
-function subscriptionCounts(serviceId: string): { live: number; total: number } {
+function subscriptionCounts(serviceId: string): {
+  live: number;
+  total: number;
+} {
   const all = readSubscriptionsFixture().filter((sub) => sub.serviceId === serviceId);
   return { live: all.filter(isLive).length, total: all.length };
 }
@@ -93,7 +96,9 @@ export const businessServicesHandlers = [
     if (!current) return notFound();
 
     const { applyPriceToExisting: _applyPriceToExisting, ...patch } =
-      (await request.json()) as Record<string, unknown> & { applyPriceToExisting?: boolean };
+      (await request.json()) as Record<string, unknown> & {
+        applyPriceToExisting?: boolean;
+      };
 
     const updated: StoredService = { ...current, ...patch } as StoredService;
     writeServices(services.map((service) => (service.id === current.id ? updated : service)));

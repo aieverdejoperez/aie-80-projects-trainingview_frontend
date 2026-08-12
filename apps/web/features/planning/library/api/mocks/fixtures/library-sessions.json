@@ -254,8 +254,18 @@
         }
       ],
       "transitions": [
-        { "id": "t1", "afterActivityId": "act-1", "minutes": 3, "label": "piscina → bici" },
-        { "id": "t2", "afterActivityId": "act-2", "minutes": 2, "label": "bici → carrera (brick)" }
+        {
+          "id": "t1",
+          "afterActivityId": "act-1",
+          "minutes": 3,
+          "label": "piscina → bici"
+        },
+        {
+          "id": "t2",
+          "afterActivityId": "act-2",
+          "minutes": 2,
+          "label": "bici → carrera (brick)"
+        }
       ]
     },
     {

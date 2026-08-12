@@ -85,7 +85,12 @@ export type CreateInvoiceRequest = z.infer<typeof CreateInvoiceRequestSchema>;
 export function draftTotals(
   lines: InvoiceDraftLine[],
   withholdingRate: number,
-): { subtotalCents: number; vatCents: number; withholdingCents: number; totalCents: number } {
+): {
+  subtotalCents: number;
+  vatCents: number;
+  withholdingCents: number;
+  totalCents: number;
+} {
   let subtotalCents = 0;
   let vatCents = 0;
   for (const line of lines) {

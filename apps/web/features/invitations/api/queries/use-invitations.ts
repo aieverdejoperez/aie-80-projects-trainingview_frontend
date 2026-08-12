@@ -63,7 +63,10 @@ export function useDecideInvitationMutation() {
     // Se invalida y NO se escribe la caché a mano: la respuesta del servidor manda. Aceptar
     // cambia dos cosas a la vez (la invitación se va, nace una relación) y reconstruir eso
     // en el cliente es la vía rápida a que la pantalla se contradiga con el backend.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: RECEIVED_INVITATIONS_QUERY_KEY }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: RECEIVED_INVITATIONS_QUERY_KEY,
+      }),
   });
 }
 
@@ -73,8 +76,12 @@ export function useAcceptInvitationByTokenMutation(token: string) {
     mutationFn: () => acceptInvitationByToken(token),
     onSuccess: () => {
       // La bandeja también cambia: es la MISMA invitación vista desde la otra puerta.
-      queryClient.invalidateQueries({ queryKey: RECEIVED_INVITATIONS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: invitationByTokenQueryKey(token) });
+      queryClient.invalidateQueries({
+        queryKey: RECEIVED_INVITATIONS_QUERY_KEY,
+      });
+      queryClient.invalidateQueries({
+        queryKey: invitationByTokenQueryKey(token),
+      });
     },
   });
 }

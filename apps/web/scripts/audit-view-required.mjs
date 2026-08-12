@@ -75,8 +75,6 @@ if (missingView.length === 0) {
 console.error('✗ view-required: pantallas (container) SIN su *-view.tsx:\n');
 for (const m of missingView) console.error(`  ✗ ${m.container} → falta ${m.expected}`);
 console.error(
-  `\n${missingView.length} pantalla(s) sin view (de ${containers.length} containers).` +
-    '\nRegla split-on-export: toda pantalla = container (lógica, Carles) + view (presentación, diseño)' +
-    ' + view-props (contrato). Crea el *-view.tsx que falta. Ver docs/VIEW_AUTHORING.md.',
+  `\n${missingView.length} pantalla(s) sin view (de ${containers.length} containers).\nRegla split-on-export: toda pantalla = container (lógica, Carles) + view (presentación, diseño) + view-props (contrato). Crea el *-view.tsx que falta. Ver docs/VIEW_AUTHORING.md.`,
 );
 process.exit(1);

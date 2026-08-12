@@ -124,14 +124,24 @@ export type CalendarChipStatus = NonNullable<CalendarDayChip['status']>;
 
 /**
  * Traduce el `status` (string libre del DTO) + `scheduled` a uno de los 4 estados visuales
- * del chip. Degrada a 'planned' ante un valor desconocido: un estado nuevo del backend no
- * puede tumbar la rejilla.
+ * del chip. Degrada a 'planned'/'draft' según `scheduled` ante un valor desconocido: un
+ * estado nuevo del backend no puede tumbar la rejilla.
+ *
+ * EL DEVUELTO ES NUESTRO VOCABULARIO DE DISEÑO ('completed'/'draft'/'planned'/'skipped'),
+ * NO el de Carles. `SessionStatusSchema` (contrato de sesiones) usa
+ * 'planned'|'assigned'|'scheduled'|'finished'|'skipped': un merge sin conflicto textual
+ * coló ese vocabulario aquí el 12-08-2026 y dejó a nuestras propias vistas
+ * (`calendar-month-view`, `calendar-week-view`, `calendar-day-detail`,
+ * `programming-view`, todas leyendo `=== 'completed'`/`=== 'draft'`) sin reconocer nunca
+ * el estado «terminada» ni el «sin programar». El `status` del DTO es texto libre a
+ * propósito (F4): esta función es la única que debe traducirlo, y traduce SIEMPRE a
+ * nuestro lado del cristal.
  */
 export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   const statusStr = (event.status ?? '').trim().toLowerCase();
 
   if (
-    ['completed', 'completada', 'realizada', 'done', 'ejecutada', 'terminada', 'finished'].includes(
+    ['finished', 'completed', 'completada', 'realizada', 'done', 'ejecutada', 'terminada'].includes(
       statusStr,
     )
   ) {
@@ -140,9 +150,15 @@ export function toChipStatus(event: CalendarEvent): CalendarChipStatus {
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
+  if (['draft', 'borrador'].includes(statusStr)) {
     return 'draft';
   }
+  // Nada de bucle de texto para "tiene hueco" ('assigned'/'scheduled'/'programada'…):
+  // `event.scheduled` YA es esa respuesta, como booleano OBLIGATORIO del contrato
+  // (`z.boolean()`, nunca opcional) — la señal autoritativa, no una entre varias. Un DTO
+  // puede llegar con `status: 'Scheduled'` y `scheduled: false` a la vez (texto libre,
+  // F4, no sincronizado con el flag); un bucle de texto aquí le daría la razón al string
+  // y contradiría al flag, que es justo el caso que decide si el hueco es de verdad.
   return event.scheduled ? 'planned' : 'draft';
 }
 
@@ -264,6 +280,7 @@ export function buildDayDetail(
         metaLabel: `${event.eventType} · ${event.durationMin} min`,
         timeLabel: timeLabel(event),
         status: toChipStatus(event),
+        isPlayable: toChipStatus(event) === 'planned' && event.sourceModule === 'TrainingSession',
       };
     }),
     kpis: [
@@ -281,10 +298,19 @@ export function buildDayDetail(
     zones: [],
     zonesTotalLabel: formatDurationLong(0),
     // Estado de forma (CTL/ATL/TSB): tampoco existe en backend todavía.
-    form: { fitness: 0, fatigue: 0, freshness: 0, statusLabel: 'Sin datos de forma' },
+    form: {
+      fitness: 0,
+      fatigue: 0,
+      freshness: 0,
+      statusLabel: 'Sin datos de forma',
+    },
     weekTitle: `RESUMEN · SEMANA ${weekNumber}`,
     weekStats: [
-      { icon: 'calendar', label: 'DURACIÓN', value: formatDurationLong(weekDurationMin) },
+      {
+        icon: 'calendar',
+        label: 'DURACIÓN',
+        value: formatDurationLong(weekDurationMin),
+      },
       { icon: 'line', label: 'SESIONES', value: String(weekSessions) },
     ],
   };

@@ -99,7 +99,11 @@ describe('useOnboardingSportCatalog', () => {
     expect(hook.result.current.isEmpty).toBe(false);
 
     // Catálogo vivo pero sin deportes activos: `isEmpty`, distinto de cargando y de error.
-    state = { data: [SPORTS[2] as CatalogSport], isPending: false, isError: false };
+    state = {
+      data: [SPORTS[2] as CatalogSport],
+      isPending: false,
+      isError: false,
+    };
     hook = renderHook(() => useOnboardingSportCatalog());
     expect(hook.result.current.isEmpty).toBe(true);
   });

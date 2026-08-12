@@ -62,13 +62,25 @@ describe('contrato library · árbol de bloques de una actividad', () => {
   });
 
   it('acepta subzonas (Z2A) y rechaza un código de zona inventado', () => {
-    const set = (zone: string) => ({ id: 's1', type: 'set', amount: '100m', zone, variants: [] });
+    const set = (zone: string) => ({
+      id: 's1',
+      type: 'set',
+      amount: '100m',
+      zone,
+      variants: [],
+    });
     expect(() => LibraryWorkNodeSchema.parse(set('Z2A'))).not.toThrow();
     expect(() => LibraryWorkNodeSchema.parse(set('Z9'))).toThrow();
   });
 
   it('strict muerde también dentro del árbol: una clave inesperada en un set lanza', () => {
-    const set = { id: 's1', type: 'set', amount: '100m', variants: [], __extra: 1 };
+    const set = {
+      id: 's1',
+      type: 'set',
+      amount: '100m',
+      variants: [],
+      __extra: 1,
+    };
     expect(() => LibraryWorkNodeSchema.parse(set)).toThrow();
   });
 });

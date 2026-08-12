@@ -44,7 +44,11 @@ import { type OutboxEntry, mergeOutbox, pruneConfirmed } from '../lib/outbox';
 import { MessagingView } from './messaging-view';
 import type { RecordingState, ThreadFilter } from './messaging-view-props';
 
-const IDLE_RECORDING: RecordingState = { active: false, elapsedSec: 0, waveform: [] };
+const IDLE_RECORDING: RecordingState = {
+  active: false,
+  elapsedSec: 0,
+  waveform: [],
+};
 
 /** Tope de barras de la onda en vivo: más allá no cabe y solo cuesta renders. */
 const LIVE_WAVE_MAX = 120;
@@ -82,7 +86,10 @@ export function MessagingContainer() {
 
   const allThreads = useMemo(() => threadsQuery.data ?? [], [threadsQuery.data]);
 
-  const live = useMessagingLiveSync({ threads: allThreads, activeThreadId: selectedThreadId });
+  const live = useMessagingLiveSync({
+    threads: allThreads,
+    activeThreadId: selectedThreadId,
+  });
 
   // Primer hilo seleccionado por defecto: entrar en /messages y ver un panel vacío
   // no aporta nada cuando ya hay conversaciones.
@@ -209,7 +216,10 @@ export function MessagingContainer() {
       state: 'sending',
     };
     setOutbox((prev) => [...prev, entry]);
-    sendMessage.mutate({ threadId, body: { clientMessageId, text, attachment } });
+    sendMessage.mutate({
+      threadId,
+      body: { clientMessageId, text, attachment },
+    });
   };
 
   const handleSend = () => {

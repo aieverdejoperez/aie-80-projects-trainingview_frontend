@@ -49,7 +49,11 @@ function httpContextOf(
   if (error instanceof TimeoutError) {
     // Sin respuesta no hay status; `0` lo distingue de un 5xx de verdad y hace
     // evidente en el log que la petición ni siquiera llegó a contestar.
-    return { status: 0, method: error.request?.method, endpoint: error.request?.url };
+    return {
+      status: 0,
+      method: error.request?.method,
+      endpoint: error.request?.url,
+    };
   }
   const code = businessCode(error);
   if (!code) return undefined;

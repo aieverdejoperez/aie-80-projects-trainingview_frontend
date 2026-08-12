@@ -185,13 +185,7 @@ function Admin2FAContent() {
     continueTo === ADMIN_ROUTES.dashboard()
       ? `${ADMIN_ROUTES.login.recovery()}${emailHint ? `?email=${encodeURIComponent(emailHint)}` : ''}`
       : `${ADMIN_ROUTES.login.recovery()}?continue=${encodeURIComponent(continueTo)}${emailHint ? `&email=${encodeURIComponent(emailHint)}` : ''}`;
-  const twoFactorRecoveryHref =
-    ADMIN_ROUTES.login.twoFa.recovery() +
-    '?challenge=' +
-    encodeURIComponent(challenge) +
-    '&continue=' +
-    encodeURIComponent(continueTo) +
-    (emailHint ? '&email=' + encodeURIComponent(emailHint) : '');
+  const twoFactorRecoveryHref = `${ADMIN_ROUTES.login.twoFa.recovery()}?challenge=${encodeURIComponent(challenge)}&continue=${encodeURIComponent(continueTo)}${emailHint ? `&email=${encodeURIComponent(emailHint)}` : ''}`;
   const requestNewLinkHref =
     continueTo === ADMIN_ROUTES.dashboard()
       ? ADMIN_ROUTES.login.magicLink()

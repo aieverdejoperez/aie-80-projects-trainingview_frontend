@@ -50,7 +50,6 @@ export function Header({
 
   return (
     <header
-      role="banner"
       className="sticky top-0 z-10 flex h-[56px] items-center gap-5 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-6"
       data-component-id="CMP-R06-NAV-Header"
     >

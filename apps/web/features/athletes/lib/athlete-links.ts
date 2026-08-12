@@ -47,7 +47,10 @@ export function sessionHref(sessionId: string): string {
  * a la temporada activa CONSERVANDO el query string, así que el sujeto sobrevive al salto.
  */
 function subjectSearchHref(pathname: string, athleteId: string, extra?: URLSearchParams): string {
-  return subjectHref(pathname, extra ?? new URLSearchParams(), { kind: 'athlete', id: athleteId });
+  return subjectHref(pathname, extra ?? new URLSearchParams(), {
+    kind: 'athlete',
+    id: athleteId,
+  });
 }
 
 export function assignPlanHref(athleteId: string): string {

@@ -103,7 +103,6 @@ for (const [file, vs] of Object.entries(byFile)) {
   if (vs.length > 12) console.error(`    … +${vs.length - 12} más`);
 }
 console.error(
-  `\n${violations.length} violación(es). Patrón: rutas internas vía ROUTES.* (lib/routes/gen) + <Link> i18n;` +
-    '\ncopy vía useDict(DICCIONARIO, "namespace"); cero strings de usuario en el JSX. Ver docs/VIEW_AUTHORING.md.',
+  `\n${violations.length} violación(es). Patrón: rutas internas vía ROUTES.* (lib/routes/gen) + <Link> i18n;\ncopy vía useDict(DICCIONARIO, "namespace"); cero strings de usuario en el JSX. Ver docs/VIEW_AUTHORING.md.`,
 );
 process.exit(1);

@@ -192,7 +192,10 @@ export type InviteCandidatesResponse = z.infer<typeof InviteCandidatesResponseSc
  * no llega a preguntar (ver `MIN_QUERY_LENGTH`), así que un 400 aquí es un aviso de bug.
  */
 export const CandidateSearchErrorSchema = z
-  .object({ code: z.enum(['query_too_short', 'rate_limited']), message: z.string().optional() })
+  .object({
+    code: z.enum(['query_too_short', 'rate_limited']),
+    message: z.string().optional(),
+  })
   .strict();
 
 export class InviteCandidateSearchError extends Error {

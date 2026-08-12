@@ -17,7 +17,7 @@ export type ActivityType =
   | 'mobility'
   | 'rest';
 
-export type SessionStatus = 'planned' | 'completed' | 'missed' | 'live';
+export type SessionStatus = 'planned' | 'finished' | 'missed' | 'live';
 
 export type SessionSource = 'manual' | 'siku' | 'coach' | 'plan';
 

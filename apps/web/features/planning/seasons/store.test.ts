@@ -74,7 +74,7 @@ function makePlanning(days: Day[]): {
 }
 
 function getMicro() {
-  return usePlanningCreatorStore.getState().active.macrocycles[0]!.mesocycles[0]!.microcycles[0]!;
+  return usePlanningCreatorStore.getState().active.macrocycles[0]?.mesocycles[0]?.microcycles[0]!;
 }
 
 function zoneSessions(intensities: ReadonlyArray<Session['intensity']>): Session[] {
@@ -104,11 +104,11 @@ describe('setMicroZoneTime', () => {
     expect(z2).toHaveLength(3);
     expect(z2.reduce((a, s) => a + s.duration_min, 0)).toBe(100);
     // Proporcional (±1 por redondeo): 50→~50, 25→~25, 26→~26 con drift en la última.
-    expect(z2[0]!.duration_min).toBe(50);
-    expect(z2[1]!.duration_min).toBe(25);
-    expect(z2[2]!.duration_min).toBe(25);
+    expect(z2[0]?.duration_min).toBe(50);
+    expect(z2[1]?.duration_min).toBe(25);
+    expect(z2[2]?.duration_min).toBe(25);
     // Las sesiones de otras zonas no se tocan.
-    expect(zoneSessions(['low'])[0]!.duration_min).toBe(120);
+    expect(zoneSessions(['low'])[0]?.duration_min).toBe(120);
   });
 
   it('crea una sesión nueva en el primer día si la zona no tiene sesiones', () => {
@@ -121,12 +121,12 @@ describe('setMicroZoneTime', () => {
     usePlanningCreatorStore.getState().setMicroZoneTime(microId, 1, 90);
 
     const micro = getMicro();
-    const created = micro.days[0]!.sessions.filter((s) => s.intensity === 'low');
+    const created = micro.days[0]?.sessions.filter((s) => s.intensity === 'low');
     expect(created).toHaveLength(1);
-    expect(created[0]!.duration_min).toBe(90);
+    expect(created[0]?.duration_min).toBe(90);
     // El resto de días y sesiones quedan intactos.
-    expect(micro.days[1]!.sessions).toHaveLength(0);
-    expect(micro.days[0]!.sessions.filter((s) => s.intensity === 'moderate')).toHaveLength(1);
+    expect(micro.days[1]?.sessions).toHaveLength(0);
+    expect(micro.days[0]?.sessions.filter((s) => s.intensity === 'moderate')).toHaveLength(1);
   });
 
   it('minutes = 0 pone a 0 las duraciones de la zona sin borrar sesiones', () => {
@@ -210,14 +210,14 @@ describe('setActivePlanning', () => {
 
   it('al volver al planning anterior restaura su árbol y guarda el saliente', () => {
     const { planning, other, current } = setup();
-    const macroId = planning.macrocycles[0]!.id;
+    const macroId = planning.macrocycles[0]?.id;
 
     usePlanningCreatorStore.getState().setActivePlanning(other);
     usePlanningCreatorStore.getState().setActivePlanning(current);
 
     const s = usePlanningCreatorStore.getState();
     expect(s.active.id).toBe(planning.id);
-    expect(s.active.macrocycles[0]!.id).toBe(macroId);
+    expect(s.active.macrocycles[0]?.id).toBe(macroId);
     expect(sessionMinutes(s.active)).toBe(135);
     // Ahora el guardado es el otro (y el restaurado ya no está duplicado en el mapa).
     expect(s.planningsById[other.id]).toBeDefined();

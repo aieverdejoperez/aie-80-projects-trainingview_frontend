@@ -259,7 +259,9 @@ export async function updateAccessGrant(
   patch: UpdateAccessGrant,
 ): Promise<AccessGrant> {
   const response = await apiClient
-    .patch(`access/grants/${grantId}`, { json: UpdateAccessGrantSchema.parse(patch) })
+    .patch(`access/grants/${grantId}`, {
+      json: UpdateAccessGrantSchema.parse(patch),
+    })
     .json();
   return AccessGrantSchema.parse(response);
 }

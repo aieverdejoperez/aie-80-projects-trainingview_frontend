@@ -176,7 +176,9 @@ export function MonthPlannerGrid({
                 >
                   <span
                     className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] text-white shadow-2xs transition-transform group-hover/item:scale-110"
-                    style={{ backgroundColor: resolveColor(s.sportId ?? 'running') }}
+                    style={{
+                      backgroundColor: resolveColor(s.sportId ?? 'running'),
+                    }}
                   >
                     <SportGlyph
                       name={getSportGlyph(s.sportId ?? 'running') as never}

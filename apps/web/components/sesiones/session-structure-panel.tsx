@@ -284,7 +284,7 @@ function StructureActionsDropdown() {
       <PopoverContent align="end" sideOffset={6} className="w-[240px] p-1">
         <ul role="menu" className="flex flex-col gap-0.5">
           {items.map(({ id, label, icon: Icon, hint }) => (
-            <li key={id} role="none">
+            <li key={id}>
               <button
                 type="button"
                 role="menuitem"

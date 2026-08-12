@@ -5,7 +5,10 @@
 // por dos caminos, que es como se consiguen los `export *` ambiguos.
 export * from './api/contracts/sessions.contract';
 // Lo que el contrato no re-exporta porque sólo lo usa quien inspecciona una fila.
-export { isGroupScoped, SessionExceptionKindSchema } from './api/contracts/session-scope.contract';
+export {
+  isGroupScoped,
+  SessionExceptionKindSchema,
+} from './api/contracts/session-scope.contract';
 export type { SessionExceptionKind } from './api/contracts/session-scope.contract';
 export * from './api/queries';
 // Resolución del calendario de un atleta. Pura y sin red: la exporta la feature porque

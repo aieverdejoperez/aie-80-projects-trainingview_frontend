@@ -437,7 +437,9 @@ export async function createBusinessSubscription(
   body: CreateSubscriptionRequest,
 ): Promise<Subscription> {
   const response = await apiClient
-    .post('business/subscriptions', { json: CreateSubscriptionRequestSchema.parse(body) })
+    .post('business/subscriptions', {
+      json: CreateSubscriptionRequestSchema.parse(body),
+    })
     .json();
   return SubscriptionSchema.parse(response);
 }
@@ -448,7 +450,9 @@ export async function updateBusinessSubscription(
   body: UpdateSubscriptionRequest,
 ): Promise<Subscription> {
   const response = await apiClient
-    .patch(`business/subscriptions/${id}`, { json: UpdateSubscriptionRequestSchema.parse(body) })
+    .patch(`business/subscriptions/${id}`, {
+      json: UpdateSubscriptionRequestSchema.parse(body),
+    })
     .json();
   return SubscriptionSchema.parse(response);
 }

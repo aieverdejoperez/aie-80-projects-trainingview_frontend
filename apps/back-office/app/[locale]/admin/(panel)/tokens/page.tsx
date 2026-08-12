@@ -521,7 +521,6 @@ function MarketplaceSection({
                     className="min-h-[80px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
                     placeholder="Producto cumple política · imágenes nítidas · descripción suficiente · vendedor con histórico ok…"
                     data-component-id="CMP-R025.C19-ProductReasonInput"
-                    autoFocus
                   />
                   <button
                     type="button"

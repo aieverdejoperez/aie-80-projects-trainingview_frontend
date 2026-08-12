@@ -103,7 +103,7 @@ export const SessionDetailSchema = z.object({
   durationFormatted: z.string(),
   intensityLevel: z.number().min(1).max(5),
   intensityLabel: z.string(),
-  status: z.enum(['draft', 'scheduled', 'completed']),
+  status: z.enum(['planned', 'scheduled', 'finished']),
   description: z.string().nullable(),
   athlete: z
     .object({

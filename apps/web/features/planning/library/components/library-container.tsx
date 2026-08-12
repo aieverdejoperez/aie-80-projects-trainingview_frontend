@@ -122,7 +122,10 @@ function totalsOf(nodes: LibraryWorkNode[], factor = 1): { metres: number; secon
     (acc, node) => {
       if (node.type === 'block') {
         const inner = totalsOf(node.children, factor * (node.repeat ?? 1));
-        return { metres: acc.metres + inner.metres, seconds: acc.seconds + inner.seconds };
+        return {
+          metres: acc.metres + inner.metres,
+          seconds: acc.seconds + inner.seconds,
+        };
       }
       return {
         metres: acc.metres + (node.distanceM ?? 0) * factor,
@@ -243,7 +246,11 @@ export function LibraryContainer() {
 
     const nodeOf = (node: LibraryWorkNode): LibraryWorkNodeVM => {
       if (node.type === 'set') {
-        return { type: 'set', ...lineOf(node), variants: node.variants.map(lineOf) };
+        return {
+          type: 'set',
+          ...lineOf(node),
+          variants: node.variants.map(lineOf),
+        };
       }
       const { metres, seconds } = totalsOf([node]);
       return {
@@ -346,7 +353,11 @@ export function LibraryContainer() {
               label: t.total_transitions,
               value: `${session.transitions.length}`,
             },
-            { id: 'shape', label: t.total_shape, value: session.shape ?? EM_DASH },
+            {
+              id: 'shape',
+              label: t.total_shape,
+              value: session.shape ?? EM_DASH,
+            },
           ],
           activities: session.activities.map((activity, index) => {
             const transition = session.transitions.find((tr) => tr.afterActivityId === activity.id);
@@ -385,7 +396,12 @@ export function LibraryContainer() {
       }
     }
     return [
-      { code: '', label: t.filter_all, color: 'transparent', count: all.length },
+      {
+        code: '',
+        label: t.filter_all,
+        color: 'transparent',
+        count: all.length,
+      },
       ...[...counts.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([code, count]) => ({ ...sportOf(code), count })),
@@ -424,7 +440,11 @@ export function LibraryContainer() {
   const handleOpen = (item: LibraryItem) => {
     const template = templatesQuery.data?.items.find((candidate) => candidate.id === item.id);
     if (template) {
-      setApplyTarget({ id: template.id, name: template.name, durationDays: template.durationDays });
+      setApplyTarget({
+        id: template.id,
+        name: template.name,
+        durationDays: template.durationDays,
+      });
     }
   };
 
@@ -509,7 +529,10 @@ export function LibraryContainer() {
           router.push(
             withSeasonSlug(
               ROUTES.app.season.bySeason.sessions.create.assistant(),
-              buildSeasonSlug({ id: defaultSeason.id, name: defaultSeason.name }),
+              buildSeasonSlug({
+                id: defaultSeason.id,
+                name: defaultSeason.name,
+              }),
             ),
           );
         }
@@ -520,7 +543,10 @@ export function LibraryContainer() {
           router.push(
             withSeasonSlug(
               ROUTES.app.season.bySeason.sessions.create.assistant(),
-              buildSeasonSlug({ id: defaultSeason.id, name: defaultSeason.name }),
+              buildSeasonSlug({
+                id: defaultSeason.id,
+                name: defaultSeason.name,
+              }),
             ),
           );
         }

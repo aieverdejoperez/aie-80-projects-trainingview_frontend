@@ -157,7 +157,11 @@ vi.mock('@/features/planning/sessions', () => ({
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
-  useActiveSeason: () => ({ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }),
+  useActiveSeason: () => ({
+    id: 'season-real-1',
+    name: 'Temporada 2026',
+    sport: 'running',
+  }),
   useOwnedSeasons: () => [{ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }],
 }));
 
@@ -562,7 +566,12 @@ describe('NewSessionModal · estados de la biblioteca', () => {
   });
 
   it('vacío: dice que esa modalidad todavía no tiene sesiones', () => {
-    sessionsState = { data: [], isPending: false, isError: false, fetchStatus: 'idle' };
+    sessionsState = {
+      data: [],
+      isPending: false,
+      isError: false,
+      fetchStatus: 'idle',
+    };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
@@ -570,7 +579,12 @@ describe('NewSessionModal · estados de la biblioteca', () => {
   });
 
   it('cargando: NO se enseña el mensaje de vacío', () => {
-    sessionsState = { data: undefined, isPending: true, isError: false, fetchStatus: 'fetching' };
+    sessionsState = {
+      data: undefined,
+      isPending: true,
+      isError: false,
+      fetchStatus: 'fetching',
+    };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 
@@ -580,7 +594,12 @@ describe('NewSessionModal · estados de la biblioteca', () => {
   });
 
   it('error: mensaje propio, distinto del vacío', () => {
-    sessionsState = { data: undefined, isPending: false, isError: true, fetchStatus: 'idle' };
+    sessionsState = {
+      data: undefined,
+      isPending: false,
+      isError: true,
+      fetchStatus: 'idle',
+    };
     renderModal();
     pickSportAndModality('Running', 'Carrera');
 

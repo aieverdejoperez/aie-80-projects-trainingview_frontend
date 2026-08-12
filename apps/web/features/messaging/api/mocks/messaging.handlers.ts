@@ -126,7 +126,10 @@ function applyPeerReads(messages: MockMessage[]): MockMessage[] {
     if (m.authorKind !== 'me' || m.readAtUtc) return m;
     const sentMs = Date.parse(m.sentAtUtc);
     if (sentMs > cutoff) return m;
-    return { ...m, readAtUtc: new Date(sentMs + PEER_READ_AFTER_SEC * 1000).toISOString() };
+    return {
+      ...m,
+      readAtUtc: new Date(sentMs + PEER_READ_AFTER_SEC * 1000).toISOString(),
+    };
   });
 }
 
@@ -301,7 +304,10 @@ export const messagingHandlers = [
   // no un 201 fijo: un 201 siempre haría pasar por bueno un backend que abre una
   // conversación nueva cada vez que se pulsa el botón.
   http.post(`${API}/messaging/threads`, async ({ request }) => {
-    const body = (await request.json()) as { participantId?: string; groupId?: string };
+    const body = (await request.json()) as {
+      participantId?: string;
+      groupId?: string;
+    };
     const rawGroup = body.groupId?.trim();
     const raw = body.participantId?.trim();
     if (!raw && !rawGroup) {

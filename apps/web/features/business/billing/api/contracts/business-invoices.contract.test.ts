@@ -87,7 +87,10 @@ describe('contrato business/invoices — detalle', () => {
     expect(() =>
       BusinessInvoiceDetailSchema.parse({
         ...detail,
-        totals: { ...detail.totals, subtotalCents: detail.totals.subtotalCents + 100 },
+        totals: {
+          ...detail.totals,
+          subtotalCents: detail.totals.subtotalCents + 100,
+        },
       }),
     ).toThrow();
   });

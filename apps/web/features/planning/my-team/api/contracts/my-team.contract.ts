@@ -324,7 +324,9 @@ export type InviteTeamMemberRequest = z.infer<typeof InviteTeamMemberRequestSche
 /** POST planning/my-team/invitations → el miembro invitado, ya en el roster. */
 export async function inviteTeamMember(body: InviteTeamMemberRequest): Promise<TeamMember> {
   const response = await apiClient
-    .post('planning/my-team/invitations', { json: InviteTeamMemberRequestSchema.parse(body) })
+    .post('planning/my-team/invitations', {
+      json: InviteTeamMemberRequestSchema.parse(body),
+    })
     .json();
   return TeamMemberSchema.parse(response);
 }

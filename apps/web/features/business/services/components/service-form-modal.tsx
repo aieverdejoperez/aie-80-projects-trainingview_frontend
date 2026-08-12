@@ -232,7 +232,10 @@ export function ServiceFormModal({
           value={billingPeriod}
           eventId="business.services.form.period"
           onChange={setBillingPeriod}
-          options={PERIODS.map((period) => ({ value: period, label: periodLabel(period, t) }))}
+          options={PERIODS.map((period) => ({
+            value: period,
+            label: periodLabel(period, t),
+          }))}
         />
       </Field>
 

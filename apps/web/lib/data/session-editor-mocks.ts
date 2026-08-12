@@ -141,9 +141,27 @@ export const INITIAL_BLOCKS: ReadonlyArray<SessionBlock> = [
             kind: 'exercise',
             multiplier: '2x',
             children: [
-              { id: 'wu-1-a', level: 3, kind: 'exercise', volume: '200m', style: 'Crol' },
-              { id: 'wu-1-b', level: 3, kind: 'exercise', volume: '100m', style: 'Pies' },
-              { id: 'wu-1-c', level: 3, kind: 'exercise', volume: '100m', style: 'Pull' },
+              {
+                id: 'wu-1-a',
+                level: 3,
+                kind: 'exercise',
+                volume: '200m',
+                style: 'Crol',
+              },
+              {
+                id: 'wu-1-b',
+                level: 3,
+                kind: 'exercise',
+                volume: '100m',
+                style: 'Pies',
+              },
+              {
+                id: 'wu-1-c',
+                level: 3,
+                kind: 'exercise',
+                volume: '100m',
+                style: 'Pull',
+              },
             ],
           },
         ],
@@ -385,7 +403,7 @@ export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionD
     title: 'Sesión SIKU · Natación · Bloques Z3',
     blocks: [...INITIAL_BLOCKS],
     chat: [...INITIAL_CHAT],
-    status: 'draft',
+    status: 'planned',
     dirty: false,
   };
 }

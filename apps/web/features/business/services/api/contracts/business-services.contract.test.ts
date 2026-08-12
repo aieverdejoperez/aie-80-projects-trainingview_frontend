@@ -195,7 +195,9 @@ describe('business/services · handlers MSW (spec ejecutable del backend)', () =
         .map((sub) => `${sub.id}:${sub.agreedPriceCents}`);
       const mrrBefore = before.summary.mrrCents;
 
-      const updated = await api.updateBusinessService(CONTRACTED_ID, { priceCents: 11000 });
+      const updated = await api.updateBusinessService(CONTRACTED_ID, {
+        priceCents: 11000,
+      });
       expect(updated.priceCents).toBe(11000);
 
       const after = await subsApi.getBusinessSubscriptions();
@@ -221,7 +223,9 @@ describe('business/services · handlers MSW (spec ejecutable del backend)', () =
 
     it('archivar es un PATCH de `active` y no toca a nadie', async () => {
       const before = await subsApi.getBusinessSubscriptions();
-      const archived = await api.updateBusinessService(CONTRACTED_ID, { active: false });
+      const archived = await api.updateBusinessService(CONTRACTED_ID, {
+        active: false,
+      });
 
       expect(archived.active).toBe(false);
       // Sigue teniendo su gente dentro: archivar corta las altas nuevas, no los contratos.

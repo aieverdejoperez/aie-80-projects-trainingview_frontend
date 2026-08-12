@@ -37,7 +37,7 @@ export function useSessionDetail(sessionId: string | null) {
                 : `${totalDurationMin}m`,
             intensityLevel: 3,
             intensityLabel: 'Moderado',
-            status: session.status === 'completed' ? 'completed' : 'scheduled',
+            status: session.status === 'finished' ? 'finished' : 'scheduled',
             description: null,
             zones: [],
             metrics: {},

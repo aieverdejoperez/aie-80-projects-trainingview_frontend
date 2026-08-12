@@ -354,7 +354,10 @@ function ZoneEditor({
                           setDraft((current) =>
                             current.map((item, itemIndex) =>
                               itemIndex === index
-                                ? { ...item, lowerValue: Number(event.target.value) }
+                                ? {
+                                    ...item,
+                                    lowerValue: Number(event.target.value),
+                                  }
                                 : item,
                             ),
                           )
@@ -371,7 +374,10 @@ function ZoneEditor({
                           setDraft((current) =>
                             current.map((item, itemIndex) =>
                               itemIndex === index
-                                ? { ...item, upperValue: Number(event.target.value) }
+                                ? {
+                                    ...item,
+                                    upperValue: Number(event.target.value),
+                                  }
                                 : item,
                             ),
                           )

@@ -131,7 +131,11 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
           onChange={onSelectCategory}
           tabs={[
             { key: 'all' as const, label: t.tab_all, count: totalFiltered },
-            ...tabCounts.map(({ cat, count }) => ({ key: cat.id, label: cat.label, count })),
+            ...tabCounts.map(({ cat, count }) => ({
+              key: cat.id,
+              label: cat.label,
+              count,
+            })),
           ]}
         />
       </header>

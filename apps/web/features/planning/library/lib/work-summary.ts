@@ -47,7 +47,12 @@ import type {
  *  · `line`  = una serie, con sus variantes por repetición colgando de ella.
  */
 export type WorkSummaryNode =
-  | { kind: 'line'; id: string; line: LibraryWorkLineVM; variants: LibraryWorkLineVM[] }
+  | {
+      kind: 'line';
+      id: string;
+      line: LibraryWorkLineVM;
+      variants: LibraryWorkLineVM[];
+    }
   | {
       kind: 'group';
       id: string;

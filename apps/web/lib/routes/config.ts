@@ -324,8 +324,15 @@ export const routesConfig = {
             explore: {
               path: 'explore',
               kind: 'app-screen',
-              slice: { feature: 'planning/explorer', screen: 'training-explorer' },
-              query: { resource: 'string?', scope: 'string?', owner_user_id: 'string?' },
+              slice: {
+                feature: 'planning/explorer',
+                screen: 'training-explorer',
+              },
+              query: {
+                resource: 'string?',
+                scope: 'string?',
+                owner_user_id: 'string?',
+              },
               analytics: 'app.training.explore.view',
             },
             seasons: {
@@ -698,7 +705,10 @@ export const routesConfig = {
                   path: '[groupId]',
                   kind: 'app-screen',
                   analytics: 'app.athletes.groups.detail.view',
-                  slice: { feature: 'athletes', screen: 'athlete-group-detail' },
+                  slice: {
+                    feature: 'athletes',
+                    screen: 'athlete-group-detail',
+                  },
                   params: ['groupId'],
                 },
               },
@@ -795,7 +805,10 @@ export const routesConfig = {
                   path: '[clientId]',
                   kind: 'app-screen',
                   analytics: 'app.business.clients.detail.view',
-                  slice: { feature: 'business/clients', screen: 'client-detail' },
+                  slice: {
+                    feature: 'business/clients',
+                    screen: 'client-detail',
+                  },
                   params: ['clientId'],
                 },
               },

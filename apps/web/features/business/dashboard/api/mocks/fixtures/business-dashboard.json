@@ -73,17 +73,77 @@
     }
   ],
   "revenueTrend": [
-    { "month": "2025-09", "amountCents": 74000, "newClients": 2, "churnedClients": 1 },
-    { "month": "2025-10", "amountCents": 79500, "newClients": 3, "churnedClients": 1 },
-    { "month": "2025-11", "amountCents": 86000, "newClients": 2, "churnedClients": 0 },
-    { "month": "2025-12", "amountCents": 82500, "newClients": 1, "churnedClients": 3 },
-    { "month": "2026-01", "amountCents": 91000, "newClients": 4, "churnedClients": 1 },
-    { "month": "2026-02", "amountCents": 97500, "newClients": 3, "churnedClients": 1 },
-    { "month": "2026-03", "amountCents": 104000, "newClients": 2, "churnedClients": 1 },
-    { "month": "2026-04", "amountCents": 99500, "newClients": 1, "churnedClients": 2 },
-    { "month": "2026-05", "amountCents": 112000, "newClients": 4, "churnedClients": 1 },
-    { "month": "2026-06", "amountCents": 118500, "newClients": 3, "churnedClients": 1 },
-    { "month": "2026-07", "amountCents": 124000, "newClients": 3, "churnedClients": 2 },
-    { "month": "2026-08", "amountCents": 0, "newClients": 1, "churnedClients": 1 }
+    {
+      "month": "2025-09",
+      "amountCents": 74000,
+      "newClients": 2,
+      "churnedClients": 1
+    },
+    {
+      "month": "2025-10",
+      "amountCents": 79500,
+      "newClients": 3,
+      "churnedClients": 1
+    },
+    {
+      "month": "2025-11",
+      "amountCents": 86000,
+      "newClients": 2,
+      "churnedClients": 0
+    },
+    {
+      "month": "2025-12",
+      "amountCents": 82500,
+      "newClients": 1,
+      "churnedClients": 3
+    },
+    {
+      "month": "2026-01",
+      "amountCents": 91000,
+      "newClients": 4,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-02",
+      "amountCents": 97500,
+      "newClients": 3,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-03",
+      "amountCents": 104000,
+      "newClients": 2,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-04",
+      "amountCents": 99500,
+      "newClients": 1,
+      "churnedClients": 2
+    },
+    {
+      "month": "2026-05",
+      "amountCents": 112000,
+      "newClients": 4,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-06",
+      "amountCents": 118500,
+      "newClients": 3,
+      "churnedClients": 1
+    },
+    {
+      "month": "2026-07",
+      "amountCents": 124000,
+      "newClients": 3,
+      "churnedClients": 2
+    },
+    {
+      "month": "2026-08",
+      "amountCents": 0,
+      "newClients": 1,
+      "churnedClients": 1
+    }
   ]
 }

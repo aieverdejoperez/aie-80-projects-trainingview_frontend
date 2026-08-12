@@ -29,8 +29,16 @@ type TrainingExplorerDictionary = {
 };
 
 const es: TrainingExplorerDictionary = {
-  filters: { explorer: 'Filtros del explorador', resource: 'Tipo de recurso', scope: 'Alcance' },
-  resources: { season: 'Temporadas', planification: 'Planificaciones', activity: 'Actividades' },
+  filters: {
+    explorer: 'Filtros del explorador',
+    resource: 'Tipo de recurso',
+    scope: 'Alcance',
+  },
+  resources: {
+    season: 'Temporadas',
+    planification: 'Planificaciones',
+    activity: 'Actividades',
+  },
   scopes: { own: 'Mis registros', public: 'Públicos', all: 'Todos' },
   training: 'Training',
   title: 'Explorar entrenamiento',

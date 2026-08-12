@@ -102,7 +102,11 @@ export function MultiSelectField({
         if (!list) {
           list = [];
           categoryMap.set(o.categoryId, list);
-          groups.push({ id: o.categoryId, label: o.categoryName || 'Categoría', options: list });
+          groups.push({
+            id: o.categoryId,
+            label: o.categoryName || 'Categoría',
+            options: list,
+          });
         }
         list.push(o);
       } else {
@@ -111,7 +115,11 @@ export function MultiSelectField({
     }
 
     if (ungrouped.length > 0) {
-      groups.push({ id: 'ungrouped', label: 'Sin categoría', options: ungrouped });
+      groups.push({
+        id: 'ungrouped',
+        label: 'Sin categoría',
+        options: ungrouped,
+      });
     }
 
     // Auto-expand categories if searching
@@ -189,8 +197,8 @@ export function MultiSelectField({
               <p className="px-2 py-1.5 text-[11.5px] text-[color:var(--color-text-muted)]">
                 No hay resultados para "{search}"
               </p>
-            ) : groupedOptions.length === 1 && groupedOptions[0]!.id === 'ungrouped' ? (
-              groupedOptions[0]!.options.map(renderOption)
+            ) : groupedOptions.length === 1 && groupedOptions[0]?.id === 'ungrouped' ? (
+              groupedOptions[0]?.options.map(renderOption)
             ) : (
               groupedOptions.map((group) => {
                 const isExpanded =

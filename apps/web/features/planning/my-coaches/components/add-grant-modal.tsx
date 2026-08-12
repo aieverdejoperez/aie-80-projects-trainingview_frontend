@@ -101,8 +101,16 @@ export function AddGrantModal({
 
   const rows: Array<{ key: keyof CoachAccess; label: string; hint: string }> = [
     { key: 'plan', label: t.access_plan, hint: t.access_modal.hint_plan },
-    { key: 'activities', label: t.access_activities, hint: t.access_modal.hint_activities },
-    { key: 'metrics', label: t.access_metrics, hint: t.access_modal.hint_metrics },
+    {
+      key: 'activities',
+      label: t.access_activities,
+      hint: t.access_modal.hint_activities,
+    },
+    {
+      key: 'metrics',
+      label: t.access_metrics,
+      hint: t.access_modal.hint_metrics,
+    },
     { key: 'health', label: t.access_health, hint: t.access_modal.hint_health },
   ];
 
@@ -206,7 +214,12 @@ export function AddGrantModal({
                       hint={row.hint}
                       checked={access[row.key]}
                       disabled={submitting || target === null}
-                      onToggle={() => setAccess((prev) => ({ ...prev, [row.key]: !prev[row.key] }))}
+                      onToggle={() =>
+                        setAccess((prev) => ({
+                          ...prev,
+                          [row.key]: !prev[row.key],
+                        }))
+                      }
                     />
                   ))}
                   {nadaConcedido && target !== null && (
@@ -256,7 +269,11 @@ export function AddGrantModal({
                   const season = seasons.find((s) => s.id === target);
                   onSubmit(coach.id, {
                     target: season
-                      ? { kind: 'season', seasonId: season.id, seasonName: season.name }
+                      ? {
+                          kind: 'season',
+                          seasonId: season.id,
+                          seasonName: season.name,
+                        }
                       : { kind: 'coaching', seasonId: null, seasonName: null },
                     access,
                   });

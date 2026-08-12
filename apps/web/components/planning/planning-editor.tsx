@@ -89,7 +89,7 @@ export function PlanningEditor() {
     if (selectedMacroId && !macrocycles.find((m) => m.id === selectedMacroId)) {
       selectMacro(null);
     } else if (!selectedMacroId && macrocycles.length > 0) {
-      selectMacro(macrocycles[0]!.id);
+      selectMacro(macrocycles[0]?.id ?? null);
     }
   }, [macrocycles, selectedMacroId, selectMacro]);
 
@@ -107,7 +107,7 @@ export function PlanningEditor() {
     if (selectedMesoId && !selectedMacro.mesocycles.find((m) => m.id === selectedMesoId)) {
       selectMeso(selectedMacro.id, null);
     } else if (!selectedMesoId && selectedMacro.mesocycles.length > 0) {
-      selectMeso(selectedMacro.id, selectedMacro.mesocycles[0]!.id);
+      selectMeso(selectedMacro.id, selectedMacro.mesocycles[0]?.id ?? null);
     }
   }, [selectedMacro, selectedMesoId, selectMeso]);
 
@@ -116,7 +116,7 @@ export function PlanningEditor() {
     [selectedMacro, selectedMesoId],
   );
   const selectedMeso = useMemo(
-    () => (selectedMesoIdx >= 0 ? selectedMacro!.mesocycles[selectedMesoIdx]! : null),
+    () => (selectedMesoIdx >= 0 ? selectedMacro?.mesocycles[selectedMesoIdx]! : null),
     [selectedMacro, selectedMesoIdx],
   );
 
@@ -307,13 +307,15 @@ export function PlanningEditor() {
                     selected={micro.id === selectedMicroId}
                     onSelect={() =>
                       selectMicro(
-                        selectedMacro!.id,
-                        selectedMeso!.id,
+                        selectedMacro?.id ?? '',
+                        selectedMeso?.id ?? '',
                         selectedMicroId === micro.id ? null : micro.id,
                       )
                     }
                     onRename={(name) =>
-                      updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
+                      updateMicrocycle(selectedMacro?.id ?? '', selectedMeso?.id ?? '', micro.id, {
+                        name,
+                      })
                     }
                     dotColor={microPaletteColor(selectedMacroIdx, selectedMesoIdx, microIdx)}
                     ringColor={macroSoftColor(selectedMacroIdx)}

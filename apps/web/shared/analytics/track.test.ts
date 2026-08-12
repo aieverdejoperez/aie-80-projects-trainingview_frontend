@@ -18,9 +18,9 @@ describe('track + flush pipeline', () => {
     expect(received.length).toBe(1);
     const batch = received[0]!;
     expect(batch).toHaveLength(2);
-    expect(batch[0]!.id).toBe('auth.login.submit');
-    expect(batch[0]!.props).toEqual({ method: 'password' });
-    expect(batch[1]!.id).toBe('auth.login.success');
+    expect(batch[0]?.id).toBe('auth.login.submit');
+    expect(batch[0]?.props).toEqual({ method: 'password' });
+    expect(batch[1]?.id).toBe('auth.login.success');
   });
 
   it('survives adapter exceptions without losing other adapters', () => {

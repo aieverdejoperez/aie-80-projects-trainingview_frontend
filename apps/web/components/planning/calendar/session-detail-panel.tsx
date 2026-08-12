@@ -22,7 +22,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Trash2, X } from 'lucide-react';
 
 // TODO(R12/TV-863) cablear el selector de estado al resultado real
-// (features/planning/activities): elegir 'completed' → useRecordActivityResultMutation
+// (features/planning/activities): elegir 'finished' → useRecordActivityResultMutation
 // y volver a 'planned' → useRemoveActivityResultMutation (retirar el resultado).
 // Bloqueado por el mismo motivo que session-quick-actions.tsx: el panel opera sobre
 // useCalendarStore con ids de fixture que no son activityId (uuid) del backend; el
@@ -30,7 +30,7 @@ import { Trash2, X } from 'lucide-react';
 // tv-fe-calendario). Nota de vocabulario: 'missed' es derivado (sin persistencia,
 // duda 4 de R12) y 'live' es telemetría de monitoring, no resultado — ninguno de
 // los dos tendrá mutación; al cablear, este selector queda en planned/completed.
-const STATUS_OPTIONS: CalendarSession['status'][] = ['planned', 'completed', 'missed', 'live'];
+const STATUS_OPTIONS: CalendarSession['status'][] = ['planned', 'finished', 'missed', 'live'];
 
 export function SessionDetailPanel() {
   const sessionId = useCalendarStore((s) => s.selectedSessionId);

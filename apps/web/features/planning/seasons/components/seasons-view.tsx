@@ -582,11 +582,11 @@ function AthleteFilter({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={4} className="w-[220px] p-1.5">
-        <ul role="listbox" aria-label={label} className="flex flex-col">
+        <ul aria-label={label} className="flex flex-col">
           {[{ id: '', label: allLabel }, ...options].map((option) => {
             const selected = option.id === value;
             return (
-              <li key={option.id || '__all'} role="option" aria-selected={selected}>
+              <li key={option.id || '__all'} aria-selected={selected}>
                 <button
                   type="button"
                   onClick={() => {

@@ -278,7 +278,10 @@ export const AthleteGroupDetailSchema = AthleteGroupSchema.extend({
 export type AthleteGroupDetail = z.infer<typeof AthleteGroupDetailSchema>;
 
 export const AthleteGroupsResponseSchema = z
-  .object({ groups: z.array(AthleteGroupSchema), totalMembers: z.number().int().nonnegative() })
+  .object({
+    groups: z.array(AthleteGroupSchema),
+    totalMembers: z.number().int().nonnegative(),
+  })
   .strict();
 export type AthleteGroupsResponse = z.infer<typeof AthleteGroupsResponseSchema>;
 
@@ -491,7 +494,9 @@ export async function updateAthleteGroup(
   patch: AthleteGroupUpdate,
 ): Promise<AthleteGroupDetail> {
   const response = await apiClient
-    .patch(`athletes/groups/${groupId}`, { json: AthleteGroupUpdateSchema.parse(patch) })
+    .patch(`athletes/groups/${groupId}`, {
+      json: AthleteGroupUpdateSchema.parse(patch),
+    })
     .json();
   return AthleteGroupDetailSchema.parse(response);
 }

@@ -55,5 +55,9 @@ export {
 // Secciones del selector de deporte (Resistencia · Agua · Fuerza y fitness · …). El
 // catálogo no trae categoría, así que la pone el frontend — pero SIN decidir qué
 // deportes existen: lo que no reconoce cae en "Otros deportes" y se sigue viendo.
-export { FALLBACK_GROUP_ID, SPORT_GROUPS, sportGroupIdForCode } from './sport-groups';
+export {
+  FALLBACK_GROUP_ID,
+  SPORT_GROUPS,
+  sportGroupIdForCode,
+} from './sport-groups';
 export type { SportGroupDefinition } from './sport-groups';

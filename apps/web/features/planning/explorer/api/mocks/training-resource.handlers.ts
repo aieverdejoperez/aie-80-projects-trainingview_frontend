@@ -128,7 +128,10 @@ export function selectTrainingResourceItems(
 export function paginateTrainingResourceItems(items: unknown[], cursor: string | null = null) {
   const offset = cursor === 'page-2' ? 1 : 0;
   const current = items.slice(offset, offset + 1);
-  return { items: current, next_cursor: offset + 1 < items.length ? 'page-2' : null };
+  return {
+    items: current,
+    next_cursor: offset + 1 < items.length ? 'page-2' : null,
+  };
 }
 
 function page(items: unknown[], request: Request) {
@@ -190,7 +193,10 @@ export function isTrainingRequestAuthenticated(request: Request): boolean {
 
 function unauthorizedResponse() {
   return HttpResponse.json(
-    { error_code: 'authentication_required', error_message: 'Authentication required.' },
+    {
+      error_code: 'authentication_required',
+      error_message: 'Authentication required.',
+    },
     { status: 401 },
   );
 }

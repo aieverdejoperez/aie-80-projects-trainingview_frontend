@@ -30,7 +30,11 @@ export const useSikuStore = create<SikuStore>((set) => ({
   openGlobalSiku: (ctx) =>
     set((state) => ({
       isOpen: true,
-      context: { ...state.context, ...ctx, surface: ctx?.surface || 'global_assistant' },
+      context: {
+        ...state.context,
+        ...ctx,
+        surface: ctx?.surface || 'global_assistant',
+      },
     })),
   closeGlobalSiku: () => set({ isOpen: false }),
 }));

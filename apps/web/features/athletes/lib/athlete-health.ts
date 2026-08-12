@@ -95,7 +95,10 @@ export function formatNextSession(iso: string | null, now: Date): string | null 
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  const hora = date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const hora = date.toLocaleTimeString('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   const dias = Math.round(
     (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
       Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) /

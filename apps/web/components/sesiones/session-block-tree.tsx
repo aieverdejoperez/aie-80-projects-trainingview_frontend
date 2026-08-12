@@ -39,7 +39,11 @@ import { splitVariantChildren } from './session-structure-summary';
  */
 function resolveZone(zone: string) {
   const info = getZoneColorInfo(zone);
-  return { fg: 'var(--color-text-strong)', bg: info.token, ring: 'transparent' };
+  return {
+    fg: 'var(--color-text-strong)',
+    bg: info.token,
+    ring: 'transparent',
+  };
 }
 
 const STYLE_HUE: Record<string, string> = {

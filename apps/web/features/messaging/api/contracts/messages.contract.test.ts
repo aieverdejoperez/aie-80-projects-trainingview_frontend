@@ -54,7 +54,10 @@ describe('messaging · messages.contract', () => {
   describe('SendMessageRequestSchema (request)', () => {
     it('acepta un body válido { clientMessageId, text }', () => {
       expect(() =>
-        SendMessageRequestSchema.parse({ clientMessageId: 'cmid-1', text: 'Hola coach' }),
+        SendMessageRequestSchema.parse({
+          clientMessageId: 'cmid-1',
+          text: 'Hola coach',
+        }),
       ).not.toThrow();
     });
 
@@ -70,7 +73,11 @@ describe('messaging · messages.contract', () => {
 
     it('rechaza un campo inesperado (`.strict()`)', () => {
       expect(() =>
-        SendMessageRequestSchema.parse({ clientMessageId: 'cmid-1', text: 'Hola', __extra: 1 }),
+        SendMessageRequestSchema.parse({
+          clientMessageId: 'cmid-1',
+          text: 'Hola',
+          __extra: 1,
+        }),
       ).toThrow();
     });
   });

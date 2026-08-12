@@ -28,7 +28,7 @@
 //                                                 'rectification'); la original pasa a
 //                                                 'rectified' · 404 · 409 si es borrador
 //                                                 o si ya está rectificada
-//   DELETE business/invoices/{id}               → 204 SÓLO si status = 'draft'
+//   DELETE business/invoices/{id}               → 204 SÓLO si status = 'planned'
 //                                                 409 en cualquier otro caso
 //
 // LO QUE NO EXISTE, Y NO ES UN OLVIDO
@@ -60,7 +60,7 @@ const IsoDateTime = z.string().datetime({ offset: true });
  * `rectified` = anulada o corregida por una rectificativa posterior; sigue existiendo
  * (no se borra) pero ya no es exigible.
  */
-export const InvoiceStatusSchema = z.enum(['draft', 'sent', 'paid', 'overdue', 'rectified']);
+export const InvoiceStatusSchema = z.enum(['planned', 'sent', 'paid', 'overdue', 'rectified']);
 export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;
 
 /** Tipo de documento: factura ordinaria o rectificativa de otra. */

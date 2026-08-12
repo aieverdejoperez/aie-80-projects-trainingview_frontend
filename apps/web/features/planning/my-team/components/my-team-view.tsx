@@ -167,7 +167,9 @@ export function MyTeamView({
       ? plural(athletes.length, t.summary_athletes_one, t.summary_athletes)
       : null,
     assistants.length + staff.length > 0
-      ? interpolate(t.summary_technical, { count: assistants.length + staff.length })
+      ? interpolate(t.summary_technical, {
+          count: assistants.length + staff.length,
+        })
       : null,
     pending.length > 0 ? plural(pending.length, t.summary_pending_one, t.summary_pending) : null,
   ]
@@ -371,7 +373,9 @@ function AthleteCard({
         )}
         {athlete.joinedAtUtc && (
           <Text as="span" size="xs" tone="faint" className="ml-auto">
-            {interpolate(t.joined, { date: formatMonthYear(athlete.joinedAtUtc) })}
+            {interpolate(t.joined, {
+              date: formatMonthYear(athlete.joinedAtUtc),
+            })}
           </Text>
         )}
       </div>
@@ -505,7 +509,9 @@ function AssistantRow({
       ? interpolate(t.joined, { date: formatMonthYear(assistant.joinedAtUtc) })
       : null,
     assistant.lastActivityAtUtc
-      ? interpolate(t.last_activity, { when: formatRelative(assistant.lastActivityAtUtc, now) })
+      ? interpolate(t.last_activity, {
+          when: formatRelative(assistant.lastActivityAtUtc, now),
+        })
       : null,
   ].filter(Boolean) as string[];
 
@@ -685,7 +691,10 @@ function PendingRow({
         ? { label: t.expired, urgent: true }
         : days === 0
           ? { label: t.expires_today, urgent: true }
-          : { label: interpolate(t.expires_in, { days }), urgent: days <= EXPIRY_WARNING_DAYS };
+          : {
+              label: interpolate(t.expires_in, { days }),
+              urgent: days <= EXPIRY_WARNING_DAYS,
+            };
 
   return (
     <ExpandableCard
@@ -713,7 +722,9 @@ function PendingRow({
                 {roleLabel}
               </Text>
               <Text as="span" size="xs" tone="muted">
-                {interpolate(t.invited_on, { date: formatDayMonth(member.invitedAtUtc, now) })}
+                {interpolate(t.invited_on, {
+                  date: formatDayMonth(member.invitedAtUtc, now),
+                })}
               </Text>
               {expiry && (
                 <Text
@@ -1129,7 +1140,9 @@ function NoRegistryHint({ member, t }: { member: TeamMember; t: Dict }) {
         {invited ? a.empty_invited_title : a.empty_title}
       </Text>
       <Text as="p" size="xs" tone="faint" className="leading-relaxed">
-        {interpolate(invited ? a.empty_invited_body : a.empty_body, { name: member.name })}
+        {interpolate(invited ? a.empty_invited_body : a.empty_body, {
+          name: member.name,
+        })}
       </Text>
     </div>
   );
@@ -1185,7 +1198,10 @@ function TaskRow({
         ? { label: t.expired, urgent: true }
         : days === 0
           ? { label: t.expires_today, urgent: true }
-          : { label: interpolate(t.expires_in, { days }), urgent: days <= EXPIRY_WARNING_DAYS };
+          : {
+              label: interpolate(t.expires_in, { days }),
+              urgent: days <= EXPIRY_WARNING_DAYS,
+            };
 
   return (
     <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-surface-inset)] px-3 py-2">

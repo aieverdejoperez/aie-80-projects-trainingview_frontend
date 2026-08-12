@@ -36,15 +36,15 @@ import {
 const API = getApiBaseUrl();
 
 const STATUSES: readonly SessionStatus[] = [
-  'draft',
+  'planned',
   'assigned',
-  'confirmed',
-  'completed',
+  'scheduled',
+  'finished',
   'skipped',
 ];
 
 /** Transiciones que el PATCH admite; el resto es 409 invalid_status_transition. */
-const PATCHABLE_STATUSES: readonly string[] = ['draft', 'confirmed', 'skipped'];
+const PATCHABLE_STATUSES: readonly string[] = ['planned', 'scheduled', 'skipped'];
 
 /**
  * Lectura puntual para otros mirrors (alta de actividad R12: el snapshot de título
@@ -187,7 +187,7 @@ export const sessionsHandlers = [
       title: body?.title as string | undefined,
       blocks: (body?.blocks as StoredSession['blocks']) ?? [],
       chat: [],
-      status: 'draft',
+      status: 'planned',
       overrideOf: null,
       overrideBaseVersion: null,
       version: 1,
@@ -249,7 +249,7 @@ export const sessionsHandlers = [
       return error(404, 'session_not_found', 'La sesión no existe.');
     }
 
-    if (session.status === 'completed') {
+    if (session.status === 'finished') {
       return error(
         409,
         'session_completed_immutable',

@@ -4,7 +4,11 @@
     "entries": [
       {
         "id": "tma-nuria-1",
-        "actor": { "personId": "person-nuria", "name": "Núria Camps", "kind": "athlete" },
+        "actor": {
+          "personId": "person-nuria",
+          "name": "Núria Camps",
+          "kind": "athlete"
+        },
         "action": "session.updated",
         "resourceLabel": "Rodaje largo Z2 · dom 9 ago",
         "scope": "season",
@@ -12,7 +16,11 @@
       },
       {
         "id": "tma-nuria-2",
-        "actor": { "personId": "person-nuria", "name": "Núria Camps", "kind": "athlete" },
+        "actor": {
+          "personId": "person-nuria",
+          "name": "Núria Camps",
+          "kind": "athlete"
+        },
         "action": "metric.recorded",
         "resourceLabel": "Peso · 61,4 kg",
         "scope": "team",
@@ -37,7 +45,11 @@
     "entries": [
       {
         "id": "tma-marta-1",
-        "actor": { "personId": "person-marta", "name": "Marta Ibáñez", "kind": "athlete" },
+        "actor": {
+          "personId": "person-marta",
+          "name": "Marta Ibáñez",
+          "kind": "athlete"
+        },
         "action": "metric.recorded",
         "resourceLabel": "Sensaciones · pierna cargada",
         "scope": "team",
@@ -45,7 +57,11 @@
       },
       {
         "id": "tma-marta-2",
-        "actor": { "personId": "person-marta", "name": "Marta Ibáñez", "kind": "athlete" },
+        "actor": {
+          "personId": "person-marta",
+          "name": "Marta Ibáñez",
+          "kind": "athlete"
+        },
         "action": "session.updated",
         "resourceLabel": "Fuerza de tren inferior · mar 21 jul",
         "scope": "season",

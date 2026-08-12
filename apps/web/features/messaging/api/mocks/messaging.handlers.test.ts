@@ -56,7 +56,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
 
   describe('GET messages — paginación hacia atrás', () => {
     it('la primera página trae los mensajes MÁS RECIENTES, en orden ascendente', async () => {
-      const page = await messages.getThreadMessages(firstThreadId, { limit: 3 });
+      const page = await messages.getThreadMessages(firstThreadId, {
+        limit: 3,
+      });
       expect(page.messages.length).toBeLessThanOrEqual(3);
 
       const dates = page.messages.map((m) => m.sentAtUtc);
@@ -64,10 +66,14 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('`before` devuelve lo estrictamente anterior: ni solapes ni huecos', async () => {
-      const all = await messages.getThreadMessages(firstThreadId, { limit: 100 });
+      const all = await messages.getThreadMessages(firstThreadId, {
+        limit: 100,
+      });
       if (all.messages.length < 3) return; // hilo demasiado corto para partirlo
 
-      const firstPage = await messages.getThreadMessages(firstThreadId, { limit: 2 });
+      const firstPage = await messages.getThreadMessages(firstThreadId, {
+        limit: 2,
+      });
       expect(firstPage.hasMore).toBe(true);
       expect(firstPage.nextCursor).toBe(firstPage.messages[0]?.id);
 
@@ -88,13 +94,17 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('hasMore=false y nextCursor=null cuando ya no queda histórico', async () => {
-      const all = await messages.getThreadMessages(firstThreadId, { limit: 500 });
+      const all = await messages.getThreadMessages(firstThreadId, {
+        limit: 500,
+      });
       expect(all.hasMore).toBe(false);
       expect(all.nextCursor).toBeNull();
     });
 
     it('un cursor que ya no existe se degrada a la última página, no a un 500', async () => {
-      const page = await messages.getThreadMessages(firstThreadId, { before: 'msg-inexistente' });
+      const page = await messages.getThreadMessages(firstThreadId, {
+        before: 'msg-inexistente',
+      });
       expect(page.messages.length).toBeGreaterThan(0);
     });
 
@@ -117,9 +127,14 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
 
     it('el mensaje enviado aparece en el histórico', async () => {
       const clientMessageId = messages.newClientMessageId();
-      await messages.postMessage(firstThreadId, { clientMessageId, text: 'Voy de camino' });
+      await messages.postMessage(firstThreadId, {
+        clientMessageId,
+        text: 'Voy de camino',
+      });
 
-      const page = await messages.getThreadMessages(firstThreadId, { limit: 500 });
+      const page = await messages.getThreadMessages(firstThreadId, {
+        limit: 500,
+      });
       expect(page.messages.some((m) => m.clientMessageId === clientMessageId)).toBe(true);
     });
 
@@ -133,7 +148,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
       // Mismo recurso, no uno nuevo.
       expect(retry.id).toBe(first.id);
 
-      const page = await messages.getThreadMessages(firstThreadId, { limit: 500 });
+      const page = await messages.getThreadMessages(firstThreadId, {
+        limit: 500,
+      });
       const matches = page.messages.filter((m) => m.clientMessageId === clientMessageId);
       expect(matches).toHaveLength(1);
     });
@@ -158,7 +175,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
       const dm = list.find((t) => t.kind === 'dm');
       if (!dm) throw new Error('la fixture no tiene ningún hilo 1:1');
 
-      const { thread, created } = await threads.openThread({ participantId: dm.participant.id });
+      const { thread, created } = await threads.openThread({
+        participantId: dm.participant.id,
+      });
 
       expect(created).toBe(false);
       expect(thread.id).toBe(dm.id);
@@ -166,7 +185,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('crea (201) un hilo VACÍO cuando no había conversación con esa persona', async () => {
-      const { thread, created } = await threads.openThread({ participantId: 'ath-marta-ruiz' });
+      const { thread, created } = await threads.openThread({
+        participantId: 'ath-marta-ruiz',
+      });
 
       expect(created).toBe(true);
       expect(thread.kind).toBe('dm');
@@ -192,7 +213,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('el hilo recién abierto tiene histórico vacío, no 404', async () => {
-      const { thread } = await threads.openThread({ participantId: 'ath-nuria-gil' });
+      const { thread } = await threads.openThread({
+        participantId: 'ath-nuria-gil',
+      });
       const page = await messages.getThreadMessages(thread.id);
 
       expect(page.messages).toEqual([]);
@@ -200,7 +223,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('aparece en la bandeja y ésta sigue ordenada por updatedAtUtc descendente', async () => {
-      const { thread } = await threads.openThread({ participantId: 'ath-luis-prieto' });
+      const { thread } = await threads.openThread({
+        participantId: 'ath-luis-prieto',
+      });
 
       const list = await threads.getThreads();
       expect(list.some((t) => t.id === thread.id)).toBe(true);
@@ -218,7 +243,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     it('devuelve 200 y el hilo EXISTENTE del grupo, sin crear otro muro', async () => {
       // `grp-triatlon-elite` es el id del grupo en el roster; la fixture de mensajería
       // ya tiene su hilo (ver GROUP_ALIAS: las dos fixtures son independientes por B1).
-      const { thread, created } = await threads.openThread({ groupId: 'grp-triatlon-elite' });
+      const { thread, created } = await threads.openThread({
+        groupId: 'grp-triatlon-elite',
+      });
 
       expect(created).toBe(false);
       expect(thread.kind).toBe('group');
@@ -227,7 +254,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     });
 
     it('crea (201) el muro del grupo la primera vez, vacío y LIGADO al grupo', async () => {
-      const { thread, created } = await threads.openThread({ groupId: 'grp-running-madrid' });
+      const { thread, created } = await threads.openThread({
+        groupId: 'grp-running-madrid',
+      });
 
       expect(created).toBe(true);
       expect(thread.kind).toBe('group');
@@ -284,7 +313,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
 
   describe('POST read / typing', () => {
     it('read responde { ok: true }', async () => {
-      await expect(messages.postThreadRead(firstThreadId)).resolves.toEqual({ ok: true });
+      await expect(messages.postThreadRead(firstThreadId)).resolves.toEqual({
+        ok: true,
+      });
     });
 
     // ⭐ ESTE ES EL CASO QUE PUEDE PONERSE ROJO, y el que faltaba: el test de arriba
@@ -379,7 +410,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
       ].join(CRLF);
       const response = await fetch('http://localhost/api/v1/messaging/uploads', {
         method: 'POST',
-        headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
+        headers: {
+          'content-type': `multipart/form-data; boundary=${BOUNDARY}`,
+        },
         body,
       });
       return { status: response.status, json: await response.json() };
@@ -414,7 +447,9 @@ describe('messaging · handlers MSW (spec ejecutable del backend)', () => {
     it('sin fichero responde 400, no un 201 con un uploadId inventado', async () => {
       const response = await fetch('http://localhost/api/v1/messaging/uploads', {
         method: 'POST',
-        headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
+        headers: {
+          'content-type': `multipart/form-data; boundary=${BOUNDARY}`,
+        },
         body: `--${BOUNDARY}--${CRLF}`,
       });
       expect(response.status).toBe(400);

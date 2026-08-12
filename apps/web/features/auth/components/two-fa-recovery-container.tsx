@@ -47,7 +47,7 @@ export function TwoFaRecoveryContainer() {
   const login = useAuthStore((s) => s.login);
   const challenge = searchParams.get('challenge') ?? '';
   const backToTotpHref = challenge
-    ? ROUTES.auth.login.twoFa() + `?challenge=${encodeURIComponent(challenge)}`
+    ? `${ROUTES.auth.login.twoFa()}?challenge=${encodeURIComponent(challenge)}`
     : ROUTES.auth.login.twoFa();
 
   const [code, setCode] = useState('');

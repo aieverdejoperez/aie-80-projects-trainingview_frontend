@@ -63,8 +63,12 @@ export function BillingContainer() {
 
   /** Tras cualquier cambio de estado hay que refrescar lista y detalle: el estado cambió. */
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: BUSINESS_INVOICES_QUERY_KEY });
-    void queryClient.invalidateQueries({ queryKey: ['business', 'invoices', 'detail'] });
+    void queryClient.invalidateQueries({
+      queryKey: BUSINESS_INVOICES_QUERY_KEY,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ['business', 'invoices', 'detail'],
+    });
   };
 
   const settle = () => setPendingAction(null);

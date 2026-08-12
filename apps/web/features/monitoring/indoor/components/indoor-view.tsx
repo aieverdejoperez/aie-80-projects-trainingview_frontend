@@ -83,7 +83,11 @@ export function IndoorView({ live, loading, error }: IndoorViewProps) {
           <KpiStrip
             ariaLabel="Métricas en directo"
             items={[
-              { key: 'time', label: t.metric_time, value: formatElapsed(live.metrics.elapsedSec) },
+              {
+                key: 'time',
+                label: t.metric_time,
+                value: formatElapsed(live.metrics.elapsedSec),
+              },
               {
                 key: 'distance',
                 label: t.metric_distance,

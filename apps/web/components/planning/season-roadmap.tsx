@@ -173,7 +173,7 @@ export function SeasonRoadmap() {
         {/* ── VERTICAL "HOY" (TODAY) PIN INDICATOR LINE ── */}
         <div
           className="pointer-events-none absolute bottom-0 top-0 z-30 flex flex-col items-center"
-          style={{ left: `calc(80px + 12px + (100% - 92px) * 0.5086)` }}
+          style={{ left: 'calc(80px + 12px + (100% - 92px) * 0.5086)' }}
         >
           <div className="absolute -top-3.5 z-30 flex items-center gap-1 rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] px-2 py-0.5 text-3xs font-black uppercase tracking-wider shadow-md border border-[color:var(--color-surface)] shrink-0 select-none">
             HOY

@@ -114,7 +114,7 @@ export const businessInvoicesHandlers = [
   http.get(`${API}/business/invoices/:id/pdf`, ({ params }) => {
     const detail = details[String(params.id)];
     if (!detail) return HttpResponse.json(NOT_FOUND, { status: 404 });
-    if (detail.status === 'draft') {
+    if (detail.status === 'planned') {
       return HttpResponse.json({ message: 'A draft has no document yet' }, { status: 409 });
     }
     const pdf = buildPlaceholderPdf([
@@ -138,10 +138,14 @@ export const businessInvoicesHandlers = [
   http.post(`${API}/business/invoices/:id/send`, ({ params }) => {
     const detail = details[String(params.id)];
     if (!detail) return HttpResponse.json(NOT_FOUND, { status: 404 });
-    if (detail.status !== 'draft') {
+    if (detail.status !== 'planned') {
       return HttpResponse.json({ message: 'Only a draft can be sent' }, { status: 409 });
     }
-    return HttpResponse.json({ ...detail, status: 'sent', sentAtUtc: new Date().toISOString() });
+    return HttpResponse.json({
+      ...detail,
+      status: 'sent',
+      sentAtUtc: new Date().toISOString(),
+    });
   }),
 
   // POST business/invoices/:id/payments → sent|overdue → paid.
@@ -151,7 +155,10 @@ export const businessInvoicesHandlers = [
     if (detail.status !== 'sent' && detail.status !== 'overdue') {
       return HttpResponse.json({ message: 'Invoice is not collectable' }, { status: 409 });
     }
-    const body = (await request.json()) as { method?: string; paidAtUtc?: string };
+    const body = (await request.json()) as {
+      method?: string;
+      paidAtUtc?: string;
+    };
     return HttpResponse.json({
       ...detail,
       status: 'paid',
@@ -166,7 +173,7 @@ export const businessInvoicesHandlers = [
   http.post(`${API}/business/invoices/:id/rectifications`, ({ params }) => {
     const detail = details[String(params.id)];
     if (!detail) return HttpResponse.json(NOT_FOUND, { status: 404 });
-    if (detail.status === 'draft') {
+    if (detail.status === 'planned') {
       return HttpResponse.json({ message: 'A draft cannot be rectified' }, { status: 409 });
     }
     if (detail.rectifiedBy !== null) {
@@ -217,9 +224,11 @@ export const businessInvoicesHandlers = [
   http.delete(`${API}/business/invoices/:id`, ({ params }) => {
     const detail = details[String(params.id)];
     if (!detail) return HttpResponse.json(NOT_FOUND, { status: 404 });
-    if (detail.status !== 'draft') {
+    if (detail.status !== 'planned') {
       return HttpResponse.json(
-        { message: 'An issued invoice cannot be deleted; issue a rectification instead' },
+        {
+          message: 'An issued invoice cannot be deleted; issue a rectification instead',
+        },
         { status: 409 },
       );
     }

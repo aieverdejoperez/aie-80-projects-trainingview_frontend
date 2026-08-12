@@ -32,13 +32,19 @@ afterAll(() => {
 
 describe('mock semana · GET athletes/week', () => {
   it('lo sirve la lista de mocks de la feature, no sólo su handler suelto', async () => {
-    const week = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-ana-serrano' });
+    const week = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-ana-serrano',
+    });
     expect(week.subjectId).toBe('ath-ana-serrano');
     expect(week.subjectKind).toBe('athlete');
   });
 
   it('devuelve siempre siete días, empezando en lunes', async () => {
-    const week = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-marc-vidal' });
+    const week = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-marc-vidal',
+    });
     expect(week.days).toHaveLength(7);
     // getUTCDay(): 1 = lunes. La rejilla de la semana tiene siete columnas fijas y la
     // primera es lunes; si el servidor empezara en domingo, todo saldría corrido un día.
@@ -46,8 +52,14 @@ describe('mock semana · GET athletes/week', () => {
   });
 
   it('es determinista: el mismo atleta da siempre la misma semana', async () => {
-    const a = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-lucia-gomez' });
-    const b = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-lucia-gomez' });
+    const a = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-lucia-gomez',
+    });
+    const b = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-lucia-gomez',
+    });
     expect(a.days.map((d) => d.sessions.map((s) => s.id))).toEqual(
       b.days.map((d) => d.sessions.map((s) => s.id)),
     );
@@ -55,7 +67,10 @@ describe('mock semana · GET athletes/week', () => {
 
   /** Los totales los calcula el servidor: la vista no suma (ver el contrato). */
   it('los totales cuadran con las sesiones que trae', async () => {
-    const week = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-sara-ruiz' });
+    const week = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-sara-ruiz',
+    });
     const sesiones = week.days.reduce((acc, d) => acc + d.sessions.length, 0);
     const minutos = week.days.reduce(
       (acc, d) => acc + d.sessions.reduce((sum, s) => sum + s.durationMin, 0),
@@ -85,7 +100,10 @@ describe('mock semana · GET athletes/week', () => {
     // El vínculo que autoriza a ver a esta persona es el grupo compartido. Sin él el
     // servidor no puede comprobarlo, y el mock ES la spec: 403, no 200 vacío.
     await expect(
-      contract.getAthleteWeek({ subject: 'member', id: 'grp-triatlon-elite-m12' }),
+      contract.getAthleteWeek({
+        subject: 'member',
+        id: 'grp-triatlon-elite-m12',
+      }),
     ).rejects.toThrow();
   });
 
@@ -96,7 +114,10 @@ describe('mock semana · GET athletes/week', () => {
    */
   it('las sesiones son del deporte de esa persona, no de la plantilla que tocara', async () => {
     // `ath-ana-serrano` es de natación en el fixture.
-    const week = await contract.getAthleteWeek({ subject: 'athlete', id: 'ath-ana-serrano' });
+    const week = await contract.getAthleteWeek({
+      subject: 'athlete',
+      id: 'ath-ana-serrano',
+    });
     const deportes = new Set(week.days.flatMap((d) => d.sessions.map((s) => s.sport)));
     expect(deportes.size).toBeGreaterThan(0);
     expect([...deportes]).toEqual(['swimming']);
@@ -105,7 +126,10 @@ describe('mock semana · GET athletes/week', () => {
   it('la ruta fija no se la come el comodín athletes/{id}', async () => {
     // Si `athletes/:athleteId` estuviera registrado antes, esta llamada devolvería el
     // detalle de un atleta llamado "week" —o un 404— en vez de la semana.
-    const week = await contract.getAthleteWeek({ subject: 'group', id: 'grp-running-madrid' });
+    const week = await contract.getAthleteWeek({
+      subject: 'group',
+      id: 'grp-running-madrid',
+    });
     expect(week.subjectKind).toBe('group');
   });
 });

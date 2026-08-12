@@ -62,7 +62,9 @@ describe('contrato my-team', () => {
       (m) => m.role === 'assistant_coach',
     );
     expect(assistant).toBeDefined();
-    const { permission: _omitted, ...withoutPermission } = assistant as { permission: unknown };
+    const { permission: _omitted, ...withoutPermission } = assistant as {
+      permission: unknown;
+    };
     expect(() => TeamMemberSchema.parse(withoutPermission)).toThrow();
   });
 
@@ -94,10 +96,18 @@ describe('contrato my-team', () => {
 
   it('un ámbito de temporada tiene que decir QUÉ temporada', () => {
     expect(() =>
-      TeamScopeSchema.parse({ kind: 'season', seasonId: null, seasonName: null }),
+      TeamScopeSchema.parse({
+        kind: 'season',
+        seasonId: null,
+        seasonName: null,
+      }),
     ).toThrow();
     expect(() =>
-      TeamScopeSchema.parse({ kind: 'season', seasonId: 'season-x', seasonName: 'X' }),
+      TeamScopeSchema.parse({
+        kind: 'season',
+        seasonId: 'season-x',
+        seasonName: 'X',
+      }),
     ).not.toThrow();
     // El ámbito de equipo sí puede no llevar temporada: es lo que significa.
     expect(() => TeamScopeSchema.parse({ kind: 'team' })).not.toThrow();
@@ -117,7 +127,11 @@ describe('contrato my-team', () => {
   it('rechaza una clase de tarea que no está en el vocabulario', () => {
     // Una tarea sin productor entra por aquí: nombre plausible, cero datos detrás.
     expect(() =>
-      TeamTaskSchema.parse({ id: 't1', kind: 'pending_review', scope: { kind: 'team' } }),
+      TeamTaskSchema.parse({
+        id: 't1',
+        kind: 'pending_review',
+        scope: { kind: 'team' },
+      }),
     ).toThrow();
   });
 
@@ -147,7 +161,11 @@ describe('contrato my-team', () => {
   });
 
   it('una invitación tiene que decir a qué se invita', () => {
-    const body = { email: 'a@b.com', role: 'athlete' as const, sports: ['triatlon'] };
+    const body = {
+      email: 'a@b.com',
+      role: 'athlete' as const,
+      sports: ['triatlon'],
+    };
     // Sin `scope` no compila y no parsea: al aceptar no habría dónde caer.
     expect(() => InviteTeamMemberRequestSchema.parse(body)).toThrow();
     expect(() =>

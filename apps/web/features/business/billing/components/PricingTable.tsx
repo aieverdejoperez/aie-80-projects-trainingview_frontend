@@ -91,7 +91,7 @@ export const PricingTable = () => {
                 </p>
                 <p className="mt-6 text-gray-500 dark:text-gray-300">{plan.description}</p>
 
-                <ul role="list" className="mt-6 space-y-6">
+                <ul className="mt-6 space-y-6">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex">
                       <svg

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useScheduleActivityMutation } from '../../activities/api/queries';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
@@ -16,7 +17,7 @@ import {
   type ResolvedSessionSummary,
   sessionErrorMessage,
 } from '../api/contracts/sessions.contract';
-import { useDeleteSessionMutation, useUpdateSessionMutation } from '../api/queries';
+import { useDeleteSessionMutation } from '../api/queries';
 import { WeeklyPlannerView } from './weekly-planner-view';
 import type {
   PlannerPeriodUnit,
@@ -41,10 +42,10 @@ interface WeeklyPlannerContainerProps {
 }
 
 const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
-  draft: 'Borrador',
+  planned: 'Planificada',
   assigned: 'Asignada',
-  confirmed: 'Confirmada',
-  completed: 'Completada',
+  scheduled: 'Programada',
+  finished: 'Completada',
   skipped: 'Saltada',
 };
 
@@ -200,7 +201,7 @@ function WeeklyPlannerBoard({
   // mismo, así que los dos arrastres acaban en la misma función. Antes cada vista escribía
   // en su propio mapa (día de la semana vs fecha) y ninguna de las dos llamaba al backend:
   // el movimiento se perdía al cambiar de vista y desde luego al recargar.
-  const updateSession = useUpdateSessionMutation();
+  const scheduleActivity = useScheduleActivityMutation();
 
   const moveSessionToDate = useCallback(
     (sessionId: string, dateISO: string) => {
@@ -215,8 +216,13 @@ function WeeklyPlannerBoard({
       if (!persisted) return;
       // `onError` por llamada (no del hook) para tener a mano el id y la fecha que hay que
       // deshacer. Un 409 aquí es de dominio (sesión completada = inmutable): se dice.
-      updateSession.mutate(
-        { id: sessionId, body: { date: dateISO } },
+      scheduleActivity.mutate(
+        {
+          activityId: sessionId,
+          body: {
+            startAtUtc: new Date(`${dateISO}T${persisted?.time || '00:00'}:00Z`).toISOString(),
+          },
+        },
         {
           onError: (error: unknown) => {
             setSessionDateOverrides((prev) => {
@@ -230,7 +236,7 @@ function WeeklyPlannerBoard({
         },
       );
     },
-    [sessions, sessionDateOverrides, updateSession],
+    [sessions, sessionDateOverrides, scheduleActivity],
   );
 
   /** Vista de SEMANA: el día de la rejilla se traduce a la fecha de esa columna. */
@@ -276,10 +282,22 @@ function WeeklyPlannerBoard({
       setDiscardedIds((prev) => (prev.includes(sessionId) ? prev : [...prev, sessionId]));
       // Las creadas en local y las de demo no existen en backend: basta con quitarlas.
       setCreatedSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      const isPersisted = (sessions ?? []).some((s) => s.id === sessionId);
+      const persisted = (sessions ?? []).find((s) => s.id === sessionId);
+      const isPersisted = Boolean(persisted);
       if (!isPersisted) return;
+      // `ResolvedSessionSummary` (contrato, `.strict()`) no declara `originalSessionId`; lo
+      // llevan igual algunas filas —lo enlaza `sessions-page-client.tsx`— para poder volver
+      // a la sesión de origen. `as any` apagaba el chequeo de TODA la fila, no sólo este
+      // campo.
+      const originalSessionId = (
+        persisted as ResolvedSessionSummary & { originalSessionId?: string | null }
+      )?.originalSessionId;
       // `onError` por llamada (no del hook) para tener a mano el id que hay que devolver.
-      deleteSession.mutate(sessionId, {
+      if (!originalSessionId) {
+        setDiscardError('No se pueden borrar actividades de calendario sin sesión.');
+        return;
+      }
+      deleteSession.mutate(originalSessionId, {
         onError: (error: unknown) => {
           setDiscardedIds((prev) => prev.filter((discarded) => discarded !== sessionId));
           setDiscardError(sessionErrorMessage(error));
@@ -330,7 +348,7 @@ function WeeklyPlannerBoard({
       const nowHHmm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
       const upcoming = ordered.find(
         (s) =>
-          s.status !== 'completed' &&
+          s.status !== 'finished' &&
           s.status !== 'skipped' &&
           (s.date > todayISO || (s.date === todayISO && s.time >= nowHHmm)),
       );
@@ -355,7 +373,7 @@ function WeeklyPlannerBoard({
       // producción son datos falsos en pantalla. La unidad es el MINUTO porque es lo único
       // que trae el contrato (`durationMin`): no hay TSS ni "Uds" que mostrar.
       const totalMinutes = weekSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
-      const completedSessions = weekSessions.filter((s) => s.status === 'completed');
+      const completedSessions = weekSessions.filter((s) => s.status === 'finished');
       const completedMinutes = completedSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
       const formatHm = (min: number) => {
         const h = Math.floor(min / 60);

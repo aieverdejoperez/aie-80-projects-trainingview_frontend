@@ -68,7 +68,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const headerNode: V6ExerciseNode | null = block.nodes?.[0] ?? null;
   const { bodyNodes, tieneVariaciones } = useMemo(() => {
     const [first, ...rest] = block.nodes ?? [];
-    if (!first) return { bodyNodes: [] as ReadonlyArray<V6ExerciseNode>, tieneVariaciones: false };
+    if (!first)
+      return {
+        bodyNodes: [] as ReadonlyArray<V6ExerciseNode>,
+        tieneVariaciones: false,
+      };
     const { variants, blocks } = splitVariantChildren(first);
     return {
       bodyNodes: [...blocks, ...rest] as ReadonlyArray<V6ExerciseNode>,

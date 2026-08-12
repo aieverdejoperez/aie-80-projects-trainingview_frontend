@@ -25,8 +25,8 @@ type SportsCatalogStrings = (typeof sportsCatalogDict)['es'];
 
 interface SportsCatalogIntensityZonesModalProps {
   /** Modalidad o ejercicio cuyas zonas se editan. Es el mismo par que abre el modal. */
-  target: Discipline | Exercise;
-  type: 'exercise' | 'discipline';
+  target: Discipline | Exercise | IntensityProfile;
+  type: 'exercise' | 'discipline' | 'intensityProfile';
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -55,7 +55,6 @@ export function SportsCatalogIntensityZonesModal({
   open,
   onOpenChange,
 }: SportsCatalogIntensityZonesModalProps) {
-  const discipline = target;
   const t = useDict(sportsCatalogDict);
   const titleId = useId();
   const { openIntensityMetrics, metricUnitDisplayByCode, intensityProfiles } = useCatalog();
@@ -92,27 +91,62 @@ export function SportsCatalogIntensityZonesModal({
     setLoading(true);
     setError(null);
     try {
-      const [zonesView, metricsView] = await Promise.all([
-        fetchIntensityZones(discipline.id),
-        fetchMetrics(),
-      ]);
-      // Un ejercicio no declara métricas propias; una modalidad sí. El modal sirve a los
-      // dos, así que se pregunta en vez de darlo por hecho.
-      const targetMetricIds = 'metricIds' in discipline ? discipline.metricIds : [];
-      const nextMetrics = metricsView.filter((metric) => targetMetricIds.includes(metric.id));
-      const nextRows = buildDraftRows(zonesView, nextMetrics);
-      setMetrics(nextMetrics);
-      setRows(nextRows);
-      setExpandedZones(buildDefaultExpandedZones(nextRows));
-      setActiveCell(null);
-      setActiveDraft({ from: '', to: '' });
+      if (type === 'intensityProfile') {
+        const profile = target as IntensityProfile;
+        const metricsView = await fetchMetrics();
+        const nextMetrics = metricsView;
+
+        let nextOrder = 0;
+        const nextRows = profile.zones.map((zone) => {
+          const metricValues: Record<string, ZoneMetricDraft> = {};
+          for (const metric of nextMetrics) {
+            metricValues[metric.id] = { from: '', to: '' };
+          }
+          for (const val of zone.metricValues) {
+            if (metricValues[val.metricId]) {
+              metricValues[val.metricId] = {
+                from: val.lowerValue.toString(),
+                to: val.upperValue.toString(),
+              };
+            }
+          }
+          return {
+            id: zone.id,
+            order: nextOrder++,
+            zoneNumber: zone.zoneNumber,
+            subzoneCode: zone.subzoneCode ?? null,
+            metricValues,
+          } as ZoneDraftRow;
+        });
+
+        const normalizedRows = normalizeRows(sortRows(nextRows));
+        setMetrics(nextMetrics);
+        setRows(normalizedRows);
+        setExpandedZones(buildDefaultExpandedZones(normalizedRows));
+        setActiveCell(null);
+        setActiveDraft({ from: '', to: '' });
+      } else {
+        const discipline = target as Discipline;
+        const [zonesView, metricsView] = await Promise.all([
+          fetchIntensityZones(discipline.id),
+          fetchMetrics(),
+        ]);
+        const targetMetricIds = 'metricIds' in discipline ? discipline.metricIds : [];
+        const nextMetrics = metricsView.filter((metric) => targetMetricIds.includes(metric.id));
+        const nextRows = buildDraftRows(zonesView, nextMetrics);
+        setMetrics(nextMetrics);
+        setRows(nextRows);
+        setExpandedZones(buildDefaultExpandedZones(nextRows));
+        setActiveCell(null);
+        setActiveDraft({ from: '', to: '' });
+      }
     } catch (err) {
       logError('sports-catalog-intensity-zones-load', err);
       setError(t.intensityZones.errors.load);
     } finally {
       setLoading(false);
     }
-  }, [discipline, t.intensityZones.errors.load]);
+  }, [target, type, t.intensityZones.errors.load]);
 
   useEffect(() => {
     if (!open) return;
@@ -289,14 +323,44 @@ export function SportsCatalogIntensityZonesModal({
         return;
       }
 
-      const payload = ReplaceIntensityZonesRequestSchema.parse(buildPayload(sourceRows, metrics));
-
-      const saved = await replaceIntensityZones(discipline.id, payload);
-      const nextRows = buildDraftRows(saved, metrics);
-      setRows(nextRows);
-      setExpandedZones(buildDefaultExpandedZones(nextRows));
-      setActiveCell(null);
-      setActiveDraft({ from: '', to: '' });
+      if (type === 'intensityProfile') {
+        const payload = {
+          id: target.id,
+          zones: sourceRows.map((row) => {
+            const metricValues = [];
+            for (const metric of metrics) {
+              const val = row.metricValues[metric.id];
+              if (val?.from && val.to) {
+                metricValues.push({
+                  metricId: metric.id,
+                  lowerValue: Number(val.from),
+                  upperValue: Number(val.to),
+                });
+              }
+            }
+            return {
+              id: row.id,
+              zoneNumber: row.zoneNumber,
+              subzoneCode: row.subzoneCode,
+              metricValues,
+            };
+          }),
+        };
+        const { updateIntensityProfileZones } = await import(
+          '@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract'
+        );
+        await updateIntensityProfileZones(payload);
+        intensityProfiles.reload();
+        onOpenChange(false);
+      } else {
+        const payload = ReplaceIntensityZonesRequestSchema.parse(buildPayload(sourceRows, metrics));
+        const saved = await replaceIntensityZones((target as Discipline).id, payload);
+        const nextRows = buildDraftRows(saved, metrics);
+        setRows(nextRows);
+        setExpandedZones(buildDefaultExpandedZones(nextRows));
+        setActiveCell(null);
+        setActiveDraft({ from: '', to: '' });
+      }
     } catch (err) {
       if (
         err instanceof Error &&
@@ -339,7 +403,7 @@ export function SportsCatalogIntensityZonesModal({
                 {heading}
               </Dialog.Title>
               <Dialog.Description className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-                {discipline.name}
+                {target.name}
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -379,13 +443,15 @@ export function SportsCatalogIntensityZonesModal({
                   >
                     {t.intensityZones.retry}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => openIntensityMetrics(discipline as Discipline)}
-                    className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
-                  >
-                    {t.actions.metrics}
-                  </button>
+                  {type !== 'intensityProfile' && (
+                    <button
+                      type="button"
+                      onClick={() => openIntensityMetrics(target as Discipline)}
+                      className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                    >
+                      {t.actions.metrics}
+                    </button>
+                  )}
                 </div>
               </div>
             ) : !hasMetrics ? (
@@ -398,15 +464,17 @@ export function SportsCatalogIntensityZonesModal({
                     {t.intensityZones.noMetricsBody}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openIntensityMetrics(discipline as Discipline)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
-                  style={{ color: 'var(--color-on-primary)' }}
-                >
-                  <Icon name="plus" size={13} strokeWidth={2.5} />
-                  {t.actions.metrics}
-                </button>
+                {type !== 'intensityProfile' && (
+                  <button
+                    type="button"
+                    onClick={() => openIntensityMetrics(target as Discipline)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
+                    style={{ color: 'var(--color-on-primary)' }}
+                  >
+                    <Icon name="plus" size={13} strokeWidth={2.5} />
+                    {t.actions.metrics}
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -418,13 +486,14 @@ export function SportsCatalogIntensityZonesModal({
                     {/* El recuento real sustituye al rótulo decorativo: dice de un vistazo
                         cuánto hay montado sin bajar a contar filas. */}
                     <p className="text-[12px] text-[color:var(--color-text-muted)]">
-                      {groupedRows.length} zona{groupedRows.length === 1 ? '' : 's'} ·{' '}
-                      {orderedRows.length} subzona{orderedRows.length === 1 ? '' : 's'} ·{' '}
-                      {metrics.length} métrica{metrics.length === 1 ? '' : 's'}
+                      {groupedRows.length} zona
+                      {groupedRows.length === 1 ? '' : 's'} · {orderedRows.length} subzona
+                      {orderedRows.length === 1 ? '' : 's'} · {metrics.length} métrica
+                      {metrics.length === 1 ? '' : 's'}
                     </p>
                   </div>
                   <div className="ml-auto flex items-center gap-2">
-                    {intensityProfiles.rows.length > 0 && (
+                    {type !== 'intensityProfile' && intensityProfiles.rows.length > 0 && (
                       <select
                         className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
                         onChange={(e) => {

@@ -124,8 +124,17 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
             value: String(summary.totals.distanceKm),
             unit: 'km',
           },
-          { key: 'tss', label: 'Carga', value: String(summary.totals.tss), unit: 'TSS' },
-          { key: 'sessions', label: 'Sesiones', value: String(summary.totals.sessions) },
+          {
+            key: 'tss',
+            label: 'Carga',
+            value: String(summary.totals.tss),
+            unit: 'TSS',
+          },
+          {
+            key: 'sessions',
+            label: 'Sesiones',
+            value: String(summary.totals.sessions),
+          },
         ]}
       />
 

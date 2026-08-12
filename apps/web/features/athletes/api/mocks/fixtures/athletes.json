@@ -165,7 +165,12 @@
           "amountCents": 18000,
           "status": "paid"
         },
-        { "id": "pay-3", "dateUtc": "2026-02-22T00:00:00Z", "amountCents": 18000, "status": "paid" }
+        {
+          "id": "pay-3",
+          "dateUtc": "2026-02-22T00:00:00Z",
+          "amountCents": 18000,
+          "status": "paid"
+        }
       ],
       "upcomingSessions": [
         {

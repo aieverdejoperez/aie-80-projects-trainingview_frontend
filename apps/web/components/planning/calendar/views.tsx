@@ -134,7 +134,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
         const bi = SORT_ORDER.indexOf(b.type);
         return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
       });
-      for (const s of sortedItems) lanes[getLane(s.type)]!.push(s);
+      for (const s of sortedItems) lanes[getLane(s.type)]?.push(s);
       const dayTss = dayItems.reduce((acc, s) => acc + (s.metrics.tss ?? 0), 0);
       const dayDuration = dayItems.reduce((acc, s) => acc + (s.metrics.durationMin ?? 0), 0);
       return { day, dateISO, lanes, dayTss, dayDuration };

@@ -26,6 +26,8 @@ export type IntensityProfileZone = z.infer<typeof IntensityProfileZoneSchema>;
 export const IntensityProfileSchema = z.preprocess(
   // `unknown` + estrechamiento, no `any`: el pre-commit rechaza noExplicitAny, y el input
   // de un preprocess ES desconocido por definición — el schema de abajo lo valida después.
+  // (Segunda vez que esto entra con `any`: beta volvió a avanzar durante esta sesión y trajo
+  // de vuelta su versión sin el arreglo. Ver CARLES_QUE_HACER.md.)
   (val: unknown) => {
     if (val && typeof val === 'object') {
       const { intensityZones, ...rest } = val as Record<string, unknown>;

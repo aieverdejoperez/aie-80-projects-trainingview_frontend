@@ -133,7 +133,11 @@ export function summarizePlanningChanges(
 
   // El nombre del plan es lo único que no cuelga de ninguna lista.
   if (saved && saved.name !== current.name) {
-    changes.push({ id: 'plan-renamed', kind: 'renamed', label: 'El nombre del plan' });
+    changes.push({
+      id: 'plan-renamed',
+      kind: 'renamed',
+      label: 'El nombre del plan',
+    });
   }
 
   return changes;

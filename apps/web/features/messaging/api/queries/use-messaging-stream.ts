@@ -69,7 +69,9 @@ export function useMessagingLiveSync({
           case 'message.created':
             upsertMessageInCache(queryClient, event.threadId, event.message);
             // La fila de la bandeja (última línea, no leídos) la recalcula el servidor.
-            queryClient.invalidateQueries({ queryKey: messagingKeys.threads() });
+            queryClient.invalidateQueries({
+              queryKey: messagingKeys.threads(),
+            });
             break;
 
           case 'message.read':
@@ -125,7 +127,9 @@ export function useMessagingLiveSync({
     if (!previous || previous.threadId !== activeThreadId) return;
     if (previous.updatedAt === activeUpdatedAt) return;
 
-    queryClient.invalidateQueries({ queryKey: messagingKeys.messages(activeThreadId) });
+    queryClient.invalidateQueries({
+      queryKey: messagingKeys.messages(activeThreadId),
+    });
   }, [activeThreadId, activeUpdatedAt, queryClient, streamEnabled]);
 
   const typingLabel = typing && typing.threadId === activeThreadId ? typing.label : null;

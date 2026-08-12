@@ -161,7 +161,6 @@ export function WizardShell({
             className="hidden flex-1 items-center justify-center gap-3 px-8 md:flex"
             aria-label={stepCounter}
             data-component-id="CMP-R004-OBR-Stepper"
-            role="navigation"
           >
             <ol className="flex items-center gap-1.5">
               {segments.map((s) => (

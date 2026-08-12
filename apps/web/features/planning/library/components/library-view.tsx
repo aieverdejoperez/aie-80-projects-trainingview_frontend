@@ -469,8 +469,6 @@ function SessionCard({
       // onClick, y por eso el chevron de dentro deja de ser botón: anidar interactivos
       // rompe el teclado y los lectores de pantalla.
       <article
-        role="button"
-        tabIndex={0}
         aria-expanded={false}
         data-event-id="planning.library.open"
         onClick={onToggle}
@@ -680,7 +678,10 @@ function SessionCard({
                 <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
                   <span
                     className="block h-full rounded-full"
-                    style={{ width: `${split.pct}%`, backgroundColor: split.sport.color }}
+                    style={{
+                      width: `${split.pct}%`,
+                      backgroundColor: split.sport.color,
+                    }}
                   />
                 </div>
               </div>
