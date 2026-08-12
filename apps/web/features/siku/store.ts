@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 
-export type SikuContextSurface = 'global_assistant' | 'session_generator' | 'coach_assistant';
+export type SikuContextSurface =
+  | 'global_assistant'
+  | 'session_generator'
+  | 'plan_mutator'
+  | 'monitoring_reader'
+  | 'coach_assistant';
 
 export interface SikuContext {
   surface: SikuContextSurface;

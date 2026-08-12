@@ -1,4 +1,4 @@
-import { readAgentConfig, setAgentConfig } from '../../_lib/admin-settings';
+import { readAgentConfig, setAgentConfig, type AgentConfigData } from '../../_lib/admin-settings';
 import { adminGuard, jsonError } from '../_lib/guard';
 import { AgentConfigBodySchema } from '../_lib/params';
 
@@ -39,7 +39,15 @@ export async function PUT(request: Request): Promise<Response> {
 
   try {
     const { reason, ...configData } = body.data;
-    await setAgentConfig(guard.pool, configData, reason);
+    const finalConfig: AgentConfigData = {
+      llm_primary: configData.llm_primary,
+      llm_fallback_1: configData.llm_fallback_1 ?? null,
+      llm_fallback_2: configData.llm_fallback_2 ?? null,
+      llm_fallback_3: configData.llm_fallback_3 ?? null,
+      priority: configData.priority,
+      max_tokens_per_agent: configData.max_tokens_per_agent,
+    };
+    await setAgentConfig(guard.pool, finalConfig, reason);
     const state = await readAgentConfig(guard.pool);
     return Response.json({
       config: state.config,

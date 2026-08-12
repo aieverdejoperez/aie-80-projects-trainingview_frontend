@@ -1,6 +1,6 @@
 import { apiClient } from "@shared/api";
 import { z } from "zod";
-import { readBackofficeJson } from "../api-error";
+import { readBackofficeJson } from "@/lib/admin/api-error";
 import { GROUP } from "./shared";
 
 // ── Intensity Profiles ──────────────────────────────────────────────────────

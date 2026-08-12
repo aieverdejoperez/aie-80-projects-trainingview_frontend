@@ -47,12 +47,30 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const router = useRouter();
   const [input, setInput] = useState('');
 
+  // El store guarda la superficie como texto libre («coach_assistant», «global_assistant»…)
+  // pero el backend solo acepta las surfaces de pleno derecho que tienen tools registrados.
+  // Las surfaces del widget global se mapean a session_generator (la más genérica con
+  // tools de generación, que es el use case principal del asistente global).
+  const resolvedSurface: SikuSurface =
+    context.surface === 'session_generator' ||
+    context.surface === 'plan_mutator' ||
+    context.surface === 'monitoring_reader'
+      ? context.surface
+      : 'session_generator';
+
   const { messages, streamingText, isStreaming, error, sendMessage } = useSikuStream({
-    // El store guarda la superficie como texto libre («coach_assistant»…) y el motor la
-    // quiere como su propia unión. Es la MISMA lista escrita dos veces; hasta que se
-    // unifiquen, la conversión se hace aquí, en un sitio y con nombre.
-    surface: context.surface as SikuSurface,
-    buildContext: () => context as SikuEngineContext,
+    surface: resolvedSurface,
+    buildContext: (): SikuEngineContext => ({
+      surface: resolvedSurface,
+      userId: (context.userId as string) || 'unknown',
+      sport: ((context.sport as string) || 'running') as SikuEngineContext['sport'],
+      currentRoute: (context.currentRoute as string) || '',
+      // Campos opcionales que pasan si existen en el contexto del store
+      ...(context.activePlanningId ? { activePlanningId: context.activePlanningId as string } : {}),
+      ...(context.activeSessionBlocks
+        ? { activeSessionBlocks: context.activeSessionBlocks as SikuEngineContext['activeSessionBlocks'] }
+        : {}),
+    }),
     onFrontendTool: async (event) => {
       return executeFrontendTool(event, {
         setSelectedNode: () => {},
