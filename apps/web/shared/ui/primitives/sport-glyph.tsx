@@ -39,6 +39,7 @@ export type SportGlyphName =
   | 'ski'
   | 'sailing'
   | 'kayak'
+  | 'canoe'
   | 'trail'
   | 'table-tennis'
   | 'bowling'
@@ -183,6 +184,36 @@ const SPORT_GLYPH_PATHS: Record<SportGlyphName, readonly string[]> = {
     'M25.6667 2.91667C14.0198 5.95117 5.10183 12.194 2.33333 25.6667C13.9802 22.6322 22.8982 16.3893 25.6667 2.91667Z',
     'M7.58333 14.5833L13.4167 20.4167',
     'M14.5833 7.58333L20.4167 13.4167',
+  ],
+  // CANOA. Único pictograma del set que NO viene del Figma `CMP-ICON-Sports`: ahí no
+  // existe, y kayak y canoa compartían dibujo aunque en el catálogo son deportes
+  // distintos, con color propio cada uno. Un deporte sin identidad visual propia es un
+  // deporte que el usuario no distingue.
+  //
+  // Se queda el pictograma de kayak donde está —su dibujo es una pala de DOBLE hoja, que
+  // es literalmente lo que define un kayak— y la canoa recibe lo que la define a ella: el
+  // casco abierto y la pala de UNA hoja con puño en T. Es la diferencia real entre los dos
+  // deportes, no un adorno para desempatar.
+  //
+  // Dibujado en la geometría del set y no traído de una librería: Lucide no tiene canoa ni
+  // pala, y su rejilla es 24×24 con trazo 2 — mezclarla rompería el idioma. Aquí: viewBox
+  // 28×28, trazo 2.21667, remates redondos, `currentColor`. Si algún día el Figma incorpora
+  // el suyo, este se sustituye y no se pierde nada.
+  canoe: [
+    // Casco abierto con proa y popa LEVANTADAS. Las dos puntas no son adorno: sin ellas
+    // el casco es una panza simétrica y el dibujo se lee como un cuenco con una cuchara
+    // dentro. Se vio al renderizarlo a 32 px, que es el tamaño de uso.
+    'M3.5 17.5H24.5',
+    'M3.5 17.5C3.5 17.5 6.41667 22.75 14 22.75C21.5833 22.75 24.5 17.5 24.5 17.5',
+    'M3.5 17.5L2.33333 14.5833',
+    'M24.5 17.5L25.6667 14.5833',
+    // Pala de una sola hoja: puño en T, caña y hoja. La hoja va LARGA y plana a propósito:
+    // en la primera versión era un óvalo corto y el conjunto se leía como una cuchara
+    // dentro de un cuenco. Por lo mismo el puño es una barra larga y no un tarugo, que
+    // parecía la cabeza de un martillo.
+    'M19.2083 2.64167L22.7917 5.19167',
+    'M21 3.91667L16.9333 9.60833',
+    'M16.9333 9.60833C18.1 10.8 18 13 13.4417 14.4917C12.3 13.3 12.5 11.2 16.9333 9.60833Z',
   ],
   trail: [
     'M24.5 23.3333H3.5L11.5745 6.286C11.7919 5.82662 12.1352 5.43841 12.5646 5.16655C12.994 4.8947 13.4918 4.75037 14 4.75037C14.5082 4.75037 15.006 4.8947 15.4354 5.16655C15.8648 5.43841 16.2081 5.82662 16.4255 6.286L24.5 23.3333Z',
