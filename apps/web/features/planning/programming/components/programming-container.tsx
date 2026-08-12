@@ -149,6 +149,12 @@ export function toChip(ev: CalendarEvent, resolve: SportPresentationResolver): C
   const presentation = presentationOf(ev, resolve);
   return {
     eventId: ev.eventId,
+    // EL ID DE LA SESIÓN, que es lo que faltaba. Esta función es una copia de la del
+    // calendario y en la copia se perdió esta línea, así que el chip salía sin `sessionId`
+    // y al abrirlo se pedía `GET training-sessions/{eventId}` — un id de EVENTO contra el
+    // recurso de SESIÓN. El servidor respondía 404, el modal se queda sin datos y, como
+    // hace `if (!session) return null`, no se pintaba nada: el clic parecía no hacer nada.
+    sessionId: ev.sessionId ?? ev.eventId,
     activityId: ev.eventId,
     sourceModule: ev.sourceModule,
     eventType: ev.eventType,

@@ -404,6 +404,13 @@ function DayCell({
             onSelectDay(cell.dateISO);
             if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
               onSelectActivity?.(chip.activityId ?? chip.eventId);
+            // UN CLIC ABRE LA SESIÓN. Sólo se abría con DOBLE clic, y eso no lo adivina
+            // nadie: en el calendario, pulsar una sesión de la lista del día la abre a la
+            // primera. Dos gestos distintos para lo mismo.
+            //
+            // El `onSelectDay` de arriba se conserva: al abrir la sesión, su día queda
+            // seleccionado detrás, que es a donde se vuelve al cerrar el detalle.
+            onOpenSession?.(chip.sessionId ?? chip.eventId);
           }}
           onOpenSession={onOpenSession}
           onSelectActivity={onSelectActivity}
