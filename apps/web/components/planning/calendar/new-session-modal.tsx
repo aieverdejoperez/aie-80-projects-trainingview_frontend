@@ -732,7 +732,24 @@ function BrowseStep({
                     type="button"
                     onClick={() => {
                       setSelectedSportId(sport.id);
-                      onSelectDiscipline(sport.id); // For fallback map
+                      // SE ELIGE UNA DISCIPLINA DE VERDAD, no el id del deporte.
+                      //
+                      // Antes se pasaba `sport.id` al selector de DISCIPLINA. Un id de
+                      // deporte no es un id de disciplina, así que `disciplines.find(...)`
+                      // no casaba nunca y se caía a la disciplina por defecto —la primera,
+                      // Running—. Resultado: elegías Fuerza y la biblioteca de abajo
+                      // seguía enseñando sesiones de Running, con el título mintiendo
+                      // («Biblioteca Sesiones Running») porque el respaldo estaba escrito
+                      // a mano.
+                      //
+                      // La primera disciplina del deporte elegido es la apuesta correcta:
+                      // el bloque «Modalidad de …» queda justo debajo para afinarla.
+                      // Si ese deporte no tuviera ninguna disciplina, NO se toca la que
+                      // hay: mandar un id inventado es exactamente lo que producía este
+                      // fallo. Se queda la anterior y el bloque de modalidad, vacío, lo
+                      // dice.
+                      const primera = disciplines.find((d) => d.sportId === sport.id);
+                      if (primera) onSelectDiscipline(primera.id);
                     }}
                     disabled={isSaving}
                     className={cn(
@@ -791,8 +808,13 @@ function BrowseStep({
                 <Layers size={18} className="text-[#1A1C1D]" />
                 <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[#1A1C1D]">
                   Biblioteca Sesiones{' '}
+                  {/* El título sale del DEPORTE elegido, que es lo que la lista filtra.
+                      Buscaba en `sportsList` con el id de la DISCIPLINA —dos espacios de
+                      identificadores distintos— así que nunca encontraba nada y escupía el
+                      'Running' escrito a mano de respaldo. Un título por defecto que nombra
+                      un deporte concreto no es un respaldo: es una mentira con formato. */}
                   {selectedTipo === 'deporte'
-                    ? (sportsList.find((s) => s.id === selectedDisciplineId)?.label ?? 'Running')
+                    ? (sportsList.find((s) => s.id === selectedSportId)?.label ?? '')
                     : TIPOS.find((t) => t.id === selectedTipo)?.label}
                 </h3>
               </div>

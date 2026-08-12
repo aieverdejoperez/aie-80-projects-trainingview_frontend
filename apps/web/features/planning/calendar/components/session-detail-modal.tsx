@@ -39,15 +39,26 @@ interface SessionDetailModalProps {
 }
 
 export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailModalProps) {
+  // TODOS LOS HOOKS ANTES DE CUALQUIER `return`.
+  //
+  // `useSportPresentationResolver()` estaba DESPUÉS de los dos cortes de abajo, así que el
+  // componente llamaba a dos hooks mientras la sesión no había llegado y a tres en cuanto
+  // llegaba. React cuenta los hooks por posición: al cambiar el número entre dos renders
+  // revienta con «Rendered more hooks than during the previous render» y se lleva la
+  // pantalla entera por delante.
+  //
+  // Estaba latente y no se veía porque el modal nunca recibía datos —le llegaba un id de
+  // evento y el servidor respondía 404, así que siempre salía por el primer `return`—. Al
+  // arreglar ese id, el segundo render llegó por primera vez y el fallo salió a la luz.
   const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
   const { data: session } = useSessionDetail(sessionId);
+  const resolveSport = useSportPresentationResolver();
 
   if (!session) return null;
 
   if (!open) return null;
 
-  const resolveSport = useSportPresentationResolver();
-  const sportPresentation = resolveSport(session?.sport);
+  const sportPresentation = resolveSport(session.sport);
   const sportName: SportGlyphName = (sportPresentation.sport || 'cycling') as SportGlyphName;
   const sportColor = sportPresentation.sportColor || 'var(--color-text-strong)';
 
