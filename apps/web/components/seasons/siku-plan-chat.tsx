@@ -231,7 +231,19 @@ export function SikuPlanChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir SIKU para planificar la temporada"
-          className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
+          // LA BURBUJA TENÍA QUE VERSE Y NO SE VEÍA.
+          //
+          // Era `--color-surface` (#FFF) sobre `--color-bg` (#f9f9fb) con un borde
+          // `--color-border` (#E0E0E5): un círculo blanco sobre casi blanco con el canto
+          // apenas insinuado. La sombra SÍ se aplicaba —lo medí— pero una sombra al 25 %
+          // difuminada 12 px no dibuja un borde: da profundidad a algo que ya se distingue,
+          // y aquí no había nada que distinguir.
+          //
+          // El arreglo es el CANTO, no más sombra: borde onyx de 1,5 px, que es el mismo
+          // recurso que usa «Añadir zona» en el panel de intensidad. El fondo se queda
+          // claro a propósito: el isotipo es una imagen multicolor de marca y no se
+          // recolorea, así que sobre onyx pleno se perdería.
+          className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
         >
           <BrandLogo className="h-7 w-7" aria-hidden />
         </button>

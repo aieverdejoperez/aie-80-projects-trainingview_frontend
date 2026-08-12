@@ -186,7 +186,11 @@ export function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <LocaleProvider initial={initialLocale}>{children}</LocaleProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* Las devtools van a la esquina IZQUIERDA. Por defecto salen abajo a la derecha,
+          justo encima de la burbuja de SIKU (medido: devtools en 1380,1040 y SIKU en
+          1370,1030 — 48×48 contra 49×49, solapadas casi por completo). Tapaban un control
+          real del producto con un botón que sólo existe en desarrollo. */}
+      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
     </QueryClientProvider>
   );
 }
