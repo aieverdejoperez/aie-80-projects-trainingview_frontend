@@ -10,11 +10,14 @@
 // Rediseño Figma R004.C020: cabecera centrada + contador + grid 4-col de tarjetas
 // verticales. El panel de sugerencia SIKU (estado C021) queda como banner bajo el grid.
 
-import { Alert } from '@/components/ui/alert';
 import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pending';
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Skeleton } from '@/shared/ui';
+// AVISO DEL SISTEMA, NO EL LEGACY. `components/ui/alert` pinta sus colores con RGB
+// escritos a mano; el de `@/shared/ui` usa los tokens del tema. Mismo API (`tone`,
+// `title`), asi que el aviso de error del onboarding pasa a verse igual que los otros 16
+// sitios de la app que ya usaban el del sistema.
+import { Alert, Button, Skeleton } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { Sparkles } from 'lucide-react';
 

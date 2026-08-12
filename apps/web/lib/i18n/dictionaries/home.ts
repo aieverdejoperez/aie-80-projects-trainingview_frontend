@@ -26,6 +26,12 @@ export interface HomeDict {
   feed_club: string;
   feed_popular: string;
   action_view_feed: string;
+  /**
+   * Rótulo accesible de la banda de indicadores. No se ve en pantalla —los cinco datos ya
+   * se rotulan uno a uno—, pero sin él un lector de pantalla entra en una fila de cifras
+   * sueltas sin saber qué es el bloque.
+   */
+  stats_label: string;
   // Atletas
   athletes_title: string;
   // Semana
@@ -85,6 +91,7 @@ const es: HomeDict = {
   feed_club: 'Club',
   feed_popular: 'Popular',
   action_view_feed: 'Ver feed completo',
+  stats_label: 'Indicadores',
   athletes_title: 'Mis atletas',
   week_title: 'Esta semana',
   week_sessions: 'Sesiones',

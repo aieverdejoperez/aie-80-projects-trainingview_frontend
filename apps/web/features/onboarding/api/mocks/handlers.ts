@@ -129,10 +129,18 @@ export const onboardingHandlers = [
 
   // ─── R005 coach invite (primer deportista) ───────────────────────────
   // TODO(Pedro): backend transport-only stub (branch TV-NNN_MOCK_FRONTEND) per CLAUDE.md §4.
+  // El enlace apuntaba a `https://trainingview.com/inv/{code}`, y esa URL NO EXISTÍA en la
+  // aplicación: se copiaba, se mandaba por WhatsApp y terminaba en un 404. Era la vía de
+  // alta más abierta del producto y no llevaba a ninguna parte
+  // (docs/specs/PERSONAL_Y_TEAMS_ANALISIS.md §7, punto 15).
+  //
+  // Ahora sale del registro de rutas y resuelve de verdad contra la landing de token
+  // (`features/invitations`). El código es uno de los tokens del fixture de invitaciones
+  // recibidas, para que el enlace copiado se pueda pegar y abra la pantalla real.
   http.post(`${API}/onboarding/coach/invite-link`, () =>
     HttpResponse.json({
-      invite_url: 'https://trainingview.com/inv/abc123',
-      code: 'abc123',
+      invite_url: `https://trainingview.es${ROUTES.landing.invite.byToken('es').replace('[token]', 'laura-7be40d')}`,
+      code: 'laura-7be40d',
       qr_data_url: 'mock-qr',
       expires_at: '2026-05-24',
       accepted_count: 6,

@@ -20,10 +20,13 @@ import {
   Card,
   Heading,
   Icon,
+  KpiStrip,
   SessionCard,
   SessionDayColumn,
   SportGlyph,
+  TabBar,
   Text,
+  tabPanelProps,
 } from '@/shared/ui';
 import { calendarChipToSessionCard } from './calendar-view-props';
 import type {
@@ -65,9 +68,17 @@ export function CalendarView(props: CalendarViewProps) {
     activityVisibilityChanging,
     activityVisibilityError,
     onChangeActivityVisibility,
+    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
+
+  // El panel de la derecha existe cuando hay un día abierto (o cargándolo), o cuando hay
+  // una actividad seleccionada cuya visibilidad se está tocando. En cualquier otro caso
+  // no se pinta: ni panel vacío ni columna reservada.
+  const showDayPanel = Boolean(
+    dayDetail || dayLoading || (selectedActivityId && onChangeActivityVisibility),
+  );
 
   return (
     <div
@@ -85,69 +96,94 @@ export function CalendarView(props: CalendarViewProps) {
         onFilterChange={onFilterChange}
       />
 
-      {apiSync === 'error' ? (
-        <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
-          {t.sync_error}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-6 w-full">
-          {/* Layout de dos columnas: MonthGrid a la izquierda, DayDetail a la derecha */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start w-full">
-            {/* Columna izquierda: Grid de mes */}
-            <div className="flex flex-col gap-6 w-full">
-              {apiSync === 'loading' ? (
-                <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
-                  {t.sync_loading}
-                </div>
-              ) : (
-                <MonthGrid
-                  grid={monthGrid}
-                  dayDetail={dayDetail}
-                  onSelectDay={onSelectDay}
-                  onExpandDay={onExpandDay}
-                  onCreate={onCreate}
-                  onOpenSession={onOpenSession}
-                  onMoveEvent={onMoveEvent}
-                  onSelectActivity={onSelectActivity}
-                />
+      {/* EL PANEL QUE GOBIERNA LA PESTAÑA. Las tres pestañas cambian de RUTA, así que cada
+          vista (calendario, semana, mes) pinta su propio panel con el mismo par de
+          identificadores; sin esto el `aria-controls` de la barra apuntaría a un id que no
+          existe en el árbol, que es peor que no anunciarlo. */}
+      <div {...tabPanelProps('calendar', activeTab)} className="flex flex-col gap-6">
+        {apiSync === 'error' ? (
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+            {t.sync_error}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6 w-full">
+            {/* Layout de dos columnas SÓLO cuando hay un día abierto.
+              Sin día elegido no se pinta una tarjeta vacía diciendo «selecciona un día»:
+              esa frase no informa de nada —ya se sabe que hay que pulsar un día— y ocupa
+              380 px permanentes que el mes puede usar. Y tampoco se rellena el hueco con
+              un resumen de temporada: esa barra repetía cifras que ya cuenta Rendimiento
+              y las contaba peor (distancia y carga media a 0 porque nadie las produce).
+              El panel aparece AL PULSAR y el calendario recupera el ancho al cerrarlo. */}
+            <div
+              className={cn(
+                'grid grid-cols-1 gap-6 items-start w-full',
+                showDayPanel && 'lg:grid-cols-[1fr_380px]',
               )}
-            </div>
+            >
+              {/* Columna izquierda: Grid de mes */}
+              <div className="flex flex-col gap-6 w-full">
+                {apiSync === 'loading' ? (
+                  <div className="px-6 py-24 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface)] rounded-xl border border-[color:var(--color-card-border)]">
+                    {t.sync_loading}
+                  </div>
+                ) : (
+                  <MonthGrid
+                    grid={monthGrid}
+                    dayDetail={dayDetail}
+                    onSelectDay={onSelectDay}
+                    onExpandDay={onExpandDay}
+                    onCreate={onCreate}
+                    onOpenSession={onOpenSession}
+                    onMoveEvent={onMoveEvent}
+                    onSelectActivity={onSelectActivity}
+                  />
+                )}
+              </div>
 
-            {/* Columna derecha: Sidebar de detalle del día */}
-            <div className="flex flex-col gap-4 w-full">
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-              {selectedActivityId && onChangeActivityVisibility ? (
-                <ActivityVisibilityControl
-                  visibility={activityVisibility}
-                  loading={activityVisibilityLoading ?? false}
-                  changing={activityVisibilityChanging ?? false}
-                  error={activityVisibilityError ?? false}
-                  labels={{
-                    inherit: t.visibility_inherit,
-                    public: t.visibility_public,
-                    private: t.visibility_private,
-                    loading: t.visibility_loading,
-                    saving: t.visibility_saving,
-                    error: t.visibility_error,
-                    label: t.visibility_activity_label,
-                    origin: {
-                      activity: t.visibility_origin_activity,
-                      planification: t.visibility_origin_planification,
-                      season: t.visibility_origin_season,
-                      safe_default: t.visibility_origin_safe_default,
-                    },
-                    safeDefault: t.visibility_safe_default,
-                  }}
-                  onChange={onChangeActivityVisibility}
+              {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
+              <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
+                <DayDetail
+                  detail={dayDetail}
+                  loading={dayLoading}
+                  onOpenSession={onOpenSession}
+                  onCloseDayDetail={onCloseDayDetail}
                 />
-              ) : null}
-              <div className="text-right px-1">
-                <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
+                {selectedActivityId && onChangeActivityVisibility ? (
+                  <ActivityVisibilityControl
+                    visibility={activityVisibility}
+                    loading={activityVisibilityLoading ?? false}
+                    changing={activityVisibilityChanging ?? false}
+                    error={activityVisibilityError ?? false}
+                    labels={{
+                      inherit: t.visibility_inherit,
+                      public: t.visibility_public,
+                      private: t.visibility_private,
+                      loading: t.visibility_loading,
+                      saving: t.visibility_saving,
+                      error: t.visibility_error,
+                      label: t.visibility_activity_label,
+                      origin: {
+                        activity: t.visibility_origin_activity,
+                        planification: t.visibility_origin_planification,
+                        season: t.visibility_origin_season,
+                        safe_default: t.visibility_origin_safe_default,
+                      },
+                      safeDefault: t.visibility_safe_default,
+                    }}
+                    onChange={onChangeActivityVisibility}
+                  />
+                ) : null}
               </div>
             </div>
+
+            {/* El estado de sincronización vive FUERA del panel del día: es de la pantalla
+                entera, y colgado del panel desaparecía en cuanto se cerraba el detalle. */}
+            <div className="text-right px-1">
+              <ApiSyncHint apiSync={apiSync} apiEventCount={apiEventCount} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -183,7 +219,21 @@ export function CalendarHeader({
   };
 
   return (
-    <header className="relative flex flex-wrap items-center justify-between gap-4 py-2">
+    // LAS PESTAÑAS CENTRADAS SE COMÍAN LA FECHA.
+    //
+    // Iban `md:absolute md:left-1/2 md:-translate-x-1/2`: centradas respecto a la cabecera
+    // ENTERA y fuera del flujo, así que no ocupaban sitio y nadie les hacía hueco. En
+    // cuanto los dos lados crecían, el bloque central se les montaba encima. Medido a
+    // 820 px: el título decía «10 ago – 1» y el resto quedaba tapado por «Programación ·
+    // Semana · Mes». No era un caso raro —a 820 px la cabecera pide 1070 y hay 788—, es
+    // que el centrado absoluto no puede provocar el salto de línea que hacía falta.
+    //
+    // Ahora las tres piezas están EN EL FLUJO y en su orden visual. `grow` con base
+    // automática es lo que arregla el salto: con `flex-1` la base sería 0, el navegador
+    // creería que las pestañas no ocupan nada, no partiría la fila y volvería a solaparse.
+    // Con base = su contenido, la suma se mide de verdad y los controles de la derecha
+    // bajan de línea cuando no caben.
+    <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2">
       {/* Left side: Navigation buttons + Date range */}
       <div className="flex items-center gap-4 w-full md:w-auto">
         {/* Control de navegación */}
@@ -221,69 +271,32 @@ export function CalendarHeader({
         </Heading>
       </div>
 
-      {/* Right side action (filter, etc). On desktop it balances the flex-between. */}
-      <div className="flex items-center gap-3 w-full justify-center md:w-auto md:justify-end">
+      {/* Pestañas de vista — en el flujo, entre los dos lados.
+          LA MISMA BARRA QUE EL RESTO DE LA APP. Aquí era una caja con borde y sombra
+          propios y cada pestaña arrastraba su icono: tres glifos que no dicen nada que el
+          rótulo no diga ya y que se comen ancho justo donde esta cabecera no tiene (a
+          820 px pide 1070 px y hay 788). La forma vive ahora en
+          `shared/ui/patterns/tab-bar.tsx`; aquí sólo quedan los datos. */}
+      <div className="flex w-full justify-center md:w-auto md:grow z-10">
+        <TabBar
+          id="calendar"
+          ariaLabel={t.view_tabs_label}
+          eventId="planning.calendar.tab.select"
+          value={activeTab}
+          onChange={onChangeTab}
+          tabs={VIEW_TABS.map((tab) => ({ key: tab, label: tabLabel[tab] }))}
+        />
+      </div>
+
+      {/* Right side action (filter, etc). `ml-auto` lo pega al canto cuando baja de línea, y
+          `flex-wrap` es para el móvil: a 390 px los cuatro mandos suman 380 y hay 362, así
+          que sin permiso para partirse desbordaban 2 px y «TODOS» se salía de la pantalla. */}
+      <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:ml-auto md:justify-end">
         {rightExtra}
         <CalendarFilter onFilterChange={onFilterChange} />
       </div>
-      {/* Center Tabs (Fixed position and size) */}
-      <div className="flex w-full justify-center md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-auto z-10">
-        <div
-          className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-2xs"
-          role="tablist"
-          aria-label={t.view_tabs_label}
-        >
-          {VIEW_TABS.map((tab) => {
-            const active = tab === activeTab;
-            return (
-              <Button
-                key={tab}
-                eventId="planning.calendar.change_tab"
-                eventProps={{ tab }}
-                variant="ghost"
-                size="sm"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChangeTab(tab)}
-                className={cn(
-                  'h-8 gap-1.5 rounded-md text-xs font-semibold py-1.5 px-3 transition-colors border select-none',
-                  active
-                    ? 'border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                    : 'border-transparent text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]/50',
-                )}
-              >
-                <Icon name={TAB_ICON[tab]} size={14} />
-                {tabLabel[tab]}
-              </Button>
-            );
-          })}
-        </div>
-      </div>
     </header>
   );
-}
-
-const TAB_ICON: Record<CalendarViewTab, string> = {
-  schedule: 'sliders',
-  week: 'columns',
-  month: 'calendar-check',
-};
-
-// ── Resumen de temporada ─────────────────────────────────────────────────────────
-
-function getSportName(sport: string | null): string {
-  if (!sport) return '';
-  const names: Record<string, string> = {
-    running: 'Running',
-    cycling: 'Ciclismo',
-    swimming: 'Natación',
-    strength: 'Fuerza',
-    trail: 'Trail',
-    triathlon: 'Triatlón',
-    yoga: 'Yoga',
-    climbing: 'Escalada',
-  };
-  return names[sport] || sport;
 }
 
 // ── Grid de mes ───────────────────────────────────────────────────────────────
@@ -402,7 +415,7 @@ function DayCell({
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
-              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
               : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
@@ -505,7 +518,10 @@ function SessionChip({
 }) {
   return (
     <SessionCard
-      session={calendarChipToSessionCard(chip, chip.title || getSportName(chip.sport))}
+      // Sin título, el chip se queda con su código de deporte. Antes caía a un mapa de
+      // nombres escrito a mano dentro del propio view —el que se ha retirado con la barra
+      // de resumen—, que es la lista de deportes que el front no debe decidir.
+      session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
@@ -528,22 +544,30 @@ export function DayDetail({
   loading,
   onOpenSession,
   onSelectActivity,
+  onCloseDayDetail,
 }: {
   detail: CalendarDayDetailVM | null;
   loading: boolean;
+  /** Cierra el panel y devuelve el ancho al calendario. */
+  onCloseDayDetail?: () => void;
   onOpenSession: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
-  if (loading || !detail) {
+  // Cargando SÍ se dice —hay un día pedido y aún no ha llegado—, pero «sin día elegido»
+  // NO se pinta: una tarjeta que sólo dice «selecciona un día» no informa de nada que el
+  // usuario no sepa ya, y se quedaba fija ocupando la columna entera. El contenedor de
+  // esta columna ya decide si existe.
+  if (loading) {
     return (
       <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
         <Text tone="muted" className="text-sm">
-          {loading ? t.day_loading : t.day_empty}
+          {t.day_loading}
         </Text>
       </Card>
     );
   }
+  if (!detail) return null;
 
   return (
     <>
@@ -580,6 +604,21 @@ export function DayDetail({
           >
             {t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
           </span>
+          {/* CERRAR el panel. Si el detalle sólo aparece al pulsar un día, tiene que
+              haber forma de dejar de verlo sin recargar; sin esto, una vez abierto el
+              calendario se queda en 1fr para siempre. */}
+          {onCloseDayDetail && (
+            <Button
+              eventId="planning.calendar.day.close"
+              variant="ghost"
+              size="sm"
+              onClick={onCloseDayDetail}
+              className="shrink-0 gap-1.5 px-2"
+            >
+              <Icon name="close" size={13} aria-hidden />
+              {t.day_hide}
+            </Button>
+          )}
         </div>
 
         {/* SESIONES (Figma 18609-33134) */}
@@ -603,22 +642,20 @@ export function DayDetail({
           </div>
         </div>
 
-        {/* KPIs del día (6 Métricas en 2x3 - Figma 18609-33134) */}
-        <div className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 border-t border-[color:var(--color-border-soft)] pt-4">
-          {detail.kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col gap-0.5">
-              <Text className="text-lg font-black text-[color:var(--color-text-strong)]">
-                {kpi.value}
-              </Text>
-              <Text
-                tone="faint"
-                className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-              >
-                {kpi.label}
-              </Text>
-            </div>
-          ))}
-        </div>
+        {/* KPIs del día. Eran seis celdas sueltas colgando de un `border-t` en tres
+            columnas fijas, con la cifra ENCIMA del rótulo —al revés que en Inicio y en
+            Rendimiento—: el mismo dato se leía en dos órdenes distintos según la pantalla.
+            Y a 380 px de carril, tres columnas dejan 118 px por celda: «2:40:13» no cabe.
+            La banda reparte cuando caben y se desliza cuando no. */}
+        <KpiStrip
+          className="mt-4"
+          ariaLabel="Resumen del día"
+          items={detail.kpis.map((kpi) => ({
+            key: kpi.label,
+            label: kpi.label,
+            value: kpi.value,
+          }))}
+        />
 
         {/* TIEMPO EN ZONAS (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
@@ -664,8 +701,12 @@ export function DayDetail({
         </div>
       </Card>
 
-      {/* ESTADO DE FORMA */}
-      <Card padding="lg" radius="lg" className="gap-3 border-[color:var(--color-card-border)]">
+      {/* ESTADO DE FORMA. Eran tres cifras en `divide-x` dentro de una tarjeta: una caja
+          alrededor de otra para enseñar tres números. Sacando el título fuera, la banda ES
+          la caja y queda la misma estructura que el resumen de semana de aquí debajo —
+          rótulo del bloque + fila de cifras—, que es lo que hoy se leía de dos maneras
+          distintas a un centímetro de distancia. */}
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <Text
             tone="faint"
@@ -677,14 +718,20 @@ export function DayDetail({
             {detail.form.statusLabel}
           </Text>
         </div>
-        <div className="grid grid-cols-3 divide-x divide-[color:var(--color-border-soft)]">
-          <FormStat value={detail.form.fitness} label={t.form_fitness} />
-          <FormStat value={detail.form.fatigue} label={t.form_fatigue} className="pl-3" />
-          <FormStat value={detail.form.freshness} label={t.form_freshness} className="pl-3" />
-        </div>
-      </Card>
+        <KpiStrip
+          ariaLabel={t.day_form}
+          items={[
+            { key: 'fitness', label: t.form_fitness, value: detail.form.fitness },
+            { key: 'fatigue', label: t.form_fatigue, value: detail.form.fatigue },
+            { key: 'freshness', label: t.form_freshness, value: detail.form.freshness },
+          ]}
+        />
+      </div>
 
-      {/* RESUMEN · SEMANA N */}
+      {/* RESUMEN · SEMANA N. Aquí había N tarjetas sueltas, cada una con su borde, su
+          fondo y su sombra, para cuatro cifras: pesaban lo mismo que la tarjeta del día
+          entero que hay justo encima. Los iconos se pierden a propósito —en una banda
+          densa duplican el rótulo y roban los píxeles del número. */}
       <div className="flex flex-col gap-3">
         <Text
           tone="faint"
@@ -693,24 +740,14 @@ export function DayDetail({
         >
           {detail.weekTitle}
         </Text>
-        <div className="grid grid-cols-2 gap-3">
-          {detail.weekStats.map((stat) => (
-            <Card
-              key={stat.label}
-              padding="lg"
-              radius="lg"
-              className="items-center gap-1 border-[color:var(--color-card-border)]"
-            >
-              <Icon name={stat.icon} size={18} className="text-[color:var(--color-text-muted)]" />
-              <Text tone="muted" className="text-2xs uppercase tracking-widest">
-                {stat.label}
-              </Text>
-              <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                {stat.value}
-              </Text>
-            </Card>
-          ))}
-        </div>
+        <KpiStrip
+          ariaLabel={detail.weekTitle}
+          items={detail.weekStats.map((stat) => ({
+            key: stat.label,
+            label: stat.label,
+            value: stat.value,
+          }))}
+        />
       </div>
     </>
   );
@@ -725,9 +762,13 @@ function SessionRow({
 }) {
   const isCompleted = session.status === 'completed';
   const isDraft = session.status === 'draft';
-  const sportColor =
-    session.sportColor ||
-    (session.sport ? `var(--color-sport-${session.sport})` : 'var(--color-primary)');
+  // El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
+  // backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
+  // que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de
+  // deportes escrita a mano, y hay un test que la persigue (y que lee también los
+  // comentarios). Sin color del catálogo se cae al neutro del tema, que es honesto;
+  // inventar un token deja un `var()` vacío y el chip sin color.
+  const sportColor = session.sportColor || 'var(--color-text-faint)';
 
   return (
     <button
@@ -757,19 +798,31 @@ function SessionRow({
           style={{
             backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
             borderColor: sportColor,
-            color: sportColor,
+            // El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+            // color que su fondo no se ve.
+            color: 'var(--color-on-zone)',
           }}
         >
-          <SportGlyph name={session.sport ?? undefined} size={18} style={{ color: sportColor }} />
+          <SportGlyph
+            name={session.sport ?? undefined}
+            size={18}
+            style={{ color: 'var(--color-on-zone)' }}
+          />
         </span>
       ) : (
-        // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
+        // PROGRAMADA: baldosa SÓLIDA del deporte con el pictograma en NEGRO. El icono
+        // iba en blanco y sobre los colores claros del catálogo —el ámbar, el lima— se
+        // perdía. La tinta sobre un color de dato es siempre la invariante.
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-[color:var(--color-on-zone)] shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
+          <SportGlyph
+            name={session.sport ?? undefined}
+            size={18}
+            className="text-[color:var(--color-on-zone)]"
+          />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -806,25 +859,6 @@ function SessionRow({
         </button>
       )}
     </button>
-  );
-}
-
-function FormStat({
-  value,
-  label,
-  className,
-}: {
-  value: number;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div className={['flex flex-col gap-0.5', className ?? ''].join(' ')}>
-      <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">{value}</Text>
-      <Text tone="faint" className="text-2xs uppercase tracking-widest">
-        {label}
-      </Text>
-    </div>
   );
 }
 

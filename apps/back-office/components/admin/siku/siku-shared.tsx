@@ -1,273 +1,262 @@
-"use client";
+'use client';
 
 // CMP-R025.C09-SIKU-Shared — piezas comunes del panel SIKU admin: hook de fetch
 // con estados tipados (loading / error / "admin deshabilitado" 501 / "sin BD" 503),
 // tarjeta métrica, card de sección, banners y formateadores.
 
 import {
-	SikuAdminDisabledError,
-	SikuAdminNoDatabaseError,
-} from "@/features/admin/api/contracts/siku-admin.contract";
-import { cn } from "@shared/utils/cn";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+  SikuAdminDisabledError,
+  SikuAdminNoDatabaseError,
+} from '@/features/admin/api/contracts/siku-admin.contract';
+import { cn } from '@shared/utils/cn';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 // ─── Hook de carga ──────────────────────────────────────────────────────────
 
 export type SikuFetchState<T> =
-	| { status: "loading" }
-	| { status: "disabled" }
-	| { status: "no-database" }
-	| { status: "error"; message: string }
-	| { status: "ready"; data: T };
+  | { status: 'loading' }
+  | { status: 'disabled' }
+  | { status: 'no-database' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; data: T };
 
-export function useSikuFetch<T>(
-	fetcher: () => Promise<T>,
-	deps: readonly unknown[],
-) {
-	const [state, setState] = useState<SikuFetchState<T>>({ status: "loading" });
+export function useSikuFetch<T>(fetcher: () => Promise<T>, deps: readonly unknown[]) {
+  const [state, setState] = useState<SikuFetchState<T>>({ status: 'loading' });
 
-	const reload = useCallback(async () => {
-		setState({ status: "loading" });
-		try {
-			const data = await fetcher();
-			setState({ status: "ready", data });
-		} catch (err) {
-			if (err instanceof SikuAdminDisabledError)
-				setState({ status: "disabled" });
-			else if (err instanceof SikuAdminNoDatabaseError)
-				setState({ status: "no-database" });
-			else
-				setState({
-					status: "error",
-					message: err instanceof Error ? err.message : String(err),
-				});
-		}
-		// fetcher cambia por render (closure) — deps explícitas del caller.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, deps);
+  const reload = useCallback(async () => {
+    setState({ status: 'loading' });
+    try {
+      const data = await fetcher();
+      setState({ status: 'ready', data });
+    } catch (err) {
+      if (err instanceof SikuAdminDisabledError) setState({ status: 'disabled' });
+      else if (err instanceof SikuAdminNoDatabaseError) setState({ status: 'no-database' });
+      else
+        setState({
+          status: 'error',
+          message: err instanceof Error ? err.message : String(err),
+        });
+    }
+    // fetcher cambia por render (closure) — deps explícitas del caller.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 
-	useEffect(() => {
-		void reload();
-	}, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
-	return { state, reload };
+  return { state, reload };
 }
 
 // ─── Estados no-ready (compartidos por todas las pestañas) ──────────────────
 
 export function SikuStateBlock({
-	state,
-	onRetry,
+  state,
+  onRetry,
 }: {
-	state:
-		| { status: "loading" | "disabled" | "no-database" }
-		| { status: "error"; message: string };
-	onRetry?: () => void;
+  state: { status: 'loading' | 'disabled' | 'no-database' } | { status: 'error'; message: string };
+  onRetry?: () => void;
 }) {
-	if (state.status === "loading") {
-		return (
-			<div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-				Cargando…
-			</div>
-		);
-	}
-	if (state.status === "disabled") {
-		return (
-			<div
-				role="alert"
-				className="rounded-xl border-2 border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-6 text-center"
-				data-component-id="CMP-R025.C09-SIKU-DisabledBanner"
-			>
-				<strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-strong)]">
-					Panel no conectado
-				</strong>
-				<p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
-					Falta <code className="font-mono">SIKU_ADMIN_SECRET</code> (en
-					siku-service y/o en el back-office). Configúrala en Railway para
-					habilitar la administración del motor.
-				</p>
-			</div>
-		);
-	}
-	if (state.status === "no-database") {
-		return (
-			<div
-				role="alert"
-				className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-6 text-center text-[12.5px] text-[color:var(--color-text-muted)]"
-			>
-				siku-service no tiene base de datos configurada (
-				<code className="font-mono">SIKU_DATABASE_URL</code>) — no hay datos que
-				administrar.
-			</div>
-		);
-	}
-	const message = state.status === "error" ? state.message : "Error inesperado";
-	return (
-		<div
-			role="alert"
-			className="flex items-center justify-between rounded-xl border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] px-4 py-3"
-		>
-			<span className="text-[12.5px] text-[color:var(--color-text)]">
-				{message}
-			</span>
-			{onRetry && (
-				<button
-					type="button"
-					onClick={onRetry}
-					className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-text-muted)]"
-				>
-					Reintentar
-				</button>
-			)}
-		</div>
-	);
+  if (state.status === 'loading') {
+    return (
+      <div className="flex h-32 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+        Cargando…
+      </div>
+    );
+  }
+  if (state.status === 'disabled') {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border-2 border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-6 text-center"
+        data-component-id="CMP-R025.C09-SIKU-DisabledBanner"
+      >
+        <strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-strong)]">
+          Panel no conectado
+        </strong>
+        <p className="mt-1 text-[12.5px] text-[color:var(--color-text-muted)]">
+          Falta <code className="font-mono">SIKU_ADMIN_SECRET</code> (en siku-service y/o en el
+          back-office). Configúrala en Railway para habilitar la administración del motor.
+        </p>
+      </div>
+    );
+  }
+  if (state.status === 'no-database') {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-6 text-center text-[12.5px] text-[color:var(--color-text-muted)]"
+      >
+        siku-service no tiene base de datos configurada (
+        <code className="font-mono">SIKU_DATABASE_URL</code>) — no hay datos que administrar.
+      </div>
+    );
+  }
+  const message = state.status === 'error' ? state.message : 'Error inesperado';
+  return (
+    <div
+      role="alert"
+      className="flex items-center justify-between rounded-xl border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] px-4 py-3"
+    >
+      <span className="text-[12.5px] text-[color:var(--color-text)]">{message}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-text-muted)]"
+        >
+          Reintentar
+        </button>
+      )}
+    </div>
+  );
 }
 
 // ─── Piezas visuales ────────────────────────────────────────────────────────
 
 export function SikuMetric({
-	label,
-	value,
-	hint,
-	tone = "neutral",
+  label,
+  value,
+  hint,
+  tone = 'neutral',
 }: {
-	label: string;
-	value: string;
-	hint?: string;
-	tone?: "neutral" | "warning" | "danger" | "success";
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: 'neutral' | 'warning' | 'danger' | 'success';
 }) {
-	const color =
-		tone === "danger"
-			? "var(--color-primary-deep)"
-			: tone === "warning"
-				? "var(--color-primary)"
-				: tone === "success"
-					? "var(--color-accent)"
-					: "var(--color-text-strong)";
-	return (
-		<div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-sm)]">
-			<div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
-				{label}
-			</div>
-			<div
-				className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-none tracking-[-0.015em] tabular-nums"
-				style={{ color }}
-			>
-				{value}
-			</div>
-			{hint && (
-				<div className="mt-1 font-mono text-[9.5px] text-[color:var(--color-text-muted)]">
-					{hint}
-				</div>
-			)}
-		</div>
-	);
+  const color =
+    tone === 'danger'
+      ? 'var(--color-primary-deep)'
+      : tone === 'warning'
+        ? 'var(--color-primary)'
+        : tone === 'success'
+          ? 'var(--color-accent)'
+          : 'var(--color-text-strong)';
+  return (
+    <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 shadow-[var(--shadow-sm)]">
+      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-text-faint)]">
+        {label}
+      </div>
+      <div
+        className="mt-1 font-[family-name:var(--font-display)] text-[18px] font-semibold leading-none tracking-[-0.015em] tabular-nums"
+        style={{ color }}
+      >
+        {value}
+      </div>
+      {hint && (
+        <div className="mt-1 font-mono text-[9.5px] text-[color:var(--color-text-muted)]">
+          {hint}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function SikuCard({
-	title,
-	subtitle,
-	children,
-	componentId,
-	actions,
+  title,
+  subtitle,
+  children,
+  componentId,
+  actions,
 }: {
-	title: string;
-	subtitle?: string;
-	children: ReactNode;
-	componentId?: string;
-	actions?: ReactNode;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  componentId?: string;
+  actions?: ReactNode;
 }) {
-	return (
-		<div
-			className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
-			data-component-id={componentId}
-		>
-			<div className="flex items-start justify-between gap-2 border-b border-[color:var(--color-border-soft)] px-4 py-3">
-				<div>
-					<h3 className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-						{title}
-					</h3>
-					{subtitle && (
-						<p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-							{subtitle}
-						</p>
-					)}
-				</div>
-				{actions}
-			</div>
-			<div className="p-4">{children}</div>
-		</div>
-	);
+  return (
+    <div
+      className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+      data-component-id={componentId}
+    >
+      <div className="flex items-start justify-between gap-2 border-b border-[color:var(--color-border-soft)] px-4 py-3">
+        <div>
+          <h3 className="font-[family-name:var(--font-display)] text-[14.5px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        {actions}
+      </div>
+      <div className="p-4">{children}</div>
+    </div>
+  );
 }
 
 export function SikuBadge({
-	children,
-	tone = "neutral",
+  children,
+  tone = 'neutral',
 }: {
-	children: ReactNode;
-	tone?: "neutral" | "success" | "warning" | "danger";
+  children: ReactNode;
+  tone?: 'neutral' | 'success' | 'warning' | 'danger';
 }) {
-	return (
-		<span
-			className={cn(
-				"inline-flex items-center rounded-sm px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]",
-				tone === "success" &&
-					"bg-[color-mix(in_srgb,var(--color-accent)_15%,transparent)] text-[color:var(--color-accent)]",
-				tone === "warning" &&
-					"bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary)]",
-				tone === "danger" &&
-					"bg-[color-mix(in_srgb,var(--color-primary-deep)_12%,transparent)] text-[color:var(--color-primary-deep)]",
-				tone === "neutral" &&
-					"bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]",
-			)}
-		>
-			{children}
-		</span>
-	);
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-sm px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]',
+        tone === 'success' &&
+          'bg-[color-mix(in_srgb,var(--color-accent)_15%,transparent)] text-[color:var(--color-accent)]',
+        tone === 'warning' &&
+          'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary)]',
+        tone === 'danger' &&
+          'bg-[color-mix(in_srgb,var(--color-primary-deep)_12%,transparent)] text-[color:var(--color-primary-deep)]',
+        tone === 'neutral' &&
+          'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 // ─── Formateadores / etiquetas ──────────────────────────────────────────────
 
 export function fmtTokens(n: number): string {
-	if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-	if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-	return String(n);
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
 }
 
 export function fmtDateTime(iso: string): string {
-	return new Date(iso).toLocaleString("es-ES", {
-		dateStyle: "short",
-		timeStyle: "short",
-	});
+  return new Date(iso).toLocaleString('es-ES', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 }
 
 export function fmtDate(iso: string): string {
-	return new Date(iso).toLocaleDateString("es-ES", {
-		day: "2-digit",
-		month: "short",
-	});
+  return new Date(iso).toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: 'short',
+  });
 }
 
 export const SIKU_SURFACE_LABELS: Record<string, string> = {
-	session_generator: "S1 · Generador de sesiones",
-	daily_recommender: "S2 · Recomendación diaria",
-	plan_mutator: "S3 · Temporadas",
-	monitoring_reader: "S4 · Monitoring",
+  session_generator: 'S1 · Generador de sesiones',
+  daily_recommender: 'S2 · Recomendación diaria',
+  plan_mutator: 'S3 · Temporadas',
+  monitoring_reader: 'S4 · Monitoring',
 };
 
 export function surfaceLabel(surface: string): string {
-	return SIKU_SURFACE_LABELS[surface] ?? surface;
+  return SIKU_SURFACE_LABELS[surface] ?? surface;
 }
 
 export const SIKU_FEEDBACK_LABELS: Record<string, string> = {
-	accepted: "Aceptado",
-	accepted_with_edits: "Aceptado con ediciones",
-	rejected: "Rechazado",
-	regenerated: "Regenerado",
-	rating: "Valoración",
+  accepted: 'Aceptado',
+  accepted_with_edits: 'Aceptado con ediciones',
+  rejected: 'Rechazado',
+  regenerated: 'Regenerado',
+  rating: 'Valoración',
 };
 
 /** userId UUID → forma corta legible para tablas (8 primeros chars). */
 export function shortUserId(userId: string): string {
-	return userId.length > 12 ? `${userId.slice(0, 8)}…` : userId;
+  return userId.length > 12 ? `${userId.slice(0, 8)}…` : userId;
 }

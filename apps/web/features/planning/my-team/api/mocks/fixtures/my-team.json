@@ -1,5 +1,10 @@
 {
   "teamName": "Equipo Endurance Pro",
+  "season": {
+    "id": "season-triatlon-2026",
+    "slug": "planning-anual-triatlon-2026-ample1",
+    "name": "Planning anual triatlón 2026"
+  },
   "members": [
     {
       "id": "tm-athlete-nuria",
@@ -29,7 +34,28 @@
       "sportLabels": ["Natación", "Ciclismo", "Running"],
       "compliance": { "completed": 9, "planned": 24, "windowDays": 28 },
       "lastActivityAtUtc": "2026-07-28T18:10:00+00:00",
-      "nextSession": null
+      "nextSession": null,
+      "tasks": [
+        {
+          "id": "tm-athlete-marta-sessions",
+          "kind": "complete_sessions",
+          "count": 6,
+          "scope": {
+            "kind": "season",
+            "seasonId": "season-triatlon-2026",
+            "seasonName": "Planning anual triatlón 2026"
+          }
+        },
+        {
+          "id": "tm-athlete-marta-plan",
+          "kind": "needs_plan",
+          "scope": {
+            "kind": "season",
+            "seasonId": "season-triatlon-2026",
+            "seasonName": "Planning anual triatlón 2026"
+          }
+        }
+      ]
     },
     {
       "id": "tm-athlete-pau",

@@ -8,6 +8,7 @@ import {
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
 import { cn } from '@/lib/utils/cn';
+import { KpiStrip } from '@/shared/ui';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -20,57 +21,33 @@ import {
 type Target = 'season' | 'planification';
 type ReviewRequest = { target: Target; id: string; isPublic: boolean };
 
-function StatCard({
-  count,
-  label,
-  variant = 'default',
-}: {
-  count: number;
-  label: string;
-  variant?: 'default' | 'warning';
-}) {
-  return (
-    <div
-      className={cn(
-        'flex flex-col gap-1 rounded-2xl border-2 p-4',
-        variant === 'warning'
-          ? 'border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)]'
-          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
-      )}
-    >
-      <strong
-        className={cn(
-          'text-2xl font-black',
-          variant === 'warning'
-            ? 'text-[color:var(--color-text-strong)]'
-            : 'text-[color:var(--color-text-strong)]',
-        )}
-      >
-        {count}
-      </strong>
-      <span
-        className={cn(
-          'text-xs font-semibold',
-          variant === 'warning'
-            ? 'text-[color:var(--color-text-strong)]'
-            : 'text-[color:var(--color-text-muted)]',
-        )}
-      >
-        {label}
-      </span>
-    </div>
-  );
-}
-
 function CountSummary({ review }: { review: VisibilityReview }) {
   const { public_count, private_count, unresolved_count } = review.counts;
   return (
     <div className="space-y-5" data-testid="visibility-review-counts">
-      <div className="grid grid-cols-3 gap-3">
-        <StatCard count={public_count} label="Públicas por excepción" />
-        <StatCard count={private_count} label="Privadas por excepción" />
-        <StatCard count={unresolved_count} label="Sin resolver" variant="warning" />
-      </div>
+      {/* LOS TRES RECUENTOS. Eran tres tarjetas sueltas con `border-2` y `rounded-2xl`, o
+          sea el MISMO peso visual que las secciones «Temporada» y «Planificación» de abajo
+          —que sí son objetos con los que se hace algo: tienen botones que cambian la
+          visibilidad de verdad— sólo para enseñar tres números que no se pulsan. Y una de
+          las tres iba rellena en ámbar, así que en un diálogo que ya usa ámbar para marcar
+          CADA actividad sin resolver en la lista de abajo, el mismo color decía dos cosas a
+          dos escalas distintas. Con una sola caja y filetes de 1 px los recuentos vuelven a
+          ser lo que son —el encabezado del desglose— y el ámbar se queda donde señala algo
+          accionable. Lo que se pierde de «sin resolver» se recupera en palabras: el pie de
+          esa celda dice qué hay que hacer, que es más de lo que decía el color. */}
+      <KpiStrip
+        ariaLabel="Recuento de excepciones de visibilidad"
+        items={[
+          { key: 'public', label: 'Públicas por excepción', value: public_count },
+          { key: 'private', label: 'Privadas por excepción', value: private_count },
+          {
+            key: 'unresolved',
+            label: 'Sin resolver',
+            value: unresolved_count,
+            hint: unresolved_count > 0 ? 'Requieren decisión' : undefined,
+          },
+        ]}
+      />
 
       {review.planifications.length > 0 && (
         <div className="space-y-3" data-testid="visibility-review-breakdown">
@@ -403,7 +380,10 @@ export function VisibilityReviewPage() {
             </button>
             <button
               type="button"
-              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-white transition-all hover:opacity-90 disabled:opacity-50"
+              // Tinta NEGRA invariante sobre el ámbar, no blanca: blanco sobre
+              // --color-warn da ~2:1 y el botón principal del diálogo es lo último que
+              // puede quedarse sin leer.
+              className="h-9 rounded-full bg-[color:var(--color-warn)] px-4 text-xs font-bold text-[color:var(--color-on-primary)] transition-all hover:opacity-90 disabled:opacity-50"
               disabled={isBusy}
               onClick={() => confirm(true)}
             >

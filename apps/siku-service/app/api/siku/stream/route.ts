@@ -18,7 +18,7 @@ import {
 } from '@tv/siku/schemas';
 import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
 import { z } from 'zod';
-import { isKillSwitchOn } from '../_lib/admin-settings';
+import { isKillSwitchOn, isAgentConfigSet } from '../_lib/admin-settings';
 import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
@@ -232,11 +232,21 @@ export async function POST(request: Request): Promise<Response> {
   // solo se ofrece al modelo cuando este contexto está presente.
   const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
 
+  // Fetch configuracion de agente personalizada si está definida
+  const rawAgentConfig = await isAgentConfigSet();
+  const agentConfig = rawAgentConfig ? {
+    primaryModel: rawAgentConfig.llm_primary,
+    fallbacks: [rawAgentConfig.llm_fallback_1, rawAgentConfig.llm_fallback_2, rawAgentConfig.llm_fallback_3].filter((x): x is string => !!x),
+    maxTokens: rawAgentConfig.max_tokens_per_agent,
+    priority: rawAgentConfig.priority,
+  } : undefined;
+
   const response = createSseResponse(async (writer, signal) => {
     await runSikuLoop({
       geminiClient,
       openModel: openModel ?? undefined,
       policyVersion,
+      agentConfig,
       appApi: appApi ?? undefined,
       sikuData,
       // El LLM ve el prompt CON memoria (si la hay), TROCEADO en prefijo estático

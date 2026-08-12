@@ -68,6 +68,20 @@ const BANNED_SEGMENTS = [...new Set([...CANON_SEGMENTS, ...LEGACY_SEGMENTS])].so
 );
 // quote/backtick + /seg con boundary (no parte de una palabra mayor).
 const PATH_LITERAL_RE = new RegExp(`['"\`]/(${BANNED_SEGMENTS.join('|')})(?![A-Za-z0-9-])`);
+/**
+ * Un literal que apunta a un ARCHIVO —`/monitoring/lift.jpg`— no es navegación: es un
+ * asset servido desde `public/`. El registro de rutas no lo gobierna y exigirle un
+ * builder sólo obligaría a inventar uno para una imagen.
+ *
+ * Pasaba de verdad: una carpeta de `public/` que se llama igual que un segmento de ruta
+ * (`public/monitoring/*` junto a la ruta `/monitoring`) convertía nueve `<Image src>` en
+ * nueve violaciones B9 y dejaba el pre-commit en rojo para todo el equipo.
+ *
+ * Se exime POR EXTENSIÓN, nunca por carpeta: `/monitoring` sigue denunciándose y
+ * `/monitoring/lift.jpg` no.
+ */
+const ASSET_LITERAL_RE =
+  /['"`]\/[^'"`]*\.(?:png|jpe?g|svg|webp|avif|gif|ico|mp4|webm|mp3|pdf|txt|xml|css|js|woff2?)(?:[?#][^'"`]*)?['"`]/g;
 // Superficie donde puede aparecer navegación: UI + libs + mocks/contracts.
 // Se excluye lib/routes/ (el propio registro) dentro de scanNav.
 const NAV_DIRS = ['app', 'features', 'shared', 'components', 'lib'];
@@ -381,8 +395,9 @@ function scanNav(file) {
   const text = readFileSync(file, 'utf8');
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
-    // ignora comentarios de línea para no falsear sobre docs/ejemplos.
-    const code = lines[i].replace(/\/\/.*$/, '');
+    // ignora comentarios de línea para no falsear sobre docs/ejemplos, y descarta los
+    // literales de asset (ver ASSET_LITERAL_RE) antes de buscar rutas.
+    const code = lines[i].replace(/\/\/.*$/, '').replace(ASSET_LITERAL_RE, '');
     if (PATH_LITERAL_RE.test(code)) {
       const seg = code.match(PATH_LITERAL_RE)?.[1];
       record(

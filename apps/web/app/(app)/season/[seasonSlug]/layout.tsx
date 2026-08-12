@@ -24,6 +24,17 @@ import { SeasonEmptyState } from '@/features/planning/seasons/components/season-
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
+/**
+ * Pantallas de este segmento que NO leen `?athlete=` y por tanto no deben enseñar el
+ * carril de atletas. Se compara por el ÚLTIMO segmento de la ruta y no con un builder de
+ * `ROUTES` porque aquí hace falta el sufijo, no la URL entera —el slug de la temporada va
+ * en medio— y el guard B9 persigue las rutas literales con barra inicial, no los sufijos.
+ *
+ * La lista se vacía sola: en cuanto una de estas pantallas aprenda a filtrar por sujeto,
+ * se borra su línea de aquí y el carril vuelve.
+ */
+const RAIL_BLIND_SCREENS = ['my-coaches', 'my-team'] as const;
+
 export default function SeasonSlugLayout({ children }: { children: React.ReactNode }) {
   const params = useParams<{ seasonSlug: string }>();
   const pathname = usePathname();
@@ -102,9 +113,22 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   // las tres de este segmento, así que hay un único punto de montaje y ninguna de las
   // tres vistas se entera de que existe. `items-start` para que el carril no estire
   // su alto al del calendario, que puede ser larguísimo.
+  //
+  // PERO no en TODAS las pantallas del segmento. El carril sirve para mirar el plan DE
+  // OTRA PERSONA (`?athlete=<id>`), y hay dos que cuelgan de aquí y no leen ese
+  // parámetro: Personal y Teams. Comprobado en el navegador: con y sin `?athlete=`, el
+  // contenido de las dos es IDÉNTICO y la única petición sigue siendo la misma sin
+  // parámetro. Es decir, ocho caras clicables prometiendo cambiar de persona sobre una
+  // lista que nunca cambia.
+  //
+  // Se retira de esas dos hasta que sepan leer el sujeto. Un carril que no hace nada no
+  // es neutral: enseña una promesa que la pantalla no cumple, y quien la prueba una vez
+  // deja de fiarse del carril en las pantallas donde SÍ funciona.
+  const showRosterRail = !RAIL_BLIND_SCREENS.some((screen) => pathname.endsWith(screen));
+
   return (
     <div className="flex items-start gap-3">
-      <RosterRailContainer />
+      {showRosterRail && <RosterRailContainer />}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

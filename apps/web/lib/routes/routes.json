@@ -28,6 +28,7 @@
     "app.feed": "/feed",
     "app.messages": "/messages",
     "app.relationships": "/relationships",
+    "app.invitations": "/invitations",
     "app.library": "/library",
     "app.training": "/training",
     "app.training.explore": "/training/explore",
@@ -125,7 +126,10 @@
     "landing.cases": "/cases",
     "landing.press": "/press",
     "landing.careers": "/careers",
+    "landing.monitoringLanding": "/monitoring",
     "landing.siku": "/siku",
+    "landing.invite": "/invite",
+    "landing.invite.byToken": "/invite/[token]",
     "landing.legal": "/legal",
     "landing.legal.terms": "/legal/terms",
     "landing.legal.privacy": "/legal/privacy",
@@ -293,6 +297,15 @@
       "kind": "app-screen"
     },
     {
+      "key": "app.invitations",
+      "path": "/invitations",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitations-inbox"
+      }
+    },
+    {
       "key": "app.library",
       "path": "/library",
       "kind": "app-screen",
@@ -358,11 +371,7 @@
     {
       "key": "app.season.bySeason.programming",
       "path": "/season/[seasonSlug]/programming",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/programming",
-        "screen": "programming"
-      }
+      "kind": "app-screen"
     },
     {
       "key": "app.season.bySeason.calendar",
@@ -968,9 +977,28 @@
       "kind": "marketing"
     },
     {
+      "key": "landing.monitoringLanding",
+      "path": "/monitoring",
+      "kind": "marketing"
+    },
+    {
       "key": "landing.siku",
       "path": "/siku",
       "kind": "marketing"
+    },
+    {
+      "key": "landing.invite",
+      "path": "/invite",
+      "kind": "static"
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitation-landing"
+      }
     },
     {
       "key": "landing.legal",
@@ -1118,6 +1146,20 @@
       "path": "/auth/sign-up/verify",
       "consumers": [
         "email-verify"
+      ]
+    },
+    {
+      "key": "landing.invite",
+      "path": "/invite",
+      "consumers": [
+        "email-invite"
+      ]
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "consumers": [
+        "email-invite"
       ]
     }
   ],

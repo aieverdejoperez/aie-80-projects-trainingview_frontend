@@ -20,7 +20,6 @@
 
 import { useState } from 'react';
 
-
 import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
 
 import { usePerformanceQuery } from '../api/queries';

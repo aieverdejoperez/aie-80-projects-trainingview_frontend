@@ -3,7 +3,10 @@ import type { CreateInvoiceRequest } from '../api/contracts/invoice-draft.contra
 // Archivo propio (guard B10) para que un re-export de diseño regenere el view sin
 // pisar el contrato.
 
-import type { BusinessInvoice } from '../api/contracts/business-invoices.contract';
+import type {
+  BusinessInvoice,
+  BusinessInvoiceDetail,
+} from '../api/contracts/business-invoices.contract';
 
 /**
  * Acciones sobre una factura abierta. NO hay «borrar»: una factura emitida no se borra,
@@ -38,7 +41,7 @@ export interface BillingViewProps {
   /** Abrir (id) o cerrar (null) el panel de detalle. */
   onSelectInvoice: (invoiceId: string | null) => void;
   /** Detalle imprimible de la factura abierta. */
-  detail: BusinessInvoice | null;
+  detail: BusinessInvoiceDetail | null;
   detailLoading: boolean;
   detailError: boolean;
 

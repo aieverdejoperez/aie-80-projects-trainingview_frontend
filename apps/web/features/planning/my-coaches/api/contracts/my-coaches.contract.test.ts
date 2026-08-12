@@ -30,21 +30,76 @@ describe('contrato my-coaches', () => {
     expect(() => CoachSchema.parse({ ...first, relationship: 'blocked' })).toThrow();
   });
 
-  // ─── `access` es el campo con más peso de la pantalla ──────────────────────
+  // ─── La CONCESIÓN es el campo con más peso de la pantalla ──────────────────
   // Cuatro booleanos OBLIGATORIOS: si uno pudiera llegar ausente, la fila de permisos
   // pintaría "no ve tu salud" sobre un `undefined` que en realidad no sabemos qué es.
   // Un permiso que no se conoce no se puede enseñar como denegado.
-  it('exige los cuatro permisos de access', () => {
+  it('exige los cuatro permisos dentro de una concesión', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const { health: _omitted, ...partial } = first!.access;
-    expect(() => CoachSchema.parse({ ...first, access: partial })).toThrow();
+    const [grant] = first!.grants;
+    const { health: _omitted, ...partial } = grant!.access;
+    expect(() =>
+      CoachSchema.parse({ ...first, grants: [{ ...grant, access: partial }] }),
+    ).toThrow();
   });
 
   it('rechaza una clave inesperada dentro de access (strict muerde)', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
+    const [grant] = first!.grants;
     expect(() =>
-      CoachSchema.parse({ ...first, access: { ...first!.access, __extra: true } }),
+      CoachSchema.parse({
+        ...first,
+        grants: [{ ...grant, access: { ...grant!.access, __extra: true } }],
+      }),
     ).toThrow();
+  });
+
+  // ─── EL ÁMBITO NO PUEDE FALTAR ─────────────────────────────────────────────
+  // Éstos son los tests del error que se corrigió: los permisos vivían sueltos, sin
+  // decir sobre qué alcanzaban, y la pantalla enseñaba a un preparador invitado a UNA
+  // temporada como si viera todas. Un permiso sin ámbito no se puede ni guardar.
+  it('una concesión sin ámbito no parsea', () => {
+    const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
+    const [grant] = first!.grants;
+    const { target: _omitted, ...sinAmbito } = grant!;
+    expect(() => CoachSchema.parse({ ...first, grants: [sinAmbito] })).toThrow();
+  });
+
+  it('una concesión a una temporada tiene que decir a qué temporada', () => {
+    const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
+    const [grant] = first!.grants;
+    expect(() =>
+      CoachSchema.parse({
+        ...first,
+        grants: [{ ...grant, target: { kind: 'season', seasonId: null, seasonName: null } }],
+      }),
+    ).toThrow();
+  });
+
+  it('una concesión sin id no parsea: es lo que la mutación necesita para retirarla', () => {
+    const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
+    const [grant] = first!.grants;
+    const { id: _omitted, ...sinId } = grant!;
+    expect(() => CoachSchema.parse({ ...first, grants: [sinId] })).toThrow();
+  });
+
+  // El caso que el modelo viejo NO SABÍA representar, y por el que se cambió: una misma
+  // persona con acceso a dos temporadas y permisos distintos en cada una.
+  it('el fixture cubre a alguien con dos concesiones de ámbitos distintos', () => {
+    const { coaches } = MyCoachesResponseSchema.parse(myCoachesFx);
+    const varias = coaches.find((c) => c.grants.length > 1);
+    expect(varias).toBeDefined();
+    const ambitos = varias!.grants.map((g) => g.target.seasonId ?? g.target.kind);
+    expect(new Set(ambitos).size).toBe(varias!.grants.length);
+  });
+
+  // Una relación terminada llega SIN concesiones. Cuatro booleanos en `false` describían
+  // lo mismo, pero se podían volver a encender por descuido; la lista vacía, no.
+  it('una relación pasada no conserva ninguna concesión', () => {
+    const { coaches } = MyCoachesResponseSchema.parse(myCoachesFx);
+    for (const coach of coaches.filter((c) => c.relationship === 'past')) {
+      expect(coach.grants).toHaveLength(0);
+    }
   });
 
   it('el fixture trae un nombre traducido por cada deporte', () => {

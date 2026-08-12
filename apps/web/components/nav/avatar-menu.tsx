@@ -155,6 +155,11 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
             onClick={() => go(ROUTES.app.relationships())}
           />
         ) : null}
+        {/* Bandeja de invitaciones recibidas. Es transversal (no cuelga de ninguna
+            temporada) y hasta ahora no existía: se podía invitar desde tres sitios del
+            producto y no había dónde aceptar. Aquí, junto a «Mis conexiones», porque las
+            dos contestan lo mismo —con quién trabajo— en tiempos distintos. */}
+        <MenuRow icon="mail" label="Invitaciones" onClick={() => go(ROUTES.app.invitations())} />
         <MenuRow
           icon="cog"
           label="Configuración"

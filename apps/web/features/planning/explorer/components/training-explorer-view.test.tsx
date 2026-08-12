@@ -31,7 +31,12 @@ describe('TrainingExplorerView', () => {
     const tab = screen.getByRole('tab', { name: label });
     expect(tab).toBeVisible();
     expect(tab).toHaveAttribute('aria-selected', 'true');
-    expect(tab).toHaveClass('text-[color:var(--color-on-primary)]');
+    // La activa se marca por RELIEVE —superficie elevada dentro de la cápsula—, ya no por
+    // relleno lima. Esta línea comprobaba `text-on-primary`, o sea la tinta sobre el lima:
+    // pasaba en verde con la forma vieja y era justamente la divergencia que se corrige.
+    expect(tab).toHaveClass('bg-[color:var(--color-surface)]');
+    // Y el panel que gobierna existe y la nombra: sin este par, «pestaña» era sólo el rol.
+    expect(tab).toHaveAttribute('aria-controls', `explorer-panel-${resource}`);
   });
 
   it('renders and invokes the retry action for a failed list', () => {

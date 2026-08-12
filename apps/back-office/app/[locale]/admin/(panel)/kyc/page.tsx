@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import { useAdminSessionStore } from "@/lib/admin/session-store";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { DistributorsTable } from "@/features/kyc/components/DistributorsTable";
-import { CreateDistributorDrawer } from "@/features/kyc/components/CreateDistributorDrawer";
-import { ADMIN_ROUTES } from "@/lib/admin/routes";
+import { CreateDistributorDrawer } from '@/features/kyc/components/CreateDistributorDrawer';
+import { DistributorsTable } from '@/features/kyc/components/DistributorsTable';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { useAdminSessionStore } from '@/lib/admin/session-store';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function KycPage() {
   const user = useAdminSessionStore((s) => s.user);
   const router = useRouter();
 
   useEffect(() => {
-    if ((user?.role as string) === "distributor") {
+    if ((user?.role as string) === 'distributor') {
       // Si es un distribuidor, redirigirlo a su propia vista detalle
       router.replace(`${ADMIN_ROUTES.kyc()}/${user?.id}`);
     }
   }, [user, router]);
 
-  if (!user || (user.role as string) === "distributor") {
+  if (!user || (user.role as string) === 'distributor') {
     return null; // Evitar flash de UI o mostrar loader mientras redirige
   }
 

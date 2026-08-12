@@ -7,6 +7,7 @@
 
 import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
+import { KpiStrip } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
 import type { GamificationViewProps } from './gamification-view-props';
 
@@ -88,39 +89,27 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
             </CardBody>
           </Card>
 
-          {/* Racha + ranking */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Card>
-              <CardBody className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                  <Icon name="trending" size={20} />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-                    {summary.streakDays}
-                  </div>
-                  <div className="text-xs text-[color:var(--color-text-muted)]">
-                    {summary.streakDays === 1 ? 'día de racha' : 'días de racha'}
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-            <Card>
-              <CardBody className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                  <Icon name="trophy" size={20} />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-                    {typeof summary.rank === 'number' ? `#${summary.rank}` : '—'}
-                  </div>
-                  <div className="text-xs text-[color:var(--color-text-muted)]">
-                    posición en el ranking
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-          </div>
+          {/* Racha + ranking. ERAN dos tarjetas con icono de 48 px, borde y sombra propios:
+              dos objetos del peso de una sesión de hoy para enseñar dos números que no se
+              pueden tocar. Y el icono ocupaba más que la cifra. Con la banda son dos celdas de
+              una caja y el rótulo dice lo que el icono intentaba decir. */}
+          <KpiStrip
+            ariaLabel="Tu progreso"
+            items={[
+              {
+                key: 'streak',
+                label: 'Racha',
+                value: summary.streakDays,
+                unit: summary.streakDays === 1 ? 'día' : 'días',
+              },
+              {
+                key: 'rank',
+                label: 'Ranking',
+                value: typeof summary.rank === 'number' ? `#${summary.rank}` : '—',
+                hint: 'posición en la clasificación',
+              },
+            ]}
+          />
 
           {/* Insignias */}
           <Card>
@@ -179,14 +168,9 @@ function GamificationSkeleton() {
   return (
     <div className="flex flex-col gap-4">
       <div className="h-[112px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {[0, 1].map((i) => (
-          <div
-            key={i}
-            className="h-[84px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
-          />
-        ))}
-      </div>
+      {/* Racha + ranking ya no son dos tarjetas sino UNA banda: el esqueleto tiene que tener
+          la forma de lo que va a llegar, o cada carga da un salto de maquetación. */}
+      <div className="h-[58px] animate-pulse rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)]" />
       <div className="h-[180px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]" />
     </div>
   );

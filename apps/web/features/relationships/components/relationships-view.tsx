@@ -1,7 +1,16 @@
 'use client';
 import { RELATIONSHIPS_DICTIONARIES } from '@/lib/i18n/dictionaries/relationships';
 import { useDict } from '@/lib/i18n/provider';
-import { AutoSkeleton, Button, Card, CardBody, Pill, Text } from '@/shared/ui';
+import {
+  AutoSkeleton,
+  Button,
+  Card,
+  CardBody,
+  Pill,
+  TabBar,
+  Text,
+  tabPanelProps,
+} from '@/shared/ui';
 import type { UserRelation } from '../api/contracts/relationships.contract';
 import type { RelationshipCandidate } from './relationship-candidates';
 import {
@@ -117,100 +126,106 @@ export function RelationshipsView({
           {errorMessage(transitionError)}
         </Text>
       )}
-      <nav aria-label={t.relationshipsLabel} className="flex flex-wrap gap-2">
-        {(Object.keys(labels) as RelationshipTab[]).map((item) => (
-          <Button
-            key={item}
-            eventId="relationships.tab.select"
-            eventProps={{ tab: item }}
-            variant={tab === item ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => onTabChange(item)}
-          >
-            {labels[item]}
-          </Button>
-        ))}
-      </nav>
-      {loading ? (
-        <AutoSkeleton variant="list" items={3} />
-      ) : error ? (
-        <Text as="p" size="sm" tone="danger" role="alert">
-          {errorMessage(error)}
-        </Text>
-      ) : !visible.length ? (
-        <Text as="p" size="sm" tone="muted">
-          No hay relaciones en este estado.
-        </Text>
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {visible.map((r) => {
-            const other =
-              r.requesterUserId === currentUserId ? r.recipientUserId : r.requesterUserId;
-            const received = canRespondToRelation(r, currentUserId);
-            return (
-              <li key={r.id}>
-                <Card>
-                  <CardBody className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <Text as="h2" size="sm" weight="semibold" tone="strong">
-                        Usuario
-                      </Text>
-                      <Pill
-                        tone={
-                          r.status === 'active'
-                            ? 'success'
+      {/* RECIBIDAS / ENVIADAS / ACTIVAS / HISTORIAL. Era un `<nav>` con cuatro `Button`
+          sueltos y la activa distinguida sólo por `variant="secondary"` frente a `ghost`:
+          un borde gris claro contra nada, sobre una pantalla que ya lleva un `Button`
+          primario («Solicitar») y hasta tres botones por tarjeta debajo. Sin `role="tab"`
+          ni `aria-selected`, y `<nav>` es peor que neutro aquí: promete NAVEGACIÓN —cuatro
+          destinos— cuando las cuatro son la misma página filtrada, así que un lector de
+          pantalla las listaba en el índice de secciones como si llevaran a otro sitio. */}
+      <TabBar
+        id="relationships"
+        ariaLabel={t.relationshipsLabel}
+        eventId="relationships.tab.select"
+        value={tab}
+        onChange={onTabChange}
+        tabs={(Object.keys(labels) as RelationshipTab[]).map((item) => ({
+          key: item,
+          label: labels[item],
+        }))}
+      />
+      <div {...tabPanelProps('relationships', tab)}>
+        {loading ? (
+          <AutoSkeleton variant="list" items={3} />
+        ) : error ? (
+          <Text as="p" size="sm" tone="danger" role="alert">
+            {errorMessage(error)}
+          </Text>
+        ) : !visible.length ? (
+          <Text as="p" size="sm" tone="muted">
+            No hay relaciones en este estado.
+          </Text>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {visible.map((r) => {
+              const other =
+                r.requesterUserId === currentUserId ? r.recipientUserId : r.requesterUserId;
+              const received = canRespondToRelation(r, currentUserId);
+              return (
+                <li key={r.id}>
+                  <Card>
+                    <CardBody className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <Text as="h2" size="sm" weight="semibold" tone="strong">
+                          Usuario
+                        </Text>
+                        <Pill
+                          tone={
+                            r.status === 'active'
+                              ? 'success'
+                              : r.status === 'rejected'
+                                ? 'neutral'
+                                : 'primary'
+                          }
+                          variant="outline"
+                        >
+                          {r.status === 'active'
+                            ? 'Activa'
                             : r.status === 'rejected'
-                              ? 'neutral'
-                              : 'primary'
-                        }
-                        variant="outline"
-                      >
-                        {r.status === 'active'
-                          ? 'Activa'
-                          : r.status === 'rejected'
-                            ? 'Rechazada'
-                            : received
-                              ? 'Recibida'
-                              : 'Enviada'}
-                      </Pill>
-                    </div>
-                    <Text as="p" size="xs" tone="muted">
-                      {received
-                        ? `Solicitud de ${other}`
-                        : r.status === 'active'
-                          ? ACTIVE_RELATION_ACCESS_LABEL
-                          : `Solicitud enviada a ${other}`}
-                    </Text>
-                    {received && (
-                      <div className="flex gap-2">
-                        <Button
-                          eventId="relationships.accept"
-                          size="sm"
-                          onClick={() => onAccept(r.id)}
-                          loading={transitionPending}
-                          disabled={transitionPending}
-                        >
-                          Aceptar
-                        </Button>
-                        <Button
-                          eventId="relationships.reject"
-                          variant="danger"
-                          size="sm"
-                          onClick={() => onReject(r.id)}
-                          loading={transitionPending}
-                          disabled={transitionPending}
-                        >
-                          Rechazar
-                        </Button>
+                              ? 'Rechazada'
+                              : received
+                                ? 'Recibida'
+                                : 'Enviada'}
+                        </Pill>
                       </div>
-                    )}
-                  </CardBody>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      <Text as="p" size="xs" tone="muted">
+                        {received
+                          ? `Solicitud de ${other}`
+                          : r.status === 'active'
+                            ? ACTIVE_RELATION_ACCESS_LABEL
+                            : `Solicitud enviada a ${other}`}
+                      </Text>
+                      {received && (
+                        <div className="flex gap-2">
+                          <Button
+                            eventId="relationships.accept"
+                            size="sm"
+                            onClick={() => onAccept(r.id)}
+                            loading={transitionPending}
+                            disabled={transitionPending}
+                          >
+                            Aceptar
+                          </Button>
+                          <Button
+                            eventId="relationships.reject"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => onReject(r.id)}
+                            loading={transitionPending}
+                            disabled={transitionPending}
+                          >
+                            Rechazar
+                          </Button>
+                        </div>
+                      )}
+                    </CardBody>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </main>
   );
 }

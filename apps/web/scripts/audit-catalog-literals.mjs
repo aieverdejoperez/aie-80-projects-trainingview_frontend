@@ -53,9 +53,8 @@ const EXCEPCIONES_HEREDADAS = [
   // `SPORTS_WITH_DATA`: subconjunto de deportes con datos de rendimiento, escrito a mano
   // para filtrar el selector de la vista de performance.
   'features/performance/components/performance-view.tsx',
-  // `CalendarSport`: unión de presentación con las 8 disciplinas que el calendario sabe
-  // colorear, mientras el DTO real ya viaja con `sportDisciplineId`.
-  'features/planning/calendar/components/calendar-view-props.ts',
+  // `calendar-view-props.ts` ya NO replica el catálogo (`CalendarSport` desapareció al
+  // separar Programación de Calendario): excepción retirada el 2026-08-11.
   // `session-detail-contract.ts` ya NO replica el catálogo: excepción retirada el
   // 2026-08-04. La lista solo puede encoger.
   'components/planning/calendar/new-session-modal.tsx',

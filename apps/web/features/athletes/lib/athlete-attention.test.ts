@@ -28,6 +28,17 @@ function athlete(patch: Partial<AthleteSummary> = {}): AthleteSummary {
     nextSessionAtUtc: '2026-08-07T07:00:00Z',
     sikuGrade: null,
     paymentOverdue: false,
+    // Un atleta sano TIENE temporada. Sin ella salta `no_season`, que es justo lo que se
+    // quiere poder distinguir de "no tiene sesión el jueves".
+    season: {
+      id: 'ath-1-season',
+      name: 'Temporada 2026',
+      phase: 'Base',
+      weekIndex: 4,
+      weekCount: 16,
+      targetEventName: null,
+      targetEventDateUtc: null,
+    },
     ...patch,
   };
 }
@@ -69,6 +80,22 @@ describe('buildAttentionList', () => {
     const item = first(buildAttentionList([athlete({ nextSessionAtUtc: null })]));
     expect(item.reason).toBe('no_plan');
     expect(item.level).toBe('warn');
+  });
+
+  it('distingue no tener TEMPORADA de no tener la sesión del jueves', () => {
+    // Sin temporada pero con sesión programada: el motivo es la temporada, no el plan.
+    const sinTemporada = first(buildAttentionList([athlete({ season: null })]));
+    expect(sinTemporada.reason).toBe('no_season');
+    expect(sinTemporada.alsoCount).toBe(0);
+
+    // Y al revés: con temporada y sin sesión por delante, el motivo es el plan. Es el
+    // caso de CONTROL — si los dos avisos fueran el mismo hecho, este saldría 'no_season'.
+    const sinSesion = first(buildAttentionList([athlete({ nextSessionAtUtc: null })]));
+    expect(sinSesion.reason).toBe('no_plan');
+  });
+
+  it('no persigue por falta de temporada a quien está en pausa', () => {
+    expect(buildAttentionList([athlete({ status: 'paused', season: null })])).toEqual([]);
   });
 
   it('da UNA fila por atleta y cuenta los motivos restantes', () => {

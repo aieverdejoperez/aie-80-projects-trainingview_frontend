@@ -13,15 +13,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  type AddCoachGrantRequest,
   type Coach,
   type CoachAccess,
   type CoachRequestDecision,
   type InviteCoachRequest,
   type MyCoachesResponse,
+  addCoachGrant,
   decideCoachRequest,
   endCoachRelationship,
   getMyCoaches,
   inviteCoach,
+  removeCoachGrant,
   resendCoachInvite,
   updateCoachAccess,
 } from '../contracts/my-coaches.contract';
@@ -70,8 +73,34 @@ export function useDecideCoachRequestMutation() {
 export function useUpdateCoachAccessMutation() {
   const invalidate = useInvalidateMyCoaches();
   return useMutation({
-    mutationFn: ({ coachId, access }: { coachId: string; access: CoachAccess }) =>
-      updateCoachAccess(coachId, access),
+    // `grantId` es obligatorio: es lo que dice SOBRE QUÉ se cambia el permiso. Sin él
+    // esta mutación sólo sabía pedir «quítale el plan», sin decir el plan de qué.
+    mutationFn: ({
+      coachId,
+      grantId,
+      access,
+    }: { coachId: string; grantId: string; access: CoachAccess }) =>
+      updateCoachAccess(coachId, grantId, access),
+    onSuccess: invalidate,
+  });
+}
+
+/** Dar acceso a OTRA temporada (o a todo el entrenamiento) a alguien que ya está. */
+export function useAddCoachGrantMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: ({ coachId, body }: { coachId: string; body: AddCoachGrantRequest }) =>
+      addCoachGrant(coachId, body),
+    onSuccess: invalidate,
+  });
+}
+
+/** Sacarlo de UNA temporada sin terminar la relación. */
+export function useRemoveCoachGrantMutation() {
+  const invalidate = useInvalidateMyCoaches();
+  return useMutation({
+    mutationFn: ({ coachId, grantId }: { coachId: string; grantId: string }) =>
+      removeCoachGrant(coachId, grantId),
     onSuccess: invalidate,
   });
 }

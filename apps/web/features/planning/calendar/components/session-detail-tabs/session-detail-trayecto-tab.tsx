@@ -1,18 +1,7 @@
 'use client';
 
-import { Button } from '@/shared/ui';
-import {
-  ChevronRight,
-  Edit3,
-  MapPin,
-  Medal,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Trophy,
-  Users,
-  Zap,
-} from 'lucide-react';
+import { Button, TabBar, tabPanelProps } from '@/shared/ui';
+import { ChevronRight, MapPin, Medal, Plus, RefreshCw, Sparkles, Trophy, Zap } from 'lucide-react';
 import { useState } from 'react';
 
 interface SessionDetailTrayectoTabProps {
@@ -196,46 +185,29 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
               </span>
             </div>
 
-            {/* Pill Capsule Selector: Siku | Comunidad · 34 | Manual */}
-            <div className="inline-flex items-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setActiveFilter('siku')}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
-                  activeFilter === 'siku'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
-                }`}
-              >
-                <Sparkles size={12} /> SIKU
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('comunidad')}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
-                  activeFilter === 'comunidad'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
-                }`}
-              >
-                <Users size={12} /> Comunidad · 34
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('manual')}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 transition ${
-                  activeFilter === 'manual'
-                    ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-extrabold shadow-2xs'
-                    : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
-                }`}
-              >
-                <Edit3 size={12} /> Manual
-              </button>
-            </div>
+            {/* Origen de las rutas alternativas. Eran botones nativos crudos —sin `role`, sin
+                `aria-selected`, sin navegación por flechas: un lector de pantalla oía tres
+                botones sueltos y no que uno de los tres estaba elegido— con el rótulo en
+                VERSALITAS («SIKU») sólo en el primero de los tres, su icono repitiendo el
+                rótulo y el activo pintado de lima, que en esta pantalla ya es el color del
+                trazado en el mapa. Y el «· 34» iba dentro del texto: la banda tiene `count`,
+                que lo pinta en `tabular-nums` para que la pestaña de al lado no salte. */}
+            <TabBar
+              id="trayecto"
+              ariaLabel="Origen de las rutas alternativas"
+              eventId="planning.session.tab.select"
+              value={activeFilter}
+              onChange={setActiveFilter}
+              tabs={[
+                { key: 'siku', label: 'Siku' },
+                { key: 'comunidad', label: 'Comunidad', count: 34 },
+                { key: 'manual', label: 'Manual' },
+              ]}
+            />
           </div>
 
           {/* Alternative Routes Cards List */}
-          <div className="flex flex-col gap-3">
+          <div {...tabPanelProps('trayecto', activeFilter)} className="flex flex-col gap-3">
             {[
               {
                 title: 'Palma – Sóller por la costa',

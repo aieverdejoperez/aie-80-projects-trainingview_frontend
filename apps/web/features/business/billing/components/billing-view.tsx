@@ -30,38 +30,27 @@
 import { BUSINESS_DICTIONARIES, type BusinessDict } from '@/lib/i18n/dictionaries/business';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { Button, KpiStrip, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import { Download, FileWarning, Plus, Send, Wallet, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type {
   BusinessInvoice,
+  BusinessInvoiceDetail,
   InvoiceStatus,
   PaymentMethod,
 } from '../api/contracts/business-invoices.contract';
 import type { BillingViewProps, InvoiceAction } from './billing-view-props';
 
-type BusinessInvoiceDetail = BusinessInvoice & {
-  items?: any[];
-  subtotalCents?: number;
-  taxPercent?: number;
-  taxCents?: number;
-  paymentMethod?: PaymentMethod;
-  paymentReference?: string;
-  notes?: string;
-  invoiceNumber?: string;
-  reference?: string;
-  totals?: any;
-  rectifies?: any;
-  rectifiedBy?: any;
-  issuer?: any;
-  customer?: any;
-  sentAtUtc?: string | null;
-  paidAtUtc?: string | null;
-};
-
 type BillingDict = BusinessDict['billing'];
 
-const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft'];
+const STATUS_ORDER: InvoiceStatus[] = ['overdue', 'sent', 'paid', 'draft', 'rectified'];
+
+/**
+ * Clave de la pestaña «todas». Por dentro el filtro es `InvoiceStatus | null`; una pestaña
+ * necesita clave de texto y se nombra aquí una vez para que el `null` no se traduzca a mano
+ * en los tres sitios que lo usan.
+ */
+const ALL_INVOICES = 'all';
 
 /** Punto de estado. Sólo lo vencido es rojo: es lo único sobre lo que hay que actuar hoy. */
 const STATUS_DOT: Record<InvoiceStatus, string> = {
@@ -69,12 +58,14 @@ const STATUS_DOT: Record<InvoiceStatus, string> = {
   sent: 'var(--color-info)',
   paid: 'var(--color-success)',
   overdue: 'var(--color-danger)',
+  rectified: 'var(--color-text-faint)',
 };
 
 function statusLabel(status: InvoiceStatus, t: BillingDict): string {
   if (status === 'draft') return t.status_draft;
   if (status === 'sent') return t.status_sent;
   if (status === 'paid') return t.status_paid;
+  if (status === 'rectified') return t.status_rectified;
   return t.status_overdue;
 }
 
@@ -211,39 +202,71 @@ export function BillingView({
         <Notice>{clientFilter ? t.empty_client : t.empty}</Notice>
       ) : (
         <>
-          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-border)] sm:grid-cols-3">
-            <Total label={t.summary_collected} value={formatMoney(totals.collected, currency)} />
-            <Total label={t.summary_pending} value={formatMoney(totals.pending, currency)} />
-            <Total
-              label={t.summary_overdue}
-              value={formatMoney(totals.overdue, currency)}
-              tone={totals.overdue > 0 ? 'var(--color-danger)' : undefined}
-            />
-          </dl>
+          {/* Los tres totales del periodo. ERA una rejilla `sm:grid-cols-3` de `gap-px` sobre
+              fondo de borde —el filete lo dibujaba el hueco—, y por debajo de `sm` las tres
+              cifras se apilaban en tres bandas de ancho completo. La banda compartida es UNA
+              caja con filetes de verdad y se desliza en móvil en vez de apilarse, así que las
+              tres se leen siempre como una sola línea de lectura. */}
+          <KpiStrip
+            ariaLabel={t.title}
+            items={[
+              {
+                key: 'collected',
+                label: t.summary_collected,
+                value: formatMoney(totals.collected, currency),
+              },
+              {
+                key: 'pending',
+                label: t.summary_pending,
+                value: formatMoney(totals.pending, currency),
+              },
+              {
+                key: 'overdue',
+                label: t.summary_overdue,
+                // Lo vencido sigue en rojo: es la única de las tres sobre la que hay que
+                // actuar, y es el criterio que la propia banda declara (sólo la mala noticia).
+                value:
+                  totals.overdue > 0 ? (
+                    <span style={{ color: 'var(--color-danger)' }}>
+                      {formatMoney(totals.overdue, currency)}
+                    </span>
+                  ) : (
+                    formatMoney(totals.overdue, currency)
+                  ),
+              },
+            ]}
+          />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <FilterChip
-              active={filter === null}
-              label={t.filter_all}
-              count={invoices.length}
-              onClick={() => setFilter(null)}
-            />
-            {STATUS_ORDER.filter((s) => (counts[s] ?? 0) > 0).map((status) => (
-              <FilterChip
-                key={status}
-                active={filter === status}
-                label={statusLabel(status, t)}
-                count={counts[status] ?? 0}
-                dot={STATUS_DOT[status]}
-                onClick={() => setFilter(filter === status ? null : status)}
-              />
-            ))}
-          </div>
+          {/* El filtro de estado ES una barra de pestañas: uno solo a la vez y la tabla de
+              debajo cambia entera. ERAN píldoras de borde lima con `bg-primary-soft` —el
+              color de marca gastado en decir «estás aquí», compitiendo con el CTA de nueva
+              factura, que es la única acción de la pantalla. El punto de color de cada estado
+              se cae aquí: el rótulo ya lo nombra, y el punto sigue vivo donde SÍ trabaja, en
+              la chapa de cada fila. Se pierde el poder deseleccionar pulsando el activo; con
+              la pestaña «Todas» delante eso era un segundo camino al mismo sitio. */}
+          <TabBar
+            id="billing"
+            ariaLabel={t.title}
+            eventId="business.billing.tab.select"
+            value={filter ?? ALL_INVOICES}
+            onChange={(key) => setFilter(key === ALL_INVOICES ? null : key)}
+            tabs={[
+              { key: ALL_INVOICES, label: t.filter_all, count: invoices.length },
+              ...STATUS_ORDER.filter((s) => (counts[s] ?? 0) > 0).map((status) => ({
+                key: status,
+                label: statusLabel(status, t),
+                count: counts[status] ?? 0,
+              })),
+            ]}
+          />
 
           {visible.length === 0 ? (
             <Notice>{t.empty_filtered}</Notice>
           ) : (
-            <div className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+            <div
+              {...tabPanelProps('billing', filter ?? ALL_INVOICES)}
+              className="overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
+            >
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
@@ -306,55 +329,6 @@ export function BillingView({
 
 // ─── Lista ─────────────────────────────────────────────────────────────────
 
-function Total({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 bg-[color:var(--color-surface)] px-4 py-3">
-      <dt className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-        {label}
-      </dt>
-      <dd
-        className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none tabular-nums text-[color:var(--color-text-strong)]"
-        style={tone ? { color: tone } : undefined}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-function FilterChip({
-  active,
-  label,
-  count,
-  dot,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  count: number;
-  dot?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      data-event-id="business.invoices.filter"
-      onClick={onClick}
-      className={cn(
-        'flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
-        active
-          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-          : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-      )}
-    >
-      {dot && <span aria-hidden className="size-1.5 rounded-full" style={{ background: dot }} />}
-      {label}
-      <span className="font-mono text-2xs tabular-nums opacity-70">{count}</span>
-    </button>
-  );
-}
-
 function StatusChip({ status, t }: { status: InvoiceStatus; t: BillingDict }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)]">
@@ -392,9 +366,14 @@ function InvoiceRow({
     >
       <td className="px-4 py-2.5">
         <span className="flex flex-col">
-          <span className="font-mono font-medium text-[color:var(--color-text-strong)]">
-            {invoice.id}
+          <span className="font-mono text-xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
+            {invoice.reference}
           </span>
+          {invoice.kind === 'rectification' && (
+            <span className="text-3xs font-semibold uppercase text-[color:var(--color-text-faint)]">
+              {t.kind_rectification}
+            </span>
+          )}
         </span>
       </td>
       <td className="px-4 py-2.5 text-[13px] font-bold text-[color:var(--color-text-strong)]">
@@ -534,7 +513,8 @@ function InvoiceDocument({
   const canSend = detail.status === 'draft';
   const canCollect = detail.status === 'sent' || detail.status === 'overdue';
   const canDownload = detail.status !== 'draft';
-  const canRectify = detail.status !== 'draft';
+  const canRectify =
+    detail.status !== 'draft' && detail.kind === 'standard' && detail.rectifiedBy === null;
 
   return (
     <>
@@ -545,9 +525,6 @@ function InvoiceDocument({
           </span>
           <span className="flex items-center gap-2">
             <StatusChip status={detail.status} t={t} />
-            {detail.status === 'paid' && detail.paymentMethod && (
-              <p className="flex items-center gap-2">{methodLabel(detail.paymentMethod, t)}</p>
-            )}
             <span className="text-2xs text-[color:var(--color-label)]">{t.detail_hint}</span>
           </span>
         </div>
@@ -581,24 +558,25 @@ function InvoiceDocument({
 
         <div className="grid grid-cols-2 gap-4">
           <Party label={t.party_issuer} party={detail.issuer} t={t} />
-          <div className="flex flex-col gap-0.5 text-right">
-            <span className="text-xs text-[color:var(--color-text-faint)]">
-              {t.issued_on} {formatDate(detail.issuedAtUtc)}
-            </span>
-          </div>
           <Party label={t.party_customer} party={detail.customer} t={t} />
         </div>
 
+        {/* Las cuatro fechas del documento se quedan en rejilla y NO pasan a la banda de
+            indicadores compartida: aquí el ancho está clavado. El panel mide 580 px y con el
+            `px-6` quedan 532 útiles, mientras que la banda pide 148 px de suelo por celda →
+            592 para cuatro. Es decir, «Pagada» quedaría SIEMPRE fuera de vista, a cualquier
+            tamaño de pantalla y sin barra de scroll que lo avise. La banda desliza a
+            propósito cuando lo estrecho es la ventana; esto es otra cosa. */}
         <dl className="mt-4 grid grid-cols-4 gap-2 border-y border-[color:var(--color-border-soft)] py-3">
           <DateCell label={t.issued_on} value={formatDate(detail.issuedAtUtc)} />
           <DateCell label={t.due_on} value={formatDate(detail.dueAtUtc)} />
           <DateCell
             label={t.sent_on}
-            value={detail.sentAtUtc ? formatDate(detail.sentAtUtc) : DASH}
+            value={detail.sentAtUtc === null ? DASH : formatDate(detail.sentAtUtc)}
           />
           <DateCell
             label={t.paid_on}
-            value={detail.paidAtUtc ? formatDate(detail.paidAtUtc) : DASH}
+            value={detail.paidAtUtc === null ? DASH : formatDate(detail.paidAtUtc)}
           />
         </dl>
 
@@ -624,7 +602,7 @@ function InvoiceDocument({
             </tr>
           </thead>
           <tbody>
-            {((detail as any).lines || []).map((line: any) => (
+            {detail.lines.map((line) => (
               <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
                 <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
                   {line.description}
@@ -667,14 +645,14 @@ function InvoiceDocument({
           </div>
         </dl>
 
-        {detail.paymentMethod && (
+        {detail.paymentMethod !== null && (
           <p className="mt-5 flex items-center gap-2 rounded-[10px] bg-[color:var(--color-surface-inset)] px-3 py-2 text-xs text-[color:var(--color-text-muted)]">
             <Wallet size={13} aria-hidden />
             <span className="font-semibold text-[color:var(--color-text-strong)]">
               {t.payment_method}
             </span>
             {`${methodLabel(detail.paymentMethod, t)}${
-              detail.paymentReference ? ` · ${detail.paymentReference}` : ''
+              detail.paymentReference === null ? '' : ` · ${detail.paymentReference}`
             }`}
           </p>
         )}

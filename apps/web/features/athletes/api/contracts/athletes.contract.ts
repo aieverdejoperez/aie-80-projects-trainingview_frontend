@@ -35,254 +35,251 @@
 // ENDURECIDO strict-by-default (patrón my-team.contract.ts / profile.contract.ts):
 // todos los objetos `.strict()`, camelCase end-to-end, fechas ISO 8601 con offset.
 
-import { apiClient } from "@/lib/api/client";
-import { AccessScopeSchema } from "@/shared/permissions";
-import { HTTPError } from "ky";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { AccessScopeSchema } from '@/shared/permissions';
+import { HTTPError } from 'ky';
+import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
 /**
  * Estado del atleta dentro del roster. Es un estado de SEGUIMIENTO, no de cuenta:
  * `paused` es "el entrenador ha parado su plan", no "el usuario está desactivado".
  */
-export const AthleteStatusSchema = z.enum([
-	"active",
-	"risk",
-	"resting",
-	"paused",
-]);
+export const AthleteStatusSchema = z.enum(['active', 'risk', 'resting', 'paused']);
 export type AthleteStatus = z.infer<typeof AthleteStatusSchema>;
 
-export const PaymentStatusSchema = z.enum(["paid", "pending", "failed"]);
+export const PaymentStatusSchema = z.enum(['paid', 'pending', 'failed']);
 export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
 
-export const GroupVisibilitySchema = z.enum(["public", "private"]);
+export const GroupVisibilitySchema = z.enum(['public', 'private']);
 export type GroupVisibility = z.infer<typeof GroupVisibilitySchema>;
 
 /** Relación del entrenador con el grupo: la que decide si el botón dice Gestionar o Unirme. */
-export const GroupMembershipSchema = z.enum(["owner", "member", "none"]);
+export const GroupMembershipSchema = z.enum(['owner', 'member', 'none']);
 export type GroupMembership = z.infer<typeof GroupMembershipSchema>;
 
-export const AthleteLevelSchema = z.enum([
-	"beginner",
-	"intermediate",
-	"advanced",
-]);
+export const AthleteLevelSchema = z.enum(['beginner', 'intermediate', 'advanced']);
 export type AthleteLevel = z.infer<typeof AthleteLevelSchema>;
 
-export const RequestStatusSchema = z.enum(["pending", "accepted", "rejected"]);
+export const RequestStatusSchema = z.enum(['pending', 'accepted', 'rejected']);
 export type RequestStatus = z.infer<typeof RequestStatusSchema>;
 
-// ─── Atleta (fila de la lista) ──────────────────────────────────────
-export const AthleteSummarySchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		/** Handle público, sin la arroba. */
-		handle: z.string().min(1),
-		avatarUrl: z.string().url().nullable(),
-		/** `code` del catálogo deportivo (shared/sports-catalog). Nunca un enum cerrado. */
-		sport: z.string().min(1),
-		status: AthleteStatusSchema,
-		/** Carga (TSS) de los últimos 7 días. */
-		weeklyLoad: z.number().int().nonnegative(),
-		/** Carga que el plan preveía para esos 7 días: da escala a `weeklyLoad`. */
-		plannedLoad: z.number().int().nonnegative(),
-		/** Sesiones completadas sobre planificadas, en las últimas 4 semanas. */
-		completedSessions: z.number().int().nonnegative(),
-		plannedSessions: z.number().int().nonnegative(),
-		planName: z.string().min(1),
-		planPriceCents: z.number().int().nonnegative(),
-		/** Próxima sesión programada, o `null` si no tiene ninguna. */
-		nextSessionAtUtc: z.string().datetime({ offset: true }).nullable(),
-		/**
-		 * Nota que SIKU pone a la adherencia del atleta. `null` cuando no hay datos
-		 * suficientes: se pinta vacío, nunca un guion de relleno.
-		 */
-		sikuGrade: z.string().nullable(),
-		/** Cuota vencida sin cobrar. */
-		paymentOverdue: z.boolean(),
-	})
-	.strict();
-export type AthleteSummary = z.infer<typeof AthleteSummarySchema>;
-
-/** Totales del roster. Vienen del servidor: no se calculan sumando la página actual. */
-export const RosterStatsSchema = z
-	.object({
-		total: z.number().int().nonnegative(),
-		active: z.number().int().nonnegative(),
-		atRisk: z.number().int().nonnegative(),
-		pendingPayment: z.number().int().nonnegative(),
-		pendingPaymentCents: z.number().int().nonnegative(),
-		newThisMonth: z.number().int(),
-	})
-	.strict();
-export type RosterStats = z.infer<typeof RosterStatsSchema>;
-
-export const AthleteListResponseSchema = z
-	.object({ athletes: z.array(AthleteSummarySchema), stats: RosterStatsSchema })
-	.strict();
-export type AthleteListResponse = z.infer<typeof AthleteListResponseSchema>;
-
-// ─── Atleta (panel de detalle) ──────────────────────────────────────
-export const AthletePaymentSchema = z
-	.object({
-		id: z.string().min(1),
-		dateUtc: z.string().datetime({ offset: true }),
-		amountCents: z.number().int().nonnegative(),
-		status: PaymentStatusSchema,
-	})
-	.strict();
-export type AthletePayment = z.infer<typeof AthletePaymentSchema>;
-
-export const AthleteUpcomingSessionSchema = z
-	.object({
-		id: z.string().min(1),
-		startsAtUtc: z.string().datetime({ offset: true }),
-		title: z.string().min(1),
-		durationMin: z.number().int().positive(),
-	})
-	.strict();
-export type AthleteUpcomingSession = z.infer<
-	typeof AthleteUpcomingSessionSchema
->;
-
 /**
- * Temporada activa del atleta. Es lo que convierte el panel en algo con lo que se puede
+ * Temporada activa del atleta. Es lo que convierte la ficha en algo con lo que se puede
  * ENTRENAR a alguien: sin fase, sin semana y sin objetivo, el detalle solo dice cuánto
  * paga y cuánto ha nadado.
  *
  * `null` es legítimo y frecuente: un atleta puede estar dado de alta sin temporada
  * planificada todavía, y entonces la acción que toca es crearla, no esconder el bloque.
+ *
+ * VIAJA EN EL RESUMEN, no sólo en el detalle, y por eso está declarada aquí arriba.
+ * La razón es que sin la FASE no se puede juzgar la fila: un −12 % de carga en Base no
+ * significa lo mismo que en Pico a tres semanas de la competición objetivo. La lista
+ * enseñaba la desviación y escondía lo único que la interpreta, así que para saber si
+ * había que hacer algo tocaba desplegar atleta por atleta.
+ *
+ * ⚠️ BACKEND: `GET athletes` debe mandarla ya resuelta por atleta. Es un JOIN barato
+ * (una temporada activa por persona) y evita 24 peticiones de detalle para pintar una
+ * lista. `null` cuando no hay temporada activa — no un objeto con ceros.
  */
 export const AthleteSeasonSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		/** Fase del macrociclo en curso ("Base", "Construcción"…). */
-		phase: z.string().min(1),
-		weekIndex: z.number().int().positive(),
-		weekCount: z.number().int().positive(),
-		/** Competición objetivo, si la hay declarada. */
-		targetEventName: z.string().nullable(),
-		targetEventDateUtc: z.string().datetime({ offset: true }).nullable(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    /** Fase del macrociclo en curso ("Base", "Construcción"…). */
+    phase: z.string().min(1),
+    weekIndex: z.number().int().positive(),
+    weekCount: z.number().int().positive(),
+    /** Competición objetivo, si la hay declarada. */
+    targetEventName: z.string().nullable(),
+    targetEventDateUtc: z.string().datetime({ offset: true }).nullable(),
+  })
+  .strict();
 export type AthleteSeason = z.infer<typeof AthleteSeasonSchema>;
 
+// ─── Atleta (fila de la lista) ──────────────────────────────────────
+export const AthleteSummarySchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    /** Handle público, sin la arroba. */
+    handle: z.string().min(1),
+    avatarUrl: z.string().url().nullable(),
+    /** `code` del catálogo deportivo (shared/sports-catalog). Nunca un enum cerrado. */
+    sport: z.string().min(1),
+    status: AthleteStatusSchema,
+    /** Carga (TSS) de los últimos 7 días. */
+    weeklyLoad: z.number().int().nonnegative(),
+    /** Carga que el plan preveía para esos 7 días: da escala a `weeklyLoad`. */
+    plannedLoad: z.number().int().positive(),
+    /** Sesiones completadas sobre planificadas, en las últimas 4 semanas. */
+    completedSessions: z.number().int().nonnegative(),
+    plannedSessions: z.number().int().positive(),
+    planName: z.string().min(1),
+    planPriceCents: z.number().int().nonnegative(),
+    /** Próxima sesión programada, o `null` si no tiene ninguna. */
+    nextSessionAtUtc: z.string().datetime({ offset: true }).nullable(),
+    /**
+     * Nota que SIKU pone a la adherencia del atleta. `null` cuando no hay datos
+     * suficientes: se pinta vacío, nunca un guion de relleno.
+     */
+    sikuGrade: z.string().nullable(),
+    /** Cuota vencida sin cobrar. */
+    paymentOverdue: z.boolean(),
+    /** Temporada activa, o `null`. Ver `AthleteSeasonSchema`: la fila la necesita. */
+    season: AthleteSeasonSchema.nullable(),
+  })
+  .strict();
+export type AthleteSummary = z.infer<typeof AthleteSummarySchema>;
+
+/** Totales del roster. Vienen del servidor: no se calculan sumando la página actual. */
+export const RosterStatsSchema = z
+  .object({
+    total: z.number().int().nonnegative(),
+    active: z.number().int().nonnegative(),
+    atRisk: z.number().int().nonnegative(),
+    pendingPayment: z.number().int().nonnegative(),
+    pendingPaymentCents: z.number().int().nonnegative(),
+    newThisMonth: z.number().int(),
+  })
+  .strict();
+export type RosterStats = z.infer<typeof RosterStatsSchema>;
+
+export const AthleteListResponseSchema = z
+  .object({ athletes: z.array(AthleteSummarySchema), stats: RosterStatsSchema })
+  .strict();
+export type AthleteListResponse = z.infer<typeof AthleteListResponseSchema>;
+
+// ─── Atleta (panel de detalle) ──────────────────────────────────────
+export const AthletePaymentSchema = z
+  .object({
+    id: z.string().min(1),
+    dateUtc: z.string().datetime({ offset: true }),
+    amountCents: z.number().int().nonnegative(),
+    status: PaymentStatusSchema,
+  })
+  .strict();
+export type AthletePayment = z.infer<typeof AthletePaymentSchema>;
+
+export const AthleteUpcomingSessionSchema = z
+  .object({
+    id: z.string().min(1),
+    startsAtUtc: z.string().datetime({ offset: true }),
+    title: z.string().min(1),
+    durationMin: z.number().int().positive(),
+  })
+  .strict();
+export type AthleteUpcomingSession = z.infer<typeof AthleteUpcomingSessionSchema>;
+
 export const AthleteDetailSchema = AthleteSummarySchema.extend({
-	season: AthleteSeasonSchema.nullable(),
-	/**
-	 * Cliente de la CARTERA (`business/clients`) que corresponde a este atleta, o `null`
-	 * si todavía no se le ha dado de alta como cliente (un atleta de prueba, o alguien a
-	 * quien entrenas gratis).
-	 *
-	 * POR QUÉ ESTE CAMPO Y NO UNA LISTA DE FACTURAS AQUÍ. La ficha ya enseña los últimos
-	 * cobros (`payments`), que es contexto; sus FACTURAS —documentos con número, base,
-	 * IVA y retención— son de Facturación y no se duplican en el roster. Lo único que
-	 * hace falta desde aquí es poder ABRIR Facturación filtrada por esta persona, y para
-	 * eso basta el id del cliente. Ver `invoicesHref` en `lib/athlete-links.ts`.
-	 *
-	 * Es también la única forma de cruzar las dos mitades del producto sin que una
-	 * feature importe de otra (regla B1): el enlace es una URL, no un import.
-	 *
-	 * ⚠️ BACKEND: hoy `GET athletes/{id}` no existe y el AppApi tampoco expone
-	 * `business/clients`. Cuando existan, la relación atleta↔cliente la resuelve el
-	 * servidor: el frontend NO puede cruzarlos por nombre (hay dos Marc Ferrer).
-	 */
-	clientId: z.string().min(1).nullable(),
-	monthlySessions: z.number().int().nonnegative(),
-	streakDays: z.number().int().nonnegative(),
-	/** Ingresos acumulados de este atleta, en céntimos. */
-	revenueTotalCents: z.number().int().nonnegative(),
-	planFocus: z.string().min(1),
-	customerSinceUtc: z.string().datetime({ offset: true }),
-	payments: z.array(AthletePaymentSchema),
-	upcomingSessions: z.array(AthleteUpcomingSessionSchema),
-	/**
-	 * Carga diaria de los últimos 7 días, de lunes a domingo. Longitud fija 7: un array
-	 * corto obligaría a la vista a adivinar qué día falta.
-	 */
-	last7dLoad: z.array(z.number().int().nonnegative()).length(7),
+  /**
+   * Cliente de la CARTERA (`business/clients`) que corresponde a este atleta, o `null`
+   * si todavía no se le ha dado de alta como cliente (un atleta de prueba, o alguien a
+   * quien entrenas gratis).
+   *
+   * POR QUÉ ESTE CAMPO Y NO UNA LISTA DE FACTURAS AQUÍ. La ficha ya enseña los últimos
+   * cobros (`payments`), que es contexto; sus FACTURAS —documentos con número, base,
+   * IVA y retención— son de Facturación y no se duplican en el roster. Lo único que
+   * hace falta desde aquí es poder ABRIR Facturación filtrada por esta persona, y para
+   * eso basta el id del cliente. Ver `invoicesHref` en `lib/athlete-links.ts`.
+   *
+   * Es también la única forma de cruzar las dos mitades del producto sin que una
+   * feature importe de otra (regla B1): el enlace es una URL, no un import.
+   *
+   * ⚠️ BACKEND: hoy `GET athletes/{id}` no existe y el AppApi tampoco expone
+   * `business/clients`. Cuando existan, la relación atleta↔cliente la resuelve el
+   * servidor: el frontend NO puede cruzarlos por nombre (hay dos Marc Ferrer).
+   */
+  clientId: z.string().min(1).nullable(),
+  monthlySessions: z.number().int().nonnegative(),
+  streakDays: z.number().int().nonnegative(),
+  /** Ingresos acumulados de este atleta, en céntimos. */
+  revenueTotalCents: z.number().int().nonnegative(),
+  planFocus: z.string().min(1),
+  customerSinceUtc: z.string().datetime({ offset: true }),
+  payments: z.array(AthletePaymentSchema),
+  upcomingSessions: z.array(AthleteUpcomingSessionSchema),
+  /**
+   * Carga diaria de los últimos 7 días, de lunes a domingo. Longitud fija 7: un array
+   * corto obligaría a la vista a adivinar qué día falta.
+   */
+  last7dLoad: z.array(z.number().int().nonnegative()).length(7),
 }).strict();
 export type AthleteDetail = z.infer<typeof AthleteDetailSchema>;
 
 // ─── Grupos ─────────────────────────────────────────────────────────
 export const AthleteGroupSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		sport: z.string().min(1),
-		/** Nombre del deporte ya traducido por el catálogo: el `code` no se enseña. */
-		sportLabel: z.string().min(1),
-		visibility: GroupVisibilitySchema,
-		membership: GroupMembershipSchema,
-		memberCount: z.number().int().nonnegative(),
-		lastActivityAtUtc: z.string().datetime({ offset: true }),
-		/** Iniciales de los primeros miembros, para la pila de avatares. */
-		previewInitials: z.array(z.string().min(1).max(3)),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: z.string().min(1),
+    /** Nombre del deporte ya traducido por el catálogo: el `code` no se enseña. */
+    sportLabel: z.string().min(1),
+    visibility: GroupVisibilitySchema,
+    membership: GroupMembershipSchema,
+    memberCount: z.number().int().nonnegative(),
+    lastActivityAtUtc: z.string().datetime({ offset: true }),
+    /** Iniciales de los primeros miembros, para la pila de avatares. */
+    previewInitials: z.array(z.string().min(1).max(3)),
+  })
+  .strict();
 export type AthleteGroup = z.infer<typeof AthleteGroupSchema>;
 
 // ─── Detalle de grupo ───────────────────────────────────────────────
 /** Papel dentro del grupo. Decide qué puede hacer el usuario, no solo qué se pinta. */
-export const GroupMemberRoleSchema = z.enum(["owner", "coach", "member"]);
+export const GroupMemberRoleSchema = z.enum(['owner', 'coach', 'member']);
 export type GroupMemberRole = z.infer<typeof GroupMemberRoleSchema>;
 
 export const GroupMemberSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		avatarUrl: z.string().url().nullable(),
-		role: GroupMemberRoleSchema,
-		/**
-		 * `id` del atleta en TU roster cuando esta persona además entrena contigo, `null`
-		 * cuando solo comparte grupo. Es lo que decide si desde el grupo se puede abrir su
-		 * ficha o no: sin este campo la vista tendría que cruzar el roster por NOMBRE, que
-		 * es exactamente como se acaba abriendo la ficha del Marc equivocado.
-		 */
-		athleteId: z.string().min(1).nullable(),
-		/** `code` del catálogo deportivo: un grupo de triatlón tiene gente de tres deportes. */
-		sport: z.string().min(1),
-		/** Sesiones completadas sobre planificadas en las últimas 4 semanas. */
-		completedSessions: z.number().int().nonnegative(),
-		plannedSessions: z.number().int().positive(),
-		/** Volumen de la semana en la unidad del grupo (km, m o minutos). */
-		weeklyVolume: z.number().nonnegative(),
-		/**
-		 * Carga real y planificada (TSS) de los últimos 7 días. Mismo par que el roster:
-		 * es lo que permite que la ficha desplegada de un miembro se lea igual que la de un
-		 * atleta, con la misma barra y los mismos umbrales.
-		 */
-		weeklyLoad: z.number().int().nonnegative(),
-		plannedLoad: z.number().int().positive(),
-		/** Próxima sesión programada, o `null` si no tiene ninguna. */
-		nextSessionAtUtc: z.string().datetime({ offset: true }).nullable(),
-		/** Volumen por día, de lunes a domingo. Longitud fija 7 (ver `last7dLoad`). */
-		last7dVolume: z.array(z.number().nonnegative()).length(7),
-		joinedAtUtc: z.string().datetime({ offset: true }),
-		lastActivityAtUtc: z.string().datetime({ offset: true }).nullable(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    avatarUrl: z.string().url().nullable(),
+    role: GroupMemberRoleSchema,
+    /**
+     * `id` del atleta en TU roster cuando esta persona además entrena contigo, `null`
+     * cuando solo comparte grupo. Es lo que decide si desde el grupo se puede abrir su
+     * ficha o no: sin este campo la vista tendría que cruzar el roster por NOMBRE, que
+     * es exactamente como se acaba abriendo la ficha del Marc equivocado.
+     */
+    athleteId: z.string().min(1).nullable(),
+    /** `code` del catálogo deportivo: un grupo de triatlón tiene gente de tres deportes. */
+    sport: z.string().min(1),
+    /** Sesiones completadas sobre planificadas en las últimas 4 semanas. */
+    completedSessions: z.number().int().nonnegative(),
+    plannedSessions: z.number().int().positive(),
+    /** Volumen de la semana en la unidad del grupo (km, m o minutos). */
+    weeklyVolume: z.number().nonnegative(),
+    /**
+     * Carga real y planificada (TSS) de los últimos 7 días. Mismo par que el roster:
+     * es lo que permite que la ficha desplegada de un miembro se lea igual que la de un
+     * atleta, con la misma barra y los mismos umbrales.
+     */
+    weeklyLoad: z.number().int().nonnegative(),
+    plannedLoad: z.number().int().positive(),
+    /** Próxima sesión programada, o `null` si no tiene ninguna. */
+    nextSessionAtUtc: z.string().datetime({ offset: true }).nullable(),
+    /** Volumen por día, de lunes a domingo. Longitud fija 7 (ver `last7dLoad`). */
+    last7dVolume: z.array(z.number().nonnegative()).length(7),
+    joinedAtUtc: z.string().datetime({ offset: true }),
+    lastActivityAtUtc: z.string().datetime({ offset: true }).nullable(),
+  })
+  .strict();
 export type GroupMember = z.infer<typeof GroupMemberSchema>;
 
 export const AthleteGroupDetailSchema = AthleteGroupSchema.extend({
-	description: z.string().nullable(),
-	/** Unidad en la que se mide el volumen del grupo: "km", "m", "min"… */
-	volumeUnit: z.string().min(1),
-	members: z.array(GroupMemberSchema),
-	/** Actividades registradas por el grupo en los últimos 7 días. */
-	weeklyActivityCount: z.number().int().nonnegative(),
+  description: z.string().nullable(),
+  /** Unidad en la que se mide el volumen del grupo: "km", "m", "min"… */
+  volumeUnit: z.string().min(1),
+  members: z.array(GroupMemberSchema),
+  /** Actividades registradas por el grupo en los últimos 7 días. */
+  weeklyActivityCount: z.number().int().nonnegative(),
 }).strict();
 export type AthleteGroupDetail = z.infer<typeof AthleteGroupDetailSchema>;
 
 export const AthleteGroupsResponseSchema = z
-	.object({
-		groups: z.array(AthleteGroupSchema),
-		totalMembers: z.number().int().nonnegative(),
-	})
-	.strict();
+  .object({ groups: z.array(AthleteGroupSchema), totalMembers: z.number().int().nonnegative() })
+  .strict();
 export type AthleteGroupsResponse = z.infer<typeof AthleteGroupsResponseSchema>;
 
 // ─── Solicitudes ────────────────────────────────────────────────────
@@ -291,170 +288,158 @@ export type AthleteGroupsResponse = z.infer<typeof AthleteGroupsResponseSchema>;
  * e iniciales) para que la vista no tenga que cruzar el roster para pintar 4 avatares.
  */
 export const MutualContactSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		initials: z.string().min(1).max(3),
-		avatarUrl: z.string().url().nullable().default(null),
-		/** Dónde coincidís: "Club Running Madrid", "Tus atletas". */
-		contextLabel: z.string().nullable().default(null),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    initials: z.string().min(1).max(3),
+    avatarUrl: z.string().url().nullable().default(null),
+    /** Dónde coincidís: "Club Running Madrid", "Tus atletas". */
+    contextLabel: z.string().nullable().default(null),
+  })
+  .strict();
 export type MutualContact = z.infer<typeof MutualContactSchema>;
 
 /** Destino de una solicitud: a qué quiere unirse (o a qué le has invitado). */
 export const RequestTargetSchema = z
-	.object({
-		kind: z.enum(["coaching", "group"]),
-		/** Sólo en `group`: permite abrir el grupo y ver quién hay dentro. */
-		groupId: z.string().min(1).nullable().default(null),
-		groupName: z.string().min(1).nullable().default(null),
-		/** Cuánta gente hay ya dentro. Contexto para decidir. */
-		memberCount: z.number().int().nonnegative().nullable().default(null),
-	})
-	.strict();
+  .object({
+    kind: z.enum(['coaching', 'group']),
+    /** Sólo en `group`: permite abrir el grupo y ver quién hay dentro. */
+    groupId: z.string().min(1).nullable().default(null),
+    groupName: z.string().min(1).nullable().default(null),
+    /** Cuánta gente hay ya dentro. Contexto para decidir. */
+    memberCount: z.number().int().nonnegative().nullable().default(null),
+  })
+  .strict();
 export type RequestTarget = z.infer<typeof RequestTargetSchema>;
 
 export const AthleteRequestSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		avatarUrl: z.string().url().nullable(),
-		sport: z.string().min(1),
-		/** Nombre del deporte ya traducido por el catálogo: el `code` no se enseña. */
-		sportLabel: z.string().min(1),
-		createdAtUtc: z.string().datetime({ offset: true }),
-		status: RequestStatusSchema,
-		/** Objetivo declarado por el deportista. `null` si no lo puso. */
-		goal: z.string().nullable(),
-		level: AthleteLevelSchema.nullable(),
-		city: z.string().nullable(),
-		/** Contactos en común. Es la señal que más pesa al aceptar a un desconocido. */
-		mutualCount: z.number().int().nonnegative(),
-		/**
-		 * A QUÉ se quiere unir. Sin esto la solicitud es "alguien quiere algo" y el
-		 * entrenador con tres grupos no sabe qué está aceptando.
-		 *
-		 * `coaching` = entrenamiento directo contigo · `group` = uno de tus grupos.
-		 */
-		target: RequestTargetSchema,
-		/** Nota que escribió la persona. Es lo que más se lee antes de decidir. */
-		message: z.string().nullable(),
-		/**
-		 * QUIÉNES tenéis en común, no sólo cuántos. Una lista corta (el servidor manda
-		 * como mucho 4-5); `mutualCount` sigue siendo el total. Ver caras conocidas es
-		 * lo que convierte un desconocido en alguien a quien aceptar.
-		 */
-		mutuals: z.array(MutualContactSchema).default([]),
-		/** Señal de actividad ya formateada: "12 actividades · últimos 30 días". */
-		activityLabel: z.string().nullable().default(null),
-		/**
-		 * QUÉ ACCESO SE CONCEDE AL ACEPTAR. Es lo que faltaba: hasta ahora aceptar una
-		 * solicitud te dejaba dentro del roster de alguien sin que en ningún momento se
-		 * dijera qué iba a poder ver de ti. Se pinta junto al botón de aceptar, porque
-		 * aceptar ES el consentimiento.
-		 *
-		 * Al aceptar, el servidor crea la concesión correspondiente (`POST access/grants`,
-		 * `origin: 'request'` o `'invitation'`, `originRef` = el id de esta solicitud) y a
-		 * partir de ahí se puede recortar o retirar desde la pantalla de permisos.
-		 *
-		 * `.default([])` para que las solicitudes antiguas del backend sigan parseando: una
-		 * lista vacía significa "no pide nada", que es más seguro que suponer.
-		 */
-		requestedScopes: z.array(AccessScopeSchema).default([]),
-		/**
-		 * Caducidad de la solicitud/invitación. `null` = no caduca.
-		 *
-		 * Se declara aunque hoy no lo mande nadie porque el hecho de que HOY NO CADUQUEN es
-		 * justamente el problema: una invitación pendiente desde hace ocho meses sigue siendo
-		 * una puerta abierta, y sin el campo la pantalla ni siquiera puede decirlo.
-		 */
-		expiresAtUtc: z
-			.string()
-			.datetime({ offset: true })
-			.nullable()
-			.default(null),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    avatarUrl: z.string().url().nullable(),
+    sport: z.string().min(1),
+    /** Nombre del deporte ya traducido por el catálogo: el `code` no se enseña. */
+    sportLabel: z.string().min(1),
+    createdAtUtc: z.string().datetime({ offset: true }),
+    status: RequestStatusSchema,
+    /** Objetivo declarado por el deportista. `null` si no lo puso. */
+    goal: z.string().nullable(),
+    level: AthleteLevelSchema.nullable(),
+    city: z.string().nullable(),
+    /** Contactos en común. Es la señal que más pesa al aceptar a un desconocido. */
+    mutualCount: z.number().int().nonnegative(),
+    /**
+     * A QUÉ se quiere unir. Sin esto la solicitud es "alguien quiere algo" y el
+     * entrenador con tres grupos no sabe qué está aceptando.
+     *
+     * `coaching` = entrenamiento directo contigo · `group` = uno de tus grupos.
+     */
+    target: RequestTargetSchema,
+    /** Nota que escribió la persona. Es lo que más se lee antes de decidir. */
+    message: z.string().nullable(),
+    /**
+     * QUIÉNES tenéis en común, no sólo cuántos. Una lista corta (el servidor manda
+     * como mucho 4-5); `mutualCount` sigue siendo el total. Ver caras conocidas es
+     * lo que convierte un desconocido en alguien a quien aceptar.
+     */
+    mutuals: z.array(MutualContactSchema).default([]),
+    /** Señal de actividad ya formateada: "12 actividades · últimos 30 días". */
+    activityLabel: z.string().nullable().default(null),
+    /**
+     * QUÉ ACCESO SE CONCEDE AL ACEPTAR. Es lo que faltaba: hasta ahora aceptar una
+     * solicitud te dejaba dentro del roster de alguien sin que en ningún momento se
+     * dijera qué iba a poder ver de ti. Se pinta junto al botón de aceptar, porque
+     * aceptar ES el consentimiento.
+     *
+     * Al aceptar, el servidor crea la concesión correspondiente (`POST access/grants`,
+     * `origin: 'request'` o `'invitation'`, `originRef` = el id de esta solicitud) y a
+     * partir de ahí se puede recortar o retirar desde la pantalla de permisos.
+     *
+     * `.default([])` para que las solicitudes antiguas del backend sigan parseando: una
+     * lista vacía significa "no pide nada", que es más seguro que suponer.
+     */
+    requestedScopes: z.array(AccessScopeSchema).default([]),
+    /**
+     * Caducidad de la solicitud/invitación. `null` = no caduca.
+     *
+     * Se declara aunque hoy no lo mande nadie porque el hecho de que HOY NO CADUQUEN es
+     * justamente el problema: una invitación pendiente desde hace ocho meses sigue siendo
+     * una puerta abierta, y sin el campo la pantalla ni siquiera puede decirlo.
+     */
+    expiresAtUtc: z.string().datetime({ offset: true }).nullable().default(null),
+  })
+  .strict();
 export type AthleteRequest = z.infer<typeof AthleteRequestSchema>;
 
 export const AthleteRequestsResponseSchema = z
-	.object({
-		/** Peticiones de deportistas que quieren entrenar contigo. */
-		incoming: z.array(AthleteRequestSchema),
-		/** Invitaciones que has mandado tú y siguen sin contestar. */
-		sent: z.array(AthleteRequestSchema),
-	})
-	.strict();
-export type AthleteRequestsResponse = z.infer<
-	typeof AthleteRequestsResponseSchema
->;
+  .object({
+    /** Peticiones de deportistas que quieren entrenar contigo. */
+    incoming: z.array(AthleteRequestSchema),
+    /** Invitaciones que has mandado tú y siguen sin contestar. */
+    sent: z.array(AthleteRequestSchema),
+  })
+  .strict();
+export type AthleteRequestsResponse = z.infer<typeof AthleteRequestsResponseSchema>;
 
 // ─── Lecturas ───────────────────────────────────────────────────────
 export async function getAthletes(): Promise<AthleteListResponse> {
-	try {
-		const response = await apiClient.get("athletes").json();
-		return AthleteListResponseSchema.parse(response);
-	} catch (error) {
-		if (error instanceof HTTPError && error.response.status === 404) {
-			return {
-				athletes: [],
-				stats: {
-					total: 0,
-					active: 0,
-					atRisk: 0,
-					pendingPayment: 0,
-					pendingPaymentCents: 0,
-					newThisMonth: 0,
-				},
-			};
-		}
-		throw error;
-	}
+  try {
+    const response = await apiClient.get('athletes').json();
+    return AthleteListResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return {
+        athletes: [],
+        stats: {
+          total: 0,
+          active: 0,
+          atRisk: 0,
+          pendingPayment: 0,
+          pendingPaymentCents: 0,
+          newThisMonth: 0,
+        },
+      };
+    }
+    throw error;
+  }
 }
 
-export async function getAthleteDetail(
-	athleteId: string,
-): Promise<AthleteDetail> {
-	const response = await apiClient.get(`athletes/${athleteId}`).json();
-	return AthleteDetailSchema.parse(response);
+export async function getAthleteDetail(athleteId: string): Promise<AthleteDetail> {
+  const response = await apiClient.get(`athletes/${athleteId}`).json();
+  return AthleteDetailSchema.parse(response);
 }
 
 export async function getAthleteGroups(): Promise<AthleteGroupsResponse> {
-	try {
-		const response = await apiClient.get("athletes/groups").json();
-		return AthleteGroupsResponseSchema.parse(response);
-	} catch (error) {
-		if (error instanceof HTTPError && error.response.status === 404) {
-			return { groups: [], totalMembers: 0 };
-		}
-		throw error;
-	}
+  try {
+    const response = await apiClient.get('athletes/groups').json();
+    return AthleteGroupsResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return { groups: [], totalMembers: 0 };
+    }
+    throw error;
+  }
 }
 
-export async function getAthleteGroupDetail(
-	groupId: string,
-): Promise<AthleteGroupDetail> {
-	const response = await apiClient.get(`athletes/groups/${groupId}`).json();
-	return AthleteGroupDetailSchema.parse(response);
+export async function getAthleteGroupDetail(groupId: string): Promise<AthleteGroupDetail> {
+  const response = await apiClient.get(`athletes/groups/${groupId}`).json();
+  return AthleteGroupDetailSchema.parse(response);
 }
 
 export async function getAthleteRequests(): Promise<AthleteRequestsResponse> {
-	try {
-		const response = await apiClient.get("athletes/requests").json();
-		return AthleteRequestsResponseSchema.parse(response);
-	} catch (error) {
-		if (error instanceof HTTPError && error.response.status === 404) {
-			return { incoming: [], sent: [] };
-		}
-		throw error;
-	}
+  try {
+    const response = await apiClient.get('athletes/requests').json();
+    return AthleteRequestsResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 404) {
+      return { incoming: [], sent: [] };
+    }
+    throw error;
+  }
 }
 
 // ─── Escrituras ─────────────────────────────────────────────────────
-export const RequestDecisionSchema = z
-	.object({ decision: z.enum(["accept", "reject"]) })
-	.strict();
+export const RequestDecisionSchema = z.object({ decision: z.enum(['accept', 'reject']) }).strict();
 export type RequestDecision = z.infer<typeof RequestDecisionSchema>;
 
 /**
@@ -480,15 +465,15 @@ export type RequestDecision = z.infer<typeof RequestDecisionSchema>;
  * ocupa sitio y no dice nada).
  */
 export const AthleteGroupUpdateSchema = z
-	.object({
-		name: z.string().min(1).max(80).optional(),
-		description: z.string().max(280).nullable().optional(),
-		visibility: GroupVisibilitySchema.optional(),
-	})
-	.strict()
-	.refine((patch) => Object.keys(patch).length > 0, {
-		message: "Un PATCH sin cambios no es una petición: no se manda",
-	});
+  .object({
+    name: z.string().min(1).max(80).optional(),
+    description: z.string().max(280).nullable().optional(),
+    visibility: GroupVisibilitySchema.optional(),
+  })
+  .strict()
+  .refine((patch) => Object.keys(patch).length > 0, {
+    message: 'Un PATCH sin cambios no es una petición: no se manda',
+  });
 export type AthleteGroupUpdate = z.infer<typeof AthleteGroupUpdateSchema>;
 
 /**
@@ -502,15 +487,13 @@ export type AthleteGroupUpdate = z.infer<typeof AthleteGroupUpdateSchema>;
  * 409 si el nombre choca con otro grupo tuyo.
  */
 export async function updateAthleteGroup(
-	groupId: string,
-	patch: AthleteGroupUpdate,
+  groupId: string,
+  patch: AthleteGroupUpdate,
 ): Promise<AthleteGroupDetail> {
-	const response = await apiClient
-		.patch(`athletes/groups/${groupId}`, {
-			json: AthleteGroupUpdateSchema.parse(patch),
-		})
-		.json();
-	return AthleteGroupDetailSchema.parse(response);
+  const response = await apiClient
+    .patch(`athletes/groups/${groupId}`, { json: AthleteGroupUpdateSchema.parse(patch) })
+    .json();
+  return AthleteGroupDetailSchema.parse(response);
 }
 
 /**
@@ -532,40 +515,11 @@ export async function updateAthleteGroup(
  * temporada"): el destino existe desde el minuto uno aunque esté vacío.
  */
 export async function decideAthleteRequest(
-	requestId: string,
-	decision: RequestDecision,
+  requestId: string,
+  decision: RequestDecision,
 ): Promise<AthleteRequest> {
-	if (decision.decision === "accept") {
-		await apiClient.post(`user-relations/${requestId}/accept`).json();
-	} else {
-		await apiClient.post(`user-relations/${requestId}/reject`).json();
-	}
-
-	// Refetching or optimistic updates usually happen at the query layer.
-	// We return a skeleton to satisfy the contract for now, until we fully unify the read model.
-	return {
-		id: requestId,
-		name: "Atleta",
-		avatarUrl: null,
-		sport: "running",
-		status: decision.decision === "accept" ? "accepted" : "rejected",
-		goal: null,
-		level: null,
-		city: null,
-		mutualCount: 0,
-		sportLabel: "",
-		minutesAgo: 0,
-		target: {
-			kind: "coaching",
-			groupId: null,
-			groupName: null,
-			memberCount: null,
-		},
-		message: null,
-		activityLabel: null,
-		mutuals: [],
-		requestedScopes: [],
-		createdAtUtc: new Date().toISOString(),
-		expiresAtUtc: null,
-	} as unknown as AthleteRequest;
+  const response = await apiClient
+    .post(`athletes/requests/${requestId}/decision`, { json: decision })
+    .json();
+  return AthleteRequestSchema.parse(response);
 }

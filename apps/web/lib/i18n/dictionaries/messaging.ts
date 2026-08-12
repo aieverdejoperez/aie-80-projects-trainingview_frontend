@@ -19,6 +19,8 @@ export type MessagingDict = {
   /** Vista previa de un hilo abierto en el que todavía no ha escrito nadie. */
   thread_empty_preview: string;
   // ── Cabecera del hilo ──
+  action_mute: string;
+  action_unmute: string;
   action_call: string;
   action_search: string;
   action_more: string;
@@ -66,6 +68,8 @@ const es: MessagingDict = {
   empty_search: 'Ninguna conversación coincide con la búsqueda.',
   muted_aria: 'Notificaciones silenciadas',
   thread_empty_preview: 'Sin mensajes todavía',
+  action_mute: 'Silenciar conversación',
+  action_unmute: 'Reactivar notificaciones',
   action_call: 'Videollamada',
   action_search: 'Buscar en la conversación',
   action_more: 'Más opciones',

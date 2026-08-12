@@ -1,15 +1,14 @@
 'use client';
-
 import {
   type CoachTemplate,
   InviteAthleteModal,
   RosterTable,
   useCoachRosterQuery,
 } from '@/features/coach';
-import { SikuCoachAssistantModal } from '../components/SikuCoachAssistantModal';
 import { ContextSwitcher } from '@/features/identity';
 import Link from 'next/link';
 import { useState } from 'react';
+import { SikuCoachAssistantModal } from '../components/SikuCoachAssistantModal';
 
 export default function CoachDashboardPage() {
   const { data: roster, isLoading, refetch } = useCoachRosterQuery();

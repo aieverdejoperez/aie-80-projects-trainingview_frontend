@@ -664,6 +664,95 @@ export const Events = {
     category: 'analytics',
     description: 'User created a new calendar (multi-calendar CRUD).',
   },
+  // Aviso de cambios sin guardar del creador de planes: qué hace el usuario cuando se le
+  // enseña lo que va a perder. Las tres salidas se miden por separado porque la respuesta
+  // dice si el aviso sirve: si casi todo el mundo sale sin guardar, es que sobra.
+  'planning.creator.unsaved.cancel': {
+    category: 'analytics',
+    description: 'User went back to editing from the unsaved-changes dialog (R013).',
+  },
+  'planning.creator.unsaved.discard': {
+    category: 'analytics',
+    description: 'User left the plan editor discarding unsaved changes (R013).',
+  },
+  'planning.creator.unsaved.save': {
+    category: 'analytics',
+    description: 'User saved from the unsaved-changes dialog and continued (R013).',
+  },
+  // Guardado abortado porque el plan todavía no es válido (sesiones sin modalidad, o
+  // ciclos fuera del rango de la temporada). Cuánto se dispara mide un fallo de la
+  // pantalla anterior: si sale mucho, es que crear una sesión sin modalidad es demasiado
+  // fácil y hay que resolverlo ahí, no en el aviso.
+  // ELEGIR a qué temporadas entra alguien. Se mide aparte de `access.save` porque son dos
+  // decisiones distintas: una amplía el alcance, la otra ajusta lo que ve dentro de él.
+  // `necessary` como el resto de los cambios de consentimiento.
+  // Rendimiento (R016). La pantalla usaba el Button LEGACY, que no declara evento: sus
+  // cinco acciones no se medían. Al pasarla al del sistema de diseño se declaran aquí.
+  'performance.tab.select': {
+    category: 'analytics',
+    description: 'User switched tab in Performance (rendimiento/zonas/objetivos/logros).',
+  },
+  'performance.export_pdf': {
+    category: 'analytics',
+    description: 'User exported the performance report as PDF (R016).',
+  },
+  'performance.zones.profile.new': {
+    category: 'analytics',
+    description: 'User started creating a new sport zone profile (R016).',
+  },
+  'performance.zones.edit_all': {
+    category: 'analytics',
+    description: 'User opened bulk editing of intensity zones (R016).',
+  },
+  'performance.goal.create': {
+    category: 'analytics',
+    description: 'User started creating a performance goal (R016).',
+  },
+  'planning.coaches.grant.open': {
+    category: 'analytics',
+    description: 'User opened the dialog to grant access to another season (R014).',
+  },
+  'planning.coaches.grant.cancel': {
+    category: 'analytics',
+    description: 'User dismissed the grant-another-season dialog (R014).',
+  },
+  'planning.coaches.grant.save': {
+    category: 'necessary',
+    description: 'User granted a person access to another season or to all training (R014).',
+  },
+  'planning.coaches.grant.remove': {
+    category: 'necessary',
+    description: 'User revoked a person from one season without ending the relationship (R014).',
+  },
+  'planning.creator.save_blocked.dismiss': {
+    category: 'analytics',
+    description: 'User acknowledged the dialog explaining why the plan cannot be saved (R013).',
+  },
+  // Guardar el plan como plantilla. La pareja mide si el nombre propuesto sirve: mucho
+  // cancelado significa que se abre el diálogo sin querer desde el menú de Guardar.
+  'planning.creator.save_template.cancel': {
+    category: 'analytics',
+    description: 'User dismissed the save-as-template dialog (R013).',
+  },
+  'planning.creator.save_template.confirm': {
+    category: 'analytics',
+    description: 'User saved the current plan as a reusable template (R013).',
+  },
+  // Borrado de un nivel del editor de periodización (macro/meso/micro/día). Se mide la
+  // pareja porque el diálogo enseña lo que se lleva por delante: si el ratio de cancelados
+  // es alto, el aviso está evitando borrados que el `confirm()` del navegador dejaba pasar.
+  'planning.creator.delete_cycle.cancel': {
+    category: 'analytics',
+    description: 'User cancelled deleting a macro/meso/micro/day from the plan editor (R013).',
+  },
+  'planning.creator.delete_cycle.confirm': {
+    category: 'analytics',
+    description: 'User confirmed deleting a macro/meso/micro/day from the plan editor (R013).',
+  },
+  'planning.calendar.day.close': {
+    category: 'analytics',
+    description: 'User closed the day detail panel of the calendar (R011).',
+  },
   'planning.calendar.prev_calendar': {
     category: 'analytics',
     description: 'User stepped to the previous calendar via the season selector.',
@@ -879,6 +968,44 @@ export const Events = {
   'backoffice.translation.edit.save': {
     category: 'necessary',
     description: 'Operator saved a translated value.',
+  },
+
+  // ── KYC de distribuidores (back-office) ─────────────────────────────
+  // Llegaron con la integración de beta escritos como `eventId={'kyc-…' as any}`, que es
+  // exactamente lo que esta unión existe para impedir: un `as any` en el id apaga la
+  // comprobación y el evento acaba en analítica con un nombre que nadie ha declarado y
+  // que no se puede consultar. Declarados aquí, el `as any` sobra.
+  'backoffice.kyc.distributor.open': {
+    category: 'necessary',
+    description: 'Operator opened a distributor KYC detail.',
+  },
+  'backoffice.kyc.distributor.create.open': {
+    category: 'necessary',
+    description: 'Operator opened the create-distributor drawer.',
+  },
+  'backoffice.kyc.distributor.create.submit': {
+    category: 'necessary',
+    description: 'Operator submitted the create-distributor form.',
+  },
+  'backoffice.kyc.distributor.create.cancel': {
+    category: 'necessary',
+    description: 'Operator canceled the create-distributor form.',
+  },
+  'backoffice.kyc.distributor.create.close': {
+    category: 'necessary',
+    description: 'Operator closed the create-distributor drawer.',
+  },
+  'backoffice.kyc.users.csv_upload': {
+    category: 'necessary',
+    description: 'Operator uploaded a CSV of distributor users.',
+  },
+  'backoffice.kyc.users.invite_all': {
+    category: 'necessary',
+    description: 'Operator invited every user of a distributor at once.',
+  },
+  'backoffice.kyc.users.invite_one': {
+    category: 'necessary',
+    description: 'Operator invited one user of a distributor.',
   },
 
   // ── Navigation (used by SidebarNav, BreadCrumb, etc.) ───────────────
@@ -1129,6 +1256,10 @@ export const Events = {
     category: 'necessary',
     description: 'User sent a message.',
   },
+  'messaging.thread.mute': {
+    category: 'analytics',
+    description: 'User muted or unmuted a message thread.',
+  },
 
   // ── Feed (R009) ─────────────────────────────────────────────────────
   'feed.item.like': {
@@ -1221,6 +1352,10 @@ export const Events = {
     category: 'analytics',
     description: 'Athlete opened the data-access permissions of a coach (R014).',
   },
+  'planning.coaches.past.toggle': {
+    category: 'analytics',
+    description: 'Athlete expanded/collapsed past coaching relationships (R014).',
+  },
   'planning.coaches.access.save': {
     category: 'necessary',
     description: 'Athlete changed what a coach can see of their data (R014). Consent change.',
@@ -1248,6 +1383,81 @@ export const Events = {
   'planning.coaches.retry': {
     category: 'analytics',
     description: 'Athlete retried loading the coaches list after an error (R014).',
+  },
+  'planning.coaches.tab.select': {
+    category: 'analytics',
+    description: 'Athlete switched between "my people" and the who-sees-what matrix (R014).',
+    props: { tab: ['people', 'matrix'] },
+  },
+  'planning.coaches.matrix.cell.open': {
+    category: 'analytics',
+    description:
+      'Athlete opened the permissions of a coach from a cell of the who-sees-what matrix (R014).',
+    props: { scope: ['plan', 'activities', 'metrics', 'health'] },
+  },
+  // ── La ficha de una persona ─────────────────────────────────────────
+  // Abrir una ficha es la señal de que la lista NO contestó: mide si «quién es esta
+  // persona y qué ha hecho» se resuelve de un vistazo o hay que entrar a mirarlo.
+  'planning.coaches.person.open': {
+    category: 'analytics',
+    description: 'Athlete opened the detail panel of one of their people (R014).',
+  },
+  'planning.coaches.person.close': {
+    category: 'analytics',
+    description: 'Athlete closed the detail panel of one of their people (R014).',
+  },
+  'planning.coaches.person.activity.retry': {
+    category: 'analytics',
+    description: 'Athlete retried loading what a person has done over their data (R014).',
+  },
+  // ── Invitaciones recibidas ──────────────────────────────────────────
+  // Aceptar o rechazar una invitación es un CAMBIO DE CONSENTIMIENTO, no una métrica de
+  // producto: por eso las dos decisiones van como `necessary` (mismo criterio que
+  // `planning.coaches.access.save`). Lo que sí es analítica es abrir, reintentar y las
+  // salidas a registro/login desde la landing.
+  'invitations.inbox.accept': {
+    category: 'necessary',
+    description: 'User accepted a received invitation from the inbox. Consent change.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.inbox.reject': {
+    category: 'necessary',
+    description: 'User rejected a received invitation from the inbox.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.inbox.retry': {
+    category: 'analytics',
+    description: 'User retried loading the received-invitations inbox after an error.',
+  },
+  'invitations.landing.accept': {
+    category: 'necessary',
+    description: 'User accepted an invitation from the emailed token landing. Consent change.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.landing.register': {
+    category: 'analytics',
+    description: 'Invited user without an account went to sign-up from the token landing.',
+    props: {
+      kind: ['coach_invitation', 'athlete_invitation', 'team_invitation', 'group_invitation'],
+    },
+  },
+  'invitations.landing.login': {
+    category: 'analytics',
+    description: 'Invited user with an account went to login from the token landing.',
+  },
+  'invitations.landing.retry': {
+    category: 'analytics',
+    description: 'User retried resolving an invitation token after a network error.',
+  },
+  'invitations.landing.continue': {
+    category: 'analytics',
+    description: 'User followed the post-acceptance landing link after accepting by token.',
   },
   'planning.team.invite': {
     category: 'analytics',
@@ -1300,6 +1510,18 @@ export const Events = {
   'planning.team.retry': {
     category: 'analytics',
     description: 'Coach retried loading the team roster after an error (R015).',
+  },
+  'planning.team.member.toggle': {
+    category: 'analytics',
+    description: "Coach opened or closed a member's pending work for this season (R015).",
+  },
+  'planning.team.member.activity.retry': {
+    category: 'analytics',
+    description: "Coach retried loading a team member's activity log after an error (R015).",
+  },
+  'planning.team.section.toggle': {
+    category: 'analytics',
+    description: 'Coach folded or unfolded a roster section (R015).',
   },
 
   // ── Settings (R048-R052) ────────────────────────────────────────────
@@ -1398,6 +1620,14 @@ export const Events = {
     category: 'necessary',
     description: 'User saved the intensity-zones table in a single batch.',
   },
+  // El reintento del panel de zonas. Existe porque su botón pasó del `Button` legacy
+  // —que no declaraba `eventId` y por tanto no medía nada— al del sistema, que lo exige.
+  // Que un error de carga se reintente (o no se reintente) es justo lo que hay que poder
+  // contar para saber si la pantalla se abandona ahí.
+  'performance.zones.retry': {
+    category: 'analytics',
+    description: 'Se reintentó la carga del panel de zonas tras un error.',
+  },
   'performance.zones.discard': {
     category: 'analytics',
     description: 'User discarded the pending edits of the intensity-zones table.',
@@ -1443,6 +1673,150 @@ export const Events = {
     category: 'analytics',
     description: 'User picked one of the prompt suggestions offered by the session assistant.',
   },
+  // ── El editor de planificación ──────────────────────────────────────
+  //
+  // Estos nueve no existían porque la pantalla montaba el `Button` de `components/ui`, que
+  // no declara `eventId`. O sea: guardar un plan, deshacer, rehacer y exportar no dejaban
+  // rastro en ningún sitio — y son las acciones más caras de la herramienta. Al migrar al
+  // `Button` del sistema el id pasa a ser obligatorio, y por eso aparecen ahora.
+  'planning.plan.save': {
+    category: 'necessary',
+    description: 'Se guardó la planificación de la temporada.',
+  },
+  'planning.plan.save_menu.open': {
+    category: 'analytics',
+    description: 'Se abrió el menú con las otras formas de guardar el plan.',
+  },
+  'planning.plan.undo': {
+    category: 'analytics',
+    description: 'Se deshizo el último cambio del plan.',
+  },
+  'planning.plan.redo': {
+    category: 'analytics',
+    description: 'Se rehízo el último cambio deshecho del plan.',
+  },
+  'planning.plan.configure': {
+    category: 'analytics',
+    description: 'Se abrió la configuración del plan.',
+  },
+  'planning.plan.share': {
+    category: 'analytics',
+    description: 'Se pulsó compartir el plan.',
+  },
+  'planning.plan.export': {
+    category: 'analytics',
+    description: 'Se pulsó exportar el plan.',
+  },
+  'planning.plan.retry': {
+    category: 'analytics',
+    description: 'Se reintentó cargar o crear la planificación tras un error o una espera larga.',
+  },
+  'planning.plan.recover': {
+    category: 'analytics',
+    description: 'Desde un plan inexistente, se saltó al plan activo o al listado de planes.',
+  },
+  'planning.plan.macrocycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un macrociclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+  'planning.plan.mesocycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un mesociclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+  'planning.plan.microcycle.add': {
+    category: 'necessary',
+    description: 'Se añadió un microciclo al plan.',
+    props: { placement: ['empty', 'list'] },
+  },
+
+  // ── Pestañas ────────────────────────────────────────────────────────
+  //
+  // Un id por BARRA, no por pestaña: cuál se eligió viaja en `eventProps.tab`. Con un id
+  // por pestaña la unión crecía con cada rótulo nuevo y comparar «cuánta gente entra en
+  // cada sección» exigía sumar a mano N eventos distintos.
+  //
+  // Existen porque la barra de pestañas es ahora `shared/ui/patterns/tab-bar.tsx`, que
+  // monta el `Button` del sistema — y ése exige `eventId`. Antes la mitad de estas barras
+  // eran botones nativos escritos a mano: cambiar de pestaña no dejaba rastro en ningún
+  // sitio.
+  'planning.calendar.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de vista en el calendario de planificación.',
+    props: { tab: 'string' },
+  },
+  'planning.weekly.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de vista en el planificador semanal.',
+    props: { tab: 'string' },
+  },
+  'planning.library.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de sección en la biblioteca de entrenamiento.',
+    props: { tab: 'string' },
+  },
+  'planning.explorer.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de sección en el explorador de entrenamiento.',
+    props: { tab: 'string' },
+  },
+  'planning.activities.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de categoría en el catálogo de actividades.',
+    props: { tab: 'string' },
+  },
+  'planning.session.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el detalle de una sesión.',
+    props: { tab: 'string' },
+  },
+  'planning.chart.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de serie en el gráfico de planificación de la temporada.',
+    props: { tab: 'string' },
+  },
+  'planning.seasons.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de temporadas.',
+    props: { tab: 'string' },
+  },
+  'athletes.groups.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de grupos de atletas.',
+    props: { tab: 'string' },
+  },
+  'athletes.record.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el expediente de un atleta.',
+    props: { tab: 'string' },
+  },
+  'settings.profile.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en el perfil de la cuenta.',
+    props: { tab: 'string' },
+  },
+  'messaging.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la bandeja de mensajes.',
+    props: { tab: 'string' },
+  },
+  'business.clients.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la lista de clientes.',
+    props: { tab: 'string' },
+  },
+  'business.client.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la ficha de un cliente.',
+    props: { tab: 'string' },
+  },
+  'business.billing.tab.select': {
+    category: 'analytics',
+    description: 'Se cambió de pestaña en la pantalla de facturación.',
+    props: { tab: 'string' },
+  },
+
   // ── App / errores de runtime ────────────────────────────────────────
   // Categoría `necessary`: es logging operativo (interés legítimo), no
   // perfilado. Un error tiene que dejar rastro aunque el usuario rechace

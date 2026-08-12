@@ -10,3 +10,12 @@ export {
   isSensitiveScope,
 } from './access-scopes';
 export type { AccessScope } from './access-scopes';
+
+// A QUÉ alcanza una relación (todo / una temporada / un grupo). Un solo vocabulario
+// donde antes había tres. Ver `relation-target.ts`.
+export {
+  RelationTargetKindSchema,
+  RelationTargetSchema,
+  relationTargetName,
+} from './relation-target';
+export type { RelationTarget, RelationTargetKind } from './relation-target';

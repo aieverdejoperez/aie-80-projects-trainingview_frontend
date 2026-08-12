@@ -4,7 +4,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
-import { AutoSkeleton, Button, Icon, SportGlyph, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { useState } from 'react';
 import { CalendarHeader, DayDetail } from './calendar-view';
 import type {
@@ -45,6 +45,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
     onExpandDay,
     onCreate,
     onMoveEvent,
+    onCloseDayDetail,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
@@ -54,7 +55,9 @@ export function CalendarMonthView(props: CalendarViewProps) {
     month: t.tab_month,
   };
 
-  const [showSidebar, setShowSidebar] = useState(true);
+  // El panel no tiene interruptor propio: existe cuando hay un día abierto. Antes era un
+  // `useState(true)`, así que se abría solo al entrar y enseñaba una tarjeta vacía.
+  const showSidebar = Boolean(dayDetail || dayLoading);
 
   return (
     <div
@@ -71,97 +74,88 @@ export function CalendarMonthView(props: CalendarViewProps) {
         onChangeTab={onChangeTab}
       />
 
-      {/* Layout Grid + Sidebar */}
-      {apiSync === 'error' ? (
-        <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
-          {t.sync_error}
-        </div>
-      ) : (
-        <div
-          className={cn(
-            'grid grid-cols-1 gap-6 items-start w-full transition-all duration-300',
-            showSidebar ? 'lg:grid-cols-[1fr_380px]' : 'lg:grid-cols-1',
-          )}
-        >
-          {/* Month Grid */}
-          <div className="flex flex-col w-full gap-4 relative">
-            {!showSidebar && (
-              <div className="absolute -top-12 right-0 hidden lg:block">
-                <Button
-                  eventId="planning.calendar.create"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setShowSidebar(true)}
-                  className="bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-muted)]"
-                >
-                  Ver panel
-                </Button>
-              </div>
+      {/* Layout Grid + Sidebar. Va dentro del panel de la pestaña «Mes»: la barra de
+          `CalendarHeader` promete `aria-controls="calendar-panel-month"` y ese id sólo
+          puede existir aquí, porque cambiar de pestaña cambia de ruta. */}
+      <div {...tabPanelProps('calendar', activeTab)} className="flex flex-col gap-6">
+        {apiSync === 'error' ? (
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+            {t.sync_error}
+          </div>
+        ) : (
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-6 items-start w-full transition-all duration-300',
+              showSidebar ? 'lg:grid-cols-[1fr_380px]' : 'lg:grid-cols-1',
             )}
-            <div className="grid grid-cols-7 gap-4 px-1">
-              {monthGrid.weekdayLabels.map((label, i) => (
-                <Text
-                  key={`${label}-${i}`}
-                  tone="faint"
-                  className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
-                >
-                  {label}
-                </Text>
-              ))}
+          >
+            {/* Month Grid */}
+            <div className="flex flex-col w-full gap-4 relative">
+              <div className="grid grid-cols-7 gap-4 px-1">
+                {monthGrid.weekdayLabels.map((label, i) => (
+                  <Text
+                    key={`${label}-${i}`}
+                    tone="faint"
+                    className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+                  >
+                    {label}
+                  </Text>
+                ))}
+              </div>
+
+              {apiSync === 'loading' ? (
+                <AutoSkeleton variant="calendar" />
+              ) : (
+                <div className="grid grid-cols-7 gap-4">
+                  {monthGrid.weeks.flatMap((week) =>
+                    week.map((cell) => (
+                      <DayCell
+                        key={cell.dateISO}
+                        cell={cell}
+                        dayDetail={dayDetail}
+                        onSelectDay={onSelectDay}
+                        onExpandDay={onExpandDay}
+                        onCreate={onCreate}
+                        onOpenSession={onOpenSession}
+                        onMoveEvent={onMoveEvent}
+                      />
+                    )),
+                  )}
+                </div>
+              )}
             </div>
 
-            {apiSync === 'loading' ? (
-              <AutoSkeleton variant="calendar" />
-            ) : (
-              <div className="grid grid-cols-7 gap-4">
-                {monthGrid.weeks.flatMap((week) =>
-                  week.map((cell) => (
-                    <DayCell
-                      key={cell.dateISO}
-                      cell={cell}
-                      dayDetail={dayDetail}
-                      onSelectDay={onSelectDay}
-                      onExpandDay={onExpandDay}
-                      onCreate={onCreate}
-                      onOpenSession={onOpenSession}
-                      onMoveEvent={onMoveEvent}
-                    />
-                  )),
-                )}
+            {/* Panel del día. Se abre AL PULSAR un día y se cierra desde su propia cabecera
+              («Ocultar»), igual que en la vista de calendario. Antes tenía un interruptor
+              propio —«Ver panel» / «Ocultar panel», con copy escrita a mano y el eventId
+              de crear sesión— que decidía por su cuenta si el panel estaba: se abría solo
+              al entrar, aunque no hubiera ningún día elegido, y enseñaba una tarjeta que
+              sólo decía «selecciona un día». Dos mandos para lo mismo, y ninguno era el
+              que el usuario había tocado. */}
+            {showSidebar && (
+              <div className="flex flex-col gap-4 w-full">
+                <DayDetail
+                  detail={dayDetail}
+                  loading={dayLoading}
+                  onOpenSession={onOpenSession}
+                  onCloseDayDetail={onCloseDayDetail}
+                />
+                {/* Botón Añadir Sesión (Extra for month view) */}
+                <Button
+                  eventId="planning.calendar.create"
+                  variant="primary"
+                  size="lg"
+                  className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-xl"
+                  onClick={() => onCreate()}
+                >
+                  <Icon name="plus" size={16} className="mr-2" />
+                  AÑADIR SESIÓN
+                </Button>
               </div>
             )}
           </div>
-
-          {/* Sidebar */}
-          {showSidebar && (
-            <div className="flex flex-col gap-4 w-full">
-              <div className="hidden lg:flex justify-end -mb-2">
-                <Button
-                  eventId="planning.calendar.create"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowSidebar(false)}
-                  className="h-8 px-2 text-xs text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]"
-                >
-                  Ocultar panel
-                </Button>
-              </div>
-              <DayDetail detail={dayDetail} loading={dayLoading} onOpenSession={onOpenSession} />
-              {/* Botón Añadir Sesión (Extra for month view) */}
-              <Button
-                eventId="planning.calendar.create"
-                variant="primary"
-                size="lg"
-                className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-slate-900 rounded-xl"
-                onClick={() => onCreate()}
-              >
-                <Icon name="plus" size={16} className="mr-2" />
-                AÑADIR SESIÓN
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -225,7 +219,7 @@ function DayCell({
           className={cn(
             'flex size-9 items-center justify-center text-lg font-black transition-all focus:outline-none',
             cell.isToday
-              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)] shadow-xs'
+              ? 'rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
               : 'text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]',
           )}
         >
@@ -333,19 +327,29 @@ function SessionChip({
           style={{
             backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
             borderColor: sportColor,
-            color: sportColor,
+            // El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+            // color que su fondo no se ve.
+            color: 'var(--color-on-zone)',
           }}
         >
-          <SportGlyph name={chip.sport ?? undefined} size={22} style={{ color: sportColor }} />
+          <SportGlyph
+            name={chip.sport ?? undefined}
+            size={22}
+            style={{ color: 'var(--color-on-zone)' }}
+          />
         </span>
       ) : (
         // PROGRAMADA (Figma 18609_31856: Tile SÓLIDO del deporte + Icono Blanco)
         <span
           aria-hidden
-          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs"
+          className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] text-[color:var(--color-on-zone)] shadow-2xs"
           style={{ backgroundColor: sportColor }}
         >
-          <SportGlyph name={chip.sport ?? undefined} size={22} className="text-white" />
+          <SportGlyph
+            name={chip.sport ?? undefined}
+            size={22}
+            className="text-[color:var(--color-on-zone)]"
+          />
         </span>
       )}
 

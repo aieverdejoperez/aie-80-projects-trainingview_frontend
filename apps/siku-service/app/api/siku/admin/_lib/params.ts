@@ -47,6 +47,16 @@ export const SettingsBodySchema = z.object({
   reason: z.string().min(5).max(500),
 });
 
+export const AgentConfigBodySchema = z.object({
+  llm_primary: z.string().min(1),
+  llm_fallback_1: z.string().nullable().optional(),
+  llm_fallback_2: z.string().nullable().optional(),
+  llm_fallback_3: z.string().nullable().optional(),
+  priority: z.enum(['low', 'normal', 'high', 'critical']),
+  max_tokens_per_agent: z.number().int().positive(),
+  reason: z.string().min(5).max(500),
+});
+
 /** Parsea searchParams contra un schema; error → mensaje plano para el 400. */
 export function parseSearchParams<S extends z.ZodTypeAny>(
   schema: S,

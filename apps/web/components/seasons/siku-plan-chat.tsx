@@ -327,7 +327,7 @@ export function SikuPlanChat() {
               send(input);
             }}
           >
-            <div className="flex items-end gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 focus-within:border-[color:var(--color-primary)] focus-within:ring-2 focus-within:ring-[color:var(--color-primary-soft)]">
+            <div className="flex items-end gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 focus-within:border-[color:var(--color-text-strong)]">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -347,7 +347,7 @@ export function SikuPlanChat() {
                 type="submit"
                 disabled={!input.trim() || sikuStream.isStreaming}
                 aria-label="Enviar mensaje"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] outline-none transition-[transform,background-color,box-shadow] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-text-strong)] focus-visible:ring-offset-1 active:scale-[0.94] disabled:cursor-not-allowed disabled:bg-[color:var(--color-text-faint)] disabled:opacity-50 disabled:shadow-none"
               >
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </button>

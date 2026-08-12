@@ -24,17 +24,29 @@ import {
   updateTeamMemberPermission,
 } from '../contracts/my-team.contract';
 
+/**
+ * PREFIJO de la clave, no la clave entera. El roster se pide POR TEMPORADA —lo que le
+ * toca a alguien en la de triatlón no es lo que le toca en la de fuerza—, así que la
+ * temporada forma parte de la identidad de la caché: sin ella, entrar en la segunda
+ * temporada serviría el trabajo pendiente de la primera hasta que caducara el
+ * `staleTime`. Invalidar por el prefijo alcanza a todas.
+ */
 export const MY_TEAM_QUERY_KEY = ['planning', 'my-team'] as const;
 
-export function useMyTeamQuery() {
+/** Clave del roster de UNA temporada. `''` = sin temporada (ver `getMyTeam`). */
+export function myTeamQueryKey(seasonSlug = '') {
+  return [...MY_TEAM_QUERY_KEY, seasonSlug] as const;
+}
+
+export function useMyTeamQuery(seasonSlug = '') {
   return useQuery<MyTeamResponse>({
-    queryKey: MY_TEAM_QUERY_KEY,
-    queryFn: getMyTeam,
+    queryKey: myTeamQueryKey(seasonSlug),
+    queryFn: () => getMyTeam(seasonSlug || undefined),
     staleTime: 60 * 1000,
   });
 }
 
-/** Invalida el roster tras cualquier mutación. */
+/** Invalida el roster de TODAS las temporadas tras cualquier mutación. */
 function useInvalidateMyTeam() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: MY_TEAM_QUERY_KEY });

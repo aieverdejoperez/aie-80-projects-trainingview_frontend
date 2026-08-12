@@ -20,7 +20,7 @@ import {
   WorkLine,
   railTint,
 } from '@/shared/session-format/work-line';
-import { Button, Input, SportGlyph, Text } from '@/shared/ui';
+import { Button, Input, SportGlyph, TabBar, Text, tabPanelProps } from '@/shared/ui';
 import { ChevronDown, GripVertical, Plus, Repeat2, Sparkles } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import type { LibraryItem } from '../api/contracts/library.contract';
@@ -753,11 +753,11 @@ export function LibraryView({
     workout: t.kind_workout,
     plan: t.kind_plan,
   };
-  const tabs: { id: LibraryTab; label: string }[] = [
-    { id: 'all', label: t.filter_all },
-    { id: 'activities', label: t.tab_activities },
-    { id: 'sessions', label: t.tab_sessions },
-    { id: 'plans', label: t.tab_plans },
+  const tabs: { key: LibraryTab; label: string; count: number }[] = [
+    { key: 'all', label: t.filter_all, count: tabCounts.all },
+    { key: 'activities', label: t.tab_activities, count: tabCounts.activities },
+    { key: 'sessions', label: t.tab_sessions, count: tabCounts.sessions },
+    { key: 'plans', label: t.tab_plans, count: tabCounts.plans },
   ];
 
   return (
@@ -784,197 +784,187 @@ export function LibraryView({
         </div>
       </header>
 
-      {/* Pestañas */}
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t.title}>
-        {tabs.map((item) => {
-          const active = item.id === tab;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              data-event-id="planning.library.open"
-              onClick={() => onTabChange(item.id)}
-              className={cn(
-                'flex items-center gap-2 rounded-[999px] border px-4 py-2 text-sm font-semibold transition-colors',
-                active
-                  ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
-                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
-              )}
-            >
-              {item.label}
-              <span
-                className={cn(
-                  'rounded-full px-1.5 py-0.5 text-2xs font-bold',
-                  active
-                    ? 'bg-[color:var(--color-surface)]/20 text-[color:var(--color-surface)]'
-                    : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
-                )}
-              >
-                {tabCounts[item.id]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {/* PESTAÑAS. Eran cuatro píldoras sueltas —sin contenedor— y la activa se pintaba
+          invirtiendo la tinta: fondo negro y texto en color de superficie. Esa inversión es
+          la que en esta app marca lo IRREVERSIBLE (el botón de borrar de los diálogos), así
+          que la pestaña donde ya estabas pesaba más que el botón «Nueva sesión» de arriba.
+          El contador tampoco se leía igual en las dos: iba en chapa translúcida sobre negro
+          y en chapa gris sobre blanco, o sea que la misma cifra cambiaba de forma al
+          seleccionar. Con la cápsula, el activo se marca por relieve y el contador es uno.
+          El `data-event-id` a mano tampoco medía nada: era `planning.library.open` —el mismo
+          que abrir un elemento— y no llevaba cuál de las cuatro. */}
+      <TabBar
+        id="library"
+        ariaLabel={t.title}
+        eventId="planning.library.tab.select"
+        value={tab}
+        onChange={onTabChange}
+        tabs={tabs}
+      />
 
-      {/* --- SPORT FILTERS (Only for sessions) --- */}
-      {tab === 'sessions' && (
-        <div className="flex flex-wrap items-center gap-2">
-          {sportFilters.map((sport) => {
-            const active = sport.code === selectedSport;
-            return (
-              <button
-                key={sport.code || 'all'}
-                type="button"
-                aria-pressed={active}
-                data-event-id="planning.library.open"
-                onClick={() => onSelectSport(sport.code)}
-                className={cn(
-                  'flex items-center gap-2 rounded-[999px] border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors',
-                  active
-                    ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
-                    : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
-                )}
-              >
-                {sport.code ? <SportTile sport={sport} size={26} /> : <span className="pl-2" />}
-                {sport.label}
-                <span
+      {/* El panel envuelve TODO lo que cambia al conmutar —filtros, buscador, listas y
+          estados de carga/error/vacío—, no sólo la lista: si el `tabpanel` empezara en la
+          lista, el lector de pantalla no anunciaría como parte del panel el buscador que
+          también cambia. Lleva las clases de la columna porque el padre reparte el hueco
+          con `gap-5` y ahora hay un nivel más entre medias. */}
+      <div {...tabPanelProps('library', tab)} className="flex flex-col gap-5">
+        {/* --- SPORT FILTERS (Only for sessions) --- */}
+        {tab === 'sessions' && (
+          <div className="flex flex-wrap items-center gap-2">
+            {sportFilters.map((sport) => {
+              const active = sport.code === selectedSport;
+              return (
+                <button
+                  key={sport.code || 'all'}
+                  type="button"
+                  aria-pressed={active}
+                  data-event-id="planning.library.open"
+                  onClick={() => onSelectSport(sport.code)}
                   className={cn(
-                    'text-xs font-bold',
+                    'flex items-center gap-2 rounded-[999px] border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors',
                     active
-                      ? 'text-[color:var(--color-surface)]/70'
-                      : 'text-[color:var(--color-label)]',
+                      ? 'border-transparent bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                      : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]',
                   )}
                 >
-                  {sport.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* --- SEARCH INPUT --- */}
-      {(tab === 'activities' || tab === 'plans' || tab === 'all') && (
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder={t.search_placeholder}
-          aria-label={t.search_label}
-          className="max-w-md"
-        />
-      )}
-
-      {/* --- LOADING --- */}
-      {loading &&
-        (tab === 'sessions' ? (
-          <div className="flex flex-col gap-3">
-            {['a', 'b'].map((k) => (
-              <div
-                key={k}
-                className="h-[86px] animate-pulse rounded-[18px] bg-[color:var(--color-surface-inset)]"
-              />
-            ))}
+                  {sport.code ? <SportTile sport={sport} size={26} /> : <span className="pl-2" />}
+                  {sport.label}
+                  <span
+                    className={cn(
+                      'text-xs font-bold',
+                      active
+                        ? 'text-[color:var(--color-surface)]/70'
+                        : 'text-[color:var(--color-label)]',
+                    )}
+                  >
+                    {sport.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {['a', 'b', 'c'].map((k) => (
-              <div
-                key={k}
-                className="h-[124px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]"
-              />
-            ))}
-          </div>
-        ))}
+        )}
 
-      {/* --- ERROR --- */}
-      {!loading && error && (
-        <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-          {t.error}
-        </Text>
-      )}
+        {/* --- SEARCH INPUT --- */}
+        {(tab === 'activities' || tab === 'plans' || tab === 'all') && (
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder={t.search_placeholder}
+            aria-label={t.search_label}
+            className="max-w-md"
+          />
+        )}
 
-      {/* --- EMPTY STATE --- */}
-      {!loading && !error && sessions.length === 0 && items.length === 0 && (
-        <Text tone="muted" className="text-sm">
-          {query ? t.empty_search : t.empty}
-        </Text>
-      )}
-
-      {/* --- SESSIONS LIST --- */}
-      {!loading && !error && (tab === 'sessions' || tab === 'all') && sessions.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {sessions.map((session) => (
-            <SessionCard
-              key={session.id}
-              session={session}
-              expanded={session.id === expandedSessionId}
-              expandedActivityIds={expandedActivityIds}
-              expandedWorkIds={expandedWorkIds}
-              onToggle={() => onToggleSession(session.id)}
-              onToggleActivity={onToggleActivity}
-              onToggleWork={onToggleWork}
-              onUse={() => onUseSession(session.id)}
-              onEditActivity={(activityId) => onEditActivity(session.id, activityId)}
-              onSchedule={() => onSchedule(session.id)}
-              onAssign={() => onAssign(session.id)}
-              onDuplicate={() => onDuplicate(session.id)}
-              onShare={() => onShare(session.id)}
-              t={t}
-            />
+        {/* --- LOADING --- */}
+        {loading &&
+          (tab === 'sessions' ? (
+            <div className="flex flex-col gap-3">
+              {['a', 'b'].map((k) => (
+                <div
+                  key={k}
+                  className="h-[86px] animate-pulse rounded-[18px] bg-[color:var(--color-surface-inset)]"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {['a', 'b', 'c'].map((k) => (
+                <div
+                  key={k}
+                  className="h-[124px] animate-pulse rounded-[14px] bg-[color:var(--color-surface-inset)]"
+                />
+              ))}
+            </div>
           ))}
-        </div>
-      )}
 
-      {/* --- ITEMS GRID --- */}
-      {!loading &&
-        !error &&
-        (tab === 'activities' || tab === 'plans' || tab === 'all') &&
-        items.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <article
-                key={item.id}
-                className="flex flex-col gap-2 rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-2xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[color:var(--color-text-strong)]">
-                    {item.name}
-                  </h3>
-                  <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                    {kindLabel[item.kind]}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                    {item.sport}
-                  </span>
-                  {item.durationMin !== undefined && (
-                    <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
-                      {item.durationMin} {t.min_suffix}
-                    </span>
-                  )}
-                </div>
-                {item.description && (
-                  <Text tone="muted" className="text-xs">
-                    {item.description}
-                  </Text>
-                )}
-                <Button
-                  variant="secondary"
-                  eventId="planning.library.open"
-                  onClick={() => onOpen(item)}
-                  className="mt-auto self-start"
-                >
-                  {t.open}
-                </Button>
-              </article>
+        {/* --- ERROR --- */}
+        {!loading && error && (
+          <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+            {t.error}
+          </Text>
+        )}
+
+        {/* --- EMPTY STATE --- */}
+        {!loading && !error && sessions.length === 0 && items.length === 0 && (
+          <Text tone="muted" className="text-sm">
+            {query ? t.empty_search : t.empty}
+          </Text>
+        )}
+
+        {/* --- SESSIONS LIST --- */}
+        {!loading && !error && (tab === 'sessions' || tab === 'all') && sessions.length > 0 && (
+          <div className="flex flex-col gap-3">
+            {sessions.map((session) => (
+              <SessionCard
+                key={session.id}
+                session={session}
+                expanded={session.id === expandedSessionId}
+                expandedActivityIds={expandedActivityIds}
+                expandedWorkIds={expandedWorkIds}
+                onToggle={() => onToggleSession(session.id)}
+                onToggleActivity={onToggleActivity}
+                onToggleWork={onToggleWork}
+                onUse={() => onUseSession(session.id)}
+                onEditActivity={(activityId) => onEditActivity(session.id, activityId)}
+                onSchedule={() => onSchedule(session.id)}
+                onAssign={() => onAssign(session.id)}
+                onDuplicate={() => onDuplicate(session.id)}
+                onShare={() => onShare(session.id)}
+                t={t}
+              />
             ))}
           </div>
         )}
+
+        {/* --- ITEMS GRID --- */}
+        {!loading &&
+          !error &&
+          (tab === 'activities' || tab === 'plans' || tab === 'all') &&
+          items.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col gap-2 rounded-[14px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-2xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[color:var(--color-text-strong)]">
+                      {item.name}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-[color:var(--color-surface-inset)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                      {kindLabel[item.kind]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                      {item.sport}
+                    </span>
+                    {item.durationMin !== undefined && (
+                      <span className="rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
+                        {item.durationMin} {t.min_suffix}
+                      </span>
+                    )}
+                  </div>
+                  {item.description && (
+                    <Text tone="muted" className="text-xs">
+                      {item.description}
+                    </Text>
+                  )}
+                  <Button
+                    variant="secondary"
+                    eventId="planning.library.open"
+                    onClick={() => onOpen(item)}
+                    className="mt-auto self-start"
+                  >
+                    {t.open}
+                  </Button>
+                </article>
+              ))}
+            </div>
+          )}
+      </div>
 
       <TemplateApplyDialog
         open={applyTarget !== null}

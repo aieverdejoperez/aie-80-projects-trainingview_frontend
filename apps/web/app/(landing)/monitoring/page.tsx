@@ -132,13 +132,18 @@ export default function MonitoringPage() {
         <div className="monitoring-card monitoring-card-purple col-span-1 row-span-1 p-6 flex flex-col aspect-square relative bg-gradient-to-br from-purple-600 to-indigo-700">
           <div className="flex items-center gap-2 mb-4">
             <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500" />
             </span>
             <span className="font-bold tracking-wide text-sm text-white">LIVE MATCH DATA</span>
           </div>
           <div className="flex-1 relative rounded-xl overflow-hidden mt-2 border border-white/10">
-            <Image src="/landing-monitoring/match.jpg" alt="Live Match" fill className="object-cover" />
+            <Image
+              src="/landing-monitoring/match.jpg"
+              alt="Live Match"
+              fill
+              className="object-cover"
+            />
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors cursor-pointer group">
               <button className="monitoring-play-btn group-hover:scale-110 transition-transform bg-white/20 border border-white/30">
                 <Play size={20} className="text-white ml-1" fill="currentColor" />
@@ -191,13 +196,13 @@ export default function MonitoringPage() {
               fill
               className="object-cover object-right opacity-60 mix-blend-luminosity"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent" />
           </div>
 
           <div className="relative z-10 p-8 w-full max-w-[65%] flex flex-col h-full justify-between">
             <div className="flex items-center justify-between text-gray-300 w-full mb-8">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]"></div>
+                <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />
                 <span className="font-semibold text-sm tracking-wide">
                   Strength &amp; Conditioning
                 </span>

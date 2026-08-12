@@ -6,7 +6,7 @@
 //   POST   planning/my-coaches/invitations
 //   POST   planning/my-coaches/invitations/:id/resend
 //   POST   planning/my-coaches/requests/:id/decision
-//   PATCH  planning/my-coaches/:id/access
+//   PATCH  planning/my-coaches/:id/grants/:grantId
 //   DELETE planning/my-coaches/:id
 //
 // EL MOCK GUARDA ESTADO (`state`, en memoria de la pestaña). No es un capricho: una
@@ -19,6 +19,7 @@ import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import type { Coach, CoachAccess } from '../contracts/my-coaches.contract';
 import myCoachesFx from './fixtures/my-coaches.json';
+import personActivityFx from './fixtures/person-activity.json';
 
 const API = getApiBaseUrl();
 
@@ -44,12 +45,37 @@ function inDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
 }
 
-type CoachFx = (typeof myCoachesFx)['coaches'][number];
+/**
+ * La concesión, con el tipo ENSANCHADO respecto al fixture.
+ *
+ * TypeScript infiere del JSON tipos literales por entrada —una con `seasonId: null`, otra
+ * con `seasonId: string`— y al añadir o quitar concesiones el array nuevo no encaja en
+ * ninguno de ellos. Declarar aquí la forma real del dato es lo que permite que el mock
+ * MUTE de verdad, que es la única razón de que exista.
+ */
+type GrantFx = {
+  id: string;
+  target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+  access: CoachAccess;
+};
+type CoachFx = Omit<(typeof myCoachesFx)['coaches'][number], 'grants'> & { grants: GrantFx[] };
+/** Una entrada del registro de actividad, tal y como la guarda el fixture. */
+type PersonActivityFx = {
+  entries: Array<{ atUtc: string } & Record<string, unknown>>;
+  hasMore: boolean;
+};
 type RequestFx = (typeof myCoachesFx)['requests'][number];
 
 /** Estado mutable de la pestaña. Parte del fixture y lo modifican las mutaciones. */
 const state = {
-  coaches: myCoachesFx.coaches.map((c) => ({ ...c, access: { ...c.access } })) as CoachFx[],
+  // Las concesiones se clonan HASTA EL FONDO. Con un `[...grants]` el array sería nuevo
+  // pero cada concesión seguiría siendo la del fixture importado, así que retirar un
+  // permiso mutaría el módulo JSON y el estado inicial dejaría de ser reproducible entre
+  // recargas del mock.
+  coaches: myCoachesFx.coaches.map((c) => ({
+    ...c,
+    grants: c.grants.map((g) => ({ ...g, target: { ...g.target }, access: { ...g.access } })),
+  })) as CoachFx[],
   requests: myCoachesFx.requests.map((r) => ({ ...r })) as RequestFx[],
 };
 
@@ -75,6 +101,7 @@ export const myCoachesHandlers = [
   http.post(`${API}/planning/my-coaches/invitations`, async ({ request }) => {
     const body = (await request.json()) as {
       email: string;
+      professionalKind?: string;
       sports: string[];
       access: CoachAccess;
       target?: {
@@ -99,16 +126,25 @@ export const myCoachesHandlers = [
       sports: body.sports,
       // El catálogo traduce; el mock reutiliza el propio code capitalizado.
       sportLabels: body.sports.map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+      // El TIPO viaja de vuelta: es lo que permite que la fila diga qué es esa persona
+      // desde el primer momento, en vez de llegar sin papel y adivinarlo después.
+      professionalKind: body.professionalKind,
       role: null,
       relationship: 'invited',
-      access: body.access,
+      // Invitar CREA UNA CONCESIÓN, y el ámbito entra dentro de ella. Es la parte que el
+      // modelo viejo no sabía representar: guardaba los permisos por un lado y el destino
+      // por otro, así que «Plan: sí» no decía el plan de qué.
+      grants: [
+        {
+          id: `grant-invited-${state.coaches.length + 1}`,
+          target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
+          access: body.access,
+        },
+      ],
       sessionsPlanned: 0,
       invitedAtUtc: new Date().toISOString(),
       expiresAtUtc: inDays(14),
       email: body.email,
-      // El destino VIAJA DE VUELTA: la fila de la invitación pendiente tiene que poder
-      // decir a qué se invitó, que es lo que antes no quedaba registrado en ningún sitio.
-      target: body.target ?? { kind: 'coaching', seasonId: null, seasonName: null },
     } as unknown as CoachFx;
     state.coaches = [...state.coaches, invited];
     return HttpResponse.json(serializeCoach(invited), { status: 201 });
@@ -153,12 +189,23 @@ export const myCoachesHandlers = [
         // Antes estaba escrito a mano aquí (`{plan, activities}` fijo), así que aceptar
         // concedía algo que nadie había declarado ni podía ver antes de pulsar. Ahora
         // sale de `requestedScopes`, que es lo que la pantalla enseña junto al botón.
-        access: {
-          plan: (found.requestedScopes ?? []).includes('plan'),
-          activities: (found.requestedScopes ?? []).includes('activities'),
-          health: (found.requestedScopes ?? []).includes('health'),
-          metrics: (found.requestedScopes ?? []).includes('metrics'),
-        },
+        //
+        // El ámbito es `coaching`: una solicitud entrante no nombra temporada —el coach
+        // que la manda no conoce tus temporadas— así que pide todo tu entrenamiento. Eso
+        // es precisamente lo que la pantalla tiene que poder DECIR antes de aceptar, en
+        // vez de esconderlo detrás de cuatro booleanos sin ámbito.
+        grants: [
+          {
+            id: `grant-${found.id}`,
+            target: { kind: 'coaching', seasonId: null, seasonName: null },
+            access: {
+              plan: (found.requestedScopes ?? []).includes('plan'),
+              activities: (found.requestedScopes ?? []).includes('activities'),
+              health: (found.requestedScopes ?? []).includes('health'),
+              metrics: (found.requestedScopes ?? []).includes('metrics'),
+            },
+          },
+        ],
         sessionsPlanned: 0,
         since: new Date().toISOString(),
       } as unknown as CoachFx;
@@ -171,11 +218,60 @@ export const myCoachesHandlers = [
     },
   ),
 
-  // PATCH planning/my-coaches/:id/access → permisos actualizados.
-  http.patch(`${API}/planning/my-coaches/:coachId/access`, async ({ params, request }) => {
+  // POST planning/my-coaches/:coachId/grants → DAR acceso a otra temporada.
+  //
+  // Es lo que permite elegir a qué temporadas o calendarios entra alguien sin volver a
+  // invitarlo. El 409 no es celo: dos concesiones sobre la misma temporada serían dos
+  // respuestas distintas a «¿qué ve aquí?», y la pantalla no sabría cuál enseñar.
+  http.post(`${API}/planning/my-coaches/:coachId/grants`, async ({ params, request }) => {
     const coach = state.coaches.find((c) => c.id === params.coachId);
     if (!coach) return new HttpResponse(null, { status: 404 });
-    coach.access = (await request.json()) as CoachAccess;
+    const body = (await request.json()) as {
+      target: { kind: 'coaching' | 'season'; seasonId: string | null; seasonName: string | null };
+      access: CoachAccess;
+    };
+    const yaTiene = coach.grants.some((g) =>
+      body.target.kind === 'coaching'
+        ? g.target.kind === 'coaching'
+        : g.target.seasonId === body.target.seasonId,
+    );
+    if (yaTiene) return new HttpResponse(null, { status: 409 });
+    coach.grants = [
+      ...coach.grants,
+      {
+        id: `grant-${coach.id}-${body.target.seasonId ?? 'coaching'}`,
+        target: { ...body.target },
+        access: { ...body.access },
+      },
+    ];
+    return HttpResponse.json(serializeCoach(coach));
+  }),
+
+  // DELETE planning/my-coaches/:coachId/grants/:grantId → sacarlo de ESA temporada.
+  // La relación sigue viva: sólo deja de ver ese ámbito.
+  http.delete(`${API}/planning/my-coaches/:coachId/grants/:grantId`, ({ params }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    const antes = coach.grants.length;
+    coach.grants = coach.grants.filter((g) => g.id !== params.grantId);
+    if (coach.grants.length === antes) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json(serializeCoach(coach));
+  }),
+
+  // PATCH planning/my-coaches/:coachId/grants/:grantId → permisos de ESA concesión.
+  //
+  // La ruta lleva el `grantId` porque el permiso tiene ámbito: retirar «Plan» a Marc en
+  // la temporada de triatlón no puede tocar lo que ve en la de invierno. Con la ruta
+  // vieja —`/:coachId/access`— eso no se podía ni expresar, y el mock que la servía daba
+  // por buena una pantalla que mentía.
+  http.patch(`${API}/planning/my-coaches/:coachId/grants/:grantId`, async ({ params, request }) => {
+    const coach = state.coaches.find((c) => c.id === params.coachId);
+    if (!coach) return new HttpResponse(null, { status: 404 });
+    const grant = coach.grants.find((g) => g.id === params.grantId);
+    // 404 y no 400: una concesión que no es de este coach no existe PARA ESTE COACH,
+    // y contestar otra cosa filtraría que ese id existe en algún sitio.
+    if (!grant) return new HttpResponse(null, { status: 404 });
+    grant.access = (await request.json()) as CoachAccess;
     return HttpResponse.json(serializeCoach(coach));
   }),
 
@@ -187,13 +283,37 @@ export const myCoachesHandlers = [
       // Una invitación cancelada desaparece: nunca llegó a ser una relación.
       state.coaches = state.coaches.filter((c) => c.id !== coach.id);
     } else {
-      // Una relación terminada se CONSERVA como pasada, con el acceso ya retirado.
+      // Una relación terminada se CONSERVA como pasada, y sus concesiones se RETIRAN
+      // enteras: la lista vacía es lo que significa "ya no ve nada", sin dejar cuatro
+      // booleanos en false que se pudieran volver a encender por descuido.
       Object.assign(coach, {
         relationship: 'past',
         endedAtUtc: new Date().toISOString(),
-        access: { plan: false, activities: false, health: false, metrics: false },
+        grants: [],
       });
     }
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // GET people/:personId/activity → qué ha hecho esa persona SOBRE MÍ.
+  //
+  // Es la respuesta a «¿quién hizo qué?», y hoy es un hueco de MODELO, no de pantalla:
+  // ninguna sesión, versión de plan ni métrica lleva autor (ver el contrato de al lado).
+  // El fixture es la especificación: enseña las cuatro clases de entrada que la ficha
+  // tiene que saber pintar —programar, cambiar el plan, anotar una métrica y LEER algo
+  // tuyo— porque la última es la que hoy no cuenta nadie y la que más importa cuando lo
+  // leído es tu salud.
+  //
+  // Las fechas se desplazan como el resto del fixture: «hace 2 días» tiene que seguir
+  // diciendo dos días dentro de seis meses.
+  http.get(`${API}/people/:personId/activity`, ({ params }) => {
+    const entry = (personActivityFx as Record<string, PersonActivityFx | undefined>)[
+      String(params.personId)
+    ];
+    if (!entry) return HttpResponse.json({ entries: [], hasMore: false });
+    return HttpResponse.json({
+      entries: entry.entries.map((e) => ({ ...e, atUtc: fresh(e.atUtc) })),
+      hasMore: entry.hasMore,
+    });
   }),
 ];

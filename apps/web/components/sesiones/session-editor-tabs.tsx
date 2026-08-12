@@ -27,6 +27,20 @@ import {
 /**
  * Id del único `role="tabpanel"` del editor. Lo comparten todas las pastillas vía
  * `aria-controls` y lo pone el panel en `session-editor-view.tsx`.
+ *
+ * POR QUÉ ESTA BARRA NO USA `shared/ui/patterns/tab-bar.tsx` (todavía). No es por el
+ * teclado —`TabBar` trae las flechas, Inicio y Fin igual que esto—, es por dónde vive el
+ * panel. `TabBar` nombra el par con una convención: la pestaña es `${id}-tab-${key}` y su
+ * panel `${id}-panel-${key}`, UNO por pestaña. Aquí hay un único panel con id fijo, y quien
+ * lo pinta es `features/planning/sessions/components/session-editor-view.tsx`, que además lo
+ * rotula con `aria-labelledby={`tab-${tab}`}`. Migrar sólo este archivo dejaría las siete
+ * `aria-controls` apuntando a ids que no existen y al panel sin nombre accesible — la misma
+ * promesa rota que se arregló al crear esta constante. Hay que cambiar los dos archivos en el
+ * mismo movimiento (`{...tabPanelProps('session-editor', activeTab)}` en el panel).
+ *
+ * Y hay un segundo detalle que no se puede perder al migrar: el `onMouseDown` de más abajo
+ * enfoca con `preventScroll` y sin él la página pega un brinco al cambiar de pestaña.
+ * `TabBar` enfoca con `.focus()` a secas y no admite `onMouseDown` por pestaña.
  */
 export const EDITOR_TABPANEL_ID = 'session-editor-tabpanel';
 
@@ -142,7 +156,7 @@ export function SessionEditorTabs() {
                 // cambia de tamaño y no puede recortarse ni desplazar a las vecinas.
                 'group relative flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-extrabold outline-none transition-colors duration-150',
                 isActive
-                  ? 'border-[color:var(--color-primary-deep)] bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-2xs'
+                  ? 'border-[color:var(--color-primary-deep)] bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-2xs'
                   : // Hover neutro: gris, nunca lima.
                     'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)]',

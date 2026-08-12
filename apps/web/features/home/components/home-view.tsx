@@ -16,15 +16,15 @@
 // NO importa api/ (guard B8): los tipos llegan por home-view-props (B10).
 
 import { Icon } from '@/components/ui/icon';
-import { useSportsQuery } from '@/shared/sports-catalog/use-sports-catalog';
-import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
-import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
-import { Button, Text } from '@/shared/ui';
+import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
+import { useSportsQuery } from '@/shared/sports-catalog/use-sports-catalog';
+import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
+import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
 import type {
   HomeAthleteAlert,
@@ -60,17 +60,15 @@ export function HomeView(props: HomeViewProps) {
       <Hero {...props} dashboard={dashboard} />
       {dashboard.siku && <SikuBar {...props} />}
 
-      {/* KPIs — 5 tarjetas de 260 con gap 16 (Figma) */}
-      {dashboard.stats.length > 0 && (
-        <section className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-          {dashboard.stats.map((stat) => (
-            <KpiCard key={stat.key} stat={stat} />
-          ))}
-        </section>
-      )}
+      {dashboard.stats.length > 0 && <KpiStrip stats={dashboard.stats} />}
 
-      {/* Rejilla 898 + 24 + 446 */}
-      <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,898fr)_446fr]">
+      {/* Rejilla 898 + 24 + 446 (Figma), CON UN PELDAÑO INTERMEDIO.
+          Saltaba de dos columnas a UNA en `xl` (1280 px), así que entre 1024 y 1280 —que
+          es donde está la mayoría de los portátiles— la columna derecha pasaba a ancho
+          completo y su contenido se estiraba: los siete días de «Tu semana» ocupaban 190 px
+          cada uno. El carril derecho se fija en 340 px desde `lg` y sólo a partir de `xl`
+          recupera la proporción del Figma. */}
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
           {dashboard.todaySession && <TodaySessionCard {...props} />}
           {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
@@ -330,7 +328,11 @@ function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
         <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
           <Icon name="sparkles" size={14} />
         </span>
-        <Text as="p" size="sm" className="min-w-0 flex-1 text-[color:var(--color-text)]">
+        {/* `basis-64` y NO `min-w-0`: con base 0 el texto se encogía hasta una palabra por
+            línea antes de que los botones se dieran por vencidos —a 390 px la frase salía
+            en columna—. Con una base de 16rem, cuando no cabe junto a los botones, es la
+            fila la que se parte. */}
+        <Text as="p" size="sm" className="flex-1 basis-64 text-[color:var(--color-text)]">
           {siku.message}
         </Text>
         <div className="flex shrink-0 items-center gap-2">
@@ -373,60 +375,61 @@ function SikuBar({ dashboard, onSikuApply }: HomeViewProps) {
   );
 }
 
-// ─── KPI (260×140) ────────────────────────────────────────────────────────
+// ─── KPI · banda de una sola fila ─────────────────────────────────────────
+//
+// LO QUE SUSTITUYE, Y POR QUÉ NO ERA CUESTIÓN DE ENCOGER
+//
+// Eran cinco TARJETAS de 140 px: cinco bordes, cinco fondos y cinco sombras para cinco
+// cifras. Encogerlas ayudaba pero no arreglaba el problema de fondo — un KPI no es una
+// tarjeta. En esta página las tarjetas son objetos con los que se hace algo (se abren, se
+// pulsan, tienen su CTA); un KPI es un número de vistazo. Dándole la misma caja se le daba
+// el mismo peso visual que a la sesión de hoy o al plan de la semana, y encima cinco veces
+// seguidas. Por eso «se veía mal»: no era el tamaño, era la jerarquía.
+//
+// Ahora es UNA banda con los cinco datos en LA MISMA FILA, separados por un filete de 1px.
+// Cero recuadros, un solo bloque, y la vista pasa de leer cinco objetos a leer una línea.
+//
+// LAS TRES DECISIONES
+//
+//  1. **Siempre una fila.** En pantalla estrecha NO se apila —apilar era lo que la volvía
+//     interminable en el móvil—: la banda se DESLIZA en horizontal. Cada columna tiene un
+//     ancho mínimo para que su rótulo nunca se parta, y el desbordamiento se desplaza.
+//  2. **Fuera los iconos.** En una rejilla de tarjetas orientaban; en una fila densa de
+//     rótulos en versalitas son ruido, y su columna se llevaba 20 px de ancho que ahora usa
+//     el texto.
+//  3. **El progreso sigue, en 2 px.** El pie ya dice el porcentaje, pero la proporción se
+//     lee antes en una barra que en una cifra, y en horizontal cuesta 2 px UNA vez, no por
+//     tarjeta.
+//
+// Los cinco datos siguen todos: valor, unidad, tendencia, progreso y pie.
 
-function KpiCard({ stat }: { stat: HomeStat }) {
-  const down = stat.deltaTone === 'down';
+/**
+ * LA BANDA DE INDICADORES. La forma —una sola caja, filetes de 1 px, fila que se desliza—
+ * vive en `shared/ui/patterns/kpi-strip.tsx` con el porqué de cada decisión. Aquí sólo se
+ * traduce el contrato de Inicio a esa forma.
+ *
+ * Estaba escrita aquí y otra vez, palabra por palabra, en Rendimiento. Y ya habían empezado
+ * a separarse: Inicio pintaba de VERDE lo que sube y Rendimiento en gris. Gana el gris —con
+ * cinco celdas seguidas, cinco flechas verdes son una guirnalda y el color deja de señalar—,
+ * y sobre todo gana que ahora sólo se pueda cambiar en un sitio.
+ */
+function KpiStrip({ stats }: { stats: HomeStat[] }) {
+  const t = useDict(HOME_DICTIONARIES);
   return (
-    <Card className="flex flex-col justify-between gap-2 p-[18px]">
-      <div className="flex items-center gap-2">
-        <Icon
-          name={stat.icon ?? 'zap'}
-          size={16}
-          className="shrink-0 text-[color:var(--color-text-strong)]"
-        />
-        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
-        {stat.delta && (
-          // Verde de éxito, no lima: la lima es acción, no "va bien".
-          <span
-            className={cn(
-              'flex shrink-0 items-center gap-1 text-2xs font-bold',
-              down ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-success)]',
-            )}
-          >
-            <Icon name={down ? 'trending-down' : 'trending'} size={9} />
-            {stat.delta}
-          </span>
-        )}
-      </div>
-
-      <Micro className="mt-1 block truncate">{stat.label}</Micro>
-
-      <span className="flex items-baseline gap-1.5">
-        <Text
-          as="span"
-          size="3xl"
-          weight="bold"
-          tone="strong"
-          family="display"
-          className="leading-none tracking-[-0.6px]"
-        >
-          {stat.value}
-        </Text>
-        {stat.unit && (
-          <Text as="span" size="sm" className="text-[color:var(--color-label)]">
-            {stat.unit}
-          </Text>
-        )}
-      </span>
-
-      <div className="mt-1 flex flex-col gap-1.5">
-        {typeof stat.progressPct === 'number' && <Bar pct={stat.progressPct} />}
-        {stat.caption && (
-          <span className="truncate text-2xs text-[color:var(--color-label)]">{stat.caption}</span>
-        )}
-      </div>
-    </Card>
+    <UiKpiStrip
+      className="mt-4"
+      ariaLabel={t.stats_label}
+      items={stats.map((stat) => ({
+        key: stat.key,
+        label: stat.label,
+        value: stat.value,
+        unit: stat.unit,
+        delta: stat.delta ?? undefined,
+        deltaTone: stat.deltaTone === 'neutral' ? 'flat' : stat.deltaTone,
+        hint: stat.caption,
+        progressPct: stat.progressPct,
+      }))}
+    />
   );
 }
 
@@ -479,12 +482,29 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
             {s.planLabel}
           </Text>
 
-          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          {/* Rejilla, no `flex-wrap`.
+              Con flex el separador se ponía a «todos menos el primero», así que al saltar
+              de línea el primero de la segunda fila heredaba filete y sangría y quedaba
+              descolgado —es lo que le pasaba a «Z1–Z3» a 390 px—. En una rejilla las
+              columnas son fijas y el filete se cancela por posición: `4n+1` en ancho y
+              `2n+1` en estrecho son SIEMPRE el primero de su fila. */}
+          <div
+            className={cn(
+              // `w-fit`: las columnas miden lo que mide su contenido y la fila se queda a
+              // la izquierda. Sin él la rejilla reparte TODO el ancho y a 820 px cuatro
+              // cifras cortas quedaban separadas por 150 px de nada, que es la misma
+              // enfermedad que estiraba los días de la semana.
+              'mt-4 grid w-fit grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 sm:gap-x-8',
+              '[&>*:nth-child(2n+1)]:border-l-0 [&>*:nth-child(2n+1)]:pl-0',
+              'sm:[&>*:nth-child(2n+1)]:border-l sm:[&>*:nth-child(2n+1)]:pl-8',
+              'sm:[&>*:nth-child(4n+1)]:border-l-0 sm:[&>*:nth-child(4n+1)]:pl-0',
+            )}
+          >
             {s.metrics.map((m, i) => (
               <div
                 key={m.label}
                 className={cn(
-                  'flex flex-col gap-0.5',
+                  'flex min-w-0 flex-col gap-0.5',
                   i > 0 && 'border-l border-[color:var(--color-card-border)] pl-8',
                 )}
               >
@@ -642,9 +662,15 @@ function PerformanceCard({ performance: p }: { performance: HomePerformance }) {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-3">
+      {/* `flex-wrap` + `min-w-4` en el filete: los dos rótulos van `shrink-0`, así que a
+          390 px sumaban más que el ancho y desbordaban 8 px. Ahora la nota baja de línea
+          en vez de empujar. */}
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <Micro className="shrink-0 normal-case tracking-normal">{p.zonesLabel}</Micro>
-        <span className="h-px flex-1 bg-[color:var(--color-card-border)]" aria-hidden="true" />
+        <span
+          className="h-px min-w-4 flex-1 bg-[color:var(--color-card-border)]"
+          aria-hidden="true"
+        />
         <span className="shrink-0 text-2xs text-[color:var(--color-label)]">{p.zonesNote}</span>
       </div>
 
@@ -653,7 +679,11 @@ function PerformanceCard({ performance: p }: { performance: HomePerformance }) {
         {p.zones.map((z) => (
           <span
             key={z.zone}
-            className="flex items-center justify-center rounded-[var(--radius-sm)] text-2xs font-bold text-[color:var(--color-surface)]"
+            // Tinta INVARIANTE sobre la zona. Escribía con `--color-surface`, que es blanco
+            // en los temas claros: blanco sobre el verde de Z1 da 1,5:1 y el rótulo no se
+            // lee. El guard `ink:audit` no lo cazaba porque aquí el fondo va por `style`
+            // inline y una expresión regular no puede seguirlo; la regla vive escrita aquí.
+            className="flex items-center justify-center rounded-[var(--radius-sm)] text-2xs font-bold text-[color:var(--color-on-zone)]"
             style={{ width: `${z.pct}%`, background: ZONE_COLOR(z.zone) }}
             title={z.label || `Z${z.zone}`}
           >
@@ -738,12 +768,18 @@ function FeedCard({ posts }: { posts: HomeFeedPost[] }) {
             className="flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-3.5 py-3"
           >
             <Avatar initials={post.initials} color={post.color} size={34} />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="flex flex-wrap items-baseline gap-2">
-                <Text as="span" size="sm" weight="bold" tone="strong">
+            {/* `basis-40`: la columna de métricas de la derecha es `shrink-0`, así que sin
+                una base el nombre se estrujaba hasta desbordar. Con ella, cuando no caben
+                juntos, es la FILA la que se parte —el `li` ya es `flex-wrap`— y las
+                métricas bajan enteras debajo. */}
+            <div className="flex min-w-0 flex-1 basis-40 flex-col">
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                <Text as="span" size="sm" weight="bold" tone="strong" truncate>
                   {post.author}
                 </Text>
-                <span className="text-2xs text-[color:var(--color-label)]">{post.meta}</span>
+                <span className="truncate text-2xs text-[color:var(--color-label)]">
+                  {post.meta}
+                </span>
               </span>
               <Text as="span" size="xs" className="truncate text-[color:var(--color-text-muted)]">
                 {post.title}
@@ -906,7 +942,13 @@ function WeekCard({ week }: { week: HomeWeek }) {
         eventId="home.widget.action"
       />
 
-      <div className="grid grid-cols-7 gap-1">
+      {/* TECHO de ancho, no sólo columnas.
+          `grid-cols-7` reparte TODO el ancho disponible, así que en una tarjeta a ancho
+          completo un día pasaba a medir 190 px: siete cajas gigantes con un número de 14 px
+          perdido en medio. Una semana tiene un tamaño natural —siete celdas de ~56— y por
+          encima de eso no gana nada estirándose. `max-w` lo fija y la fila se queda a la
+          izquierda, alineada con el título de la tarjeta. */}
+      <div className="grid max-w-[420px] grid-cols-7 gap-1">
         {week.days.map((d) => {
           const realSport = sports?.find((sp) => sp.code === d.sportIcon || sp.id === d.sportIcon);
           const iconName = realSport ? sportGlyphForCode(realSport.code) : undefined;
@@ -1538,11 +1580,9 @@ function HomeSkeleton() {
     <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
       <div className={cn(box, 'h-[47px]')} />
       <div className={cn(box, 'h-[55px]')} />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className={cn(box, 'h-[140px]')} />
-        ))}
-      </div>
+      {/* Mismo alto y misma forma que la banda de verdad —UN bloque, no cinco— porque un
+          esqueleto de otra silueta provoca un salto de layout al resolver la query. */}
+      <div className={cn(box, 'h-[66px] rounded-[var(--radius-lg)]')} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex flex-col gap-5">
           {[248, 280, 192].map((h) => (

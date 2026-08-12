@@ -61,7 +61,9 @@ const LOCALE_PREFIX = /^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/;
 export function Footer() {
   const rawPath = usePathname() ?? '/';
   const path = rawPath.replace(LOCALE_PREFIX, '') || '/';
-  const isMonitoring = path === ROUTES.monitoring();
+  // La landing de monitorización es oscura y el pie la acompaña. Ruta desde el registro
+  // (SSoT, routing-002): el guard B9 no admite el literal, y con razón.
+  const isMonitoring = path === ROUTES.landing.monitoringLanding();
 
   const linkClass = `text-sm transition-colors duration-150 ease-out focus-visible:underline focus-visible:outline-none ${
     isMonitoring

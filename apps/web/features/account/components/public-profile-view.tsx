@@ -8,6 +8,7 @@ import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
 import { useDict } from '@/lib/i18n/provider';
 import { Button } from '@/shared/ui';
 import { Card, CardBody } from '@/shared/ui';
+import { KpiStrip } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
 import type { PublicProfileViewProps } from './public-profile-view-props';
 
@@ -89,11 +90,35 @@ export function PublicProfileView({
             )}
           </div>
 
-          <div className="flex gap-6 border-t border-[color:var(--color-border-soft)] pt-4">
-            <Stat label={t.stat_followers} value={profile.followers_count} />
-            <Stat label={t.stat_following} value={profile.following_count} />
-            <Stat label={t.stat_workouts} value={profile.workouts_count} />
-          </div>
+          {/* SEGUIDORES · SIGUIENDO · ENTRENOS. Eran tres cifras a pelo colgando de un
+              `border-t`, con `gap-6` fijo: sin caja ni filete entre ellas, «1.240» y
+              «Seguidores» de una columna quedaban a la misma distancia del «312» de la
+              siguiente que de su propio rótulo, así que a partir de cuatro dígitos había
+              que emparejar número y etiqueta a ojo. Y con `gap-6` en vez de reparto, las
+              tres se apelotonaban a la izquierda de una tarjeta ancha. La banda pone un
+              filete entre celdas —que es lo que faltaba— y reparte el ancho.
+              El rótulo del grupo va literal: el diccionario de cuenta sólo tiene las tres
+              etiquetas de celda, no una que nombre la banda, y vive fuera de la feature. */}
+          <KpiStrip
+            ariaLabel="Resumen del perfil"
+            items={[
+              {
+                key: 'followers',
+                label: t.stat_followers,
+                value: profile.followers_count.toLocaleString('es-ES'),
+              },
+              {
+                key: 'following',
+                label: t.stat_following,
+                value: profile.following_count.toLocaleString('es-ES'),
+              },
+              {
+                key: 'workouts',
+                label: t.stat_workouts,
+                value: profile.workouts_count.toLocaleString('es-ES'),
+              },
+            ]}
+          />
 
           {profile.primary_sports.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -129,17 +154,6 @@ export function PublicProfileView({
           </CardBody>
         </Card>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-lg font-semibold text-[color:var(--color-text-strong)]">
-        {value.toLocaleString('es-ES')}
-      </span>
-      <span className="text-xs text-[color:var(--color-text-faint)]">{label}</span>
     </div>
   );
 }

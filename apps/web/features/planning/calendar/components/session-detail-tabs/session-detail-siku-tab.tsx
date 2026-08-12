@@ -69,7 +69,8 @@ interface SessionDetailSikuTabProps {
   sportName?: string;
   sportColor?: string;
   sessionId?: string;
-  onSaveToLibrary?: (block: any) => void;
+  /** El bloque que se manda a la biblioteca. Es el mismo que edita esta pestaña. */
+  onSaveToLibrary?: (block: IntervalBlock) => void;
 }
 
 export function SessionDetailSikuTab({
@@ -438,7 +439,7 @@ export function SessionDetailSikuTab({
           numSeries: b.numSeries,
         })),
       })
-      .catch((err: any) => console.warn('Persist blocks mutation note:', err));
+      .catch((err: unknown) => console.warn('Persist blocks mutation note:', err));
   };
 
   const handleAddNewBlock = () => {
@@ -582,13 +583,15 @@ export function SessionDetailSikuTab({
         scope: 'own' as const,
       };
 
-      if (onSaveToLibrary && isExerciseMode) {
+      // Sin bloque activo no hay nada que guardar: antes el tipo era `any` y esta llamada
+      // se hacía igual con `undefined` dentro.
+      if (onSaveToLibrary && isExerciseMode && activeBlock) {
         onSaveToLibrary(activeBlock);
       }
 
       saveLibrarySessionMutation
         .mutateAsync(payload)
-        .catch((err: any) => console.warn('Save session mutation note:', err));
+        .catch((err: unknown) => console.warn('Save session mutation note:', err));
 
       setSaveSuccessMsg(
         isExerciseMode
@@ -965,7 +968,7 @@ export function SessionDetailSikuTab({
         {/* Siku Assistant Left Panel */}
         <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-xs h-full min-h-[380px]">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-2xl bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] shadow-xs">
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] shadow-xs">
               <Sparkles size={22} />
             </div>
             <div className="flex flex-col">
@@ -973,7 +976,7 @@ export function SessionDetailSikuTab({
                 <span className="text-lg font-black text-[color:var(--color-text-strong)]">
                   SIKU
                 </span>
-                <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-extrabold text-[color:var(--color-text-strong)] uppercase">
+                <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-extrabold text-[color:var(--color-on-primary)] uppercase">
                   IA de Entrenamiento
                 </span>
               </div>
@@ -1050,7 +1053,7 @@ export function SessionDetailSikuTab({
                   type="submit"
                   variant="ghost"
                   size="sm"
-                  className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] p-0 shadow-xs hover:opacity-90 transition cursor-pointer"
+                  className="flex size-7 items-center justify-center rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] p-0 shadow-xs hover:opacity-90 transition cursor-pointer"
                 >
                   <Send size={13} className="ml-0.5" />
                 </Button>
@@ -1156,7 +1159,7 @@ export function SessionDetailSikuTab({
                         <button
                           type="button"
                           onClick={handleSaveEdit}
-                          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-4 py-1.5 text-xs flex items-center gap-1 shadow-xs hover:opacity-90 transition cursor-pointer"
+                          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black px-4 py-1.5 text-xs flex items-center gap-1 shadow-xs hover:opacity-90 transition cursor-pointer"
                           title="Guardar cambios"
                         >
                           <Check size={14} /> Guardar
@@ -2268,7 +2271,7 @@ export function SessionDetailSikuTab({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-border-soft)] pb-2.5">
           <div className="flex items-center gap-2.5 flex-wrap">
             {isFullSession ? (
-              <span className="rounded-full bg-[color:var(--color-accent)] px-3 py-0.5 text-xs font-black text-[color:var(--color-text-strong)] uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
+              <span className="rounded-full bg-[color:var(--color-accent)] px-3 py-0.5 text-xs font-black text-[color:var(--color-on-primary)] uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
                 <Sparkles size={13} /> SESIÓN COMPLETA SIKU
               </span>
             ) : (
@@ -2303,7 +2306,7 @@ export function SessionDetailSikuTab({
               onClick={handleSaveToLibrary}
               className={`rounded-full font-black border-0 shadow-2xs hover:opacity-90 flex items-center gap-1.5 px-4 py-1.5 text-xs uppercase transition !h-7.5 ${
                 isFullSession
-                  ? 'bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)]'
+                  ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                   : 'bg-sky-500 text-white'
               }`}
             >
@@ -2325,7 +2328,9 @@ export function SessionDetailSikuTab({
             />
             <div
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
-              style={{ backgroundColor: sportColor || 'var(--color-sport-cycling)' }}
+              // Sin color del catálogo, NEUTRO. El respaldo era el token de ciclismo, que
+              // además de no existir disfrazaba de bici cualquier deporte sin color.
+              style={{ backgroundColor: sportColor || 'var(--color-text-faint)' }}
             >
               <SportGlyph name={sportName as SportGlyphName | undefined} size={18} />
             </div>
@@ -2539,7 +2544,7 @@ export function SessionDetailSikuTab({
           eventId="planning.calendar.session_detail.continue"
           variant="primary"
           size="md"
-          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-text-strong)] font-black px-6 py-2.5 border border-[color:var(--color-accent-strong)] shadow-2xs hover:opacity-90 transition text-xs"
+          className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black px-6 py-2.5 border border-[color:var(--color-accent-strong)] shadow-2xs hover:opacity-90 transition text-xs"
         >
           Continuar
         </Button>

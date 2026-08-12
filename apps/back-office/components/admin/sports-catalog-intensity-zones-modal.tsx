@@ -8,8 +8,12 @@ import {
   fetchIntensityZones,
   replaceIntensityZones,
 } from '@/features/admin/api/contracts/intensity-zones.contract';
-import { type Metric, fetchMetrics } from '@/features/admin/api/contracts/sports-catalog.contract';
-import type { Discipline } from '@/features/admin/api/contracts/sports-catalog.contract';
+import {
+  type Discipline,
+  type Exercise,
+  type Metric,
+  fetchMetrics,
+} from '@/features/admin/api/contracts/sports-catalog.contract';
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -20,7 +24,8 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 type SportsCatalogStrings = (typeof sportsCatalogDict)['es'];
 
 interface SportsCatalogIntensityZonesModalProps {
-  target: any;
+  /** Modalidad o ejercicio cuyas zonas se editan. Es el mismo par que abre el modal. */
+  target: Discipline | Exercise;
   type: 'exercise' | 'discipline';
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -91,7 +96,10 @@ export function SportsCatalogIntensityZonesModal({
         fetchIntensityZones(discipline.id),
         fetchMetrics(),
       ]);
-      const nextMetrics = metricsView.filter((metric) => discipline.metricIds.includes(metric.id));
+      // Un ejercicio no declara métricas propias; una modalidad sí. El modal sirve a los
+      // dos, así que se pregunta en vez de darlo por hecho.
+      const targetMetricIds = 'metricIds' in discipline ? discipline.metricIds : [];
+      const nextMetrics = metricsView.filter((metric) => targetMetricIds.includes(metric.id));
       const nextRows = buildDraftRows(zonesView, nextMetrics);
       setMetrics(nextMetrics);
       setRows(nextRows);
@@ -104,7 +112,7 @@ export function SportsCatalogIntensityZonesModal({
     } finally {
       setLoading(false);
     }
-  }, [discipline.id, t.intensityZones.errors.load]);
+  }, [discipline, t.intensityZones.errors.load]);
 
   useEffect(() => {
     if (!open) return;
@@ -232,15 +240,15 @@ export function SportsCatalogIntensityZonesModal({
   function handleLoadProfile(profileId: string) {
     const profile = intensityProfiles.rows.find((p) => p.id === profileId);
     if (!profile) return;
-    
+
     let nextOrder = 0;
     const nextRows = profile.zones.map((zone) => {
       const metricValues: Record<string, ZoneMetricDraft> = {};
-      
+
       for (const metric of metrics) {
         metricValues[metric.id] = { from: '', to: '' };
       }
-      
+
       for (const val of zone.metricValues) {
         if (metricValues[val.metricId]) {
           metricValues[val.metricId] = {
@@ -257,7 +265,7 @@ export function SportsCatalogIntensityZonesModal({
         subzoneCode: zone.subzoneCode ?? null,
         metricValues,
       };
-      
+
       return row;
     });
 
@@ -373,7 +381,7 @@ export function SportsCatalogIntensityZonesModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => openIntensityMetrics(discipline)}
+                    onClick={() => openIntensityMetrics(discipline as Discipline)}
                     className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
                   >
                     {t.actions.metrics}
@@ -392,7 +400,7 @@ export function SportsCatalogIntensityZonesModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => openIntensityMetrics(discipline)}
+                  onClick={() => openIntensityMetrics(discipline as Discipline)}
                   className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
                   style={{ color: 'var(--color-on-primary)' }}
                 >
@@ -426,9 +434,13 @@ export function SportsCatalogIntensityZonesModal({
                         defaultValue=""
                         disabled={isBusy}
                       >
-                        <option value="" disabled>Cargar perfil de intensidad...</option>
+                        <option value="" disabled>
+                          Cargar perfil de intensidad...
+                        </option>
                         {intensityProfiles.rows.map((profile) => (
-                          <option key={profile.id} value={profile.id}>{profile.name}</option>
+                          <option key={profile.id} value={profile.id}>
+                            {profile.name}
+                          </option>
                         ))}
                       </select>
                     )}

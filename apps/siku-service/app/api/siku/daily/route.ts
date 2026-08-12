@@ -25,7 +25,7 @@ import {
 import { GeminiProvider, ProviderRequestError } from '@tv/siku/providers';
 import type { SikuDailyResponse } from '@tv/siku/schemas';
 import { handleAthleteGetProfile, handleCalendarGetUpcoming } from '@tv/siku/tools';
-import { isKillSwitchOn } from '../_lib/admin-settings';
+import { isKillSwitchOn, isAgentConfigSet } from '../_lib/admin-settings';
 import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
 import { getAppApiToolContext } from '../_lib/app-api-proxy';
 import { getLatestAthleteLoad } from '../_lib/athlete-load';
@@ -206,11 +206,23 @@ export async function GET(request: Request): Promise<Response> {
         // T2 (destino del escalado §5) es siempre Anthropic.
         const openModel = getOpenModelSetup();
         const geminiProvider = new GeminiProvider(geminiClient);
+        
+        const rawAgentConfig = await isAgentConfigSet();
+        const agentConfig = rawAgentConfig ? {
+          primaryModel: rawAgentConfig.llm_primary,
+          fallbacks: [rawAgentConfig.llm_fallback_1, rawAgentConfig.llm_fallback_2, rawAgentConfig.llm_fallback_3].filter((x): x is string => !!x),
+          maxTokens: rawAgentConfig.max_tokens_per_agent,
+          priority: rawAgentConfig.priority,
+        } : undefined;
+
         const t1Decision = selectModel('T1', 'daily_recommender', {
           policyVersion: getRoutingPolicyVersion(),
           openModelIds: openModel?.modelIds ?? null,
+          agentConfig,
         });
-        const t2Decision = selectModel('T2', 'daily_recommender');
+        const t2Decision = selectModel('T2', 'daily_recommender', {
+          agentConfig,
+        });
 
         const result = await runDailyRecommendation({
           t1: {

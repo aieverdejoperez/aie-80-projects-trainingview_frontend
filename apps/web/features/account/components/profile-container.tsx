@@ -16,7 +16,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
-import { Button } from '@/shared/ui';
+import { TabBar, tabPanelProps } from '@/shared/ui';
 import {
   ProfileSaveError,
   UserProfileUpdateSchema,
@@ -193,33 +193,28 @@ export function ProfileContainer() {
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Secciones del perfil"
-        className="mb-6 flex gap-2 border-b border-[color:var(--color-border)] pb-2"
-      >
-        <Button
-          type="button"
-          eventId="settings.profile.tab.account"
-          role="tab"
-          aria-selected={activeTab === 'account'}
-          variant={activeTab === 'account' ? 'primary' : 'ghost'}
-          onClick={() => setActiveTab('account')}
-        >
-          Cuenta
-        </Button>
-        <Button
-          type="button"
-          eventId="settings.profile.tab.athlete"
-          role="tab"
-          aria-selected={activeTab === 'athlete'}
-          variant={activeTab === 'athlete' ? 'primary' : 'ghost'}
-          onClick={() => setActiveTab('athlete')}
-        >
-          Deporte
-        </Button>
-      </div>
-      <div role="tabpanel">
+      {/* PESTAÑAS DEL PERFIL. Eran dos `Button` sueltos sobre un riel `border-b`: la solapa,
+          que es la única de las seis formas que EXIGE una línea divisoria debajo para
+          sostenerse. Y esa línea cruzaba la pantalla justo encima de un formulario que ya
+          está partido en secciones con sus propios filetes, así que el perfil se leía como
+          tres bloques desconectados en vez de un panel bajo una pestaña. La activa además
+          usaba `variant="primary"` —el mismo lima del botón «Guardar cambios» del pie del
+          propio formulario—, y ahí sí hay una acción de verdad con la que competía.
+          El panel también gana: tenía `role="tabpanel"` a secas, sin `aria-labelledby`, o
+          sea el rol sin el vínculo que lo hace útil; nada decía a qué pestaña pertenece. */}
+      <TabBar
+        id="profile"
+        ariaLabel="Secciones del perfil"
+        eventId="settings.profile.tab.select"
+        value={activeTab}
+        onChange={setActiveTab}
+        className="mb-6"
+        tabs={[
+          { key: 'account' as const, label: 'Cuenta' },
+          { key: 'athlete' as const, label: 'Deporte' },
+        ]}
+      />
+      <div {...tabPanelProps('profile', activeTab)}>
         {activeTab === 'account' ? <AccountProfileContainer /> : <AthleteProfileContainer />}
       </div>
     </div>

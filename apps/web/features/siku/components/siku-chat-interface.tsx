@@ -1,6 +1,7 @@
 'use client';
 
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import type { SikuContext as SikuEngineContext, SikuMessage, SikuSurface } from '@tv/siku';
 import { Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type React from 'react';
@@ -14,7 +15,13 @@ interface SikuChatInterfaceProps {
   mode: 'global' | 'inline';
 }
 
-const renderContent = (content: any) => {
+/**
+ * El contenido de un turno: texto plano, o la lista de bloques que devuelve el modelo
+ * (texto y llamadas a herramienta). Se tipa con el vocabulario de `@tv/siku` en lugar de
+ * con `any` porque de aquí sale lo que se PINTA: un bloque cuya forma cambie tiene que
+ * romper al compilar, no en pantalla con un `undefined`.
+ */
+const renderContent = (content: SikuMessage['content']) => {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) {
     return content.map((c, i) => {
@@ -41,8 +48,11 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const [input, setInput] = useState('');
 
   const { messages, streamingText, isStreaming, error, sendMessage } = useSikuStream({
-    surface: context.surface as any,
-    buildContext: () => context as any,
+    // El store guarda la superficie como texto libre («coach_assistant»…) y el motor la
+    // quiere como su propia unión. Es la MISMA lista escrita dos veces; hasta que se
+    // unifiquen, la conversión se hace aquí, en un sitio y con nombre.
+    surface: context.surface as SikuSurface,
+    buildContext: () => context as SikuEngineContext,
     onFrontendTool: async (event) => {
       return executeFrontendTool(event, {
         setSelectedNode: () => {},
@@ -90,8 +100,8 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {displayMessages
-          .filter((m: any) => m.role !== 'tool')
-          .map((m: any, i: number) => (
+          .filter((m) => m.role !== 'tool')
+          .map((m, i) => (
             <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div
                 className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm ${

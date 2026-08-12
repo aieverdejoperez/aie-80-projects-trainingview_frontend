@@ -15,7 +15,7 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { getActivityCustomIcon } from '@/lib/sport-icons/custom-icon-assets';
-import { cn } from '@/lib/utils/cn';
+import { TabBar, tabPanelProps } from '@/shared/ui';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import type {
   ActivitiesApiSync,
@@ -113,108 +113,62 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
           </div>
         </div>
 
-        {/* Tabs categoría */}
-        <div
-          role="tablist"
-          aria-label={t.filter_by_category}
-          className="-mx-1 flex flex-wrap items-center gap-0.5"
-        >
-          <CategoryTab
-            label={t.tab_all}
-            count={totalFiltered}
-            active={activeCategory === 'all'}
-            onClick={() => onSelectCategory('all')}
-          />
-          {tabCounts.map(({ cat, count }) => (
-            <CategoryTab
-              key={cat.id}
-              label={cat.label}
-              count={count}
-              accent={cat.accent}
-              active={activeCategory === cat.id}
-              onClick={() => onSelectCategory(cat.id)}
-            />
-          ))}
-        </div>
+        {/* CATEGORÍA. Eran botones `rounded-md` sin contenedor, con `gap-0.5`: pegados
+            unos a otros y sin nada que dijera dónde empieza y acaba el grupo, así que en
+            una fila de once la vista no distinguía la barra del resto de la cabecera. El
+            activo se marcaba con `bg-primary-soft` —lima diluido— y cada pestaña llevaba
+            ADEMÁS un punto del color de su categoría: dos códigos de color a la vez en la
+            misma fila, uno para «dónde estoy» y otro para «qué es», y en once categorías
+            el punto de once colores ganaba siempre. El punto desaparece a propósito: el
+            color de categoría sigue estando donde sirve, en la cabecera de cada sección.
+            Y `flex-wrap` se cambia por deslizamiento: once rótulos en tres líneas dejaban
+            de parecer una barra. */}
+        <TabBar
+          id="activities"
+          ariaLabel={t.filter_by_category}
+          eventId="planning.activities.tab.select"
+          value={activeCategory}
+          onChange={onSelectCategory}
+          tabs={[
+            { key: 'all' as const, label: t.tab_all, count: totalFiltered },
+            ...tabCounts.map(({ cat, count }) => ({ key: cat.id, label: cat.label, count })),
+          ]}
+        />
       </header>
 
-      {/* Sections */}
-      {totalFiltered === 0 ? (
-        <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
-          <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
-            {t.empty_title}
-          </p>
-          <p className="text-xs text-[color:var(--color-text-muted)]">{t.empty_body}</p>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
-          >
-            {t.reset_filters}
-          </button>
-        </div>
-      ) : (
-        visibleSections.map((s) => (
-          <CategorySection
-            key={s.cat.id}
-            cat={s.cat}
-            items={s.items}
-            query={normalizedQuery}
-            returnDate={returnDate}
-          />
-        ))
-      )}
+      {/* Sections — el panel de la pestaña. Antes las secciones colgaban sueltas del
+          contenedor y nada las ataba a la barra de arriba; con `gap-6` propio se mantiene
+          la separación que tenían como hermanas directas. */}
+      <div {...tabPanelProps('activities', activeCategory)} className="flex flex-col gap-6">
+        {totalFiltered === 0 ? (
+          <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
+            <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
+              {t.empty_title}
+            </p>
+            <p className="text-xs text-[color:var(--color-text-muted)]">{t.empty_body}</p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
+            >
+              {t.reset_filters}
+            </button>
+          </div>
+        ) : (
+          visibleSections.map((s) => (
+            <CategorySection
+              key={s.cat.id}
+              cat={s.cat}
+              items={s.items}
+              query={normalizedQuery}
+              returnDate={returnDate}
+            />
+          ))
+        )}
+      </div>
 
       <ApiSyncHint apiSync={apiSync} apiActivityCount={apiActivityCount} />
     </div>
-  );
-}
-
-function CategoryTab({
-  label,
-  count,
-  active,
-  accent,
-  onClick,
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  accent?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={cn(
-        'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
-        active
-          ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-          : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]',
-      )}
-    >
-      {accent && (
-        <span
-          className="h-2 w-2 shrink-0 rounded-full"
-          style={{ background: accent }}
-          aria-hidden
-        />
-      )}
-      <span>{label}</span>
-      <span
-        className={cn(
-          'rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold leading-none',
-          active
-            ? 'bg-[color:var(--color-primary)]/15 text-[color:var(--color-text-strong)]'
-            : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
-        )}
-      >
-        {count}
-      </span>
-    </button>
   );
 }
 
