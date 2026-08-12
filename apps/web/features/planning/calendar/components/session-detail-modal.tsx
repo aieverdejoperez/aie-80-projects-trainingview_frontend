@@ -58,7 +58,9 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
 
   if (!open) return null;
 
-  const sportPresentation = resolveSport(session.sport);
+  // `session?.` y no `session.`: al subir los hooks por encima de los `return null`,
+  // esta línea corre también cuando aún no hay sesión. Es el arreglo de beta y es el bueno.
+  const sportPresentation = resolveSport(session?.sport);
   const sportName: SportGlyphName = (sportPresentation.sport || 'cycling') as SportGlyphName;
   const sportColor = sportPresentation.sportColor || 'var(--color-text-strong)';
 

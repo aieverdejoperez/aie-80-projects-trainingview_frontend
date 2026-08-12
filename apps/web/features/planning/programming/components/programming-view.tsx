@@ -341,6 +341,7 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className="group"
+      onClick={() => onSelectDay(cell.dateISO)}
       selected={isSelected}
       muted={isMuted}
       dropActive={isDragOver}
@@ -361,7 +362,10 @@ function DayCell({
       header={
         <button
           type="button"
-          onClick={() => onSelectDay(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
@@ -401,7 +405,10 @@ function DayCell({
           chip={chip}
           isSelected={isSelected}
           dayDetail={dayDetail}
-          onClick={() => {
+          onClick={(e) => {
+            // El `stopPropagation` viene de beta: sin él, el clic sube a la celda del día
+            // y la selección de día se comía el gesto. Se conserva.
+            e.stopPropagation();
             onSelectDay(cell.dateISO);
             if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
               onSelectActivity?.(chip.activityId ?? chip.eventId);
@@ -466,7 +473,7 @@ function SessionChip({
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {
@@ -476,7 +483,9 @@ function SessionChip({
       onClick={onClick}
       onDoubleClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.eventId);
+        // Mismo identificador que el clic simple: `eventId` a secas abría la sesión
+        // equivocada cuando el evento y la sesión no comparten id.
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
       }}
       draggable
       onDragStart={(e) => {
