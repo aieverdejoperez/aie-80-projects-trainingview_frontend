@@ -92,9 +92,24 @@ const CATEGORIES: ReadonlyArray<{
   short: string;
   icon: ComponentType<{ size?: number; className?: string }>;
 }> = [
-  { id: 'nutricion', label: 'Nutrición e hidratación', short: 'Nutrición', icon: Droplet },
-  { id: 'mecanica', label: 'Mecánica y recambios', short: 'Mecánica', icon: Settings },
-  { id: 'condiciones', label: 'Por las condiciones de hoy', short: 'Condiciones', icon: Flag },
+  {
+    id: 'nutricion',
+    label: 'Nutrición e hidratación',
+    short: 'Nutrición',
+    icon: Droplet,
+  },
+  {
+    id: 'mecanica',
+    label: 'Mecánica y recambios',
+    short: 'Mecánica',
+    icon: Settings,
+  },
+  {
+    id: 'condiciones',
+    label: 'Por las condiciones de hoy',
+    short: 'Condiciones',
+    icon: Flag,
+  },
 ];
 
 /** Icono por defecto de cada sección, para no obligar a elegir uno al añadir. */
@@ -581,7 +596,14 @@ function AddMaterialForm({
   function submit() {
     setTouched(true);
     if (name.trim().length === 0) return;
-    onSubmit({ category, name: name.trim(), note: note.trim(), qty, ready, icon });
+    onSubmit({
+      category,
+      name: name.trim(),
+      note: note.trim(),
+      qty,
+      ready,
+      icon,
+    });
   }
 
   return (

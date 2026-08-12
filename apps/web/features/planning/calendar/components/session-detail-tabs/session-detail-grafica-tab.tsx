@@ -228,10 +228,25 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
       <KpiStrip
         ariaLabel="Resumen de la actividad"
         items={[
-          { key: 'distancia', label: 'Distancia', value: totalDistanceKm, unit: 'km' },
+          {
+            key: 'distancia',
+            label: 'Distancia',
+            value: totalDistanceKm,
+            unit: 'km',
+          },
           { key: 'tiempo', label: 'Tiempo', value: totalDurationStr },
-          { key: 'velocidad', label: 'Vel. media', value: baseAvgSpeed, unit: 'km/h' },
-          { key: 'potencia', label: 'Potencia', value: baseAvgPower, unit: 'W' },
+          {
+            key: 'velocidad',
+            label: 'Vel. media',
+            value: baseAvgSpeed,
+            unit: 'km/h',
+          },
+          {
+            key: 'potencia',
+            label: 'Potencia',
+            value: baseAvgPower,
+            unit: 'W',
+          },
           { key: 'fc', label: 'FC media', value: baseAvgHr, unit: 'ppm' },
         ]}
       />
@@ -497,7 +512,10 @@ export function SessionDetailGraficaTab({ session }: SessionDetailGraficaTabProp
 
                 <div
                   className="absolute bottom-1 text-3xs font-bold text-[color:var(--color-label)] pointer-events-none"
-                  style={{ left: `${activeMetrics.centerPct}%`, transform: 'translateX(-50%)' }}
+                  style={{
+                    left: `${activeMetrics.centerPct}%`,
+                    transform: 'translateX(-50%)',
+                  }}
                 >
                   {activeMetrics.isRange
                     ? `km ${activeMetrics.startKm} - ${activeMetrics.endKm}`

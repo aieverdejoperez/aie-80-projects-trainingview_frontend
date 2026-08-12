@@ -139,13 +139,62 @@ export function SessionDetailPerformanceTab() {
 
             {/* Data points & labels */}
             {[
-              { x: 40, y: 30, baseY: 90, w: '842 W', base: '810 W', label: '1 s' },
-              { x: 150, y: 45, baseY: 97, w: '718 W', base: '690 W', label: '5 s' },
-              { x: 280, y: 58, baseY: 103, w: '578 W', base: '555 W', label: '15 s' },
-              { x: 410, y: 75, baseY: 109, w: '431 W', base: '415 W', label: '1 min' },
-              { x: 540, y: 88, baseY: 115, w: '305 W', base: '296 W', label: '5 min' },
-              { x: 670, y: 98, baseY: 121, w: '262 W', base: '254 W', label: '20 min' },
-              { x: 760, y: 102, baseY: 125, w: '224 W', base: '218 W', label: '60 min' },
+              {
+                x: 40,
+                y: 30,
+                baseY: 90,
+                w: '842 W',
+                base: '810 W',
+                label: '1 s',
+              },
+              {
+                x: 150,
+                y: 45,
+                baseY: 97,
+                w: '718 W',
+                base: '690 W',
+                label: '5 s',
+              },
+              {
+                x: 280,
+                y: 58,
+                baseY: 103,
+                w: '578 W',
+                base: '555 W',
+                label: '15 s',
+              },
+              {
+                x: 410,
+                y: 75,
+                baseY: 109,
+                w: '431 W',
+                base: '415 W',
+                label: '1 min',
+              },
+              {
+                x: 540,
+                y: 88,
+                baseY: 115,
+                w: '305 W',
+                base: '296 W',
+                label: '5 min',
+              },
+              {
+                x: 670,
+                y: 98,
+                baseY: 121,
+                w: '262 W',
+                base: '254 W',
+                label: '20 min',
+              },
+              {
+                x: 760,
+                y: 102,
+                baseY: 125,
+                w: '224 W',
+                base: '218 W',
+                label: '60 min',
+              },
             ].map((pt, idx) => (
               <g key={idx}>
                 {/* Baseline dot & text */}
@@ -211,10 +260,28 @@ export function SessionDetailPerformanceTab() {
           { dur: '1 s', hist: '810 W', sess: '842 W', diff: '+32 W', pct: 95 },
           { dur: '5 s', hist: '690 W', sess: '718 W', diff: '+28 W', pct: 85 },
           { dur: '15 s', hist: '555 W', sess: '578 W', diff: '+23 W', pct: 75 },
-          { dur: '1 min', hist: '415 W', sess: '431 W', diff: '+16 W', pct: 60 },
+          {
+            dur: '1 min',
+            hist: '415 W',
+            sess: '431 W',
+            diff: '+16 W',
+            pct: 60,
+          },
           { dur: '5 min', hist: '296 W', sess: '305 W', diff: '+9 W', pct: 48 },
-          { dur: '20 min', hist: '254 W', sess: '262 W', diff: '+8 W', pct: 40 },
-          { dur: '60 min', hist: '218 W', sess: '224 W', diff: '+6 W', pct: 32 },
+          {
+            dur: '20 min',
+            hist: '254 W',
+            sess: '262 W',
+            diff: '+8 W',
+            pct: 40,
+          },
+          {
+            dur: '60 min',
+            hist: '218 W',
+            sess: '224 W',
+            diff: '+6 W',
+            pct: 32,
+          },
         ].map((row, idx) => (
           <div
             key={idx}

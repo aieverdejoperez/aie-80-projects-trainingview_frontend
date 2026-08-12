@@ -1,0 +1,39 @@
+'use client';
+import { SessionCard } from '@/shared/ui';
+import { calendarChipToSessionCard } from './calendar-view-props';
+import type { CalendarDayChip, CalendarDayDetailVM } from './calendar-view-props';
+
+export function SessionChip({
+  chip,
+  onClick,
+  onOpenSession,
+}: {
+  chip: CalendarDayChip;
+  isSelected?: boolean;
+  dayDetail?: CalendarDayDetailVM | null;
+  onClick: (e: React.MouseEvent<HTMLElement>) => void;
+  onOpenSession?: (sessionId: string) => void;
+  onSelectActivity?: (activityId: string) => void;
+}) {
+  return (
+    <SessionCard
+      // Sin título, el chip se queda con su código de deporte. Antes caía a un mapa de
+      // nombres escrito a mano dentro del propio view —el que se ha retirado con la barra
+      // de resumen—, que es la lista de deportes que el front no debe decidir.
+      session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
+      onClick={onClick}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
+      }}
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', chip.eventId);
+        e.dataTransfer.effectAllowed = 'move';
+      }}
+      className="cursor-grab active:cursor-grabbing"
+    />
+  );
+}
+
+// ── Sidebar de detalle del día ───────────────────────────────────────────────────

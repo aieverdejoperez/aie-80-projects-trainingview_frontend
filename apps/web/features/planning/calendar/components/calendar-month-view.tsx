@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils/cn';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import { AutoSkeleton, Button, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { useState } from 'react';
-import { CalendarHeader, DayDetail } from './calendar-view';
+import { DayDetail } from './calendar-day-detail';
+import { CalendarHeader } from './calendar-header';
 import type {
   CalendarDayCell,
   CalendarDayChip,

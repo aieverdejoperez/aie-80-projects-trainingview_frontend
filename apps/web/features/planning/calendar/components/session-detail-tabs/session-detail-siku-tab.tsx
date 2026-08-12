@@ -548,7 +548,10 @@ export function SessionDetailSikuTab({
     setEditForm({
       ...editForm,
       multiZones: updated,
-      zonesList: updated.map((z) => ({ code: z.zone, color: `${z.zoneColor} text-white` })),
+      zonesList: updated.map((z) => ({
+        code: z.zone,
+        color: `${z.zoneColor} text-white`,
+      })),
     });
   };
 
@@ -558,7 +561,10 @@ export function SessionDetailSikuTab({
     setEditForm({
       ...editForm,
       multiZones: updated,
-      zonesList: updated.map((z) => ({ code: z.zone, color: `${z.zoneColor} text-white` })),
+      zonesList: updated.map((z) => ({
+        code: z.zone,
+        color: `${z.zoneColor} text-white`,
+      })),
     });
   };
 
@@ -1226,7 +1232,12 @@ export function SessionDetailSikuTab({
                       <input
                         type="text"
                         value={editForm.recuperacion || ''}
-                        onChange={(e) => setEditForm({ ...editForm, recuperacion: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            recuperacion: e.target.value,
+                          })
+                        }
                         placeholder="30 s"
                         className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                       />
@@ -1567,7 +1578,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.numSeries || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, numSeries: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                numSeries: e.target.value,
+                              })
                             }
                             placeholder="5"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1581,7 +1595,12 @@ export function SessionDetailSikuTab({
                           <input
                             type="text"
                             value={editForm.distance || ''}
-                            onChange={(e) => setEditForm({ ...editForm, distance: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                distance: e.target.value,
+                              })
+                            }
                             placeholder="400 m"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
                           />
@@ -1608,7 +1627,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.recuperacion || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, recuperacion: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                recuperacion: e.target.value,
+                              })
                             }
                             placeholder="30 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1652,7 +1674,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.trabajoDist || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, trabajoDist: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                trabajoDist: e.target.value,
+                              })
                             }
                             placeholder="400 m"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1667,7 +1692,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.trabajoDesc || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, trabajoDesc: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                trabajoDesc: e.target.value,
+                              })
                             }
                             placeholder="30 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1681,7 +1709,10 @@ export function SessionDetailSikuTab({
                           <select
                             value={editForm.zonaObjetivo || 'Z3'}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, zonaObjetivo: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                zonaObjetivo: e.target.value,
+                              })
                             }
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
@@ -1701,7 +1732,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.numSeries || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, numSeries: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                numSeries: e.target.value,
+                              })
                             }
                             placeholder="6"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1739,7 +1773,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.repsPorSerie || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, repsPorSerie: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                repsPorSerie: e.target.value,
+                              })
                             }
                             placeholder="× 5"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1752,7 +1789,12 @@ export function SessionDetailSikuTab({
                           </span>
                           <select
                             value={editForm.material || 'Pull / Tabla'}
-                            onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                material: e.target.value,
+                              })
+                            }
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
                             <option value="Ninguno">Ninguno</option>
@@ -1771,7 +1813,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.recuperacion || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, recuperacion: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                recuperacion: e.target.value,
+                              })
                             }
                             placeholder="15 s"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1809,7 +1854,10 @@ export function SessionDetailSikuTab({
                             type="text"
                             value={editForm.trabajoDist || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, trabajoDist: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                trabajoDist: e.target.value,
+                              })
                             }
                             placeholder="400 m"
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none w-full"
@@ -1822,7 +1870,12 @@ export function SessionDetailSikuTab({
                           </span>
                           <select
                             value={editForm.estilo || 'Crol'}
-                            onChange={(e) => setEditForm({ ...editForm, estilo: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                estilo: e.target.value,
+                              })
+                            }
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
                             <option value="Crol">Crol</option>
@@ -1839,7 +1892,12 @@ export function SessionDetailSikuTab({
                           </span>
                           <select
                             value={editForm.material || '100 PB'}
-                            onChange={(e) => setEditForm({ ...editForm, material: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                material: e.target.value,
+                              })
+                            }
                             className="bg-transparent text-xs font-black text-[color:var(--color-text-strong)] focus:outline-none cursor-pointer"
                           >
                             <option value="Ninguno">Ninguno</option>
@@ -2330,7 +2388,9 @@ export function SessionDetailSikuTab({
               className="flex size-9 items-center justify-center rounded-xl text-white shadow-2xs shrink-0"
               // Sin color del catálogo, NEUTRO. El respaldo era el token de ciclismo, que
               // además de no existir disfrazaba de bici cualquier deporte sin color.
-              style={{ backgroundColor: sportColor || 'var(--color-text-faint)' }}
+              style={{
+                backgroundColor: sportColor || 'var(--color-text-faint)',
+              }}
             >
               <SportGlyph name={sportName as SportGlyphName | undefined} size={18} />
             </div>

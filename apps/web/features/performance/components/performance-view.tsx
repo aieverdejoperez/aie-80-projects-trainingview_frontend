@@ -26,7 +26,6 @@ import {
   INTENSITY_PROFILES,
   KPI_BAND_BY_SPORT,
   MOCK_ACHIEVEMENTS,
-  MOCK_GOALS,
   PERFORMANCE_PERIODS,
   type PerformancePeriodId,
   SPORT_PROFILE_BY_SPORT,
@@ -50,6 +49,8 @@ import { useMemo, useState } from 'react';
 
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
+// Sólo el TIPO del contrato: B8 permite `import type` desde `api/`, no valores.
+import type { Goal } from '../api/contracts/performance.contract';
 import type { PerformanceViewProps } from './performance-view-props';
 
 // Los iconos son NOMBRES del sistema (components/ui/icon), no componentes sueltos de
@@ -135,8 +136,13 @@ export function PerformanceView(props: PerformanceViewProps) {
           />
         )}
         {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-        {tab === 'goals' && <GoalsTab />}
-        {tab === 'achievements' && <AchievementsTab />}
+        {/* OBJETIVOS Y LOGROS YA NO SE PINTAN AQUÍ.
+            La migración a App Router les dio ruta propia (`performance/goals`,
+            `performance/achievements`), y ahí cada página resuelve su `usePerformanceQuery`
+            y le pasa los datos al tab. Esta vista es pura —no consulta— así que no tiene
+            de dónde sacar `goals`: llamarlas desde aquí sin datos era el error de tipos
+            `Property 'goals' is missing` que venía de beta. Si algún día vuelven a vivir
+            dentro de la vista, entran por props, no por una llamada vacía. */}
       </div>
     </div>
   );
@@ -1536,7 +1542,7 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-export function GoalsTab() {
+export function GoalsTab({ goals }: { goals: Goal[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -1545,7 +1551,7 @@ export function GoalsTab() {
             Objetivos activos
           </span>
           <Pill variant="outline" tone="neutral">
-            {MOCK_GOALS.filter((g) => g.status === 'active').length} activos
+            {goals.filter((g) => g.status === 'active').length} activos
           </Pill>
         </div>
         <Button size="sm" eventId="performance.goal.create">
@@ -1554,7 +1560,7 @@ export function GoalsTab() {
       </div>
 
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {MOCK_GOALS.map((g) => (
+        {goals.map((g) => (
           <GoalCard key={g.id} goal={g} />
         ))}
       </ul>
@@ -1570,7 +1576,7 @@ export function GoalsTab() {
   );
 }
 
-function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
+function GoalCard({ goal }: { goal: Goal }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
@@ -1582,7 +1588,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {goal.title}
             </span>
-            <SportIcon sport={goal.sport} />
+            <SportIcon sport={goal.sport as SportCode} />
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>

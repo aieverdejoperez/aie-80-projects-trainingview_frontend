@@ -7,7 +7,7 @@ import { defaultSportColor } from '@/shared/sports-catalog';
 import { AutoSkeleton, Card, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarHeader } from './calendar-view';
+import { CalendarHeader } from './calendar-header';
 import type { CalendarDayCell, CalendarDayChip, CalendarViewProps } from './calendar-view-props';
 
 export function CalendarWeekView(props: CalendarViewProps) {
@@ -420,7 +420,10 @@ function WeekDayColumn({
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragTarget, setDragTarget] = useState<{ topPos: number; timeLabel: string } | null>(null);
+  const [dragTarget, setDragTarget] = useState<{
+    topPos: number;
+    timeLabel: string;
+  } | null>(null);
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -483,7 +486,10 @@ function WeekDayColumn({
       {isDragOver && dragTarget && (
         <div
           className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
-          style={{ top: `${dragTarget.topPos}px`, transform: 'translateY(-50%)' }}
+          style={{
+            top: `${dragTarget.topPos}px`,
+            transform: 'translateY(-50%)',
+          }}
         >
           <div className="h-[2px] w-full bg-[color:var(--color-primary)] shadow-[0_0_10px_rgba(202,255,0,0.9)]" />
           <span className="absolute right-1 bg-[color:var(--color-primary)] text-black text-3xs font-black px-1.5 py-0.5 rounded shadow-md select-none tracking-tight">

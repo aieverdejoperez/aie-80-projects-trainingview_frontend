@@ -106,11 +106,18 @@ export interface SessionTelemetryRangeArgs {
 }
 
 export function useSessionTelemetryRange(_id?: string) {
-  return { data: null, isLoading: false, mutate: (_args?: SessionTelemetryRangeArgs) => {} };
+  return {
+    data: null,
+    isLoading: false,
+    mutate: (_args?: SessionTelemetryRangeArgs) => {},
+  };
 }
 
 export function useUpdateSessionBlocks() {
-  return { mutateAsync: async (...args: unknown[]) => ({ success: true }), isPending: false };
+  return {
+    mutateAsync: async (...args: unknown[]) => ({ success: true }),
+    isPending: false,
+  };
 }
 
 export function useApplyLibrarySession() {

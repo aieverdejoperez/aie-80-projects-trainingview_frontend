@@ -103,7 +103,10 @@ describe('calendarRangeForSeason', () => {
           start_date: '2026-08-01',
           end_date: '2027-07-31',
         },
-        { fromUtc: '2026-06-24T00:00:00.000Z', toUtc: '2026-08-08T00:00:00.000Z' },
+        {
+          fromUtc: '2026-06-24T00:00:00.000Z',
+          toUtc: '2026-08-08T00:00:00.000Z',
+        },
       ),
     ).toEqual({
       fromUtc: '2026-06-24T00:00:00.000Z',

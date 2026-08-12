@@ -11,6 +11,7 @@ import {
   type Sport,
   isSportColorHex,
 } from '@/features/admin/api/contracts/sports-catalog.contract';
+import type { IntensityProfile } from '@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '@shared/ui';
@@ -51,10 +52,18 @@ interface SportsCatalogFormModalProps {
     | Factor
     | FactorCategory
     | ExerciseVariant
+    | IntensityProfile
     | null;
   /** Datos iniciales (ej. parent ID preseleccionado al crear). */
   initialData?: Partial<
-    Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseVariant
+    | Sport
+    | Discipline
+    | Exercise
+    | Metric
+    | Factor
+    | FactorCategory
+    | ExerciseVariant
+    | IntensityProfile
   > | null;
   /** Contexto de acción para mostrar solo los campos relevantes. */
   actionContext?: string;
@@ -80,20 +89,6 @@ const ENTITY_LABEL: Record<Entity, string> = {
   intensityProfile: 'perfil de intensidad',
 };
 
-const TIPOS_CATALOGO = ['Deportiva', 'Generica', 'Profesional'] as const;
-type TipoCatalogo = (typeof TIPOS_CATALOGO)[number];
-
-/**
- * ¿Es uno de los tres tipos que el catálogo admite?
- *
- * Sustituye a tres `as any`. Un cast no comprueba nada: metía en el estado cualquier
- * cadena que llegara —y el formulario acababa enviando un tipo que el backend rechaza—.
- * Lo que no encaja cae a «Deportiva», que es el valor por defecto declarado.
- */
-function esTipoCatalogo(valor: unknown): valor is TipoCatalogo {
-  return typeof valor === 'string' && (TIPOS_CATALOGO as readonly string[]).includes(valor);
-}
-
 export function SportsCatalogFormModal({
   entity,
   open,
@@ -118,7 +113,7 @@ export function SportsCatalogFormModal({
   // `null` = sin color (estado real del dominio). Cadena = lo que hay escrito en el
   // campo hex, válido o no: la validación es del schema al guardar, no del teclado.
   const [colorHex, setColorHex] = useState<string | null>(null);
-  const [type, setType] = useState<TipoCatalogo>('Deportiva');
+  const [type, setType] = useState<'Deportiva' | 'Generica' | 'Profesional'>('Deportiva');
   const [sportId, setSportId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [disciplineId, setDisciplineId] = useState('');
@@ -133,13 +128,27 @@ export function SportsCatalogFormModal({
 
   const [nestedCreateEntity, setNestedCreateEntity] = useState<Entity | null>(null);
   const [nestedInitialData, setNestedInitialData] = useState<Partial<
-    Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseVariant
+    | Sport
+    | Discipline
+    | Exercise
+    | Metric
+    | Factor
+    | FactorCategory
+    | ExerciseVariant
+    | IntensityProfile
   > | null>(null);
 
   const handleCreateNested = (
     entity: Entity,
     data?: Partial<
-      Sport | Discipline | Exercise | Metric | Factor | FactorCategory | ExerciseVariant
+      | Sport
+      | Discipline
+      | Exercise
+      | Metric
+      | Factor
+      | FactorCategory
+      | ExerciseVariant
+      | IntensityProfile
     >,
   ) => {
     setNestedCreateEntity(entity);
@@ -156,7 +165,11 @@ export function SportsCatalogFormModal({
       setName('name' in editing ? editing.name : '');
       setCode('code' in editing ? editing.code : '');
       setColorHex('colorHex' in editing ? editing.colorHex : null);
-      setType('type' in editing && esTipoCatalogo(editing.type) ? editing.type : 'Deportiva');
+      setType(
+        'type' in editing
+          ? (editing.type as 'Deportiva' | 'Generica' | 'Profesional')
+          : 'Deportiva',
+      );
       setSportId('sportId' in editing ? editing.sportId : '');
       setCategoryId('categoryId' in editing ? editing.categoryId : '');
       setMeasure('measure' in editing ? editing.measure : '');
@@ -198,8 +211,8 @@ export function SportsCatalogFormModal({
           : null,
       );
       setType(
-        initialData && 'type' in initialData && esTipoCatalogo(initialData.type)
-          ? initialData.type
+        initialData && 'type' in initialData && typeof initialData.type === 'string'
+          ? (initialData.type as 'Deportiva' | 'Generica' | 'Profesional')
           : 'Deportiva',
       );
       setSportId(
@@ -464,7 +477,7 @@ export function SportsCatalogFormModal({
               <SelectField
                 label="Tipo"
                 value={type}
-                onChange={(val) => esTipoCatalogo(val) && setType(val)}
+                onChange={(val) => setType(val as 'Deportiva' | 'Generica' | 'Profesional')}
                 disabled={submitting}
                 placeholder="Selecciona el tipo…"
                 options={[

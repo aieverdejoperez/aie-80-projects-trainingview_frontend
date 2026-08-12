@@ -34,7 +34,12 @@ vi.mock('@/features/planning/activities', () => ({
 // La biblioteca del modal sale del endpoint REAL de sesiones; aquí va vacía
 // porque este test mira las zonas de intensidad, no la biblioteca.
 vi.mock('@/features/planning/sessions', () => ({
-  useSessionsQuery: () => ({ data: [], isPending: false, isError: false, fetchStatus: 'idle' }),
+  useSessionsQuery: () => ({
+    data: [],
+    isPending: false,
+    isError: false,
+    fetchStatus: 'idle',
+  }),
   useCreateSessionMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
