@@ -315,7 +315,7 @@ function PeriodPicker({
  * son dos criterios en cuanto uno de los dos se toca. La forma vive ahora en
  * `shared/ui/patterns/tab-bar.tsx` y aquí sólo quedan los datos.
  */
-function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
+export function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
     <TabBar
@@ -361,7 +361,7 @@ function AlertBanner() {
 
 // ─── Tab 1: Rendimiento ─────────────────────────────────────────────────────
 
-function PerformanceTab({
+export function PerformanceTab({
   sport,
   onSportChange,
   period,
@@ -1383,7 +1383,7 @@ function ProfileDropdown({
   );
 }
 
-function ZonesTab({
+export function ZonesTab({
   sport,
   onSportChange,
 }: { sport: SportCode; onSportChange: (s: SportCode) => void }) {
@@ -1536,7 +1536,7 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-function GoalsTab() {
+export function GoalsTab() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -1670,7 +1670,7 @@ const LEVEL_XP_LEFT = 240;
  *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
  *    igual de bien y la rejilla vuelve a ser legible.
  */
-function AchievementsTab() {
+export function AchievementsTab() {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
   // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una

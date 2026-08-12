@@ -341,6 +341,7 @@ function DayCell({
       data-component-id="CMP-R011.C001-CAL-DayCell"
       data-selected={isSelected}
       className="group"
+      onClick={() => onSelectDay(cell.dateISO)}
       selected={isSelected}
       muted={isMuted}
       dropActive={isDragOver}
@@ -361,7 +362,10 @@ function DayCell({
       header={
         <button
           type="button"
-          onClick={() => onSelectDay(cell.dateISO)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(cell.dateISO);
+          }}
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
             cell.isToday
@@ -401,10 +405,8 @@ function DayCell({
           chip={chip}
           isSelected={isSelected}
           dayDetail={dayDetail}
-          onClick={() => {
-            onSelectDay(cell.dateISO);
-            if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
-              onSelectActivity?.(chip.activityId ?? chip.eventId);
+          onClick={(e) => {
+            e.stopPropagation();
           }}
           onOpenSession={onOpenSession}
           onSelectActivity={onSelectActivity}
@@ -459,7 +461,7 @@ function SessionChip({
   chip: CalendarDayChip;
   isSelected?: boolean;
   dayDetail?: CalendarDayDetailVM | null;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
 }) {

@@ -15,3 +15,10 @@ export type {
   PerformanceViewProps,
 } from './components/performance-view-props';
 export { PerformanceContainer } from './components/performance-container';
+export {
+  TabsBar,
+  PerformanceTab,
+  ZonesTab,
+  GoalsTab,
+  AchievementsTab,
+} from './components/performance-view';
