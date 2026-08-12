@@ -7,17 +7,17 @@
 // considera fresco durante una hora. Si la query falla, el container cae al campo
 // `siku` mockeado del dashboard: el widget nunca se queda en blanco.
 
-import { useQuery } from '@tanstack/react-query';
-import { fetchSikuDaily } from '../contracts/siku-daily.contract';
+import { useQuery } from "@tanstack/react-query";
+import { fetchSikuDaily } from "../contracts/siku-daily.contract";
 
-export const SIKU_DAILY_QUERY_KEY = ['siku', 'daily'] as const;
+export const SIKU_DAILY_QUERY_KEY = ["siku", "daily"] as const;
 
 export function useSikuDailyQuery() {
-  return useQuery({
-    queryKey: SIKU_DAILY_QUERY_KEY,
-    queryFn: fetchSikuDaily,
-    staleTime: 60 * 60 * 1000,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+	return useQuery({
+		queryKey: SIKU_DAILY_QUERY_KEY,
+		queryFn: fetchSikuDaily,
+		staleTime: 60 * 60 * 1000,
+		retry: false,
+		refetchOnWindowFocus: false,
+	});
 }

@@ -28,12 +28,12 @@
 // está montado o que vive fuera del sistema de diseño; añadir una entrada nueva no es
 // «pasar el guard», es saltárselo.
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN_DIRS = ['features', 'components', 'shared', 'app', 'lib'];
+const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SCAN_DIRS = ["features", "components", "shared", "app", "lib"];
 
 /**
  * Deuda conocida, con su motivo. Cada línea es un compromiso de borrarla, no un permiso.
@@ -49,9 +49,9 @@ const SCAN_DIRS = ['features', 'components', 'shared', 'app', 'lib'];
  *    `alert` ES el «pendiente». Se va con el endpoint.
  */
 const ALLOWED = new Set([
-  'components/planning/planning-editor.tsx',
-  'features/business/billing/components/PricingTable.tsx',
-  'app/(landing)/press/page.tsx',
+	"components/planning/planning-editor.tsx",
+	"features/business/billing/components/PricingTable.tsx",
+	"app/(landing)/press/page.tsx",
 ]);
 
 /**
@@ -74,57 +74,62 @@ const CALL = /(^|[^.\w])(window\s*\.\s*)?(alert|confirm|prompt)\s*\(/;
  * ESE FICHERO. `window.alert(...)` explícito sigue cayendo, porque lleva el objeto delante.
  */
 function locallyDeclared(source, name) {
-  return new RegExp(
-    String.raw`(?:const|let|var|function)\s+${name}\b|\b${name}\s*[,}]?\s*(?::|=)\s*(?:async\s*)?\(`,
-  ).test(source);
+	return new RegExp(
+		String.raw`(?:const|let|var|function)\s+${name}\b|\b${name}\s*[,}]?\s*(?::|=)\s*(?:async\s*)?\(`,
+	).test(source);
 }
 
 function walk(dir, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (/\.(ts|tsx)$/.test(full) && !/\.(test|spec)\.(ts|tsx)$/.test(full)) out.push(full);
-  }
-  return out;
+	let entries;
+	try {
+		entries = readdirSync(dir);
+	} catch {
+		return out;
+	}
+	for (const entry of entries) {
+		if (entry === "node_modules" || entry.startsWith(".")) continue;
+		const full = join(dir, entry);
+		if (statSync(full).isDirectory()) walk(full, out);
+		else if (/\.(ts|tsx)$/.test(full) && !/\.(test|spec)\.(ts|tsx)$/.test(full))
+			out.push(full);
+	}
+	return out;
 }
 
 const findings = [];
 for (const scanDir of SCAN_DIRS) {
-  for (const file of walk(join(APP_ROOT, scanDir))) {
-    const rel = relative(APP_ROOT, file).split('\\').join('/');
-    if (ALLOWED.has(rel)) continue;
-    const source = readFileSync(file, 'utf8');
-    const lines = source.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      // Los comentarios de arriba nombran los tres para explicar la regla: no son código.
-      if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-      const match = line.match(CALL);
-      if (!match) continue;
-      const kind = match[3];
-      // `window.` delante es inequívoco: ése es el del navegador aunque el fichero declare
-      // otro que se llame igual.
-      if (!match[2] && locallyDeclared(source, kind)) continue;
-      findings.push({ file: rel, line: i + 1, kind });
-    }
-  }
+	for (const file of walk(join(APP_ROOT, scanDir))) {
+		const rel = relative(APP_ROOT, file).split("\\").join("/");
+		if (ALLOWED.has(rel)) continue;
+		const source = readFileSync(file, "utf8");
+		const lines = source.split(/\r?\n/);
+		for (let i = 0; i < lines.length; i++) {
+			const line = lines[i];
+			// Los comentarios de arriba nombran los tres para explicar la regla: no son código.
+			if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+			const match = line.match(CALL);
+			if (!match) continue;
+			const kind = match[3];
+			// `window.` delante es inequívoco: ése es el del navegador aunque el fichero declare
+			// otro que se llame igual.
+			if (!match[2] && locallyDeclared(source, kind)) continue;
+			findings.push({ file: rel, line: i + 1, kind });
+		}
+	}
 }
 
 if (findings.length === 0) {
-  console.log('✓ diálogos nativos: ningún alert/confirm/prompt del navegador en la app.');
-  process.exit(0);
+	console.log(
+		"✓ diálogos nativos: ningún alert/confirm/prompt del navegador en la app.",
+	);
+	process.exit(0);
 }
 
-console.error(`\n❌ ${findings.length} cuadro(s) del navegador donde debería haber un diálogo:\n`);
+console.error(
+	`\n❌ ${findings.length} cuadro(s) del navegador donde debería haber un diálogo:\n`,
+);
 for (const { file, line, kind } of findings) {
-  console.error(`     ${file}:${line}   ${kind}()`);
+	console.error(`     ${file}:${line}   ${kind}()`);
 }
 console.error(`
 Cómo se arregla (hay tres ejemplos ya hechos en features/planning/seasons/components/):

@@ -8,44 +8,57 @@
 //  · request — UserPreferencesUpdateSchema (partial) válido/ enum inválido.
 // LEAN, sin red/MSW.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import preferencesFixture from '../mocks/fixtures/preferences.json';
-import { UserPreferencesSchema, UserPreferencesUpdateSchema } from './preferences.contract';
+import preferencesFixture from "../mocks/fixtures/preferences.json";
+import {
+	UserPreferencesSchema,
+	UserPreferencesUpdateSchema,
+} from "./preferences.contract";
 
-function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mock_id' | '_contract'> {
-  const { _mock_id, _contract, ...rest } = obj;
-  return rest;
+function stripMeta<T extends Record<string, unknown>>(
+	obj: T,
+): Omit<T, "_mock_id" | "_contract"> {
+	const { _mock_id, _contract, ...rest } = obj;
+	return rest;
 }
 
 const preferencesServed = stripMeta(preferencesFixture);
 
-describe('contrato account/preferences', () => {
-  it('golden: stripMeta(preferences.json) parsea UserPreferencesSchema', () => {
-    expect(() => UserPreferencesSchema.parse(preferencesServed)).not.toThrow();
-  });
+describe("contrato account/preferences", () => {
+	it("golden: stripMeta(preferences.json) parsea UserPreferencesSchema", () => {
+		expect(() => UserPreferencesSchema.parse(preferencesServed)).not.toThrow();
+	});
 
-  it('strict: una clave extra lanza', () => {
-    const valid = UserPreferencesSchema.parse(preferencesServed);
-    expect(() => UserPreferencesSchema.parse({ ...valid, __extra: 1 })).toThrow();
-  });
+	it("strict: una clave extra lanza", () => {
+		const valid = UserPreferencesSchema.parse(preferencesServed);
+		expect(() =>
+			UserPreferencesSchema.parse({ ...valid, __extra: 1 }),
+		).toThrow();
+	});
 
-  it('rechaza un theme fuera del enum de marca', () => {
-    const valid = UserPreferencesSchema.parse(preferencesServed);
-    expect(() => UserPreferencesSchema.parse({ ...valid, theme: 'dark' })).toThrow();
-  });
+	it("rechaza un theme fuera del enum de marca", () => {
+		const valid = UserPreferencesSchema.parse(preferencesServed);
+		expect(() =>
+			UserPreferencesSchema.parse({ ...valid, theme: "dark" }),
+		).toThrow();
+	});
 
-  describe('UserPreferencesUpdateSchema (request, partial)', () => {
-    it('acepta un body parcial', () => {
-      expect(() => UserPreferencesUpdateSchema.parse({ units_weight: 'lbs' })).not.toThrow();
-    });
+	describe("UserPreferencesUpdateSchema (request, partial)", () => {
+		it("acepta un body parcial", () => {
+			expect(() =>
+				UserPreferencesUpdateSchema.parse({ units_weight: "lbs" }),
+			).not.toThrow();
+		});
 
-    it('acepta un body vacío', () => {
-      expect(() => UserPreferencesUpdateSchema.parse({})).not.toThrow();
-    });
+		it("acepta un body vacío", () => {
+			expect(() => UserPreferencesUpdateSchema.parse({})).not.toThrow();
+		});
 
-    it('rechaza un enum inválido aun siendo parcial', () => {
-      expect(() => UserPreferencesUpdateSchema.parse({ units_distance: 'leagues' })).toThrow();
-    });
-  });
+		it("rechaza un enum inválido aun siendo parcial", () => {
+			expect(() =>
+				UserPreferencesUpdateSchema.parse({ units_distance: "leagues" }),
+			).toThrow();
+		});
+	});
 });

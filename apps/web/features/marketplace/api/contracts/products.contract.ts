@@ -20,46 +20,46 @@
 // ruidoso, no silencioso). Los `.optional()` son shape genuino del catálogo
 // (imageUrl/rating pueden faltar en un producto), no laxitud tolerada.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 // ─── Sub-esquemas ────────────────────────────────────────────────────────────
 
 /** Categorías del catálogo. Enum cerrado: una categoría nueva exige tocar el contrato. */
 export const ProductCategorySchema = z.enum([
-  'nutrition',
-  'gear',
-  'training_plan',
-  'apparel',
-  'accessory',
+	"nutrition",
+	"gear",
+	"training_plan",
+	"apparel",
+	"accessory",
 ]);
 export type ProductCategory = z.infer<typeof ProductCategorySchema>;
 
 /** Producto del catálogo (shape de listado y de detalle). */
 export const ProductSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    description: z.string(),
-    priceCents: z.number().int().min(0),
-    currency: z.string().length(3),
-    category: ProductCategorySchema,
-    imageUrl: z.string().url().nullable().optional(),
-    rating: z.number().min(0).max(5).optional(),
-    inStock: z.boolean(),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		name: z.string().min(1),
+		description: z.string(),
+		priceCents: z.number().int().min(0),
+		currency: z.string().length(3),
+		category: ProductCategorySchema,
+		imageUrl: z.string().url().nullable().optional(),
+		rating: z.number().min(0).max(5).optional(),
+		inStock: z.boolean(),
+	})
+	.strict();
 export type Product = z.infer<typeof ProductSchema>;
 
 // ─── Respuestas ──────────────────────────────────────────────────────────────
 
 /** Listado del catálogo: productos + categorías disponibles para el filtro. */
 export const ProductsResponseSchema = z
-  .object({
-    products: z.array(ProductSchema),
-    categories: z.array(z.string()),
-  })
-  .strict();
+	.object({
+		products: z.array(ProductSchema),
+		categories: z.array(z.string()),
+	})
+	.strict();
 export type ProductsResponse = z.infer<typeof ProductsResponseSchema>;
 
 /** Detalle de un producto. */
@@ -69,27 +69,35 @@ export type ProductDetailResponse = z.infer<typeof ProductDetailResponseSchema>;
 // ─── Requests ──────────────────────────────────────────────────────────────
 
 export interface ProductsRequest {
-  /** Filtra el listado por categoría. Opcional → backend devuelve todo el catálogo. */
-  category?: ProductCategory;
+	/** Filtra el listado por categoría. Opcional → backend devuelve todo el catálogo. */
+	category?: ProductCategory;
 }
 
 /**
  * GET marketplace/products — catálogo filtrable por categoría.
  * Parsea la respuesta con el schema strict.
  */
-export async function getProducts(params?: ProductsRequest): Promise<ProductsResponse> {
-  const searchParams: Record<string, string> = {};
-  if (params?.category) searchParams.category = params.category;
+export async function getProducts(
+	params?: ProductsRequest,
+): Promise<ProductsResponse> {
+	const searchParams: Record<string, string> = {};
+	if (params?.category) searchParams.category = params.category;
 
-  const response = await apiClient.get('marketplace/products', { searchParams }).json();
-  return ProductsResponseSchema.parse(response);
+	const response = await apiClient
+		.get("marketplace/products", { searchParams })
+		.json();
+	return ProductsResponseSchema.parse(response);
 }
 
 /**
  * GET marketplace/products/{id} — detalle de un producto.
  * Parsea la respuesta con el schema strict.
  */
-export async function getProduct(productId: string): Promise<ProductDetailResponse> {
-  const response = await apiClient.get(`marketplace/products/${productId}`).json();
-  return ProductDetailResponseSchema.parse(response);
+export async function getProduct(
+	productId: string,
+): Promise<ProductDetailResponse> {
+	const response = await apiClient
+		.get(`marketplace/products/${productId}`)
+		.json();
+	return ProductDetailResponseSchema.parse(response);
 }

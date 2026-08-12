@@ -8,9 +8,9 @@
 // invalidaría la query y la factura no aparecería en la tabla — indistinguible de "el
 // botón no funciona", que es justo lo que había que arreglar.
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import businessInvoicesFx from './fixtures/business-invoices.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import businessInvoicesFx from "./fixtures/business-invoices.json";
 
 const API = getApiBaseUrl();
 
@@ -21,146 +21,150 @@ const created: Record<string, unknown>[] = [];
 let nextNumber = 1000;
 
 function iso(daysFromNow: number): string {
-  return new Date(Date.now() + daysFromNow * 86400000).toISOString();
+	return new Date(Date.now() + daysFromNow * 86400000).toISOString();
 }
 
 /** Datos fiscales del emisor. En real salen del perfil de negocio del coach. */
 const ISSUER = {
-  name: 'Laurent Coaching SL',
-  taxId: 'B12345678',
-  address: 'Carrer de Mallorca 123',
-  postalCode: '08036',
-  city: 'Barcelona',
-  country: 'ES',
-  email: 'facturacion@laurentcoaching.test',
+	name: "Laurent Coaching SL",
+	taxId: "B12345678",
+	address: "Carrer de Mallorca 123",
+	postalCode: "08036",
+	city: "Barcelona",
+	country: "ES",
+	email: "facturacion@laurentcoaching.test",
 };
 
 export const invoiceDraftHandlers = [
-  // El LISTADO tiene que incluir lo creado en esta sesión. Va antes que el handler del
-  // fixture para poder mezclar; devuelve fixture + creadas, las nuevas primero.
-  //
-  // Y APLICA EL FILTRO `clientId` aquí, no sólo en el handler del fixture: como éste va
-  // primero, es el único que llega a contestar. Filtrar sólo allí dejaba el parámetro sin
-  // efecto y la pantalla enseñaba la cartera entera diciendo "Facturas de Marc Vidal" —
-  // exactamente la clase de mentira que estos mocks existen para no cometer.
-  http.get(`${API}/business/invoices`, ({ request }) => {
-    const clientId = new URL(request.url).searchParams.get('clientId');
-    const all = [...createdInvoiceRows(), ...businessInvoicesFx.invoices];
-    return HttpResponse.json({
-      // Cliente desconocido → 200 con la lista vacía, nunca 404: "este cliente no tiene
-      // facturas" es una respuesta, no un error de la pantalla.
-      invoices: clientId ? all.filter((invoice) => invoice.clientId === clientId) : all,
-    });
-  }),
+	// El LISTADO tiene que incluir lo creado en esta sesión. Va antes que el handler del
+	// fixture para poder mezclar; devuelve fixture + creadas, las nuevas primero.
+	//
+	// Y APLICA EL FILTRO `clientId` aquí, no sólo en el handler del fixture: como éste va
+	// primero, es el único que llega a contestar. Filtrar sólo allí dejaba el parámetro sin
+	// efecto y la pantalla enseñaba la cartera entera diciendo "Facturas de Marc Vidal" —
+	// exactamente la clase de mentira que estos mocks existen para no cometer.
+	http.get(`${API}/business/invoices`, ({ request }) => {
+		const clientId = new URL(request.url).searchParams.get("clientId");
+		const all = [...createdInvoiceRows(), ...businessInvoicesFx.invoices];
+		return HttpResponse.json({
+			// Cliente desconocido → 200 con la lista vacía, nunca 404: "este cliente no tiene
+			// facturas" es una respuesta, no un error de la pantalla.
+			invoices: clientId
+				? all.filter((invoice) => invoice.clientId === clientId)
+				: all,
+		});
+	}),
 
-  // Detalle de una factura creada aquí. Si el id no es de esta sesión no devuelve nada y
-  // MSW cae al handler del fixture, que es quien sabe de las de siempre.
-  http.get(`${API}/business/invoices/:id`, ({ params }) => {
-    const found = createdInvoiceDetail(String(params.id));
-    return found ? HttpResponse.json(found) : undefined;
-  }),
+	// Detalle de una factura creada aquí. Si el id no es de esta sesión no devuelve nada y
+	// MSW cae al handler del fixture, que es quien sabe de las de siempre.
+	http.get(`${API}/business/invoices/:id`, ({ params }) => {
+		const found = createdInvoiceDetail(String(params.id));
+		return found ? HttpResponse.json(found) : undefined;
+	}),
 
-  http.post(`${API}/business/invoices`, async ({ request }) => {
-    const body = (await request.json()) as {
-      clientId: string;
-      lines: {
-        serviceId: string | null;
-        description: string;
-        quantity: number;
-        unitPriceCents: number;
-        vatRate: number;
-      }[];
-      recurrence: string;
-      withholdingRate: number;
-      dueInDays: number;
-      notes: string | null;
-      issue: boolean;
-    };
+	http.post(`${API}/business/invoices`, async ({ request }) => {
+		const body = (await request.json()) as {
+			clientId: string;
+			lines: {
+				serviceId: string | null;
+				description: string;
+				quantity: number;
+				unitPriceCents: number;
+				vatRate: number;
+			}[];
+			recurrence: string;
+			withholdingRate: number;
+			dueInDays: number;
+			notes: string | null;
+			issue: boolean;
+		};
 
-    // Mismo redondeo que el cliente: por línea, nunca sobre el total.
-    let subtotalCents = 0;
-    let vatCents = 0;
-    const lines = body.lines.map((line, i) => {
-      const base = Math.round(line.quantity * line.unitPriceCents);
-      subtotalCents += base;
-      vatCents += Math.round((base * line.vatRate) / 100);
-      return {
-        id: `line-new-${nextNumber}-${i}`,
-        description: line.description,
-        quantity: line.quantity,
-        unitPriceCents: line.unitPriceCents,
-        vatRate: line.vatRate,
-        subtotalCents: base,
-      };
-    });
-    const withholdingCents = Math.round((subtotalCents * body.withholdingRate) / 100);
+		// Mismo redondeo que el cliente: por línea, nunca sobre el total.
+		let subtotalCents = 0;
+		let vatCents = 0;
+		const lines = body.lines.map((line, i) => {
+			const base = Math.round(line.quantity * line.unitPriceCents);
+			subtotalCents += base;
+			vatCents += Math.round((base * line.vatRate) / 100);
+			return {
+				id: `line-new-${nextNumber}-${i}`,
+				description: line.description,
+				quantity: line.quantity,
+				unitPriceCents: line.unitPriceCents,
+				vatRate: line.vatRate,
+				subtotalCents: base,
+			};
+		});
+		const withholdingCents = Math.round(
+			(subtotalCents * body.withholdingRate) / 100,
+		);
 
-    const number = nextNumber++;
-    const id = `inv-new-${number}`;
-    const issued = body.issue;
+		const number = nextNumber++;
+		const id = `inv-new-${number}`;
+		const issued = body.issue;
 
-    const invoice = {
-      id,
-      // Un borrador no tiene número asignado: su referencia lo dice.
-      reference: issued ? `F-2026-${number}` : `BORRADOR-${number}`,
-      series: 'F-2026',
-      number,
-      kind: 'invoice',
-      status: issued ? 'sent' : 'draft',
-      currency: 'EUR',
-      issuedAtUtc: iso(0),
-      dueAtUtc: iso(body.dueInDays),
-      sentAtUtc: issued ? iso(0) : null,
-      paidAtUtc: null,
-      issuer: ISSUER,
-      customer: {
-        name: 'Cliente',
-        taxId: '00000000X',
-        address: '—',
-        postalCode: '00000',
-        city: '—',
-        country: 'ES',
-        email: null,
-      },
-      clientId: body.clientId,
-      clientName: 'Cliente',
-      lines,
-      totals: {
-        subtotalCents,
-        vatCents,
-        withholdingRate: body.withholdingRate,
-        withholdingCents,
-        totalCents: subtotalCents + vatCents - withholdingCents,
-      },
-      paymentMethod: null,
-      paymentReference: null,
-      notes: body.notes,
-      rectifies: null,
-      rectifiedBy: null,
-    };
+		const invoice = {
+			id,
+			// Un borrador no tiene número asignado: su referencia lo dice.
+			reference: issued ? `F-2026-${number}` : `BORRADOR-${number}`,
+			series: "F-2026",
+			number,
+			kind: "invoice",
+			status: issued ? "sent" : "draft",
+			currency: "EUR",
+			issuedAtUtc: iso(0),
+			dueAtUtc: iso(body.dueInDays),
+			sentAtUtc: issued ? iso(0) : null,
+			paidAtUtc: null,
+			issuer: ISSUER,
+			customer: {
+				name: "Cliente",
+				taxId: "00000000X",
+				address: "—",
+				postalCode: "00000",
+				city: "—",
+				country: "ES",
+				email: null,
+			},
+			clientId: body.clientId,
+			clientName: "Cliente",
+			lines,
+			totals: {
+				subtotalCents,
+				vatCents,
+				withholdingRate: body.withholdingRate,
+				withholdingCents,
+				totalCents: subtotalCents + vatCents - withholdingCents,
+			},
+			paymentMethod: null,
+			paymentReference: null,
+			notes: body.notes,
+			rectifies: null,
+			rectifiedBy: null,
+		};
 
-    created.push(invoice);
-    return HttpResponse.json(invoice, { status: 201 });
-  }),
+		created.push(invoice);
+		return HttpResponse.json(invoice, { status: 201 });
+	}),
 ];
 
 /** Las creadas en esta sesión, en forma de FILA de listado. Las consume el handler del GET. */
 export function createdInvoiceRows() {
-  return created.map((inv) => ({
-    id: inv.id,
-    reference: inv.reference,
-    kind: inv.kind,
-    clientId: inv.clientId,
-    clientName: inv.clientName,
-    amountCents: (inv.totals as { totalCents: number }).totalCents,
-    currency: inv.currency,
-    status: inv.status,
-    issuedAtUtc: inv.issuedAtUtc,
-    dueAtUtc: inv.dueAtUtc,
-  }));
+	return created.map((inv) => ({
+		id: inv.id,
+		reference: inv.reference,
+		kind: inv.kind,
+		clientId: inv.clientId,
+		clientName: inv.clientName,
+		amountCents: (inv.totals as { totalCents: number }).totalCents,
+		currency: inv.currency,
+		status: inv.status,
+		issuedAtUtc: inv.issuedAtUtc,
+		dueAtUtc: inv.dueAtUtc,
+	}));
 }
 
 /** Detalle de una factura creada en esta sesión, o `undefined`. */
 export function createdInvoiceDetail(id: string) {
-  return created.find((inv) => inv.id === id);
+	return created.find((inv) => inv.id === id);
 }

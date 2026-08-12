@@ -1,2 +1,2 @@
 // Barrel — handlers MSW del feature marketplace.
-export { marketplaceHandlers } from './handlers';
+export { marketplaceHandlers } from "./handlers";

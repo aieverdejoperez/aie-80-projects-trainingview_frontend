@@ -23,54 +23,58 @@
 //   F-SES2 · POST auth/sessions/revoke-others NO existe en el backend. FE-first.
 //   F-SES3 · GET auth/security-events NO existe en el backend. FE-first (audit log).
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from "@/lib/api/client";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Sessions activas — FE-first (shape rico, ver F-SES1). STRICT.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const SessionSchema = z
-  .object({
-    id: z.string().min(1),
-    device: z.string(),
-    os: z.string(),
-    browser: z.string(),
-    ip: z.string(),
-    city: z.string().nullable(),
-    country: z.string().nullable(),
-    last_seen_at: z.string().datetime(),
-    is_current: z.boolean(),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		device: z.string(),
+		os: z.string(),
+		browser: z.string(),
+		ip: z.string(),
+		city: z.string().nullable(),
+		country: z.string().nullable(),
+		last_seen_at: z.string().datetime(),
+		is_current: z.boolean(),
+	})
+	.strict();
 export type Session = z.infer<typeof SessionSchema>;
 
 export const SessionsListResponseSchema = z
-  .object({
-    sessions: z.array(SessionSchema),
-  })
-  .strict();
+	.object({
+		sessions: z.array(SessionSchema),
+	})
+	.strict();
 export type SessionsListResponse = z.infer<typeof SessionsListResponseSchema>;
 
 export async function listSessions(): Promise<SessionsListResponse> {
-  const response = await apiClient.get('auth/sessions').json();
-  return SessionsListResponseSchema.parse(response);
+	const response = await apiClient.get("auth/sessions").json();
+	return SessionsListResponseSchema.parse(response);
 }
 
 const OkResponseSchema = z.object({ ok: z.literal(true) }).strict();
 const RevokeOthersResponseSchema = z
-  .object({ ok: z.literal(true), revoked: z.number().int().nonnegative() })
-  .strict();
+	.object({ ok: z.literal(true), revoked: z.number().int().nonnegative() })
+	.strict();
 
-export async function revokeSession(id: string): Promise<z.infer<typeof OkResponseSchema>> {
-  const response = await apiClient.delete(`auth/sessions/${id}`).json();
-  return OkResponseSchema.parse(response);
+export async function revokeSession(
+	id: string,
+): Promise<z.infer<typeof OkResponseSchema>> {
+	const response = await apiClient.delete(`auth/sessions/${id}`).json();
+	return OkResponseSchema.parse(response);
 }
 
-export async function revokeOtherSessions(): Promise<z.infer<typeof RevokeOthersResponseSchema>> {
-  const response = await apiClient.post('auth/sessions/revoke-others').json();
-  return RevokeOthersResponseSchema.parse(response);
+export async function revokeOtherSessions(): Promise<
+	z.infer<typeof RevokeOthersResponseSchema>
+> {
+	const response = await apiClient.post("auth/sessions/revoke-others").json();
+	return RevokeOthersResponseSchema.parse(response);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -78,35 +82,37 @@ export async function revokeOtherSessions(): Promise<z.infer<typeof RevokeOthers
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const SecurityEventSchema = z
-  .object({
-    id: z.string().min(1),
-    event_type: z.enum([
-      'login_success',
-      'login_failed',
-      'password_changed',
-      '2fa_activated',
-      '2fa_deactivated',
-      '2fa_recovery_used',
-      'session_revoked',
-      'all_sessions_revoked',
-      'email_changed',
-    ]),
-    ip: z.string(),
-    device: z.string().nullable(),
-    city: z.string().nullable(),
-    country: z.string().nullable(),
-    created_at: z.string().datetime(),
-    severity: z.enum(['info', 'warning', 'critical']),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		event_type: z.enum([
+			"login_success",
+			"login_failed",
+			"password_changed",
+			"2fa_activated",
+			"2fa_deactivated",
+			"2fa_recovery_used",
+			"session_revoked",
+			"all_sessions_revoked",
+			"email_changed",
+		]),
+		ip: z.string(),
+		device: z.string().nullable(),
+		city: z.string().nullable(),
+		country: z.string().nullable(),
+		created_at: z.string().datetime(),
+		severity: z.enum(["info", "warning", "critical"]),
+	})
+	.strict();
 export type SecurityEvent = z.infer<typeof SecurityEventSchema>;
 
 export const SecurityEventsListResponseSchema = z
-  .object({ events: z.array(SecurityEventSchema) })
-  .strict();
-export type SecurityEventsListResponse = z.infer<typeof SecurityEventsListResponseSchema>;
+	.object({ events: z.array(SecurityEventSchema) })
+	.strict();
+export type SecurityEventsListResponse = z.infer<
+	typeof SecurityEventsListResponseSchema
+>;
 
 export async function listSecurityEvents(): Promise<SecurityEventsListResponse> {
-  const response = await apiClient.get('auth/security-events').json();
-  return SecurityEventsListResponseSchema.parse(response);
+	const response = await apiClient.get("auth/security-events").json();
+	return SecurityEventsListResponseSchema.parse(response);
 }

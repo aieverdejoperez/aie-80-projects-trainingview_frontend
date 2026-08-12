@@ -6,8 +6,8 @@
 // componentes); viven en api/mocks y se agregan en `./mocks` (lo cablea el worker
 // MSW por separado).
 
-export * from './api/contracts';
-export * from './api/queries';
+export * from "./api/contracts";
+export * from "./api/queries";
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
-export type { MessagingViewProps } from './components/messaging-view-props';
-export { MessagingContainer } from './components/messaging-container';
+export type { MessagingViewProps } from "./components/messaging-view-props";
+export { MessagingContainer } from "./components/messaging-container";

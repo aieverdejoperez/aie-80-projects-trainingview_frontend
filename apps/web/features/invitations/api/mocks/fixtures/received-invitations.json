@@ -1,106 +1,106 @@
 {
-  "_doc": [
-    "Bandeja de invitaciones RECIBIDAS. Fechas ancladas a 2026-08-11T09:00:00Z: el handler",
-    "las desplaza a 'ahora' al servir (ver invitations.handlers.ts) para que 'hace 2 días'",
-    "siga diciendo 2 días dentro de seis meses.",
-    "",
-    "Los `personId` CRUZAN a propósito con los fixtures que ya existen —`coach-laura` sale",
-    "en access-grants.json, `coach-ana-trail` en my-coaches.json— porque el hueco raíz del",
-    "producto es que ninguna persona aparece dos veces con el mismo id (§6.A del análisis).",
-    "Aquí ese id es el mismo, para que el circuito se pueda seguir de punta a punta.",
-    "",
-    "`token` NO forma parte de ReceivedInvitation (schema strict): es la llave del enlace",
-    "del correo y el handler la quita al serializar. Para probar la landing sin sesión:",
-    "  /es/invite/nuria-2f8a1c"
-  ],
-  "invitations": [
-    {
-      "id": "inv-nuria-coaching",
-      "token": "nuria-2f8a1c",
-      "kind": "coach_invitation",
-      "from": {
-        "personId": "usr-nuria-vidal",
-        "name": "Núria Vidal",
-        "avatarUrl": null
-      },
-      "target": {
-        "kind": "all",
-        "seasonId": null,
-        "seasonName": null,
-        "groupId": null,
-        "groupName": null
-      },
-      "scopes": ["plan", "activities", "metrics"],
-      "proposedRole": "head_coach",
-      "message": "Vengo de correr el maratón de Valencia en 3h12 y quiero bajar de 3h este año. Me han hablado muy bien de ti. ¿Te encargarías de la temporada entera?",
-      "createdAtUtc": "2026-08-09T18:40:00+00:00",
-      "expiresAtUtc": "2026-08-23T18:40:00+00:00"
-    },
-    {
-      "id": "inv-laura-roster",
-      "token": "laura-7be40d",
-      "kind": "athlete_invitation",
-      "from": {
-        "personId": "coach-laura",
-        "name": "Laura Beltrán",
-        "avatarUrl": null
-      },
-      "target": {
-        "kind": "all",
-        "seasonId": null,
-        "seasonName": null,
-        "groupId": null,
-        "groupName": null
-      },
-      "scopes": ["plan", "activities", "metrics", "health"],
-      "proposedRole": null,
-      "message": "Te añado a mi grupo de fondo para llevarte la preparación de invierno.",
-      "createdAtUtc": "2026-08-10T08:15:00+00:00",
-      "expiresAtUtc": "2026-08-13T08:15:00+00:00"
-    },
-    {
-      "id": "inv-ana-team",
-      "token": "ana-91c5e2",
-      "kind": "team_invitation",
-      "from": {
-        "personId": "coach-ana-trail",
-        "name": "Ana Ferrández",
-        "avatarUrl": null
-      },
-      "target": {
-        "kind": "season",
-        "seasonId": "season-triatlon-2026",
-        "seasonName": "Planning anual triatlón 2026",
-        "groupId": null,
-        "groupName": null
-      },
-      "scopes": ["plan", "activities"],
-      "proposedRole": "strength_coach",
-      "message": "Necesito a alguien que lleve la fuerza del bloque de invierno. Sólo esa temporada.",
-      "createdAtUtc": "2026-08-11T07:05:00+00:00",
-      "expiresAtUtc": null
-    },
-    {
-      "id": "inv-club-grupo",
-      "token": "club-3ad7f9",
-      "kind": "group_invitation",
-      "from": {
-        "personId": "coach-marc",
-        "name": "Marc Solé",
-        "avatarUrl": null
-      },
-      "target": {
-        "kind": "group",
-        "seasonId": null,
-        "seasonName": null,
-        "groupId": "grp-running-madrid",
-        "groupName": "Running Madrid"
-      },
-      "scopes": ["activities"],
-      "proposedRole": null,
-      "message": null,
-      "createdAtUtc": "2026-08-04T11:00:00+00:00",
-      "expiresAtUtc": "2026-08-12T11:00:00+00:00"
-    }
-  ]
+	"_doc": [
+		"Bandeja de invitaciones RECIBIDAS. Fechas ancladas a 2026-08-11T09:00:00Z: el handler",
+		"las desplaza a 'ahora' al servir (ver invitations.handlers.ts) para que 'hace 2 días'",
+		"siga diciendo 2 días dentro de seis meses.",
+		"",
+		"Los `personId` CRUZAN a propósito con los fixtures que ya existen —`coach-laura` sale",
+		"en access-grants.json, `coach-ana-trail` en my-coaches.json— porque el hueco raíz del",
+		"producto es que ninguna persona aparece dos veces con el mismo id (§6.A del análisis).",
+		"Aquí ese id es el mismo, para que el circuito se pueda seguir de punta a punta.",
+		"",
+		"`token` NO forma parte de ReceivedInvitation (schema strict): es la llave del enlace",
+		"del correo y el handler la quita al serializar. Para probar la landing sin sesión:",
+		"  /es/invite/nuria-2f8a1c"
+	],
+	"invitations": [
+		{
+			"id": "inv-nuria-coaching",
+			"token": "nuria-2f8a1c",
+			"kind": "coach_invitation",
+			"from": {
+				"personId": "usr-nuria-vidal",
+				"name": "Núria Vidal",
+				"avatarUrl": null
+			},
+			"target": {
+				"kind": "all",
+				"seasonId": null,
+				"seasonName": null,
+				"groupId": null,
+				"groupName": null
+			},
+			"scopes": ["plan", "activities", "metrics"],
+			"proposedRole": "head_coach",
+			"message": "Vengo de correr el maratón de Valencia en 3h12 y quiero bajar de 3h este año. Me han hablado muy bien de ti. ¿Te encargarías de la temporada entera?",
+			"createdAtUtc": "2026-08-09T18:40:00+00:00",
+			"expiresAtUtc": "2026-08-23T18:40:00+00:00"
+		},
+		{
+			"id": "inv-laura-roster",
+			"token": "laura-7be40d",
+			"kind": "athlete_invitation",
+			"from": {
+				"personId": "coach-laura",
+				"name": "Laura Beltrán",
+				"avatarUrl": null
+			},
+			"target": {
+				"kind": "all",
+				"seasonId": null,
+				"seasonName": null,
+				"groupId": null,
+				"groupName": null
+			},
+			"scopes": ["plan", "activities", "metrics", "health"],
+			"proposedRole": null,
+			"message": "Te añado a mi grupo de fondo para llevarte la preparación de invierno.",
+			"createdAtUtc": "2026-08-10T08:15:00+00:00",
+			"expiresAtUtc": "2026-08-13T08:15:00+00:00"
+		},
+		{
+			"id": "inv-ana-team",
+			"token": "ana-91c5e2",
+			"kind": "team_invitation",
+			"from": {
+				"personId": "coach-ana-trail",
+				"name": "Ana Ferrández",
+				"avatarUrl": null
+			},
+			"target": {
+				"kind": "season",
+				"seasonId": "season-triatlon-2026",
+				"seasonName": "Planning anual triatlón 2026",
+				"groupId": null,
+				"groupName": null
+			},
+			"scopes": ["plan", "activities"],
+			"proposedRole": "strength_coach",
+			"message": "Necesito a alguien que lleve la fuerza del bloque de invierno. Sólo esa temporada.",
+			"createdAtUtc": "2026-08-11T07:05:00+00:00",
+			"expiresAtUtc": null
+		},
+		{
+			"id": "inv-club-grupo",
+			"token": "club-3ad7f9",
+			"kind": "group_invitation",
+			"from": {
+				"personId": "coach-marc",
+				"name": "Marc Solé",
+				"avatarUrl": null
+			},
+			"target": {
+				"kind": "group",
+				"seasonId": null,
+				"seasonName": null,
+				"groupId": "grp-running-madrid",
+				"groupName": "Running Madrid"
+			},
+			"scopes": ["activities"],
+			"proposedRole": null,
+			"message": null,
+			"createdAtUtc": "2026-08-04T11:00:00+00:00",
+			"expiresAtUtc": "2026-08-12T11:00:00+00:00"
+		}
+	]
 }

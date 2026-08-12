@@ -5,9 +5,9 @@
 // (contratos + queries). Los handlers MSW NO se re-exportan aquí (para no arrastrar
 // msw al bundle de componentes); viven en api/mocks y se agregan en `./mocks`.
 
-export * from './api/contracts';
-export * from './api/queries';
+export * from "./api/contracts";
+export * from "./api/queries";
 
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
-export type { MarketplaceViewProps } from './components/marketplace-view-props';
-export { MarketplaceContainer } from './components/marketplace-container';
+export type { MarketplaceViewProps } from "./components/marketplace-view-props";
+export { MarketplaceContainer } from "./components/marketplace-container";

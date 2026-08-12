@@ -2,14 +2,14 @@
 @import "./theme.css";
 
 @layer base {
-  body {
-    font-family: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, -apple-system,
-      sans-serif;
-    color: var(--color-text-strong);
-    background-color: var(--color-bg);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+	body {
+		font-family: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui,
+			-apple-system, sans-serif;
+		color: var(--color-text-strong);
+		background-color: var(--color-bg);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
 }
 
 /*

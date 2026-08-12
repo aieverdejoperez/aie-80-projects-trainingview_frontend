@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // useLoginMutation — wrap del contract `loginRequest` en TanStack `useMutation`.
 //
@@ -7,19 +7,23 @@
 // setAccessToken, tracking analytics, mapping de errores) viven en el
 // container que llame a este hook, vía las opciones `onSuccess` / `onError`.
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from "@tanstack/react-query";
 
-import { type AuthLoginRequest, type AuthLoginResponse, loginRequest } from '../contracts';
+import {
+	type AuthLoginRequest,
+	type AuthLoginResponse,
+	loginRequest,
+} from "../contracts";
 
 export interface UseLoginMutationOptions {
-  onSuccess?: (data: AuthLoginResponse) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: AuthLoginResponse) => void;
+	onError?: (error: unknown) => void;
 }
 
 export function useLoginMutation(options: UseLoginMutationOptions = {}) {
-  return useMutation<AuthLoginResponse, unknown, AuthLoginRequest>({
-    mutationFn: (input) => loginRequest(input),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+	return useMutation<AuthLoginResponse, unknown, AuthLoginRequest>({
+		mutationFn: (input) => loginRequest(input),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }

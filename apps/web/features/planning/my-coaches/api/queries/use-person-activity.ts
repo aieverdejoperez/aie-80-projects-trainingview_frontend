@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Hook TanStack Query de «QUÉ HA HECHO ESTA PERSONA SOBRE MÍ».
 //
@@ -10,12 +10,12 @@
 // terminar una relación no reescribe la historia: lo que esa persona miró el martes lo
 // miró, y borrarlo de la vista sería justo la mentira que este registro viene a evitar.
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 
 import {
-  type PersonActivityResponse,
-  getPersonActivity,
-} from '../contracts/person-activity.contract';
+	type PersonActivityResponse,
+	getPersonActivity,
+} from "../contracts/person-activity.contract";
 
 /**
  * Lo que cabe en una ficha sin convertirla en una auditoría. La pregunta que trae aquí
@@ -24,7 +24,11 @@ import {
  */
 export const PERSON_ACTIVITY_LIMIT = 20;
 
-export const PERSON_ACTIVITY_QUERY_KEY = ['planning', 'people', 'activity'] as const;
+export const PERSON_ACTIVITY_QUERY_KEY = [
+	"planning",
+	"people",
+	"activity",
+] as const;
 
 /**
  * `personId` puede ser `null` —nadie ha abierto ninguna ficha— y entonces la query ni
@@ -37,14 +41,14 @@ export const PERSON_ACTIVITY_QUERY_KEY = ['planning', 'people', 'activity'] as c
  * sólo cambia lo que el contenedor pasa aquí.
  */
 export function usePersonActivityQuery(
-  personId: string | null,
-  options: { seasonId?: string; limit?: number } = {},
+	personId: string | null,
+	options: { seasonId?: string; limit?: number } = {},
 ) {
-  const { seasonId, limit = PERSON_ACTIVITY_LIMIT } = options;
-  return useQuery<PersonActivityResponse>({
-    queryKey: [...PERSON_ACTIVITY_QUERY_KEY, personId, seasonId ?? null, limit],
-    queryFn: () => getPersonActivity(personId as string, { seasonId, limit }),
-    enabled: personId !== null,
-    staleTime: 60 * 1000,
-  });
+	const { seasonId, limit = PERSON_ACTIVITY_LIMIT } = options;
+	return useQuery<PersonActivityResponse>({
+		queryKey: [...PERSON_ACTIVITY_QUERY_KEY, personId, seasonId ?? null, limit],
+		queryFn: () => getPersonActivity(personId as string, { seasonId, limit }),
+		enabled: personId !== null,
+		staleTime: 60 * 1000,
+	});
 }

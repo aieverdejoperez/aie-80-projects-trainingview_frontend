@@ -3,11 +3,11 @@
 // sobrescribe este archivo: solo puede AÑADIR props (opcionales/con default).
 
 export interface ProWelcomeViewProps {
-  /** Nombre de pila para el saludo "Hola, {nombre}" (null → "Hola"). */
-  greeting: string | null;
-  submitting: boolean;
-  /** CTA "Empezar configuración" → R005.C002 (datos profesionales). */
-  onStart: () => void;
-  /** "Saltar por ahora" / "Saltar y explorar primero" → home. */
-  onSkip: () => void;
+	/** Nombre de pila para el saludo "Hola, {nombre}" (null → "Hola"). */
+	greeting: string | null;
+	submitting: boolean;
+	/** CTA "Empezar configuración" → R005.C002 (datos profesionales). */
+	onStart: () => void;
+	/** "Saltar por ahora" / "Saltar y explorar primero" → home. */
+	onSkip: () => void;
 }

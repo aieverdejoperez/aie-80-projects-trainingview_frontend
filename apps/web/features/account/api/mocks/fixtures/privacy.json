@@ -1,9 +1,9 @@
 {
-  "_mock_id": "MOCK-users-me-privacy",
-  "profile_visibility": "public",
-  "activity_visibility": "followers",
-  "searchable_by_email": true,
-  "show_real_name": true,
-  "allow_coach_requests": true,
-  "allow_dm_from": "followers"
+	"_mock_id": "MOCK-users-me-privacy",
+	"profile_visibility": "public",
+	"activity_visibility": "followers",
+	"searchable_by_email": true,
+	"show_real_name": true,
+	"allow_coach_requests": true,
+	"allow_dm_from": "followers"
 }
