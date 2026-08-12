@@ -1,8 +1,8 @@
 {
-  "onboardingType": "athlete",
-  "currentStep": 1,
-  "totalSteps": 6,
-  "isCompleted": false,
-  "isSkipped": false,
-  "responses": {}
+	"onboardingType": "athlete",
+	"currentStep": 1,
+	"totalSteps": 6,
+	"isCompleted": false,
+	"isSkipped": false,
+	"responses": {}
 }

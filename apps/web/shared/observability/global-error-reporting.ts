@@ -16,18 +16,18 @@
 // Nada de esto puede lanzar: un fallo del reportero no puede convertirse en el
 // siguiente error de la aplicación.
 
-import { HTTPError, TimeoutError } from 'ky';
+import { HTTPError, TimeoutError } from "ky";
 
-import { reportClientError } from './report-client-error';
+import { reportClientError } from "./report-client-error";
 
 /**
  * `errorCode` de negocio de un error ya normalizado por `lib/api/api-error.ts`.
  * Se lee de forma defensiva: aquí llega cualquier cosa que se haya lanzado.
  */
 function businessCode(error: unknown): string | undefined {
-  if (typeof error !== 'object' || error === null) return undefined;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === 'string' ? code : undefined;
+	if (typeof error !== "object" || error === null) return undefined;
+	const code = (error as { code?: unknown }).code;
+	return typeof code === "string" ? code : undefined;
 }
 
 /**
@@ -36,30 +36,41 @@ function businessCode(error: unknown): string | undefined {
  * petición no llegó a responder) y los errores ya normalizados del contrato.
  */
 function httpContextOf(
-  error: unknown,
-): { status?: number; method?: string; endpoint?: string; code?: string } | undefined {
-  if (error instanceof HTTPError) {
-    return {
-      status: error.response.status,
-      method: error.request.method,
-      endpoint: error.request.url,
-      code: businessCode(error),
-    };
-  }
-  if (error instanceof TimeoutError) {
-    // Sin respuesta no hay status; `0` lo distingue de un 5xx de verdad y hace
-    // evidente en el log que la petición ni siquiera llegó a contestar.
-    return { status: 0, method: error.request?.method, endpoint: error.request?.url };
-  }
-  const code = businessCode(error);
-  if (!code) return undefined;
-  const status = (error as { status?: unknown }).status;
-  return { status: typeof status === 'number' ? status : undefined, code };
+	error: unknown,
+):
+	| { status?: number; method?: string; endpoint?: string; code?: string }
+	| undefined {
+	if (error instanceof HTTPError) {
+		return {
+			status: error.response.status,
+			method: error.request.method,
+			endpoint: error.request.url,
+			code: businessCode(error),
+		};
+	}
+	if (error instanceof TimeoutError) {
+		// Sin respuesta no hay status; `0` lo distingue de un 5xx de verdad y hace
+		// evidente en el log que la petición ni siquiera llegó a contestar.
+		return {
+			status: 0,
+			method: error.request?.method,
+			endpoint: error.request?.url,
+		};
+	}
+	const code = businessCode(error);
+	if (!code) return undefined;
+	const status = (error as { status?: unknown }).status;
+	return { status: typeof status === "number" ? status : undefined, code };
 }
 
 /** ¿Es un fallo de red/HTTP (scope `api`) o un error de programa? */
-function scopeFor(error: unknown, fallback: 'query' | 'mutation'): 'api' | 'query' | 'mutation' {
-  return error instanceof HTTPError || error instanceof TimeoutError ? 'api' : fallback;
+function scopeFor(
+	error: unknown,
+	fallback: "query" | "mutation",
+): "api" | "query" | "mutation" {
+	return error instanceof HTTPError || error instanceof TimeoutError
+		? "api"
+		: fallback;
 }
 
 /**
@@ -69,16 +80,16 @@ function scopeFor(error: unknown, fallback: 'query' | 'mutation'): 'api' | 'quer
  * haciéndolo — un 500 no tumba la pantalla), pero ahora además queda escrito.
  */
 export function reportQueryFailure(
-  error: unknown,
-  queryKey: readonly unknown[] | undefined,
-  kind: 'query' | 'mutation',
+	error: unknown,
+	queryKey: readonly unknown[] | undefined,
+	kind: "query" | "mutation",
 ): void {
-  reportClientError({
-    error,
-    scope: scopeFor(error, kind),
-    http: httpContextOf(error),
-    queryKey,
-  });
+	reportClientError({
+		error,
+		scope: scopeFor(error, kind),
+		http: httpContextOf(error),
+		queryKey,
+	});
 }
 
 /**
@@ -89,9 +100,9 @@ export function reportQueryFailure(
  * `scheduleActivityRequest` del drag&drop del calendario).
  */
 export function reportApiFailure(error: unknown): void {
-  const http = httpContextOf(error);
-  if (!http) return;
-  reportClientError({ error, scope: 'api', http });
+	const http = httpContextOf(error);
+	if (!http) return;
+	reportClientError({ error, scope: "api", http });
 }
 
 /**
@@ -99,14 +110,14 @@ export function reportApiFailure(error: unknown): void {
  * FE↔BE. Se ve como pantalla vacía y es de lo más caro de diagnosticar sin log.
  */
 export function reportContractMismatch(error: unknown, endpoint: string): void {
-  reportClientError({ error, scope: 'contract', http: { endpoint } });
+	reportClientError({ error, scope: "contract", http: { endpoint } });
 }
 
 let installed = false;
 
 /** Solo para tests: permite reinstalar los listeners. */
 export function resetGlobalErrorReporting(): void {
-  installed = false;
+	installed = false;
 }
 
 /**
@@ -115,16 +126,19 @@ export function resetGlobalErrorReporting(): void {
  * dos veces (StrictMode en dev) no duplica listeners ni reportes.
  */
 export function installGlobalErrorReporting(): void {
-  if (installed || typeof window === 'undefined') return;
-  installed = true;
+	if (installed || typeof window === "undefined") return;
+	installed = true;
 
-  window.addEventListener('error', (event: ErrorEvent) => {
-    // `event.error` es el objeto real cuando existe; si no (errores de carga de
-    // recurso de otro origen) sirve el mensaje, que es lo único que el navegador da.
-    reportClientError({ error: event.error ?? event.message, scope: 'window' });
-  });
+	window.addEventListener("error", (event: ErrorEvent) => {
+		// `event.error` es el objeto real cuando existe; si no (errores de carga de
+		// recurso de otro origen) sirve el mensaje, que es lo único que el navegador da.
+		reportClientError({ error: event.error ?? event.message, scope: "window" });
+	});
 
-  window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
-    reportClientError({ error: event.reason, scope: 'unhandled-rejection' });
-  });
+	window.addEventListener(
+		"unhandledrejection",
+		(event: PromiseRejectionEvent) => {
+			reportClientError({ error: event.reason, scope: "unhandled-rejection" });
+		},
+	);
 }

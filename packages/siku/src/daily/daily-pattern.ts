@@ -12,43 +12,43 @@
 // Cero PII (§12.1): la firma solo contiene buckets — nunca fechas de nacimiento,
 // nombres ni títulos de eventos.
 
-import type { DailyAthleteSnapshot } from './daily-recommender';
+import type { DailyAthleteSnapshot } from "./daily-recommender";
 
 // Versión de la firma — cambiarla invalida naturalmente todos los patrones daily.
 // dsig2 (2026-07-05): añade el bucket de carga real (tsb) ahora que S2 ve fatiga real
 // (§9 ingesta). Es el salto clave del cache comunitario: agrupar atletas por su ESTADO
 // DE FATIGA real, no solo por demografía/plan — dos nadadores intermedios idénticos con
 // TSB -25 vs +15 necesitan consejos opuestos y ahora caen en firmas distintas.
-const SIGNATURE_VERSION = 'dsig2';
+const SIGNATURE_VERSION = "dsig2";
 
 /** Bucket normalizado de un valor de texto libre del perfil (level, goal). */
 function textBucket(value: unknown): string {
-  if (typeof value !== 'string' || !value.trim()) return 'unknown';
-  return value.trim().toLowerCase().replace(/\s+/g, '-').slice(0, 40);
+	if (typeof value !== "string" || !value.trim()) return "unknown";
+	return value.trim().toLowerCase().replace(/\s+/g, "-").slice(0, 40);
 }
 
 function weeklyTargetBucket(value: unknown): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'unknown';
-  if (value <= 2) return '0-2';
-  if (value <= 4) return '3-4';
-  return '5+';
+	if (typeof value !== "number" || !Number.isFinite(value)) return "unknown";
+	if (value <= 2) return "0-2";
+	if (value <= 4) return "3-4";
+	return "5+";
 }
 
 function ageBucket(value: unknown): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'unknown';
-  if (value < 20) return 'u20';
-  if (value < 30) return '20s';
-  if (value < 40) return '30s';
-  if (value < 50) return '40s';
-  return '50+';
+	if (typeof value !== "number" || !Number.isFinite(value)) return "unknown";
+	if (value < 20) return "u20";
+	if (value < 30) return "20s";
+	if (value < 40) return "30s";
+	if (value < 50) return "40s";
+	return "50+";
 }
 
 function upcomingBucket(upcoming: Record<string, unknown> | null): string {
-  const events = upcoming?.events;
-  if (!Array.isArray(events)) return 'unknown';
-  if (events.length === 0) return '0';
-  if (events.length <= 3) return '1-3';
-  return '4+';
+	const events = upcoming?.events;
+	if (!Array.isArray(events)) return "unknown";
+	if (events.length === 0) return "0";
+	if (events.length <= 3) return "1-3";
+	return "4+";
 }
 
 /**
@@ -58,39 +58,41 @@ function upcomingBucket(upcoming: Record<string, unknown> | null): string {
  * demografía/plan como antes (peor pero honesto).
  */
 function tsbBucket(tsb: number | null | undefined): string {
-  if (typeof tsb !== 'number' || !Number.isFinite(tsb)) return 'unknown';
-  if (tsb < -20) return 'very_fatigued';
-  if (tsb < -5) return 'fatigued';
-  if (tsb <= 5) return 'neutral';
-  if (tsb <= 20) return 'fresh';
-  return 'very_fresh';
+	if (typeof tsb !== "number" || !Number.isFinite(tsb)) return "unknown";
+	if (tsb < -20) return "very_fatigued";
+	if (tsb < -5) return "fatigued";
+	if (tsb <= 5) return "neutral";
+	if (tsb <= 20) return "fresh";
+	return "very_fresh";
 }
 
 interface MainSportFields {
-  sport: string;
-  level: string;
-  goal: string;
-  weekly: string;
+	sport: string;
+	level: string;
+	goal: string;
+	weekly: string;
 }
 
-function mainSportFields(profile: Record<string, unknown> | null): MainSportFields {
-  const sports = profile?.sports;
-  const list = Array.isArray(sports) ? sports : [];
-  const main =
-    list.find((s) => (s as { main?: boolean }).main === true) ??
-    (list[0] as Record<string, unknown> | undefined);
-  const entry = (main ?? {}) as Record<string, unknown>;
-  return {
-    sport: textBucket(entry.sport),
-    level: textBucket(entry.level),
-    goal: textBucket(entry.goal),
-    weekly: weeklyTargetBucket(entry.weekly_sessions_target),
-  };
+function mainSportFields(
+	profile: Record<string, unknown> | null,
+): MainSportFields {
+	const sports = profile?.sports;
+	const list = Array.isArray(sports) ? sports : [];
+	const main =
+		list.find((s) => (s as { main?: boolean }).main === true) ??
+		(list[0] as Record<string, unknown> | undefined);
+	const entry = (main ?? {}) as Record<string, unknown>;
+	return {
+		sport: textBucket(entry.sport),
+		level: textBucket(entry.level),
+		goal: textBucket(entry.goal),
+		weekly: weeklyTargetBucket(entry.weekly_sessions_target),
+	};
 }
 
 /** Deporte principal del snapshot ('unknown' si el proxy no trajo perfil). */
 export function dailyMainSport(athlete: DailyAthleteSnapshot): string {
-  return mainSportFields(athlete.profile).sport;
+	return mainSportFields(athlete.profile).sport;
 }
 
 /**
@@ -99,9 +101,9 @@ export function dailyMainSport(athlete: DailyAthleteSnapshot): string {
  * entrenamiento equivalente = candidatos a compartir recomendación comunitaria.
  */
 export function dailyContextSignature(athlete: DailyAthleteSnapshot): string {
-  const { sport, level, goal, weekly } = mainSportFields(athlete.profile);
-  const age = ageBucket(athlete.profile?.age);
-  const upcoming = upcomingBucket(athlete.upcoming);
-  const tsb = tsbBucket(athlete.load?.tsb);
-  return `${SIGNATURE_VERSION}|sport:${sport}|level:${level}|goal:${goal}|weekly:${weekly}|age:${age}|upcoming:${upcoming}|tsb:${tsb}`;
+	const { sport, level, goal, weekly } = mainSportFields(athlete.profile);
+	const age = ageBucket(athlete.profile?.age);
+	const upcoming = upcomingBucket(athlete.upcoming);
+	const tsb = tsbBucket(athlete.load?.tsb);
+	return `${SIGNATURE_VERSION}|sport:${sport}|level:${level}|goal:${goal}|weekly:${weekly}|age:${age}|upcoming:${upcoming}|tsb:${tsb}`;
 }

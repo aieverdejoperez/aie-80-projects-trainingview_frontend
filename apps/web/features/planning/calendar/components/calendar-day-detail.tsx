@@ -284,9 +284,9 @@ export function SessionRow({
 	session: CalendarDaySessionVM;
 	onOpen: (sessionId: string) => void;
 }) {
-	const isCompleted = session.status === "completed";
+	const isCompleted = session.status === "finished";
 	const isPlayable = session.isPlayable;
-	const isDraft = session.status === "draft";
+	const isDraft = session.status === "planned";
 	// El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
 	// backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
 	// que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de

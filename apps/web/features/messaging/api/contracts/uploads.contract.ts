@@ -39,42 +39,42 @@
 //
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 /**
  * Qué resultó ser el fichero, decidido por el servidor. Mismo vocabulario que
  * `SendAttachmentSchema.kind`: lo que sube por aquí es exactamente lo que luego se
  * adjunta a un mensaje.
  */
-export const UploadKindSchema = z.enum(['image', 'file', 'voice']);
+export const UploadKindSchema = z.enum(["image", "file", "voice"]);
 export type UploadKind = z.infer<typeof UploadKindSchema>;
 
 export const UploadedAttachmentSchema = z
-  .object({
-    /** Identidad del binario ya subido. Es lo que viaja en `SendAttachment.uploadId`. */
-    uploadId: z.string().min(1),
-    /**
-     * URL de descarga o visualización.
-     *
-     * `.nullable()` porque hay un estado legítimo en el que no la hay: si el almacén sirve
-     * los ficheros por enlace firmado y de vida corta, el servidor puede preferir no
-     * emitirlo hasta que alguien lo pida. Cuando llega `null`, la burbuja se pinta con el
-     * nombre y el peso, que es lo que hoy ya sabe hacer.
-     */
-    url: z.string().nullable(),
-    name: z.string().min(1),
-    /** Ya formateado por el servidor ("PDF · 1,2 MB"): ver la nota de arriba. */
-    metaLabel: z.string(),
-    kind: UploadKindSchema,
-    /** Bytes reales del fichero recibido, para poder contrastar con lo que se envió. */
-    sizeBytes: z.number().int().nonnegative(),
-    /** Ratio ancho/alto. SÓLO en `image`; ausente en el resto. */
-    aspect: z.number().positive().optional(),
-    /** Duración en segundos. SÓLO en `voice`; ausente en el resto. */
-    durationSec: z.number().int().positive().optional(),
-  })
-  .strict();
+	.object({
+		/** Identidad del binario ya subido. Es lo que viaja en `SendAttachment.uploadId`. */
+		uploadId: z.string().min(1),
+		/**
+		 * URL de descarga o visualización.
+		 *
+		 * `.nullable()` porque hay un estado legítimo en el que no la hay: si el almacén sirve
+		 * los ficheros por enlace firmado y de vida corta, el servidor puede preferir no
+		 * emitirlo hasta que alguien lo pida. Cuando llega `null`, la burbuja se pinta con el
+		 * nombre y el peso, que es lo que hoy ya sabe hacer.
+		 */
+		url: z.string().nullable(),
+		name: z.string().min(1),
+		/** Ya formateado por el servidor ("PDF · 1,2 MB"): ver la nota de arriba. */
+		metaLabel: z.string(),
+		kind: UploadKindSchema,
+		/** Bytes reales del fichero recibido, para poder contrastar con lo que se envió. */
+		sizeBytes: z.number().int().nonnegative(),
+		/** Ratio ancho/alto. SÓLO en `image`; ausente en el resto. */
+		aspect: z.number().positive().optional(),
+		/** Duración en segundos. SÓLO en `voice`; ausente en el resto. */
+		durationSec: z.number().int().positive().optional(),
+	})
+	.strict();
 export type UploadedAttachment = z.infer<typeof UploadedAttachmentSchema>;
 
 /**
@@ -87,9 +87,13 @@ export type UploadedAttachment = z.infer<typeof UploadedAttachmentSchema>;
  * application/json` y el multipart no se podría separar. Con `body: FormData` el navegador
  * escribe la cabecera CON su `boundary`, que es la única forma correcta.
  */
-export async function uploadMessagingAttachment(file: File): Promise<UploadedAttachment> {
-  const form = new FormData();
-  form.append('file', file);
-  const response = await apiClient.post('messaging/uploads', { body: form }).json();
-  return UploadedAttachmentSchema.parse(response);
+export async function uploadMessagingAttachment(
+	file: File,
+): Promise<UploadedAttachment> {
+	const form = new FormData();
+	form.append("file", file);
+	const response = await apiClient
+		.post("messaging/uploads", { body: form })
+		.json();
+	return UploadedAttachmentSchema.parse(response);
 }

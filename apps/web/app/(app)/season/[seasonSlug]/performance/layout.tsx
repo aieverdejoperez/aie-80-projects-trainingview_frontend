@@ -1,25 +1,27 @@
-import { AutoSkeleton } from '@/shared/ui';
-import dynamic from 'next/dynamic';
+import { AutoSkeleton } from "@/shared/ui";
+import dynamic from "next/dynamic";
 
 // El layout monta PerformanceContainer, que incluye las TabsBar y cachea usePerformanceQuery
 const PerformanceContainer = dynamic(
-  () =>
-    import('@/features/performance').then((m) => ({
-      default: m.PerformanceContainer,
-    })),
-  {
-    loading: () => <AutoSkeleton variant="card" lines={6} className="min-h-[60vh]" />,
-  },
+	() =>
+		import("@/features/performance").then((m) => ({
+			default: m.PerformanceContainer,
+		})),
+	{
+		loading: () => (
+			<AutoSkeleton variant="card" lines={6} className="min-h-[60vh]" />
+		),
+	},
 );
 
 export const metadata = {
-  title: 'Performance · TrainingView',
+	title: "Performance · TrainingView",
 };
 
 export default function PerformanceLayout({
-  children,
+	children,
 }: {
-  children: React.ReactNode;
+	children: React.ReactNode;
 }) {
-  return <PerformanceContainer>{children}</PerformanceContainer>;
+	return <PerformanceContainer>{children}</PerformanceContainer>;
 }

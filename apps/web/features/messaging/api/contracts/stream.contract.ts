@@ -30,51 +30,51 @@
 // El backend manda un comentario de heartbeat (`: ping\n\n`) cada ~15 s para que los
 // proxies no maten la conexión por inactividad.
 
-import { getAccessToken } from '@/lib/auth/session';
-import { z } from 'zod';
+import { getAccessToken } from "@/lib/auth/session";
+import { z } from "zod";
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { MessageSchema } from './messages.contract';
-import { ThreadSchema } from './threads.contract';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { MessageSchema } from "./messages.contract";
+import { ThreadSchema } from "./threads.contract";
 
 const isoDateTime = z.string().datetime({ offset: true });
 
 /** Mensaje nuevo en un hilo (mío desde otro dispositivo, o del otro). */
 export const MessageCreatedEventSchema = z
-  .object({
-    type: z.literal('message.created'),
-    threadId: z.string().min(1),
-    message: MessageSchema,
-  })
-  .strict();
+	.object({
+		type: z.literal("message.created"),
+		threadId: z.string().min(1),
+		message: MessageSchema,
+	})
+	.strict();
 
 /**
  * El otro leyó mis mensajes. Llega la lista de ids afectados y el instante, para
  * marcar el recibo sin refetch del hilo.
  */
 export const MessageReadEventSchema = z
-  .object({
-    type: z.literal('message.read'),
-    threadId: z.string().min(1),
-    messageIds: z.array(z.string().min(1)),
-    readAtUtc: isoDateTime,
-  })
-  .strict();
+	.object({
+		type: z.literal("message.read"),
+		threadId: z.string().min(1),
+		messageIds: z.array(z.string().min(1)),
+		readAtUtc: isoDateTime,
+	})
+	.strict();
 
 /**
  * "Ana está escribiendo…". Efímero: el cliente lo borra solo al llegar `expiresAtUtc`
  * (no hace falta un evento de "ha dejado de escribir", que es justo el que se pierde).
  */
 export const ThreadTypingEventSchema = z
-  .object({
-    type: z.literal('thread.typing'),
-    threadId: z.string().min(1),
-    actorId: z.string().min(1),
-    /** Ya formateado por el servidor: "Ana está escribiendo…". */
-    label: z.string().min(1),
-    expiresAtUtc: isoDateTime,
-  })
-  .strict();
+	.object({
+		type: z.literal("thread.typing"),
+		threadId: z.string().min(1),
+		actorId: z.string().min(1),
+		/** Ya formateado por el servidor: "Ana está escribiendo…". */
+		label: z.string().min(1),
+		expiresAtUtc: isoDateTime,
+	})
+	.strict();
 
 /**
  * La fila del hilo cambió (último mensaje, no leídos, silenciado, presencia). Manda
@@ -82,17 +82,17 @@ export const ThreadTypingEventSchema = z
  * reglas de merge y se desincroniza a la primera.
  */
 export const ThreadUpdatedEventSchema = z
-  .object({
-    type: z.literal('thread.updated'),
-    thread: ThreadSchema,
-  })
-  .strict();
+	.object({
+		type: z.literal("thread.updated"),
+		thread: ThreadSchema,
+	})
+	.strict();
 
-export const StreamEventSchema = z.discriminatedUnion('type', [
-  MessageCreatedEventSchema,
-  MessageReadEventSchema,
-  ThreadTypingEventSchema,
-  ThreadUpdatedEventSchema,
+export const StreamEventSchema = z.discriminatedUnion("type", [
+	MessageCreatedEventSchema,
+	MessageReadEventSchema,
+	ThreadTypingEventSchema,
+	ThreadUpdatedEventSchema,
 ]);
 export type StreamEvent = z.infer<typeof StreamEventSchema>;
 export type MessageCreatedEvent = z.infer<typeof MessageCreatedEventSchema>;
@@ -105,13 +105,13 @@ export type ThreadUpdatedEvent = z.infer<typeof ThreadUpdatedEventSchema>;
  * solo consigue un EventSource reintentando contra un 404 para siempre.
  */
 export function isMessagingStreamEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_MESSAGING_STREAM === 'true';
+	return process.env.NEXT_PUBLIC_MESSAGING_STREAM === "true";
 }
 
 export interface MessagingStreamHandlers {
-  onEvent: (event: StreamEvent) => void;
-  /** Cambio de estado de la conexión, para poder pintar "reconectando…" si se quiere. */
-  onStatus?: (status: 'open' | 'closed') => void;
+	onEvent: (event: StreamEvent) => void;
+	/** Cambio de estado de la conexión, para poder pintar "reconectando…" si se quiere. */
+	onStatus?: (status: "open" | "closed") => void;
 }
 
 /** Backoff de reconexión: 1s, 2s, 4s… con techo de 30s. */
@@ -130,63 +130,71 @@ const RECONNECT_MAX_MS = 30000;
  * Aquí va (b) porque es lo que encaja con el almacenamiento de sesión actual; si
  * backend prefiere (a), se borra el parámetro y no cambia nada más.
  */
-export function subscribeToMessagingStream(handlers: MessagingStreamHandlers): () => void {
-  if (typeof window === 'undefined' || typeof EventSource === 'undefined') {
-    return () => {};
-  }
+export function subscribeToMessagingStream(
+	handlers: MessagingStreamHandlers,
+): () => void {
+	if (typeof window === "undefined" || typeof EventSource === "undefined") {
+		return () => {};
+	}
 
-  let source: EventSource | null = null;
-  let retries = 0;
-  let reconnectTimer: number | null = null;
-  let closed = false;
+	let source: EventSource | null = null;
+	let retries = 0;
+	let reconnectTimer: number | null = null;
+	let closed = false;
 
-  const open = () => {
-    if (closed) return;
+	const open = () => {
+		if (closed) return;
 
-    const token = getAccessToken();
-    const url = new URL(`${getApiBaseUrl()}/messaging/stream`, window.location.origin);
-    if (token) url.searchParams.set('access_token', token);
+		const token = getAccessToken();
+		const url = new URL(
+			`${getApiBaseUrl()}/messaging/stream`,
+			window.location.origin,
+		);
+		if (token) url.searchParams.set("access_token", token);
 
-    source = new EventSource(url.toString(), { withCredentials: true });
+		source = new EventSource(url.toString(), { withCredentials: true });
 
-    source.onopen = () => {
-      retries = 0;
-      handlers.onStatus?.('open');
-    };
+		source.onopen = () => {
+			retries = 0;
+			handlers.onStatus?.("open");
+		};
 
-    source.onmessage = (event) => {
-      // Un evento con forma inesperada no puede tumbar el canal: se descarta y el
-      // resto sigue llegando. El parse estricto ya avisa en desarrollo.
-      const parsed = StreamEventSchema.safeParse(safeJson(event.data));
-      if (parsed.success) handlers.onEvent(parsed.data);
-    };
+		source.onmessage = (event) => {
+			// Un evento con forma inesperada no puede tumbar el canal: se descarta y el
+			// resto sigue llegando. El parse estricto ya avisa en desarrollo.
+			const parsed = StreamEventSchema.safeParse(safeJson(event.data));
+			if (parsed.success) handlers.onEvent(parsed.data);
+		};
 
-    source.onerror = () => {
-      source?.close();
-      source = null;
-      handlers.onStatus?.('closed');
-      if (closed) return;
-      const delay = Math.min(RECONNECT_BASE_MS * 2 ** retries, RECONNECT_MAX_MS);
-      retries += 1;
-      reconnectTimer = window.setTimeout(open, delay);
-    };
-  };
+		source.onerror = () => {
+			source?.close();
+			source = null;
+			handlers.onStatus?.("closed");
+			if (closed) return;
+			const delay = Math.min(
+				RECONNECT_BASE_MS * 2 ** retries,
+				RECONNECT_MAX_MS,
+			);
+			retries += 1;
+			reconnectTimer = window.setTimeout(open, delay);
+		};
+	};
 
-  open();
+	open();
 
-  return () => {
-    closed = true;
-    if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
-    source?.close();
-    source = null;
-  };
+	return () => {
+		closed = true;
+		if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+		source?.close();
+		source = null;
+	};
 }
 
 function safeJson(raw: unknown): unknown {
-  if (typeof raw !== 'string') return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+	if (typeof raw !== "string") return null;
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return null;
+	}
 }

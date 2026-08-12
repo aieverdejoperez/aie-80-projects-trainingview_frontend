@@ -1,46 +1,46 @@
 {
-  "devices": [
-    {
-      "id": "dev-garmin-fenix7",
-      "name": "Garmin Fenix 7",
-      "type": "watch",
-      "brand": "Garmin",
-      "connected": true,
-      "batteryPct": 82,
-      "lastSyncUtc": "2026-06-06T06:45:00+00:00"
-    },
-    {
-      "id": "dev-polar-h10",
-      "name": "Polar H10",
-      "type": "hr_strap",
-      "brand": "Polar",
-      "connected": true,
-      "batteryPct": 60,
-      "lastSyncUtc": "2026-06-06T06:44:30+00:00"
-    },
-    {
-      "id": "dev-favero-assioma",
-      "name": "Favero Assioma Duo",
-      "type": "power_meter",
-      "brand": "Favero",
-      "connected": false,
-      "batteryPct": 45
-    },
-    {
-      "id": "dev-wahoo-kickr",
-      "name": "Wahoo KICKR",
-      "type": "trainer",
-      "brand": "Wahoo",
-      "connected": false
-    },
-    {
-      "id": "dev-wahoo-elemnt-bolt",
-      "name": "Wahoo ELEMNT BOLT",
-      "type": "bike_computer",
-      "brand": "Wahoo",
-      "connected": true,
-      "batteryPct": 73,
-      "lastSyncUtc": "2026-06-05T18:10:00+00:00"
-    }
-  ]
+	"devices": [
+		{
+			"id": "dev-garmin-fenix7",
+			"name": "Garmin Fenix 7",
+			"type": "watch",
+			"brand": "Garmin",
+			"connected": true,
+			"batteryPct": 82,
+			"lastSyncUtc": "2026-06-06T06:45:00+00:00"
+		},
+		{
+			"id": "dev-polar-h10",
+			"name": "Polar H10",
+			"type": "hr_strap",
+			"brand": "Polar",
+			"connected": true,
+			"batteryPct": 60,
+			"lastSyncUtc": "2026-06-06T06:44:30+00:00"
+		},
+		{
+			"id": "dev-favero-assioma",
+			"name": "Favero Assioma Duo",
+			"type": "power_meter",
+			"brand": "Favero",
+			"connected": false,
+			"batteryPct": 45
+		},
+		{
+			"id": "dev-wahoo-kickr",
+			"name": "Wahoo KICKR",
+			"type": "trainer",
+			"brand": "Wahoo",
+			"connected": false
+		},
+		{
+			"id": "dev-wahoo-elemnt-bolt",
+			"name": "Wahoo ELEMNT BOLT",
+			"type": "bike_computer",
+			"brand": "Wahoo",
+			"connected": true,
+			"batteryPct": 73,
+			"lastSyncUtc": "2026-06-05T18:10:00+00:00"
+		}
+	]
 }

@@ -37,11 +37,11 @@
 //     dijera qué se estaba concediendo. Una invitación que no dice qué te da (o qué le das)
 //     no se puede aceptar de forma informada, y eso es el 100% de lo que esta pantalla hace.
 
-import { apiClient } from '@/lib/api/client';
-import { PersonRefSchema } from '@/shared/people';
-import { ProfessionalKindSchema } from '@/shared/people';
-import { AccessScopeSchema, RelationTargetSchema } from '@/shared/permissions';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { PersonRefSchema } from "@/shared/people";
+import { ProfessionalKindSchema } from "@/shared/people";
+import { AccessScopeSchema, RelationTargetSchema } from "@/shared/permissions";
+import { z } from "zod";
 
 const IsoDateTime = z.string().datetime({ offset: true });
 
@@ -52,14 +52,14 @@ const IsoDateTime = z.string().datetime({ offset: true });
  * `scopeDirection`), así que un `kind` desconocido no se puede pintar sin mentir.
  */
 export const InvitationKindSchema = z.enum([
-  /** Alguien me invita a entrenarle (desde su Personal). Yo recibo acceso a lo suyo. */
-  'coach_invitation',
-  /** Un coach me invita a su roster (desde Atletas). Yo cedo acceso a lo mío. */
-  'athlete_invitation',
-  /** Me invitan al equipo técnico de una temporada (desde Teams). Yo recibo. */
-  'team_invitation',
-  /** Me invitan a un grupo. Yo cedo mi cumplimiento a quien lo lleva. */
-  'group_invitation',
+	/** Alguien me invita a entrenarle (desde su Personal). Yo recibo acceso a lo suyo. */
+	"coach_invitation",
+	/** Un coach me invita a su roster (desde Atletas). Yo cedo acceso a lo mío. */
+	"athlete_invitation",
+	/** Me invitan al equipo técnico de una temporada (desde Teams). Yo recibo. */
+	"team_invitation",
+	/** Me invitan a un grupo. Yo cedo mi cumplimiento a quien lo lleva. */
+	"group_invitation",
 ]);
 export type InvitationKind = z.infer<typeof InvitationKindSchema>;
 
@@ -75,55 +75,59 @@ export type InvitationKind = z.infer<typeof InvitationKindSchema>;
  * dos veces y una de las dos se quedaría atrás— sino que sale de aquí, del mismo sitio
  * donde está declarado el `kind`.
  */
-export type ScopeDirection = 'incoming' | 'outgoing';
+export type ScopeDirection = "incoming" | "outgoing";
 
 export function scopeDirection(kind: InvitationKind): ScopeDirection {
-  return kind === 'coach_invitation' || kind === 'team_invitation' ? 'incoming' : 'outgoing';
+	return kind === "coach_invitation" || kind === "team_invitation"
+		? "incoming"
+		: "outgoing";
 }
 
 // ─── La invitación ───────────────────────────────────────────────────
 export const ReceivedInvitationSchema = z
-  .object({
-    id: z.string().min(1),
-    kind: InvitationKindSchema,
-    /** QUIÉN invita. Hoy este dato no viaja nunca en ningún contrato del producto. */
-    from: PersonRefSchema,
-    /** A QUÉ: todo, una temporada concreta o un grupo. Nunca implícito. */
-    target: RelationTargetSchema,
-    /** QUÉ se concede. Ver `scopeDirection` para saber en qué sentido. */
-    scopes: z.array(AccessScopeSchema),
-    /**
-     * QUÉ PAPEL me proponen, del vocabulario cerrado de `shared/people`. `null` cuando
-     * quien invita no lo declaró — que hoy es siempre, porque ningún formulario lo pide en
-     * la mitad de los flujos. Enseñarlo como «sin papel» es más honesto que inventarlo.
-     */
-    proposedRole: ProfessionalKindSchema.nullable(),
-    /** La nota de quien invita. Es lo que más se lee antes de decidir. */
-    message: z.string().nullable(),
-    createdAtUtc: IsoDateTime,
-    /**
-     * `null` = no caduca, y la pantalla lo dice con esas palabras.
-     *
-     * `.nullable()` y NUNCA `.optional()`: una invitación sin fecha de caducidad no se
-     * puede gestionar —no sabes si sigue sirviendo— y un campo ausente y un campo nulo se
-     * acaban tratando distinto en dos sitios.
-     */
-    expiresAtUtc: IsoDateTime.nullable(),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		kind: InvitationKindSchema,
+		/** QUIÉN invita. Hoy este dato no viaja nunca en ningún contrato del producto. */
+		from: PersonRefSchema,
+		/** A QUÉ: todo, una temporada concreta o un grupo. Nunca implícito. */
+		target: RelationTargetSchema,
+		/** QUÉ se concede. Ver `scopeDirection` para saber en qué sentido. */
+		scopes: z.array(AccessScopeSchema),
+		/**
+		 * QUÉ PAPEL me proponen, del vocabulario cerrado de `shared/people`. `null` cuando
+		 * quien invita no lo declaró — que hoy es siempre, porque ningún formulario lo pide en
+		 * la mitad de los flujos. Enseñarlo como «sin papel» es más honesto que inventarlo.
+		 */
+		proposedRole: ProfessionalKindSchema.nullable(),
+		/** La nota de quien invita. Es lo que más se lee antes de decidir. */
+		message: z.string().nullable(),
+		createdAtUtc: IsoDateTime,
+		/**
+		 * `null` = no caduca, y la pantalla lo dice con esas palabras.
+		 *
+		 * `.nullable()` y NUNCA `.optional()`: una invitación sin fecha de caducidad no se
+		 * puede gestionar —no sabes si sigue sirviendo— y un campo ausente y un campo nulo se
+		 * acaban tratando distinto en dos sitios.
+		 */
+		expiresAtUtc: IsoDateTime.nullable(),
+	})
+	.strict();
 export type ReceivedInvitation = z.infer<typeof ReceivedInvitationSchema>;
 
 export const ReceivedInvitationsResponseSchema = z
-  .object({
-    invitations: z.array(ReceivedInvitationSchema),
-  })
-  .strict();
-export type ReceivedInvitationsResponse = z.infer<typeof ReceivedInvitationsResponseSchema>;
+	.object({
+		invitations: z.array(ReceivedInvitationSchema),
+	})
+	.strict();
+export type ReceivedInvitationsResponse = z.infer<
+	typeof ReceivedInvitationsResponseSchema
+>;
 
 /** GET invitations/received → todo lo que me han mandado, venga de donde venga. */
 export async function getReceivedInvitations(): Promise<ReceivedInvitationsResponse> {
-  const response = await apiClient.get('invitations/received').json();
-  return ReceivedInvitationsResponseSchema.parse(response);
+	const response = await apiClient.get("invitations/received").json();
+	return ReceivedInvitationsResponseSchema.parse(response);
 }
 
 // ─── La concesión que nace al aceptar ────────────────────────────────
@@ -142,62 +146,64 @@ export async function getReceivedInvitations(): Promise<ReceivedInvitationsRespo
  * de conceder no existía en ningún sitio consultable.
  */
 export const InvitationGrantSchema = z
-  .object({
-    id: z.string().min(1),
-    /** DE QUIÉN son los datos. */
-    subjectId: z.string().min(1),
-    subjectName: z.string().min(1),
-    /** A QUIÉN se le conceden. */
-    granteeId: z.string().min(1),
-    granteeName: z.string().min(1),
-    granteeRole: z.enum(['coach', 'assistant_coach', 'staff', 'group_owner']),
-    scopes: z.array(AccessScopeSchema),
-    origin: z.enum(['invitation', 'request', 'group', 'team']),
-    /** Id de la invitación que la originó: sin él, revocar no sabe qué está matando. */
-    originRef: z.string().min(1).nullable(),
-    grantedAtUtc: IsoDateTime,
-    expiresAtUtc: IsoDateTime.nullable(),
-    revokedAtUtc: IsoDateTime.nullable(),
-    lastAccessAtUtc: IsoDateTime.nullable(),
-    status: z.enum(['active', 'expired', 'revoked']),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		/** DE QUIÉN son los datos. */
+		subjectId: z.string().min(1),
+		subjectName: z.string().min(1),
+		/** A QUIÉN se le conceden. */
+		granteeId: z.string().min(1),
+		granteeName: z.string().min(1),
+		granteeRole: z.enum(["coach", "assistant_coach", "staff", "group_owner"]),
+		scopes: z.array(AccessScopeSchema),
+		origin: z.enum(["invitation", "request", "group", "team"]),
+		/** Id de la invitación que la originó: sin él, revocar no sabe qué está matando. */
+		originRef: z.string().min(1).nullable(),
+		grantedAtUtc: IsoDateTime,
+		expiresAtUtc: IsoDateTime.nullable(),
+		revokedAtUtc: IsoDateTime.nullable(),
+		lastAccessAtUtc: IsoDateTime.nullable(),
+		status: z.enum(["active", "expired", "revoked"]),
+	})
+	.strict();
 export type InvitationGrant = z.infer<typeof InvitationGrantSchema>;
 
-export const InvitationDecisionSchema = z.enum(['accept', 'reject']);
+export const InvitationDecisionSchema = z.enum(["accept", "reject"]);
 export type InvitationDecision = z.infer<typeof InvitationDecisionSchema>;
 
 export const InvitationDecisionResultSchema = z
-  .object({
-    id: z.string().min(1),
-    status: z.enum(['accepted', 'rejected', 'expired']),
-    /** La concesión creada al aceptar. `null` al rechazar. ESTO es lo que hoy no pasa. */
-    grant: InvitationGrantSchema.nullable(),
-    /** Id de la relación creada (`Coach.id` o `TeamMember.id`), para poder navegar a ella. */
-    relationId: z.string().min(1).nullable(),
-    /**
-     * ADÓNDE llevar al usuario después.
-     *
-     * Sin esto, aceptar deja a la gente exactamente donde estaba —o en una lista vacía— y
-     * la pregunta «vale, ¿y ahora dónde veo esto?» se queda sin respuesta. El servidor lo
-     * decide porque es el único que sabe qué se acaba de crear; el cliente sólo navega.
-     */
-    landingHref: z.string().min(1).nullable(),
-  })
-  .strict();
-export type InvitationDecisionResult = z.infer<typeof InvitationDecisionResultSchema>;
+	.object({
+		id: z.string().min(1),
+		status: z.enum(["accepted", "rejected", "expired"]),
+		/** La concesión creada al aceptar. `null` al rechazar. ESTO es lo que hoy no pasa. */
+		grant: InvitationGrantSchema.nullable(),
+		/** Id de la relación creada (`Coach.id` o `TeamMember.id`), para poder navegar a ella. */
+		relationId: z.string().min(1).nullable(),
+		/**
+		 * ADÓNDE llevar al usuario después.
+		 *
+		 * Sin esto, aceptar deja a la gente exactamente donde estaba —o en una lista vacía— y
+		 * la pregunta «vale, ¿y ahora dónde veo esto?» se queda sin respuesta. El servidor lo
+		 * decide porque es el único que sabe qué se acaba de crear; el cliente sólo navega.
+		 */
+		landingHref: z.string().min(1).nullable(),
+	})
+	.strict();
+export type InvitationDecisionResult = z.infer<
+	typeof InvitationDecisionResultSchema
+>;
 
 /** POST invitations/{id}/decision → aceptar o rechazar desde la bandeja (con sesión). */
 export async function decideInvitation(
-  invitationId: string,
-  decision: InvitationDecision,
+	invitationId: string,
+	decision: InvitationDecision,
 ): Promise<InvitationDecisionResult> {
-  const response = await apiClient
-    .post(`invitations/${invitationId}/decision`, {
-      json: { decision: InvitationDecisionSchema.parse(decision) },
-    })
-    .json();
-  return InvitationDecisionResultSchema.parse(response);
+	const response = await apiClient
+		.post(`invitations/${invitationId}/decision`, {
+			json: { decision: InvitationDecisionSchema.parse(decision) },
+		})
+		.json();
+	return InvitationDecisionResultSchema.parse(response);
 }
 
 // ─── El enlace del correo ────────────────────────────────────────────
@@ -212,13 +218,19 @@ export async function decideInvitation(
  * distintos en pantalla porque son dos situaciones distintas: en la segunda tiene sentido
  * pedir que te reenvíen la invitación.
  */
-export async function getInvitationByToken(token: string): Promise<ReceivedInvitation> {
-  const response = await apiClient.get(`invitations/by-token/${token}`).json();
-  return ReceivedInvitationSchema.parse(response);
+export async function getInvitationByToken(
+	token: string,
+): Promise<ReceivedInvitation> {
+	const response = await apiClient.get(`invitations/by-token/${token}`).json();
+	return ReceivedInvitationSchema.parse(response);
 }
 
 /** POST invitations/by-token/{token}/accept → aceptar desde el enlace del correo. */
-export async function acceptInvitationByToken(token: string): Promise<InvitationDecisionResult> {
-  const response = await apiClient.post(`invitations/by-token/${token}/accept`).json();
-  return InvitationDecisionResultSchema.parse(response);
+export async function acceptInvitationByToken(
+	token: string,
+): Promise<InvitationDecisionResult> {
+	const response = await apiClient
+		.post(`invitations/by-token/${token}/accept`)
+		.json();
+	return InvitationDecisionResultSchema.parse(response);
 }

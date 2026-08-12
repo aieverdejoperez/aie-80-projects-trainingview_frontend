@@ -1,1 +1,1 @@
-export * from './training-resource.queries';
+export * from "./training-resource.queries";

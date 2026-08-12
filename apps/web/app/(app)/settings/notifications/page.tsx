@@ -1,9 +1,9 @@
-import { NotificationsContainer } from '@/features/account';
+import { NotificationsContainer } from "@/features/account";
 
 export const metadata = {
-  title: 'Notificaciones · TrainingView',
+	title: "Notificaciones · TrainingView",
 };
 
 export default function Page() {
-  return <NotificationsContainer />;
+	return <NotificationsContainer />;
 }

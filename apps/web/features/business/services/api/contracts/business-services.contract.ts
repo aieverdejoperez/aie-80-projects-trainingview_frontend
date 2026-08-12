@@ -56,75 +56,85 @@
 // ⚠️ SHAPE PRELIMINAR — validar con diseño (Laurent) antes de cerrar el contrato.
 // Casing camelCase end-to-end. Precio en céntimos (entero) + currency ISO-4217.
 
-import { apiClient } from '@/lib/api/client';
-import { HTTPError } from 'ky';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { HTTPError } from "ky";
+import { z } from "zod";
 
 /** Periodo de facturación del servicio. */
-export const BillingPeriodSchema = z.enum(['one_time', 'monthly', 'quarterly', 'yearly']);
+export const BillingPeriodSchema = z.enum([
+	"one_time",
+	"monthly",
+	"quarterly",
+	"yearly",
+]);
 export type BillingPeriod = z.infer<typeof BillingPeriodSchema>;
 
 /** Servicio ofertado por el coach. */
 export const BusinessServiceSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    description: z.string(),
-    /** Precio en céntimos (entero). */
-    priceCents: z.number().int().min(0),
-    /** Moneda ISO-4217 (p.ej. "EUR"). */
-    currency: z.string().length(3),
-    billingPeriod: BillingPeriodSchema,
-    /**
-     * Si el servicio está PUBLICADO (visible y contratable).
-     *
-     * `false` NO significa «apagado»: significa ARCHIVADO. Quien ya lo tiene contratado
-     * sigue pagándolo y sigue contando en el MRR; lo único que se corta es la entrada de
-     * gente nueva. Es la alternativa honesta a borrar un servicio con clientes dentro.
-     */
-    active: z.boolean(),
-    /**
-     * Plazas máximas del servicio, o `null` si no tiene tope.
-     *
-     * Un coach no vende software: vende sus horas. «Coaching premium» con seguimiento
-     * diario no admite cincuenta personas, y el sitio donde eso se decide es el catálogo
-     * —no la cabeza del coach. Con `liveSubscriptions` al lado, la pantalla puede decir
-     * «8 de 10» y avisar antes de vender la plaza once.
-     */
-    capacity: z.number().int().min(1).nullable(),
-    /**
-     * Suscripciones VIVAS (activas o impagadas) que cuelgan de este servicio.
-     *
-     * DERIVADO y de sólo lectura: no se envía nunca en un POST/PATCH. Vive en el shape del
-     * servicio —y no en una llamada aparte— porque es el dato que decide si las acciones
-     * destructivas del catálogo son siquiera ofrecibles: sin él, la pantalla enseñaría
-     * «Eliminar» en un servicio con once personas pagándolo y el 409 llegaría después del
-     * clic, que es tarde para una decisión de este tipo.
-     */
-    liveSubscriptions: z.number().int().min(0),
-  })
-  .strict()
-  .superRefine((service, ctx) => {
-    // Vender más plazas de las que existen no es un caso límite: es el estado en el que el
-    // catálogo deja de describir la realidad. Si el backend lo permite, que al menos no
-    // pase silenciosamente por el contrato.
-    if (service.capacity !== null && service.liveSubscriptions > service.capacity) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['liveSubscriptions'],
-        message: 'Hay más suscripciones vivas que plazas declaradas.',
-      });
-    }
-  });
+	.object({
+		id: z.string().min(1),
+		name: z.string().min(1),
+		description: z.string(),
+		/** Precio en céntimos (entero). */
+		priceCents: z.number().int().min(0),
+		/** Moneda ISO-4217 (p.ej. "EUR"). */
+		currency: z.string().length(3),
+		billingPeriod: BillingPeriodSchema,
+		/**
+		 * Si el servicio está PUBLICADO (visible y contratable).
+		 *
+		 * `false` NO significa «apagado»: significa ARCHIVADO. Quien ya lo tiene contratado
+		 * sigue pagándolo y sigue contando en el MRR; lo único que se corta es la entrada de
+		 * gente nueva. Es la alternativa honesta a borrar un servicio con clientes dentro.
+		 */
+		active: z.boolean(),
+		/**
+		 * Plazas máximas del servicio, o `null` si no tiene tope.
+		 *
+		 * Un coach no vende software: vende sus horas. «Coaching premium» con seguimiento
+		 * diario no admite cincuenta personas, y el sitio donde eso se decide es el catálogo
+		 * —no la cabeza del coach. Con `liveSubscriptions` al lado, la pantalla puede decir
+		 * «8 de 10» y avisar antes de vender la plaza once.
+		 */
+		capacity: z.number().int().min(1).nullable(),
+		/**
+		 * Suscripciones VIVAS (activas o impagadas) que cuelgan de este servicio.
+		 *
+		 * DERIVADO y de sólo lectura: no se envía nunca en un POST/PATCH. Vive en el shape del
+		 * servicio —y no en una llamada aparte— porque es el dato que decide si las acciones
+		 * destructivas del catálogo son siquiera ofrecibles: sin él, la pantalla enseñaría
+		 * «Eliminar» en un servicio con once personas pagándolo y el 409 llegaría después del
+		 * clic, que es tarde para una decisión de este tipo.
+		 */
+		liveSubscriptions: z.number().int().min(0),
+	})
+	.strict()
+	.superRefine((service, ctx) => {
+		// Vender más plazas de las que existen no es un caso límite: es el estado en el que el
+		// catálogo deja de describir la realidad. Si el backend lo permite, que al menos no
+		// pase silenciosamente por el contrato.
+		if (
+			service.capacity !== null &&
+			service.liveSubscriptions > service.capacity
+		) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				path: ["liveSubscriptions"],
+				message: "Hay más suscripciones vivas que plazas declaradas.",
+			});
+		}
+	});
 export type BusinessService = z.infer<typeof BusinessServiceSchema>;
 
 /** Respuesta del listado: { services: [...] }. */
 export const BusinessServicesResponseSchema = z
-  .object({
-    services: z.array(BusinessServiceSchema),
-  })
-  .strict();
-export type BusinessServicesResponse = z.infer<typeof BusinessServicesResponseSchema>;
+	.object({
+		services: z.array(BusinessServiceSchema),
+	})
+	.strict();
+export type BusinessServicesResponse = z.infer<
+	typeof BusinessServicesResponseSchema
+>;
 
 /**
  * Request de creación de servicio (sin id — lo asigna el backend).
@@ -133,17 +143,17 @@ export type BusinessServicesResponse = z.infer<typeof BusinessServicesResponseSc
  * dejar que el cliente lo mande abriría la puerta a inventar una cartera que no existe.
  */
 export const CreateServiceRequestSchema = z
-  .object({
-    name: z.string().min(1),
-    description: z.string(),
-    priceCents: z.number().int().min(0),
-    currency: z.string().length(3),
-    billingPeriod: BillingPeriodSchema,
-    active: z.boolean(),
-    /** Plazas máximas, o null si no tiene tope. */
-    capacity: z.number().int().min(1).nullable(),
-  })
-  .strict();
+	.object({
+		name: z.string().min(1),
+		description: z.string(),
+		priceCents: z.number().int().min(0),
+		currency: z.string().length(3),
+		billingPeriod: BillingPeriodSchema,
+		active: z.boolean(),
+		/** Plazas máximas, o null si no tiene tope. */
+		capacity: z.number().int().min(1).nullable(),
+	})
+	.strict();
 export type CreateServiceRequest = z.infer<typeof CreateServiceRequestSchema>;
 
 /**
@@ -158,23 +168,23 @@ export type CreateServiceRequest = z.infer<typeof CreateServiceRequestSchema>;
  * Se ignora si el PATCH no cambia `priceCents`.
  */
 export const UpdateServiceRequestSchema = z
-  .object({
-    name: z.string().min(1).optional(),
-    description: z.string().optional(),
-    priceCents: z.number().int().min(0).optional(),
-    currency: z.string().length(3).optional(),
-    billingPeriod: BillingPeriodSchema.optional(),
-    active: z.boolean().optional(),
-    capacity: z.number().int().min(1).nullable().optional(),
-    /**
-     * `false` (defecto) → el precio nuevo rige sólo para quien contrate a partir de ahora;
-     * los contratos vivos conservan el suyo (grandfathering).
-     * `true` → el backend reescribe además el precio pactado de las suscripciones vivas y
-     * notifica a esos clientes. Es una decisión del coach, jamás un efecto colateral.
-     */
-    applyPriceToExisting: z.boolean().optional(),
-  })
-  .strict();
+	.object({
+		name: z.string().min(1).optional(),
+		description: z.string().optional(),
+		priceCents: z.number().int().min(0).optional(),
+		currency: z.string().length(3).optional(),
+		billingPeriod: BillingPeriodSchema.optional(),
+		active: z.boolean().optional(),
+		capacity: z.number().int().min(1).nullable().optional(),
+		/**
+		 * `false` (defecto) → el precio nuevo rige sólo para quien contrate a partir de ahora;
+		 * los contratos vivos conservan el suyo (grandfathering).
+		 * `true` → el backend reescribe además el precio pactado de las suscripciones vivas y
+		 * notifica a esos clientes. Es una decisión del coach, jamás un efecto colateral.
+		 */
+		applyPriceToExisting: z.boolean().optional(),
+	})
+	.strict();
 export type UpdateServiceRequest = z.infer<typeof UpdateServiceRequestSchema>;
 
 /**
@@ -185,41 +195,43 @@ export type UpdateServiceRequest = z.infer<typeof UpdateServiceRequestSchema>;
  * hacer —archivar— en vez de un error sin salida.
  */
 export const ServiceDeleteConflictSchema = z
-  .object({
-    message: z.string(),
-    /** Suscripciones vivas (activas o impagadas) que seguirían cobrándose. */
-    liveSubscriptions: z.number().int().min(0),
-    /** Suscripciones de cualquier estado, incluidas las canceladas: el historial. */
-    totalSubscriptions: z.number().int().min(0),
-  })
-  .strict();
+	.object({
+		message: z.string(),
+		/** Suscripciones vivas (activas o impagadas) que seguirían cobrándose. */
+		liveSubscriptions: z.number().int().min(0),
+		/** Suscripciones de cualquier estado, incluidas las canceladas: el historial. */
+		totalSubscriptions: z.number().int().min(0),
+	})
+	.strict();
 export type ServiceDeleteConflict = z.infer<typeof ServiceDeleteConflictSchema>;
 
 /** GET business/services → catálogo de servicios del coach. */
 export async function getBusinessServices(): Promise<BusinessServicesResponse> {
-  const response = await apiClient.get('business/services').json();
-  return BusinessServicesResponseSchema.parse(response);
+	const response = await apiClient.get("business/services").json();
+	return BusinessServicesResponseSchema.parse(response);
 }
 
 /** POST business/services → crea un servicio y devuelve el creado. */
-export async function createBusinessService(body: CreateServiceRequest): Promise<BusinessService> {
-  const response = await apiClient
-    .post('business/services', { json: CreateServiceRequestSchema.parse(body) })
-    .json();
-  return BusinessServiceSchema.parse(response);
+export async function createBusinessService(
+	body: CreateServiceRequest,
+): Promise<BusinessService> {
+	const response = await apiClient
+		.post("business/services", { json: CreateServiceRequestSchema.parse(body) })
+		.json();
+	return BusinessServiceSchema.parse(response);
 }
 
 /** PATCH business/services/{id} → actualización parcial del servicio. */
 export async function updateBusinessService(
-  id: string,
-  body: UpdateServiceRequest,
+	id: string,
+	body: UpdateServiceRequest,
 ): Promise<BusinessService> {
-  const response = await apiClient
-    .patch(`business/services/${id}`, {
-      json: UpdateServiceRequestSchema.parse(body),
-    })
-    .json();
-  return BusinessServiceSchema.parse(response);
+	const response = await apiClient
+		.patch(`business/services/${id}`, {
+			json: UpdateServiceRequestSchema.parse(body),
+		})
+		.json();
+	return BusinessServiceSchema.parse(response);
 }
 
 /**
@@ -231,15 +243,15 @@ export async function updateBusinessService(
  * repetir la misma decisión en tres sitios.
  */
 export class ServiceHasSubscriptionsError extends Error {
-  readonly liveSubscriptions: number;
-  readonly totalSubscriptions: number;
+	readonly liveSubscriptions: number;
+	readonly totalSubscriptions: number;
 
-  constructor(detail: ServiceDeleteConflict) {
-    super(detail.message);
-    this.name = 'ServiceHasSubscriptionsError';
-    this.liveSubscriptions = detail.liveSubscriptions;
-    this.totalSubscriptions = detail.totalSubscriptions;
-  }
+	constructor(detail: ServiceDeleteConflict) {
+		super(detail.message);
+		this.name = "ServiceHasSubscriptionsError";
+		this.liveSubscriptions = detail.liveSubscriptions;
+		this.totalSubscriptions = detail.totalSubscriptions;
+	}
 }
 
 /**
@@ -249,14 +261,14 @@ export class ServiceHasSubscriptionsError extends Error {
  * `ServiceHasSubscriptionsError` para que la UI ofrezca archivar en vez de un error mudo.
  */
 export async function deleteBusinessService(id: string): Promise<void> {
-  try {
-    await apiClient.delete(`business/services/${id}`);
-  } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 409) {
-      const body = await error.response.json().catch(() => null);
-      const parsed = ServiceDeleteConflictSchema.safeParse(body);
-      if (parsed.success) throw new ServiceHasSubscriptionsError(parsed.data);
-    }
-    throw error;
-  }
+	try {
+		await apiClient.delete(`business/services/${id}`);
+	} catch (error) {
+		if (error instanceof HTTPError && error.response.status === 409) {
+			const body = await error.response.json().catch(() => null);
+			const parsed = ServiceDeleteConflictSchema.safeParse(body);
+			if (parsed.success) throw new ServiceHasSubscriptionsError(parsed.data);
+		}
+		throw error;
+	}
 }

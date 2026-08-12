@@ -210,4 +210,4 @@ export function CalendarHeader({
 
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
-export const VIEW_TABS: CalendarViewTab[] = ['schedule', 'week', 'month'];
+export const VIEW_TABS: CalendarViewTab[] = ["schedule", "week", "month"];

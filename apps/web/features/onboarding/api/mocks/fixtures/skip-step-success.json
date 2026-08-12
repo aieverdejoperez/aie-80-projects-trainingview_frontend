@@ -1,5 +1,5 @@
 {
-  "skipped": true,
-  "step": "deportes",
-  "next_step": "nivel"
+	"skipped": true,
+	"step": "deportes",
+	"next_step": "nivel"
 }

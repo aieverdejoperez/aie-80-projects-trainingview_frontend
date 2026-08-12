@@ -3,15 +3,18 @@
 // `openai` y este subpath solo debe cargarse server-side (agentic-loop solo importa
 // `./anthropic`; el provider abierto lo inyecta apps/siku-service).
 
-export { ProviderRequestError, type ProviderErrorKind } from './errors';
-export { GeminiProvider } from './gemini';
-export { OpenAiCompatibleProvider, toOpenAiMessages } from './openai-compatible';
+export { ProviderRequestError, type ProviderErrorKind } from "./errors";
+export { GeminiProvider } from "./gemini";
+export {
+	OpenAiCompatibleProvider,
+	toOpenAiMessages,
+} from "./openai-compatible";
 export type {
-  LoopContentBlock,
-  LoopMessage,
-  ProviderStopReason,
-  ProviderStreamParams,
-  ProviderToolCall,
-  ProviderTurn,
-  SikuModelProvider,
-} from './types';
+	LoopContentBlock,
+	LoopMessage,
+	ProviderStopReason,
+	ProviderStreamParams,
+	ProviderToolCall,
+	ProviderTurn,
+	SikuModelProvider,
+} from "./types";

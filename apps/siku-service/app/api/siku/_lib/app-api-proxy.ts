@@ -9,17 +9,19 @@
 // el comportamiento actual queda intacto. Regla dura §9: SIKU proxya el AppAPI de
 // Pedro con el token del usuario — JAMÁS lee su BD.
 
-import type { AppApiToolContext } from '@tv/siku/tools';
-import type { SikuAuthContext } from './auth';
+import type { AppApiToolContext } from "@tv/siku/tools";
+import type { SikuAuthContext } from "./auth";
 
 /**
  * Contexto AppApi para los tools de datos del turno actual, o null si la env no está.
  * `SIKU_APPAPI_BASE_URL` debe incluir el prefijo /api/v1 (misma convención que
  * NEXT_PUBLIC_API_BASE_URL en apps/web), p. ej. https://<app-api>/api/v1.
  */
-export function getAppApiToolContext(auth: SikuAuthContext): AppApiToolContext | null {
-  const baseUrl = process.env.SIKU_APPAPI_BASE_URL;
-  if (!baseUrl) return null;
-  // El Bearer se reenvía VERBATIM: el trust boundary de autorización es el AppApi.
-  return { baseUrl, bearerToken: auth.bearerToken };
+export function getAppApiToolContext(
+	auth: SikuAuthContext,
+): AppApiToolContext | null {
+	const baseUrl = process.env.SIKU_APPAPI_BASE_URL;
+	if (!baseUrl) return null;
+	// El Bearer se reenvía VERBATIM: el trust boundary de autorización es el AppApi.
+	return { baseUrl, bearerToken: auth.bearerToken };
 }

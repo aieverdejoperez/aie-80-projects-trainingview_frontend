@@ -34,8 +34,8 @@
 // `shared/people/`. Hasta que haya DOS consumidores, subirlo sería inventar una capa
 // compartida para un solo consumidor.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 /**
  * QUIÉN hizo algo. Es `PersonRef` más el papel con el que actuó, porque la misma persona
@@ -48,13 +48,20 @@ import { z } from 'zod';
  * puse eso»).
  */
 export const AuthorRefSchema = z
-  .object({
-    personId: z.string().min(1),
-    name: z.string().min(1),
-    avatarUrl: z.string().url().nullable().default(null),
-    kind: z.enum(['coach', 'assistant_coach', 'athlete', 'staff', 'system', 'siku']),
-  })
-  .strict();
+	.object({
+		personId: z.string().min(1),
+		name: z.string().min(1),
+		avatarUrl: z.string().url().nullable().default(null),
+		kind: z.enum([
+			"coach",
+			"assistant_coach",
+			"athlete",
+			"staff",
+			"system",
+			"siku",
+		]),
+	})
+	.strict();
 export type AuthorRef = z.infer<typeof AuthorRefSchema>;
 
 /**
@@ -67,48 +74,50 @@ export type AuthorRef = z.infer<typeof AuthorRefSchema>;
  * está obligado a registrar quién accedió y cuándo; esto es dónde se enseña.
  */
 export const AuthoredActionSchema = z.enum([
-  'session.created',
-  'session.updated',
-  'session.deleted',
-  'plan.version.activated',
-  'metric.recorded',
-  'access.read',
+	"session.created",
+	"session.updated",
+	"session.deleted",
+	"plan.version.activated",
+	"metric.recorded",
+	"access.read",
 ]);
 export type AuthoredAction = z.infer<typeof AuthoredActionSchema>;
 
 export const AuthoredChangeSchema = z
-  .object({
-    id: z.string().min(1),
-    actor: AuthorRefSchema,
-    action: AuthoredActionSchema,
-    /**
-     * Cómo se llama lo que tocó, YA legible: «Series 6×800 Z4 · mar 12 ago». El id suelto
-     * no sirve para nada en una lista que se lee de un vistazo, y resolverlo en el cliente
-     * obligaría a pedir la sesión, el plan o la métrica una por una.
-     */
-    resourceLabel: z.string().min(1),
-    /** Adónde lleva la fila. `null` cuando el recurso ya no existe (una sesión borrada). */
-    resourceHref: z.string().min(1).nullable(),
-    /** En qué temporada pasó. `null` en lo que no cuelga de una (una lectura de salud). */
-    seasonId: z.string().min(1).nullable(),
-    seasonName: z.string().min(1).nullable(),
-    atUtc: z.string().datetime({ offset: true }),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		actor: AuthorRefSchema,
+		action: AuthoredActionSchema,
+		/**
+		 * Cómo se llama lo que tocó, YA legible: «Series 6×800 Z4 · mar 12 ago». El id suelto
+		 * no sirve para nada en una lista que se lee de un vistazo, y resolverlo en el cliente
+		 * obligaría a pedir la sesión, el plan o la métrica una por una.
+		 */
+		resourceLabel: z.string().min(1),
+		/** Adónde lleva la fila. `null` cuando el recurso ya no existe (una sesión borrada). */
+		resourceHref: z.string().min(1).nullable(),
+		/** En qué temporada pasó. `null` en lo que no cuelga de una (una lectura de salud). */
+		seasonId: z.string().min(1).nullable(),
+		seasonName: z.string().min(1).nullable(),
+		atUtc: z.string().datetime({ offset: true }),
+	})
+	.strict();
 export type AuthoredChange = z.infer<typeof AuthoredChangeSchema>;
 
 export const PersonActivityResponseSchema = z
-  .object({
-    entries: z.array(AuthoredChangeSchema),
-    /**
-     * `true` cuando hay más de lo que cabe en la página. La ficha de una persona con dos
-     * años de relación tiene cientos de entradas y no se pueden traer todas para enseñar
-     * las diez últimas.
-     */
-    hasMore: z.boolean().default(false),
-  })
-  .strict();
-export type PersonActivityResponse = z.infer<typeof PersonActivityResponseSchema>;
+	.object({
+		entries: z.array(AuthoredChangeSchema),
+		/**
+		 * `true` cuando hay más de lo que cabe en la página. La ficha de una persona con dos
+		 * años de relación tiene cientos de entradas y no se pueden traer todas para enseñar
+		 * las diez últimas.
+		 */
+		hasMore: z.boolean().default(false),
+	})
+	.strict();
+export type PersonActivityResponse = z.infer<
+	typeof PersonActivityResponseSchema
+>;
 
 /**
  * GET people/{personId}/activity → qué ha hecho esa persona sobre mí.
@@ -117,15 +126,15 @@ export type PersonActivityResponse = z.infer<typeof PersonActivityResponseSchema
  * propósito: esto se abre para responder «¿qué ha tocado últimamente?», no para auditar.
  */
 export async function getPersonActivity(
-  personId: string,
-  options: { seasonId?: string; limit?: number } = {},
+	personId: string,
+	options: { seasonId?: string; limit?: number } = {},
 ): Promise<PersonActivityResponse> {
-  const search = new URLSearchParams();
-  if (options.seasonId) search.set('seasonId', options.seasonId);
-  if (options.limit) search.set('limit', String(options.limit));
-  const query = search.toString();
-  const response = await apiClient
-    .get(`people/${personId}/activity${query ? `?${query}` : ''}`)
-    .json();
-  return PersonActivityResponseSchema.parse(response);
+	const search = new URLSearchParams();
+	if (options.seasonId) search.set("seasonId", options.seasonId);
+	if (options.limit) search.set("limit", String(options.limit));
+	const query = search.toString();
+	const response = await apiClient
+		.get(`people/${personId}/activity${query ? `?${query}` : ""}`)
+		.json();
+	return PersonActivityResponseSchema.parse(response);
 }

@@ -5,10 +5,10 @@
 // 6 pantallas: dashboard (R029), clients (R030), services (R031), billing (R032),
 // reports (R034), marketing (R035). Capa de datos API-ready (FE-first); UI pendiente
 // de diseño (Laurent).
-export * from './dashboard';
-export * from './clients';
-export * from './services';
-export * from './subscriptions';
-export * from './billing';
-export * from './reports';
-export * from './marketing';
+export * from "./dashboard";
+export * from "./clients";
+export * from "./services";
+export * from "./subscriptions";
+export * from "./billing";
+export * from "./reports";
+export * from "./marketing";

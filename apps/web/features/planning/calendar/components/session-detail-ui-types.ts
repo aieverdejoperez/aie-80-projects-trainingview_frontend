@@ -93,7 +93,7 @@ export type SessionDetailDto = {
 	durationFormatted: string;
 	intensityLevel: number;
 	intensityLabel: string;
-	status: "draft" | "scheduled" | "completed";
+	status: "planned" | "scheduled" | "finished";
 	description: string | null;
 	athlete?: {
 		name: string;

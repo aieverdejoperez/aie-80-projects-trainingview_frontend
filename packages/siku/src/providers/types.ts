@@ -10,25 +10,30 @@
 // Anthropic lo pasa tal cual (cero transformación — bit-a-bit lo que había); el
 // adapter OpenAI-compatible lo traduce a chat.completions en su frontera.
 
-import type { SystemPromptParts } from '../prompt/system-parts';
-import type { SikuToolDefinition } from '../types';
+import type { SystemPromptParts } from "../prompt/system-parts";
+import type { SikuToolDefinition } from "../types";
 
 /** Bloques de contenido neutros del loop — mismo shape que SikuContentBlock. */
 export type LoopContentBlock =
-  | { type: 'text'; text: string }
-  | { type: 'tool_use'; id: string; name: string; input: unknown }
-  | { type: 'tool_result'; tool_use_id: string; content: string; is_error?: boolean };
+	| { type: "text"; text: string }
+	| { type: "tool_use"; id: string; name: string; input: unknown }
+	| {
+			type: "tool_result";
+			tool_use_id: string;
+			content: string;
+			is_error?: boolean;
+	  };
 
 export interface LoopMessage {
-  role: 'user' | 'assistant';
-  content: string | LoopContentBlock[];
+	role: "user" | "assistant";
+	content: string | LoopContentBlock[];
 }
 
 /** Una tool call emitida por el modelo en la ronda (orden de emisión preservado). */
 export interface ProviderToolCall {
-  id: string;
-  name: string;
-  input: unknown;
+	id: string;
+	name: string;
+	input: unknown;
 }
 
 /**
@@ -37,40 +42,40 @@ export interface ProviderToolCall {
  * cualquier otro stop nativo del proveedor (stop_sequence, content_filter…) mapea a
  * 'end_turn' porque el tratamiento del loop es idéntico.
  */
-export type ProviderStopReason = 'end_turn' | 'tool_use' | 'max_tokens';
+export type ProviderStopReason = "end_turn" | "tool_use" | "max_tokens";
 
 /** Resultado de una ronda completa de streaming contra el proveedor. */
 export interface ProviderTurn {
-  stopReason: ProviderStopReason;
-  /** Texto completo de la ronda (concatenación de los deltas ya emitidos). */
-  text: string;
-  toolCalls: ProviderToolCall[];
-  /**
-   * Contenido assistant a anexar a la conversación neutra para la siguiente ronda.
-   * El adapter Anthropic devuelve los bloques del finalMessage VERBATIM (para que una
-   * ronda posterior contra Anthropic reciba exactamente lo que la API produjo); el
-   * adapter OpenAI los reconstruye desde text + toolCalls.
-   */
-  assistantContent: LoopContentBlock[];
-  usage: { inputTokens: number; outputTokens: number };
+	stopReason: ProviderStopReason;
+	/** Texto completo de la ronda (concatenación de los deltas ya emitidos). */
+	text: string;
+	toolCalls: ProviderToolCall[];
+	/**
+	 * Contenido assistant a anexar a la conversación neutra para la siguiente ronda.
+	 * El adapter Anthropic devuelve los bloques del finalMessage VERBATIM (para que una
+	 * ronda posterior contra Anthropic reciba exactamente lo que la API produjo); el
+	 * adapter OpenAI los reconstruye desde text + toolCalls.
+	 */
+	assistantContent: LoopContentBlock[];
+	usage: { inputTokens: number; outputTokens: number };
 }
 
 export interface ProviderStreamParams {
-  model: string;
-  maxTokens: number;
-  /**
-   * System prompt. Como `string` → comportamiento de siempre (sin caché). Como
-   * `SystemPromptParts` → el adapter Anthropic marca `staticPrefix` con cache_control
-   * (prompt caching, −90% del input); el adapter OpenAI-compatible lo re-une a string
-   * (no soporta caché). El texto total es idéntico en ambos casos.
-   */
-  system: string | SystemPromptParts;
-  messages: LoopMessage[];
-  /** Registry interno — cada adapter lo mapea a su formato de tools en su frontera. */
-  tools: SikuToolDefinition[];
-  signal: AbortSignal;
-  /** Delta de texto en cuanto llega — el loop lo reenvía como SSE `text_delta`. */
-  onTextDelta: (delta: string) => void;
+	model: string;
+	maxTokens: number;
+	/**
+	 * System prompt. Como `string` → comportamiento de siempre (sin caché). Como
+	 * `SystemPromptParts` → el adapter Anthropic marca `staticPrefix` con cache_control
+	 * (prompt caching, −90% del input); el adapter OpenAI-compatible lo re-une a string
+	 * (no soporta caché). El texto total es idéntico en ambos casos.
+	 */
+	system: string | SystemPromptParts;
+	messages: LoopMessage[];
+	/** Registry interno — cada adapter lo mapea a su formato de tools en su frontera. */
+	tools: SikuToolDefinition[];
+	signal: AbortSignal;
+	/** Delta de texto en cuanto llega — el loop lo reenvía como SSE `text_delta`. */
+	onTextDelta: (delta: string) => void;
 }
 
 /**
@@ -79,6 +84,6 @@ export interface ProviderStreamParams {
  * cualquier cosa — el loop comprueba `signal.aborted` ANTES de examinar el error.
  */
 export interface SikuModelProvider {
-  readonly name: 'openai-compatible' | 'gemini';
-  streamTurn(params: ProviderStreamParams): Promise<ProviderTurn>;
+	readonly name: "openai-compatible" | "gemini";
+	streamTurn(params: ProviderStreamParams): Promise<ProviderTurn>;
 }

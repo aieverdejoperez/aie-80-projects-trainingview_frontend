@@ -83,7 +83,7 @@ export interface CalendarDayChip {
 	/** Duración en minutos (necesaria para la altura en la vista semanal). */
 	durationMin: number;
 	/** Estado de la sesión (planned | completed | skipped | draft). */
-	status?: "planned" | "completed" | "skipped" | "draft";
+	status?: "planned" | "finished" | "skipped" | "planned";
 }
 
 /**
@@ -105,7 +105,8 @@ export function calendarChipToSessionCard(
 		sport: chip.sport,
 		colorHex: chip.sportColor,
 		status: chip.status,
-		isPlayable: chip.status === 'planned' && chip.sourceModule === 'TrainingSession',
+		isPlayable:
+			chip.status === "planned" && chip.sourceModule === "TrainingSession",
 	};
 }
 
@@ -187,7 +188,7 @@ export interface CalendarDaySessionVM {
 	/** Hora de inicio "HH:mm". */
 	timeLabel: string;
 	/** Estado de la sesión (planned | completed | skipped | draft). */
-	status?: "planned" | "completed" | "skipped" | "draft";
+	status?: "planned" | "finished" | "skipped" | "planned";
 	/** Si true, muestra el botón de play para iniciar/programar la sesión. */
 	isPlayable?: boolean;
 }

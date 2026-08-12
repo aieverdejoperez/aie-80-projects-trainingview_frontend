@@ -16,53 +16,64 @@
 // ENDURECIDO strict-by-default: response schemas `.strict()`, casing único camelCase
 // end-to-end. `progress` es `.optional()` porque sólo existe si el usuario participa.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 // ─── Enums del dominio ──────────────────────────────────────────────
-export const ChallengeMetricSchema = z.enum(['distance', 'duration', 'elevation', 'sessions']);
+export const ChallengeMetricSchema = z.enum([
+	"distance",
+	"duration",
+	"elevation",
+	"sessions",
+]);
 export type ChallengeMetric = z.infer<typeof ChallengeMetricSchema>;
 
 // ─── GET social-training/challenges ─────────────────────────────────
 export const TrainingChallengeSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    metric: ChallengeMetricSchema,
-    goal: z.number().positive(),
-    unit: z.string().min(1),
-    participantCount: z.number().int().min(0),
-    joined: z.boolean(),
-    startAtUtc: z.string().datetime({ offset: true }),
-    endAtUtc: z.string().datetime({ offset: true }),
-    /** Avance acumulado del usuario (misma unidad que `goal`). Sólo si participa. */
-    progress: z.number().min(0).optional(),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		name: z.string().min(1),
+		metric: ChallengeMetricSchema,
+		goal: z.number().positive(),
+		unit: z.string().min(1),
+		participantCount: z.number().int().min(0),
+		joined: z.boolean(),
+		startAtUtc: z.string().datetime({ offset: true }),
+		endAtUtc: z.string().datetime({ offset: true }),
+		/** Avance acumulado del usuario (misma unidad que `goal`). Sólo si participa. */
+		progress: z.number().min(0).optional(),
+	})
+	.strict();
 export type TrainingChallenge = z.infer<typeof TrainingChallengeSchema>;
 
 export const TrainingChallengesResponseSchema = z
-  .object({
-    challenges: z.array(TrainingChallengeSchema),
-  })
-  .strict();
-export type TrainingChallengesResponse = z.infer<typeof TrainingChallengesResponseSchema>;
+	.object({
+		challenges: z.array(TrainingChallengeSchema),
+	})
+	.strict();
+export type TrainingChallengesResponse = z.infer<
+	typeof TrainingChallengesResponseSchema
+>;
 
 export async function getTrainingChallenges(): Promise<TrainingChallengesResponse> {
-  const response = await apiClient.get('social-training/challenges').json();
-  return TrainingChallengesResponseSchema.parse(response);
+	const response = await apiClient.get("social-training/challenges").json();
+	return TrainingChallengesResponseSchema.parse(response);
 }
 
 // ─── POST social-training/challenges/{id}/join ──────────────────────
 // El backend devuelve el reto con `joined=true` y el `progress` inicializado.
 export const ChallengeJoinResponseSchema = z
-  .object({
-    challenge: TrainingChallengeSchema,
-  })
-  .strict();
+	.object({
+		challenge: TrainingChallengeSchema,
+	})
+	.strict();
 export type ChallengeJoinResponse = z.infer<typeof ChallengeJoinResponseSchema>;
 
-export async function joinTrainingChallenge(challengeId: string): Promise<ChallengeJoinResponse> {
-  const response = await apiClient.post(`social-training/challenges/${challengeId}/join`).json();
-  return ChallengeJoinResponseSchema.parse(response);
+export async function joinTrainingChallenge(
+	challengeId: string,
+): Promise<ChallengeJoinResponse> {
+	const response = await apiClient
+		.post(`social-training/challenges/${challengeId}/join`)
+		.json();
+	return ChallengeJoinResponseSchema.parse(response);
 }

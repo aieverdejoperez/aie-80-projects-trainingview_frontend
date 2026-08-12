@@ -1,17 +1,17 @@
 {
-  "_mock_id": "MOCK-auth-2fa-verify-success",
-  "_contract": "DTO-Auth2faVerifyResponse",
-  "verified": true,
-  "user": {
-    "id": "11111111-1111-4111-8111-111111111111",
-    "email": "atleta@trainingview.dev",
-    "display_name": "Atleta Demo",
-    "role": "athlete",
-    "avatar_url": null
-  },
-  "token": {
-    "access": "mock-access-token-2fa",
-    "refresh": "mock-refresh-token-2fa",
-    "expires_at": "2030-01-01T00:00:00Z"
-  }
+	"_mock_id": "MOCK-auth-2fa-verify-success",
+	"_contract": "DTO-Auth2faVerifyResponse",
+	"verified": true,
+	"user": {
+		"id": "11111111-1111-4111-8111-111111111111",
+		"email": "atleta@trainingview.dev",
+		"display_name": "Atleta Demo",
+		"role": "athlete",
+		"avatar_url": null
+	},
+	"token": {
+		"access": "mock-access-token-2fa",
+		"refresh": "mock-refresh-token-2fa",
+		"expires_at": "2030-01-01T00:00:00Z"
+	}
 }

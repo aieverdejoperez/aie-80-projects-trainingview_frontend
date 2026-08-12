@@ -4,49 +4,55 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const getApiV1SportsCatalogDisciplinesQueryIncludeInactiveDefault = false;
 
 export const GetApiV1SportsCatalogDisciplinesQueryParams = zod.object({
-  "includeInactive": zod.boolean().default(getApiV1SportsCatalogDisciplinesQueryIncludeInactiveDefault)
-})
+	includeInactive: zod
+		.boolean()
+		.default(getApiV1SportsCatalogDisciplinesQueryIncludeInactiveDefault),
+});
 
 export const GetApiV1SportsCatalogDisciplinesResponseItem = zod.object({
-  "code": zod.string().nullish(),
-  "id": zod.string().uuid().optional(),
-  "isActive": zod.boolean().optional(),
-  "name": zod.string().nullish(),
-  "sportId": zod.string().uuid().optional()
-})
-export const GetApiV1SportsCatalogDisciplinesResponse = zod.array(GetApiV1SportsCatalogDisciplinesResponseItem)
+	code: zod.string().nullish(),
+	id: zod.string().uuid().optional(),
+	isActive: zod.boolean().optional(),
+	name: zod.string().nullish(),
+	sportId: zod.string().uuid().optional(),
+});
+export const GetApiV1SportsCatalogDisciplinesResponse = zod.array(
+	GetApiV1SportsCatalogDisciplinesResponseItem,
+);
 
-export const GetApiV1SportsCatalogExercisesResponse = zod.unknown()
+export const GetApiV1SportsCatalogExercisesResponse = zod.unknown();
 
 export const GetApiV1SportsCatalogMetricsVolumeQueryParams = zod.object({
-  "durationSeconds": zod.number().int(),
-  "unitValue": zod.number().int(),
-  "unitCode": zod.string()
-})
+	durationSeconds: zod.number().int(),
+	unitValue: zod.number().int(),
+	unitCode: zod.string(),
+});
 
 export const GetApiV1SportsCatalogMetricsVolumeResponse = zod.object({
-  "volume": zod.number().optional(),
-  "volumeUnit": zod.string().nullish()
-})
+	volume: zod.number().optional(),
+	volumeUnit: zod.string().nullish(),
+});
 
 export const getApiV1SportsCatalogSportsQueryIncludeInactiveDefault = false;
 
 export const GetApiV1SportsCatalogSportsQueryParams = zod.object({
-  "includeInactive": zod.boolean().default(getApiV1SportsCatalogSportsQueryIncludeInactiveDefault)
-})
+	includeInactive: zod
+		.boolean()
+		.default(getApiV1SportsCatalogSportsQueryIncludeInactiveDefault),
+});
 
 export const GetApiV1SportsCatalogSportsResponseItem = zod.object({
-  "code": zod.string().nullish(),
-  "colorHex": zod.string().nullish(),
-  "id": zod.string().uuid().optional(),
-  "isActive": zod.boolean().optional(),
-  "name": zod.string().nullish()
-})
-export const GetApiV1SportsCatalogSportsResponse = zod.array(GetApiV1SportsCatalogSportsResponseItem)
-
+	code: zod.string().nullish(),
+	colorHex: zod.string().nullish(),
+	id: zod.string().uuid().optional(),
+	isActive: zod.boolean().optional(),
+	name: zod.string().nullish(),
+});
+export const GetApiV1SportsCatalogSportsResponse = zod.array(
+	GetApiV1SportsCatalogSportsResponseItem,
+);

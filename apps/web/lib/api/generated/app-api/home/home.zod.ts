@@ -4,124 +4,156 @@
  * TrainingView.AppApi
  * OpenAPI spec version: pinned
  */
-import * as zod from 'zod';
-
+import * as zod from "zod";
 
 export const GetApiV1HomeDashboardResponse = zod.object({
-  "achievements": zod.array(zod.unknown()).nullish(),
-  "activeSeason": zod.object({
-  "activePlanningId": zod.string().nullish(),
-  "endDateExclusive": zod.string().nullish(),
-  "name": zod.string().nullish(),
-  "seasonId": zod.string().nullish(),
-  "sportId": zod.string().nullish(),
-  "startDate": zod.string().nullish(),
-  "status": zod.string().nullish()
-}).optional(),
-  "challenges": zod.array(zod.unknown()).nullish(),
-  "coach": zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "contractId": zod.string().nullish(),
-  "firstName": zod.string().nullish(),
-  "grantedAreas": zod.array(zod.string()).nullish(),
-  "initials": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "sinceUtc": zod.string().nullish(),
-  "userId": zod.string().nullish()
-}).optional(),
-  "devices": zod.array(zod.object({
-  "available": zod.boolean().optional(),
-  "connected": zod.boolean().optional(),
-  "connectedAtUtc": zod.string().nullish(),
-  "lastSyncAtUtc": zod.string().nullish(),
-  "provider": zod.string().nullish(),
-  "scopes": zod.array(zod.string()).nullish()
-})).nullish(),
-  "feed": zod.array(zod.unknown()).nullish(),
-  "generatedAtUtc": zod.string().nullish(),
-  "messages": zod.array(zod.unknown()).nullish(),
-  "objectives": zod.array(zod.object({
-  "date": zod.string().nullish(),
-  "location": zod.string().nullish(),
-  "name": zod.string().nullish(),
-  "objectiveId": zod.string().nullish(),
-  "priority": zod.string().nullish()
-})).nullish(),
-  "period": zod.object({
-  "activities": zod.number().int().optional(),
-  "adherencePct": zod.number().nullish(),
-  "completedActivities": zod.number().int().optional(),
-  "days": zod.number().int().optional(),
-  "distanceMeters": zod.number().int().optional(),
-  "durationMinutes": zod.number().int().optional(),
-  "fromDate": zod.string().nullish(),
-  "plannedActivities": zod.number().int().optional(),
-  "previousActivities": zod.number().int().optional(),
-  "previousCompletedActivities": zod.number().int().optional(),
-  "previousDistanceMeters": zod.number().int().optional(),
-  "previousDurationMinutes": zod.number().int().optional(),
-  "toDate": zod.string().nullish()
-}).optional(),
-  "referenceDate": zod.string().nullish(),
-  "streak": zod.object({
-  "bestDays": zod.number().int().optional(),
-  "currentDays": zod.number().int().optional()
-}).optional(),
-  "todayActivities": zod.array(zod.object({
-  "activityId": zod.string().nullish(),
-  "date": zod.string().nullish(),
-  "durationMinutes": zod.number().int().optional(),
-  "endAtUtc": zod.string().nullish(),
-  "plan": zod.object({
-  "category": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "distanceKm": zod.number().nullish(),
-  "durationMinutes": zod.number().int().optional(),
-  "intensity": zod.string().nullish(),
-  "type": zod.string().nullish(),
-  "zones": zod.array(zod.object({
-  "distanceKm": zod.number().nullish(),
-  "minutes": zod.number().int().nullish(),
-  "zone": zod.string().nullish()
-})).nullish()
-}).optional(),
-  "scheduled": zod.boolean().optional(),
-  "seasonId": zod.string().nullish(),
-  "sessionId": zod.string().nullish(),
-  "sessionPlanId": zod.string().nullish(),
-  "sessionResultId": zod.string().nullish(),
-  "sportDisciplineId": zod.string().nullish(),
-  "startAtUtc": zod.string().nullish(),
-  "status": zod.string().nullish(),
-  "title": zod.string().nullish()
-})).nullish(),
-  "trainingLoad": zod.unknown().nullish(),
-  "user": zod.object({
-  "avatarUrl": zod.string().nullish(),
-  "firstName": zod.string().nullish(),
-  "initials": zod.string().nullish(),
-  "lastName": zod.string().nullish(),
-  "timeZone": zod.string().nullish(),
-  "userId": zod.string().nullish()
-}).optional(),
-  "week": zod.object({
-  "activities": zod.number().int().optional(),
-  "adherencePct": zod.number().nullish(),
-  "completedActivities": zod.number().int().optional(),
-  "days": zod.array(zod.object({
-  "activities": zod.number().int().optional(),
-  "completedActivities": zod.number().int().optional(),
-  "date": zod.string().nullish(),
-  "distanceMeters": zod.number().int().optional(),
-  "durationMinutes": zod.number().int().optional(),
-  "plannedActivities": zod.number().int().optional(),
-  "sportDisciplineIds": zod.array(zod.string()).nullish()
-})).nullish(),
-  "distanceMeters": zod.number().int().optional(),
-  "durationMinutes": zod.number().int().optional(),
-  "plannedActivities": zod.number().int().optional(),
-  "weekEnd": zod.string().nullish(),
-  "weekStart": zod.string().nullish()
-}).optional()
-})
-
+	achievements: zod.array(zod.unknown()).nullish(),
+	activeSeason: zod
+		.object({
+			activePlanningId: zod.string().nullish(),
+			endDateExclusive: zod.string().nullish(),
+			name: zod.string().nullish(),
+			seasonId: zod.string().nullish(),
+			sportId: zod.string().nullish(),
+			startDate: zod.string().nullish(),
+			status: zod.string().nullish(),
+		})
+		.optional(),
+	challenges: zod.array(zod.unknown()).nullish(),
+	coach: zod
+		.object({
+			avatarUrl: zod.string().nullish(),
+			contractId: zod.string().nullish(),
+			firstName: zod.string().nullish(),
+			grantedAreas: zod.array(zod.string()).nullish(),
+			initials: zod.string().nullish(),
+			lastName: zod.string().nullish(),
+			sinceUtc: zod.string().nullish(),
+			userId: zod.string().nullish(),
+		})
+		.optional(),
+	devices: zod
+		.array(
+			zod.object({
+				available: zod.boolean().optional(),
+				connected: zod.boolean().optional(),
+				connectedAtUtc: zod.string().nullish(),
+				lastSyncAtUtc: zod.string().nullish(),
+				provider: zod.string().nullish(),
+				scopes: zod.array(zod.string()).nullish(),
+			}),
+		)
+		.nullish(),
+	feed: zod.array(zod.unknown()).nullish(),
+	generatedAtUtc: zod.string().nullish(),
+	messages: zod.array(zod.unknown()).nullish(),
+	objectives: zod
+		.array(
+			zod.object({
+				date: zod.string().nullish(),
+				location: zod.string().nullish(),
+				name: zod.string().nullish(),
+				objectiveId: zod.string().nullish(),
+				priority: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	period: zod
+		.object({
+			activities: zod.number().int().optional(),
+			adherencePct: zod.number().nullish(),
+			completedActivities: zod.number().int().optional(),
+			days: zod.number().int().optional(),
+			distanceMeters: zod.number().int().optional(),
+			durationMinutes: zod.number().int().optional(),
+			fromDate: zod.string().nullish(),
+			plannedActivities: zod.number().int().optional(),
+			previousActivities: zod.number().int().optional(),
+			previousCompletedActivities: zod.number().int().optional(),
+			previousDistanceMeters: zod.number().int().optional(),
+			previousDurationMinutes: zod.number().int().optional(),
+			toDate: zod.string().nullish(),
+		})
+		.optional(),
+	referenceDate: zod.string().nullish(),
+	streak: zod
+		.object({
+			bestDays: zod.number().int().optional(),
+			currentDays: zod.number().int().optional(),
+		})
+		.optional(),
+	todayActivities: zod
+		.array(
+			zod.object({
+				activityId: zod.string().nullish(),
+				date: zod.string().nullish(),
+				durationMinutes: zod.number().int().optional(),
+				endAtUtc: zod.string().nullish(),
+				plan: zod
+					.object({
+						category: zod.string().nullish(),
+						description: zod.string().nullish(),
+						distanceKm: zod.number().nullish(),
+						durationMinutes: zod.number().int().optional(),
+						intensity: zod.string().nullish(),
+						type: zod.string().nullish(),
+						zones: zod
+							.array(
+								zod.object({
+									distanceKm: zod.number().nullish(),
+									minutes: zod.number().int().nullish(),
+									zone: zod.string().nullish(),
+								}),
+							)
+							.nullish(),
+					})
+					.optional(),
+				scheduled: zod.boolean().optional(),
+				seasonId: zod.string().nullish(),
+				sessionId: zod.string().nullish(),
+				sessionPlanId: zod.string().nullish(),
+				sessionResultId: zod.string().nullish(),
+				sportDisciplineId: zod.string().nullish(),
+				startAtUtc: zod.string().nullish(),
+				status: zod.string().nullish(),
+				title: zod.string().nullish(),
+			}),
+		)
+		.nullish(),
+	trainingLoad: zod.unknown().nullish(),
+	user: zod
+		.object({
+			avatarUrl: zod.string().nullish(),
+			firstName: zod.string().nullish(),
+			initials: zod.string().nullish(),
+			lastName: zod.string().nullish(),
+			timeZone: zod.string().nullish(),
+			userId: zod.string().nullish(),
+		})
+		.optional(),
+	week: zod
+		.object({
+			activities: zod.number().int().optional(),
+			adherencePct: zod.number().nullish(),
+			completedActivities: zod.number().int().optional(),
+			days: zod
+				.array(
+					zod.object({
+						activities: zod.number().int().optional(),
+						completedActivities: zod.number().int().optional(),
+						date: zod.string().nullish(),
+						distanceMeters: zod.number().int().optional(),
+						durationMinutes: zod.number().int().optional(),
+						plannedActivities: zod.number().int().optional(),
+						sportDisciplineIds: zod.array(zod.string()).nullish(),
+					}),
+				)
+				.nullish(),
+			distanceMeters: zod.number().int().optional(),
+			durationMinutes: zod.number().int().optional(),
+			plannedActivities: zod.number().int().optional(),
+			weekEnd: zod.string().nullish(),
+			weekStart: zod.string().nullish(),
+		})
+		.optional(),
+});
