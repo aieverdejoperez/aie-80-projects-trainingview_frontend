@@ -78,8 +78,39 @@ try {
   });
 }
 
+// 3 · ¿QUÉ HA HECHO BETA? Se mira SIEMPRE, antes de trabajar.
+//
+// Esto no es un extra: es el fallo que más caro sale. Hoy afirmé que `beta` no compilaba
+// —y era cierto por la mañana— sin volver a traerla antes de decirlo. Carles lo había
+// arreglado horas antes. Un dato viejo dicho con seguridad hace más daño que no decir nada.
+//
+// No bloquea: informar es lo suyo. Pero sale por pantalla cada vez, con lo que hay que
+// mirar antes de tocar nada.
+const avisosBeta = [];
+try {
+  git('fetch', '--quiet', 'origin', 'beta');
+  const [nuevosEnBeta] = git('rev-list', '--left-right', '--count', 'origin/beta...HEAD')
+    .split(/\s+/)
+    .map(Number);
+  if (nuevosEnBeta > 0) {
+    const log = git('log', '--format=%h %an %s', '--date=short', 'HEAD..origin/beta');
+    avisosBeta.push(
+      `beta tiene ${nuevosEnBeta} commit(s) que este árbol no tiene:`,
+      ...log
+        .split('\n')
+        .slice(0, 8)
+        .map((l) => `     ${l}`),
+      '   Míralos ANTES de afirmar nada sobre beta, y trae lo que haga falta.',
+    );
+  }
+} catch {
+  avisosBeta.push('No se pudo traer origin/beta: no des por buena ninguna afirmación sobre ella.');
+}
+
 if (problemas.length === 0) {
   console.log(`✓ sincronía: ${rama} está commiteada y subida; nada pendiente.`);
+  if (avisosBeta.length > 0) console.log(`\n⚠ ${avisosBeta.join('\n')}`);
+  else console.log('✓ beta: sin novedades respecto a este árbol.');
   process.exit(0);
 }
 
