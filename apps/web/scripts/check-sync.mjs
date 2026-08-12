@@ -145,12 +145,20 @@ for (const linea of git(
 //
 // Se detecta por la sangría, que es el rastro que deja: un `.tsx` de apps/web con líneas que
 // empiezan por tabulador no ha pasado por el formateador de esta app.
+//
+// MIRA TODO `apps/web`, NO CUATRO CARPETAS ELEGIDAS A OJO. La primera versión listaba
+// `features components shared app` y parecía correcta: daba los mismos ficheros que un
+// barrido completo. Al medirlo salieron 2 más en `lib/api/generated/`, y acertar por
+// casualidad no es acertar. Lo generado se excluye por lo que ES —código que escribe una
+// herramienta y que nadie formatea a mano—, declarado aquí y no por omisión.
+const ES_GENERADO = /(^|\/)generated\//;
 const tabulados = [];
 try {
-  const listados = git('ls-files', 'features', 'components', 'shared', 'app').split('\n');
+  const listados = git('ls-files').split('\n');
   const { readFileSync } = await import('node:fs');
   for (const f of listados) {
     if (!/\.(ts|tsx)$/.test(f)) continue;
+    if (ES_GENERADO.test(f)) continue;
     let texto;
     try {
       texto = readFileSync(f, 'utf8');
