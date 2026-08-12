@@ -30,7 +30,70 @@ antes que creerme. Están ordenadas por daño, no por culpa: la 1 está rota aho
 
 ---
 
-## 1 · `beta` no compila ahora mismo
+## 0 · (12-08, tarde) Lo que Laurent ve roto en beta.trainingview.es NO está en tu rama: revisa el DESPLIEGUE
+
+Laurent reporta `/es/home` roto e incompleto y `/calendar/week` «destrozado» (chips de sesión
+con otro color/tamaño, sin el estilo de Programación). Lo medí contra las ramas y **el código
+correcto YA está en `origin/beta`**:
+
+```bash
+# home, my-team, my-coaches, messages: CERO diferencia de sustancia entre beta y laurent
+git diff origin/beta origin/laurent -- apps/web/features/home apps/web/features/planning/my-team \
+  apps/web/features/planning/my-coaches apps/web/features/messages
+# → vacío
+
+# el chip de la semana: AMBAS ramas usan SessionCard (texto blanco, glifo 24, fondo de deporte)
+git grep -c "SessionCard" origin/beta -- apps/web/features/planning/calendar/components/calendar-session-chip.tsx
+```
+
+Si la rama lo tiene y la pantalla no lo enseña, **el navegador está sirviendo un build viejo**.
+Encaja con lo de hoy: `beta` pasó horas sin compilar (TS2741) — cada push en esa ventana produjo
+un **build fallido**, y el hosting se queda sirviendo el último bueno. Yo no puedo verificar tu
+pipeline (no tengo acceso al hosting de TrainingView); tú sí:
+
+1. Mira los builds de beta de hoy: ¿cuántos FAILED desde esta mañana?
+2. Tras integrar `origin/laurent` (§0-bis), fuerza un redeploy y **verifica en el navegador**,
+   no en el fuente: `/es/home`, `/calendar/week` (chips = estilo Programación), `/my-team`,
+   `/my-coaches`, `/es/messages`, `/es/business`.
+3. Recuerda que las `NEXT_PUBLIC_*` se hornean en build: cambiarlas exige redeploy.
+
+**Matiz importante que Laurent pide respetar:** tu cableado de datos reales (hooks, endpoints,
+`real-app-modules.ts`) es correcto y NO se toca. Si una pantalla se ve vacía porque el endpoint
+real aún no da el dato, eso es trabajo de backend, no un fallo del diseño — pero el *estilo*
+tiene que ser el nuestro igualmente.
+
+## 0-bis · Lo que SÍ te falta por integrar: 15 commits, pantalla por pantalla
+
+`laurent` contiene TODO beta (0 por detrás); el merge en tu dirección va limpio.
+
+```bash
+git rev-list --left-right --count origin/beta...origin/laurent   # → 6 15 (medido 12-08 ~15:00)
+```
+
+| Pantalla | Qué te falta (sustancia medida, sin ruido de formato) |
+|---|---|
+| **Calendario** | Al pulsar una sesión se abre su detalle (la copia de `toChip` perdía `sessionId`) · el detalle ya no revienta con «Rendered more hooks» (hooks antes de los `return`) · burbuja SIKU con canto onyx · tu copia de `calendar-session-chip.tsx` arrastra 29 líneas de cabecera/imports muertos de `calendar-view` que tu propio lint denunciará |
+| **Rendimiento** | `goals`/`achievements` tipados del contrato (tu `any[]` tumba el pre-commit de todos, noExplicitAny) · tinta invariante cuando el fondo va por `style` inline · mejoras del panel de zonas (21 líneas: columna 76px, tinta `--color-on-zone`) |
+| **Negocio** | 1 fix: el aviso de factura rectificada usaba `--color-text-strong` sobre ámbar — en los 4 temas oscuros esa tinta es BLANCA y el aviso desaparecía. Va `--color-warn-strong` |
+| **Deportes** | La canoa tiene pictograma propio (kayak y canoa son deportes separados del catálogo y compartían dibujo) |
+| **Planificación** | El aviso de cambios sin guardar salta también al cambiar de pantalla, no solo al cerrar |
+| **Guards** | `sync:check` ampliado (ramas podridas, ficheros tabulados) — te avisará a ti también |
+
+Y `/performance/zones-profile`: tu ruta App Router está bien; lo que le falta es lo de la fila
+de Rendimiento de arriba. Zonas y perfil **funcionan sobre mock** — para que «funcione de
+verdad» faltan tus endpoints de escritura (el inventario está en
+`ENDPOINTS_PENDIENTES_BACKEND.md`).
+
+---
+
+## 1 · ~~`beta` no compila ahora mismo~~ — RESUELTO por tu `6e4517b2` (12-08 tarde)
+
+Tu migración a App Router acabó pasando `goals` por props y el build vuelve a estar verde.
+Se queda escrito solo como historia de por qué los deploys de hoy fallaron. Lo que sigue
+vigente de esta sección es el método: un push directo sin CI fue lo que dejó beta sin
+compilar durante horas.
+
+<details><summary>Texto original (histórico)</summary>
 
 ```bash
 git fetch origin beta
@@ -47,6 +110,8 @@ La vista es pura y no tiene de dónde sacarlos, así que ya no las pinta. De pas
 y `goal: any` pasan a `Goal` del contrato.
 
 ---
+
+</details>
 
 ## 2 · La causa: `chore(sync)` directo a `beta`, sin PR
 
