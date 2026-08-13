@@ -200,12 +200,17 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 					params.onTextDelta(delta.content);
 				}
 				for (const toolDelta of (delta?.tool_calls as Array<{
-					index: number;
+					index?: number;
 					id?: string;
 					function?: { name?: string; arguments?: string };
 					extra_content?: unknown;
 				}>) ?? []) {
-					const slot = pending.get(toolDelta.index) ?? {
+					const index =
+						toolDelta.index ??
+						(toolDelta.id
+							? pending.size
+							: Math.max(0, pending.size - 1));
+					const slot = pending.get(index) ?? {
 						id: "",
 						name: "",
 						args: "",
@@ -216,7 +221,7 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 						slot.args += toolDelta.function.arguments;
 					if (toolDelta.extra_content)
 						slot.extra_content = toolDelta.extra_content;
-					pending.set(toolDelta.index, slot);
+					pending.set(index, slot);
 				}
 				if (choice?.finish_reason) finishReason = choice.finish_reason;
 				if (chunk.usage) {
