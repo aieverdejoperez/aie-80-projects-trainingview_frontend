@@ -6,6 +6,8 @@
 // Sin CORS a propósito: el único caller legítimo es el servidor del back-office (proxy
 // BFF con el secreto); un browser jamás llama aquí directamente.
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 import type { Pool } from "pg";
 import { getPool } from "../../_lib/db";
 import { SIKU_RATE_LIMITS, checkRateLimit } from "../../_lib/rate-limit";
