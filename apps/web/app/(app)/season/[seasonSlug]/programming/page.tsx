@@ -23,7 +23,7 @@ export default async function Page({
     else if (value !== undefined) search.set(key, value);
   }
 
-  const target = withSeasonSlug(ROUTES.app.season.bySeason.programming.programming(), seasonSlug);
+  const target = withSeasonSlug(ROUTES.app.season.bySeason.programming.month(), seasonSlug);
   const qs = search.toString();
   redirect(qs ? `${target}?${qs}` : target);
 }
