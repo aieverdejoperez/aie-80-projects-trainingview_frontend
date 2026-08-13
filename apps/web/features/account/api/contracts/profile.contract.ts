@@ -38,7 +38,11 @@
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
-import { type ProfileExtras, defaultProfileExtras, ProfileExtrasSchema } from './profile-extras.contract';
+import {
+  type ProfileExtras,
+  ProfileExtrasSchema,
+  defaultProfileExtras,
+} from './profile-extras.contract';
 
 /**
  * Identidad mínima que aporta auth/me al merge (email + display name). Tipo estructural
@@ -165,14 +169,14 @@ export function composeUserProfile(
     display_name: auth?.display_name?.trim() || fullName || email,
     handle: extras.handle,
     avatar_url: view.avatarUrl,
-    bio: view.bio ?? "",
+    bio: view.bio ?? '',
     phone: view.phone,
     // El centinela de provisioning NO es una fecha del usuario → null (sin rellenar).
     date_of_birth: view.birthDate === UNKNOWN_BIRTHDATE ? null : view.birthDate,
-    city: view.city ?? "",
+    city: view.city ?? '',
     country: view.country,
     timezone: view.timeZone,
-    locale: view.locale ?? "es-ES",
+    locale: view.locale ?? 'es-ES',
     oauth_provider: extras.oauth_provider,
     is_minor: extras.is_minor,
     two_factor_enabled: extras.two_factor_enabled,
@@ -262,7 +266,20 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 
 /** Errores por campo del formulario de perfil (mismas claves que UserProfileUpdate). */
 export type ProfileSaveFieldErrors = Partial<
-  Record<'first_name' | 'last_name' | 'birthdate' | 'phone' | 'timezone' | 'avatar_url' | 'handle' | 'bio' | 'city' | 'country' | 'locale', string>
+  Record<
+    | 'first_name'
+    | 'last_name'
+    | 'birthdate'
+    | 'phone'
+    | 'timezone'
+    | 'avatar_url'
+    | 'handle'
+    | 'bio'
+    | 'city'
+    | 'country'
+    | 'locale',
+    string
+  >
 >;
 
 /** Fallo de guardado con el motivo real del backend, no un "algo ha ido mal". */
@@ -365,7 +382,7 @@ export async function updateUserProfile(body: UserProfileUpdate): Promise<UserPr
     bio: parsed.bio !== undefined ? parsed.bio : current.bio,
     city: parsed.city !== undefined ? parsed.city : current.city,
     country: parsed.country !== undefined ? parsed.country : current.country,
-    locale: parsed.locale ?? current.locale ?? "es-ES",
+    locale: parsed.locale ?? current.locale ?? 'es-ES',
   };
 
   // Cuenta recién registrada: el perfil actual viene con los campos VACÍOS y el PUT

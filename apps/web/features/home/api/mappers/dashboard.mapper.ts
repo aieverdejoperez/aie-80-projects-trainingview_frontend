@@ -21,7 +21,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
   dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
 
   // Semana de la temporada, si aplica
-  if (dto.activeSeason && dto.activeSeason.name) {
+  if (dto.activeSeason?.name) {
     dateLabel += ` · ${dto.activeSeason.name}`;
   }
 
@@ -75,7 +75,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     if (act) {
       todaySession = {
         sport: act.title || 'Actividad',
-        sportColor: '#0EA5E9',
+        sportColor: 'var(--color-primary-base)',
         sportIcon: 'session',
         title: act.title || 'Sesión programada',
         planLabel: act.plan?.description || '',

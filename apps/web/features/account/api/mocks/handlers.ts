@@ -25,7 +25,9 @@ const API = getApiBaseUrl();
 // Los fixtures llevan claves meta `_mock_id` / `_contract` para trazabilidad. Los
 // contratos Zod ahora son `.strict()` → hay que quitarlas antes de responder, o
 // el parse del cliente fallaría con "unrecognized key".
-function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mock_id' | '_contract' | '_mockId'> {
+function stripMeta<T extends Record<string, unknown>>(
+  obj: T,
+): Omit<T, '_mock_id' | '_contract' | '_mockId'> {
   const { _mock_id, _contract, _mockId, ...rest } = obj;
   return rest;
 }
@@ -348,7 +350,8 @@ export const accountHandlers = [
   http.get(`${API}/api/v1/integrations/:provider/auth-url`, ({ params, request }) => {
     const provider = String(params.provider);
     const url = new URL(request.url);
-    const redirectUri = url.searchParams.get('redirectUri') || `${ROUTES.app.settings.integrations()}/callback`;
+    const redirectUri =
+      url.searchParams.get('redirectUri') || `${ROUTES.app.settings.integrations()}/callback`;
     return HttpResponse.json({
       url: `${redirectUri}?code=mock-code&state=mock-state-${provider}&provider=${provider}`,
       state: `mock-state-${provider}`,

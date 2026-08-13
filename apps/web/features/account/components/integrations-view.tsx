@@ -93,7 +93,7 @@ export function IntegrationsView({
                             ? `${t.last_sync_prefix} ${lastSync}`
                             : t.connected_no_sync
                           : !integration.available
-                            ? "No disponible temporalmente"
+                            ? 'No disponible temporalmente'
                             : t.not_connected_hint}
                       </Text>
                     </div>

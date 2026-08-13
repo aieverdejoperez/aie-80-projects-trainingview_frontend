@@ -36,7 +36,11 @@ export function IntegrationsContainer() {
   const handleConnect = (integration: Integration) => {
     setPendingProvider(integration.provider);
     sessionStorage.setItem('oauth_provider', integration.provider);
-    const redirectUri = window.location.origin + window.location.pathname + '/callback?provider=' + integration.provider;
+    const redirectUri =
+      window.location.origin +
+      window.location.pathname +
+      '/callback?provider=' +
+      integration.provider;
     connect.mutate(
       { provider: integration.provider, redirectUri },
       {

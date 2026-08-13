@@ -63,7 +63,11 @@ export interface UseLinkIntegrationOptions {
 
 /** Finaliza el handshake OAuth (intercambio de code por token). */
 export function useLinkIntegrationMutation(options: UseLinkIntegrationOptions = {}) {
-  return useMutation<Integration, unknown, { provider: string; code: string; state: string; scope: string | null }>({
+  return useMutation<
+    Integration,
+    unknown,
+    { provider: string; code: string; state: string; scope: string | null }
+  >({
     mutationFn: ({ provider, code, state, scope }) => linkIntegration(provider, code, state, scope),
     onSuccess: options.onSuccess,
     onError: options.onError,

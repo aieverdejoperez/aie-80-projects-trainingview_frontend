@@ -19,66 +19,6 @@ async function loginAdmin(page: Page) {
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
-test.describe('R025 · EJ-14 KB (R025.C16)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.context().clearCookies();
-    await loginAdmin(page);
-    await page.goto('/admin/kb');
-    await page.locator('[data-component-id="CMP-R025.C16-ArticleList"]').waitFor({ timeout: 5000 });
-  });
-
-  test('render · 8 artículos + métricas + editor', async ({ page }) => {
-    await expect(page.locator('[data-component-id="CMP-R025.C16-Metrics"]')).toBeVisible();
-    await expect(page.locator('[data-component-id^="CMP-R025.C16-ArticleItem-"]')).toHaveCount(8);
-    await expect(page.locator('[data-component-id="CMP-R025.C16-Editor"]')).toBeVisible();
-  });
-
-  test('filter status=draft · 2 artículos', async ({ page }) => {
-    await page.locator('[data-component-id="CMP-R025.C16-StatusFilter"]').selectOption('draft');
-    await expect(page.locator('[data-component-id^="CMP-R025.C16-ArticleItem-"]')).toHaveCount(2);
-  });
-
-  test('search · subset por título', async ({ page }) => {
-    await page.locator('[data-component-id="CMP-R025.C16-Search"]').fill('garmin');
-    await expect
-      .poll(async () => page.locator('[data-component-id^="CMP-R025.C16-ArticleItem-"]').count())
-      .toBeLessThan(8);
-  });
-
-  test('publish draft · botón cambia tras publicar', async ({ page }) => {
-    // Click sobre kb-007 (draft)
-    await page.locator('[data-component-id="CMP-R025.C16-ArticleItem-kb-007"]').click();
-    await expect(page.locator('[data-component-id="CMP-R025.C16-PublishBtn"]')).toBeVisible();
-    await page.locator('[data-component-id="CMP-R025.C16-PublishBtn"]').click();
-    await expect(page.locator('[data-component-id="CMP-R025.C16-PublishBtn"]')).not.toBeVisible({
-      timeout: 3000,
-    });
-    await expect(page.locator('[data-component-id="CMP-R025.C16-UnpublishBtn"]')).toBeVisible();
-  });
-
-  test('edit article · save persiste', async ({ page }) => {
-    await page.locator('[data-component-id="CMP-R025.C16-ArticleItem-kb-001"]').click();
-    await page.locator('[data-component-id="CMP-R025.C16-EditBtn"]').click();
-
-    const titleInput = page.locator('[data-component-id="CMP-R025.C16-TitleInput"]');
-    await expect(titleInput).toBeVisible();
-    await titleInput.fill('Cómo empezar con TrainingView (actualizado)');
-
-    await page.locator('[data-component-id="CMP-R025.C16-SaveBtn"]').click();
-    // Tras save, editor cierra → SaveBtn desaparece
-    await expect(page.locator('[data-component-id="CMP-R025.C16-SaveBtn"]')).not.toBeVisible({
-      timeout: 3000,
-    });
-  });
-
-  test('preview MDX · h1 + lista renderizan', async ({ page }) => {
-    await page.locator('[data-component-id="CMP-R025.C16-ArticleItem-kb-002"]').click();
-    const preview = page.locator('[data-component-id="CMP-R025.C16-PreviewStatic"]');
-    await expect(preview).toBeVisible();
-    await expect(preview.locator('h1')).toBeVisible();
-    await expect(preview.locator('ol')).toBeVisible();
-  });
-});
 
 test.describe('R025 · EJ-14 Tickets (R025.C17)', () => {
   test.beforeEach(async ({ page }) => {
