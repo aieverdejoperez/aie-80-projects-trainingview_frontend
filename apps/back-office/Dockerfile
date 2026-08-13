@@ -5,6 +5,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json package-lock.json ./
 COPY apps/back-office/package.json apps/back-office/package.json
+COPY apps/back-office/scripts apps/back-office/scripts
 COPY apps/web/package.json apps/web/package.json
 # @tv/siku es dependencia workspace que entra en el build del back-office a través de los
 # mocks de apps/web (lib/api/mocks/browser.ts → features/siku/api/mocks). Sin copiar su
