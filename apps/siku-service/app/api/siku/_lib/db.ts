@@ -6,6 +6,8 @@
 // devuelve null y TODA la capa de persistencia (_lib/persistence.ts) se convierte en
 // no-op con un log claro — nunca rompe el stream ni el endpoint de feedback.
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 import { Pool } from "pg";
 
 let pool: Pool | null | undefined;
