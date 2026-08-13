@@ -7,13 +7,10 @@ COPY package.json package-lock.json ./
 COPY apps/back-office/package.json apps/back-office/package.json
 COPY apps/back-office/scripts apps/back-office/scripts
 COPY apps/web/package.json apps/web/package.json
-# @tv/siku es dependencia workspace que entra en el build del back-office a través de los
-# mocks de apps/web (lib/api/mocks/browser.ts → features/siku/api/mocks). Sin copiar su
-# package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
-# resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
-# cualquier otro packages/* nuevo del que este build pase a depender.
+COPY apps/web/scripts apps/web/scripts
 COPY packages/siku/package.json packages/siku/package.json
-RUN npm ci
+RUN npm ci || npm install
+RUN npm install --no-save lightningcss-linux-x64-musl@1.32.0 @tailwindcss/oxide-linux-x64-musl@4.2.4 || true
 
 FROM base AS builder
 ARG NODE_ENV=production
