@@ -22,6 +22,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
     onPrevPeriod,
     onNextPeriod,
     onChangeTab,
+    onFilterChange,
     onSelectDay,
     onOpenSession,
     onExpandDay,
@@ -55,6 +56,7 @@ export function CalendarMonthView(props: CalendarViewProps) {
         onPrevPeriod={onPrevPeriod}
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
+        onFilterChange={onFilterChange}
       />
 
       {/* Layout Grid + Sidebar */}

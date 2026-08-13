@@ -433,11 +433,26 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
         ? 'loading'
         : 'ready';
 
+  // Filtro superior ('Todos' | 'Programadas' | 'Planificadas' | 'Realizadas')
+  const [filterType, setFilterType] = useState<string>('Todos');
+
   // Eventos deduplicados por ID para evitar duplicados si la API los devuelve por error.
   const deduplicatedEvents = useMemo(() => dedupeEvents(viewQuery.data ?? []), [viewQuery.data]);
 
+  // Eventos filtrados según el selector superior
+  const filteredEvents = useMemo(() => {
+    if (filterType === 'Todos') return deduplicatedEvents;
+    return deduplicatedEvents.filter((ev) => {
+      const status = toChipStatus(ev);
+      if (filterType === 'Programadas') return status === 'planned';
+      if (filterType === 'Planificadas') return status === 'draft';
+      if (filterType === 'Realizadas') return status === 'finished';
+      return true;
+    });
+  }, [deduplicatedEvents, filterType]);
+
   // Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
-  const eventsByDay = useMemo(() => groupEventsByDay(deduplicatedEvents), [deduplicatedEvents]);
+  const eventsByDay = useMemo(() => groupEventsByDay(filteredEvents), [filteredEvents]);
 
   // Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
   // la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
@@ -592,6 +607,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     setOpenedSessionId(sessionId);
   }, []);
   const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+  
+  const onFilterChange = useCallback((filter: string) => {
+    setFilterType(filter);
+  }, []);
+
   // No-op deliberado: sin catálogo de disciplinas no se puede filtrar por deporte (ver
   // `sportFilterLabel`). Se mantiene el handler para no cambiar el contrato del view.
   const onToggleSportFilter = useCallback(() => {}, []);
@@ -749,6 +769,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onPrevPeriod,
     onNextPeriod,
     onChangeTab,
+    onFilterChange,
     onToggleSportFilter,
     onSelectDay,
     onOpenSession,

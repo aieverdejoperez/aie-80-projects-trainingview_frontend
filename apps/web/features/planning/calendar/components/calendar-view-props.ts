@@ -13,19 +13,15 @@
 // ⚠️ Aquí NO hay ya selector de calendario: multi-calendario está descartado (no existe la
 // entidad Calendar en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
-import type {
-	SessionCardStyle,
-	SessionCardVM,
-	SportGlyphName,
-} from "@/shared/ui";
-import { getSessionCardStyle } from "@/shared/ui";
-import type { ActivityVisibilityResponse } from "../api/contracts/activity-visibility.contract";
+import type { SessionCardStyle, SessionCardVM, SportGlyphName } from '@/shared/ui';
+import { getSessionCardStyle } from '@/shared/ui';
+import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
 
 /** Estado del fetch de los contratos del calendario (capa API-ready). */
-export type CalendarApiSync = "loading" | "ready" | "error";
+export type CalendarApiSync = 'loading' | 'ready' | 'error';
 
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
-export type CalendarViewTab = "schedule" | "week" | "month";
+export type CalendarViewTab = 'schedule' | 'week' | 'month';
 
 // PICTOGRAMA DE DEPORTE — por qué aquí ya no hay una lista propia.
 //
@@ -59,31 +55,31 @@ export type CalendarSportGlyph = SportGlyphName | null;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface CalendarDayChip {
-	eventId: string;
-	sessionId?: string | null;
-	activityId?: string;
-	sourceModule?: string;
-	eventType?: string;
-	/** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
-	sport: CalendarSport | null;
-	/** ColorHex del catálogo deportivo (opcional) */
-	sportColor?: string | null;
-	/** Custom SVG representation of the sport/event icon from database */
-	customIconSvg?: string;
-	/** Línea primaria del chip, p.ej. "1h30 · 42 km". */
-	primaryLabel: string;
-	/** Línea secundaria del chip, p.ej. "210 Uds". */
-	secondaryLabel: string;
-	/** Título de la sesión (ej. 'Desayuno alto en carbohidratos') */
-	title?: string;
-	/** Bloque al que pertenece (ej. 'alimentacion') */
-	block?: string;
-	/** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
-	startAtUtc: string;
-	/** Duración en minutos (necesaria para la altura en la vista semanal). */
-	durationMin: number;
-	/** Estado de la sesión (planned | completed | skipped | draft). */
-	status?: "planned" | "finished" | "skipped" | "planned";
+  eventId: string;
+  sessionId?: string | null;
+  activityId?: string;
+  sourceModule?: string;
+  eventType?: string;
+  /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
+  sport: CalendarSport | null;
+  /** ColorHex del catálogo deportivo (opcional) */
+  sportColor?: string | null;
+  /** Custom SVG representation of the sport/event icon from database */
+  customIconSvg?: string;
+  /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
+  primaryLabel: string;
+  /** Línea secundaria del chip, p.ej. "210 Uds". */
+  secondaryLabel: string;
+  /** Título de la sesión (ej. 'Desayuno alto en carbohidratos') */
+  title?: string;
+  /** Bloque al que pertenece (ej. 'alimentacion') */
+  block?: string;
+  /** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
+  startAtUtc: string;
+  /** Duración en minutos (necesaria para la altura en la vista semanal). */
+  durationMin: number;
+  /** Estado de la sesión (planned | completed | skipped | draft). */
+  status?: 'planned' | 'finished' | 'skipped' | 'draft';
 }
 
 /**
@@ -94,20 +90,16 @@ export interface CalendarDayChip {
  * calendario. El `title` entra ya resuelto por el view, que es quien sabe traducir el
  * deporte a nombre visible cuando la sesión no trae título propio.
  */
-export function calendarChipToSessionCard(
-	chip: CalendarDayChip,
-	title: string,
-): SessionCardVM {
-	return {
-		id: chip.eventId,
-		title,
-		subtitle: chip.primaryLabel,
-		sport: chip.sport,
-		colorHex: chip.sportColor,
-		status: chip.status,
-		isPlayable:
-			chip.status === "planned" && chip.sourceModule === "TrainingSession",
-	};
+export function calendarChipToSessionCard(chip: CalendarDayChip, title: string): SessionCardVM {
+  return {
+    id: chip.eventId,
+    title,
+    subtitle: chip.primaryLabel,
+    sport: chip.sport,
+    colorHex: chip.sportColor,
+    status: chip.status,
+    isPlayable: chip.status === 'planned' && chip.sourceModule === 'TrainingSession',
+  };
 }
 
 /**
@@ -120,188 +112,180 @@ export function calendarChipToSessionCard(
  * «chips», la cajita habla de sesiones— y para no romper a sus consumidores.
  */
 export function getChipStyle(chip: CalendarDayChip): SessionCardStyle {
-	return getSessionCardStyle({
-		sport: chip.sport,
-		colorHex: chip.sportColor,
-		status: chip.status,
-	});
+  return getSessionCardStyle({
+    sport: chip.sport,
+    colorHex: chip.sportColor,
+    status: chip.status,
+  });
 }
 
 /** Una celda de día de la grid de mes. */
 export interface CalendarDayCell {
-	/** Fecha local ISO `YYYY-MM-DD` (clave estable + selección). */
-	dateISO: string;
-	/** Número de día del mes (1–31). */
-	dayNumber: number;
-	/** True si el día pertenece al mes en curso (los de fuera se atenúan). */
-	inCurrentMonth: boolean;
-	/** True si es el día de hoy. */
-	isToday: boolean;
-	/** True si es el día seleccionado (alimenta el sidebar). */
-	isSelected: boolean;
-	/** Chips visibles de la celda (ya recortados a `maxChips`). */
-	chips: CalendarDayChip[];
-	/** Nº de sesiones que NO caben (overflow "+N sesión/es"); 0 si no hay. */
-	overflowCount: number;
+  /** Fecha local ISO `YYYY-MM-DD` (clave estable + selección). */
+  dateISO: string;
+  /** Número de día del mes (1–31). */
+  dayNumber: number;
+  /** True si el día pertenece al mes en curso (los de fuera se atenúan). */
+  inCurrentMonth: boolean;
+  /** True si es el día de hoy. */
+  isToday: boolean;
+  /** True si es el día seleccionado (alimenta el sidebar). */
+  isSelected: boolean;
+  /** Chips visibles de la celda (ya recortados a `maxChips`). */
+  chips: CalendarDayChip[];
+  /** Nº de sesiones que NO caben (overflow "+N sesión/es"); 0 si no hay. */
+  overflowCount: number;
 }
 
 /** Grid de mes lista para render (cabeceras + 6 semanas de 7 celdas). */
 export interface CalendarMonthGrid {
-	/** Etiquetas de cabecera de día (L M X J V S D), localizadas. */
-	weekdayLabels: string[];
-	/** Filas de la grid; cada fila = 7 celdas. */
-	weeks: CalendarDayCell[][];
+  /** Etiquetas de cabecera de día (L M X J V S D), localizadas. */
+  weekdayLabels: string[];
+  /** Filas de la grid; cada fila = 7 celdas. */
+  weeks: CalendarDayCell[][];
 }
 
 // ── Sidebar de detalle del día ─────────────────────────────────────────────────
 
 /** Nivel de carga del día → badge "Carga alta | media | baja". */
-export type CalendarLoadLevel = "alta" | "media" | "baja";
+export type CalendarLoadLevel = 'alta' | 'media' | 'baja';
 
 /** Cabecera del sidebar (avatar de día + fecha + badge de carga). */
 export interface CalendarDayHeaderVM {
-	/** Número de día grande del avatar (p.ej. 18). */
-	dayNumber: number;
-	/** Día de la semana en mayúsculas (p.ej. "SÁBADO"). */
-	weekdayLabel: string;
-	/** Fecha larga (p.ej. "18 de abril"). */
-	longDateLabel: string;
-	/** Nivel de carga del día → badge. */
-	loadLevel: CalendarLoadLevel;
+  /** Número de día grande del avatar (p.ej. 18). */
+  dayNumber: number;
+  /** Día de la semana en mayúsculas (p.ej. "SÁBADO"). */
+  weekdayLabel: string;
+  /** Fecha larga (p.ej. "18 de abril"). */
+  longDateLabel: string;
+  /** Nivel de carga del día → badge. */
+  loadLevel: CalendarLoadLevel;
 }
 
 /** Una fila de la lista SESIONES del sidebar. */
 export interface CalendarDaySessionVM {
-	sessionId: string;
-	/**
-	 * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
-	 * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
-	 * icono; nunca cae a uno aproximado, porque un rodaje con icono de pesas es peor que no
-	 * tener icono.
-	 */
-	sport: SportGlyphName | null;
-	/** ColorHex del catálogo deportivo (opcional) */
-	sportColor?: string | null;
-	title: string;
-	/** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
-	metaLabel: string;
-	/** Hora de inicio "HH:mm". */
-	timeLabel: string;
-	/** Estado de la sesión (planned | completed | skipped | draft). */
-	status?: "planned" | "finished" | "skipped" | "planned";
-	/** Si true, muestra el botón de play para iniciar/programar la sesión. */
-	isPlayable?: boolean;
+  sessionId: string;
+  /**
+   * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
+   * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
+   * icono; nunca cae a uno aproximado, porque un rodaje con icono de pesas es peor que no
+   * tener icono.
+   */
+  sport: SportGlyphName | null;
+  /** ColorHex del catálogo deportivo (opcional) */
+  sportColor?: string | null;
+  title: string;
+  /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
+  metaLabel: string;
+  /** Hora de inicio "HH:mm". */
+  timeLabel: string;
+  /** Estado de la sesión (planned | completed | skipped | draft). */
+  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+  /** Si true, muestra el botón de play para iniciar/programar la sesión. */
+  isPlayable?: boolean;
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */
 export interface CalendarDayKpiVM {
-	/** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
-	value: string;
-	/** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
-	label: string;
+  /** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
+  value: string;
+  /** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
+  label: string;
 }
 
 /** Un segmento de la barra TIEMPO EN ZONAS (Z1–Z5). */
 export interface CalendarDayZoneVM {
-	/** Etiqueta de la zona (Z1…Z5). */
-	label: string;
-	/** Token de color de la zona (`--color-zone-{n}`). */
-	colorVar: string;
-	/** Minutos de la zona (peso del segmento). */
-	minutes: number;
-	/** Porcentaje del total [0–100] (ancho del segmento). */
-	percent: number;
-	/** Distancia recorrida en la zona en km. */
-	distanceKm?: number;
+  /** Etiqueta de la zona (Z1…Z5). */
+  label: string;
+  /** Token de color de la zona (`--color-zone-{n}`). */
+  colorVar: string;
+  /** Minutos de la zona (peso del segmento). */
+  minutes: number;
+  /** Porcentaje del total [0–100] (ancho del segmento). */
+  percent: number;
+  /** Distancia recorrida en la zona en km. */
+  distanceKm?: number;
 }
 
 /** Estado de forma del día (3 stats: FORMA · FATIGA · FRESCURA). */
 export interface CalendarDayFormVM {
-	fitness: number;
-	fatigue: number;
-	freshness: number;
-	statusLabel: string;
+  fitness: number;
+  fatigue: number;
+  freshness: number;
+  statusLabel: string;
 }
 
 /** Una card del bloque RESUMEN · SEMANA N (4 cards). */
 export interface CalendarWeekStatVM {
-	/** Icono (nombre del Icon canónico o glyph). */
-	icon: string;
-	label: string;
-	value: string;
+  /** Icono (nombre del Icon canónico o glyph). */
+  icon: string;
+  label: string;
+  value: string;
 }
 
 /** Sidebar completo de detalle del día (null mientras carga / sin selección). */
 export interface CalendarDayDetailVM {
-	header: CalendarDayHeaderVM;
-	sessions: CalendarDaySessionVM[];
-	kpis: CalendarDayKpiVM[];
-	zones: CalendarDayZoneVM[];
-	zonesTotalLabel: string;
-	form: CalendarDayFormVM;
-	weekTitle: string;
-	weekStats: CalendarWeekStatVM[];
+  header: CalendarDayHeaderVM;
+  sessions: CalendarDaySessionVM[];
+  kpis: CalendarDayKpiVM[];
+  zones: CalendarDayZoneVM[];
+  zonesTotalLabel: string;
+  form: CalendarDayFormVM;
+  weekTitle: string;
+  weekStats: CalendarWeekStatVM[];
 }
 
 export interface CalendarViewProps {
-	/** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
-	dateRangeLabel: string;
-	/** Tab de vista activa (Programación | Semana | Mes). */
-	activeTab: CalendarViewTab;
-	/** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
-	sportFilterLabel: string;
+  /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
+  dateRangeLabel: string;
+  /** Tab de vista activa (Programación | Semana | Mes). */
+  activeTab: CalendarViewTab;
+  /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
+  sportFilterLabel: string;
 
-	/** Grid de mes lista para render. */
-	monthGrid: CalendarMonthGrid;
-	/** Detalle del día seleccionado (null mientras carga / sin selección). */
-	dayDetail: CalendarDayDetailVM | null;
+  /** Grid de mes lista para render. */
+  monthGrid: CalendarMonthGrid;
+  /** Detalle del día seleccionado (null mientras carga / sin selección). */
+  dayDetail: CalendarDayDetailVM | null;
 
-	/** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
-	apiSync: CalendarApiSync;
-	/** True mientras el detalle del día está en vuelo. */
-	dayLoading: boolean;
-	/** Nº total de eventos devueltos por el contrato. */
-	apiEventCount: number;
+  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
+  apiSync: CalendarApiSync;
+  /** True mientras el detalle del día está en vuelo. */
+  dayLoading: boolean;
+  /** Nº total de eventos devueltos por el contrato. */
+  apiEventCount: number;
 
-	/** Etiqueta del periodo actual (mes y año). */
-	periodLabel: string;
-	/** Navega al periodo anterior/siguiente. */
-	onPrevPeriod: () => void;
-	onNextPeriod: () => void;
-	/** Cambia el tab de vista (Programación | Semana | Mes). */
-	onChangeTab: (tab: CalendarViewTab) => void;
-	/** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
-	onToggleSportFilter: () => void;
-	/** Selecciona un día de la grid (alimenta el sidebar). */
-	onSelectDay: (dateISO: string) => void;
-	/** Abre el detalle de una sesión del sidebar. */
-	onOpenSession: (sessionId: string) => void;
-	/** Despliega el overflow de sesiones de una celda ("+N sesión"). */
-	onExpandDay: (dateISO: string) => void;
-	/** Abre el modal de alta de sesión (opcionalmente con fecha). */
-	onCreate: (dateISO?: string) => void;
-	/** Evento disparado cuando se cambia el filtro superior. */
-	onFilterChange?: (filter: string) => void;
-	/** Reschedule an event by dragging and dropping it on a date and time. */
-	onMoveEvent?: (
-		eventId: string,
-		targetDateISO: string,
-		targetTimeUtc?: string,
-	) => void;
-	/** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
-	onResizeEvent?: (
-		eventId: string,
-		startAtUtc: string,
-		durationMin: number,
-	) => void;
-	selectedActivityId?: string | null;
-	activityVisibility?: ActivityVisibilityResponse;
-	activityVisibilityLoading?: boolean;
-	activityVisibilityChanging?: boolean;
-	activityVisibilityError?: boolean;
-	onSelectActivity?: (activityId: string) => void;
-	onChangeActivityVisibility?: (value: boolean | null) => void;
-	onCloseDayDetail?: () => void;
+  /** Etiqueta del periodo actual (mes y año). */
+  periodLabel: string;
+  /** Navega al periodo anterior/siguiente. */
+  onPrevPeriod: () => void;
+  onNextPeriod: () => void;
+  /** Cambia el tab de vista (Programación | Semana | Mes). */
+  onChangeTab: (tab: CalendarViewTab) => void;
+  /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
+  onToggleSportFilter: () => void;
+  /** Selecciona un día de la grid (alimenta el sidebar). */
+  onSelectDay: (dateISO: string) => void;
+  /** Abre el detalle de una sesión del sidebar. */
+  onOpenSession: (sessionId: string) => void;
+  /** Despliega el overflow de sesiones de una celda ("+N sesión"). */
+  onExpandDay: (dateISO: string) => void;
+  /** Abre el modal de alta de sesión (opcionalmente con fecha). */
+  onCreate: (dateISO?: string) => void;
+  /** Evento disparado cuando se cambia el filtro superior. */
+  onFilterChange?: (filter: string) => void;
+  /** Reschedule an event by dragging and dropping it on a date and time. */
+  onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
+  /** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
+  onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
+  selectedActivityId?: string | null;
+  activityVisibility?: ActivityVisibilityResponse;
+  activityVisibilityLoading?: boolean;
+  activityVisibilityChanging?: boolean;
+  activityVisibilityError?: boolean;
+  onSelectActivity?: (activityId: string) => void;
+  onChangeActivityVisibility?: (value: boolean | null) => void;
+  onCloseDayDetail?: () => void;
 }
 
 // ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────
