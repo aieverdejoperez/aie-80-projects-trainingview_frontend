@@ -20,6 +20,7 @@ import {
 	ChevronRight,
 	Layers,
 	Moon,
+	Play,
 	Plus,
 	Trash2,
 	X,
@@ -27,19 +28,11 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WeeklyPlannerViewProps } from "./weekly-planner-view-props";
-import { useSportColorResolver } from "./weekly-planner/planner-atoms";
+import { useSportColorResolver, useSportGlyphResolver } from "./weekly-planner/planner-atoms";
 
 const WEEKDAY_LABELS = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
 const WEEKDAY_SHORT = ["L", "M", "X", "J", "V", "S", "D"];
 
-// ─── Sport color / glyph mapping ──────────────────────────────────────────────
-// El mapa código→glifo NO se reescribe aquí: la fuente única es
-// `shared/sports-catalog/sport-presentation.ts`, que ya normaliza códigos (es/en) y cubre
-// el catálogo entero. Había tres copias de ese mismo objeto por la app y cada una se
-// quedaba corta por su lado.
-function getSportGlyph(sportId: string) {
-	return sportGlyphForCode(sportId) ?? "running";
-}
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -100,6 +93,7 @@ function SessionCard({
 	) => void;
 }) {
 	const resolveColor = useSportColorResolver();
+	const resolveGlyph = useSportGlyphResolver();
 	const sportColor = resolveColor(session.sportId ?? "running");
 	const [isDragging, setIsDragging] = useState(false);
 
@@ -151,15 +145,25 @@ function SessionCard({
 					style={{ backgroundColor: sportColor }}
 				>
 					<SportGlyph
-						name={getSportGlyph(session.sportId ?? "running") as never}
+						name={resolveGlyph(session.sportId ?? "running") as never}
 						size={14}
 						className="text-white"
 					/>
 				</span>
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
-					<span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
-						{session.title}
-					</span>
+					<div className="flex items-center gap-1.5">
+						<span className="truncate text-sm font-extrabold leading-tight text-[color:var(--color-text-strong)]">
+							{session.title}
+						</span>
+						{session.isPlayable && (
+							<div
+								className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]"
+								title="Esta sesión está planificada y puede ser programada/reproducida"
+							>
+								<Play size={10} className="ml-0.5 fill-current" />
+							</div>
+						)}
+					</div>
 					{/* La segunda línea es el dato que más se consulta (duración y carga): sube a 12px
               semibold y al gris de texto, en vez de 10,5px medium en gris de etiqueta, que
               apenas se leía. */}
@@ -447,6 +451,7 @@ function MonthPlannerGrid({
 	});
 
 	const resolveColor = useSportColorResolver();
+	const resolveGlyph = useSportGlyphResolver();
 
 	return (
 		<div className="flex h-full w-full flex-col gap-2.5 overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3.5 shadow-xs">
@@ -559,7 +564,7 @@ function MonthPlannerGrid({
 										}}
 									>
 										<SportGlyph
-											name={getSportGlyph(s.sportId ?? "running") as never}
+											name={resolveGlyph(s.sportId ?? "running") as never}
 											size={14}
 											className="text-white"
 										/>
@@ -601,6 +606,7 @@ function LibraryPanel({
 }) {
 	const dict = useDict(PLANNING_DICTIONARIES);
 	const resolveColor = useSportColorResolver();
+	const resolveGlyph = useSportGlyphResolver();
 
 	// ── La fila de deportes es UNA fila, siempre ────────────────────────────────
 	//
@@ -695,7 +701,7 @@ function LibraryPanel({
 								)}
 							>
 								<SportGlyph
-									name={getSportGlyph(sport.sportId) as never}
+									name={resolveGlyph(sport.sportId) as never}
 									size={21}
 									className={
 										isActive
@@ -766,7 +772,7 @@ function LibraryPanel({
 
 							<span className="flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-inset)]">
 								<SportGlyph
-									name={getSportGlyph(item.sportId ?? "swimming") as never}
+									name={resolveGlyph(item.sportId ?? "swimming") as never}
 									size={17}
 									className="text-[color:var(--color-text-strong)]"
 								/>
@@ -1105,6 +1111,7 @@ export function WeeklyPlannerView({
 	// semana, así que el flujo principal del planificador no puede empezar detrás de un clic.
 	const [libraryOpen, setLibraryOpen] = useState(true);
 	const resolveColor = useSportColorResolver();
+	const resolveGlyph = useSportGlyphResolver();
 
 	// ── Tirar arrastrando fuera de los días ─────────────────────────────────────
 	/** Sesión que se está arrastrando ahora mismo (null = no hay arrastre). */
@@ -1314,7 +1321,7 @@ export function WeeklyPlannerView({
 							}}
 						>
 							<SportGlyph
-								name={getSportGlyph(nextSession.sportId ?? "running") as never}
+								name={resolveGlyph(nextSession.sportId ?? "running") as never}
 								size={19}
 								className="text-white"
 							/>

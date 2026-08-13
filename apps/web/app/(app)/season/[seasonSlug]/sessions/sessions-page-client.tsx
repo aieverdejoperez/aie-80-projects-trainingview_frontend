@@ -4,6 +4,7 @@
 
 import { NewSessionModal } from "@/components/planning/calendar/new-session-modal";
 import { useCalendarViewQuery } from "@/features/planning/calendar/api/queries";
+import { toChipStatus } from "@/features/planning/calendar/lib/calendar-derive";
 import {
 	resolveSeasonIdFromSlug,
 	useSeasonListQuery,
@@ -84,6 +85,9 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 				id: a.eventId, // Para poder arrastrar la tarjeta con scheduleActivity
 				seasonId: a.seasonId ?? seasonId,
 				status: (a.status as any) ?? "draft",
+				isPlayable:
+					toChipStatus(a) === "planned" &&
+					a.sourceModule === "TrainingSession",
 				blockCount: 0,
 				durationMin: a.durationMin ?? undefined,
 				distanceM: a.sessionPlan?.distanceKm
