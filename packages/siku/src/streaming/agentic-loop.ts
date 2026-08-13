@@ -124,6 +124,7 @@ export interface RunSikuLoopOptions {
 	 * falla por él — un throw del callback se loggea y se traga.
 	 */
 	onTurnComplete?: (summary: SikuTurnSummary) => void;
+	conversationId?: string;
 }
 
 function toLoopMessages(messages: SikuMessage[]): LoopMessage[] {
@@ -596,8 +597,8 @@ async function runSikuLoopRounds(
 			inputTokens: turn.usage.inputTokens,
 			outputTokens: turn.usage.outputTokens,
 			turnId: telemetry.turnId,
-			// [F2, §6.1] Solo se emite cuando el turno ya escaló — cambio aditivo.
 			...(telemetry.escalated ? { escalated: true } : {}),
+			...(options.conversationId ? { conversationId: options.conversationId } : {}),
 		});
 
 		if (turn.stopReason === "max_tokens") {

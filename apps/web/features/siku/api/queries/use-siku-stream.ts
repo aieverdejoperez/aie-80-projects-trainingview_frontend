@@ -87,8 +87,11 @@ function friendlySikuErrorMessage(err: unknown): string {
 
 export interface UseSikuStreamOptions {
   surface: SikuSurface;
+  activeConversationId?: string | null;
+  initialMessages?: SikuMessage[];
   buildContext: () => SikuContext;
   onFrontendTool: (event: SikuFrontendToolCall) => Promise<unknown>;
+  onConversationIdReceived?: (id: string) => void;
 }
 
 /**
@@ -143,8 +146,21 @@ export async function* parseSseStream(response: Response): AsyncGenerator<SSEEve
   }
 }
 
-export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSikuStreamOptions) {
-  const [messages, setMessages] = useState<SikuMessage[]>([]);
+export function useSikuStream({
+  surface,
+  activeConversationId,
+  initialMessages = [],
+  buildContext,
+  onFrontendTool,
+  onConversationIdReceived,
+}: UseSikuStreamOptions) {
+  const [messages, setMessages] = useState<SikuMessage[]>(initialMessages);
+
+  // Sync messages if activeConversationId changes
+  useEffect(() => {
+    setMessages(initialMessages);
+  }, [activeConversationId, initialMessages]);
+
   const [streamingText, setStreamingText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -189,6 +205,7 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
           },
           body: JSON.stringify({
             surface,
+            conversationId: activeConversationId || undefined,
             messages: history,
             context: buildContext(),
           }),
@@ -276,6 +293,9 @@ export function useSikuStream({ surface, buildContext, onFrontendTool }: UseSiku
               break;
             case 'metadata':
               lastTurnIdRef.current = event.turnId;
+              if (event.conversationId && onConversationIdReceived) {
+                onConversationIdReceived(event.conversationId);
+              }
               break;
             case 'error':
               throw new SikuStreamError(event.message, undefined, event.code);

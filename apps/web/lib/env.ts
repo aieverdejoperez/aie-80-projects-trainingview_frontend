@@ -29,6 +29,7 @@ const envSchema = z
     // apps/siku-service — motor de IA, extraído de apps/web (SIKU_SPEC.md §2.1 v1.2).
     // Vacío en dev = fallback a http://localhost:3300 (ver use-siku-stream.ts).
     NEXT_PUBLIC_SIKU_SERVICE_URL: z.string().url().or(z.literal('')).default(''),
+    NEXT_PUBLIC_SIKU_ADMIN_KEY: z.string().default(''),
     NEXT_PUBLIC_DEFAULT_LOCALE: z.string().default('es'),
     // Transporte API conmutable: direct = browser→API pública;
     // proxy = browser→/bff→red privada (API_INTERNAL_ORIGIN). Ver base-url.ts.
@@ -115,6 +116,7 @@ function parseEnv(): z.infer<typeof envSchema> {
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_BACKOFFICE_API_BASE_URL: process.env.NEXT_PUBLIC_BACKOFFICE_API_BASE_URL,
     NEXT_PUBLIC_SIKU_SERVICE_URL: process.env.NEXT_PUBLIC_SIKU_SERVICE_URL,
+    NEXT_PUBLIC_SIKU_ADMIN_KEY: process.env.NEXT_PUBLIC_SIKU_ADMIN_KEY,
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
     NEXT_PUBLIC_API_TRANSPORT: process.env.NEXT_PUBLIC_API_TRANSPORT,
     API_INTERNAL_ORIGIN: process.env.API_INTERNAL_ORIGIN,

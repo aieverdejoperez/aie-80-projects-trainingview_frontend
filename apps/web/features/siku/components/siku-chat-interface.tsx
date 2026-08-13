@@ -2,13 +2,15 @@
 
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import { Text } from '@/shared/ui/primitives/text';
 import type { SikuContext as SikuEngineContext, SikuMessage, SikuSurface } from '@tv/siku';
 import { Send } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type React from 'react';
 import { useState } from 'react';
+import { useSikuConversationMessagesQuery } from '../api/queries/use-siku-conversations';
 import { useSikuStream } from '../api/queries/use-siku-stream';
-import type { SikuContext } from '../store';
+import { type SikuContext, useSikuStore } from '../store';
 import { executeFrontendTool } from '../tool-bridge';
 
 interface SikuChatInterfaceProps {
@@ -47,6 +49,7 @@ const renderContent = (content: SikuMessage['content']) => {
 export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const router = useRouter();
   const [input, setInput] = useState('');
+  const { activeConversationId, setActiveConversationId } = useSikuStore();
 
   // El store guarda la superficie como texto libre («coach_assistant», «global_assistant»…)
   // pero el backend solo acepta las surfaces de pleno derecho que tienen tools registrados.
@@ -59,8 +62,14 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
       ? (context.surface as SikuSurface)
       : 'session_generator';
 
+  const { data: initialMessagesData, isLoading: isLoadingMessages } =
+    useSikuConversationMessagesQuery(activeConversationId);
+
   const { messages, streamingText, isStreaming, error, sendMessage } = useSikuStream({
     surface: resolvedSurface,
+    activeConversationId,
+    initialMessages: initialMessagesData || [],
+    onConversationIdReceived: setActiveConversationId,
     buildContext: () => {
       const token = getAccessToken();
       const authUserId = (token && getAccessTokenUserId(token)) || null;
@@ -122,21 +131,32 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
       )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {displayMessages
-          .filter((m) => m.role !== 'tool')
-          .map((m, i) => (
-            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+        {isLoadingMessages ? (
+          <div className="flex items-center justify-center h-full">
+            <Text size="sm" className="text-[color:var(--color-text-faint)]">
+              Cargando mensajes...
+            </Text>
+          </div>
+        ) : (
+          displayMessages
+            .filter((m) => m.role !== 'tool')
+            .map((m, i) => (
               <div
-                className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm ${
-                  m.role === 'user'
-                    ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
-                    : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
-                }`}
+                key={i}
+                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                {renderContent(m.content)}
+                <div
+                  className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm ${
+                    m.role === 'user'
+                      ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
+                      : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
+                  }`}
+                >
+                  {renderContent(m.content)}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+        )}
 
         {isStreaming && (
           <div className="flex justify-start">

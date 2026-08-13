@@ -20,13 +20,17 @@ export interface SikuContext {
 interface SikuStore {
   isOpen: boolean;
   context: SikuContext;
+  activeConversationId: string | null;
   openGlobalSiku: (context?: Partial<SikuContext>) => void;
   closeGlobalSiku: () => void;
+  setActiveConversationId: (id: string | null) => void;
+  startNewConversation: () => void;
 }
 
 export const useSikuStore = create<SikuStore>((set) => ({
   isOpen: false,
   context: { surface: 'global_assistant' },
+  activeConversationId: null,
   openGlobalSiku: (ctx) =>
     set((state) => ({
       isOpen: true,
@@ -37,4 +41,6 @@ export const useSikuStore = create<SikuStore>((set) => ({
       },
     })),
   closeGlobalSiku: () => set({ isOpen: false }),
+  setActiveConversationId: (id) => set({ activeConversationId: id }),
+  startNewConversation: () => set({ activeConversationId: null }),
 }));

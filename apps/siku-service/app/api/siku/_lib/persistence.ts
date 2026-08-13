@@ -44,6 +44,7 @@ export interface PersistTurnInput {
 	/** System prompt completo (KB incluido) — su hash es el kb_version de §3.4. */
 	systemPrompt: string;
 	summary: SikuTurnSummary;
+	conversationId?: string;
 }
 
 /**
@@ -54,7 +55,7 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
 	const pool = getPool();
 	if (!pool) return; // no-op — getPool() ya loggeó el motivo una vez.
 
-	const { userId, surface, context, messages, systemPrompt, summary } = input;
+	const { userId, surface, context, messages, systemPrompt, summary, conversationId } = input;
 	try {
 		const rawRequest = lastUserText(messages);
 		const promptHash = sha256Hex(normalizeRequest(rawRequest));
@@ -74,13 +75,36 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
 					)
 				: null;
 
+		if (conversationId) {
+			let title = null;
+			const raw = rawRequest.trim();
+			if (raw.length > 0) {
+				if (raw.length <= 40) title = raw;
+				else {
+					const substr = raw.substring(0, 40);
+					const lastSpace = substr.lastIndexOf(" ");
+					title = lastSpace > 0 ? substr.substring(0, lastSpace) + "..." : substr + "...";
+				}
+			}
+
+			await pool.query(
+				`INSERT INTO siku_conversations (id, user_id, surface, title, message_count)
+				 VALUES ($1, $2, $3, $4, 1)
+				 ON CONFLICT (id) DO UPDATE SET
+				   updated_at = now(),
+				   message_count = siku_conversations.message_count + 1,
+				   title = COALESCE(siku_conversations.title, EXCLUDED.title)`,
+				[conversationId, userId, surface, title]
+			);
+		}
+
 		await pool.query(
 			`INSERT INTO siku_turns
          (id, user_id, surface, request_kind, tier, model, escalated, prompt_hash,
           context_bucket, raw_request, output_blocks, validator_errors,
           validator_warnings, input_tokens, output_tokens, latency_ms, tool_calls,
-          kb_version, sport, pattern_key)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+          kb_version, sport, pattern_key, conversation_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
        ON CONFLICT (id) DO NOTHING`,
 			[
 				summary.turnId,
@@ -110,6 +134,7 @@ export async function persistTurn(input: PersistTurnInput): Promise<void> {
 				kbVersion,
 				context.sport,
 				patternKey,
+				conversationId || null,
 			],
 		);
 

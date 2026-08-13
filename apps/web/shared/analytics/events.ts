@@ -18,6 +18,14 @@ interface EventSpec {
 }
 
 export const Events = {
+  'siku.admin.kill_switch': {
+    category: 'analytics',
+    description: 'Admin toggled the SIKU kill switch',
+  },
+  'siku.admin.save_config': {
+    category: 'analytics',
+    description: 'Admin saved the SIKU agent config',
+  },
   'relationships.request': {
     category: 'necessary',
     description: 'User requested a relationship.',

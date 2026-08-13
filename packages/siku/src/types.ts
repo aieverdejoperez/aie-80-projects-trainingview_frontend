@@ -91,6 +91,7 @@ export type SSEEvent =
 			outputTokens: number;
 			turnId: string;
 			escalated?: boolean;
+			conversationId?: string;
 	  }
 	| { type: "done" }
 	| { type: "error"; code: SSEErrorCode; message: string };
