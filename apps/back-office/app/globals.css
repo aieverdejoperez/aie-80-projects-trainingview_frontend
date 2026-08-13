@@ -1,6 +1,9 @@
 @import "../../web/app/globals.css";
 @import "./branding-v2-tokens.css";
 
+/* Permitir que Tailwind v4 escanee componentes compartidos de @shared/ui, web components y features */
+@source "../../web";
+
 /* cache-bust: 2026-06-09 */
 /* Back-office — design system canónico de la app principal (SSoT de tokens base).
  * branding-v2-tokens.css = capa de tokens propia del back-office (--brand-v2-*, usada
