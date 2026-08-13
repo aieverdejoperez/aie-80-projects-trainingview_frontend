@@ -35,6 +35,7 @@ import {
 	findServablePattern,
 	persistCachedTurn,
 } from "../_lib/pattern-cache";
+import { getPool } from "../_lib/db";
 import { persistTurn } from "../_lib/persistence";
 import {
 	SIKU_RATE_LIMITS,
@@ -78,6 +79,7 @@ const StreamRequestSchema = z.object({
 	context: SikuContextSchema.extend({
 		activeSessionBlocks: z.array(SessionBlockSchema).max(50).optional(),
 	}),
+	conversationId: z.string().uuid().optional(),
 });
 
 export function OPTIONS(request: Request): Response {
@@ -150,6 +152,31 @@ export async function POST(request: Request): Promise<Response> {
 			),
 			request,
 		);
+	}
+
+	let conversationId = body.data.conversationId;
+	const pool = getPool();
+	if (pool && conversationId) {
+		try {
+			const res = await pool.query("SELECT user_id FROM siku_conversations WHERE id = $1 AND status != 'archived'", [conversationId]);
+			if (res.rowCount === 0) {
+				// Conversation deleted or doesn't exist, ignore and create new.
+				conversationId = undefined;
+			} else if (res.rows[0].user_id !== auth.userId) {
+				return withCors(
+					Response.json(
+						{ error: "conversationId belongs to a different user" },
+						{ status: 403 },
+					),
+					request,
+				);
+			}
+		} catch (err) {
+			console.error("[siku] check conversation failed (ignoring):", err);
+		}
+	}
+	if (!conversationId && pool) {
+		conversationId = globalThis.crypto.randomUUID();
 	}
 
 	// El hit de rate-limit se registra DESPUÉS de validar body + userId: un body basura
@@ -328,6 +355,7 @@ export async function POST(request: Request): Promise<Response> {
 			tier,
 			writer,
 			signal,
+			conversationId,
 			// [F1, SIKU_LEARNING_SPEC.md §2.4] Telemetría del turno → siku_turns (incluye el
 			// audit trail §12.3 en tool_calls) + usage_ledger (§11.1). Fire-and-forget:
 			// persistTurn nunca lanza (catch+log interno) y sin SIKU_DATABASE_URL es no-op
@@ -340,6 +368,7 @@ export async function POST(request: Request): Promise<Response> {
 					messages,
 					systemPrompt,
 					summary,
+					conversationId,
 				});
 			},
 		});
