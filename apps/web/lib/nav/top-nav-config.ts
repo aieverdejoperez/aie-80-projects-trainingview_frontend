@@ -136,7 +136,7 @@ export const TOP_NAV: TopNavSection[] = [
       {
         id: 'sesion',
         label: 'Sesiones',
-        route: ROUTES.app.season.bySeason.sessions(),
+        route: ROUTES.app.season.bySeason.programming.week.edit(),
         icon: 'session',
       },
       {

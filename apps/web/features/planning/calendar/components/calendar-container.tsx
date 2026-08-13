@@ -722,17 +722,11 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
   const onChangeTab = useCallback(
     (tab: CalendarViewTab) => {
       const params = new URLSearchParams(search);
-      const route = tab === 'schedule' ? 'programming' : tab;
-      const segments = pathname.split('/');
-      const lastSegment = segments[segments.length - 1];
-      if (lastSegment === 'programming' || lastSegment === 'week' || lastSegment === 'month') {
-        segments[segments.length - 1] = route;
-      } else {
-        segments.push(route);
-      }
-      router.push(`${segments.join('/')}?${params.toString()}`, {
-        scroll: false,
-      });
+      const targetSubPath = tab === 'week' ? 'week/view' : tab === 'schedule' ? 'programming' : tab;
+      const basePath = pathname.replace(/\/programming(\/.*)?$/, '');
+      const queryStr = params.toString();
+      const targetUrl = `${basePath}/programming/${targetSubPath}${queryStr ? `?${queryStr}` : ''}`;
+      router.push(targetUrl, { scroll: false });
     },
     [pathname, router, search],
   );

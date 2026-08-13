@@ -43,6 +43,8 @@
     "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
     "app.season.bySeason.programming.programming": "/season/[seasonSlug]/programming/programming",
     "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
+    "app.season.bySeason.programming.week.view": "/season/[seasonSlug]/programming/week/view",
+    "app.season.bySeason.programming.week.edit": "/season/[seasonSlug]/programming/week/edit",
     "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
@@ -385,6 +387,20 @@
       "key": "app.season.bySeason.programming.week",
       "path": "/season/[seasonSlug]/programming/week",
       "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming.week.view",
+      "path": "/season/[seasonSlug]/programming/week/view",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming.week.edit",
+      "path": "/season/[seasonSlug]/programming/week/edit",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-editor"
+      }
     },
     {
       "key": "app.season.bySeason.programming.month",

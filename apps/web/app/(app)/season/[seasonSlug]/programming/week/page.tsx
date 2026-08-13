@@ -1,16 +1,9 @@
-import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 
-import { CalendarContainer } from '@/features/planning/calendar';
-import { AutoSkeleton } from '@/shared/ui';
+import { withSeasonSlug } from '@/features/planning/seasons';
+import { ROUTES } from '@/lib/routes/gen';
 
-export const metadata = {
-  title: 'Semana · Programación · TrainingView',
-};
-
-export default function Page() {
-  return (
-    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
-      <CalendarContainer activeView="week" />
-    </Suspense>
-  );
+export default async function Page({ params }: { params: Promise<{ seasonSlug: string }> }) {
+  const { seasonSlug } = await params;
+  redirect(withSeasonSlug(ROUTES.app.season.bySeason.programming.week.view(), seasonSlug));
 }
