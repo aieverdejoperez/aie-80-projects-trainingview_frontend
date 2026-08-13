@@ -12,6 +12,7 @@ COPY apps/web/scripts apps/web/scripts
 # cualquier otro packages/* nuevo del que apps/web pase a depender.
 COPY packages/siku/package.json packages/siku/package.json
 RUN npm ci
+RUN npm install --no-save lightningcss-linux-x64-musl@1.32.0 @tailwindcss/oxide-linux-x64-musl@4.2.4 || true
 
 FROM base AS builder
 ARG NODE_ENV=production
