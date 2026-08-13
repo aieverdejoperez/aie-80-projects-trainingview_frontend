@@ -41,6 +41,7 @@
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
     "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
+    "app.season.bySeason.programming.programming": "/season/[seasonSlug]/programming/programming",
     "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
     "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
@@ -374,6 +375,11 @@
         "screen": "calendar"
       },
       "figmaFrame": "PAGE-R011.C001-calendar"
+    },
+    {
+      "key": "app.season.bySeason.programming.programming",
+      "path": "/season/[seasonSlug]/programming/programming",
+      "kind": "app-screen"
     },
     {
       "key": "app.season.bySeason.programming.week",
