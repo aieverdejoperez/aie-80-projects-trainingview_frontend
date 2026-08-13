@@ -111,11 +111,11 @@ export function CalendarHeader({
     // creería que las pestañas no ocupan nada, no partiría la fila y volvería a solaparse.
     // Con base = su contenido, la suma se mide de verdad y los controles de la derecha
     // bajan de línea cuando no caben.
-    <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2">
+    <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
       {/* Left side: Navigation buttons + Date range */}
-      <div className="flex items-center gap-4 w-full md:w-auto">
+      <div className="flex items-center gap-4 w-full md:w-auto md:justify-start min-w-0">
         {/* Control de navegación */}
-        <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1">
+        <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shrink-0">
           <Button
             eventId="planning.calendar.prev_calendar"
             variant="ghost"
@@ -142,20 +142,17 @@ export function CalendarHeader({
         {/* Rango de fechas */}
         <Heading
           level={1}
-          className="text-xl font-extrabold text-[color:var(--color-text-strong)]"
+          className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
           size="xl"
         >
           {dateRangeLabel}
         </Heading>
       </div>
 
-      {/* Pestañas de vista — en el flujo, entre los dos lados.
-          LA MISMA BARRA QUE EL RESTO DE LA APP. Aquí era una caja con borde y sombra
-          propios y cada pestaña arrastraba su icono: tres glifos que no dicen nada que el
-          rótulo no diga ya y que se comen ancho justo donde esta cabecera no tiene (a
-          820 px pide 1070 px y hay 788). La forma vive ahora en
-          `shared/ui/patterns/tab-bar.tsx`; aquí sólo quedan los datos. */}
-      <div className="flex w-full justify-center md:w-auto md:grow z-10">
+      {/* Pestañas de vista — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr).
+          Ambos laterales ocupan 1fr simétrico, garantizando que el bloque central esté
+          matemáticamente centrado sin importar el ancho de las opciones de la derecha. */}
+      <div className="flex w-full justify-center md:w-auto md:justify-center z-10 min-w-0">
         <TabBar
           id="calendar"
           ariaLabel={t.view_tabs_label}
@@ -166,10 +163,8 @@ export function CalendarHeader({
         />
       </div>
 
-      {/* Right side action (filter, etc). `ml-auto` lo pega al canto cuando baja de línea, y
-          `flex-wrap` es para el móvil: a 390 px los cuatro mandos suman 380 y hay 362, así
-          que sin permiso para partirse desbordaban 2 px y «TODOS» se salía de la pantalla. */}
-      <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:ml-auto md:justify-end">
+      {/* Right side action (filter, etc). `md:justify-end` alinea las acciones a la derecha del último 1fr */}
+      <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:justify-end min-w-0">
         {rightExtra}
         <CalendarFilter onFilterChange={onFilterChange} />
       </div>
