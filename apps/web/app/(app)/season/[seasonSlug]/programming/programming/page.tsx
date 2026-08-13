@@ -1,26 +1,22 @@
-import { Suspense } from 'react';
+import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
 
-import { CalendarContainer } from '@/features/planning/calendar';
-import { Spinner } from '@/shared/ui/primitives/spinner';
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ seasonSlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { seasonSlug } = await params;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (Array.isArray(value)) for (const v of value) search.append(key, v);
+    else if (value !== undefined) search.set(key, value);
+  }
 
-export const metadata = {
-  title: 'Programación · TrainingView',
-};
-
-export default function Page() {
-  return (
-    <Suspense
-      fallback={
-        <div
-          className="flex min-h-[60vh] items-center justify-center"
-          role="status"
-          aria-label="Cargando programación"
-        >
-          <Spinner size="lg" />
-        </div>
-      }
-    >
-      <CalendarContainer activeView="programming" />
-    </Suspense>
-  );
+  const target = withSeasonSlug(ROUTES.app.season.bySeason.programming.month(), seasonSlug);
+  const qs = search.toString();
+  redirect(qs ? `${target}?${qs}` : target);
 }
