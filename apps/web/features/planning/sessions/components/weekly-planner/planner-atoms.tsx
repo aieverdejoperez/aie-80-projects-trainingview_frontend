@@ -2,6 +2,7 @@ import {
 	NEUTRAL_SPORT_COLOR as defaultSportColor,
 	sportColor,
 	sportGlyphForCode,
+	useSportDisciplinesQuery,
 	useSportsQuery,
 } from "@/shared/sports-catalog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -14,26 +15,48 @@ export function getSportGlyph(sportId: string) {
 
 export function useSportColorResolver() {
 	const q = useSportsQuery();
+	const d = useSportDisciplinesQuery();
 	return useCallback(
 		(sportId: string) => {
+			let resolvedSportId = sportId;
+			if (d.data) {
+				const discipline = d.data.find(
+					(disc) => disc.id === sportId || disc.code === sportId,
+				);
+				if (discipline) {
+					resolvedSportId = discipline.sportId;
+				}
+			}
 			const sport = (q.data ?? []).find(
-				(s) => s.code === sportId || s.id === sportId,
+				(s) => s.code === resolvedSportId || s.id === resolvedSportId,
 			);
 			return sport ? sportColor(sport) : defaultSportColor;
 		},
-		[q.data],
+		[q.data, d.data],
 	);
 }
 
 export function useSportGlyphResolver() {
-  const q = useSportsQuery();
-  return useCallback(
-    (sportId: string) => {
-      const sport = (q.data ?? []).find((s) => s.code === sportId || s.id === sportId);
-      return sportGlyphForCode(sport?.code) ?? 'running';
-    },
-    [q.data],
-  );
+	const q = useSportsQuery();
+	const d = useSportDisciplinesQuery();
+	return useCallback(
+		(sportId: string) => {
+			let resolvedSportId = sportId;
+			if (d.data) {
+				const discipline = d.data.find(
+					(disc) => disc.id === sportId || disc.code === sportId,
+				);
+				if (discipline) {
+					resolvedSportId = discipline.sportId;
+				}
+			}
+			const sport = (q.data ?? []).find(
+				(s) => s.code === resolvedSportId || s.id === resolvedSportId,
+			);
+			return sportGlyphForCode(sport?.code) ?? "running";
+		},
+		[q.data, d.data],
+	);
 }
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
