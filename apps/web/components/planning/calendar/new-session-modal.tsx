@@ -539,14 +539,14 @@ export function NewSessionModal({
   };
 
   const handleCreateBlank = () => {
-    const mapsTo = selectedTipo === 'deporte' ? selectedSport : (selectedTipo as ActivityType);
-    setType(mapsTo);
-    setTitle('');
-    setDuration(60);
-    setDistance('');
-    setZone(null);
-    setDescription('');
-    setStep('form');
+    const sportObj = sportsList.find((s) => s.id === selectedDisciplineId);
+    const modalityName = selectedDiscipline?.name ?? sportObj?.label ?? 'Sesión de entrenamiento';
+
+    void runCreateFlow({
+      title: modalityName,
+      durationMin: 60,
+      description: '',
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -694,28 +694,57 @@ function BrowseStep({
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
 
   const displaySports = useMemo(() => {
-    const isProfesionalCode = (s: { label: string; mapsTo: string }) => {
+    const isProfessionalOrService = (s: { label: string; type: string; mapsTo: string }) => {
+      if (s.type === 'Profesional') return true;
       const label = s.label.toLowerCase();
-      return (
-        label.includes('nutrici') ||
-        label.includes('alimentaci') ||
-        label.includes('fisioterapia') ||
-        label.includes('psicolog') ||
-        label.includes('recovery') ||
-        s.mapsTo === 'nutrition' ||
-        s.mapsTo === 'physio' ||
-        s.mapsTo === 'psychology' ||
-        s.mapsTo === 'recovery'
-      );
+      const code = s.mapsTo.toLowerCase();
+      const professionalKeywords = [
+        'análisis',
+        'analisis',
+        'biomecánica',
+        'biomecanica',
+        'evaluación',
+        'evaluacion',
+        'tests',
+        'fisiología',
+        'fisiologia',
+        'medicina',
+        'antropometría',
+        'antropometria',
+        'nutrición',
+        'nutricion',
+        'alimentación',
+        'alimentacion',
+        'fisioterapia',
+        'fisio',
+        'psicología',
+        'psicologia',
+        'recovery',
+        'suplementación',
+        'suplementacion',
+      ];
+      return professionalKeywords.some((kw) => label.includes(kw) || code.includes(kw));
     };
 
     if (selectedTipo === 'deporte') {
-      return sportsList.filter((s) => !isProfesionalCode(s));
+      return sportsList.filter(
+        (s) => !isProfessionalOrService(s) && (s.type === 'Deportiva' || s.type === 'Generica'),
+      );
     }
 
     const tipoMapeo: Record<string, string[]> = {
-      nutrition: ['nutrici', 'alimentaci', 'nutrition'],
-      physio: ['fisio', 'physio'],
+      nutrition: ['nutrici', 'alimentaci', 'nutrition', 'suplementa'],
+      physio: [
+        'fisio',
+        'physio',
+        'medicina',
+        'antropometr',
+        'biomec',
+        'evalua',
+        'test',
+        'fisiolog',
+        'analis',
+      ],
       psychology: ['psico', 'psychology'],
       recovery: ['recovery', 'recupera'],
     };
@@ -723,8 +752,10 @@ function BrowseStep({
     const matchers = tipoMapeo[selectedTipo] || [];
 
     return sportsList.filter((s) => {
+      if (!isProfessionalOrService(s)) return false;
+      if (matchers.length === 0) return true;
       const label = s.label.toLowerCase();
-      return matchers.some((m) => label.includes(m) || s.mapsTo.includes(m));
+      return matchers.some((m) => label.includes(m) || s.mapsTo.toLowerCase().includes(m));
     });
   }, [sportsList, selectedTipo]);
 

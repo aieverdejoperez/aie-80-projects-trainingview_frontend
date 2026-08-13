@@ -93,12 +93,17 @@ export function SportsCatalogIntensityZonesModal({
     setError(null);
     try {
       if (type === 'intensityProfile') {
-        const profile = target as IntensityProfile;
-        const metricsView = await fetchMetrics();
+        const { fetchIntensityProfile } = await import(
+          '@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract'
+        );
+        const [profileView, metricsView] = await Promise.all([
+          fetchIntensityProfile(target.id),
+          fetchMetrics(),
+        ]);
         const nextMetrics = metricsView;
 
         let nextOrder = 0;
-        const nextRows = profile.zones.map((zone) => {
+        const nextRows = profileView.zones.map((zone) => {
           const metricValues: Record<string, ZoneMetricDraft> = {};
           for (const metric of nextMetrics) {
             metricValues[metric.id] = { from: '', to: '' };

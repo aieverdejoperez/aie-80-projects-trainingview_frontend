@@ -1,56 +1,69 @@
 import {
-	NEUTRAL_SPORT_COLOR as defaultSportColor,
-	sportColor,
-	sportGlyphForCode,
-	useSportsQuery,
-} from "@/shared/sports-catalog";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback } from "react";
-
-// ─── Sport color / glyph mapping ──────────────────────────────────────────────
-export function getSportGlyph(sportId: string) {
-	return sportGlyphForCode(sportId) ?? "running";
-}
+  NEUTRAL_SPORT_COLOR as defaultSportColor,
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback } from 'react';
 
 export function useSportColorResolver() {
-	const q = useSportsQuery();
-	return useCallback(
-		(sportId: string) => {
-			const sport = (q.data ?? []).find(
-				(s) => s.code === sportId || s.id === sportId,
-			);
-			return sport ? sportColor(sport) : defaultSportColor;
-		},
-		[q.data],
-	);
+  const sq = useSportsQuery();
+  const dq = useSportDisciplinesQuery();
+
+  return useCallback(
+    (idOrCode: string) => {
+      const sports = sq.data ?? [];
+      const disciplines = dq.data ?? [];
+
+      let sport = sports.find((s) => s.code === idOrCode || s.id === idOrCode);
+      if (!sport) {
+        const discipline = disciplines.find((d) => d.id === idOrCode || d.code === idOrCode);
+        if (discipline) {
+          sport = sports.find((s) => s.id === discipline.sportId);
+        }
+      }
+
+      return sport ? sportColor(sport) : defaultSportColor;
+    },
+    [sq.data, dq.data],
+  );
 }
 
 export function useSportGlyphResolver() {
-  const q = useSportsQuery();
+  const sq = useSportsQuery();
+  const dq = useSportDisciplinesQuery();
+
   return useCallback(
-    (sportId: string) => {
-      const sport = (q.data ?? []).find((s) => s.code === sportId || s.id === sportId);
+    (idOrCode: string) => {
+      const sports = sq.data ?? [];
+      const disciplines = dq.data ?? [];
+
+      let sport = sports.find((s) => s.code === idOrCode || s.id === idOrCode);
+      if (!sport) {
+        const discipline = disciplines.find((d) => d.id === idOrCode || d.code === idOrCode);
+        if (discipline) {
+          sport = sports.find((s) => s.id === discipline.sportId);
+        }
+      }
+
       return sportGlyphForCode(sport?.code) ?? 'running';
     },
-    [q.data],
+    [sq.data, dq.data],
   );
 }
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
 export function TssLabel({ tss }: { tss?: number }) {
-	if (!tss)
-		return (
-			<span className="text-2xs font-medium text-[color:var(--color-label)]">
-				—
-			</span>
-		);
-	return (
-		// Figma 18869:31629 — pill 10px semibold, sin animación de hover (es un dato, no un control).
-		<span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
-			{tss} TSS
-		</span>
-	);
+  if (!tss) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
+  return (
+    // Figma 18869:31629 — pill 10px semibold, sin animación de hover (es un dato, no un control).
+    <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
+      {tss} TSS
+    </span>
+  );
 }
 
 /**
@@ -59,24 +72,24 @@ export function TssLabel({ tss }: { tss?: number }) {
  * eran casi invisibles. El color se hereda con `currentColor`.
  */
 export function GripDots({ className }: { className?: string }) {
-	return (
-		<svg
-			width="9"
-			height="15"
-			viewBox="0 0 9 15"
-			fill="currentColor"
-			aria-hidden="true"
-			focusable="false"
-			className={className}
-		>
-			<rect width="3" height="3" rx="1.5" />
-			<rect x="6" width="3" height="3" rx="1.5" />
-			<rect y="6" width="3" height="3" rx="1.5" />
-			<rect x="6" y="6" width="3" height="3" rx="1.5" />
-			<rect y="12" width="3" height="3" rx="1.5" />
-			<rect x="6" y="12" width="3" height="3" rx="1.5" />
-		</svg>
-	);
+  return (
+    <svg
+      width="9"
+      height="15"
+      viewBox="0 0 9 15"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <rect width="3" height="3" rx="1.5" />
+      <rect x="6" width="3" height="3" rx="1.5" />
+      <rect y="6" width="3" height="3" rx="1.5" />
+      <rect x="6" y="6" width="3" height="3" rx="1.5" />
+      <rect y="12" width="3" height="3" rx="1.5" />
+      <rect x="6" y="12" width="3" height="3" rx="1.5" />
+    </svg>
+  );
 }
 
 /**
@@ -85,25 +98,25 @@ export function GripDots({ className }: { className?: string }) {
  * que no lleva a ningún sitio.
  */
 export function WeekNavButton({
-	direction,
-	label,
-	onClick,
+  direction,
+  label,
+  onClick,
 }: {
-	direction: "prev" | "next";
-	label: string;
-	onClick?: () => void;
+  direction: 'prev' | 'next';
+  label: string;
+  onClick?: () => void;
 }) {
-	const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
-	return (
-		<button
-			type="button"
-			onClick={onClick}
-			disabled={!onClick}
-			title={label}
-			aria-label={label}
-			className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-		>
-			<Icon size={16} strokeWidth={2.25} />
-		</button>
-	);
+  const Icon = direction === 'prev' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      title={label}
+      aria-label={label}
+      className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon size={16} strokeWidth={2.25} />
+    </button>
+  );
 }
