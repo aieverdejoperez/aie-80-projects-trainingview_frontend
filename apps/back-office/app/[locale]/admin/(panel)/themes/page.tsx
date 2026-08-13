@@ -35,7 +35,7 @@ export default function AdminThemesPage() {
     try {
       const data = await fetchThemesAdmin();
       setThemes(data);
-      if (!selectedId && data.length > 0) setSelectedId(data[0]!.id);
+      if (!selectedId && data.length > 0) setSelectedId(data[0]?.id ?? null);
     } finally {
       setLoading(false);
     }

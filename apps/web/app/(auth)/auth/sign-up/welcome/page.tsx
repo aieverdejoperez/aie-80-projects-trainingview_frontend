@@ -1,8 +1,8 @@
-import { RegisterWelcomePage } from '@/features/auth';
+import { RegisterWelcomePage } from "@/features/auth";
 
 export const metadata = {
-  title: 'Bienvenido · TrainingView',
-  description: 'Personaliza tu experiencia en TrainingView.',
+	title: "Bienvenido · TrainingView",
+	description: "Personaliza tu experiencia en TrainingView.",
 };
 
 // PAGE-R002.C008-register-welcome — Step 3 final del flujo de registro.
@@ -10,5 +10,5 @@ export const metadata = {
 // solo persiste users.initial_intent; TODOS los usuarios nacen athlete.
 // Migrado a branding v2 + view/container split (2026-06-02).
 export default function Page() {
-  return <RegisterWelcomePage />;
+	return <RegisterWelcomePage />;
 }

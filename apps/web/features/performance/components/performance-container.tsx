@@ -1,56 +1,72 @@
-'use client';
+"use client";
 
 // performance-container.tsx — wiring estable de la pantalla performance (R016).
 //
-// Concentra TODA la lógica de UI: estado de pestaña activa, deporte, ventana temporal
-// (período) y toggle de comparación. Cablea el contrato GET performance/summary vía
-// usePerformanceQuery (capa API-ready) y renderiza <PerformanceView/> (visual puro).
-//
-// Nota de migración (HONESTIDAD): el render rico (KPIs, charts SVG, zonas, objetivos,
-// logros) sigue alimentándose de los mocks LOCALES `lib/data/performance-mocks` desde
-// dentro del view y sus sub-componentes. El contrato performance EXISTE y su shape
-// deriva de esos mismos mocks, pero el swap store/mock-local → contrato no es 1:1:
-// el contrato entrega un único `PerformanceSummaryResponse` agregado por (deporte,
-// período), mientras que la UI consume helpers locales con más granularidad
-// (buildWeeklySeries/buildPMC/buildEvolutionSeries por selección interactiva, matrices
-// de zonas editables, catálogos de logros cross-sport). Conectar el contrato a la UI
-// real requiere o bien enriquecer el contrato (series por selección) o refactor de los
-// sub-componentes para recibir los datos por props. Hasta entonces, el hook se cablea
-// aquí y verifica contra MSW (expone apiSync + nº de KPIs); NO se falsea un swap lossy.
+// Actúa como Layout de la vista de rendimiento. Mantiene el estado del contrato
+// GET performance/summary vivo (usePerformanceQuery) para que React Query cachee.
+// El estado de los selectores (sport, period, compare) ahora se mantiene en los
+// parámetros de búsqueda (URL) mediante `nuqs` para persistir al cambiar de pestaña.
 
-import { useState } from 'react';
+import { usePathname, useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
+import type * as React from "react";
 
-import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
+import type {
+	PerformancePeriodId,
+	SportCode,
+} from "@/lib/data/performance-mocks";
+import { usePerformanceQuery } from "../api/queries";
+import { TabsBar } from "./performance-view";
+import type { PerformanceTabId } from "./performance-view-props";
 
-import { usePerformanceQuery } from '../api/queries';
-import { PerformanceView } from './performance-view';
-import type { PerformanceTabId } from './performance-view-props';
+export function PerformanceContainer({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	const [sport] = useQueryState("sport", parseAsString.withDefault("running"));
+	const [period] = useQueryState("period", parseAsString.withDefault("28d"));
 
-export function PerformanceContainer() {
-  const [tab, setTab] = useState<PerformanceTabId>('performance');
-  const [sport, setSport] = useState<SportCode>('running');
-  const [period, setPeriod] = useState<PerformancePeriodId>('28d');
-  const [compare, setCompare] = useState(false);
+	// Contrato GET performance/summary. Al estar en el layout superior,
+	// la llamada se realiza una vez y React Query la cachea para todos los sub-paneles.
+	usePerformanceQuery({
+		sport: sport as SportCode,
+		period: period as PerformancePeriodId,
+	});
 
-  // Contrato GET performance/summary (MSW en dev, backend real con NEXT_PUBLIC_MOCK_API=false).
-  // Los params siguen el estado de UI (deporte + período) para que la sincronización sea
-  // coherente cuando se conecte la respuesta real a la vista. Su estado YA NO se pinta:
-  // la banda «Contrato performance OK · N KPIs» era andamiaje de desarrollo enseñado al
-  // usuario final. La llamada se mantiene porque es el cableado API-ready de la ruta.
-  usePerformanceQuery({ sport, period });
+	const router = useRouter();
+	const pathname = usePathname();
 
-  return (
-    <>
-      <PerformanceView
-        tab={tab}
-        sport={sport}
-        period={period}
-        compare={compare}
-        onTabChange={setTab}
-        onSportChange={setSport}
-        onPeriodChange={setPeriod}
-        onCompareChange={setCompare}
-      />
-    </>
-  );
+	// Determinar baseUrl (ej: /es/season/temporada-2027-399050/performance)
+	const baseUrl = `${pathname.split("/performance")[0]}/performance`;
+
+	// Determinar pestaña activa en base a la ruta
+	let activeTab: PerformanceTabId = "performance";
+	if (pathname.includes("/zones-profile")) activeTab = "zones";
+	else if (pathname.includes("/goals")) activeTab = "goals";
+	else if (pathname.includes("/achievements")) activeTab = "achievements";
+
+	const handleTabChange = (tab: PerformanceTabId) => {
+		let path = baseUrl;
+		if (tab === "zones") path += "/zones-profile";
+		if (tab === "goals") path += "/goals";
+		if (tab === "achievements") path += "/achievements";
+
+		// Mantener los parámetros de búsqueda actuales (sport, period, etc.)
+		const searchParams = new URLSearchParams(window.location.search);
+		const searchString = searchParams.toString();
+		const finalUrl = searchString ? `${path}?${searchString}` : path;
+
+		router.push(finalUrl);
+	};
+
+	return (
+		<div
+			className="tv-fade-up flex flex-col gap-4"
+			data-page-id="PAGE-R016.C001-performance-overview"
+		>
+			<TabsBar tab={activeTab} onTabChange={handleTabChange} />
+			{children}
+		</div>
+	);
 }

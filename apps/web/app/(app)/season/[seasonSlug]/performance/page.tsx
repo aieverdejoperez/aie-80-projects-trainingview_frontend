@@ -1,24 +1,40 @@
-import dynamic from 'next/dynamic';
+"use client";
 
-import { AutoSkeleton } from '@/shared/ui';
+import { PerformanceTab } from "@/features/performance";
+import type {
+	PerformancePeriodId,
+	SportCode,
+} from "@/lib/data/performance-mocks";
+import { tabPanelProps } from "@/shared/ui/patterns/tab-bar";
+import { parseAsBoolean, parseAsString, useQueryState } from "nuqs";
 
-// PerformanceContainer monta un view de ~2k LOC con charts. Dynamic import lo separa
-// del bundle inicial del route group y reduce el First Load JS de esta ruta. El
-// container es 'use client', así que el chunk solo evalúa en cliente.
-const PerformanceContainer = dynamic(
-  () =>
-    import('@/features/performance').then((m) => ({
-      default: m.PerformanceContainer,
-    })),
-  {
-    loading: () => <AutoSkeleton variant="card" lines={6} className="min-h-[60vh]" />,
-  },
-);
+export default function PerformanceOverviewPage() {
+	const [sport, setSport] = useQueryState(
+		"sport",
+		parseAsString.withDefault("running"),
+	);
+	const [period, setPeriod] = useQueryState(
+		"period",
+		parseAsString.withDefault("28d"),
+	);
+	const [compare, setCompare] = useQueryState(
+		"compare",
+		parseAsBoolean.withDefault(false),
+	);
 
-export const metadata = {
-  title: 'Performance · TrainingView',
-};
-
-export default function Page() {
-  return <PerformanceContainer />;
+	return (
+		<div
+			{...tabPanelProps("performance", "performance")}
+			className="flex flex-col gap-4"
+		>
+			<PerformanceTab
+				sport={sport as SportCode}
+				onSportChange={(s: SportCode) => setSport(s)}
+				period={period as PerformancePeriodId}
+				onPeriodChange={(p: PerformancePeriodId) => setPeriod(p)}
+				compare={compare}
+				onCompareChange={(c: boolean) => setCompare(c)}
+			/>
+		</div>
+	);
 }

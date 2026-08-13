@@ -50,7 +50,7 @@ export default function AdminKbPage() {
     try {
       const res = await fetchKbAdmin();
       setData(res);
-      if (!selectedId && res.articles.length > 0) setSelectedId(res.articles[0]!.id);
+      if (!selectedId && res.articles.length > 0) setSelectedId(res.articles[0]?.id ?? null);
     } finally {
       setLoading(false);
     }

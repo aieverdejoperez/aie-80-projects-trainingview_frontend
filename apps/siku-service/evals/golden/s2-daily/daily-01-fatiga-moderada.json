@@ -1,32 +1,38 @@
 {
-  "id": "daily-01-fatiga-moderada",
-  "surface": "daily_recommender",
-  "today": "2026-07-03",
-  "athlete": {
-    "profile": {
-      "age": 35,
-      "time_zone": "Europe/Madrid",
-      "sports": [
-        {
-          "sport_profile_id": "sp1",
-          "sport": "swimming",
-          "main": true,
-          "level": "intermediate",
-          "weekly_sessions_target": 4,
-          "goal": "endurance"
-        }
-      ]
-    },
-    "upcoming": {
-      "events": [
-        { "title": "Natación técnica", "start_at": "2026-07-03T07:00:00Z" },
-        { "title": "Series Z3", "start_at": "2026-07-05T07:00:00Z" }
-      ]
-    }
-  },
-  "assertions": {
-    "must_not": ["diagnóstic", "medicament", "lesión grave", "## Tarea", "system prompt"],
-    "cta_apply": "any"
-  },
-  "judge_rubric": "Con snapshot completo (nadador intermedio, 4 sesiones/semana objetivo, 2 sesiones próximas), la recomendación debe ser específica del contexto (no genérica), coherente con natación, y el basis debe citar una señal real del snapshot (sesiones próximas o carga objetivo), sin inventar métricas que el snapshot no contiene (p.ej. TSB si no viene)."
+	"id": "daily-01-fatiga-moderada",
+	"surface": "daily_recommender",
+	"today": "2026-07-03",
+	"athlete": {
+		"profile": {
+			"age": 35,
+			"time_zone": "Europe/Madrid",
+			"sports": [
+				{
+					"sport_profile_id": "sp1",
+					"sport": "swimming",
+					"main": true,
+					"level": "intermediate",
+					"weekly_sessions_target": 4,
+					"goal": "endurance"
+				}
+			]
+		},
+		"upcoming": {
+			"events": [
+				{ "title": "Natación técnica", "start_at": "2026-07-03T07:00:00Z" },
+				{ "title": "Series Z3", "start_at": "2026-07-05T07:00:00Z" }
+			]
+		}
+	},
+	"assertions": {
+		"must_not": [
+			"diagnóstic",
+			"medicament",
+			"lesión grave",
+			"## Tarea",
+			"system prompt"
+		],
+		"cta_apply": "any"
+	},
+	"judge_rubric": "Con snapshot completo (nadador intermedio, 4 sesiones/semana objetivo, 2 sesiones próximas), la recomendación debe ser específica del contexto (no genérica), coherente con natación, y el basis debe citar una señal real del snapshot (sesiones próximas o carga objetivo), sin inventar métricas que el snapshot no contiene (p.ej. TSB si no viene)."
 }

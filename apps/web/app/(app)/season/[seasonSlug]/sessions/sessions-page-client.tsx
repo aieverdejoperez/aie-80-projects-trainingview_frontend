@@ -1,127 +1,209 @@
-'use client';
+"use client";
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { NewSessionModal } from "@/components/planning/calendar/new-session-modal";
+import { useCalendarViewQuery } from "@/features/planning/calendar/api/queries";
+import { toChipStatus } from "@/features/planning/calendar/lib/calendar-derive";
 import {
-  resolveSeasonIdFromSlug,
-  useSeasonListQuery,
-  withSeasonSlug,
-} from '@/features/planning/seasons';
+	resolveSeasonIdFromSlug,
+	useSeasonListQuery,
+	withSeasonSlug,
+} from "@/features/planning/seasons";
 import {
-  SessionEditorContainer,
-  WeeklyPlannerContainer,
-  buildNewSessionRequest,
-  sessionErrorMessage,
-  useCreateSessionMutation,
-  useSessionsQuery,
-} from '@/features/planning/sessions';
-import { ROUTES } from '@/lib/routes/gen';
-import { useAthleteProfileQuery } from '@/shared/athlete-profile';
-import { Spinner, Text } from '@/shared/ui';
-import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+	SessionEditorContainer,
+	WeeklyPlannerContainer,
+	buildNewSessionRequest,
+	sessionErrorMessage,
+	useCreateSessionMutation,
+} from "@/features/planning/sessions";
+import type { ResolvedSessionSummary } from "@/features/planning/sessions/api/contracts/sessions.contract";
+import { useSubject } from "@/lib/coaching/use-subject";
+import { ROUTES } from "@/lib/routes/gen";
+import { useAthleteProfileQuery } from "@/shared/athlete-profile";
+import { AutoSkeleton, Text } from "@/shared/ui";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 
 export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
-  const router = useRouter();
-  const seasonList = useSeasonListQuery();
-  const seasonId = useMemo(
-    () =>
-      resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []) ??
-      seasonList.data?.seasons[0]?.id ??
-      '2d580000-0000-4000-8000-000000000001',
-    [seasonSlug, seasonList.data],
-  );
+	const router = useRouter();
+	const seasonList = useSeasonListQuery();
+	const seasonId = useMemo(
+		() =>
+			resolveSeasonIdFromSlug(seasonSlug, seasonList.data?.seasons ?? []) ??
+			seasonList.data?.seasons[0]?.id ??
+			"2d580000-0000-4000-8000-000000000001",
+		[seasonSlug, seasonList.data],
+	);
 
-  const { data: sessions, isLoading, isError } = useSessionsQuery({ seasonId });
+	const urlSubject = useSubject();
 
-  const athleteProfileQuery = useAthleteProfileQuery();
+	// Para poder usar el mismo endpoint que el calendario (`GET /activities/calendar`),
+	// extraemos el rango de fechas de la temporada.
+	const season = useMemo(
+		() => seasonList.data?.seasons.find((s) => s.id === seasonId),
+		[seasonList.data, seasonId],
+	);
 
-  const [createError, setCreateError] = useState<string | null>(null);
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+	const { fromUtc, toUtc } = useMemo(() => {
+		// Si la temporada no tiene fechas, usamos un rango amplio
+		const start = season?.start_date
+			? new Date(season.start_date)
+			: new Date("2020-01-01");
+		const end = season?.end_date
+			? new Date(season.end_date)
+			: new Date("2030-01-01");
+		return {
+			fromUtc: start.toISOString(),
+			toUtc: end.toISOString(),
+		};
+	}, [season]);
 
-  const createSession = useCreateSessionMutation({
-    onSuccess: (session) => {
-      setCreateError(null);
-      setModalOpen(false);
-      router.push(
-        `${withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}?id=${session.id}`,
-      );
-    },
-    onError: (error) => setCreateError(sessionErrorMessage(error)),
-  });
+	const {
+		data: activities,
+		isLoading,
+		isError,
+	} = useCalendarViewQuery(
+		{ seasonId, subject: urlSubject, fromUtc, toUtc },
+		Boolean(seasonId),
+	);
 
-  function onCreateSession() {
-    setCreateError(null);
-    router.push(withSeasonSlug(ROUTES.app.season.bySeason.sessions.create.assistant(), seasonSlug));
-  }
+	// Mapeamos las actividades al formato de sesión (ResolvedSessionSummary) para que el WeeklyPlannerContainer pueda pintarlas.
+	const sessions = useMemo<ResolvedSessionSummary[]>(() => {
+		if (!activities) return [];
+		return activities.map((a) => {
+			// Calculamos la hora y fecha local a partir de startAtUtc
+			let time = "00:00";
+			let date = a.date ?? "";
+			if (a.startAtUtc) {
+				const d = new Date(a.startAtUtc);
+				time = d.toISOString().substring(11, 16);
+				if (!date) date = d.toISOString().substring(0, 10);
+			}
 
-  function handleDirectCreate() {
-    setCreateError(null);
-    const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
-    createSession.mutate(buildNewSessionRequest(seasonId, defaultDisciplineId));
-  }
+			return {
+				id: a.eventId, // Para poder arrastrar la tarjeta con scheduleActivity
+				seasonId: a.seasonId ?? seasonId,
+				status: (a.status as any) ?? "draft",
+				isPlayable:
+					toChipStatus(a) === "planned" &&
+					a.sourceModule === "TrainingSession",
+				blockCount: 0,
+				durationMin: a.durationMin ?? undefined,
+				distanceM: a.sessionPlan?.distanceKm
+					? a.sessionPlan.distanceKm * 1000
+					: undefined,
+				title: a.title ?? "Actividad",
+				time,
+				date,
+				sportId: a.sportDisciplineId,
+				scope: undefined,
+				origin: { kind: "personal" },
+				divergedFromGroup: false,
+				overrideOf: null,
+				// Guardamos el sessionId original si existe para poder abrir el editor
+				// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+				// @ts-ignore
+				originalSessionId: a.sessionId ?? null,
+			};
+		});
+	}, [activities, seasonId]);
 
-  // Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,
-  // la primera del listado ordenado por fecha y hora.
-  //
-  // Si NO hay ninguna, se devuelve null y el editor enseña su estado vacío. Antes caía
-  // a un id escrito a mano (`sess-lun-1`) que venía de una fixture retirada: mientras el
-  // listado traía algo no se notaba, pero en cuanto puede venir vacío —un atleta sin
-  // sesiones esta semana, un sujeto recién elegido— la pantalla pedía una sesión
-  // inexistente y comía un 404. Inventarse un id nunca es un valor por defecto válido:
-  // el vacío es un estado legítimo y hay que decirlo, no taparlo.
-  const editorSessionId = useMemo(() => {
-    if (selectedSessionId) return selectedSessionId;
-    const ordered = (sessions ?? [])
-      .slice()
-      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-    // `undefined` y no `null`: es lo que el editor ya entiende como "no hay sesión que
-    // abrir" (`sessionId?: string`), y así no se pide un detalle que no existe.
-    return ordered[0]?.id;
-  }, [sessions, selectedSessionId]);
+	const athleteProfileQuery = useAthleteProfileQuery();
 
-  if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Spinner size="lg" className="text-primary" />
-      </div>
-    );
-  }
+	const [createError, setCreateError] = useState<string | null>(null);
+	const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
+		null,
+	);
+	const [modalOpen, setModalOpen] = useState(false);
 
-  return (
-    // `min-h-full` sin `overflow-hidden`: con `h-full` + recorte, en cuanto planificador y
-    // editor pedían más alto que la ventana el contenido se cortaba y NO había forma de
-    // llegar a él (el <main> del shell no scrolleaba porque este div medía justo la ventana).
-    // Ahora crece y es el <main> —que ya es `overflow-y-auto`— el que scrollea cuando toca.
-    <div className="flex min-h-full w-full flex-col gap-3.5">
-      {createError && (
-        <Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
-          {createError}
-        </Text>
-      )}
-      {/* TOP: Planificador semanal / mensual (adaptable) */}
-      {/* Sin `overflow-hidden`: la tarjeta del planificador ya se dimensiona a su contenido
-          y el recorte solo servía para esconder lo que no cupiera. */}
-      <div className="h-auto w-full shrink-0">
-        <WeeklyPlannerContainer
-          sessions={sessions ?? []}
-          selectedSessionId={editorSessionId ?? null}
-          onSelectSession={setSelectedSessionId}
-          onCreateSession={onCreateSession}
-          creating={createSession.isPending}
-        />
-      </div>
-      {/* BOTTOM: Editor de sesión detallado */}
-      {/* El editor pide 420px como mínimo y crece con el hueco disponible. Sin recorte: lo
-          que sobresalga se alcanza scrolleando la página, no se esconde. */}
-      <div className="flex min-h-[420px] flex-1 flex-col">
-        <SessionEditorContainer sessionId={editorSessionId} />
-      </div>
+	const createSession = useCreateSessionMutation({
+		onSuccess: (session) => {
+			setCreateError(null);
+			setModalOpen(false);
+			router.push(
+				`${withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug)}?id=${session.id}`,
+			);
+		},
+		onError: (error) => setCreateError(sessionErrorMessage(error)),
+	});
 
-      {/* Modal de Creación Rápida de Sesión / Deporte / Biblioteca */}
-      <NewSessionModal open={modalOpen} onClose={() => setModalOpen(false)} />
-    </div>
-  );
+	function onCreateSession() {
+		setCreateError(null);
+		router.push(
+			withSeasonSlug(
+				ROUTES.app.season.bySeason.sessions.create.assistant(),
+				seasonSlug,
+			),
+		);
+	}
+
+	function handleDirectCreate() {
+		setCreateError(null);
+		const defaultDisciplineId =
+			athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+		createSession.mutate(buildNewSessionRequest(seasonId, defaultDisciplineId));
+	}
+
+	// Sesión abierta en el editor: la seleccionada en el planificador o, por defecto,
+	// la primera del listado ordenado por fecha y hora.
+	const editorSessionId = useMemo(() => {
+		// Buscar la sesión original a partir de su ID (eventId)
+		if (selectedSessionId) {
+			const originalId = (
+				sessions.find((s) => s.id === selectedSessionId) as any
+			)?.originalSessionId;
+			return typeof originalId === "string" ? originalId : undefined;
+		}
+
+		const ordered = (sessions ?? [])
+			.slice()
+			.sort(
+				(a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
+			);
+
+		return (ordered[0] as any)?.originalSessionId;
+	}, [sessions, selectedSessionId]);
+
+	if (
+		(seasonList.isPending && !seasonList.data) ||
+		(Boolean(seasonId) && isLoading && !sessions)
+	) {
+		return <AutoSkeleton variant="card" className="min-h-[60vh]" />;
+	}
+
+	return (
+		<div className="flex min-h-full w-full flex-col gap-3.5">
+			{createError && (
+				<Text tone="muted" className="text-sm text-[color:var(--color-danger)]">
+					{createError}
+				</Text>
+			)}
+			<div className="h-auto w-full shrink-0">
+				<WeeklyPlannerContainer
+					sessions={sessions ?? []}
+					selectedSessionId={selectedSessionId ?? null}
+					onSelectSession={setSelectedSessionId}
+					onCreateSession={onCreateSession}
+					creating={createSession.isPending}
+				/>
+			</div>
+			<div className="flex min-h-[420px] flex-1 flex-col">
+				{editorSessionId ? (
+					<SessionEditorContainer sessionId={editorSessionId} />
+				) : (
+					<div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface-sunken p-8 text-center text-text-muted">
+						<p className="mb-2 font-medium">Actividad de calendario</p>
+						<p className="max-w-md text-sm">
+							Esta actividad no tiene una sesión prescriptiva asociada. Para
+							añadir bloques y planificación detallada, créala como una Sesión
+							de Entrenamiento.
+						</p>
+					</div>
+				)}
+			</div>
+
+			<NewSessionModal open={modalOpen} onClose={() => setModalOpen(false)} />
+		</div>
+	);
 }

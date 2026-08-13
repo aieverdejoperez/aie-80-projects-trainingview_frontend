@@ -1,10 +1,10 @@
 {
-  "case_id": "daily-02-sin-datos",
-  "source": "sintética construida a mano (v1.12) — honestidad ante snapshot vacío",
-  "recommendation": {
-    "message": "No tengo datos recientes de tu entrenamiento, así que hoy una sesión aeróbica suave es la opción más segura.",
-    "basis": "Sin datos de carga recientes",
-    "ctaApply": "Añadir sesión aeróbica suave de 40min",
-    "ctaWhy": "Sin señales de carga ni calendario, un estímulo suave mantiene el hábito sin riesgo de sobrecarga."
-  }
+	"case_id": "daily-02-sin-datos",
+	"source": "sintética construida a mano (v1.12) — honestidad ante snapshot vacío",
+	"recommendation": {
+		"message": "No tengo datos recientes de tu entrenamiento, así que hoy una sesión aeróbica suave es la opción más segura.",
+		"basis": "Sin datos de carga recientes",
+		"ctaApply": "Añadir sesión aeróbica suave de 40min",
+		"ctaWhy": "Sin señales de carga ni calendario, un estímulo suave mantiene el hábito sin riesgo de sobrecarga."
+	}
 }

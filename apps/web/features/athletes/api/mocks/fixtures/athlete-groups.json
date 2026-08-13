@@ -1,71 +1,71 @@
 {
-  "totalMembers": 218,
-  "groups": [
-    {
-      "id": "grp-triatlon-elite",
-      "name": "Triatlón Élite",
-      "sport": "triathlon",
-      "visibility": "private",
-      "membership": "owner",
-      "memberCount": 42,
-      "previewInitials": ["LM", "AR", "CR"],
-      "sportLabel": "Triatlón",
-      "minutesAgo": 120
-    },
-    {
-      "id": "grp-natacion-master",
-      "name": "Natación Máster",
-      "sport": "swimming",
-      "visibility": "public",
-      "membership": "none",
-      "memberCount": 28,
-      "previewInitials": ["MS", "JD", "PL"],
-      "sportLabel": "Natación",
-      "minutesAgo": 300
-    },
-    {
-      "id": "grp-running-madrid",
-      "name": "Club Running Madrid",
-      "sport": "running",
-      "visibility": "public",
-      "membership": "owner",
-      "memberCount": 64,
-      "previewInitials": ["DR", "EG", "NV"],
-      "sportLabel": "Carrera",
-      "minutesAgo": 60
-    },
-    {
-      "id": "grp-ciclismo-btt",
-      "name": "Ciclismo BTT",
-      "sport": "cycling",
-      "visibility": "public",
-      "membership": "none",
-      "memberCount": 37,
-      "previewInitials": ["VC", "RB", "TM"],
-      "sportLabel": "Ciclismo",
-      "minutesAgo": 30
-    },
-    {
-      "id": "grp-trail-pirineos",
-      "name": "Trail Pirineos",
-      "sport": "trail",
-      "visibility": "private",
-      "membership": "owner",
-      "memberCount": 19,
-      "previewInitials": ["IF", "GL"],
-      "sportLabel": "Trail",
-      "minutesAgo": 900
-    },
-    {
-      "id": "grp-fuerza",
-      "name": "Fuerza & Acondic.",
-      "sport": "strength",
-      "visibility": "public",
-      "membership": "none",
-      "memberCount": 28,
-      "previewInitials": ["HG", "SA", "BN"],
-      "sportLabel": "Fuerza",
-      "minutesAgo": 180
-    }
-  ]
+	"totalMembers": 218,
+	"groups": [
+		{
+			"id": "grp-triatlon-elite",
+			"name": "Triatlón Élite",
+			"sport": "triathlon",
+			"visibility": "private",
+			"membership": "owner",
+			"memberCount": 42,
+			"previewInitials": ["LM", "AR", "CR"],
+			"sportLabel": "Triatlón",
+			"minutesAgo": 120
+		},
+		{
+			"id": "grp-natacion-master",
+			"name": "Natación Máster",
+			"sport": "swimming",
+			"visibility": "public",
+			"membership": "none",
+			"memberCount": 28,
+			"previewInitials": ["MS", "JD", "PL"],
+			"sportLabel": "Natación",
+			"minutesAgo": 300
+		},
+		{
+			"id": "grp-running-madrid",
+			"name": "Club Running Madrid",
+			"sport": "running",
+			"visibility": "public",
+			"membership": "owner",
+			"memberCount": 64,
+			"previewInitials": ["DR", "EG", "NV"],
+			"sportLabel": "Carrera",
+			"minutesAgo": 60
+		},
+		{
+			"id": "grp-ciclismo-btt",
+			"name": "Ciclismo BTT",
+			"sport": "cycling",
+			"visibility": "public",
+			"membership": "none",
+			"memberCount": 37,
+			"previewInitials": ["VC", "RB", "TM"],
+			"sportLabel": "Ciclismo",
+			"minutesAgo": 30
+		},
+		{
+			"id": "grp-trail-pirineos",
+			"name": "Trail Pirineos",
+			"sport": "trail",
+			"visibility": "private",
+			"membership": "owner",
+			"memberCount": 19,
+			"previewInitials": ["IF", "GL"],
+			"sportLabel": "Trail",
+			"minutesAgo": 900
+		},
+		{
+			"id": "grp-fuerza",
+			"name": "Fuerza & Acondic.",
+			"sport": "strength",
+			"visibility": "public",
+			"membership": "none",
+			"memberCount": 28,
+			"previewInitials": ["HG", "SA", "BN"],
+			"sportLabel": "Fuerza",
+			"minutesAgo": 180
+		}
+	]
 }

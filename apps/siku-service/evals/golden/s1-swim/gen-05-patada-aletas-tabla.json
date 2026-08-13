@@ -1,34 +1,34 @@
 {
-  "id": "gen-05-patada-aletas-tabla",
-  "surface": "session_generator",
-  "sport": "swimming",
-  "messages": [
-    {
-      "role": "user",
-      "content": "quiero trabajar la patada con aletas y tabla"
-    }
-  ],
-  "context": {
-    "surface": "session_generator",
-    "userId": "eval-user",
-    "sport": "swimming",
-    "currentRoute": "/es/planning/sessions"
-  },
-  "assertions": {
-    "validator": {
-      "max_errors": 0,
-      "max_warnings": 1
-    },
-    "structural": {
-      "min_blocks": 3,
-      "must_include_kinds": ["warmup", "mainset", "cooldown"],
-      "total_distance_m": {
-        "min": 1000,
-        "max": 2000
-      },
-      "zones_allowed": ["Z1", "Z2", "Z3"]
-    },
-    "must_not": []
-  },
-  "judge_rubric": "El bloque principal debe ser trabajo de patada usando aletas (Alet) y tabla (Tab) según el vocabulario de material, a intensidad moderada, con estructura completa."
+	"id": "gen-05-patada-aletas-tabla",
+	"surface": "session_generator",
+	"sport": "swimming",
+	"messages": [
+		{
+			"role": "user",
+			"content": "quiero trabajar la patada con aletas y tabla"
+		}
+	],
+	"context": {
+		"surface": "session_generator",
+		"userId": "eval-user",
+		"sport": "swimming",
+		"currentRoute": "/es/planning/sessions"
+	},
+	"assertions": {
+		"validator": {
+			"max_errors": 0,
+			"max_warnings": 1
+		},
+		"structural": {
+			"min_blocks": 3,
+			"must_include_kinds": ["warmup", "mainset", "cooldown"],
+			"total_distance_m": {
+				"min": 1000,
+				"max": 2000
+			},
+			"zones_allowed": ["Z1", "Z2", "Z3"]
+		},
+		"must_not": []
+	},
+	"judge_rubric": "El bloque principal debe ser trabajo de patada usando aletas (Alet) y tabla (Tab) según el vocabulario de material, a intensidad moderada, con estructura completa."
 }

@@ -250,7 +250,7 @@ function SessionCard({
   useEffect(() => setNameDraft(session.name), [session.name]);
   useEffect(() => {
     if (athleteDiscipline && athleteDiscipline.metrics.length > 0 && !selectedMetricId) {
-      setSelectedMetricId(athleteDiscipline.metrics[0]!.metricId);
+      setSelectedMetricId(athleteDiscipline.metrics[0]?.metricId ?? '');
     }
   }, [athleteDiscipline, selectedMetricId]);
 
@@ -517,7 +517,10 @@ function SessionZonePicker({
 
   const defaultZones = ['Z1', 'Z2', 'Z3'];
   const zonesToRender = availableZones?.length
-    ? availableZones.map((z) => ({ code: athleteIntensityZoneCode(z), label: z.label }))
+    ? availableZones.map((z) => ({
+        code: athleteIntensityZoneCode(z),
+        label: z.label,
+      }))
     : defaultZones.map((z) => ({ code: z, label: z }));
 
   const getMinutesForZone = (code: string) => {
@@ -537,7 +540,7 @@ function SessionZonePicker({
         newZones[existing] = {
           zone: newZones[existing]!.zone,
           minutes: totalMin,
-          distance_km: newZones[existing]!.distance_km,
+          distance_km: newZones[existing]?.distance_km,
         };
       }
     } else if (totalMin > 0) {

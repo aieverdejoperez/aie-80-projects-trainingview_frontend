@@ -2,63 +2,66 @@
 // Default spec (LoginHeroLeft): 96x4 horizontal, bg var(--color-primary).
 // Sistema plano v2: cero shadow, color via token v2.
 
-import { type VariantProps, cva } from 'class-variance-authority';
+import { type VariantProps, cva } from "class-variance-authority";
 
-import { cn } from '@/shared/utils/cn';
+import { cn } from "@/shared/utils/cn";
 
-const accentLineVariants = cva('block', {
-  variants: {
-    orientation: {
-      horizontal: '',
-      vertical: '',
-    },
-    size: {
-      sm: '',
-      md: '',
-      lg: '',
-    },
-  },
-  compoundVariants: [
-    { orientation: 'horizontal', size: 'sm', class: 'h-1 w-16' },
-    { orientation: 'horizontal', size: 'md', class: 'h-1 w-24' },
-    { orientation: 'horizontal', size: 'lg', class: 'h-1.5 w-32' },
-    { orientation: 'vertical', size: 'sm', class: 'h-16 w-1' },
-    { orientation: 'vertical', size: 'md', class: 'h-24 w-1' },
-    { orientation: 'vertical', size: 'lg', class: 'h-32 w-1.5' },
-  ],
-  defaultVariants: {
-    orientation: 'horizontal',
-    size: 'md',
-  },
+const accentLineVariants = cva("block", {
+	variants: {
+		orientation: {
+			horizontal: "",
+			vertical: "",
+		},
+		size: {
+			sm: "",
+			md: "",
+			lg: "",
+		},
+	},
+	compoundVariants: [
+		{ orientation: "horizontal", size: "sm", class: "h-1 w-16" },
+		{ orientation: "horizontal", size: "md", class: "h-1 w-24" },
+		{ orientation: "horizontal", size: "lg", class: "h-1.5 w-32" },
+		{ orientation: "vertical", size: "sm", class: "h-16 w-1" },
+		{ orientation: "vertical", size: "md", class: "h-24 w-1" },
+		{ orientation: "vertical", size: "lg", class: "h-32 w-1.5" },
+	],
+	defaultVariants: {
+		orientation: "horizontal",
+		size: "md",
+	},
 });
 
 export interface AccentLineProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'role' | 'aria-orientation'>,
-    VariantProps<typeof accentLineVariants> {
-  /** Override del color (token v2). Default = var(--color-primary). */
-  color?: string;
+	extends Omit<
+			React.HTMLAttributes<HTMLSpanElement>,
+			"role" | "aria-orientation"
+		>,
+		VariantProps<typeof accentLineVariants> {
+	/** Override del color (token v2). Default = var(--color-primary). */
+	color?: string;
 }
 
 export function AccentLine({
-  orientation = 'horizontal',
-  size = 'md',
-  color,
-  className,
-  style,
-  ...rest
+	orientation = "horizontal",
+	size = "md",
+	color,
+	className,
+	style,
+	...rest
 }: AccentLineProps) {
-  return (
-    <span
-      role="separator"
-      tabIndex={-1}
-      aria-orientation={orientation ?? 'horizontal'}
-      aria-hidden="true"
-      className={cn(accentLineVariants({ orientation, size }), className)}
-      style={{
-        backgroundColor: color ?? 'var(--color-primary)',
-        ...style,
-      }}
-      {...rest}
-    />
-  );
+	return (
+		<span
+			role="separator"
+			tabIndex={-1}
+			aria-orientation={orientation ?? "horizontal"}
+			aria-hidden="true"
+			className={cn(accentLineVariants({ orientation, size }), className)}
+			style={{
+				backgroundColor: color ?? "var(--color-primary)",
+				...style,
+			}}
+			{...rest}
+		/>
+	);
 }

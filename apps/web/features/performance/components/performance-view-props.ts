@@ -9,30 +9,40 @@
 // puro: recibe el estado de UI (tab/deporte/período/comparar) + handlers, y emite
 // eventos; nunca toca store ni api/.
 
-import type { PerformancePeriodId, SportCode } from '@/lib/data/performance-mocks';
+import type {
+	PerformancePeriodId,
+	SportCode,
+} from "@/lib/data/performance-mocks";
 
 /** Pestañas de la pantalla performance. */
-export type PerformanceTabId = 'performance' | 'zones' | 'goals' | 'achievements';
+export type PerformanceTabId =
+	| "performance"
+	| "zones"
+	| "goals"
+	| "achievements";
 
 export interface PerformanceViewProps {
-  /** Pestaña activa (rendimiento/zonas/objetivos/logros). */
-  tab: PerformanceTabId;
-  /** Deporte seleccionado para las series y KPIs. */
-  sport: SportCode;
-  /** Ventana temporal seleccionada. */
-  period: PerformancePeriodId;
-  /** Comparación con el período anterior activada. */
-  compare: boolean;
-  // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
-  // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
-  // El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.
+	/** Pestaña activa (rendimiento/zonas/objetivos/logros). */
+	tab: PerformanceTabId;
+	/** Deporte seleccionado para las series y KPIs. */
+	sport: SportCode;
+	/** Ventana temporal seleccionada. */
+	period: PerformancePeriodId;
+	compare: boolean;
+	/** Datos para tab de objetivos (mock o API) */
+	goals?: any[];
+	/** Datos para tab de logros (mock o API) */
+	achievements?: any[];
+	// Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
+	// depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
+	// El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.
 
-  /** Cambia de pestaña. */
-  onTabChange: (tab: PerformanceTabId) => void;
-  /** Cambia el deporte seleccionado. */
-  onSportChange: (sport: SportCode) => void;
-  /** Cambia la ventana temporal. */
-  onPeriodChange: (period: PerformancePeriodId) => void;
-  /** Activa/desactiva la comparación de períodos. */
-  onCompareChange: (compare: boolean) => void;
+	/** Cambia de pestaña. */
+	onTabChange: (tab: PerformanceTabId) => void;
+	/** Cambia el deporte seleccionado. */
+	onSportChange: (sport: SportCode) => void;
+	/** Cambia la ventana temporal. */
+	onPeriodChange: (period: PerformancePeriodId) => void;
+	/** Activa/desactiva la comparación de períodos. */
+	onCompareChange: (compare: boolean) => void;
 }

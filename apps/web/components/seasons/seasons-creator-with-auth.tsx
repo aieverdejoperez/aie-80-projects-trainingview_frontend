@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Capa de composición: resuelve el usuario autenticado y se lo pasa al creador de
 // temporadas por props.
@@ -9,11 +9,11 @@
 // Mismo patrón que `siku-plan-chat.tsx` (SIKU S3) y que el panel S1 en
 // `components/sesiones/`.
 
-import { useAuthMeQuery } from '@/features/auth/api/queries';
-import { SeasonsCreatorView } from '@/features/planning/seasons/components/seasons-creator';
+import { useAuthMeQuery } from "@/features/auth/api/queries";
+import { SeasonsCreatorView } from "@/features/planning/seasons/components/seasons-creator";
 
 export function SeasonsCreatorWithAuth() {
-  const { data: authUser } = useAuthMeQuery();
+	const { data: authUser } = useAuthMeQuery();
 
-  return <SeasonsCreatorView userId={authUser?.id ?? null} />;
+	return <SeasonsCreatorView userId={authUser?.id ?? null} />;
 }

@@ -14,33 +14,33 @@
 // opcional (flujo de pago aún sin definir con diseño); el `status` distingue
 // pedido confirmado vs pendiente de pago (p.ej. método que requiere 3DS).
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 // ─── Request ───────────────────────────────────────────────────────────────
 
 /** Body de POST marketplace/checkout. */
 export const CheckoutRequestSchema = z
-  .object({
-    paymentMethodId: z.string().min(1).optional(),
-  })
-  .strict();
+	.object({
+		paymentMethodId: z.string().min(1).optional(),
+	})
+	.strict();
 export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 
 // ─── Respuesta ───────────────────────────────────────────────────────────────
 
 /** Estado del pedido tras el checkout. */
-export const CheckoutStatusSchema = z.enum(['confirmed', 'pending_payment']);
+export const CheckoutStatusSchema = z.enum(["scheduled", "pending_payment"]);
 export type CheckoutStatus = z.infer<typeof CheckoutStatusSchema>;
 
 export const CheckoutResponseSchema = z
-  .object({
-    orderId: z.string().min(1),
-    status: CheckoutStatusSchema,
-    totalCents: z.number().int().min(0),
-    currency: z.string().length(3),
-  })
-  .strict();
+	.object({
+		orderId: z.string().min(1),
+		status: CheckoutStatusSchema,
+		totalCents: z.number().int().min(0),
+		currency: z.string().length(3),
+	})
+	.strict();
 export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
 
 // ─── Fn de transporte ──────────────────────────────────────────────────────
@@ -49,8 +49,12 @@ export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
  * POST marketplace/checkout — confirma la compra del carrito actual.
  * Valida el body out-bound y parsea la respuesta strict.
  */
-export async function postCheckout(body: CheckoutRequest = {}): Promise<CheckoutResponse> {
-  const parsed = CheckoutRequestSchema.parse(body);
-  const response = await apiClient.post('marketplace/checkout', { json: parsed }).json();
-  return CheckoutResponseSchema.parse(response);
+export async function postCheckout(
+	body: CheckoutRequest = {},
+): Promise<CheckoutResponse> {
+	const parsed = CheckoutRequestSchema.parse(body);
+	const response = await apiClient
+		.post("marketplace/checkout", { json: parsed })
+		.json();
+	return CheckoutResponseSchema.parse(response);
 }

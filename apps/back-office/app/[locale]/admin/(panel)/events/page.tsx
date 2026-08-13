@@ -43,7 +43,7 @@ export default function AdminEventsPage() {
       const res = await fetchEventsAdmin();
       setData(res);
       const pending = res.events.filter((e) => e.status === 'pending_review');
-      if (!selectedId && pending.length > 0) setSelectedId(pending[0]!.id);
+      if (!selectedId && pending.length > 0) setSelectedId(pending[0]?.id ?? null);
     } finally {
       setLoading(false);
     }
@@ -264,7 +264,6 @@ export default function AdminEventsPage() {
                       className="min-h-[80px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-[12px] outline-none focus-visible:border-[color:var(--color-primary)]"
                       placeholder="Documentación verificada · seguro RC adjunto · permiso federación válido · capacity razonable…"
                       data-component-id="CMP-R025.C18-DecideReasonInput"
-                      autoFocus
                     />
                     <button
                       type="button"

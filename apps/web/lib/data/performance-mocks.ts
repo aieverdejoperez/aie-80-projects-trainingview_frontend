@@ -148,7 +148,7 @@ export function buildWeeklySeries(sport: SportCode): WeeklyBucket[] {
   }
   // ACWR rolling — última / promedio 4 últimas
   for (let i = 0; i < out.length; i++) {
-    const last = out[i]!.loadScore;
+    const last = out[i]?.loadScore ?? 0;
     const window = out.slice(Math.max(0, i - 3), i + 1).map((w) => w.loadScore);
     const avg = window.reduce((a, b) => a + b, 0) / window.length;
     out[i]!.acwr = avg > 0 ? Math.round((last / avg) * 100) / 100 : 1;
@@ -1265,7 +1265,10 @@ export function buildEvolutionSeries(distance: string): EvolutionPoint[] {
     });
   }
   // Marcar el mínimo como PR
-  const minIdx = points.reduce((acc, p, i) => (p.value < points[acc]!.value ? i : acc), 0);
+  const minIdx = points.reduce(
+    (acc, p, i) => (p.value < (points[acc]?.value ?? Number.POSITIVE_INFINITY) ? i : acc),
+    0,
+  );
   points[minIdx]!.isPR = true;
   return points;
 }
@@ -1308,7 +1311,7 @@ export type GoalType =
   | 'personal_record'
   | 'event_completion';
 
-export type GoalStatus = 'active' | 'paused' | 'completed' | 'abandoned';
+export type GoalStatus = 'active' | 'paused' | 'finished' | 'abandoned';
 
 export interface Goal {
   id: string;

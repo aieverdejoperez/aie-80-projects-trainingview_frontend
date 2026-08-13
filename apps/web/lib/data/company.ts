@@ -1,448 +1,491 @@
 // Company data — Empresa About + Carreras (jobs) + Press kit + Cases.
 // Literal Figma C015 (8454:62) + C016/C017 (8454:66/70) + C022 (8455:18) + C021 (8455:14).
 
-import type { CompanyPillarGlyphName } from '@/components/marketing/company-pillar-glyph';
+import type { CompanyPillarGlyphName } from "@/components/marketing/company-pillar-glyph";
 
 export interface TeamMember {
-  initials: string;
-  name: string;
-  role: string;
-  bio: string;
+	initials: string;
+	name: string;
+	role: string;
+	bio: string;
 }
 
 export const TEAM: TeamMember[] = [
-  {
-    initials: 'MV',
-    name: 'Marti Verdejo',
-    role: 'Founder & CEO',
-    bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
-  },
-  {
-    initials: 'CS',
-    name: 'Carles Siles',
-    role: 'CTO',
-    bio: '15 años en proyectos digitales y gestión de proyectos AI.',
-  },
-  {
-    initials: 'MD',
-    name: 'Marketing Lead',
-    role: 'Marketing & Growth',
-    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
-  },
-  {
-    initials: 'DS',
-    name: 'Design Lead',
-    role: 'Design & UX',
-    bio: 'UI/UX, design system, accesibilidad WCAG AA.',
-  },
-  {
-    initials: 'AS',
-    name: 'AI Science Lead',
-    role: 'Sport Science & AI',
-    bio: 'Periodización aplicada y validación de los modelos SIKU con coaches certificados.',
-  },
-  {
-    initials: 'OP',
-    name: 'Ops Lead',
-    role: 'Operations & Success',
-    bio: 'Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.',
-  },
-  {
-    initials: 'GR',
-    name: 'Growth Lead',
-    role: 'Growth & Partnerships',
-    bio: 'SEO programático, adquisición multicanal y acuerdos con federaciones.',
-  },
-  {
-    initials: 'DT',
-    name: 'Data Lead',
-    role: 'Data & Analytics',
-    bio: 'Modelo de datos unificado, métricas de producto y reporting agregado.',
-  },
+	{
+		initials: "MV",
+		name: "Marti Verdejo",
+		role: "Founder & CEO",
+		bio: "Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.",
+	},
+	{
+		initials: "CS",
+		name: "Carles Siles",
+		role: "CTO",
+		bio: "15 años en proyectos digitales y gestión de proyectos AI.",
+	},
+	{
+		initials: "MD",
+		name: "Marketing Lead",
+		role: "Marketing & Growth",
+		bio: "Posicionamiento, partnerships con federaciones y clubes top.",
+	},
+	{
+		initials: "DS",
+		name: "Design Lead",
+		role: "Design & UX",
+		bio: "UI/UX, design system, accesibilidad WCAG AA.",
+	},
+	{
+		initials: "AS",
+		name: "AI Science Lead",
+		role: "Sport Science & AI",
+		bio: "Periodización aplicada y validación de los modelos SIKU con coaches certificados.",
+	},
+	{
+		initials: "OP",
+		name: "Ops Lead",
+		role: "Operations & Success",
+		bio: "Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.",
+	},
+	{
+		initials: "GR",
+		name: "Growth Lead",
+		role: "Growth & Partnerships",
+		bio: "SEO programático, adquisición multicanal y acuerdos con federaciones.",
+	},
+	{
+		initials: "DT",
+		name: "Data Lead",
+		role: "Data & Analytics",
+		bio: "Modelo de datos unificado, métricas de producto y reporting agregado.",
+	},
 ];
 
 export interface Pillar {
-  icon: CompanyPillarGlyphName;
-  title: string;
-  body: string;
+	icon: CompanyPillarGlyphName;
+	title: string;
+	body: string;
 }
 
 export const PILLARS: Pillar[] = [
-  {
-    icon: 'intelligence',
-    title: 'Inteligencia aplicada',
-    body: 'SIKU AI no es un chatbot. Es un agente entrenado en periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Convierte lenguaje natural en sesiones estructuradas.',
-  },
-  {
-    icon: 'ecosystem',
-    title: 'Ecosistema conectado',
-    body: 'Train-Link, red social, chat contextual, gamificación, gestión de equipos. No es una herramienta más: es donde convergen todos los actores del ecosistema deportivo.',
-  },
-  {
-    icon: 'multisport',
-    title: 'Multi-deporte real',
-    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
-  },
-  {
-    icon: 'privacy',
-    title: 'Privacidad por diseño',
-    body: 'RGPD desde el primer commit. Datos cifrados, control granular de visibilidad y propiedad real del deportista sobre su información. La confianza es parte del producto.',
-  },
+	{
+		icon: "intelligence",
+		title: "Inteligencia aplicada",
+		body: "SIKU AI no es un chatbot. Es un agente entrenado en periodización, zonas de intensidad, notación técnica y especificidades de cada deporte. Convierte lenguaje natural en sesiones estructuradas.",
+	},
+	{
+		icon: "ecosystem",
+		title: "Ecosistema conectado",
+		body: "Train-Link, red social, chat contextual, gamificación, gestión de equipos. No es una herramienta más: es donde convergen todos los actores del ecosistema deportivo.",
+	},
+	{
+		icon: "multisport",
+		title: "Multi-deporte real",
+		body: "Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.",
+	},
+	{
+		icon: "privacy",
+		title: "Privacidad por diseño",
+		body: "RGPD desde el primer commit. Datos cifrados, control granular de visibilidad y propiedad real del deportista sobre su información. La confianza es parte del producto.",
+	},
 ];
 
 export interface Job {
-  slug: string;
-  title: string;
-  area: 'engineering' | 'design' | 'marketing' | 'sales' | 'operations';
-  areaLabel: string;
-  location: 'remote' | 'hybrid-valencia';
-  locationLabel: string;
-  type: string;
-  meta: string;
-  salary: string;
-  description: string;
-  responsibilities: string[];
-  requirements: string[];
-  benefits: string[];
+	slug: string;
+	title: string;
+	area: "engineering" | "design" | "marketing" | "sales" | "operations";
+	areaLabel: string;
+	location: "remote" | "hybrid-valencia";
+	locationLabel: string;
+	type: string;
+	meta: string;
+	salary: string;
+	description: string;
+	responsibilities: string[];
+	requirements: string[];
+	benefits: string[];
 }
 
 export const JOBS: Job[] = [
-  {
-    slug: 'senior-backend-engineer',
-    title: 'Senior Backend Engineer',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto (UTC ±3h)',
-    type: 'Full-time',
-    meta: 'PostgreSQL · Node.js · Stripe Connect · 5+ años',
-    salary: '€55-75k + equity',
-    description:
-      'Buscamos un Senior Backend Engineer para liderar la evolución de nuestra capa de servicios PostgreSQL + Node.js. Trabajarás directamente con el CTO en arquitectura distribuida, integraciones con Stripe Connect (PSD2/SCA) y la pipeline de SIKU AI.',
-    responsibilities: [
-      'APIs REST + GraphQL sobre PostgreSQL ~63 tablas (híbrido + JSONB)',
-      'Train-Link Stripe Connect KYB completo (charges_enabled, webhooks)',
-      'Pipeline LLM SIKU (parser semántico + razonador periodización)',
-      'Mentor PRs y reviews del equipo',
-      'On-call 1 semana al mes con runbook claro',
-      'Event-driven (BullMQ) + WebSockets para live tracking',
-    ],
-    requirements: [
-      '5+ años Node.js + TypeScript producción',
-      'PostgreSQL profundo (índices, JSONB, GIN, vacuum)',
-      'Stripe Connect PSD2/SCA experiencia real',
-      'Event-driven + WebSockets',
-      'Inglés fluido (equipo distribuido)',
-      'Bonus: experiencia sport-tech',
-    ],
-    benefits: [
-      '€55-75k + equity RSU 4 años / 1 año cliff',
-      'Remoto UTC±3h o híbrido Valencia',
-      '€1.500 setup home-office + €500/año formación',
-      '30 días vacaciones',
-      'Plan de carrera y revisiones semestrales',
-      'Misión real con impacto en sport-tech',
-    ],
-  },
-  {
-    slug: 'siku-ai-engineer',
-    title: 'SIKU AI Engineer (LLM)',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Python · LLM fine-tuning · vector DBs · 4+ años',
-    salary: '€60-80k + equity',
-    description: 'Lidera la pipeline de SIKU AI: fine-tuning, RAG, agentes especializados.',
-    responsibilities: [
-      'Fine-tuning modelos open-source',
-      'RAG sobre corpus deportivo',
-      'Agentes razonadores periodización',
-      'Evaluación rigurosa con jueces humanos',
-    ],
-    requirements: [
-      'Python avanzado',
-      'Experiencia LLM fine-tuning',
-      'Vector DBs',
-      'ML sistemas en producción',
-    ],
-    benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'frontend-lead',
-    title: 'Frontend Lead (React/Next)',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Next.js 15 · TypeScript · Design Systems · 6+ años',
-    salary: '€60-80k + equity',
-    description: 'Lidera la frontend stack. Design system, performance, accessibility.',
-    responsibilities: [
-      'Lead arquitectura frontend',
-      'Design system',
-      'Performance (LCP, INP, CLS)',
-      'Accesibilidad WCAG AA',
-    ],
-    requirements: [
-      '6+ años React/Next.js',
-      'Design systems profundo',
-      'Performance',
-      'Lead técnico',
-    ],
-    benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'product-designer-senior',
-    title: 'Product Designer Senior',
-    area: 'design',
-    areaLabel: 'Design',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Figma · Design Systems · WCAG · 5+ años',
-    salary: '€50-65k + equity',
-    description: 'Senior Designer con foco en producto deportivo complejo.',
-    responsibilities: [
-      'Diseño features críticos',
-      'Mantener design system',
-      'Investigación con coaches/atletas',
-      'Accesibilidad WCAG AA',
-    ],
-    requirements: [
-      '5+ años Product Design',
-      'Figma avanzado',
-      'Design systems',
-      'Investigación cualitativa',
-    ],
-    benefits: ['€50-65k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'sport-scientist-content',
-    title: 'Sport Scientist (Content)',
-    area: 'operations',
-    areaLabel: 'Operations',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
-    type: 'Full-time',
-    meta: 'Periodización · 8 deportes · investigación · 4+ años',
-    salary: '€40-55k + equity',
-    description: 'Content lead deportivo. Plantillas SIKU, validación científica, blog.',
-    responsibilities: [
-      'Plantillas SIKU por deporte',
-      'Validación científica de outputs',
-      'Blog y artículos técnicos',
-      'Investigación con federaciones',
-    ],
-    requirements: [
-      'Doctorado o Máster Ciencias del Deporte',
-      'Periodización avanzada',
-      'Conocimiento 8 deportes',
-      'Inglés científico',
-    ],
-    benefits: ['€40-55k + equity', 'Híbrido Valencia', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'customer-success-manager',
-    title: 'Customer Success Manager',
-    area: 'operations',
-    areaLabel: 'Operations',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'SaaS B2B · clubs/federaciones · ES/EN · 3+ años',
-    salary: '€35-50k + equity',
-    description: 'CSM B2B para clubs, federaciones y centros.',
-    responsibilities: [
-      'Onboarding clubs y federaciones',
-      'QBRs trimestrales',
-      'NPS y churn prevention',
-      'Feedback loop con producto',
-    ],
-    requirements: [
-      '3+ años CSM SaaS B2B',
-      'ES/EN fluido',
-      'Stakeholder management',
-      'Bonus: sport-tech',
-    ],
-    benefits: ['€35-50k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'growth-marketing-manager',
-    title: 'Growth Marketing Manager',
-    area: 'marketing',
-    areaLabel: 'Marketing',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'SEO · paid acquisition · CRO · sport-tech · 4+ años',
-    salary: '€45-60k + equity',
-    description: 'Growth lead. SEO programático, paid, CRO, partnerships.',
-    responsibilities: [
-      'SEO programático y de contenido',
-      'Paid acquisition (Meta, Google, TikTok)',
-      'CRO y experimentos',
-      'Partnerships con federaciones',
-    ],
-    requirements: ['4+ años Growth SaaS', 'SEO técnico', 'Paid multicanal', 'Bonus: sport-tech'],
-    benefits: ['€45-60k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'sales-b2b-lead',
-    title: 'Sales B2B Lead',
-    area: 'sales',
-    areaLabel: 'Sales',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
-    type: 'Full-time',
-    meta: 'SaaS deportivo · clubs/federaciones · 5+ años',
-    salary: '€55-70k OTE + equity',
-    description: 'Sales lead B2B para clubs, federaciones y centros.',
-    responsibilities: [
-      'Pipeline B2B clubs/federaciones',
-      'Demos personalizadas',
-      'Negociación contratos',
-      'Partner ecosystem',
-    ],
-    requirements: [
-      '5+ años SaaS B2B',
-      'Sport industry network',
-      'Negociación enterprise',
-      'ES/EN fluido',
-    ],
-    benefits: [
-      '€55-70k OTE + equity',
-      'Híbrido Valencia',
-      'Setup + formación',
-      '30 días vacaciones',
-    ],
-  },
+	{
+		slug: "senior-backend-engineer",
+		title: "Senior Backend Engineer",
+		area: "engineering",
+		areaLabel: "Engineering",
+		location: "remote",
+		locationLabel: "Remoto (UTC ±3h)",
+		type: "Full-time",
+		meta: "PostgreSQL · Node.js · Stripe Connect · 5+ años",
+		salary: "€55-75k + equity",
+		description:
+			"Buscamos un Senior Backend Engineer para liderar la evolución de nuestra capa de servicios PostgreSQL + Node.js. Trabajarás directamente con el CTO en arquitectura distribuida, integraciones con Stripe Connect (PSD2/SCA) y la pipeline de SIKU AI.",
+		responsibilities: [
+			"APIs REST + GraphQL sobre PostgreSQL ~63 tablas (híbrido + JSONB)",
+			"Train-Link Stripe Connect KYB completo (charges_enabled, webhooks)",
+			"Pipeline LLM SIKU (parser semántico + razonador periodización)",
+			"Mentor PRs y reviews del equipo",
+			"On-call 1 semana al mes con runbook claro",
+			"Event-driven (BullMQ) + WebSockets para live tracking",
+		],
+		requirements: [
+			"5+ años Node.js + TypeScript producción",
+			"PostgreSQL profundo (índices, JSONB, GIN, vacuum)",
+			"Stripe Connect PSD2/SCA experiencia real",
+			"Event-driven + WebSockets",
+			"Inglés fluido (equipo distribuido)",
+			"Bonus: experiencia sport-tech",
+		],
+		benefits: [
+			"€55-75k + equity RSU 4 años / 1 año cliff",
+			"Remoto UTC±3h o híbrido Valencia",
+			"€1.500 setup home-office + €500/año formación",
+			"30 días vacaciones",
+			"Plan de carrera y revisiones semestrales",
+			"Misión real con impacto en sport-tech",
+		],
+	},
+	{
+		slug: "siku-ai-engineer",
+		title: "SIKU AI Engineer (LLM)",
+		area: "engineering",
+		areaLabel: "Engineering",
+		location: "remote",
+		locationLabel: "Remoto",
+		type: "Full-time",
+		meta: "Python · LLM fine-tuning · vector DBs · 4+ años",
+		salary: "€60-80k + equity",
+		description:
+			"Lidera la pipeline de SIKU AI: fine-tuning, RAG, agentes especializados.",
+		responsibilities: [
+			"Fine-tuning modelos open-source",
+			"RAG sobre corpus deportivo",
+			"Agentes razonadores periodización",
+			"Evaluación rigurosa con jueces humanos",
+		],
+		requirements: [
+			"Python avanzado",
+			"Experiencia LLM fine-tuning",
+			"Vector DBs",
+			"ML sistemas en producción",
+		],
+		benefits: [
+			"€60-80k + equity",
+			"Remoto",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "frontend-lead",
+		title: "Frontend Lead (React/Next)",
+		area: "engineering",
+		areaLabel: "Engineering",
+		location: "remote",
+		locationLabel: "Remoto",
+		type: "Full-time",
+		meta: "Next.js 15 · TypeScript · Design Systems · 6+ años",
+		salary: "€60-80k + equity",
+		description:
+			"Lidera la frontend stack. Design system, performance, accessibility.",
+		responsibilities: [
+			"Lead arquitectura frontend",
+			"Design system",
+			"Performance (LCP, INP, CLS)",
+			"Accesibilidad WCAG AA",
+		],
+		requirements: [
+			"6+ años React/Next.js",
+			"Design systems profundo",
+			"Performance",
+			"Lead técnico",
+		],
+		benefits: [
+			"€60-80k + equity",
+			"Remoto",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "product-designer-senior",
+		title: "Product Designer Senior",
+		area: "design",
+		areaLabel: "Design",
+		location: "remote",
+		locationLabel: "Remoto",
+		type: "Full-time",
+		meta: "Figma · Design Systems · WCAG · 5+ años",
+		salary: "€50-65k + equity",
+		description: "Senior Designer con foco en producto deportivo complejo.",
+		responsibilities: [
+			"Diseño features críticos",
+			"Mantener design system",
+			"Investigación con coaches/atletas",
+			"Accesibilidad WCAG AA",
+		],
+		requirements: [
+			"5+ años Product Design",
+			"Figma avanzado",
+			"Design systems",
+			"Investigación cualitativa",
+		],
+		benefits: [
+			"€50-65k + equity",
+			"Remoto",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "sport-scientist-content",
+		title: "Sport Scientist (Content)",
+		area: "operations",
+		areaLabel: "Operations",
+		location: "hybrid-valencia",
+		locationLabel: "Híbrido Valencia",
+		type: "Full-time",
+		meta: "Periodización · 8 deportes · investigación · 4+ años",
+		salary: "€40-55k + equity",
+		description:
+			"Content lead deportivo. Plantillas SIKU, validación científica, blog.",
+		responsibilities: [
+			"Plantillas SIKU por deporte",
+			"Validación científica de outputs",
+			"Blog y artículos técnicos",
+			"Investigación con federaciones",
+		],
+		requirements: [
+			"Doctorado o Máster Ciencias del Deporte",
+			"Periodización avanzada",
+			"Conocimiento 8 deportes",
+			"Inglés científico",
+		],
+		benefits: [
+			"€40-55k + equity",
+			"Híbrido Valencia",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "customer-success-manager",
+		title: "Customer Success Manager",
+		area: "operations",
+		areaLabel: "Operations",
+		location: "remote",
+		locationLabel: "Remoto",
+		type: "Full-time",
+		meta: "SaaS B2B · clubs/federaciones · ES/EN · 3+ años",
+		salary: "€35-50k + equity",
+		description: "CSM B2B para clubs, federaciones y centros.",
+		responsibilities: [
+			"Onboarding clubs y federaciones",
+			"QBRs trimestrales",
+			"NPS y churn prevention",
+			"Feedback loop con producto",
+		],
+		requirements: [
+			"3+ años CSM SaaS B2B",
+			"ES/EN fluido",
+			"Stakeholder management",
+			"Bonus: sport-tech",
+		],
+		benefits: [
+			"€35-50k + equity",
+			"Remoto",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "growth-marketing-manager",
+		title: "Growth Marketing Manager",
+		area: "marketing",
+		areaLabel: "Marketing",
+		location: "remote",
+		locationLabel: "Remoto",
+		type: "Full-time",
+		meta: "SEO · paid acquisition · CRO · sport-tech · 4+ años",
+		salary: "€45-60k + equity",
+		description: "Growth lead. SEO programático, paid, CRO, partnerships.",
+		responsibilities: [
+			"SEO programático y de contenido",
+			"Paid acquisition (Meta, Google, TikTok)",
+			"CRO y experimentos",
+			"Partnerships con federaciones",
+		],
+		requirements: [
+			"4+ años Growth SaaS",
+			"SEO técnico",
+			"Paid multicanal",
+			"Bonus: sport-tech",
+		],
+		benefits: [
+			"€45-60k + equity",
+			"Remoto",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
+	{
+		slug: "sales-b2b-lead",
+		title: "Sales B2B Lead",
+		area: "sales",
+		areaLabel: "Sales",
+		location: "hybrid-valencia",
+		locationLabel: "Híbrido Valencia",
+		type: "Full-time",
+		meta: "SaaS deportivo · clubs/federaciones · 5+ años",
+		salary: "€55-70k OTE + equity",
+		description: "Sales lead B2B para clubs, federaciones y centros.",
+		responsibilities: [
+			"Pipeline B2B clubs/federaciones",
+			"Demos personalizadas",
+			"Negociación contratos",
+			"Partner ecosystem",
+		],
+		requirements: [
+			"5+ años SaaS B2B",
+			"Sport industry network",
+			"Negociación enterprise",
+			"ES/EN fluido",
+		],
+		benefits: [
+			"€55-70k OTE + equity",
+			"Híbrido Valencia",
+			"Setup + formación",
+			"30 días vacaciones",
+		],
+	},
 ];
 
 export const JOB_AREAS = [
-  { id: 'all', label: 'Todas las áreas' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'design', label: 'Design' },
-  { id: 'marketing', label: 'Marketing' },
-  { id: 'sales', label: 'Sales' },
-  { id: 'operations', label: 'Operations' },
-  { id: 'remote', label: 'Remoto' },
-  { id: 'hybrid-valencia', label: 'On-site Valencia' },
+	{ id: "all", label: "Todas las áreas" },
+	{ id: "engineering", label: "Engineering" },
+	{ id: "design", label: "Design" },
+	{ id: "marketing", label: "Marketing" },
+	{ id: "sales", label: "Sales" },
+	{ id: "operations", label: "Operations" },
+	{ id: "remote", label: "Remoto" },
+	{ id: "hybrid-valencia", label: "On-site Valencia" },
 ] as const;
 
-export type PressAssetIcon = 'logo' | 'screenshots' | 'factsheet' | 'bios' | 'brand';
+export type PressAssetIcon =
+	| "logo"
+	| "screenshots"
+	| "factsheet"
+	| "bios"
+	| "brand";
 
 export interface PressAsset {
-  icon: PressAssetIcon;
-  title: string;
-  desc: string;
+	icon: PressAssetIcon;
+	title: string;
+	desc: string;
 }
 
 export const PRESS_ASSETS: PressAsset[] = [
-  {
-    icon: 'logo',
-    title: 'Logo pack (SVG + PNG)',
-    desc: 'Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.',
-  },
-  {
-    icon: 'screenshots',
-    title: 'Screenshots producto (8 capturas HD)',
-    desc: 'Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.',
-  },
-  {
-    icon: 'factsheet',
-    title: 'Fact sheet (PDF)',
-    desc: 'Datos de producto, modelo de negocio, hitos. PDF 3MB.',
-  },
-  {
-    icon: 'bios',
-    title: 'Biografías equipo y founder',
-    desc: 'CVs cortos del equipo fundador con foto profesional. ZIP 6MB.',
-  },
-  {
-    icon: 'brand',
-    title: 'Guía de marca',
-    desc: 'Colores, tipografías, tono de voz, dos and donts. PDF 12MB.',
-  },
+	{
+		icon: "logo",
+		title: "Logo pack (SVG + PNG)",
+		desc: "Logos full-color, monocromo, sobre fondo claro y oscuro. ZIP 4MB.",
+	},
+	{
+		icon: "screenshots",
+		title: "Screenshots producto (8 capturas HD)",
+		desc: "Calendario, dashboard, SIKU AI, Train-Link, móvil. ZIP 28MB.",
+	},
+	{
+		icon: "factsheet",
+		title: "Fact sheet (PDF)",
+		desc: "Datos de producto, modelo de negocio, hitos. PDF 3MB.",
+	},
+	{
+		icon: "bios",
+		title: "Biografías equipo y founder",
+		desc: "CVs cortos del equipo fundador con foto profesional. ZIP 6MB.",
+	},
+	{
+		icon: "brand",
+		title: "Guía de marca",
+		desc: "Colores, tipografías, tono de voz, dos and donts. PDF 12MB.",
+	},
 ];
 
 export const PRESS_BOILERPLATE =
-  'TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Valencia (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.';
+	"TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Valencia (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.";
 
 export interface CaseStudy {
-  slug: string;
-  initials: string;
-  name: string;
-  sport: string;
-  metric: string;
-  metricLabel: string;
-  quote: string;
-  bullets: string[];
+	slug: string;
+	initials: string;
+	name: string;
+	sport: string;
+	metric: string;
+	metricLabel: string;
+	quote: string;
+	bullets: string[];
 }
 
 export const CASES: CaseStudy[] = [
-  {
-    slug: 'club-nautico-levante',
-    initials: 'CN',
-    name: 'Club Náutico Levante',
-    sport: 'Natación · 320 socios',
-    metric: '70%',
-    metricLabel: 'Reducción tiempo gestión',
-    quote:
-      'Pasamos de Excel + WhatsApp + Calendar a una sola plataforma. La generación de planes con SIKU nos ahorra 8h/semana al cuerpo técnico.',
-    bullets: [
-      'Calendario compartido multi-equipo',
-      'Planes generados por SIKU + revisión coach',
-      'Comunicación centralizada con padres/atletas',
-      'Reporting agregado mensual',
-    ],
-  },
-  {
-    slug: 'carlos-m-coaching',
-    initials: 'CM',
-    name: 'Carlos M. Coaching',
-    sport: 'Triatlón · 28 atletas',
-    metric: '13h/sem',
-    metricLabel: 'Ahorro tiempo administrativo',
-    quote:
-      'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
-    bullets: [
-      'SIKU draft inicial · revisión coach',
-      'Stripe Connect cobros automáticos',
-      'Pipeline KYC verificado',
-      'Panel performance unificado',
-    ],
-  },
-  {
-    slug: 'federacion-piraguismo',
-    initials: 'FP',
-    name: 'Federación Española de Pirag.',
-    sport: 'Piragüismo · 6 clubes federados',
-    metric: '0',
-    metricLabel: 'Formularios manuales',
-    quote:
-      'Necesitábamos vista cross-club para programa nacional sub-23. TrainingView nos da datos consolidados sin pedir a cada club que rellene formularios.',
-    bullets: [
-      'Multi-tenant federación',
-      'Permisos granulares por club',
-      'Export FIT para análisis externo',
-      'Métricas específicas piragüismo',
-    ],
-  },
+	{
+		slug: "club-nautico-levante",
+		initials: "CN",
+		name: "Club Náutico Levante",
+		sport: "Natación · 320 socios",
+		metric: "70%",
+		metricLabel: "Reducción tiempo gestión",
+		quote:
+			"Pasamos de Excel + WhatsApp + Calendar a una sola plataforma. La generación de planes con SIKU nos ahorra 8h/semana al cuerpo técnico.",
+		bullets: [
+			"Calendario compartido multi-equipo",
+			"Planes generados por SIKU + revisión coach",
+			"Comunicación centralizada con padres/atletas",
+			"Reporting agregado mensual",
+		],
+	},
+	{
+		slug: "carlos-m-coaching",
+		initials: "CM",
+		name: "Carlos M. Coaching",
+		sport: "Triatlón · 28 atletas",
+		metric: "13h/sem",
+		metricLabel: "Ahorro tiempo administrativo",
+		quote:
+			"Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.",
+		bullets: [
+			"SIKU draft inicial · revisión coach",
+			"Stripe Connect cobros automáticos",
+			"Pipeline KYC verificado",
+			"Panel performance unificado",
+		],
+	},
+	{
+		slug: "federacion-piraguismo",
+		initials: "FP",
+		name: "Federación Española de Pirag.",
+		sport: "Piragüismo · 6 clubes federados",
+		metric: "0",
+		metricLabel: "Formularios manuales",
+		quote:
+			"Necesitábamos vista cross-club para programa nacional sub-23. TrainingView nos da datos consolidados sin pedir a cada club que rellene formularios.",
+		bullets: [
+			"Multi-tenant federación",
+			"Permisos granulares por club",
+			"Export FIT para análisis externo",
+			"Métricas específicas piragüismo",
+		],
+	},
 ];
 
 export const HERO_STATS = [
-  { value: '+2.400', label: 'deportistas activos beta' },
-  { value: '+180', label: 'entrenadores certificados' },
-  { value: '+27', label: 'clubes y centros' },
-  { value: '67%', label: 'tiempo gestión ahorrado' },
+	{ value: "+2.400", label: "deportistas activos beta" },
+	{ value: "+180", label: "entrenadores certificados" },
+	{ value: "+27", label: "clubes y centros" },
+	{ value: "67%", label: "tiempo gestión ahorrado" },
 ];
 
 export const QUICK_FACTS = [
-  { title: 'Fundada', value: '2025', sub: 'Verdejo Perez AIE' },
-  { title: 'HQ', value: 'Valencia, ES', sub: 'Equipo distribuido' },
-  { title: 'Sector', value: 'Sport-Tech', sub: 'SaaS B2B/B2C' },
-  { title: 'Estado', value: 'Beta abierta', sub: 'Lanzamiento 2026' },
+	{ title: "Fundada", value: "2025", sub: "Verdejo Perez AIE" },
+	{ title: "HQ", value: "Valencia, ES", sub: "Equipo distribuido" },
+	{ title: "Sector", value: "Sport-Tech", sub: "SaaS B2B/B2C" },
+	{ title: "Estado", value: "Beta abierta", sub: "Lanzamiento 2026" },
 ];

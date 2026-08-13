@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Sugerencias del campo "Correo o usuario" del diálogo de invitar.
 //
@@ -21,16 +21,19 @@
 // mientras llega el término nuevo. Sin esto, la lista parpadea a "sin resultados" entre
 // letra y letra y el desplegable salta de tamaño debajo del cursor.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import {
-  DEFAULT_CANDIDATE_RESULTS,
-  type InviteCandidatesResponse,
-  MIN_QUERY_LENGTH,
-  getInviteCandidates,
-} from '../contracts/athlete-invite-candidates.contract';
+	DEFAULT_CANDIDATE_RESULTS,
+	type InviteCandidatesResponse,
+	MIN_QUERY_LENGTH,
+	getInviteCandidates,
+} from "../contracts/athlete-invite-candidates.contract";
 
-export const INVITE_CANDIDATES_QUERY_KEY = ['athletes', 'invite-candidates'] as const;
+export const INVITE_CANDIDATES_QUERY_KEY = [
+	"athletes",
+	"invite-candidates",
+] as const;
 
 /**
  * ¿Merece la pena preguntar por este término? Se exporta porque el diálogo necesita la
@@ -38,7 +41,7 @@ export const INVITE_CANDIDATES_QUERY_KEY = ['athletes', 'invite-candidates'] as 
  * separadas acabarían diciendo cosas distintas.
  */
 export function isSearchableQuery(term: string): boolean {
-  return term.trim().length >= MIN_QUERY_LENGTH;
+	return term.trim().length >= MIN_QUERY_LENGTH;
 }
 
 /**
@@ -50,16 +53,17 @@ export function isSearchableQuery(term: string): boolean {
  * queden en memoria más de lo necesario.
  */
 export function useInviteCandidatesQuery(term: string, enabled = true) {
-  const q = term.trim();
-  return useQuery<InviteCandidatesResponse>({
-    queryKey: [...INVITE_CANDIDATES_QUERY_KEY, q],
-    queryFn: ({ signal }) => getInviteCandidates({ q, limit: DEFAULT_CANDIDATE_RESULTS, signal }),
-    enabled: enabled && isSearchableQuery(q),
-    placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 60 * 1000,
-    // Un buscador que reintenta solo tarda el doble en decir "no hay nadie". Si falla,
-    // falla: el usuario reintenta escribiendo, que es gratis.
-    retry: false,
-  });
+	const q = term.trim();
+	return useQuery<InviteCandidatesResponse>({
+		queryKey: [...INVITE_CANDIDATES_QUERY_KEY, q],
+		queryFn: ({ signal }) =>
+			getInviteCandidates({ q, limit: DEFAULT_CANDIDATE_RESULTS, signal }),
+		enabled: enabled && isSearchableQuery(q),
+		placeholderData: keepPreviousData,
+		staleTime: 5 * 60 * 1000,
+		gcTime: 60 * 1000,
+		// Un buscador que reintenta solo tarda el doble en decir "no hay nadie". Si falla,
+		// falla: el usuario reintenta escribiendo, que es gratis.
+		retry: false,
+	});
 }

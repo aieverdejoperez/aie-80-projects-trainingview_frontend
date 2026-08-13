@@ -1,0 +1,392 @@
+"use client";
+
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils/cn";
+import { useState } from "react";
+import { ActivityVisibilityControl } from "./activity-visibility-control";
+// figma-frame: /season/[seasonSlug]/calendar
+// calendar-view.tsx — visual PURO de la pantalla calendar (Figma node 17183-36319).
+//
+// Recibe CalendarViewProps y emite eventos; NO importa store ni api/ (guard B8). El diseño
+// es de dos columnas: grid de MES (cabeceras L M X J V S D + celdas de día con chips de
+// sesión) a la izquierda + sidebar de DETALLE del día a la derecha (sesiones, KPIs, zonas,
+// estado de forma, resumen de semana). Copy por useDict, tokens var(--*), primitivas
+// canónicas. Geometría/colores fieles al frame (sidebar 380px, grid 6×7, chip icono+texto).
+
+import { PLANNING_DICTIONARIES } from "@/lib/i18n/dictionaries/planning";
+import { useDict } from "@/lib/i18n/provider";
+import {
+	Button,
+	Card,
+	Heading,
+	Icon,
+	KpiStrip,
+	SessionCard,
+	SessionDayColumn,
+	SportGlyph,
+	TabBar,
+	Text,
+	tabPanelProps,
+} from "@/shared/ui";
+import { calendarChipToSessionCard } from "./calendar-view-props";
+import type {
+	CalendarDayCell,
+	CalendarDayChip,
+	CalendarDayDetailVM,
+	CalendarDaySessionVM,
+	CalendarLoadLevel,
+	CalendarViewProps,
+	CalendarViewTab,
+} from "./calendar-view-props";
+
+export function DayDetail({
+	detail,
+	loading,
+	onOpenSession,
+	onSelectActivity,
+	onCloseDayDetail,
+}: {
+	detail: CalendarDayDetailVM | null;
+	loading: boolean;
+	/** Cierra el panel y devuelve el ancho al calendario. */
+	onCloseDayDetail?: () => void;
+	onOpenSession: (sessionId: string) => void;
+	onSelectActivity?: (activityId: string) => void;
+}) {
+	const t = useDict(PLANNING_DICTIONARIES).calendar;
+	// Cargando SÍ se dice —hay un día pedido y aún no ha llegado—, pero «sin día elegido»
+	// NO se pinta: una tarjeta que sólo dice «selecciona un día» no informa de nada que el
+	// usuario no sepa ya, y se quedaba fija ocupando la columna entera. El contenedor de
+	// esta columna ya decide si existe.
+	if (loading) {
+		return (
+			<Card
+				padding="lg"
+				radius="lg"
+				className="border-[color:var(--color-card-border)]"
+			>
+				<Text tone="muted" className="text-sm">
+					{t.day_loading}
+				</Text>
+			</Card>
+		);
+	}
+	if (!detail) return null;
+
+	return (
+		<>
+			<Card
+				padding="none"
+				radius="lg"
+				className="gap-0 border-[color:var(--color-card-border)] p-[18px]"
+			>
+				{/* Cabecera del día (Figma 18609-33134) */}
+				<div className="flex items-center gap-3">
+					<span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-sm font-black text-[color:var(--color-surface-inverse)] shadow-2xs">
+						{detail.header.dayNumber}
+					</span>
+					<div className="flex min-w-0 flex-col">
+						<Text
+							tone="faint"
+							className="text-xs font-extrabold uppercase tracking-widest text-[color:var(--color-text-faint)]"
+						>
+							{detail.header.weekdayLabel}
+						</Text>
+						<Text className="text-lg font-black text-[color:var(--color-text-strong)]">
+							{detail.header.longDateLabel}
+						</Text>
+					</div>
+					<span
+						className={cn(
+							"ml-auto inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider",
+							detail.header.loadLevel === "alta"
+								? "bg-rose-50 text-rose-700"
+								: detail.header.loadLevel === "media"
+									? "bg-amber-50 text-amber-700"
+									: "bg-emerald-50 text-emerald-700",
+						)}
+					>
+						{t.load_prefix} {t[`load_${detail.header.loadLevel}`]}
+					</span>
+					{/* CERRAR el panel. Si el detalle sólo aparece al pulsar un día, tiene que
+              haber forma de dejar de verlo sin recargar; sin esto, una vez abierto el
+              calendario se queda en 1fr para siempre. */}
+					{onCloseDayDetail && (
+						<Button
+							eventId="planning.calendar.day.close"
+							variant="ghost"
+							size="sm"
+							onClick={onCloseDayDetail}
+							className="shrink-0 gap-1.5 px-2"
+						>
+							<Icon name="close" size={13} aria-hidden />
+							{t.day_hide}
+						</Button>
+					)}
+				</div>
+
+				{/* SESIONES (Figma 18609-33134) */}
+				<div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
+					<Text
+						tone="faint"
+						className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)] mb-2"
+					>
+						{t.day_sessions}
+					</Text>
+					<div className="flex flex-col gap-1">
+						{detail.sessions.length === 0 ? (
+							<Text tone="muted" className="py-2 text-sm font-medium">
+								{t.day_no_sessions}
+							</Text>
+						) : (
+							detail.sessions.map((s) => (
+								<SessionRow
+									key={s.sessionId}
+									session={s}
+									onOpen={onOpenSession}
+								/>
+							))
+						)}
+					</div>
+				</div>
+
+				{/* KPIs del día. Eran seis celdas sueltas colgando de un `border-t` en tres
+            columnas fijas, con la cifra ENCIMA del rótulo —al revés que en Inicio y en
+            Rendimiento—: el mismo dato se leía en dos órdenes distintos según la pantalla.
+            Y a 380 px de carril, tres columnas dejan 118 px por celda: «2:40:13» no cabe.
+            La banda reparte cuando caben y se desliza cuando no. */}
+				<KpiStrip
+					className="mt-4"
+					ariaLabel="Resumen del día"
+					items={detail.kpis.map((kpi) => ({
+						key: kpi.label,
+						label: kpi.label,
+						value: kpi.value,
+					}))}
+				/>
+
+				{/* TIEMPO EN ZONAS (Figma 18609-33134) */}
+				<div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">
+					<div className="flex items-center justify-between">
+						<Text
+							tone="faint"
+							className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+						>
+							{t.day_zones}
+						</Text>
+						<Text className="text-sm font-bold text-[color:var(--color-text-strong)]">
+							{detail.zonesTotalLabel}
+						</Text>
+					</div>
+					<div className="mt-2 flex h-2.5 gap-1 overflow-hidden rounded-lg bg-[color:var(--color-surface-muted)]">
+						{detail.zones.length > 0 ? (
+							detail.zones.map((z) => (
+								<span
+									key={z.label}
+									className="h-full rounded-xs"
+									style={{
+										width: `${z.percent}%`,
+										backgroundColor: `var(${z.colorVar})`,
+									}}
+									title={`${z.label} · ${z.minutes} min`}
+								/>
+							))
+						) : (
+							<span className="h-full w-full bg-[color:var(--color-surface-muted)]" />
+						)}
+					</div>
+					<div className="mt-1.5 flex justify-between px-0.5">
+						{["Z1", "Z2", "Z3", "Z4", "Z5"].map((zLabel) => (
+							<Text
+								key={zLabel}
+								tone="faint"
+								className="text-xs font-bold text-[color:var(--color-text-faint)]"
+							>
+								{zLabel}
+							</Text>
+						))}
+					</div>
+				</div>
+			</Card>
+
+			{/* ESTADO DE FORMA. Eran tres cifras en `divide-x` dentro de una tarjeta: una caja
+          alrededor de otra para enseñar tres números. Sacando el título fuera, la banda ES
+          la caja y queda la misma estructura que el resumen de semana de aquí debajo —
+          rótulo del bloque + fila de cifras—, que es lo que hoy se leía de dos maneras
+          distintas a un centímetro de distancia. */}
+			<div className="flex flex-col gap-2">
+				<div className="flex items-center justify-between">
+					<Text
+						tone="faint"
+						className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+					>
+						{t.day_form}
+					</Text>
+					<Text tone="muted" className="text-xs font-semibold">
+						{detail.form.statusLabel}
+					</Text>
+				</div>
+				<KpiStrip
+					ariaLabel={t.day_form}
+					items={[
+						{
+							key: "fitness",
+							label: t.form_fitness,
+							value: detail.form.fitness,
+						},
+						{
+							key: "fatigue",
+							label: t.form_fatigue,
+							value: detail.form.fatigue,
+						},
+						{
+							key: "freshness",
+							label: t.form_freshness,
+							value: detail.form.freshness,
+						},
+					]}
+				/>
+			</div>
+
+			{/* RESUMEN · SEMANA N. Aquí había N tarjetas sueltas, cada una con su borde, su
+          fondo y su sombra, para cuatro cifras: pesaban lo mismo que la tarjeta del día
+          entero que hay justo encima. Los iconos se pierden a propósito —en una banda
+          densa duplican el rótulo y roban los píxeles del número. */}
+			<div className="flex flex-col gap-3">
+				<Text
+					tone="faint"
+					align="center"
+					className="text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-strong)]"
+				>
+					{detail.weekTitle}
+				</Text>
+				<KpiStrip
+					ariaLabel={detail.weekTitle}
+					items={detail.weekStats.map((stat) => ({
+						key: stat.label,
+						label: stat.label,
+						value: stat.value,
+					}))}
+				/>
+			</div>
+		</>
+	);
+}
+
+export function SessionRow({
+	session,
+	onOpen,
+}: {
+	session: CalendarDaySessionVM;
+	onOpen: (sessionId: string) => void;
+}) {
+	const isCompleted = session.status === "finished";
+	const isPlayable = session.isPlayable;
+	const isDraft = session.status === "planned";
+	// El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
+	// backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
+	// que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de
+	// deportes escrita a mano, y hay un test que la persigue (y que lee también los
+	// comentarios). Sin color del catálogo se cae al neutro del tema, que es honesto;
+	// inventar un token deja un `var()` vacío y el chip sin color.
+	const sportColor = session.sportColor || "var(--color-text-faint)";
+
+	return (
+		<button
+			type="button"
+			onClick={() => onOpen(session.sessionId)}
+			className="flex items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[color:var(--color-surface-muted)]/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-primary)] w-full"
+		>
+			{session.sport === null && !session.sportColor ? (
+				<span
+					aria-hidden
+					className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
+				/>
+			) : isCompleted ? (
+				// REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
+				<span
+					aria-hidden
+					className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
+					style={{ borderColor: sportColor }}
+				>
+					<SportGlyph
+						name={session.sport ?? undefined}
+						size={18}
+						className="text-black"
+					/>
+				</span>
+			) : isDraft ? (
+				// PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
+				<span
+					aria-hidden
+					className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-dashed shadow-2xs"
+					style={{
+						backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+						borderColor: sportColor,
+						// El color va en el FONDO y el BORDE, nunca en la tinta: un icono del mismo
+						// color que su fondo no se ve.
+						color: "var(--color-on-zone)",
+					}}
+				>
+					<SportGlyph
+						name={session.sport ?? undefined}
+						size={18}
+						style={{ color: "var(--color-on-zone)" }}
+					/>
+				</span>
+			) : (
+				// PROGRAMADA: baldosa SÓLIDA del deporte con el pictograma en NEGRO. El icono
+				// iba en blanco y sobre los colores claros del catálogo —el ámbar, el lima— se
+				// perdía. La tinta sobre un color de dato es siempre la invariante.
+				<span
+					aria-hidden
+					className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-[color:var(--color-on-zone)] shadow-2xs"
+					style={{ backgroundColor: sportColor }}
+				>
+					<SportGlyph
+						name={session.sport ?? undefined}
+						size={18}
+						className="text-[color:var(--color-on-zone)]"
+					/>
+				</span>
+			)}
+			<div className="flex min-w-0 flex-1 flex-col">
+				<Text className="truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+					{session.title}
+				</Text>
+				<Text
+					tone="faint"
+					className="truncate text-xs font-medium text-[color:var(--color-text-muted)]"
+				>
+					{session.metaLabel}
+				</Text>
+				<div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+					<span className="h-full w-1/3 bg-sky-500 rounded-full" />
+					<span className="h-full w-1/2 bg-emerald-400 rounded-full" />
+					<span className="h-full w-1/6 bg-amber-400 rounded-full" />
+				</div>
+			</div>
+			<Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
+				{session.timeLabel}
+			</Text>
+			{isPlayable && (
+				<button
+					type="button"
+					className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
+					onClick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						onOpen(session.sessionId);
+					}}
+					title="Programar sesión"
+				>
+					<Icon name="play" size={16} className="ml-[1px]" />
+				</button>
+			)}
+		</button>
+	);
+}

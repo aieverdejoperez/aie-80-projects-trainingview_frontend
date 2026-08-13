@@ -7,9 +7,9 @@
 //   POST social-training/groups/{id}/join  → { group } (isMember=true)
 //   POST social-training/groups/{id}/leave → { group } (isMember=false)
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import groupsFx from './fixtures/groups.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import groupsFx from "./fixtures/groups.json";
 
 const API = getApiBaseUrl();
 
@@ -17,37 +17,42 @@ type GroupFixture = (typeof groupsFx.groups)[number];
 
 /** Devuelve el grupo del fixture con isMember forzado, o un fallback mínimo. */
 function membershipResult(groupId: string, isMember: boolean) {
-  const found = groupsFx.groups.find((g) => g.id === groupId) as GroupFixture | undefined;
-  const base: GroupFixture =
-    found ??
-    ({
-      id: groupId,
-      name: 'Grupo',
-      sport: 'running',
-      memberCount: 0,
-      isMember,
-    } as GroupFixture);
-  const delta = isMember ? 1 : -1;
-  return {
-    group: {
-      ...base,
-      isMember,
-      memberCount: Math.max(0, base.memberCount + (base.isMember === isMember ? 0 : delta)),
-    },
-  };
+	const found = groupsFx.groups.find((g) => g.id === groupId) as
+		| GroupFixture
+		| undefined;
+	const base: GroupFixture =
+		found ??
+		({
+			id: groupId,
+			name: "Grupo",
+			sport: "running",
+			memberCount: 0,
+			isMember,
+		} as GroupFixture);
+	const delta = isMember ? 1 : -1;
+	return {
+		group: {
+			...base,
+			isMember,
+			memberCount: Math.max(
+				0,
+				base.memberCount + (base.isMember === isMember ? 0 : delta),
+			),
+		},
+	};
 }
 
 export const groupsHandlers = [
-  // GET social-training/groups → { groups }
-  http.get(`${API}/social-training/groups`, () => HttpResponse.json(groupsFx)),
+	// GET social-training/groups → { groups }
+	http.get(`${API}/social-training/groups`, () => HttpResponse.json(groupsFx)),
 
-  // POST social-training/groups/:groupId/join → { group }
-  http.post(`${API}/social-training/groups/:groupId/join`, ({ params }) =>
-    HttpResponse.json(membershipResult(String(params.groupId), true)),
-  ),
+	// POST social-training/groups/:groupId/join → { group }
+	http.post(`${API}/social-training/groups/:groupId/join`, ({ params }) =>
+		HttpResponse.json(membershipResult(String(params.groupId), true)),
+	),
 
-  // POST social-training/groups/:groupId/leave → { group }
-  http.post(`${API}/social-training/groups/:groupId/leave`, ({ params }) =>
-    HttpResponse.json(membershipResult(String(params.groupId), false)),
-  ),
+	// POST social-training/groups/:groupId/leave → { group }
+	http.post(`${API}/social-training/groups/:groupId/leave`, ({ params }) =>
+		HttpResponse.json(membershipResult(String(params.groupId), false)),
+	),
 ];

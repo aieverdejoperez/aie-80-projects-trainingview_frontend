@@ -3,7 +3,7 @@
 // Pantalla informativa (preview del editor SIKU): no persiste datos, solo navega.
 
 export interface ProSessionTourViewProps {
-  onBack: () => void;
-  onSkip: () => void;
-  onNext: () => void;
+	onBack: () => void;
+	onSkip: () => void;
+	onNext: () => void;
 }

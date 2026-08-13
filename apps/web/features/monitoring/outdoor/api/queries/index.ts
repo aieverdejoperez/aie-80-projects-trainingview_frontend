@@ -1,2 +1,2 @@
 // monitoring/outdoor — TanStack Query hooks (barrel).
-export { useOutdoorLiveQuery } from './use-outdoor-live';
+export { useOutdoorLiveQuery } from "./use-outdoor-live";

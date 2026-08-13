@@ -6,83 +6,83 @@
  * tipografías, radii, sombras y densidad. Ver frontend/docs/BRAND_SYSTEM.md. */
 
 @theme {
-  /* Surfaces — branding consolidado (fallback SSR; applyTheme inyecta en runtime) */
-  --color-bg: #f9f9fb;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f5f3f3;
-  --color-surface-inset: #f5f3f3;
+	/* Surfaces — branding consolidado (fallback SSR; applyTheme inyecta en runtime) */
+	--color-bg: #f9f9fb;
+	--color-surface: #ffffff;
+	--color-surface-muted: #f5f3f3;
+	--color-surface-inset: #f5f3f3;
 
-  /* Borders */
-  --color-border: #e0e0e5;
-  --color-border-soft: #f5f3f3;
-  /* Borde de las cards del dashboard atleta (Figma 11591:2094 → todos los frames
+	/* Borders */
+	--color-border: #e0e0e5;
+	--color-border-soft: #f5f3f3;
+	/* Borde de las cards del dashboard atleta (Figma 11591:2094 → todos los frames
      11710:* usan `border #ececea`). Es ~1 paso más oscuro que --color-border-soft
      (casi invisible) y más claro que --color-border; el diseño pide este valor
      exacto para el contorno de tarjetas elevadas. */
-  --color-card-border: #ececea;
+	--color-card-border: #ececea;
 
-  /* Text */
-  --color-text-strong: #1a1c1d;
-  --color-text: #1a1c1d;
-  --color-text-muted: #454934;
-  --color-text-faint: #6b6f57;
+	/* Text */
+	--color-text-strong: #1a1c1d;
+	--color-text: #1a1c1d;
+	--color-text-muted: #454934;
+	--color-text-faint: #6b6f57;
 
-  /* Brand — lima #ccff00 (acento/CTA: fondo + texto oscuro, nunca como texto) */
-  --color-primary: #ccff00;
-  /* Texto/icono SOBRE fondo lima (primary/accent). Cambio de marca = 1 línea. */
-  --color-on-primary: #1a1c1d;
-  --color-primary-deep: #b2e000;
-  --color-primary-light: #d9ff4d;
-  --color-primary-soft: #f4ffcc;
-  --color-primary-accent: #ccff00;
-  --color-accent: #ccff00;
-  --color-accent-soft: #f4ffcc;
-  /* Lima legible para TEXTO sobre fondo claro (kickers/labels). Figma `color/marca/olive-text`. */
-  --color-olive: #556500;
-  /* Gris neutro de eyebrows/labels/captions del dashboard atleta (Figma 11710:*:
+	/* Brand — lima #ccff00 (acento/CTA: fondo + texto oscuro, nunca como texto) */
+	--color-primary: #ccff00;
+	/* Texto/icono SOBRE fondo lima (primary/accent). Cambio de marca = 1 línea. */
+	--color-on-primary: #1a1c1d;
+	--color-primary-deep: #b2e000;
+	--color-primary-light: #d9ff4d;
+	--color-primary-soft: #f4ffcc;
+	--color-primary-accent: #ccff00;
+	--color-accent: #ccff00;
+	--color-accent-soft: #f4ffcc;
+	/* Lima legible para TEXTO sobre fondo claro (kickers/labels). Figma `color/marca/olive-text`. */
+	--color-olive: #556500;
+	/* Gris neutro de eyebrows/labels/captions del dashboard atleta (Figma 11710:*:
      "SESIONES ESTA SEMANA" #8a8e94, "Duración" #8a8e94, etc.). Es un gris frío
      puro, distinto de --color-text-faint (oliva-tintado #6b6f57); el diseño usa
      este tono concreto para todas las etiquetas secundarias de las tarjetas. */
-  --color-label: #8a8e94;
+	--color-label: #8a8e94;
 
-  /* Domain accents (invariantes — no cambian con tema) */
-  /* `training` neutralizado al GRIS de marca: el teal/turquesa NO pertenece a la
+	/* Domain accents (invariantes — no cambian con tema) */
+	/* `training` neutralizado al GRIS de marca: el teal/turquesa NO pertenece a la
      identidad (decisión Laurent 2026-06). Apunta a los grises de marca existentes. */
-  --color-training: var(--color-text-muted);
-  --color-training-soft: var(--color-surface-muted);
-  --color-bussines: oklch(60% 0.25 293); /* violet-500 (~#8c5cf5) */
-  --color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
+	--color-training: var(--color-text-muted);
+	--color-training-soft: var(--color-surface-muted);
+	--color-bussines: oklch(60% 0.25 293); /* violet-500 (~#8c5cf5) */
+	--color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
 
-  /* Semantic (invariantes) */
-  --color-danger: #e23c3e; /* v2 danger */
-  --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
-  --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
-  --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
+	/* Semantic (invariantes) */
+	--color-danger: #e23c3e; /* v2 danger */
+	--color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
+	--color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
+	--color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */
 
-  /* Fondos semánticos. Existen para que un aviso NO se pinte sobre el gris de sistema:
+	/* Fondos semánticos. Existen para que un aviso NO se pinte sobre el gris de sistema:
      un banner de riesgo y una etiqueta neutra sobre --color-surface-inset se ven igual,
      así que el color deja de significar nada. Son el tono claro de cada semántico, con
      contraste suficiente para llevar encima su propio --color-danger/warn/success/info. */
-  --color-danger-soft: oklch(95.5% 0.028 22);
-  --color-warn-soft: oklch(96% 0.045 80);
-  --color-success-soft: oklch(95.5% 0.04 150);
-  --color-info-soft: oklch(96% 0.033 237);
+	--color-danger-soft: oklch(95.5% 0.028 22);
+	--color-warn-soft: oklch(96% 0.045 80);
+	--color-success-soft: oklch(95.5% 0.04 150);
+	--color-info-soft: oklch(96% 0.033 237);
 
-  /* TINTA de esos fondos. Existe por la misma razón que --color-on-primary: los `-soft`
+	/* TINTA de esos fondos. Existe por la misma razón que --color-on-primary: los `-soft`
      de arriba son INVARIANTES —el mismo tono claro en los 19 temas— mientras que
      --color-text-strong se vuelve BLANCO en los cuatro temas oscuros. Escribir con la
      tinta del tema sobre uno de estos fondos da texto invisible justo en el aviso que
      más importa leer. Sólo existía --color-danger-strong (en brand-tokens.css); las
      otras tres faltaban, así que un aviso de warn/success/info no tenía con qué
      escribirse. */
-  --color-warn-strong: oklch(45% 0.115 70);
-  --color-success-strong: oklch(43% 0.13 150);
-  --color-info-strong: oklch(45% 0.12 237);
+	--color-warn-strong: oklch(45% 0.115 70);
+	--color-success-strong: oklch(43% 0.13 150);
+	--color-info-strong: oklch(45% 0.12 237);
 
-  /* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
+	/* Zonas de intensidad Z1–Z5 (invariantes) — gráfico de carga del board de temporada
      (Figma 17643-16863) y barra "TIEMPO EN ZONAS" del calendario. Rampa cromática
      verde→amarillo→naranja→rojo→morado (convención coach: intensidad creciente). */
-  /* TINTA SOBRE CUALQUIER FONDO DE COLOR (zona, deporte, marca): NEGRO, siempre.
+	/* TINTA SOBRE CUALQUIER FONDO DE COLOR (zona, deporte, marca): NEGRO, siempre.
      Es INVARIANTE: no la toca `applyTheme()`, así que vale igual en los 19 temas.
 
      La regla, en una frase: si el fondo es un DATO —la zona, el deporte, la marca— la
@@ -93,32 +93,32 @@
 
      Va junto a las zonas porque es su pareja: quien añada una Z6 tiene que ver aquí con
      qué se escribe encima. */
-  --color-on-zone: #1a1c1d;
-  --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
-  --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
-  --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
-  --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
-  --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
-  --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
-  /* Tiers de insignia de logro (R016 · pestaña Logros). Estaban escritos a mano dentro
+	--color-on-zone: #1a1c1d;
+	--color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
+	--color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
+	--color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
+	--color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
+	--color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
+	--color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
+	/* Tiers de insignia de logro (R016 · pestaña Logros). Estaban escritos a mano dentro
      del componente, que es donde los colores del producto se pierden: aquí se ven, se
      comparan entre sí y se pueden cambiar desde el tema. El `-ring` es el mismo color
      al 30 %, que es el halo que rodea la medalla desbloqueada. */
-  --color-tier-unique: oklch(70% 0.12 250);
-  --color-tier-unique-ring: oklch(70% 0.12 250 / 0.3);
-  --color-tier-bronze: oklch(58% 0.1 50);
-  --color-tier-bronze-ring: oklch(58% 0.1 50 / 0.3);
-  --color-tier-silver: oklch(75% 0.02 250);
-  --color-tier-silver-ring: oklch(75% 0.02 250 / 0.3);
-  --color-tier-gold: oklch(78% 0.13 90);
-  --color-tier-gold-ring: oklch(78% 0.13 90 / 0.3);
-  --color-tier-diamond: oklch(75% 0.1 200);
-  --color-tier-diamond-ring: oklch(75% 0.1 200 / 0.3);
-  /* Azul de las píldoras de mesociclo en ZoneDistributionCard.
+	--color-tier-unique: oklch(70% 0.12 250);
+	--color-tier-unique-ring: oklch(70% 0.12 250 / 0.3);
+	--color-tier-bronze: oklch(58% 0.1 50);
+	--color-tier-bronze-ring: oklch(58% 0.1 50 / 0.3);
+	--color-tier-silver: oklch(75% 0.02 250);
+	--color-tier-silver-ring: oklch(75% 0.02 250 / 0.3);
+	--color-tier-gold: oklch(78% 0.13 90);
+	--color-tier-gold-ring: oklch(78% 0.13 90 / 0.3);
+	--color-tier-diamond: oklch(75% 0.1 200);
+	--color-tier-diamond-ring: oklch(75% 0.1 200 / 0.3);
+	/* Azul de las píldoras de mesociclo en ZoneDistributionCard.
      Figma 17643:17762 bg #2563eb (blue-600 ≈ oklch 47%). */
-  --color-planning-pill: oklch(47% 0.277 264);
+	--color-planning-pill: oklch(47% 0.277 264);
 
-  /* SIN paleta de deportes. Aquí vivieron ocho tokens de color por deporte
+	/* SIN paleta de deportes. Aquí vivieron ocho tokens de color por deporte
      (natación, running, ciclismo, fuerza, trail, yoga, triatlón, escalada). Se
      retiraron en 2026-07 porque eran una SEGUNDA paleta que contradecía a la única
      fuente de verdad: el color de un deporte es dato del backend
@@ -132,268 +132,276 @@
      de otro deporte. Un guard lo vigila:
      `shared/sports-catalog/sport-palette-tokens.test.ts`. */
 
-  /* Typography */
-  --font-sans: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, sans-serif;
-  --font-display: var(--font-display-src), "Montserrat", "Hanken Grotesk", system-ui, sans-serif;
-  --font-body: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+	/* Typography */
+	--font-sans: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui,
+		sans-serif;
+	--font-display: var(--font-display-src), "Montserrat", "Hanken Grotesk",
+		system-ui, sans-serif;
+	--font-body: var(--font-body-src), "Hanken Grotesk", "Montserrat", system-ui,
+		sans-serif;
+	--font-mono: "JetBrains Mono", monospace;
 
-  --display-weight: 700;
-  --display-track: -0.02em;
-  --display-transform: none;
-  --body-weight: 400;
-  --body-track: 0em;
-  --scale: 1;
+	--display-weight: 700;
+	--display-track: -0.02em;
+	--display-transform: none;
+	--body-weight: 400;
+	--body-track: 0em;
+	--scale: 1;
 
-  /* Type scale (v2-ready). Tokeniza los ~350 text-[Npx] arbitrarios de v1 en una escala
+	/* Type scale (v2-ready). Tokeniza los ~350 text-[Npx] arbitrarios de v1 en una escala
    * semántica: un swap de estos valores = reskin tipográfico global (igual que el color).
    * Derivada de los tamaños reales usados (data-driven). Size-only: la line-height la
    * siguen poniendo las clases leading-* del markup. Buckets en docs/TYPE_SCALE.md. */
-  --text-3xs: 0.5625rem; /* 9px  — legal/micro (7-9.5) */
-  --text-2xs: 0.6563rem; /* 10.5px — mono labels/caption (10-11) */
-  --text-xs: 0.75rem; /* 12px — small (11.5-12.5) */
-  --text-sm: 0.8125rem; /* 13px — secondary body (13-13.5) */
-  --text-base: 0.875rem; /* 14px — body (14-14.5) */
-  --text-md: 0.9375rem; /* 15px — body large (15-17) */
-  --text-lg: 1.125rem; /* 18px — lead (18-19) */
-  --text-xl: 1.25rem; /* 20px — (20-22) */
-  --text-2xl: 1.5rem; /* 24px */
-  --text-3xl: 1.625rem; /* 26px — (26-28) */
-  --text-4xl: 2rem; /* 32px — (32-36) */
-  --text-5xl: 2.75rem; /* 44px — (40-44) */
-  --text-6xl: 3.25rem; /* 52px */
-  --text-7xl: 5rem; /* 80px — hero */
+	--text-3xs: 0.5625rem; /* 9px  — legal/micro (7-9.5) */
+	--text-2xs: 0.6563rem; /* 10.5px — mono labels/caption (10-11) */
+	--text-xs: 0.75rem; /* 12px — small (11.5-12.5) */
+	--text-sm: 0.8125rem; /* 13px — secondary body (13-13.5) */
+	--text-base: 0.875rem; /* 14px — body (14-14.5) */
+	--text-md: 0.9375rem; /* 15px — body large (15-17) */
+	--text-lg: 1.125rem; /* 18px — lead (18-19) */
+	--text-xl: 1.25rem; /* 20px — (20-22) */
+	--text-2xl: 1.5rem; /* 24px */
+	--text-3xl: 1.625rem; /* 26px — (26-28) */
+	--text-4xl: 2rem; /* 32px — (32-36) */
+	--text-5xl: 2.75rem; /* 44px — (40-44) */
+	--text-6xl: 3.25rem; /* 52px */
+	--text-7xl: 5rem; /* 80px — hero */
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  /* Caja de icono de la stat card del dashboard (Figma 11710:2896 → rounded 10px).
+	/* Radii */
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	/* Caja de icono de la stat card del dashboard (Figma 11710:2896 → rounded 10px).
      Valor intermedio entre md(8) y lg(12) que no existe en la escala genérica. */
-  --radius-icon: 10px;
+	--radius-icon: 10px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px oklch(20% 0.05 265 / 0.04);
-  --shadow-md: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 4px 12px oklch(20% 0.05 265 / 0.06);
-  --shadow-lg: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 12px 28px oklch(20% 0.05 265 / 0.08);
-  --shadow-cta: 0 4px 12px oklch(31% 0.12 265 / 0.25);
-  /* Elevación suave de las cards del dashboard (Figma 11591:2094:
+	/* Shadows */
+	--shadow-sm: 0 1px 2px oklch(20% 0.05 265 / 0.04);
+	--shadow-md: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 4px 12px
+		oklch(20% 0.05 265 / 0.06);
+	--shadow-lg: 0 1px 2px oklch(20% 0.05 265 / 0.04), 0 12px 28px
+		oklch(20% 0.05 265 / 0.08);
+	--shadow-cta: 0 4px 12px oklch(31% 0.12 265 / 0.25);
+	/* Elevación suave de las cards del dashboard (Figma 11591:2094:
      drop-shadow 0 4px 8px rgba(0,0,0,0.08)). El resto de la app es plano (v2);
      este token es opt-in por className solo donde el diseño pide elevación. */
-  --shadow-card: 0 4px 8px oklch(0% 0 0 / 0.08);
+	--shadow-card: 0 4px 8px oklch(0% 0 0 / 0.08);
 
-  /* Motion — mirrored in shared/design/tokens/motion.ts.
+	/* Motion — mirrored in shared/design/tokens/motion.ts.
    * Documented in shared/design/DESIGN.md §6. */
-  --motion-fast: 150ms;
-  --motion-base: 250ms;
-  --motion-slow: 400ms;
-  --motion-expressive: 600ms;
+	--motion-fast: 150ms;
+	--motion-base: 250ms;
+	--motion-slow: 400ms;
+	--motion-expressive: 600ms;
 
-  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-emphasize: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
-  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+	--ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-emphasize: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-decelerate: cubic-bezier(0, 0, 0, 1);
+	--ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
 
-  /* Z-index layers — mirrored in shared/design/tokens/z-index.ts.
+	/* Z-index layers — mirrored in shared/design/tokens/z-index.ts.
    * Documented in shared/design/DESIGN.md §7. */
-  --z-base: 0;
-  --z-sticky: 20;
-  --z-dropdown: 30;
-  --z-modal: 50;
-  --z-toast: 60;
-  --z-tooltip: 70;
-  --z-devtools: 9999;
+	--z-base: 0;
+	--z-sticky: 20;
+	--z-dropdown: 30;
+	--z-modal: 50;
+	--z-toast: 60;
+	--z-tooltip: 70;
+	--z-devtools: 9999;
 }
 
 html,
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: var(--body-weight);
-  letter-spacing: var(--body-track);
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01", "cv11";
-  transition: background-color 200ms ease-out, color 200ms ease-out;
-  /* Guard anti-overflow horizontal: ningún elemento debe provocar scroll lateral.
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: 14px;
+	font-weight: var(--body-weight);
+	letter-spacing: var(--body-track);
+	-webkit-font-smoothing: antialiased;
+	font-feature-settings: "ss01", "cv11";
+	transition: background-color 200ms ease-out, color 200ms ease-out;
+	/* Guard anti-overflow horizontal: ningún elemento debe provocar scroll lateral.
      `clip` (no `hidden`) no rompe position:sticky. Red de seguridad — la maqueta
      debe ser responsive de por sí (ver DESIGN_IMPORT_GUIDE: regla responsive). */
-  overflow-x: clip;
+	overflow-x: clip;
 }
 
 /* Variante dark — invierte algunos behaviours */
 html[data-theme-dark="true"] {
-  color-scheme: dark;
+	color-scheme: dark;
 }
 
 /* Body backdrop sutil — solo en temas no-dark */
 html[data-theme-dark="false"] body {
-  background-image: radial-gradient(
-      circle at 18% 0%,
-      color-mix(in oklch, var(--color-primary) 6%, transparent),
-      transparent 45%
-    ),
-    radial-gradient(
-      circle at 92% 100%,
-      color-mix(in oklch, var(--color-accent) 6%, transparent),
-      transparent 40%
-    );
+	background-image: radial-gradient(
+			circle at 18% 0%,
+			color-mix(in oklch, var(--color-primary) 6%, transparent),
+			transparent 45%
+		),
+		radial-gradient(
+			circle at 92% 100%,
+			color-mix(in oklch, var(--color-accent) 6%, transparent),
+			transparent 40%
+		);
 }
 
 /* Focus-visible universal */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
 }
 
 /* Reduced-motion fallback */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		scroll-behavior: auto !important;
+	}
 }
 
 /* /impeccable canonical motion patterns — solo transform + opacity, ease-out exponencial */
 @keyframes tv-hero-entrance {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 @keyframes tv-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 .tv-hero-entrance {
-  animation: tv-hero-entrance 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+	animation: tv-hero-entrance 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tv-fade-up {
-  animation: tv-fade-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: tv-fade-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Stagger helpers para grids — aplicar inline-style animation-delay según índice */
 .tv-stagger-1 {
-  animation-delay: 60ms;
+	animation-delay: 60ms;
 }
 .tv-stagger-2 {
-  animation-delay: 120ms;
+	animation-delay: 120ms;
 }
 .tv-stagger-3 {
-  animation-delay: 180ms;
+	animation-delay: 180ms;
 }
 .tv-stagger-4 {
-  animation-delay: 240ms;
+	animation-delay: 240ms;
 }
 .tv-stagger-5 {
-  animation-delay: 300ms;
+	animation-delay: 300ms;
 }
 .tv-stagger-6 {
-  animation-delay: 360ms;
+	animation-delay: 360ms;
 }
 
 /* R013 Periodización — micromotions del creador de planning */
 @keyframes tv-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 @keyframes tv-bar-grow {
-  from {
-    opacity: 0;
-    transform: scaleX(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
+	from {
+		opacity: 0;
+		transform: scaleX(0.6);
+	}
+	to {
+		opacity: 1;
+		transform: scaleX(1);
+	}
 }
 
 @keyframes tv-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 .tv-row-in {
-  animation: tv-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: tv-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tv-bar-grow {
-  transform-origin: left center;
-  animation: tv-bar-grow 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	transform-origin: left center;
+	animation: tv-bar-grow 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tv-pop-in {
-  animation: tv-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: tv-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Radix data-state animations sin tailwindcss-animate */
 [data-state="open"].tv-anim-popover,
 [data-state="open"][data-side] {
-  animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: tv-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* R011 Calendar — drop zone affordance global mientras hay un drag de sesión activo */
 body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"],
 body[data-dragging="session"] [data-component-id$="-MonthDayCell"] {
-  outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
-  outline-offset: -2px;
-  border-radius: 6px;
+	outline: 1px dashed color-mix(in oklch, var(--color-primary) 30%, transparent);
+	outline-offset: -2px;
+	border-radius: 6px;
 }
-body[data-dragging="session"] [data-component-id^="CMP-R011.C001-CAL-DayCell"]:hover,
+body[data-dragging="session"]
+	[data-component-id^="CMP-R011.C001-CAL-DayCell"]:hover,
 body[data-dragging="session"] [data-component-id$="-MonthDayCell"]:hover {
-  outline: 2px solid var(--color-primary);
-  background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
-  transition: outline 80ms ease-out, background 80ms ease-out;
+	outline: 2px solid var(--color-primary);
+	background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface)) !important;
+	transition: outline 80ms ease-out, background 80ms ease-out;
 }
 
 /* R011 Calendar — pulse sutil en el badge "Hoy" de la celda activa */
 @keyframes tv-today-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-primary) 35%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-primary) 0%, transparent);
-  }
+	0%,
+	100% {
+		box-shadow: 0 0 0 0
+			color-mix(in oklch, var(--color-primary) 35%, transparent);
+	}
+	50% {
+		box-shadow: 0 0 0 4px
+			color-mix(in oklch, var(--color-primary) 0%, transparent);
+	}
 }
 .tv-today-pulse {
-  animation: tv-today-pulse 2.4s ease-in-out infinite;
+	animation: tv-today-pulse 2.4s ease-in-out infinite;
 }
 
 /* R011 Calendar — Stagger entry de session cards (tv-fade-up + delay por índice CSS var) */
 .tv-card-stagger {
-  animation: tv-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 30ms);
+	animation: tv-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation-delay: calc(var(--stagger, 0) * 30ms);
 }

@@ -1,27 +1,27 @@
 {
-  "trainingview-git-guard": {
-    "enabled": true,
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File hooks/guard-git.ps1",
-            "timeout": 20
-          }
-        ]
-      }
-    ]
-  },
-  "trainingview-definition-of-done": {
-    "enabled": true,
-    "Stop": [
-      {
-        "type": "command",
-        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File hooks/gate-check.ps1",
-        "timeout": 300
-      }
-    ]
-  }
+	"trainingview-git-guard": {
+		"enabled": true,
+		"PreToolUse": [
+			{
+				"matcher": "run_command",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "powershell -NoProfile -ExecutionPolicy Bypass -File hooks/guard-git.ps1",
+						"timeout": 20
+					}
+				]
+			}
+		]
+	},
+	"trainingview-definition-of-done": {
+		"enabled": true,
+		"Stop": [
+			{
+				"type": "command",
+				"command": "powershell -NoProfile -ExecutionPolicy Bypass -File hooks/gate-check.ps1",
+				"timeout": 300
+			}
+		]
+	}
 }

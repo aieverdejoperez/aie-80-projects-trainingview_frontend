@@ -27,61 +27,61 @@
 // `lib/sport-icons/` y retiró `lib/onboarding/sports-catalog` —la lista de deportes
 // escrita a mano que el gate `catalog:audit` persigue—. El criterio de esta pantalla no
 // cambia: el pictograma sale de `sportGlyphForCode`, del catálogo REAL.
-import { CUSTOM_ICONS } from '@/lib/sport-icons/custom-icon-assets';
-import { cn } from '@/lib/utils/cn';
-import { sportGlyphForCode } from '@/shared/sports-catalog';
-import { SportGlyph } from '@/shared/ui';
-import type { LucideIcon } from 'lucide-react';
-import Image from 'next/image';
+import { CUSTOM_ICONS } from "@/lib/sport-icons/custom-icon-assets";
+import { cn } from "@/lib/utils/cn";
+import { sportGlyphForCode } from "@/shared/sports-catalog";
+import { SportGlyph } from "@/shared/ui";
+import type { LucideIcon } from "lucide-react";
+import Image from "next/image";
 
 interface SportIconProps {
-  /** Código del catálogo real ('running', 'cycling-road'…). */
-  sport: string;
-  size?: number;
-  /** Si true, el asset custom ocupa 100% del contenedor padre (w-full h-full object-contain).
-   *  Útil en chips/cards con slot fijo (e.g. w-[36px] self-stretch). El padre debe tener dimensiones definidas. */
-  fill?: boolean;
-  className?: string;
-  /** Estilos inline. Solo se aplican al lucide fallback (e.g. `color: sportColor` para teñirlo).
-   *  Los iconos custom tienen paleta interna FIJA y NO se tiñen — el style se ignora ahí. */
-  style?: React.CSSProperties;
-  /** Si false, expone aria-label; si true (default) marca el icono decorativo. */
-  decorative?: boolean;
-  ariaLabel?: string;
+	/** Código del catálogo real ('running', 'cycling-road'…). */
+	sport: string;
+	size?: number;
+	/** Si true, el asset custom ocupa 100% del contenedor padre (w-full h-full object-contain).
+	 *  Útil en chips/cards con slot fijo (e.g. w-[36px] self-stretch). El padre debe tener dimensiones definidas. */
+	fill?: boolean;
+	className?: string;
+	/** Estilos inline. Solo se aplican al lucide fallback (e.g. `color: sportColor` para teñirlo).
+	 *  Los iconos custom tienen paleta interna FIJA y NO se tiñen — el style se ignora ahí. */
+	style?: React.CSSProperties;
+	/** Si false, expone aria-label; si true (default) marca el icono decorativo. */
+	decorative?: boolean;
+	ariaLabel?: string;
 }
 
 export function SportIcon({
-  sport,
-  size = 24,
-  fill = false,
-  className,
-  style,
-  decorative = true,
-  ariaLabel,
+	sport,
+	size = 24,
+	fill = false,
+	className,
+	style,
+	decorative = true,
+	ariaLabel,
 }: SportIconProps) {
-  const glyph = sportGlyphForCode(sport);
+	const glyph = sportGlyphForCode(sport);
 
-  // SIEMPRE pictograma de línea, tenga o no glifo propio: `SportGlyph` sin `name` pinta
-  // el hueco a la medida en lugar de crashear, y así una disciplina sin dibujo —triatlón,
-  // escalada— no rompe la fila cayéndose a otro sistema de iconos. Ése era justo el
-  // problema: cuatro ilustraciones de colores y una en trazo gris, a la misma altura.
-  return (
-    <SportGlyph
-      name={glyph}
-      size={size}
-      // `fill` ya no recorta un bitmap: estira el SVG al hueco que le den. Se mantiene
-      // porque las tarjetas de onboarding reservan un slot fijo y esperan que el icono
-      // lo llene.
-      {...(fill ? { width: '100%', height: '100%' } : {})}
-      style={style}
-      aria-hidden={decorative ? 'true' : undefined}
-      aria-label={decorative ? undefined : ariaLabel}
-      role={decorative ? undefined : 'img'}
-      data-component-id="CMP-SPORT-ICON"
-      data-sport={sport}
-      className={cn('shrink-0', className)}
-    />
-  );
+	// SIEMPRE pictograma de línea, tenga o no glifo propio: `SportGlyph` sin `name` pinta
+	// el hueco a la medida en lugar de crashear, y así una disciplina sin dibujo —triatlón,
+	// escalada— no rompe la fila cayéndose a otro sistema de iconos. Ése era justo el
+	// problema: cuatro ilustraciones de colores y una en trazo gris, a la misma altura.
+	return (
+		<SportGlyph
+			name={glyph}
+			size={size}
+			// `fill` ya no recorta un bitmap: estira el SVG al hueco que le den. Se mantiene
+			// porque las tarjetas de onboarding reservan un slot fijo y esperan que el icono
+			// lo llene.
+			{...(fill ? { width: "100%", height: "100%" } : {})}
+			style={style}
+			aria-hidden={decorative ? "true" : undefined}
+			aria-label={decorative ? undefined : ariaLabel}
+			role={decorative ? undefined : "img"}
+			data-component-id="CMP-SPORT-ICON"
+			data-sport={sport}
+			className={cn("shrink-0", className)}
+		/>
+	);
 }
 
 // CMP-ACTIVITY-ICON — wrapper para sites del calendario (session-card, modals,
@@ -93,66 +93,66 @@ export function SportIcon({
 // 'gravel') que NO existen como SportSlug en el contrato canónico. SportIcon sigue
 // tipado a SportSlug para los chips de onboarding.
 interface ActivityIconProps {
-  /** lucide fallback (siempre presente en ActivityMeta). */
-  icon: LucideIcon;
-  /** Override opcional con icon id del registry CUSTOM_ICONS. Acepta SportSlug
-   *  ('trail', 'running', 'cycling') o modalidades ('mtb', 'gravel', etc.). */
-  customSportIcon?: string;
-  size?: number;
-  /** Si true, el asset custom ocupa 100% del contenedor padre (no aplica al lucide fallback). */
-  fill?: boolean;
-  strokeWidth?: number;
-  className?: string;
-  style?: React.CSSProperties;
+	/** lucide fallback (siempre presente en ActivityMeta). */
+	icon: LucideIcon;
+	/** Override opcional con icon id del registry CUSTOM_ICONS. Acepta SportSlug
+	 *  ('trail', 'running', 'cycling') o modalidades ('mtb', 'gravel', etc.). */
+	customSportIcon?: string;
+	size?: number;
+	/** Si true, el asset custom ocupa 100% del contenedor padre (no aplica al lucide fallback). */
+	fill?: boolean;
+	strokeWidth?: number;
+	className?: string;
+	style?: React.CSSProperties;
 }
 
 export function ActivityIcon({
-  icon: LucideCmp,
-  customSportIcon,
-  size = 16,
-  fill = false,
-  strokeWidth = 2,
-  className,
-  style,
+	icon: LucideCmp,
+	customSportIcon,
+	size = 16,
+	fill = false,
+	strokeWidth = 2,
+	className,
+	style,
 }: ActivityIconProps) {
-  const customSrc = customSportIcon ? CUSTOM_ICONS[customSportIcon] : undefined;
+	const customSrc = customSportIcon ? CUSTOM_ICONS[customSportIcon] : undefined;
 
-  if (customSrc) {
-    if (fill) {
-      return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={customSrc}
-          alt=""
-          aria-hidden="true"
-          data-component-id="CMP-SPORT-ICON"
-          data-sport={customSportIcon}
-          className={cn('w-full max-h-9 object-contain', className)}
-        />
-      );
-    }
-    return (
-      <Image
-        src={customSrc}
-        alt=""
-        width={size}
-        height={size}
-        unoptimized
-        aria-hidden="true"
-        data-component-id="CMP-SPORT-ICON"
-        data-sport={customSportIcon}
-        className={cn('shrink-0 object-contain', className)}
-      />
-    );
-  }
+	if (customSrc) {
+		if (fill) {
+			return (
+				// eslint-disable-next-line @next/next/no-img-element
+				<img
+					src={customSrc}
+					alt=""
+					aria-hidden="true"
+					data-component-id="CMP-SPORT-ICON"
+					data-sport={customSportIcon}
+					className={cn("w-full max-h-9 object-contain", className)}
+				/>
+			);
+		}
+		return (
+			<Image
+				src={customSrc}
+				alt=""
+				width={size}
+				height={size}
+				unoptimized
+				aria-hidden="true"
+				data-component-id="CMP-SPORT-ICON"
+				data-sport={customSportIcon}
+				className={cn("shrink-0 object-contain", className)}
+			/>
+		);
+	}
 
-  return (
-    <LucideCmp
-      size={size}
-      strokeWidth={strokeWidth}
-      className={cn('shrink-0', className)}
-      style={style}
-      aria-hidden="true"
-    />
-  );
+	return (
+		<LucideCmp
+			size={size}
+			strokeWidth={strokeWidth}
+			className={cn("shrink-0", className)}
+			style={style}
+			aria-hidden="true"
+		/>
+	);
 }

@@ -2,49 +2,25 @@
 
 import { useCatalog } from "@/app/[locale]/admin/(panel)/sports-catalog/_components/catalog-context";
 import {
-	CreateDisciplineRequestSchema,
-	CreateExerciseRequestSchema,
-	CreateExerciseVariantRequestSchema,
-	CreateFactorRequestSchema,
-	CreateMetricRequestSchema,
-	CreateSportRequestSchema,
 	type Discipline,
 	type Exercise,
 	type ExerciseVariant,
 	type Factor,
 	type FactorCategory,
 	type Metric,
-	SPORT_COLOR_CLEAR,
 	type Sport,
-	createDiscipline,
-	createExercise,
-	createExerciseVariant,
-	createFactor,
-	createMetric,
-	createSport,
 	isSportColorHex,
-	updateDiscipline,
-	updateExercise,
-	updateExerciseVariant,
-	updateFactor,
-	updateMetric,
-	updateSport,
 } from "@/features/admin/api/contracts/sports-catalog.contract";
-import {
-	CreateFactorCategoryRequestSchema,
-	createFactorCategory,
-	updateFactorCategory,
-} from "@/features/admin/api/contracts/training-factor-categories.contract";
+import type { IntensityProfile } from "@/features/admin/api/contracts/sports-catalog/intensity-profiles.contract";
 import { logError } from "@/lib/log-error";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useId, useState } from "react";
 import { Icon } from "@shared/ui";
 import { cn } from "@shared/utils/cn";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 import {
 	Field,
 	MultiSelectField,
-	type Option,
 	SelectField,
 } from "./sports-catalog-form/fields";
 import { useCatalogFormOptions } from "./sports-catalog-form/use-catalog-form-options";
@@ -80,6 +56,7 @@ interface SportsCatalogFormModalProps {
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
+		| IntensityProfile
 		| null;
 	/** Datos iniciales (ej. parent ID preseleccionado al crear). */
 	initialData?: Partial<
@@ -90,6 +67,7 @@ interface SportsCatalogFormModalProps {
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
+		| IntensityProfile
 	> | null;
 	/** Contexto de acción para mostrar solo los campos relevantes. */
 	actionContext?: string;
@@ -139,7 +117,9 @@ export function SportsCatalogFormModal({
 	// `null` = sin color (estado real del dominio). Cadena = lo que hay escrito en el
 	// campo hex, válido o no: la validación es del schema al guardar, no del teclado.
 	const [colorHex, setColorHex] = useState<string | null>(null);
-	const [type, setType] = useState<"Deportiva" | "Generica" | "Profesional">("Deportiva");
+	const [type, setType] = useState<"Deportiva" | "Generica" | "Profesional">(
+		"Deportiva",
+	);
 	const [sportId, setSportId] = useState("");
 	const [categoryId, setCategoryId] = useState("");
 	const [disciplineId, setDisciplineId] = useState("");
@@ -163,6 +143,7 @@ export function SportsCatalogFormModal({
 		| Factor
 		| FactorCategory
 		| ExerciseVariant
+		| IntensityProfile
 	> | null>(null);
 
 	const handleCreateNested = (
@@ -175,6 +156,7 @@ export function SportsCatalogFormModal({
 			| Factor
 			| FactorCategory
 			| ExerciseVariant
+			| IntensityProfile
 		>,
 	) => {
 		setNestedCreateEntity(entity);
@@ -191,7 +173,11 @@ export function SportsCatalogFormModal({
 			setName("name" in editing ? editing.name : "");
 			setCode("code" in editing ? editing.code : "");
 			setColorHex("colorHex" in editing ? editing.colorHex : null);
-			setType("type" in editing ? (editing.type as any) : "Deportiva");
+			setType(
+				"type" in editing
+					? (editing.type as "Deportiva" | "Generica" | "Profesional")
+					: "Deportiva",
+			);
 			setSportId("sportId" in editing ? editing.sportId : "");
 			setCategoryId("categoryId" in editing ? editing.categoryId : "");
 			setMeasure("measure" in editing ? editing.measure : "");
@@ -244,7 +230,7 @@ export function SportsCatalogFormModal({
 				initialData &&
 					"type" in initialData &&
 					typeof initialData.type === "string"
-					? (initialData.type as any)
+					? (initialData.type as "Deportiva" | "Generica" | "Profesional")
 					: "Deportiva",
 			);
 			setSportId(
@@ -367,8 +353,6 @@ export function SportsCatalogFormModal({
 
 		onOpenChange(false);
 		onSaved();
-
-
 	}
 
 	// Lanza la validación-submit dentro de un estado submitting controlado.
@@ -438,7 +422,7 @@ export function SportsCatalogFormModal({
 									value={name}
 									disabled={submitting}
 									onChange={(e) => setName(e.target.value)}
-									placeholder={`Nombre…`}
+									placeholder={"Nombre…"}
 									className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[13px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:opacity-60"
 									data-component-id="CMP-SportsCatalogFormModal-Name"
 								/>
@@ -529,13 +513,21 @@ export function SportsCatalogFormModal({
 							<SelectField
 								label="Tipo"
 								value={type}
-								onChange={(val) => setType(val as any)}
+								onChange={(val) =>
+									setType(val as "Deportiva" | "Generica" | "Profesional")
+								}
 								disabled={submitting}
 								placeholder="Selecciona el tipo…"
 								options={[
 									{ value: "Deportiva", label: "Deportiva" },
-									{ value: "Generica", label: "Genérica (Alimentación, Fisioterapia...)" },
-									{ value: "Profesional", label: "Profesional (Pruebas, Biomecánica...)" },
+									{
+										value: "Generica",
+										label: "Genérica (Alimentación, Fisioterapia...)",
+									},
+									{
+										value: "Profesional",
+										label: "Profesional (Pruebas, Biomecánica...)",
+									},
 								]}
 							/>
 						)}

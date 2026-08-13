@@ -19,7 +19,7 @@
 // Teams a la vez, y una feature no puede importar de otra (guard B1). `shared/` no
 // depende de nadie, así que es el sitio de lo que todos usan y nadie posee.
 
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Los ocho papeles. Cerrado a propósito: una lista abierta vuelve a ser texto libre con
@@ -27,27 +27,27 @@ import { z } from 'zod';
  * el matiz que ningún enum captura («Técnica de nado»).
  */
 export const ProfessionalKindSchema = z.enum([
-  'head_coach',
-  'assistant_coach',
-  'strength_coach',
-  'physio',
-  'nutritionist',
-  'psychologist',
-  'physician',
-  'other',
+	"head_coach",
+	"assistant_coach",
+	"strength_coach",
+	"physio",
+	"nutritionist",
+	"psychologist",
+	"physician",
+	"other",
 ]);
 export type ProfessionalKind = z.infer<typeof ProfessionalKindSchema>;
 
 /** Los ocho, en el orden en que se ofrecen: primero quien entrena, luego quien cuida. */
 export const PROFESSIONAL_KINDS = [
-  'head_coach',
-  'assistant_coach',
-  'strength_coach',
-  'physio',
-  'nutritionist',
-  'psychologist',
-  'physician',
-  'other',
+	"head_coach",
+	"assistant_coach",
+	"strength_coach",
+	"physio",
+	"nutritionist",
+	"psychologist",
+	"physician",
+	"other",
 ] as const;
 
 /**
@@ -60,11 +60,11 @@ export const PROFESSIONAL_KINDS = [
  * mentira quedaba guardada. Con esto, a quien no entrena no se le pregunta.
  */
 const TRAINING_KINDS: readonly ProfessionalKind[] = [
-  'head_coach',
-  'assistant_coach',
-  'strength_coach',
+	"head_coach",
+	"assistant_coach",
+	"strength_coach",
 ];
 
 export function trainsSports(kind: ProfessionalKind): boolean {
-  return TRAINING_KINDS.includes(kind);
+	return TRAINING_KINDS.includes(kind);
 }

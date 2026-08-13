@@ -1,9 +1,9 @@
-import { ConfigContainer } from '@/features/train-link';
+import { ConfigContainer } from "@/features/train-link";
 
 export const metadata = {
-  title: 'Config · TrainingView',
+	title: "Config · TrainingView",
 };
 
 export default function Page() {
-  return <ConfigContainer />;
+	return <ConfigContainer />;
 }

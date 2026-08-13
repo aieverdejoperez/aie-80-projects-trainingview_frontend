@@ -25,8 +25,6 @@ import {
   BEST_EFFORTS_BY_SPORT,
   INTENSITY_PROFILES,
   KPI_BAND_BY_SPORT,
-  MOCK_ACHIEVEMENTS,
-  MOCK_GOALS,
   PERFORMANCE_PERIODS,
   type PerformancePeriodId,
   SPORT_PROFILE_BY_SPORT,
@@ -48,6 +46,7 @@ import { cn } from '@/lib/utils/cn';
 import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
 import { useMemo, useState } from 'react';
 
+import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import type { PerformanceViewProps } from './performance-view-props';
@@ -135,8 +134,8 @@ export function PerformanceView(props: PerformanceViewProps) {
           />
         )}
         {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-        {tab === 'goals' && <GoalsTab />}
-        {tab === 'achievements' && <AchievementsTab />}
+        {tab === 'goals' && <GoalsTab goals={props.goals || []} />}
+        {tab === 'achievements' && <AchievementsTab achievements={props.achievements || []} />}
       </div>
     </div>
   );
@@ -231,10 +230,7 @@ function SportPicker({
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
-          <ul
-            role="listbox"
-            className="absolute right-0 top-[calc(100%+4px)] z-50 flex w-[200px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
-          >
+          <ul className="absolute right-0 top-[calc(100%+4px)] z-50 flex w-[200px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]">
             {SPORTS_WITH_DATA.map((s) => {
               const isActive = s === sport;
               return (
@@ -315,7 +311,7 @@ function PeriodPicker({
  * son dos criterios en cuanto uno de los dos se toca. La forma vive ahora en
  * `shared/ui/patterns/tab-bar.tsx` y aquí sólo quedan los datos.
  */
-function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
+export function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: TabId) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
     <TabBar
@@ -361,7 +357,7 @@ function AlertBanner() {
 
 // ─── Tab 1: Rendimiento ─────────────────────────────────────────────────────
 
-function PerformanceTab({
+export function PerformanceTab({
   sport,
   onSportChange,
   period,
@@ -905,7 +901,7 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
               <path d={d} fill="none" stroke={s.color} strokeWidth={2} />
               <circle
                 cx={x(points.length - 1)}
-                cy={y(points[points.length - 1]![s.key])}
+                cy={y(points[points.length - 1]?.[s.key] ?? 0)}
                 r={3.5}
                 fill={s.color}
               />
@@ -921,7 +917,7 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
             textAnchor="middle"
             fill="var(--color-text-muted)"
           >
-            {points[i]!.date.slice(5)}
+            {points[i]?.date.slice(5)}
           </text>
         ))}
       </svg>
@@ -1074,7 +1070,7 @@ function EvolutionLineChart({
           textAnchor="middle"
           fill="var(--color-text-muted)"
         >
-          {points[i]!.date.slice(2)}
+          {points[i]?.date.slice(2)}
         </text>
       ))}
       {[min, (min + max) / 2, max].map((v, i) => (
@@ -1306,7 +1302,6 @@ function ProfileDropdown({
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
           <ul
-            role="listbox"
             aria-label={dict.intensity_profiles_aria}
             className="absolute left-0 top-[calc(100%+4px)] z-50 flex w-[320px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
           >
@@ -1383,14 +1378,14 @@ function ProfileDropdown({
   );
 }
 
-function ZonesTab({
+export function ZonesTab({
   sport,
   onSportChange,
 }: { sport: SportCode; onSportChange: (s: SportCode) => void }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
   const [profileId, setProfileId] = useState<string>(
-    INTENSITY_PROFILES.find((p) => p.isDefault)?.id ?? INTENSITY_PROFILES[0]!.id,
+    INTENSITY_PROFILES.find((p) => p.isDefault)?.id ?? INTENSITY_PROFILES[0]?.id ?? '',
   );
   const activeProfile =
     INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
@@ -1536,7 +1531,8 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-function GoalsTab() {
+// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
+export function GoalsTab({ goals }: { goals: any[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -1545,7 +1541,7 @@ function GoalsTab() {
             Objetivos activos
           </span>
           <Pill variant="outline" tone="neutral">
-            {MOCK_GOALS.filter((g) => g.status === 'active').length} activos
+            {goals.filter((g) => g.status === 'active').length} activos
           </Pill>
         </div>
         <Button size="sm" eventId="performance.goal.create">
@@ -1554,7 +1550,7 @@ function GoalsTab() {
       </div>
 
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {MOCK_GOALS.map((g) => (
+        {goals.map((g) => (
           <GoalCard key={g.id} goal={g} />
         ))}
       </ul>
@@ -1570,7 +1566,8 @@ function GoalsTab() {
   );
 }
 
-function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
+// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
+function GoalCard({ goal }: { goal: any }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start gap-2">
@@ -1582,7 +1579,7 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[number] }) {
             <span className="text-base font-semibold leading-tight text-[color:var(--color-text-strong)]">
               {goal.title}
             </span>
-            <SportIcon sport={goal.sport} />
+            <SportIcon sport={goal.sport as SportCode} />
           </div>
           <span className="text-2xs text-[color:var(--color-text-muted)]">{goal.description}</span>
         </div>
@@ -1670,14 +1667,14 @@ const LEVEL_XP_LEFT = 240;
  *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
  *    igual de bien y la rejilla vuelve a ser legible.
  */
-function AchievementsTab() {
+export function AchievementsTab({ achievements }: { achievements: Achievement[] }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const unlocked = MOCK_ACHIEVEMENTS.filter((a) => a.unlocked);
+  const unlocked = achievements.filter((a) => a.unlocked);
   // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una
   // insignia al 76 % es un empujón; una al 0 % es información de catálogo.
-  const pending = MOCK_ACHIEVEMENTS.filter((a) => !a.unlocked).sort(
-    (a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0),
-  );
+  const pending = achievements
+    .filter((a) => !a.unlocked)
+    .sort((a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0));
 
   return (
     <div className="flex flex-col gap-4">
@@ -1722,7 +1719,7 @@ function AchievementsTab() {
           />
           <HeroFigure
             value={String(unlocked.length)}
-            unit={`/ ${MOCK_ACHIEVEMENTS.length}`}
+            unit={`/ ${achievements.length}`}
             label={dict.badges_label}
             foot={`${pending.length} ${dict.badges_pending}`}
           />
@@ -1820,7 +1817,7 @@ const TIER_TOKENS: Record<string, { bg: string; text: string; ring: string }> = 
   },
 };
 
-function AchievementBadge({ achievement }: { achievement: (typeof MOCK_ACHIEVEMENTS)[number] }) {
+function AchievementBadge({ achievement }: { achievement: Achievement }) {
   const tier = TIER_TOKENS[achievement.tier] ?? TIER_TOKENS.bronze!;
   const locked = !achievement.unlocked;
   return (

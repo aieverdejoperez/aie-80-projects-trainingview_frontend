@@ -92,7 +92,7 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       const todayMacro = macrocycles.find(
         (m) => m.start_date <= todayISO && m.end_date >= todayISO,
       );
-      selectMacro(todayMacro ? todayMacro.id : macrocycles[0]!.id);
+      selectMacro(todayMacro ? todayMacro.id : (macrocycles[0]?.id ?? null));
     }
   }, [macrocycles, selectedMacroId, selectMacro]);
 
@@ -114,7 +114,10 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
       const todayMeso = selectedMacro.mesocycles.find(
         (m) => m.start_date <= todayISO && m.end_date >= todayISO,
       );
-      selectMeso(selectedMacro.id, todayMeso ? todayMeso.id : selectedMacro.mesocycles[0]!.id);
+      selectMeso(
+        selectedMacro.id,
+        todayMeso ? todayMeso.id : (selectedMacro.mesocycles[0]?.id ?? null),
+      );
     }
   }, [selectedMacro, selectedMesoId, selectMeso]);
 
@@ -123,23 +126,23 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
     [selectedMacro, selectedMesoId],
   );
   const selectedMeso = useMemo(
-    () => (selectedMesoIdx >= 0 ? selectedMacro!.mesocycles[selectedMesoIdx]! : null),
+    () => (selectedMesoIdx >= 0 ? selectedMacro?.mesocycles[selectedMesoIdx]! : null),
     [selectedMacro, selectedMesoIdx],
   );
 
   useEffect(() => {
     if (!selectedMeso) return;
     if (selectedMicroId && !selectedMeso.microcycles.find((m) => m.id === selectedMicroId)) {
-      selectMicro(selectedMacro!.id, selectedMeso.id, null);
+      selectMicro(selectedMacro?.id ?? '', selectedMeso.id, null);
     } else if (!selectedMicroId && selectedMeso.microcycles.length > 0) {
       const todayISO = format(new Date(), 'yyyy-MM-dd');
       const todayMicro = selectedMeso.microcycles.find(
         (m) => m.start_date <= todayISO && m.end_date >= todayISO,
       );
       selectMicro(
-        selectedMacro!.id,
+        selectedMacro?.id ?? '',
         selectedMeso.id,
-        todayMicro ? todayMicro.id : selectedMeso.microcycles[0]!.id,
+        todayMicro ? todayMicro.id : (selectedMeso.microcycles[0]?.id ?? null),
       );
     }
   }, [selectedMacro, selectedMeso, selectedMicroId, selectMicro]);
@@ -429,9 +432,13 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 <CycleRow
                   key={micro.id}
                   selected={micro.id === selectedMicroId}
-                  onSelect={() => selectMicro(selectedMacro!.id, selectedMeso!.id, micro.id)}
+                  onSelect={() =>
+                    selectMicro(selectedMacro?.id ?? '', selectedMeso?.id ?? '', micro.id)
+                  }
                   onRename={(name) =>
-                    updateMicrocycle(selectedMacro!.id, selectedMeso!.id, micro.id, { name })
+                    updateMicrocycle(selectedMacro?.id ?? '', selectedMeso?.id ?? '', micro.id, {
+                      name,
+                    })
                   }
                   barColor={microPaletteColor(selectedMacroIdx, selectedMesoIdx, microIdx)}
                   softBg={macroSoftColor(selectedMacroIdx)}
@@ -453,12 +460,12 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                         endDate={micro.end_date}
                         planningRange={`Meso: ${selectedMeso.start_date} → ${selectedMeso.end_date}`}
                         onChangeStart={(value) =>
-                          updateMicrocycle(selectedMacro!.id, selectedMeso.id, micro.id, {
+                          updateMicrocycle(selectedMacro?.id ?? '', selectedMeso.id, micro.id, {
                             start_date: value,
                           })
                         }
                         onChangeEnd={(value) =>
-                          updateMicrocycle(selectedMacro!.id, selectedMeso.id, micro.id, {
+                          updateMicrocycle(selectedMacro?.id ?? '', selectedMeso.id, micro.id, {
                             end_date: value,
                           })
                         }
@@ -516,7 +523,12 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                         name: `${idx + 1} · ${dayLabel}`,
                         impact: { sessions: day.sessions.length },
                         run: () =>
-                          removeDay(selectedMacro.id, selectedMeso!.id, selectedMicro.id, day.id),
+                          removeDay(
+                            selectedMacro.id,
+                            selectedMeso?.id ?? '',
+                            selectedMicro.id,
+                            day.id,
+                          ),
                       });
                     }}
                     removable={canRemove}

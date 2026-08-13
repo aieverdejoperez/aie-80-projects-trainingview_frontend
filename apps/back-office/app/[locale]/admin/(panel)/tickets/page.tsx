@@ -45,7 +45,7 @@ export default function AdminTicketsPage() {
     try {
       const res = await fetchTicketsAdmin();
       setData(res);
-      if (!selectedId && res.tickets.length > 0) setSelectedId(res.tickets[0]!.id);
+      if (!selectedId && res.tickets.length > 0) setSelectedId(res.tickets[0]?.id ?? null);
     } finally {
       setLoading(false);
     }

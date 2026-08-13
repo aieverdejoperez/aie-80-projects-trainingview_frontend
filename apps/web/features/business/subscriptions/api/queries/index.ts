@@ -1,1 +1,1 @@
-export * from './use-business-subscriptions';
+export * from "./use-business-subscriptions";
