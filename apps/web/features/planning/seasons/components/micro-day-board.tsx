@@ -26,6 +26,7 @@ import type {
   MicrocycleCreator as Microcycle,
   Session,
 } from '../api/contracts/planning-creator.contract';
+import { useDisciplineSystemZonesQuery } from '../api/queries/use-discipline-system-zones';
 import type { PlanningPersistence } from '../use-planning-persistence';
 
 /** «1h 30m», «45m». Sin ceros a la izquierda ni «0h» delante de los minutos. */
@@ -478,6 +479,7 @@ function SessionCard({
       {session.sport_discipline_id && (
         <SessionZonePicker
           availableZones={athleteDiscipline?.zones}
+          disciplineId={session.sport_discipline_id}
           selectedZones={session.zones ?? []}
           pending={zonesPending}
           onChange={(zones) => {
@@ -502,26 +504,41 @@ function distributeZoneMinutes(codes: string[], durationMinutes: number) {
 
 function SessionZonePicker({
   availableZones,
+  disciplineId,
   selectedZones,
   pending,
   onChange,
 }: {
   availableZones: AthleteIntensityZone[] | undefined;
+  /** UUID de la disciplina — se usa para consultar las zonas del catálogo del
+   *  sistema cuando el atleta no tiene la disciplina en su perfil. */
+  disciplineId: string;
   selectedZones: NonNullable<Session['zones']>;
   pending: boolean;
   onChange: (zones: NonNullable<Session['zones']>) => void;
 }) {
-  if (pending) {
+  // Zonas del catálogo del sistema: sólo se activa cuando el atleta NO tiene
+  // la disciplina configurada en su perfil (availableZones vacía/undefined).
+  const needsSystemZones = !availableZones?.length;
+  const systemZonesQuery = useDisciplineSystemZonesQuery(needsSystemZones ? disciplineId : null);
+
+  if (pending || (needsSystemZones && systemZonesQuery.isPending)) {
     return <AutoSkeleton variant="text" lines={1} className="h-3 w-20" />;
   }
 
-  const defaultZones = ['Z1', 'Z2', 'Z3'];
+  // Prioridad: 1) zonas del perfil del atleta  2) zonas del sistema  3) fallback
+  const hardcodedFallback = ['Z1', 'Z2', 'Z3'];
   const zonesToRender = availableZones?.length
     ? availableZones.map((z) => ({
         code: athleteIntensityZoneCode(z),
         label: z.label,
       }))
-    : defaultZones.map((z) => ({ code: z, label: z }));
+    : systemZonesQuery.data?.zones?.length
+      ? systemZonesQuery.data.zones.map((z) => ({
+          code: `Z${z.zoneNumber}${z.subzoneCode?.trim().toUpperCase() ?? ''}`,
+          label: z.label,
+        }))
+      : hardcodedFallback.map((z) => ({ code: z, label: z }));
 
   const getMinutesForZone = (code: string) => {
     return selectedZones.find((z) => z.zone === code)?.minutes ?? 0;
