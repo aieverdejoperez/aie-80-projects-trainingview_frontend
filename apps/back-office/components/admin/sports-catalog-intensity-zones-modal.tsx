@@ -490,6 +490,8 @@ export function SportsCatalogIntensityZonesModal({
               actionError={error}
               busy={isBusy}
               loading={loading}
+              titleOverride={null}
+              subtitleOverride={null}
               showFooter={false}
               headerControls={
                 type !== 'intensityProfile' && intensityProfiles.rows.length > 0 ? (
