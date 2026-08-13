@@ -236,7 +236,49 @@ export function DayDetail({
           }))}
         />
       </div>
+
+      {/* LEYENDA de estados de sesión */}
+      <SessionLegend />
     </>
+  );
+}
+
+function SessionLegend() {
+  const items: { label: string; tileClass: string; tileStyle?: React.CSSProperties }[] = [
+    {
+      label: 'Programada',
+      tileClass:
+        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] shadow-2xs bg-[color:var(--color-primary)]',
+    },
+    {
+      label: 'Realizada',
+      tileClass:
+        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-[color:var(--color-primary)] border-2 border-[color:var(--color-primary)] shadow-2xs',
+    },
+    {
+      label: 'Planificada',
+      tileClass:
+        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] border-dashed border-[color:var(--color-text-faint)] shadow-2xs',
+      tileStyle: {
+        backgroundColor: 'color-mix(in oklch, var(--color-text-faint) 12%, transparent)',
+      },
+    },
+  ];
+
+  return (
+    <div className="flex items-center justify-center gap-5 pt-2">
+      {items.map((item) => (
+        <div key={item.label} className="flex items-center gap-1.5">
+          <span className={item.tileClass} style={item.tileStyle} />
+          <Text
+            tone="faint"
+            className="text-[11px] font-semibold text-[color:var(--color-text-muted)]"
+          >
+            {item.label}
+          </Text>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -249,7 +291,7 @@ export function SessionRow({
 }) {
   const isCompleted = session.status === 'finished';
   const isPlayable = session.isPlayable;
-  const isDraft = session.status === 'planned';
+  const isDraft = session.status === 'draft';
   // El color del deporte sale del CATÁLOGO (`sportColor`, el `colorHex` que manda el
   // backend) y de ningún otro sitio. El respaldo componía un token de CSS por deporte
   // que NO existe: una paleta de deportes en hojas de estilo es una segunda lista de
@@ -270,13 +312,13 @@ export function SessionRow({
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)]"
         />
       ) : isCompleted ? (
-        // REALIZADA (Figma 18609_31856: Tile blanco/gris + Borde SÓLIDO 1.5px del deporte + Icono Negro)
+        // REALIZADA: Baldosa SÓLIDA del deporte con pictograma BLANCO (alineado con session-card.tsx)
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] bg-[color:var(--color-surface-muted)] border-[1.5px] text-black shadow-2xs"
-          style={{ borderColor: sportColor }}
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-2 shadow-2xs"
+          style={{ backgroundColor: sportColor, borderColor: sportColor }}
         >
-          <SportGlyph name={session.sport ?? undefined} size={18} className="text-black" />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
         </span>
       ) : isDraft ? (
         // PLANIFICADA (Figma 18609_31856: Tile tinte suave + Borde PUNTEADO 1.5px del deporte + Icono teñido)
