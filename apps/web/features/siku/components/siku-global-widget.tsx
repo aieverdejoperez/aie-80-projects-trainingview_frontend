@@ -4,11 +4,13 @@ import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { X } from 'lucide-react';
 import { ChevronLeft, Settings } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import type { SikuContext } from '../store';
 import { useSikuStore } from '../store';
 import { SikuAdminConfig } from './siku-admin-config';
+import { SikuAdminDashboard } from './siku-admin-dashboard';
 import { SikuChatInterface } from './siku-chat-interface';
 import { SikuConversationList } from './siku-conversation-list';
 
@@ -16,7 +18,7 @@ export function SikuGlobalWidget() {
   const { isOpen, context, closeGlobalSiku, openGlobalSiku, activeConversationId } = useSikuStore();
   const pathname = usePathname();
   const [showMobileList, setShowMobileList] = useState(false);
-  const [activeTab, setActiveTab] = useState<'chat' | 'config'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'config' | 'dashboard'>('chat');
 
   // Enriquecer el contexto del store con los campos obligatorios del backend
   // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
@@ -117,6 +119,14 @@ export function SikuGlobalWidget() {
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
+                    onClick={() => setActiveTab('dashboard')}
+                    className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
+                    title="Métricas"
+                  >
+                    <BarChart3 size={18} />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setActiveTab('config')}
                     className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
                     title="Configuración"
@@ -150,7 +160,7 @@ export function SikuGlobalWidget() {
                   <ChevronLeft size={20} />
                 </button>
                 <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">
-                  Configuración del Agente
+                  {activeTab === 'config' ? 'Configuración del Agente' : 'Dashboard SIKU'}
                 </h2>
               </div>
               <button
@@ -162,7 +172,7 @@ export function SikuGlobalWidget() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <SikuAdminConfig />
+              {activeTab === 'config' ? <SikuAdminConfig /> : <SikuAdminDashboard />}
             </div>
           </div>
         )}
