@@ -20,6 +20,7 @@ export function SessionChip({
       // Sin título, el chip se queda con su código de deporte. Antes caía a un mapa de
       // nombres escrito a mano dentro del propio view —el que se ha retirado con la barra
       // de resumen—, que es la lista de deportes que el front no debe decidir.
+      density="compact"
       session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
       onClick={onClick}
       onDoubleClick={(e) => {
