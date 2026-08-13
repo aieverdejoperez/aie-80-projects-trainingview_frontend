@@ -404,6 +404,11 @@ export const routesConfig = {
                   analytics: 'app.planning.calendar.view',
                   meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
                   children: {
+                    programming: {
+                      path: 'programming',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.programming.schedule',
+                    },
                     week: {
                       path: 'week',
                       kind: 'app-screen',
