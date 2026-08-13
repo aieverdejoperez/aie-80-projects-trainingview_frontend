@@ -18,6 +18,7 @@ export const SikuToolUseBlockSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	input: z.unknown(),
+	extra_content: z.unknown().optional(),
 });
 
 export const SikuToolResultBlockSchema = z.object({

@@ -119,6 +119,7 @@ export function toOpenAiMessages(
 							name: fnName,
 							arguments: JSON.stringify(b.input ?? {}),
 						},
+						...(b.extra_content ? { extra_content: b.extra_content } : {}),
 					};
 				});
 			out.push({
@@ -168,7 +169,7 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 		// chunk del slot; `arguments` gotea en varios y se concatena).
 		const pending = new Map<
 			number,
-			{ id: string; name: string; args: string }
+			{ id: string; name: string; args: string; extra_content?: unknown }
 		>();
 
 		try {
@@ -198,7 +199,12 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 					text += delta.content;
 					params.onTextDelta(delta.content);
 				}
-				for (const toolDelta of delta?.tool_calls ?? []) {
+				for (const toolDelta of (delta?.tool_calls as Array<{
+					index: number;
+					id?: string;
+					function?: { name?: string; arguments?: string };
+					extra_content?: unknown;
+				}>) ?? []) {
 					const slot = pending.get(toolDelta.index) ?? {
 						id: "",
 						name: "",
@@ -208,6 +214,8 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 					if (toolDelta.function?.name) slot.name += toolDelta.function.name;
 					if (toolDelta.function?.arguments)
 						slot.args += toolDelta.function.arguments;
+					if (toolDelta.extra_content)
+						slot.extra_content = toolDelta.extra_content;
 					pending.set(toolDelta.index, slot);
 				}
 				if (choice?.finish_reason) finishReason = choice.finish_reason;
@@ -228,6 +236,7 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 				id: slot.id || `call_${index}`,
 				name: fromOpenAiFunctionName(slot.name),
 				input: parseToolArguments(slot.args),
+				...(slot.extra_content ? { extra_content: slot.extra_content } : {}),
 			}));
 
 		const assistantContent: LoopContentBlock[] = [
@@ -237,6 +246,7 @@ export class OpenAiCompatibleProvider implements SikuModelProvider {
 				id: call.id,
 				name: call.name,
 				input: call.input,
+				...(call.extra_content ? { extra_content: call.extra_content } : {}),
 			})),
 		];
 
