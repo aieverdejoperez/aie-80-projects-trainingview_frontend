@@ -1,43 +1,43 @@
 {
-	"blocks": [
-		{
-			"id": "blk-warmup",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"nodes": [
-				{
-					"id": "node-warmup-1",
-					"level": 2,
-					"kind": "exercise",
-					"volume": "400m",
-					"zone": "Z1"
-				}
-			],
-			"duration_min": 10,
-			"intensity": "Z1",
-			"expanded": true,
-			"selected": false
-		},
-		{
-			"id": "blk-main",
-			"kind": "mainset",
-			"label": "Serie principal",
-			"nodes": [
-				{
-					"id": "node-main-1",
-					"level": 2,
-					"kind": "exercise",
-					"multiplier": "8x",
-					"volume": "50m",
-					"style": "Esp",
-					"zone": "Z3",
-					"rest": { "mode": "d", "value": "30''" }
-				}
-			],
-			"duration_min": 20,
-			"intensity": "Z3",
-			"expanded": true,
-			"selected": false
-		}
-	]
+  "blocks": [
+    {
+      "id": "blk-warmup",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "nodes": [
+        {
+          "id": "node-warmup-1",
+          "level": 2,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1"
+        }
+      ],
+      "duration_min": 10,
+      "intensity": "Z1",
+      "expanded": true,
+      "selected": false
+    },
+    {
+      "id": "blk-main",
+      "kind": "mainset",
+      "label": "Serie principal",
+      "nodes": [
+        {
+          "id": "node-main-1",
+          "level": 2,
+          "kind": "exercise",
+          "multiplier": "8x",
+          "volume": "50m",
+          "style": "Esp",
+          "zone": "Z3",
+          "rest": { "mode": "d", "value": "30''" }
+        }
+      ],
+      "duration_min": 20,
+      "intensity": "Z3",
+      "expanded": true,
+      "selected": false
+    }
+  ]
 }

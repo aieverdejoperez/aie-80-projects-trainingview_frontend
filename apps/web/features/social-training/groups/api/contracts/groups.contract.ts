@@ -18,72 +18,54 @@
 // end-to-end. Los `.optional()` reflejan campos genuinamente ausentes en el fixture
 // (coverUrl / description no están en todos los grupos).
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
-export const GroupSportSchema = z.enum([
-	"running",
-	"trail",
-	"cycling",
-	"swimming",
-	"triathlon",
-]);
+export const GroupSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
 export type GroupSport = z.infer<typeof GroupSportSchema>;
 
 // ─── GET social-training/groups ─────────────────────────────────────
 export const TrainingGroupSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		sport: GroupSportSchema,
-		memberCount: z.number().int().min(0),
-		isMember: z.boolean(),
-		coverUrl: z.string().url().nullable().optional(),
-		description: z.string().optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: GroupSportSchema,
+    memberCount: z.number().int().min(0),
+    isMember: z.boolean(),
+    coverUrl: z.string().url().nullable().optional(),
+    description: z.string().optional(),
+  })
+  .strict();
 export type TrainingGroup = z.infer<typeof TrainingGroupSchema>;
 
 export const TrainingGroupsResponseSchema = z
-	.object({
-		groups: z.array(TrainingGroupSchema),
-	})
-	.strict();
-export type TrainingGroupsResponse = z.infer<
-	typeof TrainingGroupsResponseSchema
->;
+  .object({
+    groups: z.array(TrainingGroupSchema),
+  })
+  .strict();
+export type TrainingGroupsResponse = z.infer<typeof TrainingGroupsResponseSchema>;
 
 export async function getTrainingGroups(): Promise<TrainingGroupsResponse> {
-	const response = await apiClient.get("social-training/groups").json();
-	return TrainingGroupsResponseSchema.parse(response);
+  const response = await apiClient.get('social-training/groups').json();
+  return TrainingGroupsResponseSchema.parse(response);
 }
 
 // ─── POST social-training/groups/{id}/join · /leave ─────────────────
 // Acción de membresía: el backend devuelve el grupo con el estado actualizado.
 export const GroupMembershipResponseSchema = z
-	.object({
-		group: TrainingGroupSchema,
-	})
-	.strict();
-export type GroupMembershipResponse = z.infer<
-	typeof GroupMembershipResponseSchema
->;
+  .object({
+    group: TrainingGroupSchema,
+  })
+  .strict();
+export type GroupMembershipResponse = z.infer<typeof GroupMembershipResponseSchema>;
 
-export async function joinTrainingGroup(
-	groupId: string,
-): Promise<GroupMembershipResponse> {
-	const response = await apiClient
-		.post(`social-training/groups/${groupId}/join`)
-		.json();
-	return GroupMembershipResponseSchema.parse(response);
+export async function joinTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
+  const response = await apiClient.post(`social-training/groups/${groupId}/join`).json();
+  return GroupMembershipResponseSchema.parse(response);
 }
 
-export async function leaveTrainingGroup(
-	groupId: string,
-): Promise<GroupMembershipResponse> {
-	const response = await apiClient
-		.post(`social-training/groups/${groupId}/leave`)
-		.json();
-	return GroupMembershipResponseSchema.parse(response);
+export async function leaveTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
+  const response = await apiClient.post(`social-training/groups/${groupId}/leave`).json();
+  return GroupMembershipResponseSchema.parse(response);
 }

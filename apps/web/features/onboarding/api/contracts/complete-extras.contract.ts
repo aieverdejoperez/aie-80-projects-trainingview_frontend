@@ -10,32 +10,28 @@
 // NO hay endpoint propio: son FE-first (derivados en el cliente). Cuando el backend
 // los devuelva, se mergean desde el response y se borra este archivo.
 
-import { z } from "zod";
+import { z } from 'zod';
 
-import { ROUTES } from "@/lib/routes/gen";
+import { ROUTES } from '@/lib/routes/gen';
 
 export const OnboardingAwardedBadgeSchema = z
-	.object({
-		code: z.enum(["welcome", "profile_complete", "ready_to_train"]),
-		points: z.number().int().positive(),
-	})
-	.strict();
-export type OnboardingAwardedBadge = z.infer<
-	typeof OnboardingAwardedBadgeSchema
->;
+  .object({
+    code: z.enum(['welcome', 'profile_complete', 'ready_to_train']),
+    points: z.number().int().positive(),
+  })
+  .strict();
+export type OnboardingAwardedBadge = z.infer<typeof OnboardingAwardedBadgeSchema>;
 
 export const OnboardingCompleteExtrasSchema = z
-	.object({
-		awarded_badges: z.array(OnboardingAwardedBadgeSchema),
-		redirect_to: z.string().min(1),
-	})
-	.strict();
-export type OnboardingCompleteExtras = z.infer<
-	typeof OnboardingCompleteExtrasSchema
->;
+  .object({
+    awarded_badges: z.array(OnboardingAwardedBadgeSchema),
+    redirect_to: z.string().min(1),
+  })
+  .strict();
+export type OnboardingCompleteExtras = z.infer<typeof OnboardingCompleteExtrasSchema>;
 
 /** Default FE-first cuando el backend no aporta badges ni destino. */
 export const defaultOnboardingCompleteExtras: OnboardingCompleteExtras = {
-	awarded_badges: [],
-	redirect_to: ROUTES.app.home(),
+  awarded_badges: [],
+  redirect_to: ROUTES.app.home(),
 };

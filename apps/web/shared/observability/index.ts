@@ -5,27 +5,27 @@
 // directo desde el route handler, para no arrastrar Zod al bundle de cliente.
 
 export {
-	CLIENT_ERROR_ENDPOINT,
-	reportClientError,
-	resetClientErrorThrottle,
-} from "./report-client-error";
-export type { ReportClientErrorInput } from "./report-client-error";
+  CLIENT_ERROR_ENDPOINT,
+  reportClientError,
+  resetClientErrorThrottle,
+} from './report-client-error';
+export type { ReportClientErrorInput } from './report-client-error';
 export {
-	installGlobalErrorReporting,
-	reportApiFailure,
-	reportContractMismatch,
-	reportQueryFailure,
-	resetGlobalErrorReporting,
-} from "./global-error-reporting";
+  installGlobalErrorReporting,
+  reportApiFailure,
+  reportContractMismatch,
+  reportQueryFailure,
+  resetGlobalErrorReporting,
+} from './global-error-reporting';
 export type {
-	ClientErrorReport,
-	ErrorApp,
-	ErrorMethod,
-	ErrorScope,
-} from "./client-error-payload";
+  ClientErrorReport,
+  ErrorApp,
+  ErrorMethod,
+  ErrorScope,
+} from './client-error-payload';
 export {
-	redact,
-	sanitizeMessage,
-	sanitizeRoute,
-	sanitizeStack,
-} from "./redact";
+  redact,
+  sanitizeMessage,
+  sanitizeRoute,
+  sanitizeStack,
+} from './redact';

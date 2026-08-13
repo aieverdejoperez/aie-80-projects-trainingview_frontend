@@ -82,22 +82,22 @@ const BOX: Record<SessionCardDensity, string> = {
 
 const TITLE_SIZE: Record<SessionCardDensity, string> = {
   comfortable: 'text-sm',
-  compact: 'text-3xs',
+  compact: 'text-[11px]',
 };
 
 const LABEL_SIZE: Record<SessionCardDensity, string> = {
   comfortable: 'text-xs',
-  compact: 'text-3xs',
+  compact: 'text-[10px]',
 };
 
 /** Lado de la baldosa de deporte y del pictograma suelto, en px. */
 const TILE_PX: Record<SessionCardDensity, number> = {
   comfortable: 28,
-  compact: 18,
+  compact: 22,
 };
 const GLYPH_PX: Record<SessionCardDensity, number> = {
   comfortable: 24,
-  compact: 15,
+  compact: 18,
 };
 
 /**

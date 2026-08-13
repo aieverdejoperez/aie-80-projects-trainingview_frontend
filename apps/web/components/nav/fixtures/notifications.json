@@ -1,44 +1,44 @@
 [
-	{
-		"id": "n1",
-		"sportCode": "running",
-		"title": "Has completado tu plan de hoy",
-		"desc": "Run Z3 · 45 min · 8,2 km. Buena ejecución, 92 % de adherencia.",
-		"time": "hace 25 min",
-		"group": "Hoy",
-		"unread": true
-	},
-	{
-		"id": "n2",
-		"icon": "chart",
-		"title": "Nuevo informe semanal disponible",
-		"desc": "Tu entrenador ha compartido el análisis de la última semana.",
-		"time": "hace 2 h",
-		"group": "Hoy",
-		"unread": true
-	},
-	{
-		"id": "n3",
-		"sportCode": "cycling",
-		"title": "Sergi comentó en tu sesión",
-		"desc": "«Gran ritmo en Z3, mañana subimos intensidad.»",
-		"time": "hace 4 h",
-		"group": "Hoy"
-	},
-	{
-		"id": "n4",
-		"sportCode": "trail",
-		"title": "Has alcanzado un hito",
-		"desc": "100 km acumulados en 7 días. Nuevo récord personal.",
-		"time": "ayer",
-		"group": "Ayer"
-	},
-	{
-		"id": "n5",
-		"icon": "device",
-		"title": "Dispositivo Garmin sincronizado",
-		"desc": "24 actividades importadas.",
-		"time": "ayer",
-		"group": "Ayer"
-	}
+  {
+    "id": "n1",
+    "sportCode": "running",
+    "title": "Has completado tu plan de hoy",
+    "desc": "Run Z3 · 45 min · 8,2 km. Buena ejecución, 92 % de adherencia.",
+    "time": "hace 25 min",
+    "group": "Hoy",
+    "unread": true
+  },
+  {
+    "id": "n2",
+    "icon": "chart",
+    "title": "Nuevo informe semanal disponible",
+    "desc": "Tu entrenador ha compartido el análisis de la última semana.",
+    "time": "hace 2 h",
+    "group": "Hoy",
+    "unread": true
+  },
+  {
+    "id": "n3",
+    "sportCode": "cycling",
+    "title": "Sergi comentó en tu sesión",
+    "desc": "«Gran ritmo en Z3, mañana subimos intensidad.»",
+    "time": "hace 4 h",
+    "group": "Hoy"
+  },
+  {
+    "id": "n4",
+    "sportCode": "trail",
+    "title": "Has alcanzado un hito",
+    "desc": "100 km acumulados en 7 días. Nuevo récord personal.",
+    "time": "ayer",
+    "group": "Ayer"
+  },
+  {
+    "id": "n5",
+    "icon": "device",
+    "title": "Dispositivo Garmin sincronizado",
+    "desc": "24 actividades importadas.",
+    "time": "ayer",
+    "group": "Ayer"
+  }
 ]

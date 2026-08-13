@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // StepDeportesContainer — wiring del Step 3 (Deportes).
 //
@@ -10,17 +10,14 @@
 // del catálogo (`useOnboardingSportCatalog`, que envuelve `useSportsQuery`). Lo que se
 // persiste es el `code` del catálogo, tal cual llega.
 
-import {
-	DeportesStepSchema,
-	type SportCode,
-} from "@/features/onboarding/api/contracts";
-import { normalizeApiError } from "@/lib/api/api-error";
-import { useOnboardingStore } from "@/lib/onboarding/onboarding-store";
-import { useMemo, useState } from "react";
+import { DeportesStepSchema, type SportCode } from '@/features/onboarding/api/contracts';
+import { normalizeApiError } from '@/lib/api/api-error';
+import { useOnboardingStore } from '@/lib/onboarding/onboarding-store';
+import { useMemo, useState } from 'react';
 
-import { useSaveOnboardingStepMutation } from "../api/queries";
-import { useOnboardingSportCatalog } from "../lib/sport-options";
-import { StepDeportesView } from "./step-deportes-view";
+import { useSaveOnboardingStepMutation } from '../api/queries';
+import { useOnboardingSportCatalog } from '../lib/sport-options';
+import { StepDeportesView } from './step-deportes-view';
 
 /**
  * Pista FE-first de la sugerencia SIKU, mientras SIKU no la sirva por API.
@@ -33,113 +30,102 @@ import { StepDeportesView } from "./step-deportes-view";
  * TODO(SIKU): sustituir por la sugerencia real en cuanto exista el endpoint; entonces
  * esta constante desaparece.
  */
-const SIKU_SUGGESTED_SPORT_CODES: ReadonlyArray<SportCode> = [
-	"running",
-	"gimnasio",
-];
+const SIKU_SUGGESTED_SPORT_CODES: ReadonlyArray<SportCode> = ['running', 'gimnasio'];
 
 export function StepDeportesContainer() {
-	const draft = useOnboardingStore((s) => s.responses.deportes);
-	const patchStep = useOnboardingStore((s) => s.patchStep);
-	const saveStep = useOnboardingStore((s) => s.saveStep);
-	const saveMutation = useSaveOnboardingStepMutation();
-	const catalog = useOnboardingSportCatalog();
+  const draft = useOnboardingStore((s) => s.responses.deportes);
+  const patchStep = useOnboardingStore((s) => s.patchStep);
+  const saveStep = useOnboardingStore((s) => s.saveStep);
+  const saveMutation = useSaveOnboardingStepMutation();
+  const catalog = useOnboardingSportCatalog();
 
-	const [selected, setSelected] = useState<SportCode[]>(draft?.sports ?? []);
-	const [primary, setPrimary] = useState<SportCode | null>(
-		draft?.primary_sport ?? null,
-	);
-	const [touched, setTouched] = useState(false);
-	const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [selected, setSelected] = useState<SportCode[]>(draft?.sports ?? []);
+  const [primary, setPrimary] = useState<SportCode | null>(draft?.primary_sport ?? null);
+  const [touched, setTouched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-	/** Sugerencia SIKU filtrada por lo que el catálogo ofrece de verdad. */
-	const suggested = useMemo(
-		() =>
-			SIKU_SUGGESTED_SPORT_CODES.map((code) =>
-				catalog.optionByCode.get(code),
-			).filter((option) => option !== undefined),
-		[catalog.optionByCode],
-	);
+  /** Sugerencia SIKU filtrada por lo que el catálogo ofrece de verdad. */
+  const suggested = useMemo(
+    () =>
+      SIKU_SUGGESTED_SPORT_CODES.map((code) => catalog.optionByCode.get(code)).filter(
+        (option) => option !== undefined,
+      ),
+    [catalog.optionByCode],
+  );
 
-	function toggle(code: SportCode) {
-		const wasSelected = selected.includes(code);
-		const next = wasSelected
-			? selected.filter((s) => s !== code)
-			: [...selected, code];
-		// Auto-asigna principal al primero seleccionado.
-		const newPrimary = wasSelected
-			? primary === code
-				? (next[0] ?? null)
-				: primary
-			: selected.length === 0
-				? code
-				: primary;
-		setSelected(next);
-		setPrimary(newPrimary);
-		patchStep("deportes", { sports: next, primary_sport: newPrimary });
-	}
+  function toggle(code: SportCode) {
+    const wasSelected = selected.includes(code);
+    const next = wasSelected ? selected.filter((s) => s !== code) : [...selected, code];
+    // Auto-asigna principal al primero seleccionado.
+    const newPrimary = wasSelected
+      ? primary === code
+        ? (next[0] ?? null)
+        : primary
+      : selected.length === 0
+        ? code
+        : primary;
+    setSelected(next);
+    setPrimary(newPrimary);
+    patchStep('deportes', { sports: next, primary_sport: newPrimary });
+  }
 
-	function setAsPrimary(code: SportCode) {
-		setPrimary(code);
-		patchStep("deportes", { sports: selected, primary_sport: code });
-	}
+  function setAsPrimary(code: SportCode) {
+    setPrimary(code);
+    patchStep('deportes', { sports: selected, primary_sport: code });
+  }
 
-	function applyAiSuggestion() {
-		const sports = suggested.map((option) => option.code);
-		if (sports.length === 0) return;
-		const primarySport = sports[0] ?? null;
-		setSelected(sports);
-		setPrimary(primarySport);
-		patchStep("deportes", { sports, primary_sport: primarySport });
-	}
+  function applyAiSuggestion() {
+    const sports = suggested.map((option) => option.code);
+    if (sports.length === 0) return;
+    const primarySport = sports[0] ?? null;
+    setSelected(sports);
+    setPrimary(primarySport);
+    patchStep('deportes', { sports, primary_sport: primarySport });
+  }
 
-	const errorEmpty = useMemo(
-		() => touched && selected.length === 0,
-		[touched, selected],
-	);
-	const canProceed = selected.length > 0;
+  const errorEmpty = useMemo(() => touched && selected.length === 0, [touched, selected]);
+  const canProceed = selected.length > 0;
 
-	async function handleNext(): Promise<boolean> {
-		setTouched(true);
-		if (!canProceed) return false;
-		const parsed = DeportesStepSchema.safeParse({
-			sports: selected,
-			primary_sport: primary,
-		});
-		if (!parsed.success) return false;
-		setErrorMessage(null);
-		try {
-			await saveMutation.mutateAsync({ step: "deportes", data: parsed.data });
-			saveStep("deportes", parsed.data);
-			return true;
-		} catch (error) {
-			const apiError = await normalizeApiError(error);
-			setErrorMessage(
-				apiError.message ||
-					"No hemos podido guardar tus deportes. Inténtalo de nuevo.",
-			);
-			return false;
-		}
-	}
+  async function handleNext(): Promise<boolean> {
+    setTouched(true);
+    if (!canProceed) return false;
+    const parsed = DeportesStepSchema.safeParse({
+      sports: selected,
+      primary_sport: primary,
+    });
+    if (!parsed.success) return false;
+    setErrorMessage(null);
+    try {
+      await saveMutation.mutateAsync({ step: 'deportes', data: parsed.data });
+      saveStep('deportes', parsed.data);
+      return true;
+    } catch (error) {
+      const apiError = await normalizeApiError(error);
+      setErrorMessage(
+        apiError.message || 'No hemos podido guardar tus deportes. Inténtalo de nuevo.',
+      );
+      return false;
+    }
+  }
 
-	return (
-		<StepDeportesView
-			sports={catalog.options}
-			catalogPending={catalog.isPending}
-			catalogError={catalog.isError}
-			catalogEmpty={catalog.isEmpty}
-			onRetryCatalog={catalog.retry}
-			selected={selected}
-			primary={primary}
-			suggestedSportNames={suggested.map((option) => option.name)}
-			errorEmpty={errorEmpty}
-			errorMessage={errorMessage ?? undefined}
-			saving={saveMutation.isPending}
-			canProceed={canProceed}
-			onToggle={toggle}
-			onMakePrimary={setAsPrimary}
-			onApplyAiSuggestion={applyAiSuggestion}
-			onNext={handleNext}
-		/>
-	);
+  return (
+    <StepDeportesView
+      sports={catalog.options}
+      catalogPending={catalog.isPending}
+      catalogError={catalog.isError}
+      catalogEmpty={catalog.isEmpty}
+      onRetryCatalog={catalog.retry}
+      selected={selected}
+      primary={primary}
+      suggestedSportNames={suggested.map((option) => option.name)}
+      errorEmpty={errorEmpty}
+      errorMessage={errorMessage ?? undefined}
+      saving={saveMutation.isPending}
+      canProceed={canProceed}
+      onToggle={toggle}
+      onMakePrimary={setAsPrimary}
+      onApplyAiSuggestion={applyAiSuggestion}
+      onNext={handleNext}
+    />
+  );
 }

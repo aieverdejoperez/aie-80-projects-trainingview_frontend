@@ -35,23 +35,23 @@
 // `var(--token)` directo en el atributo. Si el token no existe, `var()` tampoco pinta —
 // comprobar SIEMPRE que está declarado, no solo que la sintaxis es correcta.
 
-import { readFileSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
 /** Raíz de la app: este archivo vive en `apps/web/shared/design/`. */
-const APP_ROOT = join(__dirname, "..", "..");
+const APP_ROOT = join(__dirname, '..', '..');
 
 /** Directorios sin código de producto: dependencias y salidas de build. */
 const SKIPPED_DIRS = new Set([
-	"node_modules",
-	".next",
-	".turbo",
-	".vercel",
-	"coverage",
-	"dist",
-	"out",
-	"storybook-static",
+  'node_modules',
+  '.next',
+  '.turbo',
+  '.vercel',
+  'coverage',
+  'dist',
+  'out',
+  'storybook-static',
 ]);
 
 /** Todo lo que puede llevar JSX o CSS dentro, más los docs que enseñan a escribirlo. */
@@ -66,100 +66,67 @@ const SCANNED_EXTENSIONS = /\.(?:tsx?|jsx?|mjs|cjs|css|s[ac]ss|html|md)$/;
 const TAILWIND_SYNTAX_IN_RAW_VALUE = /["'`]\[(?:[a-z-]+:)?(?:var\(\s*--|--)/i;
 
 function sourceFiles(dir: string): string[] {
-	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-		const full = join(dir, entry.name);
-		if (entry.isDirectory())
-			return SKIPPED_DIRS.has(entry.name) ? [] : sourceFiles(full);
-		return SCANNED_EXTENSIONS.test(entry.name) ? [full] : [];
-	});
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : sourceFiles(full);
+    return SCANNED_EXTENSIONS.test(entry.name) ? [full] : [];
+  });
 }
 
-describe("apps/web no cuela sintaxis de clase Tailwind en atributos SVG", () => {
-	it("ningún archivo escribe una custom property con corchetes de clase como valor suelto", () => {
-		const offenders = sourceFiles(APP_ROOT)
-			// Este propio archivo escribe el patrón para poder prohibirlo.
-			.filter((file) => file !== __filename)
-			.filter((file) =>
-				TAILWIND_SYNTAX_IN_RAW_VALUE.test(readFileSync(file, "utf8")),
-			)
-			.map((file) => relative(APP_ROOT, file).split(sep).join("/"));
+describe('apps/web no cuela sintaxis de clase Tailwind en atributos SVG', () => {
+  it('ningún archivo escribe una custom property con corchetes de clase como valor suelto', () => {
+    const offenders = sourceFiles(APP_ROOT)
+      // Este propio archivo escribe el patrón para poder prohibirlo.
+      .filter((file) => file !== __filename)
+      .filter((file) => TAILWIND_SYNTAX_IN_RAW_VALUE.test(readFileSync(file, 'utf8')))
+      .map((file) => relative(APP_ROOT, file).split(sep).join('/'));
 
-		expect(offenders).toEqual([]);
-	});
+    expect(offenders).toEqual([]);
+  });
 
-	it("el guard sí detecta el patrón que rompió la gráfica, en sus tres formas", () => {
-		// Atributo SVG con la sintaxis de clase pegada: lo que entró en `9e77fa72`.
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test(
-				'fill="[color:var(--color-stream-speed)]"',
-			),
-		).toBe(true);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test('stroke="[color:var(--color-label)]"'),
-		).toBe(true);
-		// La misma cadena dentro de una expresión JSX (el ternario de los marcadores de vuelta).
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test("? '[color:var(--color-stream-hr)]'"),
-		).toBe(true);
-		// Sin prefijo de propiedad, que es la otra forma de escribirlo mal.
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="[var(--color-stream-power)]"'),
-		).toBe(true);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="[--color-stream-power]"'),
-		).toBe(true);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test(
-				'<stop stopColor="[color:var(--color-primary)]" />',
-			),
-		).toBe(true);
-	});
+  it('el guard sí detecta el patrón que rompió la gráfica, en sus tres formas', () => {
+    // Atributo SVG con la sintaxis de clase pegada: lo que entró en `9e77fa72`.
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="[color:var(--color-stream-speed)]"')).toBe(
+      true,
+    );
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('stroke="[color:var(--color-label)]"')).toBe(true);
+    // La misma cadena dentro de una expresión JSX (el ternario de los marcadores de vuelta).
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test("? '[color:var(--color-stream-hr)]'")).toBe(true);
+    // Sin prefijo de propiedad, que es la otra forma de escribirlo mal.
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="[var(--color-stream-power)]"')).toBe(true);
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="[--color-stream-power]"')).toBe(true);
+    expect(
+      TAILWIND_SYNTAX_IN_RAW_VALUE.test('<stop stopColor="[color:var(--color-primary)]" />'),
+    ).toBe(true);
+  });
 
-	it("no molesta al uso legítimo: className con corchetes, y atributos ya correctos", () => {
-		// Valor arbitrario colgando de una utilidad: así SÍ se escribe, y Tailwind lo compila.
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test(
-				'className="text-[color:var(--color-label)]"',
-			),
-		).toBe(false);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test(
-				'className="border-[color:var(--color-border-soft)]"',
-			),
-		).toBe(false);
-		// Atributo SVG con el valor CSS directo: la forma correcta, la que deja este arreglo.
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="var(--color-stream-speed)"'),
-		).toBe(false);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test("stroke={'var(--color-surface)'}"),
-		).toBe(false);
-		// Otros corchetes al principio de cadena que no tienen nada que ver (selectores).
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test(
-				"document.querySelector('[data-active=true]')",
-			),
-		).toBe(false);
-		expect(
-			TAILWIND_SYNTAX_IN_RAW_VALUE.test("className='[&_svg]:size-4'"),
-		).toBe(false);
-	});
+  it('no molesta al uso legítimo: className con corchetes, y atributos ya correctos', () => {
+    // Valor arbitrario colgando de una utilidad: así SÍ se escribe, y Tailwind lo compila.
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('className="text-[color:var(--color-label)]"')).toBe(
+      false,
+    );
+    expect(
+      TAILWIND_SYNTAX_IN_RAW_VALUE.test('className="border-[color:var(--color-border-soft)]"'),
+    ).toBe(false);
+    // Atributo SVG con el valor CSS directo: la forma correcta, la que deja este arreglo.
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test('fill="var(--color-stream-speed)"')).toBe(false);
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test("stroke={'var(--color-surface)'}")).toBe(false);
+    // Otros corchetes al principio de cadena que no tienen nada que ver (selectores).
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test("document.querySelector('[data-active=true]')")).toBe(
+      false,
+    );
+    expect(TAILWIND_SYNTAX_IN_RAW_VALUE.test("className='[&_svg]:size-4'")).toBe(false);
+  });
 
-	it("barre de verdad la app entera, no un rincón", () => {
-		const files = sourceFiles(APP_ROOT);
-		// Si alguien rompe el walker (una ruta mal montada, un skip de más), esto lo caza
-		// antes de que el guard pase en verde por no estar mirando nada.
-		expect(files.length).toBeGreaterThan(500);
-		expect(files.some((f) => f.endsWith(join("app", "theme.css")))).toBe(true);
-		expect(
-			files.some((f) =>
-				f.endsWith(
-					join("session-detail-tabs", "session-detail-grafica-tab.tsx"),
-				),
-			),
-		).toBe(true);
-		expect(
-			files.some((f) => f.includes(join("features", "planning", "calendar"))),
-		).toBe(true);
-	});
+  it('barre de verdad la app entera, no un rincón', () => {
+    const files = sourceFiles(APP_ROOT);
+    // Si alguien rompe el walker (una ruta mal montada, un skip de más), esto lo caza
+    // antes de que el guard pase en verde por no estar mirando nada.
+    expect(files.length).toBeGreaterThan(500);
+    expect(files.some((f) => f.endsWith(join('app', 'theme.css')))).toBe(true);
+    expect(
+      files.some((f) => f.endsWith(join('session-detail-tabs', 'session-detail-grafica-tab.tsx'))),
+    ).toBe(true);
+    expect(files.some((f) => f.includes(join('features', 'planning', 'calendar')))).toBe(true);
+  });
 });

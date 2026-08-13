@@ -28,7 +28,7 @@ export function CreateDistributorDrawer() {
 
 			setCredentials({
 				email: email,
-				password: response.generatedPassword,
+				password: response.initialPassword,
 			});
 		} catch (err) {
 			console.error(err);

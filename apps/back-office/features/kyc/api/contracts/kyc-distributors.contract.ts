@@ -57,8 +57,8 @@ export type CreateDistributorRequest = z.infer<
 
 export const CreateDistributorResponseSchema = z
 	.object({
-		distributorId: z.string().uuid(),
-		generatedPassword: z.string(),
+		distributor: DistributorViewSchema,
+		initialPassword: z.string(),
 	})
 	.strict();
 

@@ -1,9 +1,9 @@
-import { IntegrationsContainer } from "@/features/account";
+import { IntegrationsContainer } from '@/features/account';
 
 export const metadata = {
-	title: "Integraciones · TrainingView",
+  title: 'Integraciones · TrainingView',
 };
 
 export default function Page() {
-	return <IntegrationsContainer />;
+  return <IntegrationsContainer />;
 }

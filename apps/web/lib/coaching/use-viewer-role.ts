@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // useViewerRole — el rol con el que se está usando la app, en UN solo sitio.
 //
@@ -16,26 +16,26 @@
 // `deportista` por defecto: quien no se sabe qué es, ve la app de atleta. Es el
 // lado seguro — enseñar de más el roster de un entrenador sería peor.
 
-import { useAuthMeQuery } from "@/features/auth/api/queries";
-import { useActiveRoleStore } from "@/lib/nav/active-role";
-import { type NavRole, navRoleFromUserRole } from "@/lib/nav/top-nav-config";
+import { useAuthMeQuery } from '@/features/auth/api/queries';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
+import { type NavRole, navRoleFromUserRole } from '@/lib/nav/top-nav-config';
 
 export interface ViewerRole {
-	role: NavRole;
-	/** Gestiona a otros: ve el carril de atletas, el roster y el negocio. */
-	isCoach: boolean;
-	/** Se entrena a sí mismo. Es el rol por defecto cuando no se sabe. */
-	isAthlete: boolean;
+  role: NavRole;
+  /** Gestiona a otros: ve el carril de atletas, el roster y el negocio. */
+  isCoach: boolean;
+  /** Se entrena a sí mismo. Es el rol por defecto cuando no se sabe. */
+  isAthlete: boolean;
 }
 
 export function useViewerRole(): ViewerRole {
-	const { data: authUser } = useAuthMeQuery();
-	const storedRole = useActiveRoleStore((s) => s.role);
-	const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
+  const { data: authUser } = useAuthMeQuery();
+  const storedRole = useActiveRoleStore((s) => s.role);
+  const role: NavRole = storedRole ?? navRoleFromUserRole(authUser?.role);
 
-	// `empresa` también gestiona atletas (mismas secciones que `entrenador` en la
-	// nav), así que a efectos del carril cuenta como entrenador.
-	const isCoach = role === "entrenador" || role === "empresa";
+  // `empresa` también gestiona atletas (mismas secciones que `entrenador` en la
+  // nav), así que a efectos del carril cuenta como entrenador.
+  const isCoach = role === 'entrenador' || role === 'empresa';
 
-	return { role, isCoach, isAthlete: !isCoach };
+  return { role, isCoach, isAthlete: !isCoach };
 }

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // GroupSubjectNotice — lo que se enseña cuando el sujeto es un GRUPO.
 //
@@ -14,24 +14,24 @@
 // importar de otra (guard B1); duplicarlo tres veces sería garantizar que las tres
 // copias acaben diciendo cosas distintas.
 
-import { Text } from "@/shared/ui";
+import { Text } from '@/shared/ui';
 
 export interface GroupSubjectNoticeProps {
-	/** Qué pantalla lo dice, para que el mensaje no sea genérico. */
-	screen: string;
+  /** Qué pantalla lo dice, para que el mensaje no sea genérico. */
+  screen: string;
 }
 
 export function GroupSubjectNotice({ screen }: GroupSubjectNoticeProps) {
-	return (
-		<div
-			role="status"
-			className="flex min-h-[240px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[color:var(--color-border)] p-8 text-center"
-		>
-			<Text weight="semibold">Vista de grupo en preparación</Text>
-			<Text tone="muted" size="sm" className="max-w-md">
-				{screen} todavía no sabe agregar a todos los miembros de un grupo. Elige
-				un atleta del carril para ver su temporada.
-			</Text>
-		</div>
-	);
+  return (
+    <div
+      role="status"
+      className="flex min-h-[240px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[color:var(--color-border)] p-8 text-center"
+    >
+      <Text weight="semibold">Vista de grupo en preparación</Text>
+      <Text tone="muted" size="sm" className="max-w-md">
+        {screen} todavía no sabe agregar a todos los miembros de un grupo. Elige un atleta del
+        carril para ver su temporada.
+      </Text>
+    </div>
+  );
 }
