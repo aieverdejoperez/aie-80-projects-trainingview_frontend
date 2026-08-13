@@ -15,7 +15,7 @@ import {
 import { athleteProfileMutationMessage } from './athlete-profile-error';
 
 const SELECT_CLASS =
-  'h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]';
+  'h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-label)]';
 
 function DisciplineCard({
   discipline,

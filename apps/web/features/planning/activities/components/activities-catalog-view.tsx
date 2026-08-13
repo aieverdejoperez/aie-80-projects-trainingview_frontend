@@ -98,7 +98,7 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder={t.search_placeholder}
-              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-label)]"
             />
             {query && (
               <button

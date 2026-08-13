@@ -689,7 +689,7 @@ function CycleRow({
                 }
               }}
               aria-label="Renombrar"
-              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
             />
           ) : (
             <div

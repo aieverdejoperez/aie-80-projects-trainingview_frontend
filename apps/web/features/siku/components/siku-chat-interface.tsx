@@ -165,7 +165,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Pregúntale a SIKU..."
-            className="w-full rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 pr-12 text-sm text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none focus:border-[color:var(--color-primary)] focus:ring-1 focus:ring-[color:var(--color-primary)] shadow-inner transition-colors"
+            className="w-full rounded-full border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 pr-12 text-sm text-[color:var(--color-text-strong)] placeholder-[color:var(--color-text-faint)] focus:outline-none focus:border-[color:var(--color-label)] shadow-inner transition-colors"
             disabled={isStreaming}
           />
           <button

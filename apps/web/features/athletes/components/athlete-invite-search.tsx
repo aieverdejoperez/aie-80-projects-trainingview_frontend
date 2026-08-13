@@ -227,7 +227,7 @@ export function AthleteInviteSearch({
           placeholder={t.identifier_placeholder}
           aria-label={t.identifier_label}
           aria-invalid={invalid}
-          className="w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2.5 pl-9 pr-9 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+          className="w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-2.5 pl-9 pr-9 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-label)]"
         />
         {buscando && mostrarPanel && (
           <Loader2

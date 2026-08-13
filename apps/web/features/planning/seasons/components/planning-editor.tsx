@@ -755,7 +755,7 @@ function CycleRow({
                   }
                 }}
                 aria-label="Renombrar"
-                className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-semibold leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                className="w-full rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-semibold leading-tight text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
               />
             ) : (
               <div
@@ -855,7 +855,7 @@ function MacroInlinePanel({
           value={startDate}
           onChange={(e) => onChangeStart(e.target.value)}
           title={planningRange}
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -867,7 +867,7 @@ function MacroInlinePanel({
           value={endDate}
           min={startDate}
           onChange={(e) => onChangeEnd(e.target.value)}
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
         />
       </div>
     </div>

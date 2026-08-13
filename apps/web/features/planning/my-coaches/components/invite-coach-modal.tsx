@@ -242,7 +242,7 @@ export function InviteCoachModal({
                   value={seasonId ?? ''}
                   onChange={(e) => setSeasonId(e.target.value)}
                   aria-label={tm.season_label}
-                  className="w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-primary)]"
+                  className="w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]"
                 >
                   {seasons.map((season) => (
                     <option key={season.id} value={season.id}>
@@ -361,7 +361,7 @@ export function InviteCoachModal({
                 rows={3}
                 placeholder={tm.message_placeholder}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full resize-none rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-text-faint)] focus-visible:border-[color:var(--color-primary)]"
+                className="w-full resize-none rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-text-faint)] focus-visible:border-[color:var(--color-label)]"
               />
             </div>
 

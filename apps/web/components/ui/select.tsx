@@ -20,7 +20,7 @@ export const SelectTrigger = forwardRef<
         'group/trigger flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)]',
         'transition-[border-color,background-color,box-shadow] duration-150 outline-none',
         'hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)]',
-        'focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]',
+        'focus:border-[color:var(--color-label)]',
         'data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]',
         'disabled:cursor-not-allowed disabled:opacity-60',
         'data-[placeholder]:text-[color:var(--color-text-muted)]',

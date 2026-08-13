@@ -174,7 +174,7 @@ export function TranslationWorkbench({
               id={`${componentPrefix}-locale-mode`}
               value={localeMode}
               onChange={(event) => onLocaleModeChange(event.target.value as string | 'all')}
-              className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-primary)]"
+              className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] text-[color:var(--color-text)] outline-none focus-visible:border-[color:var(--color-label)]"
             >
               <option value="all">Todos los locales</option>
               {supportedLocales.map((locale) => (
@@ -413,7 +413,7 @@ export function TranslationWorkbench({
                   id={`${componentPrefix}-edit-text`}
                   value={editing.value}
                   onChange={(event) => setEditing({ ...editing, value: event.target.value })}
-                  className="min-h-[120px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-primary)]"
+                  className="min-h-[120px] resize-y rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]"
                   placeholder="Escribe la traducción…"
                 />
               </div>

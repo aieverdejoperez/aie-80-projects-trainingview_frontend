@@ -193,7 +193,7 @@ export function AthleteInviteDialog({
                         value={groupId ?? ''}
                         onChange={(e) => setGroupId(e.target.value)}
                         aria-label={t.group_label}
-                        className="mt-2 w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)]"
+                        className="mt-2 w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
                       >
                         {groups.map((g) => (
                           <option key={g.id} value={g.id}>
@@ -242,7 +242,7 @@ export function AthleteInviteDialog({
                     placeholder={t.message_placeholder}
                     aria-label={t.message_label}
                     rows={3}
-                    className="w-full resize-none rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                    className="w-full resize-none rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-label)]"
                   />
                 </Campo>
 

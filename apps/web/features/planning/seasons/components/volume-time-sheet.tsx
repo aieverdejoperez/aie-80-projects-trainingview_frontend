@@ -331,7 +331,7 @@ function EditableZoneChip({
           }
         }}
         aria-label={`Editar tiempo ${zoneLabel} de ${microName}`}
-        className="h-7 w-full min-w-0 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-1 text-center text-xs font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+        className="h-7 w-full min-w-0 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] bg-[color:var(--color-surface)] px-1 text-center text-xs font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none"
       />
     );
   }

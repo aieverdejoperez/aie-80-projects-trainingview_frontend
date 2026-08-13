@@ -21,7 +21,7 @@ import { AvatarUpload } from './avatar-upload';
 import type { ProfileViewProps } from './profile-view-props';
 
 const SELECT_CLASS =
-  'h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]';
+  'h-11 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-base outline-none transition focus:border-[color:var(--color-label)]';
 
 const TIMEZONES = [
   'Europe/Madrid',
@@ -283,7 +283,7 @@ export function ProfileView({
               maxLength={500}
               value={values.bio}
               disabled
-              className="min-h-[96px] w-full resize-y rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-base opacity-90 outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+              className="min-h-[96px] w-full resize-y rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-base opacity-90 outline-none transition focus:border-[color:var(--color-label)]"
               onChange={(e) => onChange('bio', e.target.value)}
             />
           </Field>

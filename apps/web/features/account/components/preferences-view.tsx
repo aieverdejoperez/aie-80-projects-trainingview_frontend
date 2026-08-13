@@ -17,7 +17,7 @@ import type { UserPreferences } from '../api/contracts/preferences.contract';
 import type { PreferencesViewProps } from './preferences-view-props';
 
 const SELECT_CLASS =
-  'h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition-[border-color,box-shadow] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]';
+  'h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm text-[color:var(--color-text)] outline-none transition-[border-color,box-shadow] focus-visible:border-[color:var(--color-label)]';
 
 function Field({
   label,
