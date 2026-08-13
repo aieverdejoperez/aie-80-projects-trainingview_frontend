@@ -18,7 +18,14 @@ import {
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Icon } from '@shared/ui';
+import {
+  Icon,
+  IntensityZonesMatrixTable,
+  type MatrixMetricColumn,
+  type MatrixSubzoneRow,
+  type MatrixZoneGroup,
+  type RangeBoundaryValue,
+} from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 
@@ -387,6 +394,51 @@ export function SportsCatalogIntensityZonesModal({
     }
   }
 
+  const mappedMetrics: MatrixMetricColumn[] = useMemo(
+    () =>
+      metrics.map((metric) => ({
+        id: metric.id,
+        code: metric.id,
+        name: metric.name,
+        unit: metricUnitDisplayByCode.get(metric.measure) ?? metric.measure,
+      })),
+    [metrics, metricUnitDisplayByCode],
+  );
+
+  const mappedGroups: MatrixZoneGroup[] = useMemo(
+    () =>
+      groupedRows.map((group) => ({
+        zoneNumber: group.zoneNumber,
+        rows: group.rows.map((row) => {
+          const metricValues: Record<string, RangeBoundaryValue> = {};
+          for (const mId of metricIds) {
+            const draft = row.metricValues[mId];
+            metricValues[mId] = {
+              lowerValue: draft?.from || null,
+              upperValue: draft?.to || null,
+            };
+          }
+          return {
+            id: row.id,
+            zoneNumber: row.zoneNumber,
+            sequenceOrder: row.order,
+            subzoneCode: row.subzoneCode,
+            label: formatRowLabel(row.zoneNumber, row.subzoneCode),
+            metricValues,
+          };
+        }),
+      })),
+    [groupedRows, metricIds],
+  );
+
+  const collapsedZones = useMemo(
+    () =>
+      groupedRows
+        .filter((g, index) => !(expandedZones[g.zoneNumber] ?? index === 0))
+        .map((g) => g.zoneNumber),
+    [groupedRows, expandedZones],
+  );
+
   const heading = t.intensityZones.title;
   const isBusy = loading || saving;
 
@@ -423,343 +475,56 @@ export function SportsCatalogIntensityZonesModal({
             </Dialog.Close>
           </header>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-            {/* La regla de las letras se explica AQUÍ, una vez. Antes se repetía debajo
-                de cada subzona, tantas veces como filas hubiera. */}
-            <div className="rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-4 py-3 text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-              {t.intensityZones.listSubtitle}{' '}
-              <span className="text-[color:var(--color-text-strong)]">
-                Las letras (A, B, C…) se ponen solas al añadir subzonas: si una zona tiene una sola,
-                se guarda sin letra.
-              </span>
-            </div>
-
-            {loading ? (
-              <div className="rounded-xl border border-dashed border-[color:var(--color-border)] px-4 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                Cargando zonas...
-              </div>
-            ) : error ? (
-              <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-4">
-                <div className="text-[13px] text-[color:var(--color-danger)]">{error}</div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void reload()}
-                    className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <IntensityZonesMatrixTable
+              metrics={mappedMetrics}
+              groups={mappedGroups}
+              subzoneCount={orderedRows.length}
+              collapsed={collapsedZones}
+              editingCellId={activeCell ? `${activeCell.rowId}__${activeCell.metricId}` : null}
+              editValue={{
+                lowerValue: activeDraft.from,
+                upperValue: activeDraft.to,
+              }}
+              cellError={fieldError}
+              actionError={error}
+              busy={isBusy}
+              loading={loading}
+              showFooter={false}
+              headerControls={
+                type !== 'intensityProfile' && intensityProfiles.rows.length > 0 ? (
+                  <select
+                    className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                    onChange={(e) => {
+                      handleLoadProfile(e.target.value);
+                      e.target.value = '';
+                    }}
+                    defaultValue=""
+                    disabled={isBusy}
                   >
-                    {t.intensityZones.retry}
-                  </button>
-                  {type !== 'intensityProfile' && (
-                    <button
-                      type="button"
-                      onClick={() => openIntensityMetrics(target as Discipline)}
-                      className="inline-flex h-9 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
-                    >
-                      {t.actions.metrics}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : !hasMetrics ? (
-              <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-8 text-center">
-                <div className="max-w-xl space-y-2">
-                  <p className="font-semibold text-[color:var(--color-text-strong)]">
-                    {t.intensityZones.noMetricsTitle}
-                  </p>
-                  <p className="text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-                    {t.intensityZones.noMetricsBody}
-                  </p>
-                </div>
-                {type !== 'intensityProfile' && (
-                  <button
-                    type="button"
-                    onClick={() => openIntensityMetrics(target as Discipline)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
-                    style={{ color: 'var(--color-on-primary)' }}
-                  >
-                    <Icon name="plus" size={13} strokeWidth={2.5} />
-                    {t.actions.metrics}
-                  </button>
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[color:var(--color-text-strong)]">
-                      {t.intensityZones.listTitle}
-                    </p>
-                    {/* El recuento real sustituye al rótulo decorativo: dice de un vistazo
-                        cuánto hay montado sin bajar a contar filas. */}
-                    <p className="text-[12px] text-[color:var(--color-text-muted)]">
-                      {groupedRows.length} zona
-                      {groupedRows.length === 1 ? '' : 's'} · {orderedRows.length} subzona
-                      {orderedRows.length === 1 ? '' : 's'} · {metrics.length} métrica
-                      {metrics.length === 1 ? '' : 's'}
-                    </p>
-                  </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    {type !== 'intensityProfile' && intensityProfiles.rows.length > 0 && (
-                      <select
-                        className="h-9 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-[12px] text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-                        onChange={(e) => {
-                          handleLoadProfile(e.target.value);
-                          e.target.value = '';
-                        }}
-                        defaultValue=""
-                        disabled={isBusy}
-                      >
-                        <option value="" disabled>
-                          Cargar perfil de intensidad...
-                        </option>
-                        {intensityProfiles.rows.map((profile) => (
-                          <option key={profile.id} value={profile.id}>
-                            {profile.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => addZoneGroup()}
-                      disabled={isBusy}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-60"
-                      style={{ color: 'var(--color-on-primary)' }}
-                    >
-                      <Icon name="plus" size={13} strokeWidth={2.5} />
-                      {t.intensityZones.addZone}
-                    </button>
-                  </div>
-                </div>
-
-                {/*
-                  HUECOS Y SOLAPES. Una tabla de zonas donde Z1 acaba en 20 y Z2 empieza
-                  en 30 tiene un agujero: un valor de 25 no cae en ninguna zona y el
-                  cálculo lo descarta en silencio. Antes esto no se veía hasta que los
-                  números salían mal semanas después; ahora se dice aquí, con nombre y
-                  apellidos, sin bloquear el guardado — puede ser intencionado.
-                */}
-                {(() => {
-                  const issues = findRangeIssues(groupedRows, metrics, metricDisplayById);
-                  if (issues.length === 0) return null;
-                  return (
-                    <div className="flex flex-col gap-1.5 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-3">
-                      <p className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
-                        Revisa estos saltos entre zonas
-                      </p>
-                      <ul className="flex flex-col gap-0.5">
-                        {issues.map((issue) => (
-                          <li
-                            key={issue}
-                            className="text-[12px] text-[color:var(--color-text-muted)]"
-                          >
-                            · {issue}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })()}
-
-                {orderedRows.length === 0 ? (
-                  <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-4 py-8 text-center">
-                    <div className="max-w-xl space-y-2">
-                      <p className="font-semibold text-[color:var(--color-text-strong)]">
-                        {t.intensityZones.emptyTitle}
-                      </p>
-                      <p className="text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]">
-                        {t.intensityZones.emptyBody}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => addZoneGroup()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold tracking-tight transition-colors hover:bg-[color:var(--color-primary-deep)]"
-                      style={{ color: 'var(--color-on-primary)' }}
-                    >
-                      <Icon name="plus" size={13} strokeWidth={2.5} />
-                      {t.intensityZones.addZone}
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    {groupedRows.map((group, index) => {
-                      const expanded = expandedZones[group.zoneNumber] ?? index === 0;
-                      const zoneLabel = formatZoneHeader(group.zoneNumber);
-                      return (
-                        <section
-                          key={group.zoneNumber}
-                          className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
-                        >
-                          <div className="flex items-stretch gap-0 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]">
-                            <button
-                              type="button"
-                              onClick={() => toggleZone(group.zoneNumber)}
-                              className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[color:var(--color-surface)]"
-                            >
-                              <span
-                                className={cn(
-                                  'flex h-7 w-7 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-transform',
-                                  expanded && 'rotate-90',
-                                )}
-                              >
-                                <Icon name="chevron" size={13} strokeWidth={2.2} />
-                              </span>
-                              {/*
-                                La zona se identifica por una pastilla con RAMPA DE
-                                INTENSIDAD: cuanto más alta la zona, más oscura. Se deriva
-                                de un token existente con color-mix, así que no inventa
-                                colores nuevos ni pinta un arcoíris de cinco tonos — el
-                                dato es la intensidad, y la intensidad es una escala.
-                              */}
-                              <span
-                                className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[12px] font-bold"
-                                style={{
-                                  backgroundColor: zoneRamp(group.zoneNumber),
-                                  color:
-                                    group.zoneNumber >= 4
-                                      ? 'var(--color-surface)'
-                                      : 'var(--color-text-strong)',
-                                }}
-                              >
-                                {zoneLabel}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <span className="text-[12.5px] text-[color:var(--color-text-muted)]">
-                                  {group.rows.length} subzona
-                                  {group.rows.length === 1 ? '' : 's'}
-                                </span>
-                              </div>
-                            </button>
-                            <div className="flex items-center px-4 py-3">
-                              <button
-                                type="button"
-                                onClick={() => addSubzone(group.zoneNumber)}
-                                disabled={isBusy}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-                              >
-                                <Icon name="plus" size={12} strokeWidth={2.4} />
-                                {t.intensityZones.addSubzone}
-                              </button>
-                            </div>
-                          </div>
-
-                          {expanded && (
-                            <div className="overflow-x-auto">
-                              <table className="w-full min-w-[780px] text-[12px]">
-                                <thead className="bg-[color:var(--color-surface-muted)]">
-                                  <tr>
-                                    <th className="px-4 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                                      Subzona
-                                    </th>
-                                    {metrics.map((metric) => (
-                                      <th
-                                        key={metric.id}
-                                        className="px-3 py-2 text-left font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
-                                      >
-                                        <div className="flex flex-col">
-                                          <span>
-                                            {metric.name} (
-                                            <span className="font-normal normal-case tracking-normal text-[color:var(--color-text-faint)]">
-                                              {metricDisplayById.get(metric.id) ?? metric.measure}
-                                            </span>
-                                            )
-                                          </span>
-                                        </div>
-                                      </th>
-                                    ))}
-                                    <th className="px-3 py-2 text-right font-mono text-[9.5px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                                      {t.intensityZones.columns.actions}
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {group.rows.map((row) => (
-                                    <tr
-                                      key={row.id}
-                                      className="border-t border-[color:var(--color-border-soft)]"
-                                    >
-                                      <td className="px-4 py-3 align-top">
-                                        {/*
-                                          Antes cada fila repetía su chapa ("Subzona A") y la
-                                          MISMA explicación de cómo se asigna la letra. Con
-                                          siete subzonas, la aclaración salía siete veces y la
-                                          columna pesaba más que los datos. La letra ya está en
-                                          el nombre (Z1A), así que la chapa sobra; la
-                                          explicación se dice una vez, arriba.
-                                        */}
-                                        <span className="font-semibold text-[color:var(--color-text-strong)]">
-                                          {formatRowLabel(row.zoneNumber, row.subzoneCode)}
-                                        </span>
-                                      </td>
-                                      {metrics.map((metric) => {
-                                        const isActive =
-                                          activeCell?.rowId === row.id &&
-                                          activeCell.metricId === metric.id;
-                                        const currentValue = row.metricValues[metric.id] ?? {
-                                          from: '',
-                                          to: '',
-                                        };
-                                        return (
-                                          <td key={metric.id} className="px-3 py-3 align-top">
-                                            <RangeCell
-                                              active={isActive}
-                                              value={isActive ? activeDraft : currentValue}
-                                              metricName={`${metric.name} (${
-                                                metricDisplayById.get(metric.id) ?? metric.measure
-                                              })`}
-                                              onOpen={() => startEditingCell(row.id, metric.id)}
-                                              onChange={(next) => setActiveDraft(next)}
-                                              onApply={() => commitEditingCell()}
-                                              onCancel={cancelEditingCell}
-                                            />
-                                          </td>
-                                        );
-                                      })}
-                                      <td className="px-3 py-3 text-right align-top">
-                                        {/* Icono con nombre accesible: "Eliminar fila" repetido en
-                                            cada línea robaba una columna entera de ancho a los
-                                            datos, que es lo que se viene a leer. */}
-                                        <button
-                                          type="button"
-                                          onClick={() => removeRow(row.id)}
-                                          title={t.intensityZones.form.removeRow}
-                                          aria-label={`${t.intensityZones.form.removeRow} ${formatRowLabel(
-                                            row.zoneNumber,
-                                            row.subzoneCode,
-                                          )}`}
-                                          className="inline-flex size-8 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)]"
-                                        >
-                                          <Icon name="trash" size={13} strokeWidth={2.2} />
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          )}
-                        </section>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-
-            {fieldError && (
-              <p role="alert" className="text-[12px] font-medium text-[color:var(--color-danger)]">
-                {fieldError}
-              </p>
-            )}
-            {error && !loading && (
-              <div
-                role="alert"
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12.5px] text-[color:var(--color-text)]"
-              >
-                {error}
-              </div>
-            )}
+                    <option value="" disabled>
+                      Cargar perfil de intensidad...
+                    </option>
+                    {intensityProfiles.rows.map((profile) => (
+                      <option key={profile.id} value={profile.id}>
+                        {profile.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null
+              }
+              onToggleGroup={toggleZone}
+              onAddZone={() => addZoneGroup()}
+              onAddSubzone={(zNum: number) => addSubzone(zNum)}
+              onDeleteRow={(r: MatrixSubzoneRow) => removeRow(r.id)}
+              onOpenCell={(rowId: string, metricId: string) => startEditingCell(rowId, metricId)}
+              onEditValue={(draft: {
+                lowerValue: string;
+                upperValue: string;
+              }) => setActiveDraft({ from: draft.lowerValue, to: draft.upperValue })}
+              onCommitCell={() => commitEditingCell()}
+              onCancelCell={cancelEditingCell}
+            />
           </div>
 
           <footer className="flex items-center justify-end gap-2 border-t border-[color:var(--color-border-soft)] px-5 py-4">
