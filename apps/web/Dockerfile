@@ -1,16 +1,16 @@
-﻿FROM node:20-alpine AS base
+FROM node:20-alpine AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS deps
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 # @tv/siku es dependencia workspace de apps/web (SIKU_SPEC.md §2.4/§2.1). Sin copiar su
 # package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
 # resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
 # cualquier otro packages/* nuevo del que apps/web pase a depender.
 COPY packages/siku/package.json packages/siku/package.json
-RUN npm install --ignore-scripts
+RUN npm ci --ignore-scripts
 
 FROM base AS builder
 ARG NODE_ENV=production
