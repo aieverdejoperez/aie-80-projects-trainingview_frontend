@@ -23,6 +23,17 @@ export function useSportColorResolver() {
   );
 }
 
+export function useSportGlyphResolver() {
+  const q = useSportsQuery();
+  return useCallback(
+    (sportId: string) => {
+      const sport = (q.data ?? []).find((s) => s.code === sportId || s.id === sportId);
+      return sportGlyphForCode(sport?.code) ?? 'running';
+    },
+    [q.data],
+  );
+}
+
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
 export function TssLabel({ tss }: { tss?: number }) {

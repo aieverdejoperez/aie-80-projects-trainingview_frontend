@@ -1279,7 +1279,10 @@ export type GoalType =
   | 'personal_record'
   | 'event_completion';
 
-export type GoalStatus = 'active' | 'paused' | 'completed' | 'abandoned';
+// 'finished', no 'completed': el contrato real (GoalSchema, performance.contract.ts) usa
+// 'active'|'paused'|'finished'|'abandoned'. Este mock local se había desviado del vocabulario
+// de su propio contrato — lo detectó el merge del 13-08-2026, gana beta aquí.
+export type GoalStatus = 'active' | 'paused' | 'finished' | 'abandoned';
 
 export interface Goal {
   id: string;
