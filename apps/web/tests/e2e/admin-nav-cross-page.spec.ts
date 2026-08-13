@@ -119,13 +119,7 @@ const ADMIN_ROUTES: AdminRoute[] = [
     pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]',
     crumb: 'C15',
   },
-  {
-    id: 'kb',
-    route: '/admin/kb',
-    navItem: 'CMP-R025-NAV-Item-kb',
-    pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]',
-    crumb: 'C16',
-  },
+
   {
     id: 'tickets',
     route: '/admin/tickets',
@@ -139,13 +133,6 @@ const ADMIN_ROUTES: AdminRoute[] = [
     navItem: 'CMP-R025-NAV-Item-events',
     pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]',
     crumb: 'C18',
-  },
-  {
-    id: 'tokens-mkt',
-    route: '/admin/tokens',
-    navItem: 'CMP-R025-NAV-Item-tokens-mkt',
-    pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]',
-    crumb: 'C19',
   },
 ];
 
@@ -170,12 +157,12 @@ test.describe('R025 · EJ-16 Cross-page navigation', () => {
     await loginAdmin(page);
   });
 
-  test('sidebar tiene 19 nav items visibles tras login', async ({ page }) => {
+  test('sidebar tiene 17 nav items visibles tras login', async ({ page }) => {
     const items = page.locator('[data-component-id^="CMP-R025-NAV-Item-"]');
-    await expect(items).toHaveCount(19);
+    await expect(items).toHaveCount(17);
   });
 
-  test('nav directo via URL · 19 páginas renderizan su marker', async ({ page }) => {
+  test('nav directo via URL · 17 páginas renderizan su marker', async ({ page }) => {
     for (const r of ADMIN_ROUTES) {
       await page.goto(r.route);
       await page.locator(r.pageMarker).first().waitFor({ timeout: 8000 });

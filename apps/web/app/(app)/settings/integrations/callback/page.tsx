@@ -1,11 +1,11 @@
 'use client';
 
+import { useLinkIntegrationMutation } from '@/features/account/api/queries/use-integrations';
+import { INTEGRATIONS_QUERY_KEY } from '@/features/account/api/queries/use-integrations';
+import { AutoSkeleton, Button, Card, CardBody, Text } from '@/shared/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useLinkIntegrationMutation } from '@/features/account/api/queries/use-integrations';
-import { AutoSkeleton, Card, CardBody, Text, Button } from '@/shared/ui';
-import { useQueryClient } from '@tanstack/react-query';
-import { INTEGRATIONS_QUERY_KEY } from '@/features/account/api/queries/use-integrations';
 
 export default function IntegrationsCallbackPage() {
   const searchParams = useSearchParams();
@@ -18,16 +18,16 @@ export default function IntegrationsCallbackPage() {
   const code = searchParams.get('code');
   const state = searchParams.get('state');
   const scope = searchParams.get('scope');
-  
+
   const link = useLinkIntegrationMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: INTEGRATIONS_QUERY_KEY });
       router.push('../'); // Go back to integrations list
     },
-    onError: (error: any) => {
-      const msg = error?.message || 'Error al conectar la integración';
+    onError: (error: Error | unknown) => {
+      const msg = (error as Error)?.message || 'Error al conectar la integración';
       setErrorMsg(msg);
-    }
+    },
   });
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function IntegrationsCallbackPage() {
       provider,
       code,
       state,
-      scope
+      scope,
     });
   }, [code, state, scope, searchParams, link]);
 
@@ -71,7 +71,11 @@ export default function IntegrationsCallbackPage() {
               <Text as="p" size="sm" tone="muted">
                 {errorMsg}
               </Text>
-              <Button eventId="settings.integrations.callback.back" onClick={() => router.push('../')} className="mt-4">
+              <Button
+                eventId="settings.integrations.callback.back"
+                onClick={() => router.push('../')}
+                className="mt-4"
+              >
                 Volver
               </Button>
             </>

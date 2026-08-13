@@ -107,12 +107,7 @@ const VISUAL_ROUTES: AdminVisualRoute[] = [
     pageMarker: '[data-component-id="CMP-R025.C15-Metrics"]',
     settleMs: 300,
   },
-  {
-    id: 'C16-kb',
-    route: '/admin/kb',
-    pageMarker: '[data-component-id="CMP-R025.C16-Metrics"]',
-    settleMs: 300,
-  },
+
   {
     id: 'C17-tickets',
     route: '/admin/tickets',
@@ -123,12 +118,6 @@ const VISUAL_ROUTES: AdminVisualRoute[] = [
     id: 'C18-events',
     route: '/admin/events',
     pageMarker: '[data-component-id="CMP-R025.C18-Metrics"]',
-    settleMs: 300,
-  },
-  {
-    id: 'C19-tokens-mkt',
-    route: '/admin/tokens',
-    pageMarker: '[data-component-id="CMP-R025.C19-Tabs"]',
     settleMs: 300,
   },
 ];
@@ -148,7 +137,7 @@ async function loginAdmin(page: Page) {
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
-test.describe('R025 · EJ-16 Visual regression · 19 admin pages', () => {
+test.describe('R025 · EJ-16 Visual regression · 17 admin pages', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();
     await loginAdmin(page);

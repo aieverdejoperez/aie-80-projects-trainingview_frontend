@@ -143,7 +143,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 			},
 			{
 				id: "coupons",
-				label: "Cupones",
+				label: "Licencias",
 				route: ADMIN_ROUTES.coupons(),
 				icon: "star",
 				requires: "coupons.read",
@@ -155,13 +155,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: "profile",
 				requires: "kyc.read",
 			},
-			{
-				id: "kb",
-				label: "Base de conocimiento",
-				route: ADMIN_ROUTES.kb(),
-				icon: "bookopen",
-				requires: "kb.read",
-			},
+
 			/*
 			{
 				id: "tickets",
@@ -178,13 +172,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				requires: "events.read",
 			},
 			*/
-			{
-				id: "tokens-mkt",
-				label: "Tokens y mercado",
-				route: ADMIN_ROUTES.tokens(),
-				icon: "store",
-				requires: "tokens.read",
-			},
+
 		],
 	},
 ];

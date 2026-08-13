@@ -101,7 +101,7 @@ export default function AdminCouponsPage() {
 			action: next ? "admin.coupons.activate" : "admin.coupons.pause",
 			entity: { type: "coupon", id: coupon.id },
 			severity: "INFO",
-			reason: `Cupón ${coupon.code} ${next ? "reactivado" : "pausado"}`,
+			reason: `Licencia ${coupon.code} ${next ? "reactivada" : "pausada"}`,
 		});
 		void reload();
 	}
@@ -129,7 +129,7 @@ export default function AdminCouponsPage() {
 			action: "admin.coupons.create",
 			entity: { type: "coupon", id: form.code.toUpperCase() },
 			severity: "INFO",
-			reason: `Cupón ${form.code.toUpperCase()} creado · ${DISCOUNT_TYPE_LABEL[form.discountType]} ${form.discountValue}`,
+			reason: `Licencia ${form.code.toUpperCase()} creada · ${DISCOUNT_TYPE_LABEL[form.discountType]} ${form.discountValue}`,
 		});
 		setShowCreate(false);
 		void reload();
@@ -151,8 +151,8 @@ export default function AdminCouponsPage() {
 					className="grid grid-cols-2 gap-3 sm:grid-cols-4"
 					data-component-id="CMP-coupons-Metrics"
 				>
-					<Metric label="Cupones activos" value={`${metrics.activeCodes}`} />
-					<Metric label="Total cupones" value={`${metrics.totalCodes}`} />
+					<Metric label="Licencias activas" value={`${metrics.activeCodes}`} />
+					<Metric label="Total licencias" value={`${metrics.totalCodes}`} />
 					<Metric
 						label="Redenciones"
 						value={metrics.totalRedemptions.toLocaleString("es-ES")}
@@ -192,7 +192,7 @@ export default function AdminCouponsPage() {
 						className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
 						data-component-id="CMP-coupons-NewCodeBtn"
 					>
-						+ Nuevo cupón
+						+ Nueva licencia
 					</button>
 				</div>
 
@@ -377,7 +377,7 @@ function CreateCouponModal({
 		>
 			<div className="flex w-full max-w-lg flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-lg)]">
 				<h3 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.015em] text-[color:var(--color-text-strong)]">
-					Nuevo cupón
+					Nueva licencia
 				</h3>
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Field label="Código (mín. 3 · uppercase)">
@@ -484,7 +484,7 @@ function CreateCouponModal({
 						className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
 						data-component-id="CMP-coupons-SubmitCreateBtn"
 					>
-						{submitting ? "Creando…" : "Crear cupón"}
+						{submitting ? "Creando…" : "Crear licencia"}
 					</button>
 				</div>
 			</div>
