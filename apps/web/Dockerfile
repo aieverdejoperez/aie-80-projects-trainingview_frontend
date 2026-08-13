@@ -5,6 +5,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
+COPY apps/web/scripts apps/web/scripts
 # @tv/siku es dependencia workspace de apps/web (SIKU_SPEC.md §2.4/§2.1). Sin copiar su
 # package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
 # resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
