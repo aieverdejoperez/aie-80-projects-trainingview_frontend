@@ -115,6 +115,8 @@ export function DayDetail({
               ))
             )}
           </div>
+          {/* LEYENDA de estados de sesión */}
+          <SessionLegend />
         </div>
 
         {/* KPIs del día. Eran seis celdas sueltas colgando de un `border-t` en tres
@@ -236,9 +238,6 @@ export function DayDetail({
           }))}
         />
       </div>
-
-      {/* LEYENDA de estados de sesión */}
-      <SessionLegend />
     </>
   );
 }
