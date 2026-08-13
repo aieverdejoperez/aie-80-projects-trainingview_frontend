@@ -11,7 +11,7 @@ COPY apps/web/scripts apps/web/scripts
 # resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
 # cualquier otro packages/* nuevo del que apps/web pase a depender.
 COPY packages/siku/package.json packages/siku/package.json
-RUN npm ci
+RUN npm ci || npm install
 RUN npm install --no-save lightningcss-linux-x64-musl@1.32.0 @tailwindcss/oxide-linux-x64-musl@4.2.4 || true
 
 FROM base AS builder
