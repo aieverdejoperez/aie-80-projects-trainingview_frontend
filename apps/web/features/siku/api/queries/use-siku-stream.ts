@@ -69,6 +69,15 @@ function friendlySikuErrorMessage(err: unknown): string {
     if (err.httpStatus === 429) {
       return 'Has enviado demasiados mensajes seguidos a SIKU. Espera un momento y vuelve a intentarlo.';
     }
+    if (err.sseCode === 'PROVIDER_RATE_LIMIT') {
+      return 'El proveedor de IA está temporalmente saturado. Espera unos segundos y vuelve a intentarlo.';
+    }
+    if (err.sseCode === 'PROVIDER_OVERLOADED') {
+      return 'El proveedor de IA está sobrecargado. Inténtalo de nuevo en unos minutos.';
+    }
+    if (err.sseCode === 'INTERNAL') {
+      return 'SIKU ha tenido un error interno. Inténtalo de nuevo en unos minutos.';
+    }
     if (err.sseCode === 'MAX_TOOL_ROUNDTRIPS') {
       return 'SIKU no ha podido completar la respuesta. Prueba a reformular tu petición.';
     }
