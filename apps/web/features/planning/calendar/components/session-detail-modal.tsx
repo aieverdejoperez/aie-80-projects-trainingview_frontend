@@ -1,9 +1,9 @@
 'use client';
 
 import {
+  Alert,
   Button,
   KpiStrip,
-  Skeleton,
   Spinner,
   SportGlyph,
   type SportGlyphName,
@@ -23,6 +23,7 @@ import { SessionDetailSikuTab } from './session-detail-tabs/session-detail-siku-
 import { SessionDetailSocialTab } from './session-detail-tabs/session-detail-social-tab';
 import { SessionDetailTrayectoTab } from './session-detail-tabs/session-detail-trayecto-tab';
 import { useSessionDetail } from './session-detail-ui-mock';
+import type { SessionDetailDto } from './session-detail-ui-types';
 
 type ActivityDetailTab =
   | 'resumen'
@@ -42,48 +43,30 @@ interface SessionDetailModalProps {
 
 export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailModalProps) {
   const [activeTab, setActiveTab] = useState<ActivityDetailTab>('resumen');
-  const { data: session, isLoading } = useSessionDetail(sessionId);
+  const { data: session, isLoading, isError } = useSessionDetail(sessionId);
   const resolveSport = useSportPresentationResolver();
 
   if (!open) return null;
 
-  if (isLoading || !session) {
-    return (
-      <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-          <Dialog.Content
-            className="fixed left-1/2 top-1/2 z-50 flex max-h-[94vh] h-[94vh] w-[min(1140px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)] outline-none p-6"
-            data-component-id="CMP-SessionDetailModal-Loading"
-          >
-            <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-4">
-              <div className="flex items-center gap-3">
-                <Skeleton className="size-10 rounded-full" />
-                <div className="flex flex-col gap-2">
-                  <Skeleton className="h-6 w-48" />
-                  <Skeleton className="h-4 w-32" />
-                </div>
-              </div>
-              <Button
-                eventId="planning.calendar.session_detail.close"
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                className="flex size-8.5 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] p-0 shadow-2xs"
-              >
-                <X size={16} />
-              </Button>
-            </div>
-            <div className="flex flex-1 items-center justify-center">
-              <Spinner size="lg" />
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    );
-  }
+  const fallbackSession: SessionDetailDto = {
+    sessionId: sessionId || '',
+    title: 'Sesión de entrenamiento',
+    category: 'General',
+    sport: 'cycling',
+    dateFormatted: '',
+    scheduledAtUtc: '',
+    durationMinutes: 0,
+    durationFormatted: '0m',
+    intensityLevel: 0,
+    intensityLabel: '',
+    status: 'scheduled',
+    description: null,
+    zones: [],
+    metrics: {},
+  };
 
-  const sportPresentation = resolveSport(session?.sport);
+  const currentSession = session || fallbackSession;
+  const sportPresentation = resolveSport(currentSession.sport);
   const sportName: SportGlyphName = (sportPresentation.sport || 'cycling') as SportGlyphName;
   const sportColor = sportPresentation.sportColor || 'var(--color-text-strong)';
 
@@ -94,34 +77,42 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
         return [
           {
             label: 'DISTANCIA',
-            val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '12,5 km',
+            val: currentSession.metrics?.distanceKm
+              ? `${currentSession.metrics.distanceKm} km`
+              : '12,5 km',
           },
-          { label: 'TIEMPO', val: session?.durationFormatted || '52:40' },
+          { label: 'TIEMPO', val: currentSession.durationFormatted || '52:40' },
           { label: 'RITMO MEDIO', val: '4:12 min/km' },
           {
             label: 'DESNIVEL',
-            val: session?.metrics.elevationGainM ? `${session.metrics.elevationGainM} m` : '185 m',
+            val: currentSession.metrics?.elevationGainM
+              ? `${currentSession.metrics.elevationGainM} m`
+              : '185 m',
           },
           {
             label: 'FC MEDIA',
-            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '158 ppm',
+            val: currentSession.metrics?.avgHrBpm
+              ? `${currentSession.metrics.avgHrBpm} ppm`
+              : '158 ppm',
           },
         ];
       case 'swimming':
         return [
           { label: 'DISTANCIA', val: '2.500 m' },
-          { label: 'TIEMPO', val: session?.durationFormatted || '45:00' },
+          { label: 'TIEMPO', val: currentSession.durationFormatted || '45:00' },
           { label: 'RITMO MEDIO', val: '1:24 /100m' },
           { label: 'SWOLF', val: '32' },
           {
             label: 'FC MEDIA',
-            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '142 ppm',
+            val: currentSession.metrics?.avgHrBpm
+              ? `${currentSession.metrics.avgHrBpm} ppm`
+              : '142 ppm',
           },
         ];
       case 'strength':
         return [
           { label: 'EJERCICIOS', val: '8' },
-          { label: 'TIEMPO', val: session?.durationFormatted || '1h 15m' },
+          { label: 'TIEMPO', val: currentSession.durationFormatted || '1h 15m' },
           { label: 'SERIES TOTALES', val: '24' },
           { label: 'VOLUMEN TOTAL', val: '4.250 kg' },
           { label: 'RPE MEDIO', val: '8 / 10' },
@@ -130,20 +121,28 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
         return [
           {
             label: 'DISTANCIA',
-            val: session?.metrics.distanceKm ? `${session.metrics.distanceKm} km` : '67,97 km',
+            val: currentSession.metrics?.distanceKm
+              ? `${currentSession.metrics.distanceKm} km`
+              : '67,97 km',
           },
-          { label: 'TIEMPO', val: session?.durationFormatted || '2:40:13' },
+          { label: 'TIEMPO', val: currentSession.durationFormatted || '2:40:13' },
           {
             label: 'VEL. MEDIA',
-            val: session?.metrics.avgSpeedKmh ? `${session.metrics.avgSpeedKmh} km/h` : '25,5 km/h',
+            val: currentSession.metrics?.avgSpeedKmh
+              ? `${currentSession.metrics.avgSpeedKmh} km/h`
+              : '25,5 km/h',
           },
           {
             label: 'POTENCIA',
-            val: session?.metrics.avgPowerWatts ? `${session.metrics.avgPowerWatts} W` : '167 W',
+            val: currentSession.metrics?.avgPowerWatts
+              ? `${currentSession.metrics.avgPowerWatts} W`
+              : '167 W',
           },
           {
             label: 'FC MEDIA',
-            val: session?.metrics.avgHrBpm ? `${session.metrics.avgHrBpm} ppm` : '148 ppm',
+            val: currentSession.metrics?.avgHrBpm
+              ? `${currentSession.metrics.avgHrBpm} ppm`
+              : '148 ppm',
           },
         ];
     }
@@ -173,7 +172,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <Dialog.Title className="text-lg sm:text-xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-tight">
-                    {session?.title || 'Palma de Mallorca Cycling'}
+                    {currentSession.title || 'Palma de Mallorca Cycling'}
                   </Dialog.Title>
                   <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
                     <span className="flex size-5 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-3xs font-black text-[color:var(--color-surface-inverse)] shrink-0">
@@ -183,7 +182,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
                       Martí Verdejo Amengual
                     </span>
                     <span>·</span>
-                    <span>{session?.dateFormatted || 'Sáb 26 Oct 2024 · 08:44'}</span>
+                    <span>{currentSession.dateFormatted || 'Sáb 26 Oct 2024 · 08:44'}</span>
                   </div>
                 </div>
               </div>
@@ -220,13 +219,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               </div>
             </div>
 
-            {/* Row 2: pestañas del detalle.
-                Eran ocho cápsulas de borde con la ACTIVA pintada de lima. El lima es la
-                marca y significa acción pendiente; una pestaña ya elegida no es una acción,
-                es dónde estás — y en esta pantalla el color SÍ es dato (el deporte, las
-                zonas de la gráfica), así que la cápsula lima competía con él por la misma
-                mirada. Además cada cápsula arrastraba su icono: ocho glifos que no dicen
-                nada que el rótulo no diga, en la única fila que ya se desliza. */}
+            {/* Row 2: pestañas del detalle */}
             <TabBar
               id="session-detail"
               ariaLabel="Secciones de la actividad"
@@ -245,10 +238,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               ]}
             />
 
-            {/* Row 3: las cinco métricas de la actividad. Iban en un `flex justify-between`
-                colgando de un `border-t`, repartidas a ojo: con «2:40:13» al lado de «8» las
-                cinco columnas quedaban de anchos distintos y los rótulos no se alineaban
-                entre sí. La banda las mide igual y se desliza cuando no caben. */}
+            {/* Row 3: métricas */}
             <KpiStrip
               ariaLabel="Métricas de la actividad"
               items={currentMetrics.map((m) => ({
@@ -259,14 +249,26 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             />
           </div>
 
-          {/* SCROLLABLE TAB CONTENT BODY (Compact top padding) */}
+          {/* SCROLLABLE TAB CONTENT BODY */}
           <div
             {...tabPanelProps('session-detail', activeTab)}
-            className="flex-1 overflow-y-auto p-4 pt-3.5 lg:p-6 lg:pt-4"
+            className="flex-1 overflow-y-auto p-4 pt-3.5 lg:p-6 lg:pt-4 flex flex-col gap-4"
           >
+            {isLoading && (
+              <div className="flex items-center justify-center py-4 gap-2 text-xs font-semibold text-[color:var(--color-text-muted)]">
+                <Spinner size="sm" />
+                <span>Cargando datos de la sesión…</span>
+              </div>
+            )}
+            {isError && (
+              <Alert tone="warn">
+                No se pudieron obtener todos los datos de esta sesión desde el servidor. Mostrando
+                la información disponible.
+              </Alert>
+            )}
             {activeTab === 'resumen' && (
               <SessionDetailResumenTab
-                session={session}
+                session={currentSession}
                 sportName={sportName}
                 sportColor={sportColor}
               />
@@ -275,7 +277,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
               <SessionDetailSikuTab
                 sportName={sportName}
                 sportColor={sportColor}
-                sessionId={session.sessionId}
+                sessionId={currentSession.sessionId}
               />
             )}
             {activeTab === 'sesiones' && (
@@ -284,7 +286,7 @@ export function SessionDetailModal({ open, onClose, sessionId }: SessionDetailMo
             {activeTab === 'social' && <SessionDetailSocialTab />}
             {activeTab === 'trayecto' && <SessionDetailTrayectoTab sportColor={sportColor} />}
             {activeTab === 'grafica' && (
-              <SessionDetailGraficaTab session={session} sportColor={sportColor} />
+              <SessionDetailGraficaTab session={currentSession} sportColor={sportColor} />
             )}
             {activeTab === 'performance' && <SessionDetailPerformanceTab />}
             {activeTab === 'material' && <SessionDetailMaterialTab />}
