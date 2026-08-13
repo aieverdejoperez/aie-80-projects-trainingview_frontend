@@ -25,7 +25,7 @@ import { renderWithProviders, screen } from '@/tests/shared/render';
 const replace = vi.fn();
 const push = vi.fn();
 let currentSlug = 'temporada-2026-2db800';
-const currentPathname = '/es/season/temporada-2026-2db800/calendar/week';
+const currentPathname = '/es/season/temporada-2026-2db800/programming/week';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -111,7 +111,7 @@ describe('SeasonSlugLayout — no puede entrar en bucle de redirects', () => {
     // Antes del fix: una llamada por render (6), y a `ya-no-existe`.
     expect(replace).toHaveBeenCalledTimes(1);
     const href = replace.mock.calls[0]?.[0] as string;
-    expect(href).toBe('/es/season/temporada-a-1a2b3c/calendar/week');
+    expect(href).toBe('/es/season/temporada-a-1a2b3c/programming/week');
   });
 
   it('lista aún no hidratada: espera, no redirige a ciegas', () => {

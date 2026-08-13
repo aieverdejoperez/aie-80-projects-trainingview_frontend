@@ -40,9 +40,9 @@
     "app.training.activities.byId": "/training/activities/[activityId]",
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
-    "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
-    "app.season.bySeason.calendar.week": "/season/[seasonSlug]/calendar/week",
-    "app.season.bySeason.calendar.month": "/season/[seasonSlug]/calendar/month",
+    "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
+    "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
+    "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
@@ -56,7 +56,7 @@
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
     "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
     "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
-    "app.season.calendar": "/season/calendar",
+    "app.season.programming": "/season/programming",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
     "app.season.sessions.editor": "/season/sessions/editor",
@@ -366,8 +366,8 @@
       "kind": "app-screen"
     },
     {
-      "key": "app.season.bySeason.calendar",
-      "path": "/season/[seasonSlug]/calendar",
+      "key": "app.season.bySeason.programming",
+      "path": "/season/[seasonSlug]/programming",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/calendar",
@@ -376,13 +376,13 @@
       "figmaFrame": "PAGE-R011.C001-calendar"
     },
     {
-      "key": "app.season.bySeason.calendar.week",
-      "path": "/season/[seasonSlug]/calendar/week",
+      "key": "app.season.bySeason.programming.week",
+      "path": "/season/[seasonSlug]/programming/week",
       "kind": "app-screen"
     },
     {
-      "key": "app.season.bySeason.calendar.month",
-      "path": "/season/[seasonSlug]/calendar/month",
+      "key": "app.season.bySeason.programming.month",
+      "path": "/season/[seasonSlug]/programming/month",
       "kind": "app-screen"
     },
     {
@@ -481,8 +481,8 @@
       }
     },
     {
-      "key": "app.season.calendar",
-      "path": "/season/calendar",
+      "key": "app.season.programming",
+      "path": "/season/programming",
       "kind": "static"
     },
     {
