@@ -1,1161 +1,1175 @@
 {
-	"generated": "AUTO — do not edit. Source: lib/routes/config.ts",
-	"schemaVersion": 1,
-	"locales": ["es", "en", "ca", "fr", "de", "it", "pt"],
-	"defaultLocale": "es",
-	"localePrefix": "always",
-	"paths": {
-		"auth.login": "/auth/login",
-		"auth.login.twoFa": "/auth/login/2fa",
-		"auth.login.twoFa.recovery": "/auth/login/2fa/recovery",
-		"auth.login.sso": "/auth/login/sso",
-		"auth.login.magicLink": "/auth/login/magic-link",
-		"auth.login.magicLink.verify": "/auth/login/magic-link/verify",
-		"auth.signUp": "/auth/sign-up",
-		"auth.signUp.verify": "/auth/sign-up/verify",
-		"auth.signUp.welcome": "/auth/sign-up/welcome",
-		"auth.signUp.sso": "/auth/sign-up/sso",
-		"auth.recovery": "/auth/recovery",
-		"app.home": "/home",
-		"app.feed": "/feed",
-		"app.messages": "/messages",
-		"app.relationships": "/relationships",
-		"app.invitations": "/invitations",
-		"app.library": "/library",
-		"app.training": "/training",
-		"app.training.explore": "/training/explore",
-		"app.training.seasons": "/training/seasons",
-		"app.training.seasons.byId": "/training/seasons/[seasonId]",
-		"app.training.planifications": "/training/planifications",
-		"app.training.planifications.byId": "/training/planifications/[planificationId]",
-		"app.training.activities": "/training/activities",
-		"app.training.activities.byId": "/training/activities/[activityId]",
-		"app.season": "/season",
-		"app.season.bySeason": "/season/[seasonSlug]",
-		"app.season.bySeason.programming": "/season/[seasonSlug]/programming",
-		"app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
-		"app.season.bySeason.calendar.programming": "/season/[seasonSlug]/calendar/programming",
-		"app.season.bySeason.calendar.week": "/season/[seasonSlug]/calendar/week",
-		"app.season.bySeason.calendar.month": "/season/[seasonSlug]/calendar/month",
-		"app.season.bySeason.activities": "/season/[seasonSlug]/activities",
-		"app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
-		"app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
-		"app.season.bySeason.sessions.create": "/season/[seasonSlug]/sessions/create",
-		"app.season.bySeason.sessions.create.assistant": "/season/[seasonSlug]/sessions/create/assistant",
-		"app.season.bySeason.privacy": "/season/[seasonSlug]/privacy",
-		"app.season.bySeason.library": "/season/[seasonSlug]/library",
-		"app.season.bySeason.plan": "/season/[seasonSlug]/plan",
-		"app.season.bySeason.plan.byId": "/season/[seasonSlug]/plan/[planId]",
-		"app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
-		"app.season.bySeason.performance": "/season/[seasonSlug]/performance",
-		"app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
-		"app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
-		"app.season.programming": "/season/programming",
-		"app.season.calendar": "/season/calendar",
-		"app.season.activities": "/season/activities",
-		"app.season.sessions": "/season/sessions",
-		"app.season.sessions.editor": "/season/sessions/editor",
-		"app.season.library": "/season/library",
-		"app.season.plan": "/season/plan",
-		"app.season.seasons": "/season/seasons",
-		"app.season.performance": "/season/performance",
-		"app.season.myTeam": "/season/my-team",
-		"app.season.myCoaches": "/season/my-coaches",
-		"app.settings": "/settings",
-		"app.settings.profile": "/settings/profile",
-		"app.settings.security": "/settings/security",
-		"app.settings.notifications": "/settings/notifications",
-		"app.settings.integrations": "/settings/integrations",
-		"app.settings.preferences": "/settings/preferences",
-		"app.settings.privacy": "/settings/privacy",
-		"app.settings.subscription": "/settings/subscription",
-		"app.marketplace": "/marketplace",
-		"app.marketplace.centers": "/marketplace/centers",
-		"app.marketplace.activities": "/marketplace/activities",
-		"app.marketplace.events": "/marketplace/events",
-		"app.marketplace.purchases": "/marketplace/purchases",
-		"app.athletes": "/athletes",
-		"app.athletes.groups": "/athletes/groups",
-		"app.athletes.groups.byGroup": "/athletes/groups/[groupId]",
-		"app.athletes.requests": "/athletes/requests",
-		"app.athletes.performance": "/athletes/performance",
-		"app.publicProfile": "/u",
-		"app.monitoring": "/monitoring",
-		"app.monitoring.devices": "/monitoring/devices",
-		"app.monitoring.indoor": "/monitoring/indoor",
-		"app.monitoring.outdoor": "/monitoring/outdoor",
-		"app.monitoring.streaming": "/monitoring/streaming",
-		"app.monitoring.test": "/monitoring/test",
-		"app.business": "/business",
-		"app.business.dashboard": "/business/dashboard",
-		"app.business.clients": "/business/clients",
-		"app.business.clients.byClient": "/business/clients/[clientId]",
-		"app.business.billing": "/business/billing",
-		"app.business.marketing": "/business/marketing",
-		"app.business.reports": "/business/reports",
-		"app.business.services": "/business/services",
-		"app.socialTraining": "/social-training",
-		"app.socialTraining.events": "/social-training/events",
-		"app.socialTraining.gamification": "/social-training/gamification",
-		"app.socialTraining.groups": "/social-training/groups",
-		"app.socialTraining.challenges": "/social-training/challenges",
-		"app.socialTraining.routes": "/social-training/routes",
-		"app.trainLink": "/train-link",
-		"app.trainLink.config": "/train-link/config",
-		"app.trainLink.contracts": "/train-link/contracts",
-		"app.trainLink.network": "/train-link/network",
-		"app.trainLink.payments": "/train-link/payments",
-		"app.trainLink.proposals": "/train-link/proposals",
-		"app.trainLink.reviews": "/train-link/reviews",
-		"landing.home": "/",
-		"landing.pricing": "/pricing",
-		"landing.features": "/features",
-		"landing.faq": "/faq",
-		"landing.company": "/company",
-		"landing.contact": "/contact",
-		"landing.support": "/support",
-		"landing.blog": "/blog",
-		"landing.cases": "/cases",
-		"landing.press": "/press",
-		"landing.careers": "/careers",
-		"landing.monitoringLanding": "/monitoring",
-		"landing.siku": "/siku",
-		"landing.invite": "/invite",
-		"landing.invite.byToken": "/invite/[token]",
-		"landing.legal": "/legal",
-		"landing.legal.terms": "/legal/terms",
-		"landing.legal.privacy": "/legal/privacy",
-		"landing.legal.cookies": "/legal/cookies",
-		"landing.legal.notice": "/legal/notice",
-		"onboarding.welcome": "/onboarding/welcome",
-		"onboarding.sports": "/onboarding/sports",
-		"onboarding.level": "/onboarding/level",
-		"onboarding.goals": "/onboarding/goals",
-		"onboarding.profile": "/onboarding/profile",
-		"onboarding.preferences": "/onboarding/preferences",
-		"onboarding.pro": "/onboarding/pro",
-		"onboarding.pro.details": "/onboarding/pro/details",
-		"onboarding.pro.expertise": "/onboarding/pro/expertise",
-		"onboarding.pro.verifyIdentity": "/onboarding/pro/verify-identity",
-		"onboarding.pro.verifyProcessing": "/onboarding/pro/verify-processing",
-		"onboarding.pro.verified": "/onboarding/pro/verified",
-		"onboarding.pro.services": "/onboarding/pro/services",
-		"onboarding.pro.sessionTour": "/onboarding/pro/session-tour",
-		"onboarding.pro.inviteAthlete": "/onboarding/pro/invite-athlete",
-		"onboarding.business": "/onboarding/business"
-	},
-	"pages": [
-		{
-			"key": "auth.login",
-			"path": "/auth/login",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "login"
-			},
-			"figmaFrame": "PAGE-R002.C001-login-default"
-		},
-		{
-			"key": "auth.login.twoFa",
-			"path": "/auth/login/2fa",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "two-fa"
-			},
-			"figmaFrame": "PAGE-R002.C002-login-2fa"
-		},
-		{
-			"key": "auth.login.twoFa.recovery",
-			"path": "/auth/login/2fa/recovery",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "two-fa-recovery"
-			},
-			"figmaFrame": "PAGE-R002.C003-login-2fa-recovery"
-		},
-		{
-			"key": "auth.login.sso",
-			"path": "/auth/login/sso",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "sso-callback"
-			},
-			"figmaFrame": "PAGE-R002.C010-login-sso"
-		},
-		{
-			"key": "auth.login.magicLink",
-			"path": "/auth/login/magic-link",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "magic-link"
-			},
-			"figmaFrame": "PAGE-R002.C004-login-magic-link"
-		},
-		{
-			"key": "auth.login.magicLink.verify",
-			"path": "/auth/login/magic-link/verify",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "magic-link-verify"
-			},
-			"figmaFrame": "PAGE-R002.C004-login-magic-link-verify"
-		},
-		{
-			"key": "auth.signUp",
-			"path": "/auth/sign-up",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "register"
-			},
-			"figmaFrame": "PAGE-R002.C006-register-account"
-		},
-		{
-			"key": "auth.signUp.verify",
-			"path": "/auth/sign-up/verify",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "register-verify"
-			},
-			"figmaFrame": "PAGE-R002.C007-register-verify"
-		},
-		{
-			"key": "auth.signUp.welcome",
-			"path": "/auth/sign-up/welcome",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "register-welcome"
-			},
-			"figmaFrame": "PAGE-R002.C008-register-welcome"
-		},
-		{
-			"key": "auth.signUp.sso",
-			"path": "/auth/sign-up/sso",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "register-sso"
-			},
-			"figmaFrame": "PAGE-R002.C009-register-sso"
-		},
-		{
-			"key": "auth.recovery",
-			"path": "/auth/recovery",
-			"kind": "auth-screen",
-			"slice": {
-				"feature": "auth",
-				"screen": "recovery-request"
-			},
-			"figmaFrame": "PAGE-R01.C16-recovery-request"
-		},
-		{
-			"key": "app.home",
-			"path": "/home",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "home",
-				"screen": "home"
-			},
-			"figmaFrame": "PAGE-R007.C001-home-default"
-		},
-		{
-			"key": "app.feed",
-			"path": "/feed",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "feed",
-				"screen": "feed"
-			}
-		},
-		{
-			"key": "app.messages",
-			"path": "/messages",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "messaging",
-				"screen": "messaging"
-			}
-		},
-		{
-			"key": "app.relationships",
-			"path": "/relationships",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.invitations",
-			"path": "/invitations",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "invitations",
-				"screen": "invitations-inbox"
-			}
-		},
-		{
-			"key": "app.library",
-			"path": "/library",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/library",
-				"screen": "library"
-			}
-		},
-		{
-			"key": "app.training",
-			"path": "/training",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.explore",
-			"path": "/training/explore",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/explorer",
-				"screen": "training-explorer"
-			}
-		},
-		{
-			"key": "app.training.seasons",
-			"path": "/training/seasons",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.seasons.byId",
-			"path": "/training/seasons/[seasonId]",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.planifications",
-			"path": "/training/planifications",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.planifications.byId",
-			"path": "/training/planifications/[planificationId]",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.activities",
-			"path": "/training/activities",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.training.activities.byId",
-			"path": "/training/activities/[activityId]",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season",
-			"path": "/season",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason",
-			"path": "/season/[seasonSlug]",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.programming",
-			"path": "/season/[seasonSlug]/programming",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.calendar",
-			"path": "/season/[seasonSlug]/calendar",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/calendar",
-				"screen": "calendar"
-			},
-			"figmaFrame": "PAGE-R011.C001-calendar"
-		},
-		{
-			"key": "app.season.bySeason.calendar.programming",
-			"path": "/season/[seasonSlug]/calendar/programming",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.calendar.week",
-			"path": "/season/[seasonSlug]/calendar/week",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.calendar.month",
-			"path": "/season/[seasonSlug]/calendar/month",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.activities",
-			"path": "/season/[seasonSlug]/activities",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/activities",
-				"screen": "activities-catalog"
-			},
-			"figmaFrame": "PAGE-R011.C002-activities"
-		},
-		{
-			"key": "app.season.bySeason.sessions",
-			"path": "/season/[seasonSlug]/sessions",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.sessions.editor",
-			"path": "/season/[seasonSlug]/sessions/editor",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/sessions",
-				"screen": "session-editor"
-			}
-		},
-		{
-			"key": "app.season.bySeason.sessions.create",
-			"path": "/season/[seasonSlug]/sessions/create",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.bySeason.sessions.create.assistant",
-			"path": "/season/[seasonSlug]/sessions/create/assistant",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/sessions",
-				"screen": "session-assistant"
-			}
-		},
-		{
-			"key": "app.season.bySeason.privacy",
-			"path": "/season/[seasonSlug]/privacy",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.season.bySeason.library",
-			"path": "/season/[seasonSlug]/library",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.bySeason.plan",
-			"path": "/season/[seasonSlug]/plan",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.bySeason.plan.byId",
-			"path": "/season/[seasonSlug]/plan/[planId]",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/seasons",
-				"screen": "seasons"
-			},
-			"figmaFrame": "PAGE-R013.C001-seasons"
-		},
-		{
-			"key": "app.season.bySeason.seasons",
-			"path": "/season/[seasonSlug]/seasons",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.bySeason.performance",
-			"path": "/season/[seasonSlug]/performance",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "performance",
-				"screen": "performance"
-			}
-		},
-		{
-			"key": "app.season.bySeason.myTeam",
-			"path": "/season/[seasonSlug]/my-team",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/my-team",
-				"screen": "my-team"
-			}
-		},
-		{
-			"key": "app.season.bySeason.myCoaches",
-			"path": "/season/[seasonSlug]/my-coaches",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "planning/my-coaches",
-				"screen": "my-coaches"
-			}
-		},
-		{
-			"key": "app.season.programming",
-			"path": "/season/programming",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.calendar",
-			"path": "/season/calendar",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.activities",
-			"path": "/season/activities",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.sessions",
-			"path": "/season/sessions",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.sessions.editor",
-			"path": "/season/sessions/editor",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.library",
-			"path": "/season/library",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.plan",
-			"path": "/season/plan",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.seasons",
-			"path": "/season/seasons",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.performance",
-			"path": "/season/performance",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.myTeam",
-			"path": "/season/my-team",
-			"kind": "static"
-		},
-		{
-			"key": "app.season.myCoaches",
-			"path": "/season/my-coaches",
-			"kind": "static"
-		},
-		{
-			"key": "app.settings",
-			"path": "/settings",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.settings.profile",
-			"path": "/settings/profile",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "profile"
-			}
-		},
-		{
-			"key": "app.settings.security",
-			"path": "/settings/security",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "security"
-			}
-		},
-		{
-			"key": "app.settings.notifications",
-			"path": "/settings/notifications",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "notifications"
-			}
-		},
-		{
-			"key": "app.settings.integrations",
-			"path": "/settings/integrations",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "integrations"
-			}
-		},
-		{
-			"key": "app.settings.preferences",
-			"path": "/settings/preferences",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "preferences"
-			}
-		},
-		{
-			"key": "app.settings.privacy",
-			"path": "/settings/privacy",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "privacy"
-			}
-		},
-		{
-			"key": "app.settings.subscription",
-			"path": "/settings/subscription",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "subscription"
-			}
-		},
-		{
-			"key": "app.marketplace",
-			"path": "/marketplace",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "marketplace",
-				"screen": "marketplace"
-			}
-		},
-		{
-			"key": "app.marketplace.centers",
-			"path": "/marketplace/centers"
-		},
-		{
-			"key": "app.marketplace.activities",
-			"path": "/marketplace/activities"
-		},
-		{
-			"key": "app.marketplace.events",
-			"path": "/marketplace/events"
-		},
-		{
-			"key": "app.marketplace.purchases",
-			"path": "/marketplace/purchases"
-		},
-		{
-			"key": "app.athletes",
-			"path": "/athletes",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "athletes",
-				"screen": "athletes"
-			}
-		},
-		{
-			"key": "app.athletes.groups",
-			"path": "/athletes/groups",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "athletes",
-				"screen": "athlete-groups"
-			}
-		},
-		{
-			"key": "app.athletes.groups.byGroup",
-			"path": "/athletes/groups/[groupId]",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "athletes",
-				"screen": "athlete-group-detail"
-			}
-		},
-		{
-			"key": "app.athletes.requests",
-			"path": "/athletes/requests",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "athletes",
-				"screen": "athlete-requests"
-			}
-		},
-		{
-			"key": "app.athletes.performance",
-			"path": "/athletes/performance"
-		},
-		{
-			"key": "app.publicProfile",
-			"path": "/u",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "account",
-				"screen": "public-profile"
-			},
-			"figmaFrame": "PAGE-R021-public-profile"
-		},
-		{
-			"key": "app.monitoring",
-			"path": "/monitoring",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.monitoring.devices",
-			"path": "/monitoring/devices",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "monitoring/devices",
-				"screen": "devices"
-			}
-		},
-		{
-			"key": "app.monitoring.indoor",
-			"path": "/monitoring/indoor",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "monitoring/indoor",
-				"screen": "indoor"
-			}
-		},
-		{
-			"key": "app.monitoring.outdoor",
-			"path": "/monitoring/outdoor",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "monitoring/outdoor",
-				"screen": "outdoor"
-			}
-		},
-		{
-			"key": "app.monitoring.streaming",
-			"path": "/monitoring/streaming",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "monitoring/streaming",
-				"screen": "streaming"
-			}
-		},
-		{
-			"key": "app.monitoring.test",
-			"path": "/monitoring/test",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "monitoring/test",
-				"screen": "test"
-			}
-		},
-		{
-			"key": "app.business",
-			"path": "/business",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.business.dashboard",
-			"path": "/business/dashboard",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/dashboard",
-				"screen": "dashboard"
-			}
-		},
-		{
-			"key": "app.business.clients",
-			"path": "/business/clients",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/clients",
-				"screen": "clients"
-			}
-		},
-		{
-			"key": "app.business.clients.byClient",
-			"path": "/business/clients/[clientId]",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/clients",
-				"screen": "client-detail"
-			}
-		},
-		{
-			"key": "app.business.billing",
-			"path": "/business/billing",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/billing",
-				"screen": "billing"
-			}
-		},
-		{
-			"key": "app.business.marketing",
-			"path": "/business/marketing",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/marketing",
-				"screen": "marketing"
-			}
-		},
-		{
-			"key": "app.business.reports",
-			"path": "/business/reports",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/reports",
-				"screen": "reports"
-			}
-		},
-		{
-			"key": "app.business.services",
-			"path": "/business/services",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "business/services",
-				"screen": "services"
-			}
-		},
-		{
-			"key": "app.socialTraining",
-			"path": "/social-training",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.socialTraining.events",
-			"path": "/social-training/events",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "social-training/events",
-				"screen": "events"
-			}
-		},
-		{
-			"key": "app.socialTraining.gamification",
-			"path": "/social-training/gamification",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "social-training/gamification",
-				"screen": "gamification"
-			}
-		},
-		{
-			"key": "app.socialTraining.groups",
-			"path": "/social-training/groups",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "social-training/groups",
-				"screen": "groups"
-			}
-		},
-		{
-			"key": "app.socialTraining.challenges",
-			"path": "/social-training/challenges",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "social-training/challenges",
-				"screen": "challenges"
-			}
-		},
-		{
-			"key": "app.socialTraining.routes",
-			"path": "/social-training/routes",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "social-training/routes",
-				"screen": "routes"
-			}
-		},
-		{
-			"key": "app.trainLink",
-			"path": "/train-link",
-			"kind": "app-screen"
-		},
-		{
-			"key": "app.trainLink.config",
-			"path": "/train-link/config",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/config",
-				"screen": "config"
-			}
-		},
-		{
-			"key": "app.trainLink.contracts",
-			"path": "/train-link/contracts",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/contracts",
-				"screen": "contracts"
-			}
-		},
-		{
-			"key": "app.trainLink.network",
-			"path": "/train-link/network",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/network",
-				"screen": "network"
-			}
-		},
-		{
-			"key": "app.trainLink.payments",
-			"path": "/train-link/payments",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/payments",
-				"screen": "payments"
-			}
-		},
-		{
-			"key": "app.trainLink.proposals",
-			"path": "/train-link/proposals",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/proposals",
-				"screen": "proposals"
-			}
-		},
-		{
-			"key": "app.trainLink.reviews",
-			"path": "/train-link/reviews",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "train-link/reviews",
-				"screen": "reviews"
-			}
-		},
-		{
-			"key": "landing.home",
-			"path": "/",
-			"kind": "marketing",
-			"figmaFrame": "PAGE-R001.C001-home-default"
-		},
-		{
-			"key": "landing.pricing",
-			"path": "/pricing",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.features",
-			"path": "/features",
-			"kind": "marketing",
-			"figmaFrame": "PAGE-R001.C003-features-default"
-		},
-		{
-			"key": "landing.faq",
-			"path": "/faq",
-			"kind": "marketing",
-			"figmaFrame": "PAGE-R001.C004-faq-default"
-		},
-		{
-			"key": "landing.company",
-			"path": "/company",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.contact",
-			"path": "/contact",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.support",
-			"path": "/support",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.blog",
-			"path": "/blog",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.cases",
-			"path": "/cases",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.press",
-			"path": "/press",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.careers",
-			"path": "/careers",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.monitoringLanding",
-			"path": "/monitoring",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.siku",
-			"path": "/siku",
-			"kind": "marketing"
-		},
-		{
-			"key": "landing.invite",
-			"path": "/invite",
-			"kind": "static"
-		},
-		{
-			"key": "landing.invite.byToken",
-			"path": "/invite/[token]",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "invitations",
-				"screen": "invitation-landing"
-			}
-		},
-		{
-			"key": "landing.legal",
-			"path": "/legal",
-			"kind": "legal"
-		},
-		{
-			"key": "landing.legal.terms",
-			"path": "/legal/terms",
-			"kind": "legal"
-		},
-		{
-			"key": "landing.legal.privacy",
-			"path": "/legal/privacy",
-			"kind": "legal"
-		},
-		{
-			"key": "landing.legal.cookies",
-			"path": "/legal/cookies",
-			"kind": "legal"
-		},
-		{
-			"key": "landing.legal.notice",
-			"path": "/legal/notice",
-			"kind": "legal"
-		},
-		{
-			"key": "onboarding.welcome",
-			"path": "/onboarding/welcome",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-bienvenida"
-			}
-		},
-		{
-			"key": "onboarding.sports",
-			"path": "/onboarding/sports",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-deportes"
-			}
-		},
-		{
-			"key": "onboarding.level",
-			"path": "/onboarding/level",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-nivel"
-			}
-		},
-		{
-			"key": "onboarding.goals",
-			"path": "/onboarding/goals",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-objetivos"
-			}
-		},
-		{
-			"key": "onboarding.profile",
-			"path": "/onboarding/profile",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-perfil"
-			}
-		},
-		{
-			"key": "onboarding.preferences",
-			"path": "/onboarding/preferences",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "step-preferencias"
-			}
-		},
-		{
-			"key": "onboarding.pro",
-			"path": "/onboarding/pro",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "pro-welcome"
-			},
-			"figmaFrame": "PAGE-R005.C001-onboarding-pro-welcome"
-		},
-		{
-			"key": "onboarding.pro.details",
-			"path": "/onboarding/pro/details",
-			"figmaFrame": "PAGE-R005.C002-onboarding-pro-details"
-		},
-		{
-			"key": "onboarding.pro.expertise",
-			"path": "/onboarding/pro/expertise",
-			"figmaFrame": "PAGE-R005.C003-onboarding-pro-expertise"
-		},
-		{
-			"key": "onboarding.pro.verifyIdentity",
-			"path": "/onboarding/pro/verify-identity",
-			"figmaFrame": "PAGE-R005.C004-onboarding-pro-verify-identity"
-		},
-		{
-			"key": "onboarding.pro.verifyProcessing",
-			"path": "/onboarding/pro/verify-processing",
-			"figmaFrame": "PAGE-R005.C005-onboarding-pro-verify-processing"
-		},
-		{
-			"key": "onboarding.pro.verified",
-			"path": "/onboarding/pro/verified",
-			"figmaFrame": "PAGE-R005.C006-onboarding-pro-verified"
-		},
-		{
-			"key": "onboarding.pro.services",
-			"path": "/onboarding/pro/services",
-			"figmaFrame": "PAGE-R005.C007-onboarding-pro-services"
-		},
-		{
-			"key": "onboarding.pro.sessionTour",
-			"path": "/onboarding/pro/session-tour",
-			"figmaFrame": "PAGE-R005.C008-onboarding-pro-session-tour"
-		},
-		{
-			"key": "onboarding.pro.inviteAthlete",
-			"path": "/onboarding/pro/invite-athlete",
-			"figmaFrame": "PAGE-R005.C009-onboarding-pro-invite-athlete"
-		},
-		{
-			"key": "onboarding.business",
-			"path": "/onboarding/business",
-			"kind": "app-screen",
-			"slice": {
-				"feature": "onboarding",
-				"screen": "org-tipo"
-			},
-			"figmaFrame": "PAGE-R006.C001-onboarding-org-tipo"
-		}
-	],
-	"backendConsumers": [
-		{
-			"key": "auth.signUp.verify",
-			"path": "/auth/sign-up/verify",
-			"consumers": ["email-verify"]
-		},
-		{
-			"key": "landing.invite",
-			"path": "/invite",
-			"consumers": ["email-invite"]
-		},
-		{
-			"key": "landing.invite.byToken",
-			"path": "/invite/[token]",
-			"consumers": ["email-invite"]
-		}
-	],
-	"external": {
-		"docs": "https://docs.trainingview.com",
-		"status": "https://status.trainingview.com",
-		"support": "mailto:soporte@trainingview.es",
-		"github": "https://github.com/TrainingView",
-		"twitter": "https://twitter.com/trainingview",
-		"linkedin": "https://www.linkedin.com/company/trainingview",
-		"aieVerdejo": "https://www.aieverdejoperez.com"
-	}
+  "generated": "AUTO — do not edit. Source: lib/routes/config.ts",
+  "schemaVersion": 1,
+  "locales": [
+    "es",
+    "en",
+    "ca",
+    "fr",
+    "de",
+    "it",
+    "pt"
+  ],
+  "defaultLocale": "es",
+  "localePrefix": "always",
+  "paths": {
+    "auth.login": "/auth/login",
+    "auth.login.twoFa": "/auth/login/2fa",
+    "auth.login.twoFa.recovery": "/auth/login/2fa/recovery",
+    "auth.login.sso": "/auth/login/sso",
+    "auth.login.magicLink": "/auth/login/magic-link",
+    "auth.login.magicLink.verify": "/auth/login/magic-link/verify",
+    "auth.signUp": "/auth/sign-up",
+    "auth.signUp.verify": "/auth/sign-up/verify",
+    "auth.signUp.welcome": "/auth/sign-up/welcome",
+    "auth.signUp.sso": "/auth/sign-up/sso",
+    "auth.recovery": "/auth/recovery",
+    "app.home": "/home",
+    "app.feed": "/feed",
+    "app.messages": "/messages",
+    "app.relationships": "/relationships",
+    "app.invitations": "/invitations",
+    "app.library": "/library",
+    "app.training": "/training",
+    "app.training.explore": "/training/explore",
+    "app.training.seasons": "/training/seasons",
+    "app.training.seasons.byId": "/training/seasons/[seasonId]",
+    "app.training.planifications": "/training/planifications",
+    "app.training.planifications.byId": "/training/planifications/[planificationId]",
+    "app.training.activities": "/training/activities",
+    "app.training.activities.byId": "/training/activities/[activityId]",
+    "app.season": "/season",
+    "app.season.bySeason": "/season/[seasonSlug]",
+    "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
+    "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
+    "app.season.bySeason.calendar.programming": "/season/[seasonSlug]/calendar/programming",
+    "app.season.bySeason.calendar.week": "/season/[seasonSlug]/calendar/week",
+    "app.season.bySeason.calendar.month": "/season/[seasonSlug]/calendar/month",
+    "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
+    "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
+    "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
+    "app.season.bySeason.sessions.create": "/season/[seasonSlug]/sessions/create",
+    "app.season.bySeason.sessions.create.assistant": "/season/[seasonSlug]/sessions/create/assistant",
+    "app.season.bySeason.privacy": "/season/[seasonSlug]/privacy",
+    "app.season.bySeason.library": "/season/[seasonSlug]/library",
+    "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
+    "app.season.bySeason.plan.byId": "/season/[seasonSlug]/plan/[planId]",
+    "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
+    "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
+    "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
+    "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
+    "app.season.programming": "/season/programming",
+    "app.season.calendar": "/season/calendar",
+    "app.season.activities": "/season/activities",
+    "app.season.sessions": "/season/sessions",
+    "app.season.sessions.editor": "/season/sessions/editor",
+    "app.season.library": "/season/library",
+    "app.season.plan": "/season/plan",
+    "app.season.seasons": "/season/seasons",
+    "app.season.performance": "/season/performance",
+    "app.season.myTeam": "/season/my-team",
+    "app.season.myCoaches": "/season/my-coaches",
+    "app.settings": "/settings",
+    "app.settings.profile": "/settings/profile",
+    "app.settings.security": "/settings/security",
+    "app.settings.notifications": "/settings/notifications",
+    "app.settings.integrations": "/settings/integrations",
+    "app.settings.preferences": "/settings/preferences",
+    "app.settings.privacy": "/settings/privacy",
+    "app.settings.subscription": "/settings/subscription",
+    "app.marketplace": "/marketplace",
+    "app.marketplace.centers": "/marketplace/centers",
+    "app.marketplace.activities": "/marketplace/activities",
+    "app.marketplace.events": "/marketplace/events",
+    "app.marketplace.purchases": "/marketplace/purchases",
+    "app.athletes": "/athletes",
+    "app.athletes.groups": "/athletes/groups",
+    "app.athletes.groups.byGroup": "/athletes/groups/[groupId]",
+    "app.athletes.requests": "/athletes/requests",
+    "app.athletes.performance": "/athletes/performance",
+    "app.publicProfile": "/u",
+    "app.monitoring": "/monitoring",
+    "app.monitoring.devices": "/monitoring/devices",
+    "app.monitoring.indoor": "/monitoring/indoor",
+    "app.monitoring.outdoor": "/monitoring/outdoor",
+    "app.monitoring.streaming": "/monitoring/streaming",
+    "app.monitoring.test": "/monitoring/test",
+    "app.business": "/business",
+    "app.business.dashboard": "/business/dashboard",
+    "app.business.clients": "/business/clients",
+    "app.business.clients.byClient": "/business/clients/[clientId]",
+    "app.business.billing": "/business/billing",
+    "app.business.marketing": "/business/marketing",
+    "app.business.reports": "/business/reports",
+    "app.business.services": "/business/services",
+    "app.socialTraining": "/social-training",
+    "app.socialTraining.events": "/social-training/events",
+    "app.socialTraining.gamification": "/social-training/gamification",
+    "app.socialTraining.groups": "/social-training/groups",
+    "app.socialTraining.challenges": "/social-training/challenges",
+    "app.socialTraining.routes": "/social-training/routes",
+    "app.trainLink": "/train-link",
+    "app.trainLink.config": "/train-link/config",
+    "app.trainLink.contracts": "/train-link/contracts",
+    "app.trainLink.network": "/train-link/network",
+    "app.trainLink.payments": "/train-link/payments",
+    "app.trainLink.proposals": "/train-link/proposals",
+    "app.trainLink.reviews": "/train-link/reviews",
+    "landing.home": "/",
+    "landing.pricing": "/pricing",
+    "landing.features": "/features",
+    "landing.faq": "/faq",
+    "landing.company": "/company",
+    "landing.contact": "/contact",
+    "landing.support": "/support",
+    "landing.blog": "/blog",
+    "landing.cases": "/cases",
+    "landing.press": "/press",
+    "landing.careers": "/careers",
+    "landing.monitoringLanding": "/monitoring",
+    "landing.siku": "/siku",
+    "landing.invite": "/invite",
+    "landing.invite.byToken": "/invite/[token]",
+    "landing.legal": "/legal",
+    "landing.legal.terms": "/legal/terms",
+    "landing.legal.privacy": "/legal/privacy",
+    "landing.legal.cookies": "/legal/cookies",
+    "landing.legal.notice": "/legal/notice",
+    "onboarding.welcome": "/onboarding/welcome",
+    "onboarding.sports": "/onboarding/sports",
+    "onboarding.level": "/onboarding/level",
+    "onboarding.goals": "/onboarding/goals",
+    "onboarding.profile": "/onboarding/profile",
+    "onboarding.preferences": "/onboarding/preferences",
+    "onboarding.pro": "/onboarding/pro",
+    "onboarding.pro.details": "/onboarding/pro/details",
+    "onboarding.pro.expertise": "/onboarding/pro/expertise",
+    "onboarding.pro.verifyIdentity": "/onboarding/pro/verify-identity",
+    "onboarding.pro.verifyProcessing": "/onboarding/pro/verify-processing",
+    "onboarding.pro.verified": "/onboarding/pro/verified",
+    "onboarding.pro.services": "/onboarding/pro/services",
+    "onboarding.pro.sessionTour": "/onboarding/pro/session-tour",
+    "onboarding.pro.inviteAthlete": "/onboarding/pro/invite-athlete",
+    "onboarding.business": "/onboarding/business"
+  },
+  "pages": [
+    {
+      "key": "auth.login",
+      "path": "/auth/login",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "login"
+      },
+      "figmaFrame": "PAGE-R002.C001-login-default"
+    },
+    {
+      "key": "auth.login.twoFa",
+      "path": "/auth/login/2fa",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "two-fa"
+      },
+      "figmaFrame": "PAGE-R002.C002-login-2fa"
+    },
+    {
+      "key": "auth.login.twoFa.recovery",
+      "path": "/auth/login/2fa/recovery",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "two-fa-recovery"
+      },
+      "figmaFrame": "PAGE-R002.C003-login-2fa-recovery"
+    },
+    {
+      "key": "auth.login.sso",
+      "path": "/auth/login/sso",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "sso-callback"
+      },
+      "figmaFrame": "PAGE-R002.C010-login-sso"
+    },
+    {
+      "key": "auth.login.magicLink",
+      "path": "/auth/login/magic-link",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "magic-link"
+      },
+      "figmaFrame": "PAGE-R002.C004-login-magic-link"
+    },
+    {
+      "key": "auth.login.magicLink.verify",
+      "path": "/auth/login/magic-link/verify",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "magic-link-verify"
+      },
+      "figmaFrame": "PAGE-R002.C004-login-magic-link-verify"
+    },
+    {
+      "key": "auth.signUp",
+      "path": "/auth/sign-up",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register"
+      },
+      "figmaFrame": "PAGE-R002.C006-register-account"
+    },
+    {
+      "key": "auth.signUp.verify",
+      "path": "/auth/sign-up/verify",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-verify"
+      },
+      "figmaFrame": "PAGE-R002.C007-register-verify"
+    },
+    {
+      "key": "auth.signUp.welcome",
+      "path": "/auth/sign-up/welcome",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-welcome"
+      },
+      "figmaFrame": "PAGE-R002.C008-register-welcome"
+    },
+    {
+      "key": "auth.signUp.sso",
+      "path": "/auth/sign-up/sso",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "register-sso"
+      },
+      "figmaFrame": "PAGE-R002.C009-register-sso"
+    },
+    {
+      "key": "auth.recovery",
+      "path": "/auth/recovery",
+      "kind": "auth-screen",
+      "slice": {
+        "feature": "auth",
+        "screen": "recovery-request"
+      },
+      "figmaFrame": "PAGE-R01.C16-recovery-request"
+    },
+    {
+      "key": "app.home",
+      "path": "/home",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "home",
+        "screen": "home"
+      },
+      "figmaFrame": "PAGE-R007.C001-home-default"
+    },
+    {
+      "key": "app.feed",
+      "path": "/feed",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "feed",
+        "screen": "feed"
+      }
+    },
+    {
+      "key": "app.messages",
+      "path": "/messages",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.relationships",
+      "path": "/relationships",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.invitations",
+      "path": "/invitations",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitations-inbox"
+      }
+    },
+    {
+      "key": "app.library",
+      "path": "/library",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/library",
+        "screen": "library"
+      }
+    },
+    {
+      "key": "app.training",
+      "path": "/training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.explore",
+      "path": "/training/explore",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/explorer",
+        "screen": "training-explorer"
+      }
+    },
+    {
+      "key": "app.training.seasons",
+      "path": "/training/seasons",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.seasons.byId",
+      "path": "/training/seasons/[seasonId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications",
+      "path": "/training/planifications",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.planifications.byId",
+      "path": "/training/planifications/[planificationId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities",
+      "path": "/training/activities",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.training.activities.byId",
+      "path": "/training/activities/[activityId]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season",
+      "path": "/season",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason",
+      "path": "/season/[seasonSlug]",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming",
+      "path": "/season/[seasonSlug]/programming",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.calendar",
+      "path": "/season/[seasonSlug]/calendar",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/calendar",
+        "screen": "calendar"
+      },
+      "figmaFrame": "PAGE-R011.C001-calendar"
+    },
+    {
+      "key": "app.season.bySeason.calendar.programming",
+      "path": "/season/[seasonSlug]/calendar/programming",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.calendar.week",
+      "path": "/season/[seasonSlug]/calendar/week",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.calendar.month",
+      "path": "/season/[seasonSlug]/calendar/month",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.activities",
+      "path": "/season/[seasonSlug]/activities",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/activities",
+        "screen": "activities-catalog"
+      },
+      "figmaFrame": "PAGE-R011.C002-activities"
+    },
+    {
+      "key": "app.season.bySeason.sessions",
+      "path": "/season/[seasonSlug]/sessions",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.sessions.editor",
+      "path": "/season/[seasonSlug]/sessions/editor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-editor"
+      }
+    },
+    {
+      "key": "app.season.bySeason.sessions.create",
+      "path": "/season/[seasonSlug]/sessions/create",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.sessions.create.assistant",
+      "path": "/season/[seasonSlug]/sessions/create/assistant",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-assistant"
+      }
+    },
+    {
+      "key": "app.season.bySeason.privacy",
+      "path": "/season/[seasonSlug]/privacy",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.library",
+      "path": "/season/[seasonSlug]/library",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.plan",
+      "path": "/season/[seasonSlug]/plan",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.plan.byId",
+      "path": "/season/[seasonSlug]/plan/[planId]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/seasons",
+        "screen": "seasons"
+      },
+      "figmaFrame": "PAGE-R013.C001-seasons"
+    },
+    {
+      "key": "app.season.bySeason.seasons",
+      "path": "/season/[seasonSlug]/seasons",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.bySeason.performance",
+      "path": "/season/[seasonSlug]/performance",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "performance",
+        "screen": "performance"
+      }
+    },
+    {
+      "key": "app.season.bySeason.myTeam",
+      "path": "/season/[seasonSlug]/my-team",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-team",
+        "screen": "my-team"
+      }
+    },
+    {
+      "key": "app.season.bySeason.myCoaches",
+      "path": "/season/[seasonSlug]/my-coaches",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-coaches",
+        "screen": "my-coaches"
+      }
+    },
+    {
+      "key": "app.season.programming",
+      "path": "/season/programming",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.calendar",
+      "path": "/season/calendar",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.activities",
+      "path": "/season/activities",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.sessions",
+      "path": "/season/sessions",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.sessions.editor",
+      "path": "/season/sessions/editor",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.library",
+      "path": "/season/library",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.plan",
+      "path": "/season/plan",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.seasons",
+      "path": "/season/seasons",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.performance",
+      "path": "/season/performance",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.myTeam",
+      "path": "/season/my-team",
+      "kind": "static"
+    },
+    {
+      "key": "app.season.myCoaches",
+      "path": "/season/my-coaches",
+      "kind": "static"
+    },
+    {
+      "key": "app.settings",
+      "path": "/settings",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.settings.profile",
+      "path": "/settings/profile",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "profile"
+      }
+    },
+    {
+      "key": "app.settings.security",
+      "path": "/settings/security",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "security"
+      }
+    },
+    {
+      "key": "app.settings.notifications",
+      "path": "/settings/notifications",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "notifications"
+      }
+    },
+    {
+      "key": "app.settings.integrations",
+      "path": "/settings/integrations",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "integrations"
+      }
+    },
+    {
+      "key": "app.settings.preferences",
+      "path": "/settings/preferences",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "preferences"
+      }
+    },
+    {
+      "key": "app.settings.privacy",
+      "path": "/settings/privacy",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "privacy"
+      }
+    },
+    {
+      "key": "app.settings.subscription",
+      "path": "/settings/subscription",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "subscription"
+      }
+    },
+    {
+      "key": "app.marketplace",
+      "path": "/marketplace",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "marketplace",
+        "screen": "marketplace"
+      }
+    },
+    {
+      "key": "app.marketplace.centers",
+      "path": "/marketplace/centers"
+    },
+    {
+      "key": "app.marketplace.activities",
+      "path": "/marketplace/activities"
+    },
+    {
+      "key": "app.marketplace.events",
+      "path": "/marketplace/events"
+    },
+    {
+      "key": "app.marketplace.purchases",
+      "path": "/marketplace/purchases"
+    },
+    {
+      "key": "app.athletes",
+      "path": "/athletes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athletes"
+      }
+    },
+    {
+      "key": "app.athletes.groups",
+      "path": "/athletes/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-groups"
+      }
+    },
+    {
+      "key": "app.athletes.groups.byGroup",
+      "path": "/athletes/groups/[groupId]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-group-detail"
+      }
+    },
+    {
+      "key": "app.athletes.requests",
+      "path": "/athletes/requests",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "athletes",
+        "screen": "athlete-requests"
+      }
+    },
+    {
+      "key": "app.athletes.performance",
+      "path": "/athletes/performance"
+    },
+    {
+      "key": "app.publicProfile",
+      "path": "/u",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "account",
+        "screen": "public-profile"
+      },
+      "figmaFrame": "PAGE-R021-public-profile"
+    },
+    {
+      "key": "app.monitoring",
+      "path": "/monitoring",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.monitoring.devices",
+      "path": "/monitoring/devices",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/devices",
+        "screen": "devices"
+      }
+    },
+    {
+      "key": "app.monitoring.indoor",
+      "path": "/monitoring/indoor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/indoor",
+        "screen": "indoor"
+      }
+    },
+    {
+      "key": "app.monitoring.outdoor",
+      "path": "/monitoring/outdoor",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/outdoor",
+        "screen": "outdoor"
+      }
+    },
+    {
+      "key": "app.monitoring.streaming",
+      "path": "/monitoring/streaming",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/streaming",
+        "screen": "streaming"
+      }
+    },
+    {
+      "key": "app.monitoring.test",
+      "path": "/monitoring/test",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "monitoring/test",
+        "screen": "test"
+      }
+    },
+    {
+      "key": "app.business",
+      "path": "/business",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.business.dashboard",
+      "path": "/business/dashboard",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/dashboard",
+        "screen": "dashboard"
+      }
+    },
+    {
+      "key": "app.business.clients",
+      "path": "/business/clients",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/clients",
+        "screen": "clients"
+      }
+    },
+    {
+      "key": "app.business.clients.byClient",
+      "path": "/business/clients/[clientId]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/clients",
+        "screen": "client-detail"
+      }
+    },
+    {
+      "key": "app.business.billing",
+      "path": "/business/billing",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/billing",
+        "screen": "billing"
+      }
+    },
+    {
+      "key": "app.business.marketing",
+      "path": "/business/marketing",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/marketing",
+        "screen": "marketing"
+      }
+    },
+    {
+      "key": "app.business.reports",
+      "path": "/business/reports",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/reports",
+        "screen": "reports"
+      }
+    },
+    {
+      "key": "app.business.services",
+      "path": "/business/services",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "business/services",
+        "screen": "services"
+      }
+    },
+    {
+      "key": "app.socialTraining",
+      "path": "/social-training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.socialTraining.events",
+      "path": "/social-training/events",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/events",
+        "screen": "events"
+      }
+    },
+    {
+      "key": "app.socialTraining.gamification",
+      "path": "/social-training/gamification",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/gamification",
+        "screen": "gamification"
+      }
+    },
+    {
+      "key": "app.socialTraining.groups",
+      "path": "/social-training/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/groups",
+        "screen": "groups"
+      }
+    },
+    {
+      "key": "app.socialTraining.challenges",
+      "path": "/social-training/challenges",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/challenges",
+        "screen": "challenges"
+      }
+    },
+    {
+      "key": "app.socialTraining.routes",
+      "path": "/social-training/routes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "social-training/routes",
+        "screen": "routes"
+      }
+    },
+    {
+      "key": "app.trainLink",
+      "path": "/train-link",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.trainLink.config",
+      "path": "/train-link/config",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/config",
+        "screen": "config"
+      }
+    },
+    {
+      "key": "app.trainLink.contracts",
+      "path": "/train-link/contracts",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/contracts",
+        "screen": "contracts"
+      }
+    },
+    {
+      "key": "app.trainLink.network",
+      "path": "/train-link/network",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/network",
+        "screen": "network"
+      }
+    },
+    {
+      "key": "app.trainLink.payments",
+      "path": "/train-link/payments",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/payments",
+        "screen": "payments"
+      }
+    },
+    {
+      "key": "app.trainLink.proposals",
+      "path": "/train-link/proposals",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/proposals",
+        "screen": "proposals"
+      }
+    },
+    {
+      "key": "app.trainLink.reviews",
+      "path": "/train-link/reviews",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "train-link/reviews",
+        "screen": "reviews"
+      }
+    },
+    {
+      "key": "landing.home",
+      "path": "/",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C001-home-default"
+    },
+    {
+      "key": "landing.pricing",
+      "path": "/pricing",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.features",
+      "path": "/features",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C003-features-default"
+    },
+    {
+      "key": "landing.faq",
+      "path": "/faq",
+      "kind": "marketing",
+      "figmaFrame": "PAGE-R001.C004-faq-default"
+    },
+    {
+      "key": "landing.company",
+      "path": "/company",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.contact",
+      "path": "/contact",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.support",
+      "path": "/support",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog",
+      "path": "/blog",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.cases",
+      "path": "/cases",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.press",
+      "path": "/press",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.careers",
+      "path": "/careers",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.monitoringLanding",
+      "path": "/monitoring",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.siku",
+      "path": "/siku",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.invite",
+      "path": "/invite",
+      "kind": "static"
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "invitations",
+        "screen": "invitation-landing"
+      }
+    },
+    {
+      "key": "landing.legal",
+      "path": "/legal",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.terms",
+      "path": "/legal/terms",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.privacy",
+      "path": "/legal/privacy",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.cookies",
+      "path": "/legal/cookies",
+      "kind": "legal"
+    },
+    {
+      "key": "landing.legal.notice",
+      "path": "/legal/notice",
+      "kind": "legal"
+    },
+    {
+      "key": "onboarding.welcome",
+      "path": "/onboarding/welcome",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-bienvenida"
+      }
+    },
+    {
+      "key": "onboarding.sports",
+      "path": "/onboarding/sports",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-deportes"
+      }
+    },
+    {
+      "key": "onboarding.level",
+      "path": "/onboarding/level",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-nivel"
+      }
+    },
+    {
+      "key": "onboarding.goals",
+      "path": "/onboarding/goals",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-objetivos"
+      }
+    },
+    {
+      "key": "onboarding.profile",
+      "path": "/onboarding/profile",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-perfil"
+      }
+    },
+    {
+      "key": "onboarding.preferences",
+      "path": "/onboarding/preferences",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "step-preferencias"
+      }
+    },
+    {
+      "key": "onboarding.pro",
+      "path": "/onboarding/pro",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "pro-welcome"
+      },
+      "figmaFrame": "PAGE-R005.C001-onboarding-pro-welcome"
+    },
+    {
+      "key": "onboarding.pro.details",
+      "path": "/onboarding/pro/details",
+      "figmaFrame": "PAGE-R005.C002-onboarding-pro-details"
+    },
+    {
+      "key": "onboarding.pro.expertise",
+      "path": "/onboarding/pro/expertise",
+      "figmaFrame": "PAGE-R005.C003-onboarding-pro-expertise"
+    },
+    {
+      "key": "onboarding.pro.verifyIdentity",
+      "path": "/onboarding/pro/verify-identity",
+      "figmaFrame": "PAGE-R005.C004-onboarding-pro-verify-identity"
+    },
+    {
+      "key": "onboarding.pro.verifyProcessing",
+      "path": "/onboarding/pro/verify-processing",
+      "figmaFrame": "PAGE-R005.C005-onboarding-pro-verify-processing"
+    },
+    {
+      "key": "onboarding.pro.verified",
+      "path": "/onboarding/pro/verified",
+      "figmaFrame": "PAGE-R005.C006-onboarding-pro-verified"
+    },
+    {
+      "key": "onboarding.pro.services",
+      "path": "/onboarding/pro/services",
+      "figmaFrame": "PAGE-R005.C007-onboarding-pro-services"
+    },
+    {
+      "key": "onboarding.pro.sessionTour",
+      "path": "/onboarding/pro/session-tour",
+      "figmaFrame": "PAGE-R005.C008-onboarding-pro-session-tour"
+    },
+    {
+      "key": "onboarding.pro.inviteAthlete",
+      "path": "/onboarding/pro/invite-athlete",
+      "figmaFrame": "PAGE-R005.C009-onboarding-pro-invite-athlete"
+    },
+    {
+      "key": "onboarding.business",
+      "path": "/onboarding/business",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "onboarding",
+        "screen": "org-tipo"
+      },
+      "figmaFrame": "PAGE-R006.C001-onboarding-org-tipo"
+    }
+  ],
+  "backendConsumers": [
+    {
+      "key": "auth.signUp.verify",
+      "path": "/auth/sign-up/verify",
+      "consumers": [
+        "email-verify"
+      ]
+    },
+    {
+      "key": "landing.invite",
+      "path": "/invite",
+      "consumers": [
+        "email-invite"
+      ]
+    },
+    {
+      "key": "landing.invite.byToken",
+      "path": "/invite/[token]",
+      "consumers": [
+        "email-invite"
+      ]
+    }
+  ],
+  "external": {
+    "docs": "https://docs.trainingview.com",
+    "status": "https://status.trainingview.com",
+    "support": "mailto:soporte@trainingview.es",
+    "github": "https://github.com/TrainingView",
+    "twitter": "https://twitter.com/trainingview",
+    "linkedin": "https://www.linkedin.com/company/trainingview",
+    "aieVerdejo": "https://www.aieverdejoperez.com"
+  }
 }
