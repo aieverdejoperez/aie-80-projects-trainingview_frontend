@@ -1,6 +1,6 @@
 import { getAccessToken } from '@/lib/auth/session';
 import { env } from '@/lib/env';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export interface AgentConfigData {
   llm_primary: string;
@@ -21,6 +21,54 @@ export interface KillSwitchResponse {
   kill_switch: boolean;
   updated_at: string;
   updated_reason: string;
+}
+
+export interface AdminOverviewResponse {
+  today: {
+    turns: number;
+    input_tokens: number;
+    output_tokens: number;
+    cache_hits: number;
+    active_users: number;
+  };
+  budgets: {
+    per_user_limit: number;
+    global_limit: number | null;
+    global_spent_today: number;
+  };
+  kill_switch: boolean;
+  patterns: {
+    active: number;
+    candidate: number;
+    retired: number;
+  };
+  memory: {
+    enabled: boolean;
+    athletes: number;
+  };
+}
+
+export interface TurnListItem {
+  id: string;
+  user_id: string;
+  surface: string;
+  request_kind: string;
+  tier: string | null;
+  model: string | null;
+  escalated: boolean;
+  validator_errors: number;
+  validator_warnings: number;
+  input_tokens: number;
+  output_tokens: number;
+  latency_ms: number;
+  sport: string | null;
+  pattern_key: string | null;
+  created_at: string | null;
+}
+
+export interface AdminTurnsResponse {
+  total: number;
+  items: TurnListItem[];
 }
 
 const getHeaders = async () => {
@@ -91,5 +139,51 @@ export const useKillSwitchMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['siku-kill-switch'] });
     },
+  });
+};
+
+export const useSikuAdminOverviewQuery = () => {
+  return useQuery<AdminOverviewResponse>({
+    queryKey: ['siku-admin-overview'],
+    queryFn: async () => {
+      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/overview`, {
+        headers: await getHeaders(),
+      });
+      if (!res.ok) throw new Error('Failed to fetch admin overview');
+      return res.json();
+    },
+    refetchInterval: 15000, // Refetch every 15s to keep dashboard live
+  });
+};
+
+export interface TurnsQueryParams {
+  days?: number;
+  limit?: number;
+  offset?: number;
+  user_id?: string;
+  surface?: string;
+}
+
+export const useSikuAdminTurnsQuery = (params: TurnsQueryParams = {}) => {
+  return useQuery<AdminTurnsResponse>({
+    queryKey: ['siku-admin-turns', params],
+    queryFn: async () => {
+      const search = new URLSearchParams();
+      if (params.days !== undefined) search.set('days', String(params.days));
+      if (params.limit !== undefined) search.set('limit', String(params.limit));
+      if (params.offset !== undefined) search.set('offset', String(params.offset));
+      if (params.user_id) search.set('user_id', params.user_id);
+      if (params.surface) search.set('surface', params.surface);
+
+      const res = await fetch(
+        `${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/turns?${search.toString()}`,
+        {
+          headers: await getHeaders(),
+        },
+      );
+      if (!res.ok) throw new Error('Failed to fetch admin turns');
+      return res.json();
+    },
+    placeholderData: keepPreviousData,
   });
 };
