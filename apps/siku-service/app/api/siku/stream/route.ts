@@ -141,6 +141,7 @@ export async function POST(request: Request): Promise<Response> {
 		);
 	}
 	const { surface, messages, context } = body.data;
+	console.info(`[siku] POST /api/siku/stream — user: ${context.userId}, surface: ${surface}, messages: ${messages.length}`);
 	if (context.userId !== auth.userId) {
 		return withCors(
 			Response.json(
