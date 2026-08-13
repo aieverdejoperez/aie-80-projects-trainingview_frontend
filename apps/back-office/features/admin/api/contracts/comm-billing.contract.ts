@@ -263,3 +263,13 @@ export async function postSubscriptionOverride(
 		throwHttpErrors: false,
 	});
 }
+
+export async function postSubscriptionGrant(
+	userId: string,
+	body: { plan: BillingPlan; reason: string },
+): Promise<void> {
+	await apiClient.post(`backoffice/billing/users/${userId}/subscriptions/grant`, {
+		json: body,
+		throwHttpErrors: false,
+	});
+}

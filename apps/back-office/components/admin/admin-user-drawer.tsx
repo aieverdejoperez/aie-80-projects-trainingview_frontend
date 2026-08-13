@@ -1,6 +1,8 @@
 "use client";
 
 import { AdminConfirmDestructiveModal } from "@/components/admin/admin-confirm-destructive-modal";
+import { AdminSubscriptionGrantModal } from "@/components/admin/admin-subscription-grant-modal";
+import { type BillingPlan, postSubscriptionGrant } from "@/features/admin/api/contracts/comm-billing.contract";
 import {
 	type RoleCatalogTextRecord,
 	fetchRoleCatalog,
@@ -109,8 +111,11 @@ export function AdminUserDrawer({
 	const [anonymizeOpen, setAnonymizeOpen] = useState(false);
 	const [anonymizeBusy, setAnonymizeBusy] = useState(false);
 	const [anonymizeError, setAnonymizeError] = useState<string | null>(null);
+	const [grantSubscriptionOpen, setGrantSubscriptionOpen] = useState(false);
+	const [subscriptionsReloadKey, setSubscriptionsReloadKey] = useState(0);
 	const canForce2FAReset = useHasPermission("users.write");
 	const canManageRoles = useHasPermission("users.manage");
+	const canManageBilling = useHasPermission("billing.subscription_override");
 	const currentRole = useAdminPermissionStore((s) => s.role);
 	const currentUserId = useAdminSessionStore((s) => s.user?.id ?? null);
 
@@ -135,6 +140,7 @@ export function AdminUserDrawer({
 			setAnonymizeOpen(false);
 			setAnonymizeBusy(false);
 			setAnonymizeError(null);
+			setGrantSubscriptionOpen(false);
 			return;
 		}
 
@@ -157,6 +163,7 @@ export function AdminUserDrawer({
 			setAnonymizeOpen(false);
 			setAnonymizeBusy(false);
 			setAnonymizeError(null);
+			setGrantSubscriptionOpen(false);
 		}
 	}, [open, userId]);
 
@@ -335,7 +342,7 @@ export function AdminUserDrawer({
 		return () => {
 			cancelled = true;
 		};
-	}, [open, userId]);
+	}, [open, userId, subscriptionsReloadKey]);
 
 	useEffect(() => {
 		if (!open || !userId) return;
@@ -494,6 +501,19 @@ export function AdminUserDrawer({
 		}
 	}
 
+	async function handleGrantSubscription(params: { plan: BillingPlan; reason: string }) {
+		if (!userId) return;
+		await postSubscriptionGrant(userId, { plan: params.plan, reason: params.reason });
+		await emitAudit({
+			action: "admin.billing.subscription_grant",
+			entity: { type: "user", id: userId },
+			severity: "WARN",
+			reason: `Suscripción manual concedida (${params.plan}) a ${summaryUser?.email ?? userId}: ${params.reason}`,
+		});
+		setGrantSubscriptionOpen(false);
+		setSubscriptionsReloadKey((k) => k + 1);
+	}
+
 	const profile = profileState.data;
 	const roleAssignments = roleAssignmentsState.data?.roleAssignments ?? [];
 	const isSelfTarget =
@@ -636,7 +656,7 @@ export function AdminUserDrawer({
 							)}
 
 							{userId && tab === "subscriptions" && (
-								<SubscriptionsTab state={subscriptionsState} />
+								<SubscriptionsTab state={subscriptionsState} canManageBilling={canManageBilling} onGrantSubscription={() => setGrantSubscriptionOpen(true)} />
 							)}
 
 							{userId && tab === "audit" && (
@@ -678,6 +698,13 @@ export function AdminUserDrawer({
 				minReasonLength={10}
 				reasonLabel="Motivo del borrado (mín. 10 caracteres)"
 				onConfirm={(reason) => handleAnonymize(reason ?? "")}
+			/>
+			<AdminSubscriptionGrantModal
+				open={grantSubscriptionOpen}
+				onOpenChange={setGrantSubscriptionOpen}
+				title={`Añadir suscripción manual · ${summaryUser?.email ?? userId}`}
+				description="Otorga una suscripción activa sin procesar pagos en Stripe. El MRR será de €0.00."
+				onConfirm={handleGrantSubscription}
 			/>
 		</>
 	);
@@ -1779,7 +1806,9 @@ function RolePreviewCard({
 
 function SubscriptionsTab({
 	state,
-}: { state: LoadState<UserSubscriptionsTabResponse> }) {
+	canManageBilling,
+	onGrantSubscription,
+}: { state: LoadState<UserSubscriptionsTabResponse>; canManageBilling: boolean; onGrantSubscription: () => void }) {
 	if (state.status === "loading" || state.status === "idle") {
 		return <SectionLoader label="Cargando suscripciones..." />;
 	}
@@ -1795,11 +1824,37 @@ function SubscriptionsTab({
 	const subscriptions = state.data?.subscriptions ?? [];
 
 	if (subscriptions.length === 0) {
-		return <EmptyState>No hay suscripciones para este usuario.</EmptyState>;
+		return (
+			<div className="flex flex-col items-center justify-center gap-4 py-12">
+				<EmptyState>No hay suscripciones para este usuario.</EmptyState>
+				{canManageBilling && (
+					<button
+						type="button"
+						onClick={onGrantSubscription}
+						className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+					>
+						<Icon name="plus" size={12} strokeWidth={2.5} />
+						Añadir suscripción manualmente
+					</button>
+				)}
+			</div>
+		);
 	}
 
 	return (
 		<div className="flex flex-col gap-4">
+			{canManageBilling && (
+				<div className="flex justify-end">
+					<button
+						type="button"
+						onClick={onGrantSubscription}
+						className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+					>
+						<Icon name="plus" size={12} strokeWidth={2.5} />
+						Añadir suscripción manualmente
+					</button>
+				</div>
+			)}
 			<div className="overflow-hidden rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-[var(--shadow-xs)]">
 				<div className="overflow-x-auto">
 					<table className="w-full text-left text-[13px]">
