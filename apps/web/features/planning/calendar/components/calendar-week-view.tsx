@@ -540,7 +540,7 @@ function VerticalSessionChip({
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
   const isCompleted = chip.status === 'finished';
-  const isDraft = chip.status === 'planned';
+  const isDraft = chip.status === 'draft';
   const isPlayable = chip.status === 'planned' && chip.sourceModule === 'TrainingSession';
   const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 
@@ -643,9 +643,9 @@ function VerticalSessionChip({
 
   if (chip.sport || chip.sportColor) {
     if (isCompleted) {
-      // REALIZADA: Fondo blanco, borde sólido 1.5px del deporte, texto ónix
+      // REALIZADA: Fondo blanco, borde sólido 2px del deporte, texto ónix (alineado con session-card.tsx)
       chipStyleClass =
-        'bg-[color:var(--color-surface)] border-[1.5px] border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
+        'bg-[color:var(--color-surface)] border-2 border-solid text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
       chipInlineStyle = { borderColor: sportColor };
     } else if (isDraft) {
       // PLANIFICADA: Fondo tinte suave, borde punteado 1.5px del deporte, texto/icono teñidos
@@ -659,7 +659,8 @@ function VerticalSessionChip({
       };
     } else {
       // PROGRAMADA: Fondo de superficie (sin color sólido del deporte), icono del color del deporte
-      chipStyleClass = 'bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
+      chipStyleClass =
+        'bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] text-[color:var(--color-text-strong)] shadow-2xs hover:shadow-md';
       chipInlineStyle = {};
     }
   }
@@ -705,12 +706,12 @@ function VerticalSessionChip({
       <div className={cn('flex items-center gap-1.5 w-full min-w-0', isShort && 'h-full')}>
         {chip.sport ? (
           isCompleted ? (
-            // Tile badge para REALIZADA
+            // Tile badge para REALIZADA (alineado con session-card.tsx: sportColor bg + icono blanco)
             <span
-              className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md bg-[color:var(--color-surface-muted)] border border-solid shadow-2xs"
-              style={{ borderColor: sportColor }}
+              className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-md shadow-2xs"
+              style={{ backgroundColor: sportColor }}
             >
-              <SportGlyph name={chip.sport} size={14} className="text-black" />
+              <SportGlyph name={chip.sport} size={14} className="text-white" />
             </span>
           ) : isDraft ? (
             // Icono teñido para PLANIFICADA
@@ -747,9 +748,7 @@ function VerticalSessionChip({
             {chip.title || chip.primaryLabel}
           </span>
           {!isShort && (chip.primaryLabel || chip.secondaryLabel) && (
-            <span
-              className="text-2xs font-semibold truncate leading-tight w-full mt-0.5 text-[color:var(--color-text-muted)]"
-            >
+            <span className="text-2xs font-semibold truncate leading-tight w-full mt-0.5 text-[color:var(--color-text-muted)]">
               {chip.primaryLabel && chip.title ? chip.primaryLabel : chip.secondaryLabel}
             </span>
           )}
