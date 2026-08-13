@@ -35,7 +35,7 @@ function truncateSlugName(base: string): string {
 
 /** Sub-rutas conocidas de la sección season (para distinguir slug de subpath). */
 const SEASON_SUBPATH_ROOTS = [
-  'calendar',
+  'programming',
   'activities',
   'sessions',
   'library',

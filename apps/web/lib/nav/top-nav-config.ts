@@ -103,7 +103,7 @@ export const TOP_NAV: TopNavSection[] = [
     // (withSeasonSlug); los matchers de abajo entienden el token.
     label: 'Temporada',
     icon: 'calendar',
-    route: ROUTES.app.season.bySeason.calendar(),
+    route: ROUTES.app.season.bySeason.programming(),
     roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
     // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
@@ -122,9 +122,9 @@ export const TOP_NAV: TopNavSection[] = [
     // es su PLANIFICACIÓN — doctrina Temporada≠Planificación, Carles 2026-07-09.)
     sub: [
       {
-        id: 'calendario',
-        label: 'Calendario',
-        route: ROUTES.app.season.bySeason.calendar(),
+        id: 'programacion',
+        label: 'Programación',
+        route: ROUTES.app.season.bySeason.programming(),
         icon: 'calendar',
       },
       {
