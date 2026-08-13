@@ -51,6 +51,8 @@ export interface WeeklyPlannerSessionItemVM {
   sportId?: string;
   /** Carga del día en minutos (el contrato aún no expone TSS · docs/BACKEND_GAPS.md § G1). */
   tss?: number;
+  /** Si true, la sesión muestra un botón "Play" indicando que se puede iniciar/programar. */
+  isPlayable?: boolean;
 }
 
 export interface WeeklyPlannerLibraryItemVM {

@@ -4,6 +4,7 @@
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { useCalendarViewQuery } from '@/features/planning/calendar/api/queries';
+import { toChipStatus } from '@/features/planning/calendar/lib/calendar-derive';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
@@ -32,7 +33,11 @@ import { useMemo, useState } from 'react';
  * lo lleva de todos modos para poder reabrir el editor sobre la sesión de origen. Antes se
  * leía con `as any`, que apagaba el chequeo de TODA la fila; esto le da su tipo real.
  */
-type SessionWithOriginalId = ResolvedSessionSummary & { originalSessionId: string | null };
+type SessionWithOriginalId = ResolvedSessionSummary & {
+  originalSessionId: string | null;
+  /** Si true, la cajita enseña el botón de play. Ver `calendar-derive.ts`: `toChipStatus`. */
+  isPlayable: boolean;
+};
 
 export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   const router = useRouter();
@@ -90,6 +95,10 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
         // como `SessionStatus`, no `any` — el `any` apagaba TODO chequeo de esta fila, no
         // sólo el de este campo.
         status: (a.status as SessionStatus | undefined) ?? 'planned',
+        // `toChipStatus` traduce SIEMPRE a nuestro vocabulario ('planned'/'draft'/…) — ver
+        // su comentario en calendar-derive.ts. Aquí se compara contra esa salida, no contra
+        // el texto libre del DTO.
+        isPlayable: toChipStatus(a) === 'planned' && a.sourceModule === 'TrainingSession',
         blockCount: 0,
         durationMin: a.durationMin ?? undefined,
         distanceM: a.sessionPlan?.distanceKm ? a.sessionPlan.distanceKm * 1000 : undefined,
