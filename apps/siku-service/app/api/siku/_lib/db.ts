@@ -41,10 +41,10 @@ export function getPool(): Pool | null {
 	});
 	// Errores de clientes idle del pool (reinicio del PG, red) — sin este handler, Node
 	// tumbaría el proceso por 'error' no manejado.
-	pool.on("error", (err) => {
+	pool.on("error", (err: any) => {
 		console.error(
 			"[siku] pg pool error (ignorado — persistencia best-effort):",
-			err.message,
+			err?.message ?? String(err),
 		);
 	});
 	return pool;
