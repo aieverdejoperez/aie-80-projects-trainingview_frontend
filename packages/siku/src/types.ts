@@ -52,14 +52,26 @@ export type SSEErrorCode =
 export type SSEEvent =
 	| { type: "text_delta"; delta: string }
 	| { type: "text_done"; text: string }
-	| { type: "tool_call"; id: string; name: string; input: unknown }
+	| {
+			type: "tool_call";
+			id: string;
+			name: string;
+			input: unknown;
+			extra_content?: unknown;
+	  }
 	| {
 			type: "tool_result";
 			tool_call_id: string;
 			output: unknown;
 			isError: boolean;
 	  }
-	| { type: "tool_frontend"; id: string; name: string; input: unknown }
+	| {
+			type: "tool_frontend";
+			id: string;
+			name: string;
+			input: unknown;
+			extra_content?: unknown;
+	  }
 	| { type: "thinking"; delta: string }
 	// [F1, SIKU_LEARNING_SPEC.md §2.2] `turnId` (UUID por invocación de runSikuLoop) es el
 	// ancla del feedback capture: el cliente lo devuelve en POST /api/siku/feedback.

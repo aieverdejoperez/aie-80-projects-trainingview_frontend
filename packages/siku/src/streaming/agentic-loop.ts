@@ -632,6 +632,7 @@ async function runSikuLoopRounds(
 				id: call.id,
 				name: call.name,
 				input: call.input,
+				...(call.extra_content ? { extra_content: call.extra_content } : {}),
 			});
 			// Audit trail §12.3 (SIKU_SPEC.md): toda tool call del turno, server y frontend.
 			telemetry.toolCalls.push({
@@ -645,6 +646,7 @@ async function runSikuLoopRounds(
 					id: call.id,
 					name: call.name,
 					input: call.input,
+					...(call.extra_content ? { extra_content: call.extra_content } : {}),
 				});
 				hitFrontendTool = true;
 				continue;
