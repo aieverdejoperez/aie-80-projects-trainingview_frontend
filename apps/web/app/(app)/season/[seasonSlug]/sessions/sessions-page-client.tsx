@@ -165,7 +165,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 		(seasonList.isPending && !seasonList.data) ||
 		(Boolean(seasonId) && isLoading && !sessions)
 	) {
-		return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
+		return <AutoSkeleton variant="card" className="min-h-[60vh]" />;
 	}
 
 	return (
