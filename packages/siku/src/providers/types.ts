@@ -16,7 +16,13 @@ import type { SikuToolDefinition } from "../types";
 /** Bloques de contenido neutros del loop — mismo shape que SikuContentBlock. */
 export type LoopContentBlock =
 	| { type: "text"; text: string }
-	| { type: "tool_use"; id: string; name: string; input: unknown }
+	| {
+			type: "tool_use";
+			id: string;
+			name: string;
+			input: unknown;
+			extra_content?: unknown;
+	  }
 	| {
 			type: "tool_result";
 			tool_use_id: string;
@@ -34,6 +40,7 @@ export interface ProviderToolCall {
 	id: string;
 	name: string;
 	input: unknown;
+	extra_content?: unknown;
 }
 
 /**
