@@ -343,12 +343,21 @@ export function SportsCatalogIntensityZonesModal({
             const metricValues = [];
             for (const metric of metrics) {
               const val = row.metricValues[metric.id];
-              if (val?.from && val.to) {
-                metricValues.push({
-                  metricId: metric.id,
-                  lowerValue: Number(val.from),
-                  upperValue: Number(val.to),
-                });
+              if (
+                val?.from !== undefined &&
+                val?.from !== '' &&
+                val?.to !== undefined &&
+                val?.to !== ''
+              ) {
+                const lower = Number.parseFloat(val.from.replace(',', '.'));
+                const upper = Number.parseFloat(val.to.replace(',', '.'));
+                if (Number.isFinite(lower) && Number.isFinite(upper)) {
+                  metricValues.push({
+                    metricId: metric.id,
+                    lowerValue: lower,
+                    upperValue: upper,
+                  });
+                }
               }
             }
             return {
@@ -487,7 +496,7 @@ export function SportsCatalogIntensityZonesModal({
                 upperValue: activeDraft.to,
               }}
               cellError={fieldError}
-              actionError={error}
+              actionError={fieldError || error}
               busy={isBusy}
               loading={loading}
               titleOverride={null}
@@ -885,6 +894,13 @@ function getRangeState(value: ZoneMetricDraft): { valid: boolean } {
   };
 }
 
+function parseBoundary(raw: string): number | null | undefined {
+  const value = raw.trim().replace(',', '.');
+  if (value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 function validateRows(
   rows: ZoneDraftRow[],
   metrics: Metric[],
@@ -892,47 +908,34 @@ function validateRows(
 ): string | null {
   if (rows.length === 0) return t.intensityZones.errors.field;
 
-  if (rows[0]?.zoneNumber !== 0) {
-    return 'La primera zona debe empezar en Z0.';
-  }
-
   for (const metric of metrics) {
-    let previousUpper = 0;
     for (let index = 0; index < rows.length; index += 1) {
       const row = rows[index];
-      if (!row) {
-        return t.intensityZones.errors.field;
-      }
+      if (!row) continue;
       const draft = row.metricValues[metric.id];
-      if (!draft) {
-        return t.intensityZones.errors.field;
+      if (!draft) continue;
+
+      const fromVal = draft.from.trim();
+      const toVal = draft.to.trim();
+      if (!fromVal && !toVal) continue;
+
+      let from: number | null = null;
+      let to: number | null = null;
+
+      if (fromVal) {
+        const parsed = parseBoundary(fromVal);
+        if (parsed === undefined) return `${t.intensityZones.errors.field} (${metric.name})`;
+        from = parsed;
       }
-      let from: number;
-      let to: number;
-      try {
-        from = parseRequiredDecimal(draft.from);
-        to = parseRequiredDecimal(draft.to);
-      } catch {
-        return t.intensityZones.errors.field;
+      if (toVal) {
+        const parsed = parseBoundary(toVal);
+        if (parsed === undefined) return `${t.intensityZones.errors.field} (${metric.name})`;
+        to = parsed;
       }
 
-      if (index === 0 && from !== 0) {
-        return `${t.intensityZones.errors.continuity} ${metric.name}: la primera subzona debe empezar en 0.`;
-      }
-      if (to < from) {
+      if (from !== null && to !== null && to < from) {
         return `${t.intensityZones.errors.range} ${metric.name}: ${formatRowLabel(row.zoneNumber, row.subzoneCode)}.`;
       }
-      if (index > 0 && from !== previousUpper) {
-        const previousRow = rows[index - 1];
-        if (!previousRow) {
-          return t.intensityZones.errors.field;
-        }
-        return `${t.intensityZones.errors.continuity} ${metric.name}: ${formatRowLabel(
-          previousRow.zoneNumber,
-          previousRow.subzoneCode,
-        )} -> ${formatRowLabel(row.zoneNumber, row.subzoneCode)}.`;
-      }
-      previousUpper = to;
     }
   }
 
