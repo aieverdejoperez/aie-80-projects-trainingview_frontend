@@ -9,7 +9,7 @@ COPY apps/siku-service/package.json apps/siku-service/package.json
 # su package.json aquí, `npm install` no lo reconoce como miembro del workspace y trata de
 # resolverlo contra el registro npm público (donde no existe) → build roto.
 COPY packages/siku/package.json packages/siku/package.json
-RUN npm ci --ignore-scripts
+RUN npm ci
 
 FROM base AS builder
 ARG NODE_ENV=production

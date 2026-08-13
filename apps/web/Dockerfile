@@ -10,7 +10,7 @@ COPY apps/web/package.json apps/web/package.json
 # resolverlo contra el registro npm público (donde no existe) → build roto. Añadir aquí
 # cualquier otro packages/* nuevo del que apps/web pase a depender.
 COPY packages/siku/package.json packages/siku/package.json
-RUN npm ci --ignore-scripts
+RUN npm ci
 
 FROM base AS builder
 ARG NODE_ENV=production
