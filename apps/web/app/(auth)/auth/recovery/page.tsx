@@ -1,7 +1,7 @@
-import { RecoveryRequestPage } from "@/features/auth";
+import { RecoveryRequestPage } from '@/features/auth';
 
 export const metadata = {
-	title: "Recuperar contraseña · TrainingView",
+  title: 'Recuperar contraseña · TrainingView',
 };
 
 export default RecoveryRequestPage;

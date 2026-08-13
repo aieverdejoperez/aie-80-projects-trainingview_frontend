@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Los deportes que el onboarding ofrece al atleta — leídos del CATÁLOGO.
 //
@@ -33,47 +33,43 @@
 // igual. Si el catálogo diera 401, `apiClient` refresca con la cookie httpOnly y
 // reintenta antes de que la pantalla vea un error.
 
-import {
-	type Sport,
-	sportColor,
-	useSportsQuery,
-} from "@/shared/sports-catalog";
-import { useMemo } from "react";
+import { type Sport, sportColor, useSportsQuery } from '@/shared/sports-catalog';
+import { useMemo } from 'react';
 
 /** Un deporte del catálogo tal como lo pinta el onboarding. */
 export interface OnboardingSportOption {
-	/** `code` del catálogo: lo que se persiste y lo que resuelve el pictograma. */
-	code: string;
-	/** Nombre servido por el catálogo en el locale activo. El FE no traduce deportes. */
-	name: string;
-	/**
-	 * `colorHex` del catálogo, o `NEUTRAL_SPORT_COLOR` si el deporte no tiene color.
-	 * Nunca el color de otro deporte.
-	 */
-	color: string;
+  /** `code` del catálogo: lo que se persiste y lo que resuelve el pictograma. */
+  code: string;
+  /** Nombre servido por el catálogo en el locale activo. El FE no traduce deportes. */
+  name: string;
+  /**
+   * `colorHex` del catálogo, o `NEUTRAL_SPORT_COLOR` si el deporte no tiene color.
+   * Nunca el color de otro deporte.
+   */
+  color: string;
 }
 
 export interface OnboardingSportCatalog {
-	/** Deportes ofrecibles, en el orden en que los sirve el catálogo. */
-	options: ReadonlyArray<OnboardingSportOption>;
-	/** `code` → nombre, para las pantallas que solo tienen códigos guardados. */
-	optionByCode: ReadonlyMap<string, OnboardingSportOption>;
-	/** El catálogo todavía no ha llegado: la pantalla dibuja su estado de carga. */
-	isPending: boolean;
-	/** El catálogo falló: la pantalla lo dice y ofrece reintentar. NO es una excepción. */
-	isError: boolean;
-	/** El catálogo llegó vacío (o sin deportes activos): también es un estado dibujado. */
-	isEmpty: boolean;
-	/** Reintento manual del catálogo, para el botón del estado de error. */
-	retry: () => void;
+  /** Deportes ofrecibles, en el orden en que los sirve el catálogo. */
+  options: ReadonlyArray<OnboardingSportOption>;
+  /** `code` → nombre, para las pantallas que solo tienen códigos guardados. */
+  optionByCode: ReadonlyMap<string, OnboardingSportOption>;
+  /** El catálogo todavía no ha llegado: la pantalla dibuja su estado de carga. */
+  isPending: boolean;
+  /** El catálogo falló: la pantalla lo dice y ofrece reintentar. NO es una excepción. */
+  isError: boolean;
+  /** El catálogo llegó vacío (o sin deportes activos): también es un estado dibujado. */
+  isEmpty: boolean;
+  /** Reintento manual del catálogo, para el botón del estado de error. */
+  retry: () => void;
 }
 
 function toOption(sport: Sport): OnboardingSportOption {
-	return {
-		code: sport.code,
-		name: sport.name,
-		color: sportColor(sport),
-	};
+  return {
+    code: sport.code,
+    name: sport.name,
+    color: sportColor(sport),
+  };
 }
 
 /**
@@ -85,28 +81,28 @@ function toOption(sport: Sport): OnboardingSportOption {
  * para el nombre (lo resuelve cada pantalla con `?? code`).
  */
 export function useOnboardingSportCatalog(): OnboardingSportCatalog {
-	const query = useSportsQuery();
+  const query = useSportsQuery();
 
-	const options = useMemo(
-		() => (query.data ?? []).filter((sport) => sport.isActive).map(toOption),
-		[query.data],
-	);
+  const options = useMemo(
+    () => (query.data ?? []).filter((sport) => sport.isActive).map(toOption),
+    [query.data],
+  );
 
-	const optionByCode = useMemo(
-		() => new Map(options.map((option) => [option.code, option])),
-		[options],
-	);
+  const optionByCode = useMemo(
+    () => new Map(options.map((option) => [option.code, option])),
+    [options],
+  );
 
-	return {
-		options,
-		optionByCode,
-		isPending: query.isPending,
-		isError: query.isError,
-		isEmpty: !query.isPending && !query.isError && options.length === 0,
-		retry: () => {
-			void query.refetch();
-		},
-	};
+  return {
+    options,
+    optionByCode,
+    isPending: query.isPending,
+    isError: query.isError,
+    isEmpty: !query.isPending && !query.isError && options.length === 0,
+    retry: () => {
+      void query.refetch();
+    },
+  };
 }
 
 /**
@@ -118,10 +114,10 @@ export function useOnboardingSportCatalog(): OnboardingSportCatalog {
  * bloquea — cada deporte se rotula con su `code` hasta que llegue su nombre.
  */
 export function useOnboardingSportNames(): Readonly<Record<string, string>> {
-	const { options } = useOnboardingSportCatalog();
-	return useMemo(() => {
-		const names: Record<string, string> = {};
-		for (const option of options) names[option.code] = option.name;
-		return names;
-	}, [options]);
+  const { options } = useOnboardingSportCatalog();
+  return useMemo(() => {
+    const names: Record<string, string> = {};
+    for (const option of options) names[option.code] = option.name;
+    return names;
+  }, [options]);
 }

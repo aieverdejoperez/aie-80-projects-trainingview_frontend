@@ -1,132 +1,132 @@
 {
-	"seasons": [
-		{
-			"id": "sample-1",
-			"name": "Planning anual triatlón 2026",
-			"sport_id": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
-			"start_date": "2026-01-01",
-			"end_date": "2026-12-31",
-			"status": "activa",
-			"objectives": [
-				{
-					"id": "obj-s1-a",
-					"name": "Ironman 70.3 Barcelona",
-					"date": "2026-09-27",
-					"priority": "A"
-				},
-				{
-					"id": "obj-s1-b",
-					"name": "Half Cambrils",
-					"date": "2026-05-17",
-					"priority": "B"
-				}
-			],
-			"athlete_id": "ath_001",
-			"athlete_name": "Laura Martín",
-			"periodization_model": "atr",
-			"summary": {
-				"duration_weeks": 52,
-				"volume_h": 620,
-				"distance_km": 9800,
-				"peak_load": 880
-			},
-			"active_planning_id": "plan-sample-1"
-		},
-		{
-			"id": "sample-2",
-			"name": "Maratón otoño 2026",
-			"sport_id": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
-			"start_date": "2026-05-01",
-			"end_date": "2026-10-18",
-			"status": "activa",
-			"objectives": [
-				{
-					"id": "obj-s2-a",
-					"name": "Maratón de Valencia",
-					"date": "2026-12-06",
-					"priority": "A"
-				}
-			],
-			"athlete_id": "ath_002",
-			"athlete_name": "Marc Vidal",
-			"periodization_model": "lineal",
-			"summary": {
-				"duration_weeks": 24,
-				"volume_h": 210,
-				"distance_km": 1850,
-				"peak_load": 540
-			},
-			"active_planning_id": "plan-sample-2"
-		},
-		{
-			"id": "sample-3",
-			"name": "Bloque fuerza pretemporada",
-			"sport_id": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
-			"start_date": "2026-09-01",
-			"end_date": "2026-11-30",
-			"status": "borrador",
-			"objectives": [],
-			"group_id": "grp_juvenil",
-			"group_name": "Grupo juvenil",
-			"periodization_model": "4:1",
-			"summary": {
-				"duration_weeks": 13,
-				"volume_h": 78,
-				"distance_km": 0,
-				"peak_load": 320
-			},
-			"active_planning_id": "plan-sample-3"
-		},
-		{
-			"id": "sample-4",
-			"name": "Trail ultra 2025",
-			"sport_id": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
-			"start_date": "2025-02-01",
-			"end_date": "2025-08-31",
-			"status": "completada",
-			"objectives": [
-				{
-					"id": "obj-s4-a",
-					"name": "Ultra Trail Montblanc",
-					"date": "2025-08-30",
-					"priority": "A"
-				},
-				{
-					"id": "obj-s4-c",
-					"name": "Trail Matagalls",
-					"date": "2025-05-10",
-					"priority": "C"
-				}
-			],
-			"athlete_id": "ath_003",
-			"athlete_name": "Núria Pons",
-			"periodization_model": "3:1",
-			"summary": {
-				"duration_weeks": 30,
-				"volume_h": 410,
-				"distance_km": 3200,
-				"peak_load": 760
-			},
-			"active_planning_id": "plan-sample-4"
-		},
-		{
-			"id": "sample-5",
-			"name": "Base ciclismo invierno 2024",
-			"sport_id": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
-			"start_date": "2024-11-01",
-			"end_date": "2025-02-28",
-			"status": "archivada",
-			"objectives": [],
-			"athlete_id": "ath_004",
-			"athlete_name": "Pau Serra",
-			"periodization_model": "ondulante",
-			"summary": {
-				"duration_weeks": 17,
-				"volume_h": 190,
-				"distance_km": 4100,
-				"peak_load": 430
-			},
-			"active_planning_id": "plan-sample-5"
-		}
-	]
+  "seasons": [
+    {
+      "id": "sample-1",
+      "name": "Planning anual triatlón 2026",
+      "sport_id": "a1b2c3d4-0006-4e5f-8a6b-7c8d9e0f1a2b",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "status": "activa",
+      "objectives": [
+        {
+          "id": "obj-s1-a",
+          "name": "Ironman 70.3 Barcelona",
+          "date": "2026-09-27",
+          "priority": "A"
+        },
+        {
+          "id": "obj-s1-b",
+          "name": "Half Cambrils",
+          "date": "2026-05-17",
+          "priority": "B"
+        }
+      ],
+      "athlete_id": "ath_001",
+      "athlete_name": "Laura Martín",
+      "periodization_model": "atr",
+      "summary": {
+        "duration_weeks": 52,
+        "volume_h": 620,
+        "distance_km": 9800,
+        "peak_load": 880
+      },
+      "active_planning_id": "plan-sample-1"
+    },
+    {
+      "id": "sample-2",
+      "name": "Maratón otoño 2026",
+      "sport_id": "a1b2c3d4-0002-4e5f-8a6b-7c8d9e0f1a2b",
+      "start_date": "2026-05-01",
+      "end_date": "2026-10-18",
+      "status": "activa",
+      "objectives": [
+        {
+          "id": "obj-s2-a",
+          "name": "Maratón de Valencia",
+          "date": "2026-12-06",
+          "priority": "A"
+        }
+      ],
+      "athlete_id": "ath_002",
+      "athlete_name": "Marc Vidal",
+      "periodization_model": "lineal",
+      "summary": {
+        "duration_weeks": 24,
+        "volume_h": 210,
+        "distance_km": 1850,
+        "peak_load": 540
+      },
+      "active_planning_id": "plan-sample-2"
+    },
+    {
+      "id": "sample-3",
+      "name": "Bloque fuerza pretemporada",
+      "sport_id": "a1b2c3d4-0005-4e5f-8a6b-7c8d9e0f1a2b",
+      "start_date": "2026-09-01",
+      "end_date": "2026-11-30",
+      "status": "borrador",
+      "objectives": [],
+      "group_id": "grp_juvenil",
+      "group_name": "Grupo juvenil",
+      "periodization_model": "4:1",
+      "summary": {
+        "duration_weeks": 13,
+        "volume_h": 78,
+        "distance_km": 0,
+        "peak_load": 320
+      },
+      "active_planning_id": "plan-sample-3"
+    },
+    {
+      "id": "sample-4",
+      "name": "Trail ultra 2025",
+      "sport_id": "a1b2c3d4-0003-4e5f-8a6b-7c8d9e0f1a2b",
+      "start_date": "2025-02-01",
+      "end_date": "2025-08-31",
+      "status": "completada",
+      "objectives": [
+        {
+          "id": "obj-s4-a",
+          "name": "Ultra Trail Montblanc",
+          "date": "2025-08-30",
+          "priority": "A"
+        },
+        {
+          "id": "obj-s4-c",
+          "name": "Trail Matagalls",
+          "date": "2025-05-10",
+          "priority": "C"
+        }
+      ],
+      "athlete_id": "ath_003",
+      "athlete_name": "Núria Pons",
+      "periodization_model": "3:1",
+      "summary": {
+        "duration_weeks": 30,
+        "volume_h": 410,
+        "distance_km": 3200,
+        "peak_load": 760
+      },
+      "active_planning_id": "plan-sample-4"
+    },
+    {
+      "id": "sample-5",
+      "name": "Base ciclismo invierno 2024",
+      "sport_id": "a1b2c3d4-0004-4e5f-8a6b-7c8d9e0f1a2b",
+      "start_date": "2024-11-01",
+      "end_date": "2025-02-28",
+      "status": "archivada",
+      "objectives": [],
+      "athlete_id": "ath_004",
+      "athlete_name": "Pau Serra",
+      "periodization_model": "ondulante",
+      "summary": {
+        "duration_weeks": 17,
+        "volume_h": 190,
+        "distance_km": 4100,
+        "peak_load": 430
+      },
+      "active_planning_id": "plan-sample-5"
+    }
+  ]
 }

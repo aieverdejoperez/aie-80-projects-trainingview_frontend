@@ -1,1 +1,1 @@
-export { relationshipsHandlers } from "./handlers";
+export { relationshipsHandlers } from './handlers';

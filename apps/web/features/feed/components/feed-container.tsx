@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // feed-container.tsx — wiring del stream social (R009). Cablea useFeedQuery + la
 // mutación de like, y mantiene el id con like en curso. Renderiza <FeedView/>.
@@ -10,50 +10,46 @@
 // useFeedCommentsQuery / useCommentFeedItemMutation quedan listos en api/queries
 // para ese panel.
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import type { FeedItem } from "../api/contracts/feed.contract";
-import {
-	FEED_QUERY_KEY,
-	useFeedQuery,
-	useLikeFeedItemMutation,
-} from "../api/queries";
-import { FeedView } from "./feed-view";
+import type { FeedItem } from '../api/contracts/feed.contract';
+import { FEED_QUERY_KEY, useFeedQuery, useLikeFeedItemMutation } from '../api/queries';
+import { FeedView } from './feed-view';
 
 export function FeedContainer() {
-	const queryClient = useQueryClient();
-	const [pendingLikeId, setPendingLikeId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [pendingLikeId, setPendingLikeId] = useState<string | null>(null);
 
-	const feedQuery = useFeedQuery();
-	const like = useLikeFeedItemMutation({
-		onSuccess: () => {
-			setPendingLikeId(null);
-			queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
-		},
-		onError: () => setPendingLikeId(null),
-	});
+  const feedQuery = useFeedQuery();
+  const like = useLikeFeedItemMutation({
+    onSuccess: () => {
+      setPendingLikeId(null);
+      queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
+    },
+    onError: () => setPendingLikeId(null),
+  });
 
-	const handleLike = (item: FeedItem) => {
-		if (like.isPending) return;
-		setPendingLikeId(item.id);
-		like.mutate(item.id);
-	};
+  const handleLike = (item: FeedItem) => {
+    if (like.isPending) return;
+    setPendingLikeId(item.id);
+    like.mutate(item.id);
+  };
 
-	const handleComment = (item: FeedItem) => {
-		queryClient.invalidateQueries({
-			queryKey: [...FEED_QUERY_KEY, item.id, "comments"],
-		});
-	};
+  const handleComment = (item: FeedItem) => {
+    queryClient.invalidateQueries({
+      queryKey: [...FEED_QUERY_KEY, item.id, 'comments'],
+    });
+  };
 
-	return (
-		<FeedView
-			items={feedQuery.data?.items ?? []}
-			loading={feedQuery.isPending}
-			error={feedQuery.isError}
-			pendingLikeId={pendingLikeId}
-			onLike={handleLike}
-			onComment={handleComment}
-		/>
-	);
+  return (
+    <FeedView
+      items={feedQuery.data?.items ?? []}
+      loading={feedQuery.isPending}
+      error={feedQuery.isError}
+      pendingLikeId={pendingLikeId}
+      onLike={handleLike}
+      onComment={handleComment}
+    />
+  );
 }

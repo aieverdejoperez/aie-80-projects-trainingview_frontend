@@ -30,50 +30,45 @@
 
 /** Campos de una serie, en el orden en el que se escriben y se leen. */
 export const SESSION_FIELD_ORDER = [
-	/** `8×100 m`, `400 m`, `30'`, `6×2'`, `Seco 10'`. Siempre primero, siempre presente. */
-	"volume",
-	/** Composición o tipo de trabajo: `200 m Crol/100 m Esp.`, `Tec`, `Pies Crol`, `Estilos`. */
-	"detail",
-	/** Cómo se hace: `Suave`, `Prog`, `Sprint`, `Máx`. */
-	"intent",
-	/** `Z1`…`Z5`. */
-	"zone",
-	/** Descanso `d./20"` o salida cada `c./1'30"`. NO son lo mismo. */
-	"rest",
-	/** `Aletas`, `Tabla`, `Palas`, `Pull`, `Tuba`, `Gomas` y sus combinaciones con ` - `. */
-	"gear",
-	/** Ritmo objetivo, cuando se declara: `1:25/100`. */
-	"pace",
+  /** `8×100 m`, `400 m`, `30'`, `6×2'`, `Seco 10'`. Siempre primero, siempre presente. */
+  'volume',
+  /** Composición o tipo de trabajo: `200 m Crol/100 m Esp.`, `Tec`, `Pies Crol`, `Estilos`. */
+  'detail',
+  /** Cómo se hace: `Suave`, `Prog`, `Sprint`, `Máx`. */
+  'intent',
+  /** `Z1`…`Z5`. */
+  'zone',
+  /** Descanso `d./20"` o salida cada `c./1'30"`. NO son lo mismo. */
+  'rest',
+  /** `Aletas`, `Tabla`, `Palas`, `Pull`, `Tuba`, `Gomas` y sus combinaciones con ` - `. */
+  'gear',
+  /** Ritmo objetivo, cuando se declara: `1:25/100`. */
+  'pace',
 ] as const;
 
 export type SessionField = (typeof SESSION_FIELD_ORDER)[number];
 
 /** Rótulo de cada campo, con el vocabulario del entrenador. */
 export const SESSION_FIELD_LABEL: Record<SessionField, string> = {
-	volume: "Volumen",
-	detail: "Detalle",
-	intent: "Intención",
-	zone: "Zona",
-	rest: "Descanso / salida",
-	gear: "Material",
-	pace: "Ritmo objetivo",
+  volume: 'Volumen',
+  detail: 'Detalle',
+  intent: 'Intención',
+  zone: 'Zona',
+  rest: 'Descanso / salida',
+  gear: 'Material',
+  pace: 'Ritmo objetivo',
 };
 
 /** Totales de la sesión, en el orden del pie de `ejemplos.txt`. */
-export const SESSION_TOTALS_ORDER = [
-	"distance",
-	"workTime",
-	"dryland",
-	"rest",
-] as const;
+export const SESSION_TOTALS_ORDER = ['distance', 'workTime', 'dryland', 'rest'] as const;
 
 export type SessionTotal = (typeof SESSION_TOTALS_ORDER)[number];
 
 export const SESSION_TOTAL_LABEL: Record<SessionTotal, string> = {
-	distance: "Distancia",
-	workTime: "Trabajo",
-	dryland: "Seco",
-	rest: "Pausa",
+  distance: 'Distancia',
+  workTime: 'Trabajo',
+  dryland: 'Seco',
+  rest: 'Pausa',
 };
 
 /**
@@ -86,12 +81,12 @@ export const SESSION_TOTAL_LABEL: Record<SessionTotal, string> = {
  *   se destruiría la única métrica que valida si el plan funcionó.
  * · `tss` y `power` son cálculos, no decisiones del entrenador.
  */
-export const EXECUTION_ONLY_METRICS = ["hr", "rpe", "tss", "power"] as const;
+export const EXECUTION_ONLY_METRICS = ['hr', 'rpe', 'tss', 'power'] as const;
 
 export interface OrderedField<T> {
-	field: SessionField;
-	label: string;
-	value: T;
+  field: SessionField;
+  label: string;
+  value: T;
 }
 
 /**
@@ -105,41 +100,36 @@ export interface OrderedField<T> {
  * en su día (`—`, `-`, `n/a`): si llegan, se tratan como ausencia.
  */
 export function orderSessionFields<T>(
-	values: Partial<Record<SessionField, T | null | undefined>>,
+  values: Partial<Record<SessionField, T | null | undefined>>,
 ): OrderedField<T>[] {
-	const out: OrderedField<T>[] = [];
-	for (const field of SESSION_FIELD_ORDER) {
-		const value = values[field];
-		if (value === undefined || value === null) continue;
-		if (typeof value === "string") {
-			const trimmed = value.trim();
-			if (
-				trimmed === "" ||
-				trimmed === "—" ||
-				trimmed === "-" ||
-				trimmed.toLowerCase() === "n/a"
-			) {
-				continue;
-			}
-		}
-		out.push({ field, label: SESSION_FIELD_LABEL[field], value: value as T });
-	}
-	return out;
+  const out: OrderedField<T>[] = [];
+  for (const field of SESSION_FIELD_ORDER) {
+    const value = values[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed === '' || trimmed === '—' || trimmed === '-' || trimmed.toLowerCase() === 'n/a') {
+        continue;
+      }
+    }
+    out.push({ field, label: SESSION_FIELD_LABEL[field], value: value as T });
+  }
+  return out;
 }
 
 /** Igual que `orderSessionFields`, para los totales del pie de sesión. */
 export function orderSessionTotals<T>(
-	values: Partial<Record<SessionTotal, T | null | undefined>>,
+  values: Partial<Record<SessionTotal, T | null | undefined>>,
 ): { field: SessionTotal; label: string; value: T }[] {
-	const out: { field: SessionTotal; label: string; value: T }[] = [];
-	for (const field of SESSION_TOTALS_ORDER) {
-		const value = values[field];
-		if (value === undefined || value === null) continue;
-		if (typeof value === "string") {
-			const trimmed = value.trim();
-			if (trimmed === "" || trimmed === "—" || trimmed === "-") continue;
-		}
-		out.push({ field, label: SESSION_TOTAL_LABEL[field], value: value as T });
-	}
-	return out;
+  const out: { field: SessionTotal; label: string; value: T }[] = [];
+  for (const field of SESSION_TOTALS_ORDER) {
+    const value = values[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed === '' || trimmed === '—' || trimmed === '-') continue;
+    }
+    out.push({ field, label: SESSION_TOTAL_LABEL[field], value: value as T });
+  }
+  return out;
 }

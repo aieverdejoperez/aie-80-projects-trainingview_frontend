@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next";
+import type { MetadataRoute } from 'next';
 
 // app/robots.ts (TV-563) — robots.txt nativo de Next 15.
 //
@@ -15,19 +15,17 @@ import type { MetadataRoute } from "next";
 // NO revelándolas aquí. Único disallow: `/api/`, ruta universal de cualquier app Next
 // (hygiene anti-indexado de respuestas), que no señala nada del backend real.
 
-const BASE = (
-	process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100"
-).replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100').replace(/\/$/, '');
 
 export default function robots(): MetadataRoute.Robots {
-	return {
-		rules: [
-			{
-				userAgent: "*",
-				allow: "/",
-				disallow: "/api/",
-			},
-		],
-		sitemap: `${BASE}/sitemap.xml`,
-	};
+  return {
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: '/api/',
+      },
+    ],
+    sitemap: `${BASE}/sitemap.xml`,
+  };
 }

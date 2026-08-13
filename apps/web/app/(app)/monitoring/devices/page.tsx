@@ -1,9 +1,9 @@
-import { DevicesContainer } from "@/features/monitoring/devices";
+import { DevicesContainer } from '@/features/monitoring/devices';
 
 export const metadata = {
-	title: "Dispositivos · TrainingView",
+  title: 'Dispositivos · TrainingView',
 };
 
 export default function Page() {
-	return <DevicesContainer />;
+  return <DevicesContainer />;
 }

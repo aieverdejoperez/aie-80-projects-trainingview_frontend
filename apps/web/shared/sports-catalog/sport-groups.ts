@@ -24,119 +24,109 @@
 // es exactamente la lista suelta que ese guard existe para impedir; aquí convive con
 // `GLYPH_BY_SPORT_CODE`, que es el mismo tipo de mapa de presentación.
 
-import { normalizeSportCode } from "./sport-presentation";
+import { normalizeSportCode } from './sport-presentation';
 
 export interface SportGroupDefinition {
-	id: string;
-	label: string;
-	/** Códigos aceptados, ya normalizados. */
-	codes: readonly string[];
+  id: string;
+  label: string;
+  /** Códigos aceptados, ya normalizados. */
+  codes: readonly string[];
 }
 
 /** Sección donde cae todo lo que no reconocemos. Nunca se esconde un deporte. */
-export const FALLBACK_GROUP_ID = "otros";
+export const FALLBACK_GROUP_ID = 'otros';
 
 export const SPORT_GROUPS: readonly SportGroupDefinition[] = [
-	{
-		id: "resistencia",
-		label: "Resistencia",
-		codes: [
-			"running",
-			"trail",
-			"trailrunning",
-			"trail-running",
-			"cycling",
-			"ciclismo",
-			"cardio",
-			"ski",
-			"esqui",
-		],
-	},
-	{
-		id: "agua",
-		label: "Agua",
-		codes: [
-			"swimming",
-			"natacion",
-			"kayak",
-			"piraguismo",
-			"canoe",
-			"canoa",
-			"diving",
-			"buceo",
-			"sailing",
-			"vela",
-		],
-	},
-	{
-		id: "fuerza",
-		label: "Fuerza y fitness",
-		codes: [
-			"strength",
-			"fuerza",
-			"crossfit",
-			"yoga",
-			"pilates",
-			"martial-arts",
-			"artes-marciales",
-			"artes-marc",
-		],
-	},
-	{
-		id: "pelota",
-		label: "Pelota y equipo",
-		codes: [
-			"football",
-			"futbol",
-			"basketball",
-			"baloncesto",
-			"volleyball",
-			"voleibol",
-			"handball",
-			"balonmano",
-			"rugby",
-			"baseball",
-			"beisbol",
-		],
-	},
-	{
-		id: "raqueta",
-		label: "Raqueta y precisión",
-		codes: [
-			"tennis",
-			"tenis",
-			"table-tennis",
-			"tenis-de-mesa",
-			"ping-pong",
-			"golf",
-			"bowling",
-			"bolos",
-			"fencing",
-			"esgrima",
-		],
-	},
-	{
-		id: FALLBACK_GROUP_ID,
-		label: "Otros deportes",
-		codes: [
-			"skating",
-			"patinaje",
-			"skate",
-			"equestrian",
-			"hipica",
-			"skydiving",
-			"paracaidismo",
-		],
-	},
+  {
+    id: 'resistencia',
+    label: 'Resistencia',
+    codes: [
+      'running',
+      'trail',
+      'trailrunning',
+      'trail-running',
+      'cycling',
+      'ciclismo',
+      'cardio',
+      'ski',
+      'esqui',
+    ],
+  },
+  {
+    id: 'agua',
+    label: 'Agua',
+    codes: [
+      'swimming',
+      'natacion',
+      'kayak',
+      'piraguismo',
+      'canoe',
+      'canoa',
+      'diving',
+      'buceo',
+      'sailing',
+      'vela',
+    ],
+  },
+  {
+    id: 'fuerza',
+    label: 'Fuerza y fitness',
+    codes: [
+      'strength',
+      'fuerza',
+      'crossfit',
+      'yoga',
+      'pilates',
+      'martial-arts',
+      'artes-marciales',
+      'artes-marc',
+    ],
+  },
+  {
+    id: 'pelota',
+    label: 'Pelota y equipo',
+    codes: [
+      'football',
+      'futbol',
+      'basketball',
+      'baloncesto',
+      'volleyball',
+      'voleibol',
+      'handball',
+      'balonmano',
+      'rugby',
+      'baseball',
+      'beisbol',
+    ],
+  },
+  {
+    id: 'raqueta',
+    label: 'Raqueta y precisión',
+    codes: [
+      'tennis',
+      'tenis',
+      'table-tennis',
+      'tenis-de-mesa',
+      'ping-pong',
+      'golf',
+      'bowling',
+      'bolos',
+      'fencing',
+      'esgrima',
+    ],
+  },
+  {
+    id: FALLBACK_GROUP_ID,
+    label: 'Otros deportes',
+    codes: ['skating', 'patinaje', 'skate', 'equestrian', 'hipica', 'skydiving', 'paracaidismo'],
+  },
 ];
 
 const GROUP_ID_BY_CODE: ReadonlyMap<string, string> = new Map(
-	SPORT_GROUPS.flatMap((group) =>
-		group.codes.map((code) => [code, group.id] as const),
-	),
+  SPORT_GROUPS.flatMap((group) => group.codes.map((code) => [code, group.id] as const)),
 );
 
 /** Sección a la que pertenece un `code` del catálogo. Lo desconocido va al cajón final. */
 export function sportGroupIdForCode(code: string | null | undefined): string {
-	return GROUP_ID_BY_CODE.get(normalizeSportCode(code)) ?? FALLBACK_GROUP_ID;
+  return GROUP_ID_BY_CODE.get(normalizeSportCode(code)) ?? FALLBACK_GROUP_ID;
 }

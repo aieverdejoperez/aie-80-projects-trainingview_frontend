@@ -26,23 +26,23 @@
 // vuelo no se pinta neutro para repintar después: se deja sin color (ver
 // `features/planning/calendar/lib/sport-presentation.ts`).
 
-import { readFileSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
 /** Raíz de la app: este archivo vive en `apps/web/shared/sports-catalog/`. */
-const APP_ROOT = join(__dirname, "..", "..");
+const APP_ROOT = join(__dirname, '..', '..');
 
 /** Directorios sin código de producto: dependencias y salidas de build. */
 const SKIPPED_DIRS = new Set([
-	"node_modules",
-	".next",
-	".turbo",
-	".vercel",
-	"coverage",
-	"dist",
-	"out",
-	"storybook-static",
+  'node_modules',
+  '.next',
+  '.turbo',
+  '.vercel',
+  'coverage',
+  'dist',
+  'out',
+  'storybook-static',
 ]);
 
 /** Todo lo que puede llevar CSS dentro: fuentes, hojas de estilo, codemods y docs. */
@@ -53,56 +53,44 @@ const SCANNED_EXTENSIONS = /\.(?:tsx?|jsx?|mjs|cjs|css|s[ac]ss|html|md)$/;
  * mención en prosa (`--color-sport-*`, "los tokens --color-sport-running"), que es
  * documentación y no reintroduce nada.
  */
-const SPORT_PALETTE_TOKEN =
-	/var\(\s*--color-sport-|--color-sport-[a-z0-9-]*\s*:/i;
+const SPORT_PALETTE_TOKEN = /var\(\s*--color-sport-|--color-sport-[a-z0-9-]*\s*:/i;
 
 function sourceFiles(dir: string): string[] {
-	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-		const full = join(dir, entry.name);
-		if (entry.isDirectory())
-			return SKIPPED_DIRS.has(entry.name) ? [] : sourceFiles(full);
-		return SCANNED_EXTENSIONS.test(entry.name) ? [full] : [];
-	});
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : sourceFiles(full);
+    return SCANNED_EXTENSIONS.test(entry.name) ? [full] : [];
+  });
 }
 
-describe("apps/web no tiene una paleta de deportes en CSS", () => {
-	it("ningún archivo declara ni consume un token --color-sport-*", () => {
-		const offenders = sourceFiles(APP_ROOT)
-			// Este propio archivo escribe los dos patrones para poder prohibirlos.
-			.filter((file) => file !== __filename)
-			.filter((file) => SPORT_PALETTE_TOKEN.test(readFileSync(file, "utf8")))
-			.map((file) => relative(APP_ROOT, file).split(sep).join("/"));
+describe('apps/web no tiene una paleta de deportes en CSS', () => {
+  it('ningún archivo declara ni consume un token --color-sport-*', () => {
+    const offenders = sourceFiles(APP_ROOT)
+      // Este propio archivo escribe los dos patrones para poder prohibirlos.
+      .filter((file) => file !== __filename)
+      .filter((file) => SPORT_PALETTE_TOKEN.test(readFileSync(file, 'utf8')))
+      .map((file) => relative(APP_ROOT, file).split(sep).join('/'));
 
-		expect(offenders).toEqual([]);
-	});
+    expect(offenders).toEqual([]);
+  });
 
-	it("el guard sí detecta un token reintroducido (declaración y consumo)", () => {
-		expect(
-			SPORT_PALETTE_TOKEN.test("  --color-sport-running: oklch(52% 0.16 142);"),
-		).toBe(true);
-		expect(
-			SPORT_PALETTE_TOKEN.test("color: 'var(--color-sport-cycling)'"),
-		).toBe(true);
-		expect(
-			SPORT_PALETTE_TOKEN.test(
-				'className="text-[color:var(--color-sport-trail)]"',
-			),
-		).toBe(true);
-		// Mencionarlo en prosa no es reintroducirlo.
-		expect(
-			SPORT_PALETTE_TOKEN.test("// los tokens --color-sport-* se retiraron"),
-		).toBe(false);
-	});
+  it('el guard sí detecta un token reintroducido (declaración y consumo)', () => {
+    expect(SPORT_PALETTE_TOKEN.test('  --color-sport-running: oklch(52% 0.16 142);')).toBe(true);
+    expect(SPORT_PALETTE_TOKEN.test("color: 'var(--color-sport-cycling)'")).toBe(true);
+    expect(SPORT_PALETTE_TOKEN.test('className="text-[color:var(--color-sport-trail)]"')).toBe(
+      true,
+    );
+    // Mencionarlo en prosa no es reintroducirlo.
+    expect(SPORT_PALETTE_TOKEN.test('// los tokens --color-sport-* se retiraron')).toBe(false);
+  });
 
-	it("barre de verdad la app entera, no un rincón", () => {
-		const files = sourceFiles(APP_ROOT);
-		// Si alguien rompe el walker (una ruta mal montada, un skip de más), esto lo caza
-		// antes de que el guard pase en verde por no estar mirando nada.
-		expect(files.length).toBeGreaterThan(500);
-		expect(files.some((f) => f.endsWith(join("app", "theme.css")))).toBe(true);
-		expect(
-			files.some((f) => f.includes(join("features", "planning", "calendar"))),
-		).toBe(true);
-		expect(files.some((f) => f.includes(join("lib", "nav")))).toBe(true);
-	});
+  it('barre de verdad la app entera, no un rincón', () => {
+    const files = sourceFiles(APP_ROOT);
+    // Si alguien rompe el walker (una ruta mal montada, un skip de más), esto lo caza
+    // antes de que el guard pase en verde por no estar mirando nada.
+    expect(files.length).toBeGreaterThan(500);
+    expect(files.some((f) => f.endsWith(join('app', 'theme.css')))).toBe(true);
+    expect(files.some((f) => f.includes(join('features', 'planning', 'calendar')))).toBe(true);
+    expect(files.some((f) => f.includes(join('lib', 'nav')))).toBe(true);
+  });
 });
