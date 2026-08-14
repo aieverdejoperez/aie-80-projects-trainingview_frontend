@@ -62,14 +62,23 @@ export function SikuConversationsTab() {
           </span>
           <input
             type="text"
+            list="siku-user-list"
             value={userId}
-            placeholder="user_id (UUID)"
+            placeholder="Buscar por Nombre o UUID…"
             onChange={(e) => {
               setUserId(e.target.value);
               setPage(0);
             }}
-            className="w-64 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 font-mono text-[11px] outline-none transition-colors focus:border-[color:var(--color-primary)]"
+            className="w-64 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-[11px] outline-none transition-colors focus:border-[color:var(--color-primary)]"
           />
+          <datalist id="siku-user-list">
+            {userMap &&
+              Array.from(userMap.entries()).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name} ({shortUserId(id)})
+                </option>
+              ))}
+          </datalist>
         </label>
         <label className="flex items-center gap-1.5">
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">

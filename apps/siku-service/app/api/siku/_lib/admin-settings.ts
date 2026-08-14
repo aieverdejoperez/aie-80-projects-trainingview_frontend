@@ -135,6 +135,38 @@ export interface AgentConfigData {
 	llm_fallback_3: string | null;
 	priority: string;
 	max_tokens_per_agent: number;
+	models_pipeline?: Array<{ model: string; max_tokens: number }>;
+}
+
+export function normalizeAgentConfigData(raw: unknown): AgentConfigData | null {
+	if (typeof raw !== "object" || raw === null) return null;
+	const obj = raw as Record<string, unknown>;
+	const pipeline = Array.isArray(obj.models_pipeline)
+		? (obj.models_pipeline as Array<{ model: string; max_tokens: number }>)
+		: undefined;
+	const primary =
+		typeof obj.llm_primary === "string" && obj.llm_primary.length > 0
+			? obj.llm_primary
+			: pipeline?.[0]?.model ?? "";
+	const maxTokens =
+		typeof obj.max_tokens_per_agent === "number"
+			? obj.max_tokens_per_agent
+			: pipeline?.[0]?.max_tokens ?? 4096;
+
+	if (!primary) return null;
+
+	return {
+		llm_primary: primary,
+		llm_fallback_1:
+			(typeof obj.llm_fallback_1 === "string" ? obj.llm_fallback_1 : pipeline?.[1]?.model) ?? null,
+		llm_fallback_2:
+			(typeof obj.llm_fallback_2 === "string" ? obj.llm_fallback_2 : pipeline?.[2]?.model) ?? null,
+		llm_fallback_3:
+			(typeof obj.llm_fallback_3 === "string" ? obj.llm_fallback_3 : pipeline?.[3]?.model) ?? null,
+		priority: typeof obj.priority === "string" ? obj.priority : "normal",
+		max_tokens_per_agent: maxTokens,
+		models_pipeline: pipeline,
+	};
 }
 
 interface AgentConfigCache {
@@ -161,11 +193,7 @@ export async function isAgentConfigSet(
 			"SELECT value FROM siku_admin_settings WHERE key = $1",
 			[AGENT_CONFIG_KEY],
 		);
-		const raw = result.rows[0]?.value;
-		const value =
-			typeof raw === "object" && raw !== null
-				? (raw as unknown as AgentConfigData)
-				: null;
+		const value = normalizeAgentConfigData(result.rows[0]?.value);
 		agentConfigCache = { value, expiresAt: now + CACHE_TTL_MS };
 		return value;
 	} catch (err) {
@@ -186,12 +214,8 @@ export async function readAgentConfig(
 	);
 	const row = result.rows[0];
 	if (!row) return { config: null, updatedAt: null, updatedReason: null };
-	const raw = row.value;
 	return {
-		config:
-			typeof raw === "object" && raw !== null
-				? (raw as unknown as AgentConfigData)
-				: null,
+		config: normalizeAgentConfigData(row.value),
 		updatedAt: row.updated_at
 			? new Date(String(row.updated_at)).toISOString()
 			: null,

@@ -52,13 +52,19 @@ export const SettingsBodySchema = z.object({
 	reason: z.string().min(5).max(500),
 });
 
+export const AgentConfigModelStepSchema = z.object({
+	model: z.string().min(1),
+	max_tokens: z.number().int().positive(),
+});
+
 export const AgentConfigBodySchema = z.object({
-	llm_primary: z.string().min(1),
+	llm_primary: z.string().min(1).optional(),
 	llm_fallback_1: z.string().nullable().optional(),
 	llm_fallback_2: z.string().nullable().optional(),
 	llm_fallback_3: z.string().nullable().optional(),
 	priority: z.enum(["low", "normal", "high", "critical"]),
-	max_tokens_per_agent: z.number().int().positive(),
+	max_tokens_per_agent: z.number().int().positive().optional(),
+	models_pipeline: z.array(AgentConfigModelStepSchema).optional(),
 	reason: z.string().min(5).max(500),
 });
 

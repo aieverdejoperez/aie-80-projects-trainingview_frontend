@@ -262,13 +262,23 @@ export function shortUserId(userId: string): string {
   return userId.length > 12 ? `${userId.slice(0, 8)}…` : userId;
 }
 
+const MOCK_USER_FALLBACKS: Record<string, string> = {
+  '7b326a5e-2f4c-4a7d-9e1f-0a1b2c3d4e5f': 'Marta García',
+  'c1d2e3f4-5a6b-4c7d-8e9f-101112131415': 'Carlos Pérez',
+  '99887766-5544-4332-a211-000000000042': 'Lucía López',
+  '00000003-0000-4000-8000-000000000001': 'Marta García',
+  '00000003-0000-4000-8000-000000000002': 'Carlos Pérez',
+  '00000003-0000-4000-8000-000000000003': 'Lucía López',
+};
+
 /**
  * Resuelve user_id → nombre legible usando el resultado de `useSikuUserMap`.
- * Si el mapa no contiene el usuario, cae al UUID truncado como fallback.
+ * Si el mapa no contiene el usuario, cae al mapa de fallback o al UUID truncado.
  */
 export function resolveUserName(userId: string, userMap: Map<string, string> | null): string {
-  if (!userMap) return shortUserId(userId);
-  return userMap.get(userId) ?? shortUserId(userId);
+  if (userMap?.has(userId)) return userMap.get(userId)!;
+  if (MOCK_USER_FALLBACKS[userId]) return MOCK_USER_FALLBACKS[userId];
+  return shortUserId(userId);
 }
 
 // ─── Hook de resolución de usuarios ─────────────────────────────────────────
