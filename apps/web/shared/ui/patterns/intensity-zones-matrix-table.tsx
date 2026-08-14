@@ -164,6 +164,11 @@ export interface IntensityZonesMatrixTableProps {
   onAddZone?: () => void;
   onAddSubzone?: (zoneNumber: number) => void;
   onDeleteRow?: (row: MatrixSubzoneRow) => void;
+  onCellChange?: (
+    rowId: string,
+    metricCode: string,
+    value: { lowerValue: string; upperValue: string },
+  ) => void;
   onOpenCell?: (rowId: string, metricCode: string, initialDraft: RangeDraft) => void;
   onEditValue?: (draft: RangeDraft) => void;
   onCommitCell?: (rowId: string, metricCode: string) => void;
@@ -181,9 +186,9 @@ export function IntensityZonesMatrixTable({
   dirtyCount = 0,
   collapsed = [],
   drafts = {},
-  editingCellId = null,
-  editValue = { lowerValue: '', upperValue: '' },
-  cellError = null,
+  editingCellId: _editingCellId = null,
+  editValue: _editValue = { lowerValue: '', upperValue: '' },
+  cellError: _cellError = null,
   actionError = null,
   saved = false,
   warn = false,
@@ -200,17 +205,18 @@ export function IntensityZonesMatrixTable({
   onAddZone,
   onAddSubzone,
   onDeleteRow,
+  onCellChange,
   onOpenCell,
   onEditValue,
   onCommitCell,
-  onCancelCell,
+  onCancelCell: _onCancelCell,
   onSaveAll,
   onDiscardAll,
 
-  getCellId = (rowId, metricCode) => `${rowId}__${metricCode}`,
+  getCellId: _getCellId = (rowId, metricCode) => `${rowId}__${metricCode}`,
 }: IntensityZonesMatrixTableProps) {
   const t = { ...DEFAULT_STRINGS, ...strings };
-  const gridTemplate = `76px repeat(${Math.max(metrics.length, 1)}, 208px) 44px`;
+  const gridTemplate = `76px repeat(${Math.max(metrics.length, 1)}, 190px) 44px`;
 
   const summary = [
     `${groups.length} ${groups.length === 1 ? t.zones_summary_zone : t.zones_summary_zones}`,
@@ -219,9 +225,9 @@ export function IntensityZonesMatrixTable({
   ].join(' · ');
 
   return (
-    <div className="flex flex-col overflow-hidden">
+    <div className="flex flex-col overflow-hidden w-full max-w-full">
       {(titleOverride || subtitleOverride) && (
-        <header className="flex flex-col gap-[3px] px-7 pb-3 pt-4">
+        <header className="flex flex-col gap-[3px] px-4 sm:px-6 pb-3 pt-4">
           {titleOverride && (
             <h3 className="truncate text-[17px] font-black leading-[1.4] text-[color:var(--color-text-strong)]">
               {titleOverride}
@@ -235,11 +241,11 @@ export function IntensityZonesMatrixTable({
         </header>
       )}
 
-      <p className="bg-[color:var(--color-surface-muted)] px-7 py-2 text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
+      <p className="bg-[color:var(--color-surface-muted)] px-4 sm:px-6 py-2 text-[12.5px] leading-[1.4] text-[color:var(--color-text-muted)]">
         {t.zones_rule_hint}
       </p>
 
-      <div className="flex flex-wrap items-center gap-3 px-7 pb-2.5 pt-3">
+      <div className="flex flex-wrap items-center gap-3 px-4 sm:px-6 pb-2.5 pt-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-bold leading-[1.4] text-[color:var(--color-text-strong)]">
             {t.zones_table_title}
@@ -258,7 +264,7 @@ export function IntensityZonesMatrixTable({
             data-event-id="performance.zones.zone.add"
             disabled={busy}
             onClick={onAddZone}
-            className="inline-flex shrink-0 items-center gap-[7px] rounded-full border border-[color:var(--color-text-strong)] py-2 pl-3.5 pr-4 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45"
+            className="inline-flex shrink-0 items-center gap-[7px] rounded-full border border-[color:var(--color-text-strong)] py-2 pl-3.5 pr-4 text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45 cursor-pointer"
           >
             <Icon name="plus" size={14} strokeWidth={2.6} />
             <span className="text-[12.5px] font-bold leading-[1.4]">{t.zones_add_zone}</span>
@@ -266,7 +272,7 @@ export function IntensityZonesMatrixTable({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 pb-1">
         {loading ? (
           <p className="rounded-[10px] border border-dashed border-[color:var(--color-card-border)] px-3 py-6 text-center text-xs text-[color:var(--color-text-muted)]">
             {t.zones_loading}
@@ -276,26 +282,35 @@ export function IntensityZonesMatrixTable({
             {t.zones_empty}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-w-full">
             <div className="min-w-max">
               <div
-                className="grid items-center rounded-[10px] bg-[color:var(--color-surface-muted)] px-3 py-1.5"
+                className="grid items-center rounded-[10px] bg-[color:var(--color-surface-muted)] px-3 py-2"
                 style={{ gridTemplateColumns: gridTemplate }}
               >
                 <span className="justify-self-end pr-3.5 text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
                   {t.zones_column_zone}
                 </span>
                 {metrics.map((metric) => (
-                  <span key={metric.code || metric.id} className="flex items-center gap-1 pr-2.5">
-                    <span className="truncate text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
-                      {metric.name}
-                    </span>
-                    {metric.unit && (
-                      <span className="shrink-0 font-mono text-[10px] leading-[1.4] text-[color:var(--color-label)]">
-                        {metric.unit}
+                  <div
+                    key={metric.code || metric.id}
+                    className="flex flex-col pr-2.5 min-w-[160px]"
+                  >
+                    <div className="flex items-center gap-1 truncate">
+                      <span className="truncate text-[10px] font-bold uppercase leading-[1.4] tracking-wide text-[color:var(--color-label)]">
+                        {metric.name}
                       </span>
-                    )}
-                  </span>
+                      {metric.unit && (
+                        <span className="shrink-0 font-mono text-[10px] leading-[1.4] text-[color:var(--color-label)]">
+                          ({metric.unit})
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between text-[8.5px] font-bold uppercase tracking-wider text-[color:var(--color-label)] mt-0.5 px-0.5">
+                      <span>{t.zones_lower_label}</span>
+                      <span>{t.zones_upper_label}</span>
+                    </div>
+                  </div>
                 ))}
                 <span aria-hidden />
               </div>
@@ -313,7 +328,7 @@ export function IntensityZonesMatrixTable({
                         aria-expanded={!isCollapsed}
                         aria-label={isCollapsed ? t.zones_expand_zone : t.zones_collapse_zone}
                         onClick={() => onToggleGroup?.(group.zoneNumber)}
-                        className="inline-flex size-5 shrink-0 items-center justify-center text-[color:var(--color-label)] transition-colors hover:text-[color:var(--color-text-strong)]"
+                        className="inline-flex size-5 shrink-0 items-center justify-center text-[color:var(--color-label)] transition-colors hover:text-[color:var(--color-text-strong)] cursor-pointer"
                       >
                         <Icon
                           name={isCollapsed ? 'chevron-right' : 'chevron-down'}
@@ -336,7 +351,7 @@ export function IntensityZonesMatrixTable({
                           data-event-id="performance.zones.subzone.add"
                           disabled={busy}
                           onClick={() => onAddSubzone(group.zoneNumber)}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] py-1 pl-2.5 pr-3 text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45"
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] py-1 pl-2.5 pr-3 text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:opacity-45 cursor-pointer"
                         >
                           <Icon name="plus" size={16} strokeWidth={2.2} />
                           <span className="text-[11.5px] font-bold leading-[1.4]">
@@ -350,7 +365,7 @@ export function IntensityZonesMatrixTable({
                       group.rows.map((row) => (
                         <div
                           key={row.id || `${row.zoneNumber}-${row.sequenceOrder}`}
-                          className="grid items-center px-3 py-[3px]"
+                          className="grid items-center px-3 py-[4px]"
                           style={{ gridTemplateColumns: gridTemplate }}
                           data-zone-number={row.zoneNumber}
                           data-subzone-index={row.sequenceOrder}
@@ -363,41 +378,40 @@ export function IntensityZonesMatrixTable({
                           {metrics.map((metric) => {
                             const metricKey = metric.code || metric.id;
                             const range = row.metricValues[metricKey];
-                            const cellId = getCellId(row.id, metricKey);
-                            const isEditing = editingCellId === cellId;
+                            const draft = drafts[row.id]?.[metricKey];
+
+                            const lowerVal =
+                              draft?.lowerValue !== undefined
+                                ? draft.lowerValue
+                                : range?.lowerValue !== null && range?.lowerValue !== undefined
+                                  ? String(range.lowerValue)
+                                  : '';
+
+                            const upperVal =
+                              draft?.upperValue !== undefined
+                                ? draft.upperValue
+                                : range?.upperValue !== null && range?.upperValue !== undefined
+                                  ? String(range.upperValue)
+                                  : '';
 
                             return (
-                              <div key={metricKey} className="self-start pr-2.5">
+                              <div key={metricKey} className="self-center pr-2.5">
                                 {range !== undefined ? (
                                   <MatrixMetricCell
-                                    range={range}
+                                    lowerValue={lowerVal}
+                                    upperValue={upperVal}
                                     cellLabel={`${metric.name} · ${row.label}`}
-                                    draft={drafts[row.id]?.[metricKey]}
-                                    editing={isEditing}
-                                    editValue={editValue}
-                                    cellError={cellError}
                                     disabled={busy}
                                     strings={t}
-                                    onOpen={() => {
-                                      const currentDraft: RangeDraft = drafts[row.id]?.[
-                                        metricKey
-                                      ] ?? {
-                                        lowerValue:
-                                          range.lowerValue !== null &&
-                                          range.lowerValue !== undefined
-                                            ? String(range.lowerValue)
-                                            : '',
-                                        upperValue:
-                                          range.upperValue !== null &&
-                                          range.upperValue !== undefined
-                                            ? String(range.upperValue)
-                                            : '',
-                                      };
-                                      onOpenCell?.(row.id, metricKey, currentDraft);
+                                    onChange={(newValue) => {
+                                      if (onCellChange) {
+                                        onCellChange(row.id, metricKey, newValue);
+                                      } else if (onOpenCell && onEditValue && onCommitCell) {
+                                        onOpenCell(row.id, metricKey, newValue);
+                                        onEditValue(newValue);
+                                        onCommitCell(row.id, metricKey);
+                                      }
                                     }}
-                                    onEditValue={onEditValue}
-                                    onCommit={() => onCommitCell?.(row.id, metricKey)}
-                                    onCancel={onCancelCell}
                                   />
                                 ) : (
                                   <span className="flex h-[30px] items-center justify-center rounded-[9px] border border-dashed border-[color:var(--color-card-border)] font-mono text-[13px] text-[color:var(--color-label)]">
@@ -417,7 +431,7 @@ export function IntensityZonesMatrixTable({
                                 onClick={() => onDeleteRow(row)}
                                 aria-label={`${t.zones_delete_row} · ${row.label}`}
                                 title={count === 1 ? t.zones_delete_zone_confirm : undefined}
-                                className="inline-flex size-7 items-center justify-center rounded-lg border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)] disabled:opacity-45"
+                                className="inline-flex size-7 items-center justify-center rounded-lg border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-danger)] hover:text-[color:var(--color-danger)] disabled:opacity-45 cursor-pointer"
                               >
                                 <Icon name="trash" size={16} strokeWidth={2} />
                               </button>
@@ -436,7 +450,7 @@ export function IntensityZonesMatrixTable({
       </div>
 
       {showFooter && (
-        <footer className="flex flex-wrap items-center gap-2.5 border-t border-[color:var(--color-border-soft)] px-7 pb-3 pt-3">
+        <footer className="flex flex-wrap items-center gap-2.5 border-t border-[color:var(--color-border-soft)] px-4 sm:px-6 pb-3 pt-3">
           <p
             aria-live="polite"
             className={cn(
@@ -490,124 +504,58 @@ export function IntensityZonesMatrixTable({
 }
 
 function MatrixMetricCell({
-  range,
+  lowerValue,
+  upperValue,
   cellLabel,
-  draft,
-  editing,
-  editValue,
-  cellError,
   disabled,
   strings,
-  onOpen,
-  onEditValue,
-  onCommit,
-  onCancel,
+  onChange,
 }: {
-  range: RangeBoundaryValue;
+  lowerValue: string;
+  upperValue: string;
   cellLabel: string;
-  draft?: RangeDraft;
-  editing: boolean;
-  editValue?: RangeDraft;
-  cellError?: string | null;
   disabled?: boolean;
   strings: Required<IntensityZonesMatrixTableStrings>;
-  onOpen: () => void;
-  onEditValue?: (draft: RangeDraft) => void;
-  onCommit?: () => void;
-  onCancel?: () => void;
+  onChange: (val: { lowerValue: string; upperValue: string }) => void;
 }) {
-  const currentEditValue = editValue ?? { lowerValue: '', upperValue: '' };
   const inputClass =
-    'w-full min-w-0 rounded-[7px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] px-[9px] py-1 font-mono text-[13px] font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-text-strong)]';
-
-  if (!editing) {
-    return (
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onOpen}
-        aria-label={`${strings.zones_edit_cell} · ${cellLabel}`}
-        title={strings.zones_open_boundary_hint}
-        className={cn(
-          'flex h-[30px] w-full items-center rounded-[9px] border pl-3 pr-2.5 text-left font-mono text-[13px] tabular-nums transition-colors',
-          draft
-            ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-            : 'border-transparent bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-card-border)]',
-        )}
-      >
-        {formatMatrixRange(range, draft)}
-      </button>
-    );
-  }
+    'w-full min-w-0 rounded-[7px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[12px] font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-1 focus:ring-[color:var(--color-primary)] disabled:opacity-60';
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-end gap-1.5">
-        <label className="flex min-w-0 flex-1 flex-col gap-[3px]">
-          <span className="text-[8.5px] font-bold uppercase leading-[1.4] tracking-[0.6px] text-[color:var(--color-label)]">
-            {strings.zones_lower_label}
-          </span>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={currentEditValue.lowerValue}
-            aria-label={`${strings.zones_lower_label} · ${cellLabel}`}
-            onChange={(event) =>
-              onEditValue?.({
-                ...currentEditValue,
-                lowerValue: event.target.value,
-              })
-            }
-            className={inputClass}
-          />
-        </label>
-        <span aria-hidden className="pb-1.5 text-xs text-[color:var(--color-label)]">
-          →
-        </span>
-        <label className="flex min-w-0 flex-1 flex-col gap-[3px]">
-          <span className="text-[8.5px] font-bold uppercase leading-[1.4] tracking-[0.6px] text-[color:var(--color-label)]">
-            {strings.zones_upper_label}
-          </span>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={currentEditValue.upperValue}
-            aria-label={`${strings.zones_upper_label} · ${cellLabel}`}
-            onChange={(event) =>
-              onEditValue?.({
-                ...currentEditValue,
-                upperValue: event.target.value,
-              })
-            }
-            className={inputClass}
-          />
-        </label>
-
-        <span className="flex shrink-0 items-center gap-1 pb-[1px]">
-          <button
-            type="button"
-            onClick={onCommit}
-            aria-label={`${strings.zones_apply_cell} · ${cellLabel}`}
-            className="inline-flex size-[26px] items-center justify-center rounded-[7px] bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]"
-          >
-            <Icon name="check" size={15} strokeWidth={2.4} />
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label={`${strings.zones_cancel_cell} · ${cellLabel}`}
-            className="inline-flex size-[26px] items-center justify-center rounded-[7px] border border-[color:var(--color-card-border)] text-[color:var(--color-text-muted)]"
-          >
-            <Icon name="x" size={15} strokeWidth={2.4} />
-          </button>
-        </span>
-      </div>
-
-      {cellError && (
-        <span className="truncate font-mono text-[10.5px] leading-[1.4] text-[color:var(--color-danger)]">
-          {cellError}
-        </span>
-      )}
+    <div className="flex items-center gap-1 min-w-[160px]">
+      <input
+        type="text"
+        inputMode="decimal"
+        disabled={disabled}
+        placeholder="Desde"
+        value={lowerValue}
+        aria-label={`${strings.zones_lower_label} · ${cellLabel}`}
+        onChange={(e) =>
+          onChange({
+            lowerValue: e.target.value,
+            upperValue,
+          })
+        }
+        className={inputClass}
+      />
+      <span aria-hidden className="shrink-0 text-[11px] font-bold text-[color:var(--color-label)]">
+        –
+      </span>
+      <input
+        type="text"
+        inputMode="decimal"
+        disabled={disabled}
+        placeholder="Hasta"
+        value={upperValue}
+        aria-label={`${strings.zones_upper_label} · ${cellLabel}`}
+        onChange={(e) =>
+          onChange({
+            lowerValue,
+            upperValue: e.target.value,
+          })
+        }
+        className={inputClass}
+      />
     </div>
   );
 }

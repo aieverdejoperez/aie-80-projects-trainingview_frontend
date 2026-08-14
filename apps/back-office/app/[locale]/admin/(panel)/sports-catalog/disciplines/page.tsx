@@ -139,12 +139,14 @@ export default function DisciplinesTabPage() {
             </tr>
             {isZonesExpanded && (
               <tr className="border-t border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/20">
-                <td colSpan={6} className="p-3 sm:p-5">
-                  <SportsCatalogIntensityZonesPanel
-                    target={d}
-                    type="discipline"
-                    onClose={closeIntensityZonesModal}
-                  />
+                <td colSpan={6} className="p-3 sm:p-5 max-w-0">
+                  <div className="w-full max-w-full overflow-hidden">
+                    <SportsCatalogIntensityZonesPanel
+                      target={d}
+                      type="discipline"
+                      onClose={closeIntensityZonesModal}
+                    />
+                  </div>
                 </td>
               </tr>
             )}

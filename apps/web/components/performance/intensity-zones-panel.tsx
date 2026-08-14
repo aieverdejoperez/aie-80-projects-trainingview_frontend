@@ -112,6 +112,9 @@ function PanelBody({ dict }: { dict: ZonesDict }) {
           .find((r) => r.zone.zoneId === mRow.id);
         if (fullRow) controller.handleDeleteRow(fullRow);
       }}
+      onCellChange={(rowId, metricCode, value) =>
+        controller.updateCellDraft(rowId, metricCode, value)
+      }
       onOpenCell={(rowId: string, metricCode: string) => {
         const fullZone = controller.zones.find((z) => z.zoneId === rowId);
         if (fullZone) controller.openCell(fullZone, metricCode);

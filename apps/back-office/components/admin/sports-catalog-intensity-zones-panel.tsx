@@ -42,6 +42,7 @@ export function SportsCatalogIntensityZonesPanel({
     addZoneGroup,
     addSubzone,
     removeRow,
+    updateCellDraft,
     startEditingCell,
     setActiveDraft,
     commitEditingCell,
@@ -59,7 +60,7 @@ export function SportsCatalogIntensityZonesPanel({
   const heading = t.intensityZones.title;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-md transition-all">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-md transition-all w-full max-w-full">
       {/* Cabecera del desplegable inline */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -87,7 +88,7 @@ export function SportsCatalogIntensityZonesPanel({
       </header>
 
       {/* Editor matricial responsivo */}
-      <div className="min-h-0 flex-1 overflow-x-auto p-2 sm:p-4">
+      <div className="min-h-0 flex-1 overflow-x-auto p-2 sm:p-4 max-w-full">
         <IntensityZonesMatrixTable
           metrics={mappedMetrics}
           groups={mappedGroups}
@@ -131,6 +132,7 @@ export function SportsCatalogIntensityZonesPanel({
           onAddZone={() => addZoneGroup()}
           onAddSubzone={(zNum: number) => addSubzone(zNum)}
           onDeleteRow={(r: MatrixSubzoneRow) => removeRow(r.id)}
+          onCellChange={(rowId, metricId, value) => updateCellDraft(rowId, metricId, value)}
           onOpenCell={(rowId: string, metricId: string) => startEditingCell(rowId, metricId)}
           onEditValue={(draft: {
             lowerValue: string;

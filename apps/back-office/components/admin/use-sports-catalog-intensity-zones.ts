@@ -158,6 +158,31 @@ export function useSportsCatalogIntensityZones({
     }));
   }
 
+  function updateCellDraft(
+    rowId: string,
+    metricId: string,
+    value: { lowerValue: string; upperValue: string },
+  ) {
+    setRows((current) =>
+      current.map((row) =>
+        row.id !== rowId
+          ? row
+          : {
+              ...row,
+              metricValues: {
+                ...row.metricValues,
+                [metricId]: {
+                  from: value.lowerValue,
+                  to: value.upperValue,
+                },
+              },
+            },
+      ),
+    );
+    setFieldError(null);
+    setError(null);
+  }
+
   function startEditingCell(rowId: string, metricId: string) {
     const row = rows.find((item) => item.id === rowId);
     if (!row) return;
@@ -444,6 +469,7 @@ export function useSportsCatalogIntensityZones({
     addZoneGroup,
     addSubzone,
     removeRow,
+    updateCellDraft,
     startEditingCell,
     setActiveDraft,
     commitEditingCell,
