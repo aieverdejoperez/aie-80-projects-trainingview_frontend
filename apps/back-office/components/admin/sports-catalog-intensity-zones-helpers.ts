@@ -187,7 +187,7 @@ export function buildBlankRow(
 
 export function buildDefaultExpandedZones(rows: ZoneDraftRow[]): Record<number, boolean> {
   const groups = groupRows(rows);
-  return Object.fromEntries(groups.map((group, index) => [group.zoneNumber, index === 0]));
+  return Object.fromEntries(groups.map((group) => [group.zoneNumber, true]));
 }
 
 export function validateRows(
