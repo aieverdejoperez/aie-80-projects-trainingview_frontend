@@ -13,6 +13,7 @@ import type { V6ExerciseType, V6RestMode } from '@/lib/data/session-editor-types
 import { cn } from '@/lib/utils/cn';
 import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 
 /**
@@ -90,11 +91,17 @@ export function ZoneEditor({
               key={z.id}
               type="button"
               onClick={() => onChange(z.id)}
+              aria-pressed={active}
               className={cn(
-                'flex flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors duration-100',
+                'relative flex flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left transition-[transform,box-shadow] duration-100',
                 'hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]',
-                active &&
-                  'ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]',
+                // Aro OSCURO invariante, no el lima de marca: contra Z1 verde o Z5 morado el
+                // lima se lava y "seleccionado" deja de leerse — el onyx sí destaca sobre
+                // los 5 colores de zona a la vez. La marca (check) es la segunda señal,
+                // redundante a propósito para quien no distinga bien el aro.
+                active
+                  ? 'scale-[1.03] ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 ring-offset-[color:var(--color-surface)]'
+                  : 'ring-1 ring-inset ring-black/5',
               )}
               style={{
                 backgroundColor: c.bg,
@@ -104,6 +111,14 @@ export function ZoneEditor({
             >
               <span className="font-mono text-xs font-bold tabular-nums">{z.id}</span>
               <span className="text-3xs font-medium opacity-80">{z.label}</span>
+              {active && (
+                <span
+                  aria-hidden
+                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+                >
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+              )}
             </button>
           );
         })}

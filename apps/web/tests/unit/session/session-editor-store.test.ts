@@ -41,6 +41,23 @@ describe('editor de sesión · ids de bloque', () => {
   });
 });
 
+describe('editor de sesión · renombrar un bloque', () => {
+  beforeEach(reset);
+
+  it('cambia SOLO el label del bloque indicado, ningún otro campo', () => {
+    const store = useSessionEditorStore.getState();
+    store.addBlock('block');
+    const bloque = useSessionEditorStore.getState().draft.blocks.at(-1);
+
+    store.renameBlock(bloque?.id ?? '', 'Técnica de pies');
+
+    const despues = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === bloque?.id);
+    expect(despues?.label).toBe('Técnica de pies');
+    expect(despues?.kind).toBe(bloque?.kind);
+    expect(despues?.id).toBe(bloque?.id);
+  });
+});
+
 describe('editor de sesión · duplicar un bloque', () => {
   beforeEach(reset);
 
