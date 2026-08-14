@@ -11,30 +11,13 @@ import { cn } from '@/lib/utils/cn';
 // guardar el plan, deshacer, rehacer y exportar —las acciones mas caras de la
 // herramienta— no dejaban rastro en ningun sitio. Y el legacy monta `rounded-lg` en vez
 // de la capsula del sistema, asi que la barra del editor se veia de otro producto.
-import { AutoSkeleton, Button, Icon } from '@/shared/ui';
+import { AutoSkeleton, Button } from '@/shared/ui';
 import { HTTPError } from 'ky';
-import {
-  Check,
-  ChevronDown,
-  FileText,
-  Pencil,
-  Redo,
-  Save,
-  Settings,
-  Share2,
-  Undo,
-} from 'lucide-react';
+import { ChevronDown, FileText, Redo, Save, Settings, Share2, Undo } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
-import {
-  useActivatePlanMutation,
-  useCreatePlanMutation,
-  usePlanDetailQuery,
-  usePlanVersionsQuery,
-  useUpdatePlanMutation,
-} from '../api/queries';
-import { summarizePlanningChanges } from '../lib/planning-changes';
+import { useCreatePlanMutation, usePlanDetailQuery, usePlanVersionsQuery } from '../api/queries';
 import { withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
@@ -45,7 +28,6 @@ import { PlanningEditor } from './planning-editor';
 import { ReorderablePanel, usePanelOrder } from './reorderable-panel';
 import { SaveTemplateModal } from './save-template-modal';
 import { SeasonRoadmap } from './season-roadmap';
-import { UnsavedChangesModal } from './unsaved-changes-modal';
 import { VolumeTimeSheet } from './volume-time-sheet';
 
 import { MicroDayBoard } from './micro-day-board';
@@ -186,59 +168,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
     if (!seasonSlug) return;
     const destination = withSeasonSlug(ROUTES.app.season.bySeason.plan(), seasonSlug);
     router.push(destination);
-  };
-
-  // Elementos del selector: fallback al activo si la query aún no ha resuelto
-  // No sale el nombre de la temporada mezclado en el selector de planificaciones
-  const selectorItems =
-    plannings.length > 0
-      ? plannings.map((p) => ({
-          id: p.id,
-          name: p.name === activeSeason.name ? 'Planificación principal' : p.name,
-        }))
-      : [
-          {
-            id: planning.id,
-            name: planning.name === activeSeason.name ? 'Planificación principal' : planning.name,
-          },
-        ];
-
-  const activePlanningName =
-    planning.name === activeSeason.name ? 'Planificación principal' : planning.name;
-
-  // Mutación para renombrar un plan. PATCH parcial: solo viaja `{name}` — el
-  // servidor conserva el resto (antes se mandaba el plan entero y, en un plan
-  // no activo, `macrocycles: []` machacaba su árbol).
-  const updatePlanMutation = useUpdatePlanMutation({
-    seasonId: activeSeason.id,
-  });
-  const onRenamePlan = (planId: string, nextName: string) => {
-    updatePlanMutation.mutate({ planId, body: { name: nextName } });
-    renamePlanning(planId, nextName);
-  };
-
-  // Mutación para activar un plan
-  const activatePlanMutation = useActivatePlanMutation({
-    seasonId: activeSeason.id,
-    onSuccess: (activated) => {
-      usePlanningCreatorStore.getState().setActivePlanning({
-        id: activated.id,
-        name: activated.name,
-      });
-      navigateToPlan(activated.id);
-    },
-  });
-  // Cambiar de plan con cambios sin guardar los perdía SIN AVISAR: el `beforeunload` del
-  // navegador sólo salta al cerrar la pestaña, no al navegar dentro de la aplicación. Ahora
-  // se para, se enseña QUÉ se va a perder y se decide.
-  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
-  const onSelectPlan = (planId: string) => {
-    if (planId === planning.id) return;
-    if (isDirty) {
-      setPendingPlanId(planId);
-      return;
-    }
-    activatePlanMutation.mutate(planId);
   };
 
   // Mutación para crear un plan nuevo
@@ -405,25 +334,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
 
   return (
     <div className="-mx-4 -my-5 min-h-full bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
-      <UnsavedChangesModal
-        open={pendingPlanId !== null}
-        onOpenChange={(o) => !o && setPendingPlanId(null)}
-        changes={summarizePlanningChanges(lastSaved, planning)}
-        saving={persistence.status === 'saving'}
-        onSave={() => {
-          // Guardar y CONTINUAR con lo que el usuario iba a hacer. Guardar y dejarle en
-          // el mismo sitio le obligaría a volver a pulsar el plan al que iba.
-          const target = pendingPlanId;
-          persistence.savePlan();
-          setPendingPlanId(null);
-          if (target) activatePlanMutation.mutate(target);
-        }}
-        onDiscard={() => {
-          const target = pendingPlanId;
-          setPendingPlanId(null);
-          if (target) activatePlanMutation.mutate(target);
-        }}
-      />
       <CannotSaveModal blocker={persistence.blocker} onDismiss={persistence.dismissBlocker} />
       <SaveTemplateModal
         open={templateModalOpen}
@@ -438,42 +348,21 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         {plannings.length > 0 && (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center gap-3">
-              {/* `basis-[500px]` y NO `flex-1` a secas.
-                  `flex-1` deja la base en 0, así que el navegador creía que este bloque no
-                  ocupaba nada, nunca partía la fila y lo estrujaba contra los botones hasta
-                  donde hiciera falta: medido a 820 px, el par de fechas desbordaba 60 px y
-                  «31/12/2026» se leía «31/12/20» pisado por «Deshacer».
-                  El 500 está medido, no elegido: el selector pide 207 px y las dos fechas
-                  con su flecha 269, más los 12 del hueco = 488 de mínimo real. Va en px a
-                  propósito —`rem` aquí NO son 16 px: la raíz de esta app son 14, y
-                  `basis-[30rem]` se quedaba en 420, por debajo del mínimo, así que la fila
-                  seguía sin partirse (probado: mismo desbordamiento de 59 px). */}
-              <div className="grid grow basis-[500px] grid-cols-1 gap-3 sm:grid-cols-2">
-                <PlanningSelector
-                  items={selectorItems}
-                  activeId={activePlan ? planning.id : ''}
-                  activeName={activePlanningName}
-                  onRename={onRenamePlan}
-                  onSelect={onSelectPlan}
-                  onNewPlan={onNewPlan}
+              <div className="flex grow basis-[300px] items-center gap-1.5">
+                <input
+                  type="date"
+                  value={planning.start_date}
+                  onChange={(e) => setRange(e.target.value, planning.end_date)}
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
                 />
-
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    value={planning.start_date}
-                    onChange={(e) => setRange(e.target.value, planning.end_date)}
-                    className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-                  />
-                  <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
-                  <input
-                    type="date"
-                    value={planning.end_date}
-                    min={planning.start_date}
-                    onChange={(e) => setRange(planning.start_date, e.target.value)}
-                    className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-                  />
-                </div>
+                <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
+                <input
+                  type="date"
+                  value={planning.end_date}
+                  min={planning.start_date}
+                  onChange={(e) => setRange(planning.start_date, e.target.value)}
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                />
               </div>
 
               <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
@@ -656,170 +545,6 @@ function ReorderablePanelsStack({
     }
   };
   return <div className="flex flex-col gap-4">{api.order.map(renderPanel)}</div>;
-}
-
-function PlanningSelector({
-  items,
-  activeId,
-  activeName,
-  onRename,
-  onSelect,
-  onNewPlan,
-}: {
-  items: ReadonlyArray<{ id: string; name: string }>;
-  activeId: string;
-  activeName: string;
-  onRename: (planningId: string, next: string) => void;
-  onSelect?: (id: string) => void;
-  onNewPlan?: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (editingId) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
-  }, [editingId]);
-
-  const commit = () => {
-    const next = draft.trim();
-    const id = editingId;
-    setEditingId(null);
-    if (!id || next.length === 0) return;
-    const original = items.find((p) => p.id === id)?.name ?? '';
-    if (next !== original) onRename(id, next);
-  };
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setEditingId(null);
-        setOpen(next);
-      }}
-    >
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label="Seleccionar planning"
-          className="group/trigger flex h-10 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 text-base text-[color:var(--color-text)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] data-[state=open]:border-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary-soft)]"
-        >
-          <span className="truncate">{activeName}</span>
-          <ChevronDown
-            className="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform duration-150 group-data-[state=open]/trigger:rotate-180"
-            aria-hidden
-          />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        sideOffset={6}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-1.5"
-      >
-        <ul aria-label="Plannings disponibles" className="flex flex-col gap-0.5">
-          {items.map((p) => {
-            const isActive = p.id === activeId;
-            const isEditing = editingId === p.id;
-            return (
-              <li key={p.id} aria-selected={isActive}>
-                <div
-                  className={cn(
-                    'group/row flex items-center gap-2 rounded-md px-2.5 py-2.5 transition-colors',
-                    isActive
-                      ? 'bg-[color:var(--color-surface-muted)] font-bold border border-[color:var(--color-border-soft)]'
-                      : 'hover:bg-[color:var(--color-surface-muted)]',
-                  )}
-                >
-                  <Check
-                    className={cn(
-                      'h-3.5 w-3.5 shrink-0',
-                      isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent',
-                    )}
-                    aria-hidden
-                  />
-                  {isEditing ? (
-                    <input
-                      ref={inputRef}
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onBlur={commit}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          commit();
-                        } else if (e.key === 'Escape') {
-                          e.preventDefault();
-                          setEditingId(null);
-                          setDraft('');
-                        }
-                      }}
-                      aria-label="Renombrar planning"
-                      className="min-w-0 flex-1 rounded-sm border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 py-0.5 text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        onSelect?.(p.id);
-                      }}
-                      className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[color:var(--color-text-strong)] outline-none focus-visible:underline"
-                    >
-                      {p.name}
-                    </button>
-                  )}
-                  {!isEditing && (
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 focus-within:opacity-100">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDraft(p.name);
-                          setEditingId(p.id);
-                        }}
-                        aria-label={`Renombrar ${p.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpen(false);
-                          onSelect?.(p.id);
-                        }}
-                        aria-label={`Configurar ${p.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)] focus-visible:outline-2"
-                      >
-                        <Settings className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            onNewPlan?.();
-          }}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] transition-colors focus:outline-none cursor-pointer"
-        >
-          <Icon name="plus" size={14} className="text-[color:var(--color-text-strong)]" />
-          Nueva planificación
-        </button>
-      </PopoverContent>
-    </Popover>
-  );
 }
 
 // ─── PlanningMicrocyclesPanel ──────────────────────────────────────────────────

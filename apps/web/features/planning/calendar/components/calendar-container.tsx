@@ -756,6 +756,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     setSelectedDate(null);
   }, []);
 
+  const effectiveOpenedSessionId = useMemo(() => {
+    if (!openedSessionId) return null;
+    const matchingEvent = deduplicatedEvents.find(
+      (e) => e.sessionId === openedSessionId || e.eventId === openedSessionId,
+    );
+    return matchingEvent?.sessionId || openedSessionId;
+  }, [openedSessionId, deduplicatedEvents]);
+
   const viewProps = {
     dateRangeLabel,
     activeTab,
@@ -786,6 +794,8 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onSelectActivity,
     onChangeActivityVisibility,
     onCloseDayDetail,
+    openedSessionId: effectiveOpenedSessionId,
+    onCloseSession: () => setOpenedSessionId(null),
   };
 
   const showNewSessionModal = searchParams.get('new') === '1';
@@ -803,14 +813,6 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return <CalendarMonthView {...viewProps} />;
   })();
 
-  const effectiveOpenedSessionId = useMemo(() => {
-    if (!openedSessionId) return null;
-    const matchingEvent = deduplicatedEvents.find(
-      (e) => e.sessionId === openedSessionId || e.eventId === openedSessionId,
-    );
-    return matchingEvent?.sessionId || openedSessionId;
-  }, [openedSessionId, deduplicatedEvents]);
-
   return (
     <>
       {renderedView}
@@ -821,7 +823,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
           onClose={handleCloseNewSession}
         />
       )}
-      {openedSessionId && (
+      {openedSessionId && activeView !== 'month' && (
         <SessionDetailModal
           open={!!openedSessionId}
           sessionId={effectiveOpenedSessionId}
