@@ -13,10 +13,13 @@ import {
   postSubscriptionOverride,
 } from '@/features/admin/api/contracts/comm-billing.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
+import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { useHasPermission, useRequirePermission } from '@/lib/admin/use-require-permission';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { SubscriptionsNavTabs } from './_components/subscriptions-nav-tabs';
 
 // PAGE-R025.C13-billing — Suscripciones + cola refunds + Stripe Connect status + MRR sparkline.
 // PCI compliance: NO recogemos datos de tarjeta. Stripe handles via webhooks.
@@ -158,6 +161,8 @@ export default function AdminBillingPage() {
   return (
     <>
       <div className="flex flex-col gap-4">
+        <SubscriptionsNavTabs />
+
         {/* Métricas */}
         <div className="grid grid-cols-6 gap-3" data-component-id="CMP-R025.C13-Metrics">
           <Metric label="MRR" value={`€${(data.metrics.mrrEur / 1000).toFixed(1)}k`} />
@@ -275,6 +280,14 @@ export default function AdminBillingPage() {
               Suscripciones ({filteredSubs.length}/{data.subscriptions.length})
             </h3>
             <div className="flex items-center gap-2">
+              <Link
+                href={ADMIN_ROUTES.suscripciones.plans()}
+                className="flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-[11.5px] font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+                data-component-id="CMP-R025.C13-PlansLinkBtn"
+              >
+                <Icon name="star" size={14} />
+                Planes y Precios
+              </Link>
               {canManageBilling && (
                 <button
                   type="button"

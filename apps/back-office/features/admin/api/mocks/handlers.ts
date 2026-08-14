@@ -10,7 +10,7 @@ import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import type { BillingPlan } from '../contracts/comm-billing.contract';
+import type { BillingPlan, SubscriptionPlanCatalogItem } from '../contracts/comm-billing.contract';
 import {
   MOCK_AUDIT_LOG,
   MOCK_BREACHES,
@@ -26,6 +26,7 @@ import {
   MOCK_BILLING_ADMIN,
   MOCK_NOTIFICATIONS_ADMIN,
   MOCK_NOTIFICATION_TEMPLATE_TYPES,
+  MOCK_SUBSCRIPTION_PLANS,
 } from './comm-billing-fixtures';
 import { buildDisputeDetail, filterDisputes } from './disputes-fixtures';
 import {
@@ -1650,6 +1651,40 @@ export const adminAuthHandlers = [
       return HttpResponse.json({ ok: true, subscription: newSub });
     },
   ),
+  http.get(`${API}/backoffice/billing/plans`, () => HttpResponse.json(MOCK_SUBSCRIPTION_PLANS)),
+  http.put(`${API}/backoffice/billing/plans/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const idx = MOCK_SUBSCRIPTION_PLANS.findIndex(
+      (p: SubscriptionPlanCatalogItem) => p.id === params.id,
+    );
+    if (idx === -1) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const updated = { ...MOCK_SUBSCRIPTION_PLANS[idx], ...body };
+    MOCK_SUBSCRIPTION_PLANS[idx] = updated as (typeof MOCK_SUBSCRIPTION_PLANS)[0];
+    return HttpResponse.json(updated);
+  }),
+  http.post(`${API}/backoffice/billing/plans`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body?.code || !body?.name) {
+      return HttpResponse.json({ error: 'name_and_code_required' }, { status: 400 });
+    }
+    const newPlan = {
+      id: `plan-${Date.now()}`,
+      activeSubscribersCount: 0,
+      monthlyPriceEur: 0,
+      yearlyPriceEur: 0,
+      currency: 'EUR',
+      isActive: true,
+      stripePriceIdMonthly: null,
+      stripePriceIdYearly: null,
+      description: '',
+      category: 'athlete' as const,
+      features: [],
+      maxClients: null,
+      ...body,
+    };
+    MOCK_SUBSCRIPTION_PLANS.push(newPlan as unknown as SubscriptionPlanCatalogItem);
+    return HttpResponse.json(newPlan, { status: 201 });
+  }),
 
   // ─── Coupons admin (BillingSales · BE-REAL · CouponView shape) ──
   // Path real: /api/v1/backoffice/billing-sales/coupons. Mutan el fixture
