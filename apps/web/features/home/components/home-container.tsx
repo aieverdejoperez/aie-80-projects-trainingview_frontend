@@ -20,7 +20,7 @@ import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
 import { HomeView } from './home-view';
 
 export function HomeContainer() {
-  const { data: dashboard, isPending } = useHomeDashboardQuery();
+  const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
   const { data: daily } = useSikuDailyQuery();
 
   const dashboardWithDaily = useMemo(() => {
@@ -89,6 +89,8 @@ export function HomeContainer() {
     <HomeView
       dashboard={dashboardWithDaily}
       loading={isPending}
+      isError={isError}
+      onRetry={() => void refetch()}
       onSikuApply={turnId ? handleSikuApply : undefined}
       onNewSession={handleNewSession}
       onStartSession={handleStartSession}

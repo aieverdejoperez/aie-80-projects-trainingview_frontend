@@ -29,6 +29,10 @@ export interface HomeViewProps {
   dashboard?: HomeDashboardResponse;
   /** Fetch del contrato GET home/dashboard en curso. */
   loading: boolean;
+  /** Si ha ocurrido un error al cargar el dashboard. */
+  isError?: boolean;
+  /** Reintenta la petición. */
+  onRetry?: () => void;
   /**
    * [F5] Click en la CTA del banner SIKU (señal 'accepted' del turno diario).
    * undefined cuando el banner es el fallback mockeado (sin turno real que votar).
