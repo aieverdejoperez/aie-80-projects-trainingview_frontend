@@ -670,6 +670,10 @@ function VerticalSessionChip({
   return (
     <button
       key={chip.eventId}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpenSession?.(chip.sessionId ?? chip.eventId);
+      }}
       onDoubleClick={(e) => {
         e.stopPropagation();
         onOpenSession?.(chip.sessionId ?? chip.eventId);
