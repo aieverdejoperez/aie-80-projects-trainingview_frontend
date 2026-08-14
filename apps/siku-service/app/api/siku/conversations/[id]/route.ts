@@ -44,7 +44,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
 
 		const conversation = convRes.rows[0];
         delete conversation.user_id;
-		conversation.messages = turnsRes.rows.map((row) => ({
+		conversation.messages = turnsRes.rows.map((row: any) => ({
 			id: row.id,
 			request: row.raw_request,
 			response: row.output_blocks ? JSON.parse(row.output_blocks) : null,
