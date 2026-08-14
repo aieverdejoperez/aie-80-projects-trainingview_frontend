@@ -89,3 +89,88 @@ describe('editor de sesión · duplicar un bloque', () => {
     expect(despues?.volume).toBe(volumenAntes);
   });
 });
+
+describe('editor de sesión · añadir/borrar/mover/duplicar nodos', () => {
+  beforeEach(reset);
+
+  /**
+   * `addBlock` deja `nodes: []` — antes de esto no había forma humana de poblarlo.
+   * Control: el bloque tiene que pasar de 0 a 1 nodo, y ese nodo tiene que llevar
+   * el id nuevo del contador (no uno fijo tipo "n-1" que colisionaría con otro alta).
+   */
+  it('añade un nodo en la raíz de un bloque vacío', () => {
+    useSessionEditorStore.getState().addBlock('mainset');
+    const bloque = useSessionEditorStore.getState().draft.blocks.at(-1);
+    expect(bloque?.nodes).toHaveLength(0);
+
+    useSessionEditorStore
+      .getState()
+      .addNode(bloque?.id ?? '', null, { kind: 'exercise', volume: '400m', zone: 'Z2' });
+
+    const despues = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === bloque?.id);
+    expect(despues?.nodes).toHaveLength(1);
+    expect(despues?.nodes?.[0]?.volume).toBe('400m');
+    expect(despues?.nodes?.[0]?.level).toBe(1);
+  });
+
+  /**
+   * `wu-1` (nivel 1) → `wu-1-r` (nivel 2, "ronda" con 3 hijos) es la anidación real de
+   * `INITIAL_BLOCKS`. Añadir un hijo a `wu-1-r` tiene que colgar de ÉL, no de la raíz del
+   * bloque, y su `level` tiene que salir calculado (3), no copiado del padre (2).
+   */
+  it('añade un nodo dentro de una ronda anidada, sin tocar sus hermanos', () => {
+    const store = useSessionEditorStore.getState();
+    const bloque = store.draft.blocks.find((b) => b.id === 'b-warmup');
+    const ronda = bloque?.nodes?.[0]?.children?.[0];
+    expect(ronda?.id).toBe('wu-1-r');
+    const hijosAntes = ronda?.children?.length ?? 0;
+
+    store.addNode(bloque?.id ?? '', ronda?.id ?? '', {
+      kind: 'exercise',
+      volume: '50m',
+      style: 'Pull',
+    });
+
+    const rondaDespues = useSessionEditorStore
+      .getState()
+      .draft.blocks.find((b) => b.id === 'b-warmup')?.nodes?.[0]?.children?.[0];
+    expect(rondaDespues?.children).toHaveLength(hijosAntes + 1);
+    expect(rondaDespues?.children?.at(-1)?.volume).toBe('50m');
+    expect(rondaDespues?.children?.at(-1)?.level).toBe(3);
+  });
+
+  it('borra un nodo y se lleva su subárbol entero', () => {
+    const store = useSessionEditorStore.getState();
+    store.removeNode('b-warmup', 'wu-1-r');
+    const bloque = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === 'b-warmup');
+    // La ronda y sus 3 hijos ('wu-1-a/b/c') desaparecen; no quedan huérfanos sueltos.
+    expect(bloque?.nodes?.[0]?.children).toHaveLength(0);
+  });
+
+  it('mueve un nodo entre hermanos sin afectar a otros niveles', () => {
+    const store = useSessionEditorStore.getState();
+    store.moveNode('b-warmup', 'wu-1-b', -1);
+    const hijos = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === 'b-warmup')
+      ?.nodes?.[0]?.children?.[0]?.children;
+    expect(hijos?.map((n) => n.id)).toEqual(['wu-1-b', 'wu-1-a', 'wu-1-c']);
+  });
+
+  /**
+   * Mismo riesgo que `duplicateBlock`: si el clon comparte el array `children` con el
+   * original, editar la copia editaría también el original.
+   */
+  it('duplica un nodo con hijos sin compartir el árbol con el original', () => {
+    const store = useSessionEditorStore.getState();
+    store.duplicateNode('b-warmup', 'wu-1-r');
+    const hijosDelPadre = useSessionEditorStore
+      .getState()
+      .draft.blocks.find((b) => b.id === 'b-warmup')?.nodes?.[0]?.children;
+
+    expect(hijosDelPadre).toHaveLength(2);
+    const [original, clon] = hijosDelPadre ?? [];
+    expect(clon?.id).not.toBe(original?.id);
+    expect(clon?.children).not.toBe(original?.children);
+    expect(clon?.children?.[0]?.id).not.toBe(original?.children?.[0]?.id);
+    expect(clon?.children?.map((n) => n.volume)).toEqual(original?.children?.map((n) => n.volume));
+  });
+});
