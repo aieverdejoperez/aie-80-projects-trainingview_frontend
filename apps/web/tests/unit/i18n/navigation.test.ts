@@ -15,4 +15,14 @@ describe('localizedHref', () => {
   it('normaliza rutas sin barra inicial', () => {
     expect(localizedHref('season/calendar', 'es')).toBe('/es/season/calendar');
   });
+
+  it('no duplica el prefijo si la ruta ya empieza con un locale soportado', () => {
+    expect(localizedHref('/es/season', 'es')).toBe('/es/season');
+    expect(localizedHref('/en/auth/login', 'es')).toBe('/en/auth/login');
+    expect(localizedHref('/es', 'es')).toBe('/es');
+  });
+
+  it('añade el prefijo si la ruta empieza con algo que parece un locale pero no lo es', () => {
+    expect(localizedHref('/espana/season', 'es')).toBe('/es/espana/season');
+  });
 });
