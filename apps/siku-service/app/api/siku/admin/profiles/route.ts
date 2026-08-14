@@ -1,8 +1,8 @@
 import {
 	getChatProfiles,
 	upsertChatProfile,
-} from "../../../_lib/chat-profiles";
-import { adminGuard, jsonError } from "../../_lib/guard";
+} from "../../_lib/chat-profiles";
+import { adminGuard, jsonError } from "../_lib/guard";
 import { z } from "zod";
 
 export const runtime = "nodejs";

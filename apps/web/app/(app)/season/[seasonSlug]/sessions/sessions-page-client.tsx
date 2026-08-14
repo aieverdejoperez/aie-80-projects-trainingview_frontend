@@ -19,10 +19,10 @@ import {
 } from '@/features/planning/sessions';
 import type { ResolvedSessionSummary } from '@/features/planning/sessions/api/contracts/sessions.contract';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { AutoSkeleton, Text } from '@/shared/ui';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 
 export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
@@ -77,6 +77,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
       return {
         id: a.eventId, // Para poder arrastrar la tarjeta con scheduleActivity
         seasonId: a.seasonId ?? seasonId,
+        // biome-ignore lint/suspicious/noExplicitAny: <explanation>
         status: (a.status as any) ?? 'draft',
         isPlayable: toChipStatus(a) === 'planned' && a.sourceModule === 'TrainingSession',
         blockCount: 0,
@@ -131,8 +132,11 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   const editorSessionId = useMemo(() => {
     // Buscar la sesión original a partir de su ID (eventId)
     if (selectedSessionId) {
-      const originalId = (sessions.find((s) => s.id === selectedSessionId) as any)
-        ?.originalSessionId;
+      const originalId = (
+        sessions.find((s) => s.id === selectedSessionId) as unknown as {
+          originalSessionId?: string | null;
+        }
+      )?.originalSessionId;
       return typeof originalId === 'string' ? originalId : undefined;
     }
 
@@ -140,7 +144,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
       .slice()
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 
-    return (ordered[0] as any)?.originalSessionId;
+    return (ordered[0] as unknown as { originalSessionId?: string | null })?.originalSessionId;
   }, [sessions, selectedSessionId]);
 
   if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {

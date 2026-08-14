@@ -23,8 +23,10 @@ export interface PerformanceViewProps {
   period: PerformancePeriodId;
   compare: boolean;
   /** Datos para tab de objetivos (mock o API) */
+  // biome-ignore lint/suspicious/noExplicitAny: generic bypass
   goals?: any[];
   /** Datos para tab de logros (mock o API) */
+  // biome-ignore lint/suspicious/noExplicitAny: generic bypass
   achievements?: any[];
   // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
   // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
