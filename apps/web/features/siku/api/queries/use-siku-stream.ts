@@ -27,6 +27,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // está seteada (mismo puerto que apps/siku-service/package.json `dev`).
 const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
 
+// Stable empty array to avoid creating a new [] on every render when
+// initialMessages is not provided — prevents infinite re-render loops
+// in the useEffect that syncs messages on activeConversationId change.
+const EMPTY_MESSAGES: SikuMessage[] = [];
+
 // Tope de continuaciones (POSTs de seguimiento tras un tool frontend) por turno de
 // usuario. Los tools auto-resueltos (session.select_node, nav.navigate) no requieren
 // confirmación, así que sin tope un modelo que encadene tool_frontend sin parar
@@ -149,17 +154,20 @@ export async function* parseSseStream(response: Response): AsyncGenerator<SSEEve
 export function useSikuStream({
   surface,
   activeConversationId,
-  initialMessages = [],
+  initialMessages = EMPTY_MESSAGES,
   buildContext,
   onFrontendTool,
   onConversationIdReceived,
 }: UseSikuStreamOptions) {
   const [messages, setMessages] = useState<SikuMessage[]>(initialMessages);
 
-  // Sync messages if activeConversationId changes
+  // Sync messages if activeConversationId changes — intentionally keyed ONLY on
+  // activeConversationId so that a new `[]` default reference doesn't re-fire this
+  // on every render (was causing "Maximum update depth exceeded" infinite loops).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     setMessages(initialMessages);
-  }, [activeConversationId, initialMessages]);
+  }, [activeConversationId]);
 
   const [streamingText, setStreamingText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);

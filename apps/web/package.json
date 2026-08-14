@@ -88,7 +88,7 @@
     "@biomejs/biome": "^1.9.4",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
-    "@playwright/test": "^1.62.0",
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
@@ -125,13 +125,17 @@
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["biome check --write --no-errors-on-unmatched"],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
+      "biome check --write --no-errors-on-unmatched"
+    ],
     "{features,shared}/**/*.{ts,tsx,jsx}": [
       "node scripts/audit-theme-tokens.mjs --scope=new",
       "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
-    "workerDirectory": ["public"]
+    "workerDirectory": [
+      "public"
+    ]
   }
 }
