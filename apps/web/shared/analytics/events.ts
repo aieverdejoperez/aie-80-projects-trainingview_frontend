@@ -26,6 +26,22 @@ export const Events = {
     category: 'analytics',
     description: 'Admin saved the SIKU agent config',
   },
+  'siku.admin.profile.create': {
+    category: 'analytics',
+    description: 'Admin clicked Create Profile',
+  },
+  'siku.admin.profile.edit': {
+    category: 'analytics',
+    description: 'Admin clicked Edit Profile',
+  },
+  'siku.admin.profile.delete': {
+    category: 'analytics',
+    description: 'Admin clicked Delete Profile',
+  },
+  'siku.admin.profile.cancel': {
+    category: 'analytics',
+    description: 'Admin cancelled profile edit',
+  },
   'relationships.request': {
     category: 'necessary',
     description: 'User requested a relationship.',

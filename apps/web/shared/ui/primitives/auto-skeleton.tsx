@@ -37,7 +37,6 @@ export function AutoSkeleton({
 
   if (variant === 'calendar') {
     return (
-      // biome-ignore lint/a11y/useSemanticElements: role="status" en div es idiomático para loading skeleton
       <div
         role="status"
         aria-label="Cargando calendario..."
@@ -59,13 +58,11 @@ export function AutoSkeleton({
         </div>
         <div className="grid grid-cols-7 gap-3">
           {Array.from({ length: 7 }).map((_, c) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
             <Skeleton key={`ch-${c}`} className="h-4 w-full rounded" />
           ))}
         </div>
         <div className="grid grid-cols-7 gap-3 pt-2">
           {Array.from({ length: 14 }).map((_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
             <div
               key={`cc-${i}`}
               className="space-y-2 p-3 rounded-xl border border-[color:var(--color-border-soft)]/60 bg-[var(--color-surface-card)]"
@@ -131,18 +128,15 @@ export function AutoSkeleton({
       >
         <div className="flex gap-4 pb-3 border-b border-[color:var(--color-border-soft)]">
           {Array.from({ length: cols }).map((_, c) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
             <Skeleton key={`h-${c}`} className="h-4 flex-1" />
           ))}
         </div>
         {Array.from({ length: rows }).map((_, r) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
           <div
             key={`r-${r}`}
             className="flex gap-4 py-2 border-b border-[color:var(--color-border-soft)]/50 last:border-b-0"
           >
             {Array.from({ length: cols }).map((_, c) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
               <Skeleton key={`c-${r}-${c}`} className="h-3.5 flex-1" />
             ))}
           </div>
@@ -155,7 +149,6 @@ export function AutoSkeleton({
     return (
       <div role="status" aria-label="Cargando lista..." className={cn('space-y-3', className)}>
         {Array.from({ length: items }).map((_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
           <div
             key={`item-${i}`}
             className="flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface-card)]"
@@ -175,7 +168,6 @@ export function AutoSkeleton({
     return (
       <div role="status" aria-label="Cargando formulario..." className={cn('space-y-4', className)}>
         {Array.from({ length: items }).map((_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton array
           <div key={`field-${i}`} className="space-y-2">
             <Skeleton className="h-3.5 w-28" />
             <Skeleton className="h-10 w-full rounded-[var(--radius-md)]" />

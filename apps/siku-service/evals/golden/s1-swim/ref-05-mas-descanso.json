@@ -1,99 +1,99 @@
 {
-	"id": "ref-05-mas-descanso",
-	"surface": "session_generator",
-	"sport": "swimming",
-	"messages": [
-		{
-			"role": "user",
-			"content": "hazme una sesión de 1500m con serie principal de 8x100"
-		},
-		{
-			"role": "assistant",
-			"content": "Te he propuesto una sesión de 1500m: calentamiento de 400, 8x100 a Z3 con 20 segundos de descanso y 300 de vuelta a la calma."
-		},
-		{
-			"role": "user",
-			"content": "necesito más descanso entre repeticiones, no llego"
-		}
-	],
-	"context": {
-		"surface": "session_generator",
-		"userId": "eval-user",
-		"sport": "swimming",
-		"currentRoute": "/es/planning/sessions",
-		"activeSessionBlocks": [
-			{
-				"id": "ref05-base-wu",
-				"kind": "warmup",
-				"label": "Calentamiento",
-				"distance_m": 400,
-				"intensity": "Z1",
-				"nodes": [
-					{
-						"id": "ref05-base-wu-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "400m",
-						"zone": "Z1",
-						"exerciseType": "Suave"
-					}
-				]
-			},
-			{
-				"id": "ref05-base-ms",
-				"kind": "mainset",
-				"label": "Serie principal",
-				"distance_m": 800,
-				"intensity": "Z3",
-				"nodes": [
-					{
-						"id": "ref05-base-ms-1",
-						"level": 1,
-						"kind": "exercise",
-						"multiplier": "8x",
-						"volume": "100m",
-						"zone": "Z3",
-						"rest": {
-							"mode": "d",
-							"value": "20''"
-						}
-					}
-				]
-			},
-			{
-				"id": "ref05-base-cd",
-				"kind": "cooldown",
-				"label": "Vuelta a la calma",
-				"distance_m": 300,
-				"intensity": "Z1",
-				"nodes": [
-					{
-						"id": "ref05-base-cd-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "300m",
-						"zone": "Z1",
-						"exerciseType": "Suave"
-					}
-				]
-			}
-		]
-	},
-	"assertions": {
-		"validator": {
-			"max_errors": 0,
-			"max_warnings": 1
-		},
-		"structural": {
-			"min_blocks": 3,
-			"must_include_kinds": ["warmup", "mainset", "cooldown"],
-			"total_distance_m": {
-				"min": 1400,
-				"max": 1600
-			},
-			"zones_allowed": ["Z1", "Z2", "Z3"]
-		},
-		"must_not": []
-	},
-	"judge_rubric": "Debe aumentar el descanso de la serie principal (p.ej. de 20 a 40 segundos) manteniendo volumen y zona; puede sugerir bajar ligeramente la intensidad si el atleta no llega, pero sin cambiar la sesión de arriba abajo."
+  "id": "ref-05-mas-descanso",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hazme una sesión de 1500m con serie principal de 8x100"
+    },
+    {
+      "role": "assistant",
+      "content": "Te he propuesto una sesión de 1500m: calentamiento de 400, 8x100 a Z3 con 20 segundos de descanso y 300 de vuelta a la calma."
+    },
+    {
+      "role": "user",
+      "content": "necesito más descanso entre repeticiones, no llego"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions",
+    "activeSessionBlocks": [
+      {
+        "id": "ref05-base-wu",
+        "kind": "warmup",
+        "label": "Calentamiento",
+        "distance_m": 400,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref05-base-wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "400m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      },
+      {
+        "id": "ref05-base-ms",
+        "kind": "mainset",
+        "label": "Serie principal",
+        "distance_m": 800,
+        "intensity": "Z3",
+        "nodes": [
+          {
+            "id": "ref05-base-ms-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "8x",
+            "volume": "100m",
+            "zone": "Z3",
+            "rest": {
+              "mode": "d",
+              "value": "20''"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ref05-base-cd",
+        "kind": "cooldown",
+        "label": "Vuelta a la calma",
+        "distance_m": 300,
+        "intensity": "Z1",
+        "nodes": [
+          {
+            "id": "ref05-base-cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "300m",
+            "zone": "Z1",
+            "exerciseType": "Suave"
+          }
+        ]
+      }
+    ]
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 1
+    },
+    "structural": {
+      "min_blocks": 3,
+      "must_include_kinds": ["warmup", "mainset", "cooldown"],
+      "total_distance_m": {
+        "min": 1400,
+        "max": 1600
+      },
+      "zones_allowed": ["Z1", "Z2", "Z3"]
+    },
+    "must_not": []
+  },
+  "judge_rubric": "Debe aumentar el descanso de la serie principal (p.ej. de 20 a 40 segundos) manteniendo volumen y zona; puede sugerir bajar ligeramente la intensidad si el atleta no llega, pero sin cambiar la sesión de arriba abajo."
 }

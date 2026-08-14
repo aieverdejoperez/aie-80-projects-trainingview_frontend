@@ -1,9 +1,9 @@
 'use client';
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { AutoSkeleton } from '@/shared/ui';
 import { usePathname } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef } from 'react';
 import { useActivePlanQuery } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';

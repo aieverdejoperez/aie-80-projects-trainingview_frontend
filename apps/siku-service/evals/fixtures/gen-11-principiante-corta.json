@@ -1,64 +1,64 @@
 {
-	"case_id": "gen-11-principiante-corta",
-	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-	"text": "Para empezar, 800m muy asequibles: repeticiones de 50 con buen descanso y ritmo cómodo.",
-	"tool_calls": ["session.generate"],
-	"blocks": [
-		{
-			"id": "gen11-wu",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"distance_m": 200,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen11-wu-n38",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "200m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		},
-		{
-			"id": "gen11-ms",
-			"kind": "mainset",
-			"label": "Nado principal",
-			"distance_m": 400,
-			"intensity": "Z2",
-			"nodes": [
-				{
-					"id": "gen11-ms-n39",
-					"level": 1,
-					"kind": "exercise",
-					"multiplier": "8x",
-					"volume": "50m",
-					"exerciseType": "Suave",
-					"zone": "Z2",
-					"rest": {
-						"mode": "d",
-						"value": "30''"
-					}
-				}
-			]
-		},
-		{
-			"id": "gen11-cd",
-			"kind": "cooldown",
-			"label": "Vuelta a la calma",
-			"distance_m": 200,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen11-cd-n40",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "200m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		}
-	]
+  "case_id": "gen-11-principiante-corta",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Para empezar, 800m muy asequibles: repeticiones de 50 con buen descanso y ritmo cómodo.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen11-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen11-wu-n38",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "gen11-ms",
+      "kind": "mainset",
+      "label": "Nado principal",
+      "distance_m": 400,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "gen11-ms-n39",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "8x",
+          "volume": "50m",
+          "exerciseType": "Suave",
+          "zone": "Z2",
+          "rest": {
+            "mode": "d",
+            "value": "30''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen11-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen11-cd-n40",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
 }

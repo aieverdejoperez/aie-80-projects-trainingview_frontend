@@ -1,65 +1,65 @@
 {
-	"case_id": "gen-06-brazos-pb-palas",
-	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-	"text": "Trabajo de brazos de 1200m: 6x100 en crol con pull buoy y palas a ritmo controlado.",
-	"tool_calls": ["session.generate"],
-	"blocks": [
-		{
-			"id": "gen06-wu",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"distance_m": 400,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen06-wu-n21",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "400m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		},
-		{
-			"id": "gen06-ms",
-			"kind": "mainset",
-			"label": "Brazos",
-			"distance_m": 600,
-			"intensity": "Z3",
-			"nodes": [
-				{
-					"id": "gen06-ms-n22",
-					"level": 1,
-					"kind": "exercise",
-					"multiplier": "6x",
-					"volume": "100m",
-					"style": "Crol",
-					"zone": "Z3",
-					"material": ["PB", "Pal"],
-					"rest": {
-						"mode": "d",
-						"value": "20''"
-					}
-				}
-			]
-		},
-		{
-			"id": "gen06-cd",
-			"kind": "cooldown",
-			"label": "Vuelta a la calma",
-			"distance_m": 200,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen06-cd-n23",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "200m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		}
-	]
+  "case_id": "gen-06-brazos-pb-palas",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Trabajo de brazos de 1200m: 6x100 en crol con pull buoy y palas a ritmo controlado.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen06-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 400,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen06-wu-n21",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "gen06-ms",
+      "kind": "mainset",
+      "label": "Brazos",
+      "distance_m": 600,
+      "intensity": "Z3",
+      "nodes": [
+        {
+          "id": "gen06-ms-n22",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "6x",
+          "volume": "100m",
+          "style": "Crol",
+          "zone": "Z3",
+          "material": ["PB", "Pal"],
+          "rest": {
+            "mode": "d",
+            "value": "20''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen06-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen06-cd-n23",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
 }

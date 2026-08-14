@@ -2,10 +2,10 @@
 
 import { useLinkIntegrationMutation } from '@/features/account/api/queries/use-integrations';
 import { INTEGRATIONS_QUERY_KEY } from '@/features/account/api/queries/use-integrations';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { AutoSkeleton, Button, Card, CardBody, Text } from '@/shared/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 export default function IntegrationsCallbackPage() {

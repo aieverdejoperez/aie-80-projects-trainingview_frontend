@@ -7,8 +7,8 @@
 // El estado de los selectores (sport, period, compare) ahora se mantiene en los
 // parámetros de búsqueda (URL) mediante `nuqs` para persistir al cambiar de pestaña.
 
-import { usePathname } from 'next/navigation';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { usePathname } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import type * as React from 'react';
 

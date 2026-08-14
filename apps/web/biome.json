@@ -82,7 +82,15 @@
   },
   "overrides": [
     {
-      "include": ["app/**", "components/**", "lib/**", "hooks/**", "scripts/**"],
+      "include": [
+        "app/**",
+        "components/**",
+        "lib/**",
+        "hooks/**",
+        "scripts/**",
+        "shared/**",
+        "features/**"
+      ],
       "linter": {
         "rules": {
           "a11y": {

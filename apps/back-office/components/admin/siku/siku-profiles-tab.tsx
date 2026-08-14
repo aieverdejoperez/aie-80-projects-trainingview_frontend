@@ -162,8 +162,14 @@ export function SikuProfilesTab() {
           </div>
         </div>
         <div className="flex gap-2 mt-4">
-          <Button onClick={() => saveProfile(editingProfile)}>Guardar</Button>
-          <Button variant="outline" onClick={() => setEditingProfile(null)}>
+          <Button eventId="siku.admin.save_config" onClick={() => saveProfile(editingProfile)}>
+            Guardar
+          </Button>
+          <Button
+            eventId="siku.admin.profile.cancel"
+            variant="secondary"
+            onClick={() => setEditingProfile(null)}
+          >
             Cancelar
           </Button>
         </div>
@@ -176,6 +182,7 @@ export function SikuProfilesTab() {
       <div className="flex justify-between items-center">
         <h2 className="text-[14px] font-semibold">Perfiles de Chat Configurables</h2>
         <Button
+          eventId="siku.admin.profile.create"
           onClick={() =>
             setEditingProfile({ id: '', name: '', system_prompt: '', enabled_skills: [] })
           }
@@ -209,10 +216,20 @@ export function SikuProfilesTab() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setEditingProfile(p)}>
+                <Button
+                  eventId="siku.admin.profile.edit"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setEditingProfile(p)}
+                >
                   Editar
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => deleteProfile(p.id)}>
+                <Button
+                  eventId="siku.admin.profile.delete"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => deleteProfile(p.id)}
+                >
                   Eliminar
                 </Button>
               </div>

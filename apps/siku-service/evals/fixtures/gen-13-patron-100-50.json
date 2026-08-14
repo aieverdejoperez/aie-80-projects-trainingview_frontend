@@ -1,66 +1,66 @@
 {
-	"case_id": "gen-13-patron-100-50",
-	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-	"text": "Aquí tienes los 600m con el patrón pedido dentro de una sesión completa de 1200m.",
-	"tool_calls": ["session.generate"],
-	"blocks": [
-		{
-			"id": "gen13-wu",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"distance_m": 400,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen13-wu-n44",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "400m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		},
-		{
-			"id": "gen13-ms",
-			"kind": "mainset",
-			"label": "Serie con patrón",
-			"distance_m": 600,
-			"intensity": "Z2",
-			"nodes": [
-				{
-					"id": "gen13-ms-n45",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "600m",
-					"zone": "Z2"
-				},
-				{
-					"id": "gen13-ms-n46",
-					"level": 2,
-					"kind": "info",
-					"prefix": "Patrón",
-					"volume": "600m",
-					"text": "(100m Crol/50m Esp)"
-				}
-			]
-		},
-		{
-			"id": "gen13-cd",
-			"kind": "cooldown",
-			"label": "Vuelta a la calma",
-			"distance_m": 200,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen13-cd-n47",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "200m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		}
-	]
+  "case_id": "gen-13-patron-100-50",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Aquí tienes los 600m con el patrón pedido dentro de una sesión completa de 1200m.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen13-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 400,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen13-wu-n44",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "gen13-ms",
+      "kind": "mainset",
+      "label": "Serie con patrón",
+      "distance_m": 600,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "gen13-ms-n45",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "600m",
+          "zone": "Z2"
+        },
+        {
+          "id": "gen13-ms-n46",
+          "level": 2,
+          "kind": "info",
+          "prefix": "Patrón",
+          "volume": "600m",
+          "text": "(100m Crol/50m Esp)"
+        }
+      ]
+    },
+    {
+      "id": "gen13-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen13-cd-n47",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
 }

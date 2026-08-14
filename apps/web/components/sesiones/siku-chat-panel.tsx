@@ -12,13 +12,13 @@ import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { SIKU_QUICK_PROMPTS } from '@/lib/data/session-editor-mocks';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { ChatMessage } from '@/lib/data/session-editor-types';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import { BrandLogo } from '@/shared/ui';
 import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
 import { diffBlocks } from '@tv/siku/tools';
 import { ArrowUp, Loader2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 function nowHHmm(): string {

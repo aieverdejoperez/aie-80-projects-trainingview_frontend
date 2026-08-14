@@ -5,9 +5,9 @@
 // vida (descargar, enviar, cobrar, rectificar). El view no sabe que existe react-query ni
 // toca el DOM para descargar: eso también es wiring y vive aquí.
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useState } from 'react';
 
 import { useBusinessClientsQuery } from '../../clients/api/queries';

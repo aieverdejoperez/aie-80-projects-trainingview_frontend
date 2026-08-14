@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useCreatePlanningTemplateMutation } from '@/features/planning/library';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 // BOTON DEL SISTEMA, NO EL LEGACY. `components/ui/button` no declara `eventId`, asi que
@@ -24,7 +25,6 @@ import {
   Undo,
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {

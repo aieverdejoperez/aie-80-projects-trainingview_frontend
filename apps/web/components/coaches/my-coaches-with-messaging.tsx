@@ -22,8 +22,8 @@
 
 import { useOpenThreadMutation } from '@/features/messaging';
 import { MyCoachesContainer } from '@/features/planning/my-coaches';
-import { ROUTES } from '@/lib/routes/gen';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useCallback } from 'react';
 
 export function MyCoachesWithMessaging() {

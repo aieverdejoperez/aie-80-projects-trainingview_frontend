@@ -19,7 +19,6 @@ async function loginAdmin(page: Page) {
   await expect(page).toHaveURL('/admin/dashboard', { timeout: 5000 });
 }
 
-
 test.describe('R025 · EJ-14 Tickets (R025.C17)', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();

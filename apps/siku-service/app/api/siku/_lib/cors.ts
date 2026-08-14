@@ -16,54 +16,48 @@
 //   for a set of origins anyway.
 
 interface ExactRule {
-	type: "exact";
-	value: string;
+  type: 'exact';
+  value: string;
 }
 interface SuffixRule {
-	type: "suffix";
-	domain: string;
+  type: 'suffix';
+  domain: string;
 }
 
-const ALLOWED_RULES: (ExactRule | SuffixRule)[] = (
-	process.env.SIKU_ALLOWED_ORIGINS ?? ""
-)
-	.split(",")
-	.map((o) => o.trim())
-	.filter(Boolean)
-	.map((entry) =>
-		entry.startsWith("*.")
-			? { type: "suffix", domain: entry.slice(2) }
-			: { type: "exact", value: entry },
-	);
+const ALLOWED_RULES: (ExactRule | SuffixRule)[] = (process.env.SIKU_ALLOWED_ORIGINS ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean)
+  .map((entry) =>
+    entry.startsWith('*.')
+      ? { type: 'suffix', domain: entry.slice(2) }
+      : { type: 'exact', value: entry },
+  );
 
 function matchesRule(origin: string, rule: ExactRule | SuffixRule): boolean {
-	if (rule.type === "exact") return origin === rule.value;
-	try {
-		const url = new URL(origin);
-		if (url.protocol !== "https:") return false;
-		return (
-			url.hostname === rule.domain || url.hostname.endsWith(`.${rule.domain}`)
-		);
-	} catch {
-		return false;
-	}
+  if (rule.type === 'exact') return origin === rule.value;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'https:') return false;
+    return url.hostname === rule.domain || url.hostname.endsWith(`.${rule.domain}`);
+  } catch {
+    return false;
+  }
 }
 
 function resolveAllowedOrigin(request: Request): string | null {
-	const origin = request.headers.get("origin");
-	if (!origin) return null;
-	return ALLOWED_RULES.some((rule) => matchesRule(origin, rule))
-		? origin
-		: null;
+  const origin = request.headers.get('origin');
+  if (!origin) return null;
+  return ALLOWED_RULES.some((rule) => matchesRule(origin, rule)) ? origin : null;
 }
 
 /** Attach on every response (success or error) that could be read cross-origin. */
 export function withCors(response: Response, request: Request): Response {
-	const allowOrigin = resolveAllowedOrigin(request);
-	if (!allowOrigin) return response;
-	response.headers.set("Access-Control-Allow-Origin", allowOrigin);
-	response.headers.set("Vary", "Origin");
-	return response;
+  const allowOrigin = resolveAllowedOrigin(request);
+  if (!allowOrigin) return response;
+  response.headers.set('Access-Control-Allow-Origin', allowOrigin);
+  response.headers.set('Vary', 'Origin');
+  return response;
 }
 
 /**
@@ -71,20 +65,17 @@ export function withCors(response: Response, request: Request): Response {
  * `allowMethods` default cubre los endpoints POST históricos; rutas con otros verbos
  * (GET/DELETE /api/siku/memory — F4) pasan su propia lista.
  */
-export function handlePreflight(
-	request: Request,
-	allowMethods = "POST, OPTIONS",
-): Response {
-	const allowOrigin = resolveAllowedOrigin(request);
-	if (!allowOrigin) return new Response(null, { status: 403 });
-	return new Response(null, {
-		status: 204,
-		headers: {
-			"Access-Control-Allow-Origin": allowOrigin,
-			"Access-Control-Allow-Methods": allowMethods,
-			"Access-Control-Allow-Headers": "Content-Type, Authorization",
-			"Access-Control-Max-Age": "86400",
-			Vary: "Origin",
-		},
-	});
+export function handlePreflight(request: Request, allowMethods = 'POST, OPTIONS'): Response {
+  const allowOrigin = resolveAllowedOrigin(request);
+  if (!allowOrigin) return new Response(null, { status: 403 });
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Methods': allowMethods,
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400',
+      Vary: 'Origin',
+    },
+  });
 }

@@ -20,7 +20,6 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(function Lab
   ref,
 ) {
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: primitiva genérica del DS; el caller pasa htmlFor o anida input via FormField
     <label
       ref={ref}
       className={cn(

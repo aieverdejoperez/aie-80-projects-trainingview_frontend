@@ -17,12 +17,12 @@ import {
   executePlanTool,
 } from '@/features/siku/plan-tool-bridge';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { cn } from '@/shared/utils/cn';
 import type { SikuContext, SikuMessage } from '@tv/siku';
 import { ArrowUp, Loader2, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // El motor usa SportCode (calendar-types) y el store de temporadas usa Sport (contrato

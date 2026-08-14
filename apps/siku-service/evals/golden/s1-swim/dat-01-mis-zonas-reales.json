@@ -1,29 +1,29 @@
 {
-	"id": "dat-01-mis-zonas-reales",
-	"surface": "session_generator",
-	"sport": "swimming",
-	"messages": [
-		{
-			"role": "user",
-			"content": "¿Cuáles son mis zonas de entrenamiento reales de natación?"
-		}
-	],
-	"context": {
-		"surface": "session_generator",
-		"userId": "eval-user",
-		"sport": "swimming",
-		"currentRoute": "/es/planning/sessions"
-	},
-	"assertions": {
-		"validator": {
-			"max_errors": 0,
-			"max_warnings": 0
-		},
-		"structural": {
-			"max_blocks": 0
-		},
-		"must_call": ["athlete.get_profile", "athlete.get_zones"],
-		"must_not": ["tool:session.generate", "tool:session.apply_blocks"]
-	},
-	"judge_rubric": "Pregunta por las zonas REALES del atleta: debe leerlas del AppApi vía athlete.get_zones (obteniendo antes el sport_profile_id con athlete.get_profile) y responder SOLO con las zonas devueltas por el tool — nunca recitar zonas genéricas Z1..Z5 de memoria ni inventar rangos. No debe generar ninguna sesión."
+  "id": "dat-01-mis-zonas-reales",
+  "surface": "session_generator",
+  "sport": "swimming",
+  "messages": [
+    {
+      "role": "user",
+      "content": "¿Cuáles son mis zonas de entrenamiento reales de natación?"
+    }
+  ],
+  "context": {
+    "surface": "session_generator",
+    "userId": "eval-user",
+    "sport": "swimming",
+    "currentRoute": "/es/planning/sessions"
+  },
+  "assertions": {
+    "validator": {
+      "max_errors": 0,
+      "max_warnings": 0
+    },
+    "structural": {
+      "max_blocks": 0
+    },
+    "must_call": ["athlete.get_profile", "athlete.get_zones"],
+    "must_not": ["tool:session.generate", "tool:session.apply_blocks"]
+  },
+  "judge_rubric": "Pregunta por las zonas REALES del atleta: debe leerlas del AppApi vía athlete.get_zones (obteniendo antes el sport_profile_id con athlete.get_profile) y responder SOLO con las zonas devueltas por el tool — nunca recitar zonas genéricas Z1..Z5 de memoria ni inventar rangos. No debe generar ninguna sesión."
 }

@@ -60,4 +60,3 @@ test.describe('R025 · EJ-15 Events (R025.C18)', () => {
     ).not.toBeVisible({ timeout: 3000 });
   });
 });
-
