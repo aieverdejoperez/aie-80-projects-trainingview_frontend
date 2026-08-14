@@ -178,11 +178,18 @@ export function middleware(request: NextRequest) {
     const res = NextResponse.rewrite(url, {
       request: { headers: requestHeaders },
     });
-    res.cookies.set(LOCALE_COOKIE, locale, {
-      path: '/',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365,
-    });
+    // TV-680: Next.js 15 bug — setting cookies on a rewrite during an RSC
+    // (client-side navigation) request silently breaks the client router: <Link>
+    // components and router.push() stop working with zero console errors. Only
+    // update the cookie when the value has actually changed (avoids setting on
+    // every prefetch/navigation).
+    if (request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
+      res.cookies.set(LOCALE_COOKIE, locale, {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
     return res;
   };
 

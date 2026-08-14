@@ -3,7 +3,6 @@
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { AutoSkeleton } from '@/shared/ui';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useActivePlanQuery } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
@@ -12,7 +11,6 @@ import { SeasonEmptyState } from './season-empty-state';
 
 export function PlanRedirect() {
   const router = useLocalizedRouter();
-  const pathname = usePathname();
   const activeSeason = useActiveSeason();
   const hydrated = useSeasonsHydrated();
   const seasons = useOwnedSeasons();
@@ -28,17 +26,16 @@ export function PlanRedirect() {
     if (!seasonSlug || !activePlanningId) return;
 
     const search = window.location.search ?? '';
-    const locale = pathname?.split('/').filter(Boolean)[0];
 
     const base = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), seasonSlug);
     const target = base.replace('[planId]', activePlanningId);
-
-    const localizedTarget = locale && /^[a-z]{2}$/i.test(locale) ? `/${locale}${target}` : target;
-    const destination = localizedTarget + search;
+    // useLocalizedRouter.replace() already adds the locale prefix; passing
+    // the route WITHOUT locale avoids the /es/es/... double-prefix 404.
+    const destination = target + search;
     if (redirectedDestination.current === destination) return;
     redirectedDestination.current = destination;
     router.replace(destination);
-  }, [pathname, router, seasonSlug, activePlanningId]);
+  }, [router, seasonSlug, activePlanningId]);
 
   if (hydrated && seasons.length === 0) return <SeasonEmptyState />;
 
