@@ -10,6 +10,7 @@
 // — ver `isVariantNode`/`splitVariantChildren` en `session-structure-summary.tsx`.
 
 import type { V6ExerciseNode } from '@/lib/data/session-editor-types';
+import { cn } from '@/lib/utils/cn';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RestEditor, ZoneEditor } from './session-node-field-editors';
@@ -90,5 +91,71 @@ export function AddVariantControl({ onAdd }: { onAdd: () => void }) {
       />
       Añadir rango
     </button>
+  );
+}
+
+// ─── Cobertura de repeticiones ──────────────────────────────────────
+//
+// Nada avisaba si los rangos creados sumaban o no el total del multiplicador: se podía
+// escribir "1º-4º" y "6º-8º" sobre un `8x` y dejar el 5º sin ninguna zona/descanso propios,
+// sin que nada lo dijera. El Figma que trajo Laurent ya lo pedía ("4 de 4 cubiertas").
+
+/** "1º-4º" → 4 · "11º" → 1 · cualquier otra cosa (p. ej. "Nuevo rango" recién creado, o
+ *  texto libre que no sigue el patrón) → 0: no rompe la cuenta, simplemente no cuenta. */
+function tramoDe(texto: string | undefined): number {
+  if (!texto) return 0;
+  const rango = texto.match(/^(\d+)º\s*-\s*(\d+)º$/);
+  if (rango) {
+    const desde = Number.parseInt(rango[1] ?? '0', 10);
+    const hasta = Number.parseInt(rango[2] ?? '0', 10);
+    return hasta >= desde ? hasta - desde + 1 : 0;
+  }
+  return /^\d+º$/.test(texto) ? 1 : 0;
+}
+
+/** "12x" → 12 · sin match → 0 (un nodo que no repite no tiene "total" que cubrir). */
+function totalDe(multiplier: string | undefined): number {
+  const m = multiplier?.match(/^(\d+)x$/i);
+  return m?.[1] ? Number.parseInt(m[1], 10) : 0;
+}
+
+/**
+ * Cuántas repeticiones cubren los rangos ya creados, sobre el total del multiplicador.
+ * `null` cuando el nodo no repite (no hay total contra el que medir) — quien llama no
+ * pinta nada en ese caso, en vez de un "0 de 0" sin sentido.
+ */
+export function coberturaDeRangos(
+  multiplier: string | undefined,
+  textosDeRango: ReadonlyArray<string | undefined>,
+): { cubiertas: number; total: number } | null {
+  const total = totalDe(multiplier);
+  if (total === 0) return null;
+  const cubiertas = textosDeRango.reduce((acc, t) => acc + tramoDe(t), 0);
+  return { cubiertas, total };
+}
+
+/**
+ * "4 de 4 cubiertas" en gris cuando cuadra; en ámbar cuando faltan o sobran repeticiones
+ * por cubrir — la señal la pide el propio Figma que trajo Laurent, aquí generalizada a
+ * que funcione con cualquier reparto de rangos, no solo el que trajo de ejemplo.
+ */
+export function RangeCoverage({ cubiertas, total }: { cubiertas: number; total: number }) {
+  const completo = cubiertas === total;
+  return (
+    <span
+      className={cn(
+        'shrink-0 text-3xs font-bold tabular-nums',
+        completo ? 'text-[color:var(--color-text-faint)]' : 'text-[color:var(--color-warn-strong)]',
+      )}
+      title={
+        completo
+          ? undefined
+          : cubiertas > total
+            ? 'Los rangos suman más repeticiones de las que hay'
+            : 'Quedan repeticiones sin zona ni descanso propios'
+      }
+    >
+      {cubiertas} de {total} cubiertas
+    </span>
   );
 }
