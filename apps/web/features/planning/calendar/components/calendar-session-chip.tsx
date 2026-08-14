@@ -24,10 +24,6 @@ export function SessionChip({
       session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
       onClick={(e) => {
         onClick(e);
-        const targetId = chip.sessionId || chip.activityId || chip.eventId;
-        if (targetId) {
-          onOpenSession?.(targetId);
-        }
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
