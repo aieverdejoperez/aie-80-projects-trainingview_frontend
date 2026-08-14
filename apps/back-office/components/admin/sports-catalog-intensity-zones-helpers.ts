@@ -117,7 +117,10 @@ export function cascadeMetricDrafts(
   const targetRow = result[targetIndex];
   if (!targetRow) return rows;
 
-  const oldTargetDraft = targetRow.metricValues[metricId] ?? { from: '', to: '' };
+  const oldTargetDraft = targetRow.metricValues[metricId] ?? {
+    from: '',
+    to: '',
+  };
   const fromChanged = newDraft.from !== oldTargetDraft.from;
   const toChanged = newDraft.to !== oldTargetDraft.to;
 
