@@ -60,7 +60,12 @@ import {
 // Variaciones por repetición (1º-4º Z1 d./10''…): crear/editar/eliminar rangos dentro de
 // una serie que repite. Fichero propio porque es un editor compuesto (texto+zona+descanso
 // con su propio botón "Añadir"), no un campo suelto como los de arriba.
-import { AddVariantControl, VariantRangeEditor } from './session-node-variant-editor';
+import {
+  AddVariantControl,
+  RangeCoverage,
+  VariantRangeEditor,
+  coberturaDeRangos,
+} from './session-node-variant-editor';
 // ¿Qué hijo es una VARIACIÓN por repetición y cuál es estructura? La regla vive en
 // `session-structure-summary` y se importa: con una copia local, el mismo nodo salía como
 // fila propia con el bloque abierto y como variante con el bloque minimizado.
@@ -556,6 +561,18 @@ export function NodeWorkSet({
     }
   };
 
+  // Un RANGO de verdad (texto tipo "1º-4º", sin volumen propio — lo que crea
+  // "+ Añadir rango") frente a, en un `3x` cuyas repeticiones tienen cada una su propio
+  // ritmo, una SERIE completa con volumen/estilo/pace envuelta en el mismo envoltorio
+  // `info/Variación` para que el total no se multiplique otra vez (`m2-b1-1` en los
+  // fixtures). Solo el primero es "un rango": el segundo es una serie normal.
+  const esRango = (target: V6ExerciseNode) => target.text !== undefined && !target.volume;
+
+  // Cuántas repeticiones cubren los rangos ya creados — `null` si no hay ninguno todavía
+  // (nada que decir) o el nodo no repite.
+  const rangosTexto = variants.filter((v) => esRango(v.node)).map((v) => v.node.text);
+  const cobertura = rangosTexto.length > 0 ? coberturaDeRangos(node.multiplier, rangosTexto) : null;
+
   return (
     <div className="flex flex-col items-start gap-1">
       <WorkSet
@@ -565,15 +582,7 @@ export function NodeWorkSet({
         renderVariantChip={(linea, field, contenido) => {
           const target = porClave.get(linea.id);
           if (!target) return contenido;
-          // Dos cosas distintas cuelgan del mismo envoltorio `info/Variación`: un RANGO de
-          // verdad (texto tipo "1º-4º", sin volumen propio — lo que crea "+ Añadir rango")
-          // y, en un `3x` cuyas repeticiones tienen cada una su propio ritmo, una SERIE
-          // completa con volumen/estilo/pace envuelta ahí para que el total no se
-          // multiplique otra vez (`m2-b1-1` en los fixtures). Solo el primero es "un
-          // rango": el segundo es una serie normal y su `amount` no toca este editor —
-          // abrirlo ahí ofrecería "Eliminar este rango" sobre una serie real.
-          const esRango = field === 'amount' && target.text !== undefined && !target.volume;
-          if (esRango) {
+          if (field === 'amount' && esRango(target)) {
             return (
               <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
                 <VariantRangeEditor
@@ -588,7 +597,12 @@ export function NodeWorkSet({
         }}
       />
       {/* Solo tiene sentido partir en rangos una serie que REPITE. */}
-      {Boolean(node.multiplier) && <AddVariantControl onAdd={addVariantRange} />}
+      {Boolean(node.multiplier) && (
+        <div className="flex w-full items-center justify-between gap-2">
+          <AddVariantControl onAdd={addVariantRange} />
+          {cobertura && <RangeCoverage {...cobertura} />}
+        </div>
+      )}
     </div>
   );
 }
