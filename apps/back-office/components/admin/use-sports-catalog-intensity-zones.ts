@@ -23,6 +23,7 @@ import {
   buildDefaultExpandedZones,
   buildDraftRows,
   buildPayload,
+  cascadeMetricDrafts,
   findLastIndex,
   formatRowLabel,
   groupRows,
@@ -164,20 +165,10 @@ export function useSportsCatalogIntensityZones({
     value: { lowerValue: string; upperValue: string },
   ) {
     setRows((current) =>
-      current.map((row) =>
-        row.id !== rowId
-          ? row
-          : {
-              ...row,
-              metricValues: {
-                ...row.metricValues,
-                [metricId]: {
-                  from: value.lowerValue,
-                  to: value.upperValue,
-                },
-              },
-            },
-      ),
+      cascadeMetricDrafts(current, rowId, metricId, {
+        from: value.lowerValue,
+        to: value.upperValue,
+      }),
     );
     setFieldError(null);
     setError(null);

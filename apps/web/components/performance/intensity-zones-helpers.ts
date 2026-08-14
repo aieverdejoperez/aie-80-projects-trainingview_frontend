@@ -220,3 +220,30 @@ export function hasRangeWarnings(
   }
   return false;
 }
+
+export function getDecimalStep(rawValue: string): number {
+  const normalized = rawValue.trim().replace(',', '.');
+  if (!normalized) return 1;
+  const decimalPart = normalized.split('.')[1];
+  if (!decimalPart || decimalPart.length === 0) return 1;
+  const decimals = decimalPart.length;
+  return 10 ** -decimals;
+}
+
+export function formatBoundaryNumber(val: number, precisionReference?: string): string {
+  if (!Number.isFinite(val)) return '';
+  const ref = precisionReference ? precisionReference.trim().replace(',', '.') : '';
+  const decimalPart = ref.split('.')[1];
+  const precision = decimalPart ? decimalPart.length : 0;
+  const rounded = Number(val.toFixed(Math.max(precision, 2)));
+  return String(rounded);
+}
+
+export function calculateNextFrom(previousToRaw: string): string {
+  const normalized = previousToRaw.trim().replace(',', '.');
+  const num = Number.parseFloat(normalized);
+  if (!Number.isFinite(num)) return '0';
+  const step = getDecimalStep(normalized);
+  const nextVal = num + step;
+  return formatBoundaryNumber(nextVal, normalized);
+}
