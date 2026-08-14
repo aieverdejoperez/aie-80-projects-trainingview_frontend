@@ -68,7 +68,7 @@ export function HomeView(props: HomeViewProps) {
           <Button
             variant="primary"
             size="sm"
-            eventId="home.error.retry"
+            eventId="app.error.boundary"
             onClick={onRetry}
             className="mt-2"
           >
