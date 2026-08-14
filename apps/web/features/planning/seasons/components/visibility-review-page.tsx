@@ -4,7 +4,6 @@ import {
   resolveSeasonIdFromSlug,
   useActivePlanQuery,
   useOwnedSeasons,
-  usePlanificationVisibilityQuery,
   useSeasonVisibilityQuery,
 } from '@/features/planning/seasons';
 import { cn } from '@/lib/utils/cn';
@@ -18,7 +17,7 @@ import {
   useVisibilityReviewQuery,
 } from '../api/queries/use-visibility-review';
 
-type Target = 'season' | 'planification';
+type Target = 'season';
 type ReviewRequest = { target: Target; id: string; isPublic: boolean };
 
 function CountSummary({ review }: { review: VisibilityReview }) {
@@ -57,74 +56,42 @@ function CountSummary({ review }: { review: VisibilityReview }) {
         ]}
       />
 
-      {review.planifications.length > 0 && (
+      {review.activities.length > 0 && (
         <div className="space-y-3" data-testid="visibility-review-breakdown">
           <p className="text-2xs font-bold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-            Desglose por planificación
+            Actividades con excepción
           </p>
-          {review.planifications.map((planification) => (
-            <article
-              key={planification.planification_id}
-              className="rounded-2xl border-2 border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-bold text-[color:var(--color-text-strong)]">
-                    {planification.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
-                    {planification.activities.length} actividades con excepción
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2 text-xs">
-                  <span className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
-                    {planification.counts.public_count} púb.
-                  </span>
-                  <span className="rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
-                    {planification.counts.private_count} priv.
-                  </span>
-                  {planification.counts.unresolved_count > 0 && (
-                    <span className="rounded-full border border-[color:var(--color-warn)] bg-[color:var(--color-warning-soft)] px-2 py-0.5 font-semibold text-[color:var(--color-text-strong)]">
-                      {planification.counts.unresolved_count} sin res.
-                    </span>
+          <ul
+            className="divide-y divide-[color:var(--color-border)] rounded-2xl border-2 border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2"
+            aria-label="Excepciones de la temporada"
+          >
+            {review.activities.map((activity) => (
+              <li
+                key={activity.activity_id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
+                <span className="text-xs font-medium text-[color:var(--color-text-strong)]">
+                  {activity.name}
+                </span>
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide',
+                    activity.state === 'unresolved'
+                      ? 'bg-[color:var(--color-warning-soft)] text-[color:var(--color-text-strong)]'
+                      : activity.state === 'public'
+                        ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]'
+                        : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
                   )}
-                </div>
-              </div>
-              {planification.activities.length > 0 && (
-                <ul
-                  className="mt-3 divide-y divide-[color:var(--color-border)]"
-                  aria-label={`Excepciones de ${planification.name}`}
                 >
-                  {planification.activities.map((activity) => (
-                    <li
-                      key={activity.activity_id}
-                      className="flex items-center justify-between gap-3 py-2"
-                    >
-                      <span className="text-xs font-medium text-[color:var(--color-text-strong)]">
-                        {activity.name}
-                      </span>
-                      <span
-                        className={cn(
-                          'rounded-full px-2 py-0.5 text-2xs font-bold uppercase tracking-wide',
-                          activity.state === 'unresolved'
-                            ? 'bg-[color:var(--color-warning-soft)] text-[color:var(--color-text-strong)]'
-                            : activity.state === 'public'
-                              ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]'
-                              : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
-                        )}
-                      >
-                        {activity.state === 'unresolved'
-                          ? 'Sin resolver'
-                          : activity.state === 'public'
-                            ? 'Pública'
-                            : 'Privada'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))}
+                  {activity.state === 'unresolved'
+                    ? 'Sin resolver'
+                    : activity.state === 'public'
+                      ? 'Pública'
+                      : 'Privada'}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
@@ -218,9 +185,7 @@ export function VisibilityReviewPage() {
   );
   const season = seasons.find((item) => item.id === seasonId);
   const activePlan = useActivePlanQuery(seasonId);
-  const planificationId = activePlan.data?.id ?? season?.active_planning_id ?? '';
   const seasonVisibility = useSeasonVisibilityQuery(seasonId);
-  const planVisibility = usePlanificationVisibilityQuery(planificationId);
   const [reviewRequest, setReviewRequest] = useState<ReviewRequest | null>(null);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -265,7 +230,6 @@ export function VisibilityReviewPage() {
   }
 
   const currentSeasonVisibility = seasonVisibility.data?.isPublic ?? false;
-  const currentPlanVisibility = planVisibility.data?.effectiveIsPublic ?? currentSeasonVisibility;
   const isBusy = reviewQuery.isFetching || resetMutation.isPending;
   const visibleError =
     error ??
@@ -273,7 +237,7 @@ export function VisibilityReviewPage() {
 
   const requestReview = (target: Target, isPublic: boolean) => {
     if (isBusy) return;
-    const id = target === 'season' ? seasonId : planificationId;
+    const id = seasonId;
     if (!id) return;
     setError(null);
     setConfirmationOpen(true);
@@ -339,23 +303,6 @@ export function VisibilityReviewPage() {
           <CountSummary review={reviewQuery.data} />
         )}
       </VisibilityCard>
-
-      {/* Sección: Planificación activa */}
-      {planificationId ? (
-        <VisibilityCard
-          title="Planificación activa"
-          subtitle="Hereda el valor de la temporada salvo excepción explícita"
-          currentLabel={currentPlanVisibility ? 'Pública' : 'Privada'}
-          isPublic={currentPlanVisibility}
-          isBusy={isBusy}
-          onMakePrivate={() => requestReview('planification', false)}
-          onMakePublic={() => requestReview('planification', true)}
-        >
-          {reviewRequest?.target === 'planification' && reviewQuery.data && (
-            <CountSummary review={reviewQuery.data} />
-          )}
-        </VisibilityCard>
-      ) : null}
 
       {/* Diálogo de confirmación */}
       {reviewRequest && reviewQuery.data && confirmationOpen && (

@@ -8,7 +8,6 @@ import { myCoachesHandlers } from './my-coaches/api/mocks/my-coaches.handlers';
 import { myTeamHandlers } from './my-team/api/mocks/my-team.handlers';
 import { planDetailHandlers } from './seasons/api/mocks/plan-detail.handlers';
 import { planVersionsHandlers } from './seasons/api/mocks/plan-versions.handlers';
-import { planificationVisibilityHandlers } from './seasons/api/mocks/planification-visibility.handlers';
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';
 import { seasonListHandlers } from './seasons/api/mocks/season-list.handlers';
 import { seasonVisibilityHandlers } from './seasons/api/mocks/season-visibility.handlers';
@@ -31,7 +30,6 @@ export const planningHandlers = [
   ...planDetailHandlers,
   // Acciones de temporada (lista/alta).
   ...seasonVisibilityHandlers,
-  ...planificationVisibilityHandlers,
   ...visibilityReviewHandlers,
   ...seasonListHandlers,
   ...libraryHandlers,

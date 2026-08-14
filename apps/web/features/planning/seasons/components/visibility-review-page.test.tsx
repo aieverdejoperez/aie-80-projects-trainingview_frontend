@@ -13,14 +13,7 @@ const mocks = vi.hoisted(() => ({
       review_token: 'review-token',
       target_is_public: true,
       counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-      planifications: [
-        {
-          planification_id: 'plan-1',
-          name: 'Plan principal',
-          counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-          activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
-        },
-      ],
+      activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
     } as VisibilityReview | null,
     isFetching: false,
     isError: false,
@@ -37,9 +30,6 @@ vi.mock('@/features/planning/seasons', () => ({
   useOwnedSeasons: () => [{ id: 'sample-1', name: 'Temporada demo', active_planning_id: 'plan-1' }],
   useActivePlanQuery: () => ({ data: { id: 'plan-1' } }),
   useSeasonVisibilityQuery: () => ({ data: { isPublic: false } }),
-  usePlanificationVisibilityQuery: () => ({
-    data: { effectiveIsPublic: false },
-  }),
 }));
 vi.mock('../api/queries/use-visibility-review', () => ({
   useVisibilityReviewQuery: () => mocks.reviewQuery,
@@ -64,14 +54,7 @@ describe('VisibilityReviewPage', () => {
       review_token: 'review-token',
       target_is_public: true,
       counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-      planifications: [
-        {
-          planification_id: 'plan-1',
-          name: 'Plan principal',
-          counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-          activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
-        },
-      ],
+      activities: [{ activity_id: 'activity-1', name: 'Rodaje', state: 'public' }],
     };
     mocks.reviewQuery.isFetching = false;
     mocks.reviewQuery.isError = false;

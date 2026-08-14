@@ -85,12 +85,6 @@ import {
   setSeasonVisibility,
 } from '../contracts/season-visibility.contract';
 
-import {
-  type PlanificationVisibilityResponse,
-  getPlanificationVisibility,
-  setPlanificationVisibility,
-} from '../contracts/planification-visibility.contract';
-
 // ─── Query keys ───────────────────────────────────────────────────────────────
 
 /** Query key raíz del listado de temporadas (para invalidar tras una acción). */
@@ -641,35 +635,6 @@ export function useDeleteSessionPlanMutation(options: UseCycleActionOptions<{ ok
 export const TRAINING_VISIBILITY_KEY = ['training', 'visibility'] as const;
 function seasonVisibilityKey(seasonId: string) {
   return [...TRAINING_VISIBILITY_KEY, seasonId] as const;
-}
-
-const planificationVisibilityKey = (planificationId: string) =>
-  [...TRAINING_VISIBILITY_KEY, 'planification', planificationId] as const;
-
-export function usePlanificationVisibilityQuery(planificationId: string) {
-  return useQuery<PlanificationVisibilityResponse>({
-    queryKey: planificationVisibilityKey(planificationId),
-    queryFn: () => getPlanificationVisibility(planificationId),
-    staleTime: 30 * 1000,
-    enabled: Boolean(planificationId),
-  });
-}
-
-export function useSetPlanificationVisibilityMutation(options: {
-  planificationId: string;
-  onSuccess?: (data: PlanificationVisibilityResponse) => void;
-  onError?: (error: unknown) => void;
-}) {
-  const queryClient = useQueryClient();
-  return useMutation<PlanificationVisibilityResponse, unknown, boolean | null>({
-    mutationFn: (isPublic) => setPlanificationVisibility(options.planificationId, isPublic),
-    onSuccess: (data) => {
-      queryClient.setQueryData(planificationVisibilityKey(options.planificationId), data);
-      void queryClient.invalidateQueries({ queryKey: TRAINING_VISIBILITY_KEY });
-      options.onSuccess?.(data);
-    },
-    onError: options.onError,
-  });
 }
 
 export function useSeasonVisibilityQuery(seasonId: string) {

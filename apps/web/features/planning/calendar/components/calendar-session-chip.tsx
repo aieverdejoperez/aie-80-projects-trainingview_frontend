@@ -22,7 +22,13 @@ export function SessionChip({
       // de resumen—, que es la lista de deportes que el front no debe decidir.
       density="compact"
       session={calendarChipToSessionCard(chip, chip.title || chip.sport || '')}
-      onClick={onClick}
+      onClick={(e) => {
+        onClick(e);
+        const targetId = chip.sessionId || chip.activityId || chip.eventId;
+        if (targetId) {
+          onOpenSession?.(targetId);
+        }
+      }}
       onDoubleClick={(e) => {
         e.stopPropagation();
         e.preventDefault();

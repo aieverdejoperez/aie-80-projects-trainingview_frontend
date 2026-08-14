@@ -182,11 +182,9 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
     }
   }, [urlPlanId, activePlan]);
 
-  // Redirigir a la URL canónica del plan tras éxito
   const navigateToPlan = (planId: string) => {
     if (!seasonSlug) return;
-    const base = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), seasonSlug);
-    const destination = base.replace('[planId]', planId);
+    const destination = withSeasonSlug(ROUTES.app.season.bySeason.plan(), seasonSlug);
     router.push(destination);
   };
 

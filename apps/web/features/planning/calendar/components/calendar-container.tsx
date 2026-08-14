@@ -803,6 +803,14 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return <CalendarMonthView {...viewProps} />;
   })();
 
+  const effectiveOpenedSessionId = useMemo(() => {
+    if (!openedSessionId) return null;
+    const matchingEvent = deduplicatedEvents.find(
+      (e) => e.sessionId === openedSessionId || e.eventId === openedSessionId,
+    );
+    return matchingEvent?.sessionId || openedSessionId;
+  }, [openedSessionId, deduplicatedEvents]);
+
   return (
     <>
       {renderedView}
@@ -816,7 +824,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       {openedSessionId && (
         <SessionDetailModal
           open={!!openedSessionId}
-          sessionId={openedSessionId}
+          sessionId={effectiveOpenedSessionId}
           onClose={() => setOpenedSessionId(null)}
         />
       )}
