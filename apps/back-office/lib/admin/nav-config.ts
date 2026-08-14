@@ -125,7 +125,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     items: [
       {
         id: 'emailCommunication',
-        label: 'Email Communication',
+        label: 'Comunicación por email',
         route: ADMIN_ROUTES.emailCommunication(),
         icon: 'mail',
         requires: 'notifications.read',
