@@ -2,7 +2,7 @@ import { readBackofficeJson } from '@/lib/admin/api-error';
 import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
-const KYC_DISTRIBUTORS = 'kyc/distributors';
+const KYC_DISTRIBUTORS = 'backoffice/kyc/distributors';
 
 export const DistributorViewSchema = z.object({
   id: z.string().uuid(),
@@ -55,15 +55,25 @@ export const CreateDistributorResponseSchema = z.object({
 export type CreateDistributorResponse = z.infer<typeof CreateDistributorResponseSchema>;
 
 export async function fetchDistributors(): Promise<DistributorView[]> {
-  const response = await apiClient.get(KYC_DISTRIBUTORS, { throwHttpErrors: false }).json();
-  return z.array(DistributorViewSchema).parse(response);
+  const response = await apiClient.get(KYC_DISTRIBUTORS, { throwHttpErrors: false });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los distribuidores.',
+    'No tienes permisos para ver los distribuidores.',
+  );
+  return z.array(DistributorViewSchema).parse(payload);
 }
 
 export async function fetchDistributorUsers(id: string): Promise<DistributorUserView[]> {
-  const response = await apiClient
-    .get(`${KYC_DISTRIBUTORS}/${id}/users`, { throwHttpErrors: false })
-    .json();
-  return z.array(DistributorUserViewSchema).parse(response);
+  const response = await apiClient.get(`${KYC_DISTRIBUTORS}/${id}/users`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los usuarios del distribuidor.',
+    'No tienes permisos para ver los usuarios.',
+  );
+  return z.array(DistributorUserViewSchema).parse(payload);
 }
 
 export async function createDistributor(
@@ -91,9 +101,11 @@ export async function uploadDistributorCsv(id: string, file: File): Promise<void
     throwHttpErrors: false,
   });
 
-  if (!response.ok) {
-    throw new Error('No se pudo procesar el archivo CSV.');
-  }
+  await readBackofficeJson<unknown>(
+    response,
+    'No se pudo procesar el archivo CSV.',
+    'No tienes permisos.',
+  );
 }
 
 export async function inviteAllDistributorUsers(id: string): Promise<void> {
@@ -101,17 +113,21 @@ export async function inviteAllDistributorUsers(id: string): Promise<void> {
     throwHttpErrors: false,
   });
 
-  if (!response.ok) {
-    throw new Error('No se pudieron enviar las invitaciones.');
-  }
+  await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron enviar las invitaciones.',
+    'No tienes permisos.',
+  );
 }
 
 export async function inviteSingleUser(userId: string): Promise<void> {
-  const response = await apiClient.post(`kyc/users/${userId}/invite`, {
+  const response = await apiClient.post(`${KYC_DISTRIBUTORS}/users/${userId}/invite`, {
     throwHttpErrors: false,
   });
 
-  if (!response.ok) {
-    throw new Error('No se pudo enviar la invitación.');
-  }
+  await readBackofficeJson<unknown>(
+    response,
+    'No se pudo enviar la invitación.',
+    'No tienes permisos.',
+  );
 }
