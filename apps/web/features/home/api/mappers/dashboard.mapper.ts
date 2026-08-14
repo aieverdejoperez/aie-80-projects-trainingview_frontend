@@ -31,6 +31,8 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
   const stats = [];
   if (dto.period) {
     const period = dto.period;
+    const rawPct = period.adherencePct ?? 0;
+    const adherencePct = Math.min(100, Math.max(0, Math.round(rawPct > 1 ? rawPct : rawPct * 100)));
     stats.push({
       key: 'sessions_period',
       label: 'Sesiones completadas',
@@ -38,8 +40,8 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
       value: `${period.completedActivities || 0}/${period.plannedActivities || 0}`,
       delta: null,
       deltaTone: 'neutral' as const,
-      progressPct: period.adherencePct ? Math.round(period.adherencePct * 100) : 0,
-      caption: `Cumplimiento · ${period.adherencePct ? Math.round(period.adherencePct * 100) : 0}%`,
+      progressPct: adherencePct,
+      caption: `Cumplimiento · ${adherencePct}%`,
     });
 
     stats.push({
@@ -47,7 +49,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
       label: 'Tiempo entrenado',
       icon: 'clock',
       value: period.durationMinutes
-        ? `${Math.round(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
+        ? `${Math.floor(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
         : '0h 0m',
       delta: null,
       deltaTone: 'neutral' as const,
@@ -89,7 +91,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
             ? [{ label: 'Distancia', value: `${act.plan.distanceKm} km` }]
             : []),
         ],
-        structure: act.plan?.zones?.map((z) => z.minutes || 0) || [],
+        structure: act.plan?.zones?.map((z) => Math.min(100, Math.max(0, z.minutes || 0))) || [],
         structureLabel: 'Estructura de sesión',
       };
     }

@@ -8,6 +8,7 @@ import { athletesHandlers } from '@/features/athletes/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
 import { feedHandlers } from '@/features/feed/mocks';
+import { homeHandlers } from '@/features/home/mocks';
 import { invitationsHandlers } from '@/features/invitations/api/mocks';
 import { marketplaceHandlers } from '@/features/marketplace/mocks';
 import { messagingHandlers } from '@/features/messaging/mocks';
@@ -27,6 +28,7 @@ import { type SetupWorker, setupWorker } from 'msw/browser';
 
 const ALL_APP_HANDLERS = [
   ...authHandlers,
+  ...homeHandlers,
   ...onboardingHandlers,
   ...accountHandlers,
   // Catálogo deportivo: módulo COMPARTIDO (shared/sports-catalog), no de planning.

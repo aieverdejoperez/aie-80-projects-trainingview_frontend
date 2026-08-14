@@ -48,8 +48,36 @@ import type {
 const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
 export function HomeView(props: HomeViewProps) {
-  const { dashboard, loading } = props;
-  if (loading || !dashboard) return <HomeSkeleton />;
+  const { dashboard, loading, isError, onRetry } = props;
+  if (loading) return <HomeSkeleton />;
+
+  if (isError || !dashboard) {
+    return (
+      <div className="mx-auto flex min-h-[400px] w-full max-w-[1368px] flex-col items-center justify-center gap-4 py-16 text-center">
+        <div className="flex size-14 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
+          <Icon name="alert-triangle" size={28} />
+        </div>
+        <Text as="h2" size="xl" weight="bold" tone="strong" family="display">
+          No se ha podido cargar el inicio
+        </Text>
+        <Text as="p" size="xs" className="max-w-md text-[color:var(--color-label)]">
+          Ha ocurrido un problema al recuperar los datos de tu cuadro de mando. Por favor, vuelve a
+          intentarlo.
+        </Text>
+        {onRetry && (
+          <Button
+            variant="primary"
+            size="sm"
+            eventId="home.error.retry"
+            onClick={onRetry}
+            className="mt-2"
+          >
+            Reintentar
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
