@@ -12,7 +12,9 @@ import {
   type RangeDraft,
   type SubzoneRowModel,
   type ZonesDict,
+  calculateNextFrom,
   errorMessage,
+  formatBoundaryNumber,
   hasRangeWarnings,
   metricLabel,
   metricUnit,
@@ -95,13 +97,106 @@ export function useIntensityZonesController({ dict }: UseIntensityZonesControlle
   ) => {
     setSaved(false);
     setActionError(null);
-    setDrafts((prev) => ({
-      ...prev,
-      [zoneId]: {
-        ...prev[zoneId],
-        [metricCode]: value,
-      },
-    }));
+
+    setDrafts((prev) => {
+      const sortedZones = [...zones].sort(
+        (a, b) => a.zoneNumber - b.zoneNumber || a.sequenceOrder - b.sequenceOrder,
+      );
+      const targetIndex = sortedZones.findIndex((z) => z.zoneId === zoneId);
+      if (targetIndex === -1) return prev;
+
+      const nextDrafts = { ...prev };
+      const targetZone = sortedZones[targetIndex];
+      if (!targetZone) return prev;
+
+      const targetMr = targetZone.metricRanges.find((r) => r.metricCode === metricCode);
+      const oldDraft = nextDrafts[zoneId]?.[metricCode];
+
+      const oldFromStr =
+        oldDraft?.lowerValue ??
+        (targetMr?.lowerValue !== null && targetMr?.lowerValue !== undefined
+          ? String(targetMr.lowerValue)
+          : '');
+      const oldToStr =
+        oldDraft?.upperValue ??
+        (targetMr?.upperValue !== null && targetMr?.upperValue !== undefined
+          ? String(targetMr.upperValue)
+          : '');
+
+      const fromChanged = value.lowerValue !== oldFromStr;
+      const toChanged = value.upperValue !== oldToStr;
+
+      const finalFrom = value.lowerValue;
+      let finalTo = value.upperValue;
+
+      if (fromChanged && !toChanged) {
+        const oldFromNum = Number.parseFloat(oldFromStr.replace(',', '.'));
+        const oldToNum = Number.parseFloat(oldToStr.replace(',', '.'));
+        const newFromNum = Number.parseFloat(value.lowerValue.replace(',', '.'));
+
+        const span =
+          Number.isFinite(oldToNum) && Number.isFinite(oldFromNum) && oldToNum > oldFromNum
+            ? oldToNum - oldFromNum
+            : 10;
+
+        if (Number.isFinite(newFromNum)) {
+          finalTo = formatBoundaryNumber(newFromNum + span, value.lowerValue);
+        }
+      }
+
+      nextDrafts[zoneId] = {
+        ...nextDrafts[zoneId],
+        [metricCode]: { lowerValue: finalFrom, upperValue: finalTo },
+      };
+
+      for (let i = targetIndex + 1; i < sortedZones.length; i += 1) {
+        const prevZ = sortedZones[i - 1];
+        const currZ = sortedZones[i];
+        if (!prevZ || !currZ) continue;
+
+        const prevMr = prevZ.metricRanges.find((r) => r.metricCode === metricCode);
+        const prevDraft = nextDrafts[prevZ.zoneId]?.[metricCode];
+        const prevToStr =
+          prevDraft?.upperValue ??
+          (prevMr?.upperValue !== null && prevMr?.upperValue !== undefined
+            ? String(prevMr.upperValue)
+            : '');
+
+        const currMr = currZ.metricRanges.find((r) => r.metricCode === metricCode);
+        const currDraft = nextDrafts[currZ.zoneId]?.[metricCode];
+        const currFromStr =
+          currDraft?.lowerValue ??
+          (currMr?.lowerValue !== null && currMr?.lowerValue !== undefined
+            ? String(currMr.lowerValue)
+            : '');
+        const currToStr =
+          currDraft?.upperValue ??
+          (currMr?.upperValue !== null && currMr?.upperValue !== undefined
+            ? String(currMr.upperValue)
+            : '');
+
+        const newFrom = calculateNextFrom(prevToStr);
+        const currFromNum = Number.parseFloat(currFromStr.replace(',', '.'));
+        const currToNum = Number.parseFloat(currToStr.replace(',', '.'));
+
+        const currSpan =
+          Number.isFinite(currToNum) && Number.isFinite(currFromNum) && currToNum > currFromNum
+            ? currToNum - currFromNum
+            : 10;
+
+        const newFromNum = Number.parseFloat(newFrom.replace(',', '.'));
+        const newTo = Number.isFinite(newFromNum)
+          ? formatBoundaryNumber(newFromNum + currSpan, prevToStr)
+          : '';
+
+        nextDrafts[currZ.zoneId] = {
+          ...nextDrafts[currZ.zoneId],
+          [metricCode]: { lowerValue: newFrom, upperValue: newTo },
+        };
+      }
+
+      return nextDrafts;
+    });
   };
 
   const openCell = (zone: UserIntensityZone, metricCode: string) => {

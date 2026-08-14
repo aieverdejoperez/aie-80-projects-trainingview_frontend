@@ -57,22 +57,134 @@ export function nextSubzoneCode(previousCode?: string | null): string {
   return String.fromCharCode(Math.min(next, 'Z'.charCodeAt(0)));
 }
 
+export function getDecimalStep(rawValue: string): number {
+  const normalized = rawValue.trim().replace(',', '.');
+  if (!normalized) return 1;
+  const decimalPart = normalized.split('.')[1];
+  if (!decimalPart || decimalPart.length === 0) return 1;
+  const decimals = decimalPart.length;
+  return 10 ** -decimals;
+}
+
+export function formatBoundaryNumber(val: number, precisionReference?: string): string {
+  if (!Number.isFinite(val)) return '';
+  const ref = precisionReference ? precisionReference.trim().replace(',', '.') : '';
+  const decimalPart = ref.split('.')[1];
+  const precision = decimalPart ? decimalPart.length : 0;
+  const rounded = Number(val.toFixed(Math.max(precision, 2)));
+  return String(rounded);
+}
+
+export function calculateNextFrom(previousToRaw: string): string {
+  const normalized = previousToRaw.trim().replace(',', '.');
+  const num = Number.parseFloat(normalized);
+  if (!Number.isFinite(num)) return '0';
+  const step = getDecimalStep(normalized);
+  const nextVal = num + step;
+  return formatBoundaryNumber(nextVal, normalized);
+}
+
 export function getInitialMetricFrom(
   previousRow: ZoneDraftRow | undefined,
   metricId: string,
 ): string {
   if (!previousRow) return '0';
-  const previousTo = Number.parseFloat(previousRow.metricValues[metricId]?.to ?? '');
-  return Number.isFinite(previousTo) ? String(previousTo) : '0';
+  const previousToRaw = previousRow.metricValues[metricId]?.to ?? '';
+  return calculateNextFrom(previousToRaw);
 }
 
 export function getInitialMetricTo(
   previousRow: ZoneDraftRow | undefined,
   metricId: string,
 ): string {
-  const fromValue = Number.parseFloat(getInitialMetricFrom(previousRow, metricId));
-  if (!Number.isFinite(fromValue)) return '';
-  return String(fromValue + 10);
+  const fromRaw = getInitialMetricFrom(previousRow, metricId);
+  const fromNum = Number.parseFloat(fromRaw.replace(',', '.'));
+  if (!Number.isFinite(fromNum)) return '';
+  return formatBoundaryNumber(fromNum + 10, fromRaw);
+}
+
+export function cascadeMetricDrafts(
+  rows: ZoneDraftRow[],
+  targetRowId: string,
+  metricId: string,
+  newDraft: { from: string; to: string },
+): ZoneDraftRow[] {
+  const sorted = sortRows(rows);
+  const targetIndex = sorted.findIndex((r) => r.id === targetRowId);
+  if (targetIndex === -1) return rows;
+
+  const result = [...sorted];
+  const targetRow = result[targetIndex];
+  if (!targetRow) return rows;
+
+  const oldTargetDraft = targetRow.metricValues[metricId] ?? { from: '', to: '' };
+  const fromChanged = newDraft.from !== oldTargetDraft.from;
+  const toChanged = newDraft.to !== oldTargetDraft.to;
+
+  const finalFrom = newDraft.from;
+  let finalTo = newDraft.to;
+
+  if (fromChanged && !toChanged) {
+    const oldFromNum = Number.parseFloat(oldTargetDraft.from.replace(',', '.'));
+    const oldToNum = Number.parseFloat(oldTargetDraft.to.replace(',', '.'));
+    const newFromNum = Number.parseFloat(newDraft.from.replace(',', '.'));
+
+    const span =
+      Number.isFinite(oldToNum) && Number.isFinite(oldFromNum) && oldToNum > oldFromNum
+        ? oldToNum - oldFromNum
+        : 10;
+
+    if (Number.isFinite(newFromNum)) {
+      finalTo = formatBoundaryNumber(newFromNum + span, newDraft.from);
+    }
+  }
+
+  result[targetIndex] = {
+    ...targetRow,
+    metricValues: {
+      ...targetRow.metricValues,
+      [metricId]: {
+        from: finalFrom,
+        to: finalTo,
+      },
+    },
+  };
+
+  for (let index = targetIndex + 1; index < result.length; index += 1) {
+    const prevRow = result[index - 1];
+    const currRow = result[index];
+    if (!prevRow || !currRow) continue;
+
+    const prevToRaw = prevRow.metricValues[metricId]?.to ?? '';
+    const currDraft = currRow.metricValues[metricId] ?? { from: '', to: '' };
+
+    const newFrom = calculateNextFrom(prevToRaw);
+    const currFromNum = Number.parseFloat(currDraft.from.replace(',', '.'));
+    const currToNum = Number.parseFloat(currDraft.to.replace(',', '.'));
+
+    const currSpan =
+      Number.isFinite(currToNum) && Number.isFinite(currFromNum) && currToNum > currFromNum
+        ? currToNum - currFromNum
+        : 10;
+
+    const newFromNum = Number.parseFloat(newFrom.replace(',', '.'));
+    const newTo = Number.isFinite(newFromNum)
+      ? formatBoundaryNumber(newFromNum + currSpan, prevToRaw)
+      : '';
+
+    result[index] = {
+      ...currRow,
+      metricValues: {
+        ...currRow.metricValues,
+        [metricId]: {
+          from: newFrom,
+          to: newTo,
+        },
+      },
+    };
+  }
+
+  return result;
 }
 
 export function groupRows(
