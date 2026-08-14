@@ -1,7 +1,7 @@
 'use client';
 
-import { ROUTES } from '@/lib/routes/gen';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useEffect, useState } from 'react';
 
 export type UserRoleContext = 'athlete' | 'coach' | 'org_admin';

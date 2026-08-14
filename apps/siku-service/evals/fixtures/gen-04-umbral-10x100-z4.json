@@ -1,76 +1,76 @@
 {
-	"case_id": "gen-04-umbral-10x100-z4",
-	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-	"text": "Sesión de umbral de 1900m: calentamiento con progresivos y 10x100 Z4 saliendo cada 1'45''.",
-	"tool_calls": ["session.generate"],
-	"blocks": [
-		{
-			"id": "gen04-wu",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"distance_m": 600,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen04-wu-n13",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "400m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				},
-				{
-					"id": "gen04-wu-n14",
-					"level": 1,
-					"kind": "exercise",
-					"multiplier": "4x",
-					"volume": "50m",
-					"exerciseType": "Prog",
-					"zone": "Z2",
-					"rest": {
-						"mode": "d",
-						"value": "15''"
-					}
-				}
-			]
-		},
-		{
-			"id": "gen04-ms",
-			"kind": "mainset",
-			"label": "Serie de umbral",
-			"distance_m": 1000,
-			"intensity": "Z4",
-			"nodes": [
-				{
-					"id": "gen04-ms-n15",
-					"level": 1,
-					"kind": "exercise",
-					"multiplier": "10x",
-					"volume": "100m",
-					"zone": "Z4",
-					"rest": {
-						"mode": "c",
-						"value": "1'45''"
-					}
-				}
-			]
-		},
-		{
-			"id": "gen04-cd",
-			"kind": "cooldown",
-			"label": "Vuelta a la calma",
-			"distance_m": 300,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen04-cd-n16",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "300m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		}
-	]
+  "case_id": "gen-04-umbral-10x100-z4",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Sesión de umbral de 1900m: calentamiento con progresivos y 10x100 Z4 saliendo cada 1'45''.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen04-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 600,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen04-wu-n13",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        },
+        {
+          "id": "gen04-wu-n14",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "4x",
+          "volume": "50m",
+          "exerciseType": "Prog",
+          "zone": "Z2",
+          "rest": {
+            "mode": "d",
+            "value": "15''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen04-ms",
+      "kind": "mainset",
+      "label": "Serie de umbral",
+      "distance_m": 1000,
+      "intensity": "Z4",
+      "nodes": [
+        {
+          "id": "gen04-ms-n15",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "10x",
+          "volume": "100m",
+          "zone": "Z4",
+          "rest": {
+            "mode": "c",
+            "value": "1'45''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen04-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 300,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen04-cd-n16",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "300m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
 }

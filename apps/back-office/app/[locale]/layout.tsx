@@ -1,10 +1,6 @@
-import {
-	DEFAULT_LOCALE,
-	SUPPORTED_LOCALES,
-	isLocale,
-} from "@/lib/i18n-admin/locales";
-import { LocaleProvider } from "@/lib/i18n-admin/provider";
-import type { ReactNode } from "react";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isLocale } from '@/lib/i18n-admin/locales';
+import { LocaleProvider } from '@/lib/i18n-admin/provider';
+import type { ReactNode } from 'react';
 
 // Layout de LOCALE — raíz del segmento `[locale]`. El locale viene de la URL
 // (`/es/...`), no de cookie: este layout lo extrae de `params`, lo valida con
@@ -15,17 +11,17 @@ import type { ReactNode } from "react";
 
 // Prerender de los locales soportados (hoy solo `es`).
 export function generateStaticParams() {
-	return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
 
 export default async function LocaleLayout({
-	children,
-	params,
+  children,
+  params,
 }: {
-	children: ReactNode;
-	params: Promise<{ locale: string }>;
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-	const { locale } = await params;
-	const resolved = isLocale(locale) ? locale : DEFAULT_LOCALE;
-	return <LocaleProvider initial={resolved}>{children}</LocaleProvider>;
+  const { locale } = await params;
+  const resolved = isLocale(locale) ? locale : DEFAULT_LOCALE;
+  return <LocaleProvider initial={resolved}>{children}</LocaleProvider>;
 }

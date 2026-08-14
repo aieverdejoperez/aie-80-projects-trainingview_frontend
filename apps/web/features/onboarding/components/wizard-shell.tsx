@@ -2,6 +2,7 @@
 
 import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import {
   MANDATORY_STEPS,
@@ -16,7 +17,6 @@ import { LocaleSwitcher } from '@/shared/i18n';
 import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import type { OnboardingStep } from '../api/contracts';

@@ -24,9 +24,9 @@ import {
 import { type Subject, readSubject, subjectHref } from '@/lib/coaching/subject';
 import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { ROSTER_RAIL_DICTIONARIES } from '@/lib/i18n/dictionaries/roster-rail';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 import { RosterRail } from './roster-rail';
 import type { RailAthlete, RailGroup, RailTab } from './roster-rail-props';

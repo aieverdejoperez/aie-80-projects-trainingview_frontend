@@ -13,6 +13,7 @@
 import { useSeasonListQuery } from '@/features/planning/seasons/api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { orderSessionFields } from '@/shared/session-format';
@@ -22,7 +23,6 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 import type {
   LibraryActivity,

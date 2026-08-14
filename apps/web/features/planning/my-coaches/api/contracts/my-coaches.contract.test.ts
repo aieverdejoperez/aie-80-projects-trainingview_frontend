@@ -36,8 +36,8 @@ describe('contrato my-coaches', () => {
   // Un permiso que no se conoce no se puede enseñar como denegado.
   it('exige los cuatro permisos dentro de una concesión', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const [grant] = first?.grants;
-    const { health: _omitted, ...partial } = grant?.access;
+    const [grant] = first!.grants;
+    const { health: _omitted, ...partial } = grant!.access;
     expect(() =>
       CoachSchema.parse({ ...first, grants: [{ ...grant, access: partial }] }),
     ).toThrow();
@@ -45,7 +45,7 @@ describe('contrato my-coaches', () => {
 
   it('rechaza una clave inesperada dentro de access (strict muerde)', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const [grant] = first?.grants;
+    const [grant] = first!.grants;
     expect(() =>
       CoachSchema.parse({
         ...first,
@@ -60,14 +60,14 @@ describe('contrato my-coaches', () => {
   // temporada como si viera todas. Un permiso sin ámbito no se puede ni guardar.
   it('una concesión sin ámbito no parsea', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const [grant] = first?.grants;
+    const [grant] = first!.grants;
     const { target: _omitted, ...sinAmbito } = grant!;
     expect(() => CoachSchema.parse({ ...first, grants: [sinAmbito] })).toThrow();
   });
 
   it('una concesión a una temporada tiene que decir a qué temporada', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const [grant] = first?.grants;
+    const [grant] = first!.grants;
     expect(() =>
       CoachSchema.parse({
         ...first,
@@ -83,7 +83,7 @@ describe('contrato my-coaches', () => {
 
   it('una concesión sin id no parsea: es lo que la mutación necesita para retirarla', () => {
     const [first] = MyCoachesResponseSchema.parse(myCoachesFx).coaches;
-    const [grant] = first?.grants;
+    const [grant] = first!.grants;
     const { id: _omitted, ...sinId } = grant!;
     expect(() => CoachSchema.parse({ ...first, grants: [sinId] })).toThrow();
   });

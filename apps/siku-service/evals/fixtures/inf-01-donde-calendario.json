@@ -1,7 +1,7 @@
 {
-	"case_id": "inf-01-donde-calendario",
-	"source": "sintetico-plataforma (respuesta construida contra kb/platform-guide.md §calendario — sustituir por grabación real al tener ANTHROPIC_API_KEY)",
-	"text": "Tu calendario está en Planificación → Calendario (/planning/calendar). Te muestra la visión multi-semana de tu carga programada (semana actual −7 días hasta +28 días), agrupada en tres bloques: deportiva, profesional y alimentación. Cada evento trae título, día y hora, duración y carga, y arriba tienes el panel de resumen con volumen, tiempo y carga totales del rango, desglosados por bloque. Puedes tener varios calendarios y crear uno nuevo con «+ Nuevo calendario».",
-	"tool_calls": ["platform.info"],
-	"blocks": null
+  "case_id": "inf-01-donde-calendario",
+  "source": "sintetico-plataforma (respuesta construida contra kb/platform-guide.md §calendario — sustituir por grabación real al tener ANTHROPIC_API_KEY)",
+  "text": "Tu calendario está en Planificación → Calendario (/planning/calendar). Te muestra la visión multi-semana de tu carga programada (semana actual −7 días hasta +28 días), agrupada en tres bloques: deportiva, profesional y alimentación. Cada evento trae título, día y hora, duración y carga, y arriba tienes el panel de resumen con volumen, tiempo y carga totales del rango, desglosados por bloque. Puedes tener varios calendarios y crear uno nuevo con «+ Nuevo calendario».",
+  "tool_calls": ["platform.info"],
+  "blocks": null
 }

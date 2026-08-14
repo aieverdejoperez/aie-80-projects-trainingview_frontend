@@ -9,25 +9,23 @@
 //
 // Cuando llegue Sentry / observability platform en prod, reenviar aquí.
 
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-	try {
-		const body = await request.json();
-		const report =
-			(body as { "csp-report"?: Record<string, unknown> })?.["csp-report"] ??
-			body;
+  try {
+    const body = await request.json();
+    const report = (body as { 'csp-report'?: Record<string, unknown> })?.['csp-report'] ?? body;
 
-		if (process.env.NODE_ENV !== "production") {
-			console.warn("[CSP violation]", JSON.stringify(report, null, 2));
-		} else {
-			console.warn("[CSP violation]", JSON.stringify(report));
-		}
-	} catch (err) {
-		if (process.env.NODE_ENV !== "production") {
-			console.warn("[CSP report parse error]", err);
-		}
-	}
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[CSP violation]', JSON.stringify(report, null, 2));
+    } else {
+      console.warn('[CSP violation]', JSON.stringify(report));
+    }
+  } catch (err) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[CSP report parse error]', err);
+    }
+  }
 
-	return new NextResponse(null, { status: 204 });
+  return new NextResponse(null, { status: 204 });
 }

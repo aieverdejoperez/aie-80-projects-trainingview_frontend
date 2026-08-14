@@ -32,7 +32,6 @@ export function Spinner({
       className={cn('animate-spin', sizeMap[size], className)}
       viewBox="0 0 24 24"
       fill="none"
-      // biome-ignore lint/a11y/useSemanticElements: role="status" en SVG inline es idiomático para loading spinner; <output> requeriría wrap extra
       role="status"
       aria-label={ariaLabel}
     >

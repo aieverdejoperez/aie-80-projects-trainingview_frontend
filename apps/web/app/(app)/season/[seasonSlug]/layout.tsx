@@ -21,8 +21,8 @@ import {
   useSeasonsHydrated,
 } from '@/features/planning/seasons';
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
-import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 /**

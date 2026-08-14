@@ -1,11 +1,11 @@
 'use client';
 
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { Text } from '@/shared/ui/primitives/text';
 import type { SikuContext as SikuEngineContext, SikuMessage, SikuSurface } from '@tv/siku';
 import { Send } from 'lucide-react';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import type React from 'react';
 import { useState } from 'react';
 import { useSikuConversationMessagesQuery } from '../api/queries/use-siku-conversations';

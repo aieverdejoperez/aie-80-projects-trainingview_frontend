@@ -21,6 +21,7 @@ import {
 } from '@/features/planning/seasons';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
 import {
@@ -37,7 +38,6 @@ import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
 import { usePathname } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.

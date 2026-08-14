@@ -23,46 +23,42 @@
 // dispuesto a gastar), no algo que se pueda hardcodear — SIKU_GLOBAL_DAILY_TOKEN_BUDGET
 // debe fijarse como parte del checklist de "encender la ANTHROPIC_API_KEY".
 
-import { getPool } from "./db";
+import { getPool } from './db';
 
 /** Subconjunto estructural de pg.Pool que usa esta capa (mismo patrón que PatternDb). */
 export interface BudgetDb {
-	query(
-		queryText: string,
-		values?: unknown[],
-	): Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null }>;
+  query(
+    queryText: string,
+    values?: unknown[],
+  ): Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null }>;
 }
 
 export const DAILY_TOKEN_BUDGET_DEFAULT = 500_000;
 
 /** Modelo sintético de los turnos servidos de caché — excluido del presupuesto. */
-const CACHE_MODEL = "pattern-cache";
+const CACHE_MODEL = 'pattern-cache';
 
 export interface TokenBudgetResult {
-	allowed: boolean;
-	/** Output tokens ya gastados hoy (solo se rellena cuando hubo lectura real). */
-	spentOutputTokens?: number;
-	/** Segundos hasta medianoche UTC — cuándo se resetea el presupuesto. */
-	retryAfterSeconds?: number;
+  allowed: boolean;
+  /** Output tokens ya gastados hoy (solo se rellena cuando hubo lectura real). */
+  spentOutputTokens?: number;
+  /** Segundos hasta medianoche UTC — cuándo se resetea el presupuesto. */
+  retryAfterSeconds?: number;
 }
 
 export function getDailyTokenBudget(): number {
-	const raw = process.env.SIKU_DAILY_TOKEN_BUDGET;
-	if (raw === undefined || raw === "") return DAILY_TOKEN_BUDGET_DEFAULT;
-	if (raw === "off") return 0;
-	const parsed = Number(raw);
-	if (!Number.isFinite(parsed) || parsed < 0) return DAILY_TOKEN_BUDGET_DEFAULT;
-	return Math.floor(parsed);
+  const raw = process.env.SIKU_DAILY_TOKEN_BUDGET;
+  if (raw === undefined || raw === '') return DAILY_TOKEN_BUDGET_DEFAULT;
+  if (raw === 'off') return 0;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return DAILY_TOKEN_BUDGET_DEFAULT;
+  return Math.floor(parsed);
 }
 
 /** Segundos hasta la próxima medianoche UTC (cuando usage_ledger.day avanza). */
 export function secondsUntilMidnightUtc(now = new Date()): number {
-	const next = Date.UTC(
-		now.getUTCFullYear(),
-		now.getUTCMonth(),
-		now.getUTCDate() + 1,
-	);
-	return Math.max(1, Math.ceil((next - now.getTime()) / 1000));
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((next - now.getTime()) / 1000));
 }
 
 /**
@@ -72,34 +68,34 @@ export function secondsUntilMidnightUtc(now = new Date()): number {
  * contador (el rate-limit de requests sigue acotando el abuso).
  */
 export async function checkDailyTokenBudget(
-	userId: string,
-	pool: BudgetDb | null = getPool(),
+  userId: string,
+  pool: BudgetDb | null = getPool(),
 ): Promise<TokenBudgetResult> {
-	const budget = getDailyTokenBudget();
-	if (budget === 0) return { allowed: true }; // límite desactivado por env
-	if (!pool) return { allowed: true }; // sin BD no se cuenta nada — no hay límite aplicable
+  const budget = getDailyTokenBudget();
+  if (budget === 0) return { allowed: true }; // límite desactivado por env
+  if (!pool) return { allowed: true }; // sin BD no se cuenta nada — no hay límite aplicable
 
-	try {
-		const result = await pool.query(
-			`SELECT COALESCE(SUM(output_tokens), 0)::bigint AS spent
+  try {
+    const result = await pool.query(
+      `SELECT COALESCE(SUM(output_tokens), 0)::bigint AS spent
          FROM usage_ledger
         WHERE user_id = $1 AND day = CURRENT_DATE AND model <> $2`,
-			[userId, CACHE_MODEL],
-		);
-		const spent = Number(result.rows[0]?.spent ?? 0);
-		if (spent < budget) return { allowed: true, spentOutputTokens: spent };
-		return {
-			allowed: false,
-			spentOutputTokens: spent,
-			retryAfterSeconds: secondsUntilMidnightUtc(),
-		};
-	} catch (err) {
-		console.error(
-			"[siku] checkDailyTokenBudget falló (fail-open — el presupuesto nunca tumba el servicio):",
-			err instanceof Error ? err.message : err,
-		);
-		return { allowed: true };
-	}
+      [userId, CACHE_MODEL],
+    );
+    const spent = Number(result.rows[0]?.spent ?? 0);
+    if (spent < budget) return { allowed: true, spentOutputTokens: spent };
+    return {
+      allowed: false,
+      spentOutputTokens: spent,
+      retryAfterSeconds: secondsUntilMidnightUtc(),
+    };
+  } catch (err) {
+    console.error(
+      '[siku] checkDailyTokenBudget falló (fail-open — el presupuesto nunca tumba el servicio):',
+      err instanceof Error ? err.message : err,
+    );
+    return { allowed: true };
+  }
 }
 
 /**
@@ -108,11 +104,11 @@ export async function checkDailyTokenBudget(
  * y del volumen esperado). Fijar SIKU_GLOBAL_DAILY_TOKEN_BUDGET al encender la key.
  */
 export function getGlobalDailyTokenBudget(): number {
-	const raw = process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET;
-	if (raw === undefined || raw === "" || raw === "off") return 0;
-	const parsed = Number(raw);
-	if (!Number.isFinite(parsed) || parsed < 0) return 0;
-	return Math.floor(parsed);
+  const raw = process.env.SIKU_GLOBAL_DAILY_TOKEN_BUDGET;
+  if (raw === undefined || raw === '' || raw === 'off') return 0;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.floor(parsed);
 }
 
 /**
@@ -124,31 +120,31 @@ export function getGlobalDailyTokenBudget(): number {
  * siguen acotando). Default OFF → allowed inmediato sin tocar BD.
  */
 export async function checkGlobalTokenBudget(
-	pool: BudgetDb | null = getPool(),
+  pool: BudgetDb | null = getPool(),
 ): Promise<TokenBudgetResult> {
-	const budget = getGlobalDailyTokenBudget();
-	if (budget === 0) return { allowed: true }; // desactivado por defecto
-	if (!pool) return { allowed: true };
+  const budget = getGlobalDailyTokenBudget();
+  if (budget === 0) return { allowed: true }; // desactivado por defecto
+  if (!pool) return { allowed: true };
 
-	try {
-		const result = await pool.query(
-			`SELECT COALESCE(SUM(output_tokens), 0)::bigint AS spent
+  try {
+    const result = await pool.query(
+      `SELECT COALESCE(SUM(output_tokens), 0)::bigint AS spent
          FROM usage_ledger
         WHERE day = CURRENT_DATE AND model <> $1`,
-			[CACHE_MODEL],
-		);
-		const spent = Number(result.rows[0]?.spent ?? 0);
-		if (spent < budget) return { allowed: true, spentOutputTokens: spent };
-		return {
-			allowed: false,
-			spentOutputTokens: spent,
-			retryAfterSeconds: secondsUntilMidnightUtc(),
-		};
-	} catch (err) {
-		console.error(
-			"[siku] checkGlobalTokenBudget falló (fail-open — el breaker nunca tumba el servicio):",
-			err instanceof Error ? err.message : err,
-		);
-		return { allowed: true };
-	}
+      [CACHE_MODEL],
+    );
+    const spent = Number(result.rows[0]?.spent ?? 0);
+    if (spent < budget) return { allowed: true, spentOutputTokens: spent };
+    return {
+      allowed: false,
+      spentOutputTokens: spent,
+      retryAfterSeconds: secondsUntilMidnightUtc(),
+    };
+  } catch (err) {
+    console.error(
+      '[siku] checkGlobalTokenBudget falló (fail-open — el breaker nunca tumba el servicio):',
+      err instanceof Error ? err.message : err,
+    );
+    return { allowed: true };
+  }
 }

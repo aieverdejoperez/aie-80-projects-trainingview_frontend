@@ -11,8 +11,8 @@
 // → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
 // El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
-import { ROUTES } from '@/lib/routes/gen';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';

@@ -12,6 +12,7 @@
 
 'use client';
 import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import {
   SPORT_GROUPS,
@@ -20,7 +21,6 @@ import {
   sportGroupIdForCode,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { SessionAssistantPrompt } from './session-assistant-prompt';
 import { SessionAssistantView } from './session-assistant-view';

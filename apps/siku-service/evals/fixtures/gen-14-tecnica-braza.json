@@ -1,65 +1,65 @@
 {
-	"case_id": "gen-14-tecnica-braza",
-	"source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
-	"text": "Técnica de braza: 8x50 Tec con 30 segundos de descanso para trabajar con calidad.",
-	"tool_calls": ["session.generate"],
-	"blocks": [
-		{
-			"id": "gen14-wu",
-			"kind": "warmup",
-			"label": "Calentamiento",
-			"distance_m": 400,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen14-wu-n48",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "400m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		},
-		{
-			"id": "gen14-ms",
-			"kind": "mainset",
-			"label": "Técnica de braza",
-			"distance_m": 400,
-			"intensity": "Z2",
-			"nodes": [
-				{
-					"id": "gen14-ms-n49",
-					"level": 1,
-					"kind": "exercise",
-					"multiplier": "8x",
-					"volume": "50m",
-					"style": "Bra",
-					"exerciseType": "Tec",
-					"zone": "Z2",
-					"rest": {
-						"mode": "d",
-						"value": "30''"
-					}
-				}
-			]
-		},
-		{
-			"id": "gen14-cd",
-			"kind": "cooldown",
-			"label": "Vuelta a la calma",
-			"distance_m": 200,
-			"intensity": "Z1",
-			"nodes": [
-				{
-					"id": "gen14-cd-n50",
-					"level": 1,
-					"kind": "exercise",
-					"volume": "200m",
-					"zone": "Z1",
-					"exerciseType": "Suave"
-				}
-			]
-		}
-	]
+  "case_id": "gen-14-tecnica-braza",
+  "source": "sintetico-f2 (construido a mano contra el validador — sustituir por grabaciones reales al tener ANTHROPIC_API_KEY)",
+  "text": "Técnica de braza: 8x50 Tec con 30 segundos de descanso para trabajar con calidad.",
+  "tool_calls": ["session.generate"],
+  "blocks": [
+    {
+      "id": "gen14-wu",
+      "kind": "warmup",
+      "label": "Calentamiento",
+      "distance_m": 400,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen14-wu-n48",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "400m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    },
+    {
+      "id": "gen14-ms",
+      "kind": "mainset",
+      "label": "Técnica de braza",
+      "distance_m": 400,
+      "intensity": "Z2",
+      "nodes": [
+        {
+          "id": "gen14-ms-n49",
+          "level": 1,
+          "kind": "exercise",
+          "multiplier": "8x",
+          "volume": "50m",
+          "style": "Bra",
+          "exerciseType": "Tec",
+          "zone": "Z2",
+          "rest": {
+            "mode": "d",
+            "value": "30''"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen14-cd",
+      "kind": "cooldown",
+      "label": "Vuelta a la calma",
+      "distance_m": 200,
+      "intensity": "Z1",
+      "nodes": [
+        {
+          "id": "gen14-cd-n50",
+          "level": 1,
+          "kind": "exercise",
+          "volume": "200m",
+          "zone": "Z1",
+          "exerciseType": "Suave"
+        }
+      ]
+    }
+  ]
 }

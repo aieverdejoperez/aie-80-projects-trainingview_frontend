@@ -11,44 +11,40 @@
 // Además, el modelo abierto solo entra en juego con SIKU_ROUTING_POLICY=v2 (la policy
 // versionada de routing-policy.ts): envs presentes + policy v1 = tampoco se usa.
 
-import { type RoutingPolicyVersion, parseRoutingPolicyVersion } from "@tv/siku";
-import {
-	OpenAiCompatibleProvider,
-	type SikuModelProvider,
-} from "@tv/siku/providers";
-import OpenAI from "openai";
+import { type RoutingPolicyVersion, parseRoutingPolicyVersion } from '@tv/siku';
+import { OpenAiCompatibleProvider, type SikuModelProvider } from '@tv/siku/providers';
+import OpenAI from 'openai';
 
 export interface OpenModelSetup {
-	modelIds: { T1: string; T2: string };
-	provider: SikuModelProvider;
+  modelIds: { T1: string; T2: string };
+  provider: SikuModelProvider;
 }
 
 let cached: { key: string; setup: OpenModelSetup } | null = null;
 
 export function getOpenModelSetup(): OpenModelSetup | null {
-	const baseURL = process.env.SIKU_OPEN_MODEL_BASE_URL;
-	const modelIdT1 =
-		process.env.SIKU_OPEN_MODEL_ID_T1 || process.env.SIKU_OPEN_MODEL_ID;
-	const modelIdT2 = process.env.SIKU_OPEN_MODEL_ID_T2 || "";
-	const apiKey = process.env.OPENAI_API_KEY;
+  const baseURL = process.env.SIKU_OPEN_MODEL_BASE_URL;
+  const modelIdT1 = process.env.SIKU_OPEN_MODEL_ID_T1 || process.env.SIKU_OPEN_MODEL_ID;
+  const modelIdT2 = process.env.SIKU_OPEN_MODEL_ID_T2 || '';
+  const apiKey = process.env.OPENAI_API_KEY;
 
-	// Si falta T1 o las credenciales, se aborta y se usa la lógica nativa (Anthropic puro)
-	if (!baseURL || !modelIdT1 || !apiKey) return null;
+  // Si falta T1 o las credenciales, se aborta y se usa la lógica nativa (Anthropic puro)
+  if (!baseURL || !modelIdT1 || !apiKey) return null;
 
-	const key = `${baseURL}::${modelIdT1}::${modelIdT2}`;
-	if (cached?.key !== key) {
-		cached = {
-			key,
-			setup: {
-				modelIds: { T1: modelIdT1, T2: modelIdT2 },
-				provider: new OpenAiCompatibleProvider(new OpenAI({ apiKey, baseURL })),
-			},
-		};
-	}
-	return cached.setup;
+  const key = `${baseURL}::${modelIdT1}::${modelIdT2}`;
+  if (cached?.key !== key) {
+    cached = {
+      key,
+      setup: {
+        modelIds: { T1: modelIdT1, T2: modelIdT2 },
+        provider: new OpenAiCompatibleProvider(new OpenAI({ apiKey, baseURL })),
+      },
+    };
+  }
+  return cached.setup;
 }
 
 /** Versión activa de la routing policy según `SIKU_ROUTING_POLICY` (default v1). */
 export function getRoutingPolicyVersion(): RoutingPolicyVersion {
-	return parseRoutingPolicyVersion(process.env.SIKU_ROUTING_POLICY);
+  return parseRoutingPolicyVersion(process.env.SIKU_ROUTING_POLICY);
 }

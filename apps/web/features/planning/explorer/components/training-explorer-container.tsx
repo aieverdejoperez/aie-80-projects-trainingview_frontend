@@ -1,8 +1,8 @@
 'use client';
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo } from 'react';
 import {
   type TrainingReadScope,

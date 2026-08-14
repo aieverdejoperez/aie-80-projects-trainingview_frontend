@@ -20,8 +20,8 @@
 
 import { AthleteGroupDetailContainer, AthletesContainer } from '@/features/athletes';
 import { useOpenThreadMutation } from '@/features/messaging';
-import { ROUTES } from '@/lib/routes/gen';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useCallback } from 'react';
 
 /**

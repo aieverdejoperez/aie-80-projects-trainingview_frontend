@@ -11,11 +11,11 @@
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
@@ -608,7 +608,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     setOpenedSessionId(sessionId);
   }, []);
   const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
-  
+
   const onFilterChange = useCallback((filter: string) => {
     setFilterType(filter);
   }, []);

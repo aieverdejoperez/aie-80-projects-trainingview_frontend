@@ -7,9 +7,9 @@
 // (a diferencia de SeasonPathRedirect, que salta a la temporada ACTIVA, aquí
 // se respeta la temporada del enlace original).
 
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { AutoSkeleton } from '@/shared/ui';
 import { usePathname } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect } from 'react';
 
 export function SeasonsToPlanRedirect() {

@@ -16,37 +16,35 @@
 // (`ClaimTypes.NameIdentifier`, written verbatim as the JWT claim key since the token
 // is built from raw `Claim` objects, no ASP.NET short-name remapping applied).
 
-import { verifyTrainingviewJwt } from "@tv/siku/auth";
+import { verifyTrainingviewJwt } from '@tv/siku/auth';
 
 const NAME_IDENTIFIER_CLAIM =
-	"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier";
+  'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
 
 // Deben coincidir con el bloque Jwt de appsettings del AppApi emisor. Overridables
 // por env para apuntar a otro emisor sin tocar código.
-const DEFAULT_ISSUER = "trainingview-api";
-const DEFAULT_AUDIENCE = "trainingview-client";
+const DEFAULT_ISSUER = 'trainingview-api';
+const DEFAULT_AUDIENCE = 'trainingview-client';
 
 export class SikuAuthError extends Error {
-	constructor(message: string) {
-		super(message);
-		this.name = "SikuAuthError";
-	}
+  constructor(message: string) {
+    super(message);
+    this.name = 'SikuAuthError';
+  }
 }
 
 /** SIKU_JWT_SECRET sin configurar: error de despliegue, no del cliente (503, no 401). */
 export class MissingJwtSecretError extends Error {
-	constructor() {
-		super(
-			"SIKU_JWT_SECRET no está configurada — el servicio no puede verificar tokens",
-		);
-		this.name = "MissingJwtSecretError";
-	}
+  constructor() {
+    super('SIKU_JWT_SECRET no está configurada — el servicio no puede verificar tokens');
+    this.name = 'MissingJwtSecretError';
+  }
 }
 
 export interface SikuAuthContext {
-	userId: string;
-	/** Forward verbatim (unmodified) when a tool proxies to Pedro's AppApi. */
-	bearerToken: string;
+  userId: string;
+  /** Forward verbatim (unmodified) when a tool proxies to Pedro's AppApi. */
+  bearerToken: string;
 }
 
 /**
@@ -54,35 +52,33 @@ export interface SikuAuthContext {
  * or MissingJwtSecretError (503) when the service itself is misconfigured.
  */
 export function requireSikuAuth(request: Request): SikuAuthContext {
-	const header = request.headers.get("authorization");
-	const bearerToken = header?.startsWith("Bearer ")
-		? header.slice("Bearer ".length)
-		: null;
-	if (!bearerToken) {
-		throw new SikuAuthError("Missing Authorization header");
-	}
+  const header = request.headers.get('authorization');
+  const bearerToken = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
+  if (!bearerToken) {
+    throw new SikuAuthError('Missing Authorization header');
+  }
 
-	const secret = process.env.SIKU_JWT_SECRET;
-	if (!secret) {
-		throw new MissingJwtSecretError();
-	}
+  const secret = process.env.SIKU_JWT_SECRET;
+  if (!secret) {
+    throw new MissingJwtSecretError();
+  }
 
-	const result = verifyTrainingviewJwt(bearerToken, {
-		secret,
-		issuer: process.env.SIKU_JWT_ISSUER || DEFAULT_ISSUER,
-		audience: process.env.SIKU_JWT_AUDIENCE || DEFAULT_AUDIENCE,
-	});
-	if (!result.valid) {
-		// El motivo exacto (firma, exp, iss…) se queda en el server: al cliente le basta
-		// un 401 genérico y el detalle solo ayudaría a un atacante iterando tokens.
-		console.warn("[siku] auth: token rechazado —", result.reason);
-		throw new SikuAuthError("Invalid or expired access token");
-	}
+  const result = verifyTrainingviewJwt(bearerToken, {
+    secret,
+    issuer: process.env.SIKU_JWT_ISSUER || DEFAULT_ISSUER,
+    audience: process.env.SIKU_JWT_AUDIENCE || DEFAULT_AUDIENCE,
+  });
+  if (!result.valid) {
+    // El motivo exacto (firma, exp, iss…) se queda en el server: al cliente le basta
+    // un 401 genérico y el detalle solo ayudaría a un atacante iterando tokens.
+    console.warn('[siku] auth: token rechazado —', result.reason);
+    throw new SikuAuthError('Invalid or expired access token');
+  }
 
-	const userId = result.payload[NAME_IDENTIFIER_CLAIM];
-	if (typeof userId !== "string" || userId.length === 0) {
-		throw new SikuAuthError("Access token has no nameidentifier claim");
-	}
+  const userId = result.payload[NAME_IDENTIFIER_CLAIM];
+  if (typeof userId !== 'string' || userId.length === 0) {
+    throw new SikuAuthError('Access token has no nameidentifier claim');
+  }
 
-	return { userId, bearerToken };
+  return { userId, bearerToken };
 }

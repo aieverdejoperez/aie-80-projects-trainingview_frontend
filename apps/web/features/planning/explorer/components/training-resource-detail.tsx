@@ -2,12 +2,12 @@
 
 import { buildSeasonSlug, withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
 import type { NormalizedApiError } from '@/lib/api/api-error';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { getTrainingActivity } from '../api/contracts/activity-read.contract';
 import { getTrainingPlanification } from '../api/contracts/planification-read.contract';
 import { getTrainingSeason } from '../api/contracts/season-read.contract';

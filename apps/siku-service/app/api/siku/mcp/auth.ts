@@ -8,18 +8,16 @@
 // nunca abierto por defecto. Comparación en tiempo constante para no filtrar el secreto
 // por timing.
 
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from 'node:crypto';
 
-export type McpAuthResult =
-	| { ok: true }
-	| { ok: false; status: number; message: string };
+export type McpAuthResult = { ok: true } | { ok: false; status: number; message: string };
 
 /** Comparación en tiempo constante (longitudes distintas → false sin comparar bytes). */
 function safeEqual(a: string, b: string): boolean {
-	const bufA = Buffer.from(a);
-	const bufB = Buffer.from(b);
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
 }
 
 /**
@@ -27,22 +25,17 @@ function safeEqual(a: string, b: string): boolean {
  * - secret ausente → 501 (MCP no habilitado): honesto, el endpoint está OFF por defecto.
  * - header ausente/mal formado o secreto que no coincide → 401.
  */
-export function checkMcpAuth(
-	authHeader: string | null,
-	secret: string | undefined,
-): McpAuthResult {
-	if (!secret) {
-		return {
-			ok: false,
-			status: 501,
-			message: "MCP no está habilitado en este servicio",
-		};
-	}
-	const token = authHeader?.startsWith("Bearer ")
-		? authHeader.slice("Bearer ".length)
-		: null;
-	if (!token || !safeEqual(token, secret)) {
-		return { ok: false, status: 401, message: "Credenciales MCP inválidas" };
-	}
-	return { ok: true };
+export function checkMcpAuth(authHeader: string | null, secret: string | undefined): McpAuthResult {
+  if (!secret) {
+    return {
+      ok: false,
+      status: 501,
+      message: 'MCP no está habilitado en este servicio',
+    };
+  }
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : null;
+  if (!token || !safeEqual(token, secret)) {
+    return { ok: false, status: 401, message: 'Credenciales MCP inválidas' };
+  }
+  return { ok: true };
 }

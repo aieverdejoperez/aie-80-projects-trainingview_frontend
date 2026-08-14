@@ -13,10 +13,10 @@
 // top-nav (NewSeasonModal + useCreateSeasonMutation).
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { Button, Icon, Text } from '@/shared/ui';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useState } from 'react';
 
 import { useCreateSeasonMutation } from '../api/queries';

@@ -8,48 +8,33 @@
 // callers are now cross-origin, hence the CORS handling (see ../_lib/cors.ts) that
 // didn't exist when this route was same-origin.
 
-import { decideInitialTier } from "@tv/siku";
-import { buildSystemPrompt, buildSystemPromptParts } from "@tv/siku/prompt";
+import { decideInitialTier } from '@tv/siku';
+import { buildSystemPrompt, buildSystemPromptParts } from '@tv/siku/prompt';
 import {
-	SessionBlockSchema,
-	SikuContextSchema,
-	SikuSurfaceSchema,
-	type SikuMessage,
-	SikuMessageSchema,
-} from "@tv/siku/schemas";
-import { createSseResponse, runSikuLoop } from "@tv/siku/streaming";
-import { z } from "zod";
-import { isAgentConfigSet, isKillSwitchOn } from "../_lib/admin-settings";
-import { getChatProfile } from "../_lib/chat-profiles";
-import { getAppApiToolContext } from "../_lib/app-api-proxy";
-import { getLatestAthleteLoad } from "../_lib/athlete-load";
-import { loadMemoryBlockForPrompt } from "../_lib/athlete-memory";
-import {
-	MissingJwtSecretError,
-	SikuAuthError,
-	requireSikuAuth,
-} from "../_lib/auth";
-import { handlePreflight, withCors } from "../_lib/cors";
-import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
-import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
-import {
-	emitPatternCacheHit,
-	findServablePattern,
-	persistCachedTurn,
-} from "../_lib/pattern-cache";
-import { getPool } from "../_lib/db";
-import { persistTurn } from "../_lib/persistence";
-import {
-	SIKU_RATE_LIMITS,
-	checkRateLimit,
-	rateLimitKey,
-} from "../_lib/rate-limit";
-import {
-	checkDailyTokenBudget,
-	checkGlobalTokenBudget,
-} from "../_lib/token-budget";
+  SessionBlockSchema,
+  SikuContextSchema,
+  type SikuMessage,
+  SikuMessageSchema,
+  SikuSurfaceSchema,
+} from '@tv/siku/schemas';
+import { createSseResponse, runSikuLoop } from '@tv/siku/streaming';
+import { z } from 'zod';
+import { isAgentConfigSet, isKillSwitchOn } from '../_lib/admin-settings';
+import { getAppApiToolContext } from '../_lib/app-api-proxy';
+import { getLatestAthleteLoad } from '../_lib/athlete-load';
+import { loadMemoryBlockForPrompt } from '../_lib/athlete-memory';
+import { MissingJwtSecretError, SikuAuthError, requireSikuAuth } from '../_lib/auth';
+import { getChatProfile } from '../_lib/chat-profiles';
+import { handlePreflight, withCors } from '../_lib/cors';
+import { getPool } from '../_lib/db';
+import { MissingGeminiKeyError, getGeminiClient } from '../_lib/gemini-client';
+import { getOpenModelSetup, getRoutingPolicyVersion } from '../_lib/open-model';
+import { emitPatternCacheHit, findServablePattern, persistCachedTurn } from '../_lib/pattern-cache';
+import { persistTurn } from '../_lib/persistence';
+import { SIKU_RATE_LIMITS, checkRateLimit, rateLimitKey } from '../_lib/rate-limit';
+import { checkDailyTokenBudget, checkGlobalTokenBudget } from '../_lib/token-budget';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 // Límite de tamaño del body (bytes) — un payload mayor se rechaza con 413 antes de
 // parsear JSON. Complementa (no sustituye) los límites estructurales del schema.
@@ -58,11 +43,9 @@ const MAX_BODY_BYTES = 1_000_000;
 /** Longitud máxima de cada texto individual (mensaje string o bloque `text`). */
 const MAX_TEXT_CHARS = 10_000;
 
-function textWithinLimit(content: SikuMessage["content"]): boolean {
-	if (typeof content === "string") return content.length <= MAX_TEXT_CHARS;
-	return content.every(
-		(block) => block.type !== "text" || block.text.length <= MAX_TEXT_CHARS,
-	);
+function textWithinLimit(content: SikuMessage['content']): boolean {
+  if (typeof content === 'string') return content.length <= MAX_TEXT_CHARS;
+  return content.every((block) => block.type !== 'text' || block.text.length <= MAX_TEXT_CHARS);
 }
 
 // Límites estructurales sobre los schemas compartidos de @tv/siku (que se mantienen
@@ -70,315 +53,293 @@ function textWithinLimit(content: SikuMessage["content"]): boolean {
 // 20 turnos que el cliente conserva (SIKU_SPEC.md §4.1); 50 bloques activos y 10k
 // chars por texto están muy por encima de cualquier sesión real.
 const StreamRequestSchema = z.object({
-	surface: SikuSurfaceSchema,
-	messages: z
-		.array(
-			SikuMessageSchema.refine((m) => textWithinLimit(m.content), {
-				message: `Cada texto debe tener como máximo ${MAX_TEXT_CHARS} caracteres`,
-			}),
-		)
-		.max(40),
-	context: SikuContextSchema.extend({
-		activeSessionBlocks: z.array(SessionBlockSchema).max(50).optional(),
-	}),
-	conversationId: z.string().uuid().optional(),
+  surface: SikuSurfaceSchema,
+  messages: z
+    .array(
+      SikuMessageSchema.refine((m) => textWithinLimit(m.content), {
+        message: `Cada texto debe tener como máximo ${MAX_TEXT_CHARS} caracteres`,
+      }),
+    )
+    .max(40),
+  context: SikuContextSchema.extend({
+    activeSessionBlocks: z.array(SessionBlockSchema).max(50).optional(),
+  }),
+  conversationId: z.string().uuid().optional(),
 });
 
 export function OPTIONS(request: Request): Response {
-	return handlePreflight(request);
+  return handlePreflight(request);
 }
 
 export async function POST(request: Request): Promise<Response> {
-	let auth: ReturnType<typeof requireSikuAuth>;
-	try {
-		auth = requireSikuAuth(request);
-	} catch (err) {
-		if (err instanceof SikuAuthError) {
-			return withCors(
-				Response.json({ error: err.message }, { status: 401 }),
-				request,
-			);
-		}
-		if (err instanceof MissingJwtSecretError) {
-			// Fallo de configuración del despliegue, no del cliente — mismo patrón que
-			// MissingGeminiKeyError más abajo.
-			return withCors(
-				Response.json({ error: err.message }, { status: 503 }),
-				request,
-			);
-		}
-		throw err;
-	}
+  let auth: ReturnType<typeof requireSikuAuth>;
+  try {
+    auth = requireSikuAuth(request);
+  } catch (err) {
+    if (err instanceof SikuAuthError) {
+      return withCors(Response.json({ error: err.message }, { status: 401 }), request);
+    }
+    if (err instanceof MissingJwtSecretError) {
+      // Fallo de configuración del despliegue, no del cliente — mismo patrón que
+      // MissingGeminiKeyError más abajo.
+      return withCors(Response.json({ error: err.message }, { status: 503 }), request);
+    }
+    throw err;
+  }
 
-	const contentLength = Number(request.headers.get("content-length") ?? "0");
-	if (contentLength > MAX_BODY_BYTES) {
-		return withCors(
-			Response.json(
-				{ error: "Request body demasiado grande" },
-				{ status: 413 },
-			),
-			request,
-		);
-	}
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (contentLength > MAX_BODY_BYTES) {
+    return withCors(
+      Response.json({ error: 'Request body demasiado grande' }, { status: 413 }),
+      request,
+    );
+  }
 
-	// Un body que no es JSON haría lanzar a request.json() → 500 pelado de Next SIN
-	// cabeceras CORS (el navegador ni podría leer el error). Se captura y se responde
-	// 400 con CORS como cualquier otro error de validación.
-	let rawBody: unknown;
-	try {
-		rawBody = await request.json();
-	} catch {
-		return withCors(
-			Response.json({ error: "Body no es JSON válido" }, { status: 400 }),
-			request,
-		);
-	}
+  // Un body que no es JSON haría lanzar a request.json() → 500 pelado de Next SIN
+  // cabeceras CORS (el navegador ni podría leer el error). Se captura y se responde
+  // 400 con CORS como cualquier otro error de validación.
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return withCors(Response.json({ error: 'Body no es JSON válido' }, { status: 400 }), request);
+  }
 
-	const body = StreamRequestSchema.safeParse(rawBody);
-	if (!body.success) {
-		return withCors(
-			Response.json(
-				{ error: "Invalid request body", issues: body.error.issues },
-				{ status: 400 },
-			),
-			request,
-		);
-	}
-	const { surface, messages, context } = body.data;
-	console.info(`[siku] POST /api/siku/stream — user: ${context.userId}, surface: ${surface}, messages: ${messages.length}`);
-	if (context.userId !== auth.userId) {
-		return withCors(
-			Response.json(
-				{ error: "userId del contexto no coincide con el token" },
-				{ status: 403 },
-			),
-			request,
-		);
-	}
+  const body = StreamRequestSchema.safeParse(rawBody);
+  if (!body.success) {
+    return withCors(
+      Response.json({ error: 'Invalid request body', issues: body.error.issues }, { status: 400 }),
+      request,
+    );
+  }
+  const { surface, messages, context } = body.data;
+  console.info(
+    `[siku] POST /api/siku/stream — user: ${context.userId}, surface: ${surface}, messages: ${messages.length}`,
+  );
+  if (context.userId !== auth.userId) {
+    return withCors(
+      Response.json({ error: 'userId del contexto no coincide con el token' }, { status: 403 }),
+      request,
+    );
+  }
 
-	let conversationId = body.data.conversationId;
-	const pool = getPool();
-	if (pool && conversationId) {
-		try {
-			const res = await pool.query("SELECT user_id FROM siku_conversations WHERE id = $1 AND status != 'archived'", [conversationId]);
-			if (res.rowCount === 0) {
-				// Conversation deleted or doesn't exist, ignore and create new.
-				conversationId = undefined;
-			} else if (res.rows[0].user_id !== auth.userId) {
-				return withCors(
-					Response.json(
-						{ error: "conversationId belongs to a different user" },
-						{ status: 403 },
-					),
-					request,
-				);
-			}
-		} catch (err) {
-			console.error("[siku] check conversation failed (ignoring):", err);
-		}
-	}
-	if (!conversationId && pool) {
-		conversationId = globalThis.crypto.randomUUID();
-	}
+  let conversationId = body.data.conversationId;
+  const pool = getPool();
+  if (pool && conversationId) {
+    try {
+      const res = await pool.query(
+        "SELECT user_id FROM siku_conversations WHERE id = $1 AND status != 'archived'",
+        [conversationId],
+      );
+      if (res.rowCount === 0) {
+        // Conversation deleted or doesn't exist, ignore and create new.
+        conversationId = undefined;
+      } else if (res.rows[0].user_id !== auth.userId) {
+        return withCors(
+          Response.json({ error: 'conversationId belongs to a different user' }, { status: 403 }),
+          request,
+        );
+      }
+    } catch (err) {
+      console.error('[siku] check conversation failed (ignoring):', err);
+    }
+  }
+  if (!conversationId && pool) {
+    conversationId = globalThis.crypto.randomUUID();
+  }
 
-	// El hit de rate-limit se registra DESPUÉS de validar body + userId: un body basura
-	// (que nunca llega al LLM) no debe consumir cuota del usuario.
-	const rateLimit = await checkRateLimit(
-		rateLimitKey("stream", auth.userId),
-		SIKU_RATE_LIMITS.stream.limit,
-		SIKU_RATE_LIMITS.stream.windowMs,
-	);
-	if (!rateLimit.allowed) {
-		return withCors(
-			Response.json(
-				{ error: "Rate limit excedido" },
-				{
-					status: 429,
-					headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-				},
-			),
-			request,
-		);
-	}
+  // El hit de rate-limit se registra DESPUÉS de validar body + userId: un body basura
+  // (que nunca llega al LLM) no debe consumir cuota del usuario.
+  const rateLimit = await checkRateLimit(
+    rateLimitKey('stream', auth.userId),
+    SIKU_RATE_LIMITS.stream.limit,
+    SIKU_RATE_LIMITS.stream.windowMs,
+  );
+  if (!rateLimit.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Rate limit excedido' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        },
+      ),
+      request,
+    );
+  }
 
-	// Load chat profile for custom prompts and skills
-	const chatProfile = pool ? await getChatProfile(surface, pool) : null;
+  // Load chat profile for custom prompts and skills
+  const chatProfile = pool ? await getChatProfile(surface, pool) : null;
 
-	// Prompt BASE (sin memoria): es el que alimenta kb_version y pattern_key. El bloque
-	// de memoria F4 es per-usuario y NUNCA entra aquí — contaminaría la caché comunitaria
-	// (cada usuario tendría un kb_version distinto y ningún patrón matchearía jamás).
-	const systemPrompt = buildSystemPrompt(context, surface, undefined, chatProfile?.system_prompt);
+  // Prompt BASE (sin memoria): es el que alimenta kb_version y pattern_key. El bloque
+  // de memoria F4 es per-usuario y NUNCA entra aquí — contaminaría la caché comunitaria
+  // (cada usuario tendría un kb_version distinto y ningún patrón matchearía jamás).
+  const systemPrompt = buildSystemPrompt(context, surface, undefined, chatProfile?.system_prompt);
 
-	// [F4, SIKU_LEARNING_SPEC.md §4.2] Bloque de memoria del atleta AUTENTICADO (1 SELECT
-	// por PK). null salvo que el gate DPIA (SIKU_ATHLETE_MEMORY_ENABLED) esté encendido,
-	// haya consent_at y algún fact supere seen>=3 — en cuyo caso el prompt que ve el LLM
-	// lleva el bloque (≤300 tokens) al final.
-	const memoryBlock = await loadMemoryBlockForPrompt(auth.userId);
+  // [F4, SIKU_LEARNING_SPEC.md §4.2] Bloque de memoria del atleta AUTENTICADO (1 SELECT
+  // por PK). null salvo que el gate DPIA (SIKU_ATHLETE_MEMORY_ENABLED) esté encendido,
+  // haya consent_at y algún fact supere seen>=3 — en cuyo caso el prompt que ve el LLM
+  // lleva el bloque (≤300 tokens) al final.
+  const memoryBlock = await loadMemoryBlockForPrompt(auth.userId);
 
-	// [F3, SIKU_LEARNING_SPEC.md §3.3] Cortocircuito del pattern cache ANTES de decidir
-	// tier y de tocar Anthropic — SOLO para generate de primer turno en S1 con pattern
-	// key exacta, patrón `active` y kb_version vigente. Cualquier miss/error/kill-switch
-	// (SIKU_PATTERN_CACHE=off) o ausencia de SIKU_DATABASE_URL sigue el camino LLM
-	// normal intacto. El turno servido cuesta 0 tokens y se persiste con marca de origen
-	// (model 'pattern-cache', tier 'cached') + usage_ledger.cache_hits++.
-	// [F4] Con memoria activa para este usuario NO se sirve de caché: un patrón
-	// comunitario ignora sus preferencias/restricciones — la personalización gana.
-	const cachedPattern = memoryBlock
-		? null
-		: await findServablePattern({ surface, messages, context, systemPrompt });
-	if (cachedPattern) {
-		const turnId = globalThis.crypto.randomUUID();
-		void persistCachedTurn({
-			userId: auth.userId,
-			surface,
-			context,
-			hit: cachedPattern,
-			turnId,
-		});
-		const cacheResponse = createSseResponse(async (writer) => {
-			emitPatternCacheHit(writer, cachedPattern, turnId);
-		});
-		return withCors(cacheResponse, request);
-	}
+  // [F3, SIKU_LEARNING_SPEC.md §3.3] Cortocircuito del pattern cache ANTES de decidir
+  // tier y de tocar Anthropic — SOLO para generate de primer turno en S1 con pattern
+  // key exacta, patrón `active` y kb_version vigente. Cualquier miss/error/kill-switch
+  // (SIKU_PATTERN_CACHE=off) o ausencia de SIKU_DATABASE_URL sigue el camino LLM
+  // normal intacto. El turno servido cuesta 0 tokens y se persiste con marca de origen
+  // (model 'pattern-cache', tier 'cached') + usage_ledger.cache_hits++.
+  // [F4] Con memoria activa para este usuario NO se sirve de caché: un patrón
+  // comunitario ignora sus preferencias/restricciones — la personalización gana.
+  const cachedPattern = memoryBlock
+    ? null
+    : await findServablePattern({ surface, messages, context, systemPrompt });
+  if (cachedPattern) {
+    const turnId = globalThis.crypto.randomUUID();
+    void persistCachedTurn({
+      userId: auth.userId,
+      surface,
+      context,
+      hit: cachedPattern,
+      turnId,
+    });
+    const cacheResponse = createSseResponse(async (writer) => {
+      emitPatternCacheHit(writer, cachedPattern, turnId);
+    });
+    return withCors(cacheResponse, request);
+  }
 
-	// [§11] Presupuesto diario de tokens del usuario, leído del usage_ledger. Se chequea
-	// DESPUÉS del cortocircuito de caché (un hit es gratis y se sirve aunque el
-	// presupuesto esté agotado) y ANTES de tocar el proveedor. 429 con Retry-After a
-	// medianoche UTC — mismo formato que el rate-limit de requests.
-	const budget = await checkDailyTokenBudget(auth.userId);
-	if (!budget.allowed) {
-		return withCors(
-			Response.json(
-				{ error: "Presupuesto diario de tokens agotado — vuelve mañana" },
-				{
-					status: 429,
-					headers: { "Retry-After": String(budget.retryAfterSeconds) },
-				},
-			),
-			request,
-		);
-	}
+  // [§11] Presupuesto diario de tokens del usuario, leído del usage_ledger. Se chequea
+  // DESPUÉS del cortocircuito de caché (un hit es gratis y se sirve aunque el
+  // presupuesto esté agotado) y ANTES de tocar el proveedor. 429 con Retry-After a
+  // medianoche UTC — mismo formato que el rate-limit de requests.
+  const budget = await checkDailyTokenBudget(auth.userId);
+  if (!budget.allowed) {
+    return withCors(
+      Response.json(
+        { error: 'Presupuesto diario de tokens agotado — vuelve mañana' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(budget.retryAfterSeconds) },
+        },
+      ),
+      request,
+    );
+  }
 
-	// [§13.5] Kill switch de administración (siku_admin_settings, panel del back-office):
-	// apagado humano de la generación sin redeploy. Junto al breaker global — mismo
-	// criterio: no es culpa del usuario → 503. Fail-open (caché ~10s en admin-settings).
-	if (await isKillSwitchOn()) {
-		return withCors(
-			Response.json({ error: "SIKU_DISABLED_BY_ADMIN" }, { status: 503 }),
-			request,
-		);
-	}
+  // [§13.5] Kill switch de administración (siku_admin_settings, panel del back-office):
+  // apagado humano de la generación sin redeploy. Junto al breaker global — mismo
+  // criterio: no es culpa del usuario → 503. Fail-open (caché ~10s en admin-settings).
+  if (await isKillSwitchOn()) {
+    return withCors(Response.json({ error: 'SIKU_DISABLED_BY_ADMIN' }, { status: 503 }), request);
+  }
 
-	// [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
-	// tokens, se corta para TODOS (no es culpa del usuario → 503, no 429). Default OFF —
-	// solo actúa con SIKU_GLOBAL_DAILY_TOKEN_BUDGET fijado.
-	const globalBudget = await checkGlobalTokenBudget();
-	if (!globalBudget.allowed) {
-		return withCors(
-			Response.json(
-				{
-					error: "SIKU no está disponible ahora mismo — reinténtalo más tarde",
-				},
-				{
-					status: 503,
-					headers: { "Retry-After": String(globalBudget.retryAfterSeconds) },
-				},
-			),
-			request,
-		);
-	}
+  // [§11] Circuit breaker de coste GLOBAL: si el SERVICIO agotó su presupuesto diario de
+  // tokens, se corta para TODOS (no es culpa del usuario → 503, no 429). Default OFF —
+  // solo actúa con SIKU_GLOBAL_DAILY_TOKEN_BUDGET fijado.
+  const globalBudget = await checkGlobalTokenBudget();
+  if (!globalBudget.allowed) {
+    return withCors(
+      Response.json(
+        {
+          error: 'SIKU no está disponible ahora mismo — reinténtalo más tarde',
+        },
+        {
+          status: 503,
+          headers: { 'Retry-After': String(globalBudget.retryAfterSeconds) },
+        },
+      ),
+      request,
+    );
+  }
 
-	// [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada
-	// (routing-policy.ts) — hereda la heurística de SIKU_SPEC.md §5 (primer turno → T2,
-	// refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
-	const tier = decideInitialTier(surface, messages.length);
+  // [F2, SIKU_LEARNING_SPEC.md §6.2] Tier inicial según la política versionada
+  // (routing-policy.ts) — hereda la heurística de SIKU_SPEC.md §5 (primer turno → T2,
+  // refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
+  const tier = decideInitialTier(surface, messages.length);
 
-	let geminiClient: ReturnType<typeof getGeminiClient>;
-	try {
-		geminiClient = getGeminiClient();
-	} catch (err) {
-		if (err instanceof MissingGeminiKeyError) {
-			return withCors(
-				Response.json({ error: err.message }, { status: 503 }),
-				request,
-			);
-		}
-		throw err;
-	}
+  let geminiClient: ReturnType<typeof getGeminiClient>;
+  try {
+    geminiClient = getGeminiClient();
+  } catch (err) {
+    if (err instanceof MissingGeminiKeyError) {
+      return withCors(Response.json({ error: err.message }, { status: 503 }), request);
+    }
+    throw err;
+  }
 
-	// [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
-	// solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
-	// ambas). Sin ellas, openModel/policyVersion son inertes y el loop es el de siempre.
-	const openModel = getOpenModelSetup();
-	const policyVersion = getRoutingPolicyVersion();
+  // [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
+  // solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
+  // ambas). Sin ellas, openModel/policyVersion son inertes y el loop es el de siempre.
+  const openModel = getOpenModelSetup();
+  const policyVersion = getRoutingPolicyVersion();
 
-	// [§9, SIKU_LEARNING_SPEC.md] Tools de lectura de datos reales: solo con
-	// SIKU_APPAPI_BASE_URL configurada. El Bearer del usuario se reenvía verbatim al
-	// AppApi; sin la env el contexto es null y los tools ni se registran en la surface.
-	const appApi = getAppApiToolContext(auth);
+  // [§9, SIKU_LEARNING_SPEC.md] Tools de lectura de datos reales: solo con
+  // SIKU_APPAPI_BASE_URL configurada. El Bearer del usuario se reenvía verbatim al
+  // AppApi; sin la env el contexto es null y los tools ni se registran en la surface.
+  const appApi = getAppApiToolContext(auth);
 
-	// [§9 ingesta] Contexto de datos PROPIOS de SIKU: registra el tool athlete.get_load
-	// (lee la carga real del Postgres de SIKU). Canal separado del proxy AppApi; el lector
-	// degrada a null sin BD (el handler responde "sin datos"). Se pasa siempre — el tool
-	// solo se ofrece al modelo cuando este contexto está presente.
-	const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
+  // [§9 ingesta] Contexto de datos PROPIOS de SIKU: registra el tool athlete.get_load
+  // (lee la carga real del Postgres de SIKU). Canal separado del proxy AppApi; el lector
+  // degrada a null sin BD (el handler responde "sin datos"). Se pasa siempre — el tool
+  // solo se ofrece al modelo cuando este contexto está presente.
+  const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
 
-	// Fetch configuracion de agente personalizada si está definida
-	const rawAgentConfig = await isAgentConfigSet();
-	const agentConfig = rawAgentConfig
-		? {
-				primaryModel: rawAgentConfig.llm_primary,
-				fallbacks: [
-					rawAgentConfig.llm_fallback_1,
-					rawAgentConfig.llm_fallback_2,
-					rawAgentConfig.llm_fallback_3,
-				].filter((x): x is string => !!x),
-				maxTokens: rawAgentConfig.max_tokens_per_agent,
-				priority: rawAgentConfig.priority,
-			}
-		: undefined;
+  // Fetch configuracion de agente personalizada si está definida
+  const rawAgentConfig = await isAgentConfigSet();
+  const agentConfig = rawAgentConfig
+    ? {
+        primaryModel: rawAgentConfig.llm_primary,
+        fallbacks: [
+          rawAgentConfig.llm_fallback_1,
+          rawAgentConfig.llm_fallback_2,
+          rawAgentConfig.llm_fallback_3,
+        ].filter((x): x is string => !!x),
+        maxTokens: rawAgentConfig.max_tokens_per_agent,
+        priority: rawAgentConfig.priority,
+      }
+    : undefined;
 
-	const response = createSseResponse(async (writer, signal) => {
-		await runSikuLoop({
-			geminiClient,
-			openModel: openModel ?? undefined,
-			policyVersion,
-			agentConfig,
-			appApi: appApi ?? undefined,
-			sikuData,
-			// El LLM ve el prompt CON memoria (si la hay), TROCEADO en prefijo estático
-			// (cacheable) + volátil para el prompt caching de Anthropic. La persistencia de
-			// abajo sigue usando el prompt base STRING para kb_version (bloque F4 arriba); el
-			// troceado es byte-idéntico al string, así que kb_version/pattern_key no cambian.
-			systemPrompt: buildSystemPromptParts(
-				context,
-				surface,
-				memoryBlock ?? undefined,
-				chatProfile?.system_prompt,
-			),
-			enabledSkills: chatProfile?.enabled_skills,
-			context,
-			messages,
-			tier,
-			writer,
-			signal,
-			conversationId,
-			// [F1, SIKU_LEARNING_SPEC.md §2.4] Telemetría del turno → siku_turns (incluye el
-			// audit trail §12.3 en tool_calls) + usage_ledger (§11.1). Fire-and-forget:
-			// persistTurn nunca lanza (catch+log interno) y sin SIKU_DATABASE_URL es no-op
-			// — jamás bloquea ni rompe el stream.
-			onTurnComplete: (summary) => {
-				void persistTurn({
-					userId: auth.userId,
-					surface,
-					context,
-					messages,
-					systemPrompt,
-					summary,
-					conversationId,
-				});
-			},
-		});
-	});
-	return withCors(response, request);
+  const response = createSseResponse(async (writer, signal) => {
+    await runSikuLoop({
+      geminiClient,
+      openModel: openModel ?? undefined,
+      policyVersion,
+      agentConfig,
+      appApi: appApi ?? undefined,
+      sikuData,
+      // El LLM ve el prompt CON memoria (si la hay), TROCEADO en prefijo estático
+      // (cacheable) + volátil para el prompt caching de Anthropic. La persistencia de
+      // abajo sigue usando el prompt base STRING para kb_version (bloque F4 arriba); el
+      // troceado es byte-idéntico al string, así que kb_version/pattern_key no cambian.
+      systemPrompt: buildSystemPromptParts(
+        context,
+        surface,
+        memoryBlock ?? undefined,
+        chatProfile?.system_prompt,
+      ),
+      enabledSkills: chatProfile?.enabled_skills,
+      context,
+      messages,
+      tier,
+      writer,
+      signal,
+      conversationId,
+      // [F1, SIKU_LEARNING_SPEC.md §2.4] Telemetría del turno → siku_turns (incluye el
+      // audit trail §12.3 en tool_calls) + usage_ledger (§11.1). Fire-and-forget:
+      // persistTurn nunca lanza (catch+log interno) y sin SIKU_DATABASE_URL es no-op
+      // — jamás bloquea ni rompe el stream.
+      onTurnComplete: (summary) => {
+        void persistTurn({
+          userId: auth.userId,
+          surface,
+          context,
+          messages,
+          systemPrompt,
+          summary,
+          conversationId,
+        });
+      },
+    });
+  });
+  return withCors(response, request);
 }

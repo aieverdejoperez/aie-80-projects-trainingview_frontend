@@ -1,3 +1,3 @@
-"use client";
+'use client';
 
-export { default } from "../../../[locale]/login/sso/page";
+export { default } from '../../../[locale]/login/sso/page';
