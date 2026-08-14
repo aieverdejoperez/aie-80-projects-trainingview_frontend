@@ -13,12 +13,14 @@ import { buildSystemPrompt, buildSystemPromptParts } from "@tv/siku/prompt";
 import {
 	SessionBlockSchema,
 	SikuContextSchema,
+	SikuSurfaceSchema,
 	type SikuMessage,
 	SikuMessageSchema,
 } from "@tv/siku/schemas";
 import { createSseResponse, runSikuLoop } from "@tv/siku/streaming";
 import { z } from "zod";
 import { isAgentConfigSet, isKillSwitchOn } from "../_lib/admin-settings";
+import { getChatProfile } from "../_lib/chat-profiles";
 import { getAppApiToolContext } from "../_lib/app-api-proxy";
 import { getLatestAthleteLoad } from "../_lib/athlete-load";
 import { loadMemoryBlockForPrompt } from "../_lib/athlete-memory";
@@ -68,7 +70,7 @@ function textWithinLimit(content: SikuMessage["content"]): boolean {
 // 20 turnos que el cliente conserva (SIKU_SPEC.md §4.1); 50 bloques activos y 10k
 // chars por texto están muy por encima de cualquier sesión real.
 const StreamRequestSchema = z.object({
-	surface: z.enum(["session_generator", "plan_mutator", "monitoring_reader"]),
+	surface: SikuSurfaceSchema,
 	messages: z
 		.array(
 			SikuMessageSchema.refine((m) => textWithinLimit(m.content), {
@@ -199,10 +201,13 @@ export async function POST(request: Request): Promise<Response> {
 		);
 	}
 
+	// Load chat profile for custom prompts and skills
+	const chatProfile = pool ? await getChatProfile(surface, pool) : null;
+
 	// Prompt BASE (sin memoria): es el que alimenta kb_version y pattern_key. El bloque
 	// de memoria F4 es per-usuario y NUNCA entra aquí — contaminaría la caché comunitaria
 	// (cada usuario tendría un kb_version distinto y ningún patrón matchearía jamás).
-	const systemPrompt = buildSystemPrompt(context, surface);
+	const systemPrompt = buildSystemPrompt(context, surface, undefined, chatProfile?.system_prompt);
 
 	// [F4, SIKU_LEARNING_SPEC.md §4.2] Bloque de memoria del atleta AUTENTICADO (1 SELECT
 	// por PK). null salvo que el gate DPIA (SIKU_ATHLETE_MEMORY_ENABLED) esté encendido,
@@ -349,7 +354,9 @@ export async function POST(request: Request): Promise<Response> {
 				context,
 				surface,
 				memoryBlock ?? undefined,
+				chatProfile?.system_prompt,
 			),
+			enabledSkills: chatProfile?.enabled_skills,
 			context,
 			messages,
 			tier,

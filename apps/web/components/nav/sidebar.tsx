@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import type { UserProfile } from '@/features/account/api/contracts';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import { Link } from '@/lib/i18n/link';
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useLocalizedHref, useLocalizedRouter } from '@/lib/i18n/navigation';
 import {
   NAV,
   NAV_ICON_COLORS,
@@ -29,6 +29,7 @@ const COLLAPSE_KEY = 'tv_sidebar_collapsed';
 export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
   const pathname = usePathname();
   const router = useLocalizedRouter();
+  const localize = useLocalizedHref();
   const [collapsed, setCollapsed] = useState(false);
   const avRef = useRef<HTMLButtonElement>(null);
   const displayName =
@@ -73,24 +74,24 @@ export function Sidebar({ authUser, profile, onOpenAvMenu }: SidebarProps) {
     const out: string[] = [];
     for (const sec of NAV) {
       for (const it of sec.items) {
-        if (it.children?.some((c) => pathname.startsWith(c.route))) out.push(it.id);
+        if (it.children?.some((c) => pathname.startsWith(localize(c.route ?? '')))) out.push(it.id);
       }
     }
-    if (out.length === 0 && pathname.endsWith(ROUTES.app.home())) out.push('planning');
+    if (out.length === 0 && pathname.endsWith(localize(ROUTES.app.home()))) out.push('planning');
     return out;
-  }, [pathname]);
+  }, [pathname, localize]);
 
   const [expanded, setExpanded] = useState<string[]>(initial);
 
   useEffect(() => {
     for (const sec of NAV) {
       for (const it of sec.items) {
-        if (it.children?.some((c) => pathname.startsWith(c.route))) {
+        if (it.children?.some((c) => pathname.startsWith(localize(c.route ?? '')))) {
           setExpanded((e) => (e.includes(it.id) ? e : [...e, it.id]));
         }
       }
     }
-  }, [pathname]);
+  }, [pathname, localize]);
 
   return (
     <aside
@@ -267,10 +268,12 @@ function NavItemRow({
   onToggle,
   onNavigate,
 }: NavItemRowProps) {
-  const isActive = pathname === item.route;
+  const localize = useLocalizedHref();
+  const localizedRoute = localize(item.route ?? '');
+  const isActive = pathname === localizedRoute;
   const hasChildren = !!item.children?.length;
   const childActive =
-    hasChildren && !!item.children?.some((c) => pathname.startsWith(c.route ?? ''));
+    hasChildren && !!item.children?.some((c) => pathname.startsWith(localize(c.route ?? '')));
   const tint = NAV_ICON_COLORS[item.id] ?? 'var(--color-primary)';
   const headerActive = (isActive && !hasChildren) || childActive;
 
@@ -395,13 +398,16 @@ function SubNavItem({
   onNavigate: (route: string) => void;
   parentTint: string;
 }) {
-  const active = pathname === leaf.route;
+  const localize = useLocalizedHref();
+  const active = pathname === localize(leaf.route);
   const tint = NAV_ICON_COLORS[leaf.id] ?? parentTint;
   return (
     <li>
       <Link
         href={leaf.route}
         onClick={(e) => {
+          // Si es un click con meta/ctrl, dejamos el comportamiento normal (abrir en pestaña).
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
           onNavigate(leaf.route);
         }}

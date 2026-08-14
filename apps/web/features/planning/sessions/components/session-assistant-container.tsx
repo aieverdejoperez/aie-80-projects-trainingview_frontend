@@ -20,7 +20,7 @@ import {
   sportGroupIdForCode,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { SessionAssistantPrompt } from './session-assistant-prompt';
 import { SessionAssistantView } from './session-assistant-view';
@@ -40,7 +40,7 @@ function matchesQuery(sport: AssistantSportOption, needle: string): boolean {
 }
 
 export function SessionAssistantContainer({ seasonSlug }: SessionAssistantContainerProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const sportsQuery = useSportsQuery();
 
   const [query, setQuery] = useState('');

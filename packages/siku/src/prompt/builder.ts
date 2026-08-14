@@ -46,12 +46,13 @@ export function buildSystemPromptParts(
 	context: SikuContext,
 	surface: SikuSurface,
 	memoryBlock?: string,
+	customPrompt?: string,
 ): SystemPromptParts {
 	const kb = loadKb();
-	// safety = TRANSVERSAL: entra siempre, en todas las superficies, justo tras la identidad
-	// (banderas rojas + escalado a humano; SIKU_SPEC.md §Trust&Safety). Es contenido estable
-	// → cacheable con el resto del prefijo (prompt caching).
-	const staticSections = [kb.identity, kb.notation, kb.safety];
+	// customPrompt (desde backoffice) va primero si existe.
+	const staticSections = [];
+	if (customPrompt) staticSections.push(customPrompt);
+	staticSections.push(kb.identity, kb.notation, kb.safety);
 	if (context.sport === "swimming") staticSections.push(kb.sportSwim);
 	// [S3, Phase 4] La superficie de temporadas gatea las reglas de periodización: solo
 	// aquí importan macro/meso/micro y las mutaciones planning.* (SIKU_SPEC.md §8.2).
@@ -71,6 +72,7 @@ export function buildSystemPrompt(
 	context: SikuContext,
 	surface: SikuSurface,
 	memoryBlock?: string,
+	customPrompt?: string,
 ): string {
-	return joinSystemParts(buildSystemPromptParts(context, surface, memoryBlock));
+	return joinSystemParts(buildSystemPromptParts(context, surface, memoryBlock, customPrompt));
 }

@@ -6,7 +6,8 @@ import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { Button, Card, CardBody, Pill, Text } from '@/shared/ui';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { getTrainingActivity } from '../api/contracts/activity-read.contract';
 import { getTrainingPlanification } from '../api/contracts/planification-read.contract';
 import { getTrainingSeason } from '../api/contracts/season-read.contract';
@@ -19,7 +20,7 @@ export function TrainingResourceDetail({
   resource,
   id,
 }: { resource: 'season' | 'planification' | 'activity'; id: string }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const t = useDict(TRAINING_EXPLORER_DICTIONARIES);
   const scope = normalizeTrainingScope(searchParams.get('scope'));

@@ -1,7 +1,8 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo } from 'react';
 import {
   type TrainingReadScope,
@@ -21,7 +22,7 @@ import {
 } from './training-explorer-view-props';
 
 export function TrainingExplorerContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const resource = parseResource(params.get('resource'));

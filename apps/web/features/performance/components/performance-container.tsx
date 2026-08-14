@@ -7,7 +7,8 @@
 // El estado de los selectores (sport, period, compare) ahora se mantiene en los
 // parámetros de búsqueda (URL) mediante `nuqs` para persistir al cambiar de pestaña.
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import type * as React from 'react';
 
@@ -31,7 +32,7 @@ export function PerformanceContainer({
     period: period as PerformancePeriodId,
   });
 
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
 
   // Determinar baseUrl (ej: /es/season/temporada-2027-399050/performance)

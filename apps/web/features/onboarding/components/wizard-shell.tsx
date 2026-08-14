@@ -16,7 +16,7 @@ import { LocaleSwitcher } from '@/shared/i18n';
 import { BrandLockup } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import type { OnboardingStep } from '../api/contracts';
@@ -92,7 +92,7 @@ export function WizardShell({
   intro,
   footerNote,
 }: WizardShellProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(ONBOARDING_DICTIONARIES);
   const goTo = useOnboardingStore((s) => s.goTo);
   const skipStep = useOnboardingStore((s) => s.skipStep);

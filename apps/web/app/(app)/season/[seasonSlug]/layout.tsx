@@ -21,7 +21,8 @@ import {
   useSeasonsHydrated,
 } from '@/features/planning/seasons';
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, usePathname, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef } from 'react';
 
 /**
@@ -39,7 +40,7 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   const params = useParams<{ seasonSlug: string }>();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const { data: authUser } = useAuthMeQuery();
   const userId = authUser?.id ?? null;
   const activeSeason = useActiveSeason(userId);

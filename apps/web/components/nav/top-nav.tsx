@@ -36,7 +36,8 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
@@ -63,7 +64,7 @@ export function TopNav({
   onOpenAvMenu,
 }: TopNavProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const storedRole = useActiveRoleStore((s) => s.role);
   const setRole = useActiveRoleStore((s) => s.setRole);
   const ensureInitialized = useActiveRoleStore((s) => s.ensureInitialized);
@@ -416,7 +417,7 @@ function ActionButton({
 // anterior) y navega al MISMO subpath actual bajo el slug de la nueva
 // (/season/<slug>/<subpath>); fuera de la sección → …/plan.
 function SeasonSelector({ userId }: { userId: string | null }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [newModalOpen, setNewModalOpen] = useState(false);
@@ -622,7 +623,7 @@ function isTrainingExploreRoute(pathname: string): boolean {
 }
 
 function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole) => void }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const createdProfiles = useActiveRoleStore((s) => s.createdProfiles);

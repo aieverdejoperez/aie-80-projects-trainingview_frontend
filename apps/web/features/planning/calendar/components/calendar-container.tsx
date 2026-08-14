@@ -14,7 +14,8 @@ import { useSubject } from '@/lib/coaching/use-subject';
 import { useTrack } from '@/shared/analytics';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, usePathname, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
@@ -300,7 +301,7 @@ export function CalendarContainer({
 }
 
 function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'month' }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();

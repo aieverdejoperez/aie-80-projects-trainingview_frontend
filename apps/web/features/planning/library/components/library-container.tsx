@@ -22,7 +22,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 import type {
   LibraryActivity,
@@ -148,7 +148,7 @@ function formatMinutes(min: number): string {
 }
 
 export function LibraryContainer() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const t = useDict(PLANNING_DICTIONARIES).library;
 
   const [tab, setTab] = useState<LibraryTab>('all');
