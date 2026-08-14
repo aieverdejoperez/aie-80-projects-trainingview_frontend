@@ -51,6 +51,21 @@ interface SessionEditorState {
   resetBlocks: () => void;
   /** Edición granular de un nodo del árbol V6 (zona, volumen, descanso, etc). */
   updateNodeField: (blockId: string, nodeId: string, patch: Partial<V6ExerciseNode>) => void;
+  /**
+   * Inserta un nodo nuevo. `parentNodeId: null` lo añade a la raíz del bloque; si no,
+   * lo cuelga como último hijo del nodo con ese id (a cualquier profundidad).
+   */
+  addNode: (
+    blockId: string,
+    parentNodeId: string | null,
+    node: Omit<V6ExerciseNode, 'id' | 'level'>,
+  ) => void;
+  /** Borra un nodo (y su subárbol) a cualquier profundidad. */
+  removeNode: (blockId: string, nodeId: string) => void;
+  /** Clona un nodo y su subárbol, insertando la copia justo detrás del original. */
+  duplicateNode: (blockId: string, nodeId: string) => void;
+  /** Intercambia un nodo con su hermano anterior/siguiente, a cualquier profundidad. */
+  moveNode: (blockId: string, nodeId: string, dir: -1 | 1) => void;
   /** Marca un nodo como seleccionado (click en editor o tool `session.select_node` de SIKU). */
   setSelectedNode: (blockId: string, nodeId: string) => void;
   clearSelectedNode: () => void;
@@ -98,6 +113,11 @@ let idSeq = 0;
 function nextId(prefix: string): string {
   idSeq += 1;
   return `${prefix}-${idSeq}`;
+}
+
+/** `V6Level` es 1..5: un nodo insertado más allá del nivel 5 se queda en 5. */
+function clampLevel(n: number): V6ExerciseNode['level'] {
+  return Math.min(Math.max(n, 1), 5) as V6ExerciseNode['level'];
 }
 
 const BLOCK_KIND_LABEL: Record<BlockKind, string> = {
@@ -253,6 +273,103 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       return withDirty(s, {
         blocks: s.draft.blocks.map((b) =>
           b.id === blockId && b.nodes ? { ...b, nodes: patchNodes(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  addNode: (blockId, parentNodeId, node) =>
+    set((s) => {
+      const build = (level: V6ExerciseNode['level']): V6ExerciseNode => ({
+        ...node,
+        id: nextId('n'),
+        level,
+        material: node.material ? [...node.material] : undefined,
+        rest: node.rest ? { ...node.rest } : undefined,
+        children: node.children ? node.children.map(cloneNode) : undefined,
+      });
+
+      // Inserta en la raíz del bloque.
+      if (parentNodeId === null) {
+        return withDirty(s, {
+          blocks: s.draft.blocks.map((b) =>
+            b.id === blockId ? { ...b, nodes: [...(b.nodes ?? []), build(1)] } : b,
+          ),
+        });
+      }
+
+      // Cuelga como último hijo del nodo `parentNodeId`, a cualquier profundidad.
+      const insertUnder = (nodes: ReadonlyArray<V6ExerciseNode>, depth: number): V6ExerciseNode[] =>
+        nodes.map((n) => {
+          if (n.id === parentNodeId) {
+            return { ...n, children: [...(n.children ?? []), build(clampLevel(depth + 1))] };
+          }
+          if (n.children && n.children.length > 0) {
+            return { ...n, children: insertUnder(n.children, depth + 1) };
+          }
+          return n;
+        });
+
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: insertUnder(b.nodes, 1) } : b,
+        ),
+      });
+    }),
+
+  removeNode: (blockId, nodeId) =>
+    set((s) => {
+      const removeFrom = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] =>
+        nodes
+          .filter((n) => n.id !== nodeId)
+          .map((n) => (n.children ? { ...n, children: removeFrom(n.children) } : n));
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: removeFrom(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  duplicateNode: (blockId, nodeId) =>
+    set((s) => {
+      const duplicateIn = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] => {
+        const idx = nodes.findIndex((n) => n.id === nodeId);
+        if (idx !== -1) {
+          const original = nodes[idx];
+          if (!original) return [...nodes];
+          const clone = cloneNode(original);
+          const next = [...nodes];
+          next.splice(idx + 1, 0, clone);
+          return next;
+        }
+        return nodes.map((n) => (n.children ? { ...n, children: duplicateIn(n.children) } : n));
+      };
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: duplicateIn(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  moveNode: (blockId, nodeId, dir) =>
+    set((s) => {
+      const moveIn = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] => {
+        const idx = nodes.findIndex((n) => n.id === nodeId);
+        if (idx !== -1) {
+          const target = idx + dir;
+          if (target < 0 || target >= nodes.length) return [...nodes];
+          const next = [...nodes];
+          const tmp = next[idx];
+          const swap = next[target];
+          if (!tmp || !swap) return next;
+          next[idx] = swap;
+          next[target] = tmp;
+          return next;
+        }
+        return nodes.map((n) => (n.children ? { ...n, children: moveIn(n.children) } : n));
+      };
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: moveIn(b.nodes) } : b,
         ),
       });
     }),
