@@ -44,7 +44,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' http://localhost:5174 http://localhost:5274 https://api.trainingview.es https://beta-api.trainingview.es https://siku.trainingview.es https://*.trainingview.es https://api.stripe.com https://*.up.railway.app",
+      "connect-src 'self' http://localhost:5174 http://localhost:5274 http://localhost:3300 https://api.trainingview.es https://beta-api.trainingview.es https://siku.trainingview.es https://*.trainingview.es https://api.stripe.com https://*.up.railway.app",
       "frame-src 'self' https://js.stripe.com",
       // En prod nadie puede embebernos. En dev, permitir al editor Anonfy (localhost:3000)
       // embeber el frontend para edición visual vía iframe.
