@@ -1,5 +1,6 @@
 'use client';
 import { Text } from '@/shared/ui';
+import type { ReactNode } from 'react';
 import type { CalendarViewProps } from './calendar-view-props';
 
 import { DayCell } from './calendar-day-cell';
@@ -13,6 +14,7 @@ export function MonthGrid({
   onOpenSession,
   onMoveEvent,
   onSelectActivity,
+  renderInlineDetail,
 }: {
   grid: CalendarViewProps['monthGrid'];
   dayDetail: CalendarViewProps['dayDetail'];
@@ -22,6 +24,7 @@ export function MonthGrid({
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string) => void;
+  renderInlineDetail?: () => ReactNode;
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
@@ -40,8 +43,8 @@ export function MonthGrid({
 
       {/* Grid de días (6 semanas) */}
       <div className="grid grid-cols-7 gap-4">
-        {grid.weeks.flatMap((week) =>
-          week.map((cell) => (
+        {grid.weeks.flatMap((week, weekIndex) => {
+          const cells: ReactNode[] = week.map((cell) => (
             <DayCell
               key={cell.dateISO}
               cell={cell}
@@ -53,8 +56,19 @@ export function MonthGrid({
               onMoveEvent={onMoveEvent}
               onSelectActivity={onSelectActivity}
             />
-          )),
-        )}
+          ));
+
+          const hasSelected = week.some((cell) => cell.isSelected);
+          if (hasSelected && renderInlineDetail) {
+            cells.push(
+              <div key={`inline-detail-${weekIndex}`} className="col-span-7 my-2">
+                {renderInlineDetail()}
+              </div>,
+            );
+          }
+
+          return cells;
+        })}
       </div>
     </div>
   );
