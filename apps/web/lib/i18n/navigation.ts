@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { Locale } from './locales';
+import { type Locale, SUPPORTED_LOCALES } from './locales';
 import { useLocaleValue } from './provider';
 
 // Construye un href con el prefijo de locale. El middleware (TV-468) redirige
@@ -12,8 +12,14 @@ import { useLocaleValue } from './provider';
 //
 //   localizedHref('/season', 'es')  →  '/es/season'
 //   localizedHref('/', 'en')          →  '/en'
+//   localizedHref('/es/season', 'es') →  '/es/season'
 export function localizedHref(path: string, locale: Locale): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
+  for (const loc of SUPPORTED_LOCALES) {
+    if (clean === `/${loc}` || clean.startsWith(`/${loc}/`)) {
+      return clean;
+    }
+  }
   return `/${locale}${clean === '/' ? '' : clean}`;
 }
 
@@ -71,4 +77,3 @@ export function useLocalizedRouter() {
     };
   }, []);
 }
-
