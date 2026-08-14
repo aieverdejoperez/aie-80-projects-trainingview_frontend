@@ -1606,10 +1606,49 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C13 Billing admin (EJ-12) ────────────────────────────
-  // Endpoints reales implementados en el backend (BillingSales)
-  // http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
-  // http.post(`${API}/backoffice/billing/refunds/:id/decide`, ...),
-  // http.post(`${API}/backoffice/billing/subscriptions/:id/override`, ...),
+  http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
+  http.post(`${API}/backoffice/billing/refunds/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { decision?: string } | null;
+    const ref = MOCK_BILLING_ADMIN.refunds.find((r) => r.id === params.id);
+    if (ref && body?.decision) {
+      ref.status = body.decision === 'approve' ? 'approved' : 'rejected';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(`${API}/backoffice/billing/subscriptions/:id/override`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { newPlan?: BillingPlan } | null;
+    const sub = MOCK_BILLING_ADMIN.subscriptions.find((s) => s.id === params.id);
+    if (sub && body?.newPlan) {
+      sub.plan = body.newPlan;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(
+    `${API}/backoffice/billing/users/:userId/subscriptions/grant`,
+    async ({ params, request }) => {
+      const userId = params.userId as string;
+      const body = (await request.json().catch(() => null)) as {
+        plan?: BillingPlan;
+        reason?: string;
+      } | null;
+      const user = MOCK_USERS_DATASET.find((u) => u.id === userId);
+      const userEmail = user?.email ?? `usuario_${userId.slice(0, 8)}@example.com`;
+      const newSub = {
+        id: `sub-${Date.now()}`,
+        userId,
+        userEmail,
+        plan: (body?.plan ?? 'athlete_premium') as BillingPlan,
+        status: 'active' as const,
+        mrrEur: 0,
+        startedAt: new Date().toISOString(),
+        renewsAt: new Date(Date.now() + 365 * 86400000).toISOString(),
+        cancelledAt: null,
+      };
+      MOCK_BILLING_ADMIN.subscriptions.unshift(newSub);
+      MOCK_BILLING_ADMIN.metrics.activeSubscriptions += 1;
+      return HttpResponse.json({ ok: true, subscription: newSub });
+    },
+  ),
 
   // ─── Coupons admin (BillingSales · BE-REAL · CouponView shape) ──
   // Path real: /api/v1/backoffice/billing-sales/coupons. Mutan el fixture
