@@ -521,6 +521,7 @@ function WeekDayColumn({
           chip={chip}
           hourHeight={hourHeight}
           onOpenSession={onOpenSession}
+          onSelectDay={() => onSelectDay(cell.dateISO)}
           onResizeEvent={onResizeEvent}
         />
       ))}
@@ -532,11 +533,13 @@ function VerticalSessionChip({
   chip,
   hourHeight,
   onOpenSession,
+  onSelectDay,
   onResizeEvent,
 }: {
   chip: CalendarDayChip;
   hourHeight: number;
   onOpenSession?: (sessionId: string) => void;
+  onSelectDay?: () => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
   const isCompleted = chip.status === 'finished';
@@ -672,7 +675,7 @@ function VerticalSessionChip({
       key={chip.eventId}
       onClick={(e) => {
         e.stopPropagation();
-        onOpenSession?.(chip.sessionId ?? chip.eventId);
+        onSelectDay?.();
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
