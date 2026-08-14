@@ -19,7 +19,10 @@ export function SeasonsToPlanRedirect() {
   useEffect(() => {
     if (!pathname) return;
     const search = window.location.search ?? '';
-    router.replace(`${pathname.replace(/\/seasons\/?$/, '/plan')}${search}`);
+    // pathname carries the locale prefix (/es/season/.../seasons) but
+    // useLocalizedRouter.replace() adds it again → strip it first.
+    const stripped = pathname.replace(/^\/[a-z]{2}(?=\/)/, '');
+    router.replace(`${stripped.replace(/\/seasons\/?$/, '/plan')}${search}`);
   }, [router, pathname]);
 
   return <AutoSkeleton variant="calendar" className="min-h-[60vh]" />;
