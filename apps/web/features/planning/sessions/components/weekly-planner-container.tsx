@@ -44,6 +44,7 @@ interface WeeklyPlannerContainerProps {
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;
   creating?: boolean;
+  initialDate?: Date;
 }
 
 const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
@@ -54,8 +55,8 @@ const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
   skipped: 'Saltada',
 };
 
-function getWeekMonday(): Date {
-  const d = new Date();
+function getWeekMonday(date?: Date): Date {
+  const d = date ? new Date(date) : new Date();
   const day = d.getDay();
   const diff = d.getDate() - day + (day === 0 ? -6 : 1);
   const monday = new Date(d.setDate(diff));
@@ -137,6 +138,7 @@ function WeeklyPlannerBoard({
   onSelectSession,
   onCreateSession,
   creating,
+  initialDate,
 }: WeeklyPlannerContainerProps) {
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
@@ -155,7 +157,7 @@ function WeeklyPlannerBoard({
   // Lunes de la semana visible. Es un ESTADO con la fecha, no un contador de semanas: la
   // vista de mes navega de mes en mes y con un `weekOffset` no se puede saltar de un mes a
   // otro de una pieza (había que pulsar la flecha 4 ó 5 veces para cambiar de mes).
-  const [anchorMonday, setAnchorMonday] = useState<Date>(getWeekMonday);
+  const [anchorMonday, setAnchorMonday] = useState<Date>(() => getWeekMonday(initialDate));
   const monday = anchorMonday;
 
   const [smallModalOpen, setSmallModalOpen] = useState(false);

@@ -147,7 +147,24 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     return (ordered[0] as unknown as { originalSessionId?: string | null })?.originalSessionId;
   }, [sessions, selectedSessionId]);
 
-  if ((seasonList.isPending && !seasonList.data) || (Boolean(seasonId) && isLoading && !sessions)) {
+  const initialDate = useMemo(() => {
+    if (!sessions || sessions.length === 0) {
+      if (season?.start_date && new Date().toISOString().substring(0, 10) < season.start_date) {
+        return new Date(`${season.start_date}T00:00:00`);
+      }
+      return new Date();
+    }
+    const ordered = sessions.slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (ordered[0]?.date) {
+      return new Date(`${ordered[0].date}T00:00:00`);
+    }
+    return new Date();
+  }, [sessions, season]);
+
+  if (
+    (seasonList.isPending && !seasonList.data) ||
+    (Boolean(seasonId) && isLoading && !activities)
+  ) {
     return <AutoSkeleton variant="card" className="min-h-[60vh]" />;
   }
 
@@ -165,6 +182,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
           onSelectSession={setSelectedSessionId}
           onCreateSession={onCreateSession}
           creating={createSession.isPending}
+          initialDate={initialDate}
         />
       </div>
       <div className="flex min-h-[420px] flex-1 flex-col">
