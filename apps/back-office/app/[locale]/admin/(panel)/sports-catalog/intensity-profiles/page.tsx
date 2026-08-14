@@ -116,12 +116,14 @@ export default function IntensityProfilesTabPage() {
             </tr>
             {isZonesExpanded && (
               <tr className="border-t border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/20">
-                <td colSpan={3} className="p-3 sm:p-5">
-                  <SportsCatalogIntensityZonesPanel
-                    target={profile}
-                    type="intensityProfile"
-                    onClose={closeIntensityZonesModal}
-                  />
+                <td colSpan={3} className="p-3 sm:p-5 max-w-0">
+                  <div className="w-full max-w-full overflow-hidden">
+                    <SportsCatalogIntensityZonesPanel
+                      target={profile}
+                      type="intensityProfile"
+                      onClose={closeIntensityZonesModal}
+                    />
+                  </div>
                 </td>
               </tr>
             )}

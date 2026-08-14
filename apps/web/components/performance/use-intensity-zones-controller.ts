@@ -88,6 +88,22 @@ export function useIntensityZonesController({ dict }: UseIntensityZonesControlle
 
   const getCellId = (zoneId: string, metricCode: string) => `${zoneId}__${metricCode}`;
 
+  const updateCellDraft = (
+    zoneId: string,
+    metricCode: string,
+    value: { lowerValue: string; upperValue: string },
+  ) => {
+    setSaved(false);
+    setActionError(null);
+    setDrafts((prev) => ({
+      ...prev,
+      [zoneId]: {
+        ...prev[zoneId],
+        [metricCode]: value,
+      },
+    }));
+  };
+
   const openCell = (zone: UserIntensityZone, metricCode: string) => {
     setSaved(false);
     setCellError(null);
@@ -335,6 +351,7 @@ export function useIntensityZonesController({ dict }: UseIntensityZonesControlle
     setCollapsed,
     setEditValue,
     resetEditingState,
+    updateCellDraft,
     openCell,
     commitCell,
     handleAddZone,

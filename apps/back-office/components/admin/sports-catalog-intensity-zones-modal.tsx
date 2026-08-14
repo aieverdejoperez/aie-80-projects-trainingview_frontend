@@ -48,6 +48,7 @@ export function SportsCatalogIntensityZonesModal({
     addZoneGroup,
     addSubzone,
     removeRow,
+    updateCellDraft,
     startEditingCell,
     setActiveDraft,
     commitEditingCell,
@@ -86,14 +87,14 @@ export function SportsCatalogIntensityZonesModal({
               <button
                 type="button"
                 aria-label="Cerrar"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] cursor-pointer"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
             </Dialog.Close>
           </header>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto w-full max-w-full">
             <IntensityZonesMatrixTable
               metrics={mappedMetrics}
               groups={mappedGroups}
@@ -137,6 +138,7 @@ export function SportsCatalogIntensityZonesModal({
               onAddZone={() => addZoneGroup()}
               onAddSubzone={(zNum: number) => addSubzone(zNum)}
               onDeleteRow={(r: MatrixSubzoneRow) => removeRow(r.id)}
+              onCellChange={(rowId, metricId, value) => updateCellDraft(rowId, metricId, value)}
               onOpenCell={(rowId: string, metricId: string) => startEditingCell(rowId, metricId)}
               onEditValue={(draft: {
                 lowerValue: string;
