@@ -6,6 +6,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { BlockKind } from '@/lib/data/session-editor-types';
+import { formatAmount } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
 import {
   ChevronDown,
@@ -98,11 +99,6 @@ function formatDuration(min: number): string {
   return `${h}h ${String(m).padStart(2, '0')}'`;
 }
 
-function formatDistance(m: number): string {
-  if (m >= 1000) return `${(m / 1000).toFixed(1).replace('.0', '')}km`;
-  return `${m}m`;
-}
-
 export function SessionStructurePanel({
   variant = 'standalone',
 }: { variant?: 'standalone' | 'embedded' } = {}) {
@@ -124,7 +120,11 @@ export function SessionStructurePanel({
       {/* Cabecera · totales inline + menú de acciones */}
       <header className="flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-2.5">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <Stat label="Distancia" value={formatDistance(totals.distanceM)} accent="primary" />
+          <Stat
+            label={totals.volumeLabel}
+            value={formatAmount(totals.volumeAmount, totals.volumeFamily)}
+            accent="primary"
+          />
           <span aria-hidden className="h-3 w-px bg-[color:var(--color-border)]" />
           <Stat label="Duración" value={formatDuration(totals.durationMin)} accent="accent" />
           <span aria-hidden className="h-3 w-px bg-[color:var(--color-border)]" />

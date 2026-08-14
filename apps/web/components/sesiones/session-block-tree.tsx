@@ -17,34 +17,50 @@
 //
 // Tokens-only · cumple THEME_TOKEN_COMPLIANCE · respeta prefers-reduced-motion.
 
+import type { ActivityType } from '@/lib/data/calendar-types';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type { V6ExerciseNode, V6InfoPrefix, V6RestMode } from '@/lib/data/session-editor-types';
+import type { V6ExerciseNode, V6InfoPrefix } from '@/lib/data/session-editor-types';
 import { computeTotalMeters, formatMeters, parseMeters } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
-import { RepeatRail, type WorkLineVM, WorkSep, WorkSet } from '@/shared/session-format';
+import {
+  RepeatRail,
+  type WorkLineVM,
+  WorkSep,
+  WorkSet,
+  sportHasStepEditor,
+} from '@/shared/session-format';
 import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
-import { Layers, Repeat, Sparkles, StickyNote, Waves } from 'lucide-react';
+import {
+  Copy,
+  Layers,
+  MoreHorizontal,
+  Plus,
+  Repeat,
+  Sparkles,
+  StickyNote,
+  Trash2,
+  Waves,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { forwardRef, useState } from 'react';
+import { SessionNodeCreateForm } from './session-node-create-form';
+// Editores de campo (Zona, Volumen, Descanso, Ritmo…): extraídos a un fichero propio
+// para que los reutilice también el formulario de creación de pasos
+// (`session-node-create-form.tsx`). `resolveZone` viaja con `ZoneEditor` porque es
+// exclusivamente suyo aquí (el resto del árbol pinta zona con `getZoneColorInfo` directo).
+import {
+  EditPopover,
+  NumberEditor,
+  PaceEditor,
+  RestEditor,
+  ZoneEditor,
+  resolveZone,
+} from './session-node-field-editors';
 // ¿Qué hijo es una VARIACIÓN por repetición y cuál es estructura? La regla vive en
 // `session-structure-summary` y se importa: con una copia local, el mismo nodo salía como
 // fila propia con el bloque abierto y como variante con el bloque minimizado.
 import { splitVariantChildren } from './session-structure-summary';
-
-/**
- * Zona: relleno SÓLIDO del color de la zona con tinta onyx, igual que en el cuerpo
- * (`WorkLine`) y que en el Figma. Antes la cabecera usaba un tinte al 22 % con anillo
- * y el cuerpo el color pleno: el mismo Z2 se veía de dos maneras en la misma tarjeta.
- */
-function resolveZone(zone: string) {
-  const info = getZoneColorInfo(zone);
-  return {
-    fg: 'var(--color-text-strong)',
-    bg: info.token,
-    ring: 'transparent',
-  };
-}
 
 const STYLE_HUE: Record<string, string> = {
   Crol: 'oklch(60% 0.08 235)',
@@ -92,247 +108,8 @@ const INFO_ICON: Partial<Record<V6InfoPrefix, React.ComponentType<{ className?: 
 };
 
 // ─── M3 · Index serial en grupos de Variación consecutivos ─────────
-
-/** Wrapper popover compartido para todos los editors de chip. */
-function EditPopover({
-  trigger,
-  children,
-  align = 'center',
-  width = 220,
-}: {
-  trigger: React.ReactNode;
-  children: React.ReactNode;
-  align?: 'start' | 'center' | 'end';
-  width?: number;
-}) {
-  return (
-    <Popover.Root>
-      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align={align}
-          sideOffset={6}
-          className="z-50 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2 shadow-[var(--shadow-lg)]"
-          style={{ minWidth: width }}
-        >
-          {children}
-          <Popover.Arrow className="fill-[color:var(--color-border)]" />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
-/** Editor de Zona · las CINCO zonas del tema (Z1-Z5). Z0 no existe en la app. */
-function ZoneEditor({
-  current,
-  onChange,
-}: {
-  current: string;
-  onChange: (zone: string) => void;
-}) {
-  const ZONES: Array<{ id: string; label: string }> = [
-    { id: 'Z1', label: 'Suave · conv.' },
-    { id: 'Z2', label: 'Aeróbico fondo' },
-    { id: 'Z3', label: 'Tempo' },
-    { id: 'Z4', label: 'Umbral' },
-    { id: 'Z5', label: 'VO2max' },
-  ];
-  const baseCurrent = (current.match(/Z\d/) ?? [''])[0];
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-        Zona de intensidad
-      </p>
-      <div className="grid grid-cols-3 gap-1">
-        {ZONES.map((z) => {
-          const c = resolveZone(z.id);
-          const active = baseCurrent === z.id;
-          return (
-            <button
-              key={z.id}
-              type="button"
-              onClick={() => onChange(z.id)}
-              className={cn(
-                'flex flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors duration-100',
-                'hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]',
-                active &&
-                  'ring-2 ring-[color:var(--color-primary)] ring-offset-1 ring-offset-[color:var(--color-surface)]',
-              )}
-              style={{
-                backgroundColor: c.bg,
-                color: c.fg,
-                boxShadow: `inset 0 0 0 1px ${c.ring}`,
-              }}
-            >
-              <span className="font-mono text-xs font-bold tabular-nums">{z.id}</span>
-              <span className="text-3xs font-medium opacity-80">{z.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Editor numérico de Volumen y Repeticiones.
- *
- * SIN botones -/+, que es regla del proyecto y no un capricho: para pasar de 4×100 a
- * 12×100 hacían falta ocho clics, y con `step = 25` en metros llegar a 800 desde 100 eran
- * veintiocho. Se escribe la cifra y ya está — que es lo que hace cualquiera que sepa
- * cuánto quiere nadar.
- *
- * El valor se confirma al SALIR del campo o con Intro, no en cada tecla: tecleando "12" un
- * `onChange` por pulsación grabaría primero un "1" y el árbol entero parpadearía a 1×100.
- */
-function NumberEditor({
-  label,
-  current,
-  unit,
-  min = 1,
-  max = 9999,
-  onChange,
-}: {
-  label: string;
-  current: string;
-  unit: string;
-  /** Aceptado y no usado: lo pasan las llamadas de volumen. Sin steppers no hay paso. */
-  step?: number;
-  min?: number;
-  max?: number;
-  onChange: (value: string) => void;
-}) {
-  const numericMatch = current.match(/^(\d+(?:\.\d+)?)/);
-  const initial = numericMatch ? numericMatch[1] : String(min);
-  const [value, setValue] = useState<string>(initial ?? String(min));
-
-  const commit = () => {
-    const parsed = Number.parseFloat(value);
-    if (Number.isNaN(parsed)) {
-      setValue(initial ?? String(min));
-      return;
-    }
-    const clamped = Math.max(min, Math.min(max, parsed));
-    setValue(String(clamped));
-    onChange(`${clamped}${unit}`);
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-        {label}
-      </p>
-      <div className="flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] focus-within:border-[color:var(--color-text-strong)]">
-        <input
-          type="text"
-          inputMode="decimal"
-          value={value}
-          aria-label={label}
-          onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ''))}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              commit();
-            }
-          }}
-          className="w-full bg-transparent px-2 py-1.5 text-right text-base font-bold tabular-nums text-[color:var(--color-text-strong)] outline-none"
-        />
-        <span className="px-2 text-xs font-medium text-[color:var(--color-text-muted)]">
-          {unit}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** Editor de descanso · toggle d./c. + valor en seg/min. */
-function RestEditor({
-  current,
-  onChange,
-}: {
-  current: { mode: V6RestMode; value: string };
-  onChange: (rest: { mode: V6RestMode; value: string }) => void;
-}) {
-  const [mode, setMode] = useState<V6RestMode>(current.mode);
-  const [value, setValue] = useState(current.value);
-  const commit = (next: { mode?: V6RestMode; value?: string }) => {
-    const m = next.mode ?? mode;
-    const v = next.value ?? value;
-    if (next.mode !== undefined) setMode(next.mode);
-    if (next.value !== undefined) setValue(next.value);
-    onChange({ mode: m, value: v });
-  };
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-        Descanso
-      </p>
-      <div className="flex gap-1 rounded-md bg-[color:var(--color-surface-muted)] p-0.5">
-        {(['d', 'c'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => commit({ mode: m })}
-            className={cn(
-              'flex-1 rounded-sm px-2 py-1 font-mono text-2xs font-semibold transition-colors',
-              mode === m
-                ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
-            )}
-            title={m === 'd' ? 'Descanso pasivo' : 'Ciclo (trabajo+descanso)'}
-          >
-            {m}./
-          </button>
-        ))}
-      </div>
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => commit({ value: e.target.value })}
-        placeholder="30''  o  1'30''"
-        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
-      />
-      <p className="px-1 text-2xs text-[color:var(--color-text-faint)]">
-        Formato: <code className="font-mono">30''</code> · <code className="font-mono">1'</code> ·{' '}
-        <code className="font-mono">1'30''</code>
-      </p>
-    </div>
-  );
-}
-
-/** Editor de ritmo objetivo · texto libre con hint de formato. */
-function PaceEditor({
-  current,
-  onChange,
-}: {
-  current: string;
-  onChange: (pace: string) => void;
-}) {
-  const [value, setValue] = useState(current);
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-        Ritmo objetivo
-      </p>
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          onChange(e.target.value);
-        }}
-        placeholder="1'35/100"
-        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
-      />
-      <p className="px-1 text-2xs text-[color:var(--color-text-faint)]">
-        Formato: <code className="font-mono">1'35/100</code> ·{' '}
-        <code className="font-mono">3:05-3:10</code>
-      </p>
-    </div>
-  );
-}
+// (EditPopover, ZoneEditor, NumberEditor, RestEditor, PaceEditor viven en
+// `session-node-field-editors.tsx` — importados arriba.)
 
 // ─── Componentes átomos ────────────────────────────────────────────
 
@@ -763,6 +540,115 @@ export function NodeWorkSet({
 }
 
 /**
+ * Trigger + formulario inline para añadir un paso (serie o ronda) en este nivel del
+ * árbol — raíz del bloque (`parentNodeId: null`) o dentro de una ronda concreta
+ * (`parentNodeId: node.id`). Mismo lenguaje visual que el composer "Añadir bloque"
+ * (`session-structure-panel.tsx`): borde punteado, sin fondo, nada de lima por defecto.
+ *
+ * Los deportes de apoyo (physio/nutrición/psicología/recuperación/descanso) no
+ * prescriben series — `sportHasStepEditor` los filtra y aquí no se pinta nada.
+ */
+export function AddStepControl({
+  blockId,
+  parentNodeId,
+  sportId,
+}: {
+  blockId: string;
+  parentNodeId: string | null;
+  sportId: ActivityType;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!sportHasStepEditor(sportId)) return null;
+
+  if (open) {
+    return (
+      <SessionNodeCreateForm
+        blockId={blockId}
+        parentNodeId={parentNodeId}
+        sportId={sportId}
+        onDone={() => setOpen(false)}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="group/add-step flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-2.5 py-1.5 text-2xs font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+    >
+      <Plus
+        className="h-3 w-3 transition-transform duration-200 group-hover/add-step:rotate-90"
+        aria-hidden
+      />
+      Añadir paso
+    </button>
+  );
+}
+
+/**
+ * Menú de fila de un nodo (paso) — duplicar / mover / eliminar. Mismo patrón que el
+ * menú del bloque completo (`session-block-card.tsx`), a nivel de nodo: son las 4
+ * acciones que faltaban en el store (`removeNode`/`moveNode`/`duplicateNode`) puestas
+ * en pantalla.
+ */
+function NodeRowMenu({ blockId, nodeId }: { blockId: string; nodeId: string }) {
+  const duplicateNode = useSessionEditorStore((s) => s.duplicateNode);
+  const moveNode = useSessionEditorStore((s) => s.moveNode);
+  const removeNode = useSessionEditorStore((s) => s.removeNode);
+
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        aria-label="Acciones del paso"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-text-strong)]"
+      >
+        <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={4}
+          className="z-50 min-w-[160px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
+        >
+          <button
+            type="button"
+            onClick={() => duplicateNode(blockId, nodeId)}
+            className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden />
+            Duplicar
+          </button>
+          <button
+            type="button"
+            onClick={() => moveNode(blockId, nodeId, -1)}
+            className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+          >
+            ↑ Mover arriba
+          </button>
+          <button
+            type="button"
+            onClick={() => moveNode(blockId, nodeId, 1)}
+            className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+          >
+            ↓ Mover abajo
+          </button>
+          <div className="my-1 h-px bg-[color:var(--color-border)]" />
+          <button
+            type="button"
+            onClick={() => removeNode(blockId, nodeId)}
+            className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+            Eliminar
+          </button>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/**
  * Un nodo y lo que cuelga de él, con el MISMO lenguaje que la biblioteca:
  * carril de repetición a la izquierda + línea densa, y las variaciones en su caja.
  *
@@ -775,19 +661,32 @@ function TreeNode({
   blockId,
   depth,
   sportColor,
+  sportId,
 }: {
   node: V6ExerciseNode;
   blockId: string;
   depth: number;
   sportColor: string;
+  sportId: ActivityType;
 }) {
   // El reparto entre VARIACIONES y estructura sale de `splitVariantChildren`: una regla,
   // una función pura, compartida con el resumen minimizado y con la tarjeta del bloque.
   const { variants: variantes, blocks: bloques } = splitVariantChildren(node);
   const repite = Boolean(node.multiplier);
 
-  // Hoja: una línea, con sus variaciones si las tiene.
-  if (bloques.length === 0) {
+  /**
+   * Hoja de verdad vs. "Ronda" recién creada y todavía vacía.
+   *
+   * `children: []` (array VACÍO pero presente) es la marca que pone
+   * `SessionNodeCreateForm` al elegir "Grupo que se repite (Ronda)": un contenedor
+   * intencional, aunque todavía no tenga series dentro. Un nodo sin ese campo
+   * (`children: undefined`) es una hoja de verdad — la condición original
+   * (`bloques.length === 0`) no distinguía los dos casos, así que una Ronda recién
+   * creada se pintaba como hoja y desaparecía en cuanto `soloAgrupa` la aplanaba
+   * (`bloques.map` sobre un array vacío no pinta nada).
+   */
+  const esHoja = node.children === undefined && bloques.length === 0;
+  if (esHoja) {
     return (
       <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
         <RepeatRail
@@ -802,8 +701,11 @@ function TreeNode({
           sportColor={sportColor}
           depth={depth}
         />
-        <div className="min-w-0 flex-1 py-1">
-          <NodeWorkSet blockId={blockId} node={node} />
+        <div className="flex min-w-0 flex-1 items-center">
+          <div className="min-w-0 flex-1 py-1">
+            <NodeWorkSet blockId={blockId} node={node} />
+          </div>
+          <NodeRowMenu blockId={blockId} nodeId={node.id} />
         </div>
       </div>
     );
@@ -821,8 +723,13 @@ function TreeNode({
    * Sus hijos suben al nivel del padre. Es también lo que hace el Figma 19520-16: dentro de
    * la caja grande van directamente la caja que repite y la fila suelta, sin envoltorios
    * intermedios.
+   *
+   * `bloques.length > 0` es lo que impide que esto atrape a una Ronda recién creada y
+   * TODAVÍA vacía: sin esa condición, `bloques.map` sobre un array vacío no pintaba nada
+   * y el grupo desaparecía en cuanto se guardaba sin contenido dentro.
    */
-  const soloAgrupa = !repite && !toWorkLine(node).amount && variantes.length === 0;
+  const soloAgrupa =
+    bloques.length > 0 && !repite && !toWorkLine(node).amount && variantes.length === 0;
   if (soloAgrupa) {
     return (
       <>
@@ -833,6 +740,7 @@ function TreeNode({
             blockId={blockId}
             depth={depth}
             sportColor={sportColor}
+            sportId={sportId}
           />
         ))}
       </>
@@ -851,6 +759,9 @@ function TreeNode({
         depth={depth}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
+        <div className="flex items-center justify-end">
+          <NodeRowMenu blockId={blockId} nodeId={node.id} />
+        </div>
         {variantes.length > 0 && (
           <div className="px-1">
             <NodeWorkSet blockId={blockId} node={node} />
@@ -863,8 +774,10 @@ function TreeNode({
             blockId={blockId}
             depth={depth + 1}
             sportColor={sportColor}
+            sportId={sportId}
           />
         ))}
+        <AddStepControl blockId={blockId} parentNodeId={node.id} sportId={sportId} />
       </div>
     </div>
   );
@@ -874,12 +787,15 @@ export function SessionBlockTree({
   blockId,
   nodes,
   sportColor = 'var(--color-primary)',
+  sportId,
   depthOffset = 0,
 }: {
   blockId: string;
   nodes: ReadonlyArray<V6ExerciseNode>;
   /** Color del deporte de la sesión: es lo que tiñe los carriles, como en la biblioteca. */
   sportColor?: string;
+  /** Deporte de la sesión: resuelve el catálogo de campos de "Añadir paso". */
+  sportId: ActivityType;
   /**
    * Nivel de partida. Cuando el BLOQUE ya pinta su propio carril alrededor del árbol, sus
    * hijos no son nivel 0: si arrancaran ahí, cada fila abriría un segundo carril de 56 px
@@ -896,8 +812,18 @@ export function SessionBlockTree({
           blockId={blockId}
           depth={depthOffset}
           sportColor={sportColor}
+          sportId={sportId}
         />
       ))}
+      {/*
+        Siempre a la raíz del bloque (`parentNodeId: null`), incluso cuando esta lista
+        pinta nodos IZADOS de un hijo único (`resolveBlockRail` con `hoisted: true`): en
+        ese caso minoritario "Añadir paso" mete el nuevo nodo como hermano de nivel
+        superior en vez de dentro del grupo izado — nunca incorrecto, solo menos fino.
+        Simplificación deliberada; anidar dentro del grupo izado desde aquí exigiría que
+        `resolveBlockRail` expusiera el id del nodo izado, que hoy no expone.
+      */}
+      <AddStepControl blockId={blockId} parentNodeId={null} sportId={sportId} />
     </div>
   );
 }
