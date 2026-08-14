@@ -50,12 +50,13 @@ export async function PUT(request: Request): Promise<Response> {
 	try {
 		const { reason, ...configData } = body.data;
 		const finalConfig: AgentConfigData = {
-			llm_primary: configData.llm_primary,
-			llm_fallback_1: configData.llm_fallback_1 ?? null,
-			llm_fallback_2: configData.llm_fallback_2 ?? null,
-			llm_fallback_3: configData.llm_fallback_3 ?? null,
+			llm_primary: configData.llm_primary ?? configData.models_pipeline?.[0]?.model ?? "gemini-1.5-flash",
+			llm_fallback_1: configData.llm_fallback_1 ?? configData.models_pipeline?.[1]?.model ?? null,
+			llm_fallback_2: configData.llm_fallback_2 ?? configData.models_pipeline?.[2]?.model ?? null,
+			llm_fallback_3: configData.llm_fallback_3 ?? configData.models_pipeline?.[3]?.model ?? null,
 			priority: configData.priority,
-			max_tokens_per_agent: configData.max_tokens_per_agent,
+			max_tokens_per_agent: configData.max_tokens_per_agent ?? configData.models_pipeline?.[0]?.max_tokens ?? 4096,
+			models_pipeline: configData.models_pipeline,
 		};
 		await setAgentConfig(guard.pool, finalConfig, reason);
 		const state = await readAgentConfig(guard.pool);
