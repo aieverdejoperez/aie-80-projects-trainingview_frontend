@@ -50,6 +50,9 @@ interface SessionEditorState {
   toggleAllSelected: (force?: boolean) => void;
   /** Añade un bloque vacío del tipo elegido, al final de la sesión. */
   addBlock: (kind: BlockKind) => void;
+  /** Renombra un bloque. El título nace del tipo (`BLOCK_KIND_LABEL`) pero no hay por qué
+   *  quedarse ahí — "Serie repetida" no dice nada de qué serie es. */
+  renameBlock: (id: string, label: string) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
@@ -221,6 +224,13 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
             selected: false,
           },
         ],
+      }),
+    ),
+
+  renameBlock: (id, label) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: s.draft.blocks.map((b) => (b.id === id ? { ...b, label } : b)),
       }),
     ),
 

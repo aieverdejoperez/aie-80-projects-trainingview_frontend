@@ -57,6 +57,10 @@ import {
   ZoneEditor,
   resolveZone,
 } from './session-node-field-editors';
+// Variaciones por repetición (1º-4º Z1 d./10''…): crear/editar/eliminar rangos dentro de
+// una serie que repite. Fichero propio porque es un editor compuesto (texto+zona+descanso
+// con su propio botón "Añadir"), no un campo suelto como los de arriba.
+import { AddVariantControl, VariantRangeEditor } from './session-node-variant-editor';
 // ¿Qué hijo es una VARIACIÓN por repetición y cuál es estructura? La regla vive en
 // `session-structure-summary` y se importa: con una copia local, el mismo nodo salía como
 // fila propia con el bloque abierto y como variante con el bloque minimizado.
@@ -490,6 +494,8 @@ export function NodeWorkSet({
   withOwnLine?: boolean;
 }) {
   const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
+  const removeNode = useSessionEditorStore((s) => s.removeNode);
+  const addNode = useSessionEditorStore((s) => s.addNode);
   const { variants } = splitVariantChildren(node);
 
   /**
@@ -497,8 +503,10 @@ export function NodeWorkSet({
    * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
    * y se edita como antes; no se pierde ni una capacidad.
    *
-   * `amount` y `note` todavía no tienen editor propio, así que se pintan planos: mejor
-   * eso que un botón que abre un desplegable vacío.
+   * `note` todavía no tiene editor propio, así que se pinta plana: mejor eso que un botón
+   * que abre un desplegable vacío. `amount` sí lo tiene, pero SOLO en una variante (más
+   * abajo, en `renderVariantChip`): en la línea principal es multiplicador+volumen y cada
+   * mitad ya se edita por su lado desde `BlockHeaderRow`/`TreeNode`.
    */
   const chipDe =
     (target: V6ExerciseNode) =>
@@ -526,16 +534,62 @@ export function NodeWorkSet({
   // lo único que `renderVariantChip` recibe de vuelta, así que tiene que llevar a su nodo.
   const porClave = new Map(variants.map((v) => [v.key, v.node]));
 
+  /**
+   * "+ Añadir rango" — Variaciones por repetición (1º-4º Z1 d./10'', 5º-10º Z2 d./20''…).
+   * El modelo ya las soporta (`kind:'info', prefix:'Variación'` agrupando rangos
+   * `kind:'exercise'` con `text`+`zone`+`rest`); lo que faltaba era poder CREARLAS. El
+   * envoltorio se crea la primera vez, junto con su primer rango, en una sola llamada
+   * (`addNode` recalcula id/level de todo el subárbol); las siguientes cuelgan del mismo
+   * envoltorio ya existente.
+   */
+  const addVariantRange = () => {
+    const wrapper = node.children?.find((c) => c.kind === 'info' && c.prefix === 'Variación');
+    const rango = { kind: 'exercise' as const, text: 'Nuevo rango' };
+    if (wrapper) {
+      addNode(blockId, wrapper.id, rango);
+    } else {
+      addNode(blockId, node.id, {
+        kind: 'info',
+        prefix: 'Variación',
+        children: [{ ...rango, id: 'ph', level: 1 }],
+      });
+    }
+  };
+
   return (
-    <WorkSet
-      set={withOwnLine ? toWorkLine(node) : { id: `${node.id}-variaciones`, amount: '' }}
-      variants={variants.map((v) => ({ ...toWorkLine(v.node), id: v.key }))}
-      renderChip={withOwnLine ? chipDe(node) : undefined}
-      renderVariantChip={(linea, field, contenido) => {
-        const target = porClave.get(linea.id);
-        return target ? chipDe(target)(field, contenido) : contenido;
-      }}
-    />
+    <div className="flex flex-col items-start gap-1">
+      <WorkSet
+        set={withOwnLine ? toWorkLine(node) : { id: `${node.id}-variaciones`, amount: '' }}
+        variants={variants.map((v) => ({ ...toWorkLine(v.node), id: v.key }))}
+        renderChip={withOwnLine ? chipDe(node) : undefined}
+        renderVariantChip={(linea, field, contenido) => {
+          const target = porClave.get(linea.id);
+          if (!target) return contenido;
+          // Dos cosas distintas cuelgan del mismo envoltorio `info/Variación`: un RANGO de
+          // verdad (texto tipo "1º-4º", sin volumen propio — lo que crea "+ Añadir rango")
+          // y, en un `3x` cuyas repeticiones tienen cada una su propio ritmo, una SERIE
+          // completa con volumen/estilo/pace envuelta ahí para que el total no se
+          // multiplique otra vez (`m2-b1-1` en los fixtures). Solo el primero es "un
+          // rango": el segundo es una serie normal y su `amount` no toca este editor —
+          // abrirlo ahí ofrecería "Eliminar este rango" sobre una serie real.
+          const esRango = field === 'amount' && target.text !== undefined && !target.volume;
+          if (esRango) {
+            return (
+              <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+                <VariantRangeEditor
+                  current={target}
+                  onChange={(patch) => updateNodeField(blockId, target.id, patch)}
+                  onRemove={() => removeNode(blockId, target.id)}
+                />
+              </EditPopover>
+            );
+          }
+          return chipDe(target)(field, contenido);
+        }}
+      />
+      {/* Solo tiene sentido partir en rangos una serie que REPITE. */}
+      {Boolean(node.multiplier) && <AddVariantControl onAdd={addVariantRange} />}
+    </div>
   );
 }
 
