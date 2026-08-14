@@ -1,5 +1,5 @@
-import { deleteChatProfile } from "../../../../_lib/chat-profiles";
-import { adminGuard, jsonError } from "../../../_lib/guard";
+import { deleteChatProfile } from "../../../_lib/chat-profiles";
+import { adminGuard, jsonError } from "../../_lib/guard";
 
 export const runtime = "nodejs";
 

@@ -532,6 +532,6 @@ import { mapHomeDashboard } from '../mappers/dashboard.mapper';
 export async function getHomeDashboard(): Promise<HomeDashboardResponse> {
   const response = await apiClient.get('home/dashboard').json();
   // El backend devuelve HomeDashboardDto (mapeado en mapHomeDashboard)
-  const mapped = mapHomeDashboard(response as any);
+  const mapped = mapHomeDashboard(response as Parameters<typeof mapHomeDashboard>[0]);
   return HomeDashboardResponseSchema.parse(mapped);
 }
