@@ -8,6 +8,7 @@ import {
 } from '@/lib/admin/mock-fixtures';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 import type { BillingPlan } from '../contracts/comm-billing.contract';
 import {
@@ -106,7 +107,7 @@ export function readMockSportColor(
   return { state: 'valid', colorHex: trimmed.toUpperCase() };
 }
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 const BACKOFFICE_ADMIN_ROLE_CODES = new Set([
   'super_admin',
