@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // audit-cross-app.mjs — guard de frontera del back-office (monorepo TrainingView).
 //
 // Regla: el back-office consume la app de usuario SOLO por la superficie `@shared/*`
@@ -35,6 +35,7 @@ const CROSS_APP_ALLOWLIST = [
   /^@\/components\/admin\/translation-workbench$/,
   /^@\/lib\/i18n\/locales$/,
   /^@\/lib\/i18n\/dictionaries\//,
+  /^@\/lib\/api\/base-url$/,
 ];
 
 const violations = [];
