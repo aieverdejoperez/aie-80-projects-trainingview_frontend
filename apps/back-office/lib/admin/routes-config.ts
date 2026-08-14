@@ -176,7 +176,13 @@ export const adminRoutesConfig = {
           path: 'notifications',
           section: 'platform',
         },
-        suscripciones: { path: 'suscripciones', section: 'finance' },
+        suscripciones: {
+          path: 'suscripciones',
+          section: 'finance',
+          children: {
+            plans: { path: 'plans', section: 'finance' },
+          },
+        },
         coupons: { path: 'coupons', section: 'finance' },
         kyc: { path: 'kyc', section: 'finance' },
         tickets: { path: 'tickets', section: 'support' },

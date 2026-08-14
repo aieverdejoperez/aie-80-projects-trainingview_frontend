@@ -37,7 +37,7 @@ export function EmailTemplateHeader({
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[color:var(--color-text-strong)]">
-                Email Communication
+                Comunicación por Email
               </h1>
               <span className="inline-flex items-center gap-1 rounded-md bg-[color:var(--color-surface-muted)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[color:var(--color-text-muted)] border border-[color:var(--color-border-soft)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-primary)]" />

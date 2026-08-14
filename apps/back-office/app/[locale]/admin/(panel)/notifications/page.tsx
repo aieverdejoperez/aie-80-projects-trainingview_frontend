@@ -14,7 +14,7 @@ export default function AdminNotificationsRedirectPage() {
 
   return (
     <div className="flex h-32 items-center justify-center font-mono text-xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
-      Redirigiendo a Email Communication...
+      Redirigiendo a Comunicación por Email...
     </div>
   );
 }
