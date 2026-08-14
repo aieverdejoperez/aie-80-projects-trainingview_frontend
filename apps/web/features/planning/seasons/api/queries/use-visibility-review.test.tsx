@@ -4,23 +4,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 const { review } = vi.hoisted(() => ({
   review: {
-    review_token: 'visibility-review:plan-sample-1:public',
+    review_token: 'visibility-review:season-sample-1:public',
     target_is_public: true,
     counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-    planifications: [
+    activities: [
+      { activity_id: 'activity-1', name: 'Rodaje', state: 'public' },
+      { activity_id: 'activity-2', name: 'Series', state: 'private' },
       {
-        planification_id: 'plan-sample-1',
-        name: 'Plan principal',
-        counts: { public_count: 1, private_count: 1, unresolved_count: 1 },
-        activities: [
-          { activity_id: 'activity-1', name: 'Rodaje', state: 'public' },
-          { activity_id: 'activity-2', name: 'Series', state: 'private' },
-          {
-            activity_id: 'activity-3',
-            name: 'Incoherente',
-            state: 'unresolved',
-          },
-        ],
+        activity_id: 'activity-3',
+        name: 'Incoherente',
+        state: 'unresolved',
       },
     ],
   },
@@ -28,9 +21,7 @@ const { review } = vi.hoisted(() => ({
 
 vi.mock('../contracts/visibility-review.contract', () => ({
   reviewSeasonVisibility: vi.fn().mockResolvedValue(review),
-  reviewPlanificationVisibility: vi.fn().mockResolvedValue(review),
   resetSeasonVisibility: vi.fn().mockResolvedValue(review),
-  resetPlanificationVisibility: vi.fn().mockResolvedValue(review),
 }));
 
 import { TRAINING_VISIBILITY_KEY } from './use-planning';
@@ -50,8 +41,8 @@ describe('visibility review queries', () => {
     const { result } = renderHook(
       () =>
         useVisibilityReviewQuery({
-          target: 'planification',
-          id: 'plan-sample-1',
+          target: 'season',
+          id: 'season-sample-1',
           isPublic: true,
           enabled: true,
         }),
@@ -59,13 +50,13 @@ describe('visibility review queries', () => {
     );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.planifications[0]?.activities).toHaveLength(3);
+    expect(result.current.data?.activities).toHaveLength(3);
     expect(
       queryClient.getQueryData([
         ...TRAINING_VISIBILITY_KEY,
         'review',
-        'planification',
-        'plan-sample-1',
+        'season',
+        'season-sample-1',
         true,
       ]),
     ).toBeDefined();
@@ -79,15 +70,15 @@ describe('visibility review queries', () => {
     const { result } = renderHook(
       () =>
         useVisibilityResetMutation({
-          target: 'planification',
-          id: 'plan-sample-1',
+          target: 'season',
+          id: 'season-sample-1',
         }),
       { wrapper: wrapper(queryClient) },
     );
 
     result.current.mutate({
       is_public: true,
-      review_token: 'visibility-review:plan-sample-1:public',
+      review_token: 'visibility-review:season-sample-1:public',
       reset_descendants: true,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));

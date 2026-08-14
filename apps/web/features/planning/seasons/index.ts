@@ -22,7 +22,7 @@ export { NewSeasonModal } from './components/new-season-modal';
 export type { NewSeasonModalProps } from './components/new-season-modal';
 export { DeleteSeasonModal } from './components/delete-season-modal';
 export type { DeleteSeasonModalProps } from './components/delete-season-modal';
-export { PlanRedirect } from './components/plan-redirect';
+
 // Store de TEMPORADAS (identidad: lista del servidor + activa) — F2. Lo consumen
 // el top-nav (selector), el layout del slug y los enlaces con slug de temporada.
 export {

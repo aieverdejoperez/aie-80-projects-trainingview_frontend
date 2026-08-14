@@ -509,18 +509,10 @@ export const routesConfig = {
                 // URL: /season/<slug>/plan (antes /season/<slug>/seasons, puente abajo).
                 plan: {
                   path: 'plan',
-                  kind: 'static',
-                  analytics: 'app.planning.seasons.redirect',
-                  children: {
-                    byId: {
-                      path: '[planId]',
-                      params: ['planId'],
-                      kind: 'app-screen',
-                      slice: { feature: 'planning/seasons', screen: 'seasons' },
-                      analytics: 'app.planning.seasons.view',
-                      meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
-                    },
-                  },
+                  kind: 'app-screen',
+                  slice: { feature: 'planning/seasons', screen: 'seasons' },
+                  analytics: 'app.planning.seasons.view',
+                  meta: { figmaFrame: 'PAGE-R013.C001-seasons' },
                 },
                 // Puente legacy /season/[slug]/seasons → /season/[slug]/plan.
                 seasons: {
