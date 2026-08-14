@@ -25,6 +25,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { SportProfileBar } from './sport-profile-bar';
 
 // Formatea ISO YYYY-MM-DD → "02 May 2026"
 function formatDate(iso: string): string {
@@ -190,92 +191,100 @@ export function SessionEditorHeader() {
   const sportGlyphName = sportGlyphFor(draft.sportId);
 
   return (
-    <header
-      data-component-id="CMP-R012.C001-EDITOR-Header"
-      className="flex items-center justify-between gap-4 py-3"
-    >
-      {/* Figma 18869:28288 — chip de deporte + título, y debajo la fila de métricas
+    <header data-component-id="CMP-R012.C001-EDITOR-Header" className="flex flex-col gap-2 py-3">
+      <div className="flex items-center justify-between gap-4">
+        {/* Figma 18869:28288 — chip de deporte + título, y debajo la fila de métricas
           (fecha·hora · duración · rango de zonas · TSS). El placeholder naranja con la
           diana SVG que había aquí no existe en el diseño. */}
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white"
-            style={{ backgroundColor: sportColor }}
-          >
-            <SportGlyph name={sportGlyphName as never} size={18} className="text-white" />
-          </span>
-          <h1 className="truncate text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
-            {title}
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-          <MetaItem icon={<Clock className="h-3.5 w-3.5" aria-hidden />}>
-            {whenLabel} &middot; {draft.time}
-          </MetaItem>
-          {totalMinutes > 0 && (
-            <MetaItem icon={<Timer className="h-3.5 w-3.5" aria-hidden />}>
-              {totalMinutes} min
-            </MetaItem>
-          )}
-          {zoneRange && (
-            <MetaItem icon={<Activity className="h-3.5 w-3.5" aria-hidden />}>{zoneRange}</MetaItem>
-          )}
-          {estimatedTss > 0 && (
-            <MetaItem icon={<Gauge className="h-3.5 w-3.5" aria-hidden />}>
-              {estimatedTss} TSS
-            </MetaItem>
-          )}
-          <MetaItem
-            icon={
-              <span
-                className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                style={{
-                  background: `linear-gradient(135deg, ${avatarColor}, color-mix(in oklch, ${avatarColor} 70%, var(--color-primary)))`,
-                }}
-                aria-hidden
-              >
-                {initials}
-              </span>
-            }
-          >
-            {athleteName}
-          </MetaItem>
-          {syncError && (
-            <span className="text-xs font-medium text-[color:var(--color-danger)]">
-              {syncError}
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white"
+              style={{ backgroundColor: sportColor }}
+            >
+              <SportGlyph name={sportGlyphName as never} size={18} className="text-white" />
             </span>
-          )}
+            <h1 className="truncate text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
+              {title}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <MetaItem icon={<Clock className="h-3.5 w-3.5" aria-hidden />}>
+              {whenLabel} &middot; {draft.time}
+            </MetaItem>
+            {totalMinutes > 0 && (
+              <MetaItem icon={<Timer className="h-3.5 w-3.5" aria-hidden />}>
+                {totalMinutes} min
+              </MetaItem>
+            )}
+            {zoneRange && (
+              <MetaItem icon={<Activity className="h-3.5 w-3.5" aria-hidden />}>
+                {zoneRange}
+              </MetaItem>
+            )}
+            {estimatedTss > 0 && (
+              <MetaItem icon={<Gauge className="h-3.5 w-3.5" aria-hidden />}>
+                {estimatedTss} TSS
+              </MetaItem>
+            )}
+            <MetaItem
+              icon={
+                <span
+                  className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white"
+                  style={{
+                    background: `linear-gradient(135deg, ${avatarColor}, color-mix(in oklch, ${avatarColor} 70%, var(--color-primary)))`,
+                  }}
+                  aria-hidden
+                >
+                  {initials}
+                </span>
+              }
+            >
+              {athleteName}
+            </MetaItem>
+            {syncError && (
+              <span className="text-xs font-medium text-[color:var(--color-danger)]">
+                {syncError}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Acciones */}
+        <div className="flex items-center gap-2">
+          <ActionIcon
+            label={
+              !canSync ? 'Sin sesión guardada' : draft.dirty ? 'Guardar cambios' : 'Sincronizado'
+            }
+            onClick={onSync}
+            highlight={canSync && (draft.dirty || Boolean(syncError))}
+            spinning={syncing}
+            disabled={!canSync}
+          >
+            {syncing ? (
+              <Loader2 className="h-4 w-4" aria-hidden />
+            ) : syncError || draft.dirty ? (
+              <CloudOff className="h-4 w-4" aria-hidden />
+            ) : (
+              <Cloud className="h-4 w-4" aria-hidden />
+            )}
+          </ActionIcon>
+          <ActionIcon label="Compartir con coach">
+            <Share2 className="h-4 w-4" aria-hidden />
+          </ActionIcon>
+          <ActionIcon label="Opciones">
+            <SettingsIcon className="h-4 w-4" aria-hidden />
+          </ActionIcon>
         </div>
       </div>
 
-      {/* Acciones */}
-      <div className="flex items-center gap-2">
-        <ActionIcon
-          label={
-            !canSync ? 'Sin sesión guardada' : draft.dirty ? 'Guardar cambios' : 'Sincronizado'
-          }
-          onClick={onSync}
-          highlight={canSync && (draft.dirty || Boolean(syncError))}
-          spinning={syncing}
-          disabled={!canSync}
-        >
-          {syncing ? (
-            <Loader2 className="h-4 w-4" aria-hidden />
-          ) : syncError || draft.dirty ? (
-            <CloudOff className="h-4 w-4" aria-hidden />
-          ) : (
-            <Cloud className="h-4 w-4" aria-hidden />
-          )}
-        </ActionIcon>
-        <ActionIcon label="Compartir con coach">
-          <Share2 className="h-4 w-4" aria-hidden />
-        </ActionIcon>
-        <ActionIcon label="Opciones">
-          <SettingsIcon className="h-4 w-4" aria-hidden />
-        </ActionIcon>
-      </div>
+      {/* Fila 2 — perfil deportivo (sport · specialidad · zonas · material). Existía como
+          componente probado (`sport-profile-bar.tsx`) pero nunca se montaba en ninguna
+          pantalla: sin esto no había NINGUNA vía de UI para poner `draft.sportId` en algo
+          distinto de 'swimming' (el valor fijo de `emptyDraft()`), así que el catálogo de
+          campos por deporte del editor de pasos nunca se podía activar de verdad. */}
+      <SportProfileBar variant="embedded" />
     </header>
   );
 }
