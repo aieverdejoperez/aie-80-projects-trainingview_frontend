@@ -8,11 +8,12 @@
 // se respeta la temporada del enlace original).
 
 import { AutoSkeleton } from '@/shared/ui';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect } from 'react';
 
 export function SeasonsToPlanRedirect() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
 
   useEffect(() => {

@@ -22,11 +22,11 @@ import { useSubject } from '@/lib/coaching/use-subject';
 import { ROUTES } from '@/lib/routes/gen';
 import { useAthleteProfileQuery } from '@/shared/athlete-profile';
 import { AutoSkeleton, Text } from '@/shared/ui';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 
 export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const seasonList = useSeasonListQuery();
   const seasonId = useMemo(
     () =>

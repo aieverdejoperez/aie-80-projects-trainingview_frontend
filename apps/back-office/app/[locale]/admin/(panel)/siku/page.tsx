@@ -5,6 +5,7 @@ import { SikuAutolearningTab } from "@/components/admin/siku/siku-autolearning-t
 import { SikuConversationsTab } from "@/components/admin/siku/siku-conversations-tab";
 import { SikuMemoryTab } from "@/components/admin/siku/siku-memory-tab";
 import { SikuOverviewTab } from "@/components/admin/siku/siku-overview-tab";
+import { SikuProfilesTab } from "@/components/admin/siku/siku-profiles-tab";
 import { useRequirePermission } from "@/lib/admin/use-require-permission";
 import { cn } from "@shared/utils/cn";
 import { useState } from "react";
@@ -22,13 +23,15 @@ import { useState } from "react";
 //   Conversaciones → turnos de siku_turns con detalle (raw_request gateado, siku.read)
 //   Autolearning   → feedback semanal + pattern cache con retiro (siku.write)
 //   Memoria        → memoria por atleta F4 + borrado RGPD (siku.write, CRITICAL)
+//   Perfiles       → configuración de chat types para unificar la llamada de Siku (siku.write)
 
 type SikuTab =
 	| "overview"
 	| "conversations"
 	| "autolearning"
 	| "memory"
-	| "agent";
+	| "agent"
+	| "profiles";
 
 const TABS: Array<{ id: SikuTab; label: string }> = [
 	{ id: "overview", label: "Resumen" },
@@ -36,6 +39,7 @@ const TABS: Array<{ id: SikuTab; label: string }> = [
 	{ id: "autolearning", label: "Autolearning" },
 	{ id: "memory", label: "Memoria" },
 	{ id: "agent", label: "Agente" },
+	{ id: "profiles", label: "Perfiles" },
 ];
 
 export default function AdminSikuPage() {
@@ -80,6 +84,7 @@ export default function AdminSikuPage() {
 			{tab === "autolearning" && <SikuAutolearningTab />}
 			{tab === "memory" && <SikuMemoryTab />}
 			{tab === "agent" && <SikuAgentTab />}
+			{tab === "profiles" && <SikuProfilesTab />}
 		</div>
 	);
 }

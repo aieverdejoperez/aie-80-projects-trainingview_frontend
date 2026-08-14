@@ -36,7 +36,9 @@ export function useLocalizedRouter() {
     const loc = (path: string) =>
       path.startsWith('/') && !path.startsWith('//') ? localizedHref(path, locale) : path;
     return {
-      ...router,
+      back: router.back,
+      forward: router.forward,
+      refresh: router.refresh,
       push: (href: string, options?: Parameters<typeof router.push>[1]) =>
         router.push(loc(href), options),
       replace: (href: string, options?: Parameters<typeof router.replace>[1]) =>

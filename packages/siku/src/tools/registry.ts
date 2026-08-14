@@ -433,8 +433,21 @@ const TOOLS_BY_SURFACE: Record<SikuSurface, SikuToolDefinition[]> = {
 	daily_recommender: [],
 };
 
-export function getToolsForSurface(surface: SikuSurface): SikuToolDefinition[] {
-	return TOOLS_BY_SURFACE[surface];
+export function getToolsForSurface(surface: SikuSurface, enabledSkills?: string[]): SikuToolDefinition[] {
+	const defaultTools: SikuToolDefinition[] = TOOLS_BY_SURFACE[surface] ?? [];
+	if (!enabledSkills) return defaultTools;
+	// Si hay skills configuradas (BD), buscamos en TODOS los tools disponibles
+	// para permitir cualquier skill en cualquier chat.
+	const allTools = [
+		...SESSION_GENERATOR_TOOLS,
+		...PLAN_MUTATOR_TOOLS,
+		...MONITORING_TOOLS,
+		...PLATFORM_TOOLS,
+		...NAVIGATION_TOOLS,
+	];
+	// Evitamos duplicados al juntar
+	const uniqueTools = Array.from(new Map(allTools.map((t) => [t.name, t])).values());
+	return uniqueTools.filter((t) => enabledSkills.includes(t.name));
 }
 
 /** Anthropic SDK expects `input_schema`, not `inputSchema` — this adapts our internal shape at the call boundary. */

@@ -2,7 +2,8 @@
 
 import { ROUTES } from '@/lib/routes/gen';
 import { AutoSkeleton } from '@/shared/ui';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef } from 'react';
 import { useActivePlanQuery } from '../api/queries';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
@@ -10,7 +11,7 @@ import { useActiveSeason, useOwnedSeasons, useSeasonsHydrated } from '../season-
 import { SeasonEmptyState } from './season-empty-state';
 
 export function PlanRedirect() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const activeSeason = useActiveSeason();
   const hydrated = useSeasonsHydrated();

@@ -12,12 +12,8 @@ import { SessionBlockSchema } from "./session.schema";
 // [S2] 'daily_recommender' es superficie de pleno derecho (SIKU_SPEC.md §1) pero NO
 // entra por POST /stream (su endpoint es GET /api/siku/daily y no recibe SikuContext
 // del cliente) — el route de /stream restringe con su propio enum de 3 superficies.
-export const SikuSurfaceSchema = z.enum([
-	"session_generator",
-	"plan_mutator",
-	"monitoring_reader",
-	"daily_recommender",
-]);
+// Ahora soporta perfiles de chat dinámicos desde la BD.
+export const SikuSurfaceSchema = z.string().min(1).max(100);
 export type SikuSurface = z.infer<typeof SikuSurfaceSchema>;
 
 export const SportSlugSchema = z.enum([

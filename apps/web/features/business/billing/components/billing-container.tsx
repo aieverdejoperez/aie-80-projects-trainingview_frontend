@@ -6,7 +6,8 @@
 // toca el DOM para descargar: eso también es wiring y vive aquí.
 
 import { useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useState } from 'react';
 
 import { useBusinessClientsQuery } from '../../clients/api/queries';
@@ -35,7 +36,7 @@ const CLIENT_PARAM = 'client';
 export function BillingContainer() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
 
   const clientId = searchParams.get(CLIENT_PARAM);

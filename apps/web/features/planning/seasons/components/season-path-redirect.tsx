@@ -1,14 +1,15 @@
 'use client';
 
 import { AutoSkeleton } from '@/shared/ui';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useRef } from 'react';
 import { buildSeasonSlug, withSeasonSlug } from '../lib/season-slug';
 import { useActiveSeason, useOwnedSeasons, useSeasonsHydrated } from '../season-store';
 import { SeasonEmptyState } from './season-empty-state';
 
 export function SeasonPathRedirect({ to }: { to: string }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const activeSeason = useActiveSeason();
   const hydrated = useSeasonsHydrated();

@@ -21,7 +21,8 @@ import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { cn } from '@/shared/utils/cn';
 import type { SikuContext, SikuMessage } from '@tv/siku';
 import { ArrowUp, Loader2, X } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // El motor usa SportCode (calendar-types) y el store de temporadas usa Sport (contrato
@@ -119,7 +120,7 @@ export function SikuPlanChat() {
   const [input, setInput] = useState('');
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
 
   // turnId vigente para el feedback capture (puenteado por ref: el hook se crea después).
@@ -128,7 +129,7 @@ export function SikuPlanChat() {
   const reportFeedback = useCallback((kind: 'accepted' | 'rejected') => {
     const turnId = getTurnIdRef.current();
     if (!turnId) return;
-    sendSikuFeedback({ turn_id: turnId, surface: 'plan_mutator', kind });
+    sendSikuFeedback({ turn_id: turnId, surface: 'planificacion', kind });
   }, []);
 
   const requestConfirmation = useCallback((summary: PlanChangeSummary) => {
@@ -146,7 +147,7 @@ export function SikuPlanChat() {
     const userId = (token && getAccessTokenUserId(token)) || 'unknown';
     const { active, selectedMicroId } = usePlanningCreatorStore.getState();
     return {
-      surface: 'plan_mutator',
+      surface: 'planificacion',
       userId,
       sport: 'running',
       currentRoute: pathname ?? '',
@@ -196,7 +197,7 @@ export function SikuPlanChat() {
   );
 
   const sikuStream = useSikuStream({
-    surface: 'plan_mutator',
+    surface: 'planificacion',
     buildContext,
     onFrontendTool,
   });

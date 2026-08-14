@@ -1,7 +1,7 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useState } from 'react';
 
 export type UserRoleContext = 'athlete' | 'coach' | 'org_admin';
@@ -37,7 +37,7 @@ const ROLE_OPTIONS: RoleContextOption[] = [
 const ACTIVE_ROLE_KEY = 'tv_active_role_context';
 
 export function ContextSwitcher() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const [activeRole, setActiveRole] = useState<UserRoleContext>('athlete');
   const [isOpen, setIsOpen] = useState(false);
 

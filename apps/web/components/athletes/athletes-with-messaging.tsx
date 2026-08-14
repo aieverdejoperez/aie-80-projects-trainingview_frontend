@@ -21,7 +21,7 @@
 import { AthleteGroupDetailContainer, AthletesContainer } from '@/features/athletes';
 import { useOpenThreadMutation } from '@/features/messaging';
 import { ROUTES } from '@/lib/routes/gen';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback } from 'react';
 
 /**
@@ -30,7 +30,7 @@ import { useCallback } from 'react';
  * que dentro de un mes uno navegue con `push` y el otro con `replace`.
  */
 function useMessageAthlete() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
 
   const openThread = useOpenThreadMutation({
     onSuccess: ({ thread }) => {
@@ -67,7 +67,7 @@ function useMessageAthlete() {
  * atleta que hay tres filas más abajo.
  */
 function useMessageGroup() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
 
   const openThread = useOpenThreadMutation({
     onSuccess: ({ thread }) => {

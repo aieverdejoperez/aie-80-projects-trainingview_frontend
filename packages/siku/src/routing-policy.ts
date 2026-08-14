@@ -76,5 +76,5 @@ export function decideInitialTier(
 	messageCount: number,
 ): Tier {
 	const policy = POLICY[surface];
-	return messageCount <= 1 ? policy.firstTurn : policy.followUp;
+	return messageCount <= 1 ? (policy?.firstTurn ?? "T1") : (policy?.followUp ?? "T1");
 }

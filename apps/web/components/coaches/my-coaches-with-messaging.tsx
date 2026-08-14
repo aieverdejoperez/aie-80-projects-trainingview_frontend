@@ -23,11 +23,11 @@
 import { useOpenThreadMutation } from '@/features/messaging';
 import { MyCoachesContainer } from '@/features/planning/my-coaches';
 import { ROUTES } from '@/lib/routes/gen';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback } from 'react';
 
 export function MyCoachesWithMessaging() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
 
   const openThread = useOpenThreadMutation({
     onSuccess: ({ thread }) => {

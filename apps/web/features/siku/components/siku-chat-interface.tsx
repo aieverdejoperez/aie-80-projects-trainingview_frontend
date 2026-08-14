@@ -5,7 +5,7 @@ import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { Text } from '@/shared/ui/primitives/text';
 import type { SikuContext as SikuEngineContext, SikuMessage, SikuSurface } from '@tv/siku';
 import { Send } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import type React from 'react';
 import { useState } from 'react';
 import { useSikuConversationMessagesQuery } from '../api/queries/use-siku-conversations';
@@ -47,20 +47,14 @@ const renderContent = (content: SikuMessage['content']) => {
 };
 
 export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const [input, setInput] = useState('');
   const { activeConversationId, setActiveConversationId } = useSikuStore();
 
-  // El store guarda la superficie como texto libre («coach_assistant», «global_assistant»…)
-  // pero el backend solo acepta las surfaces de pleno derecho que tienen tools registrados.
-  // Las surfaces del widget global se mapean a session_generator (la más genérica con
-  // tools de generación, que es el use case principal del asistente global).
-  const resolvedSurface: SikuSurface =
-    context.surface === 'session_generator' ||
-    context.surface === 'plan_mutator' ||
-    context.surface === 'monitoring_reader'
-      ? (context.surface as SikuSurface)
-      : 'session_generator';
+  // El store guarda la superficie como texto libre («coach_assistant», «global_assistant»…).
+  // A partir de ahora, el backend acepta perfiles de chat dinámicos, por lo que enviamos
+  // la superficie tal cual para que resuelva su System Prompt y Skills desde BD.
+  const resolvedSurface: SikuSurface = context.surface as SikuSurface;
 
   const { data: initialMessagesData, isLoading: isLoadingMessages } =
     useSikuConversationMessagesQuery(activeConversationId);

@@ -17,7 +17,8 @@ import { BrandLogo } from '@/shared/ui';
 import type { IRDiff, SessionBlock, SikuContext } from '@tv/siku';
 import { diffBlocks } from '@tv/siku/tools';
 import { ArrowUp, Loader2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 function nowHHmm(): string {
@@ -148,7 +149,7 @@ export function SikuChatPanel() {
   const [input, setInput] = useState('');
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
 
   // ── Feedback capture F1 (SIKU_LEARNING_SPEC.md §2.1) ──────────────────────
@@ -168,7 +169,7 @@ export function SikuChatPanel() {
   const reportFeedback = useCallback((kind: 'accepted' | 'rejected') => {
     const turnId = getTurnIdRef.current();
     if (!turnId) return;
-    sendSikuFeedback({ turn_id: turnId, surface: 'session_generator', kind });
+    sendSikuFeedback({ turn_id: turnId, surface: 'sesiones', kind });
     if (kind === 'accepted') {
       // Blocks POST-apply desde el store (el apply ya ocurrió en el tool-bridge):
       // la base contra la que se detectan ediciones manuales antes de guardar.
@@ -197,7 +198,7 @@ export function SikuChatPanel() {
     // sobre `draft.blocks` del render mandaría el estado pre-apply (stale).
     const { sportId, blocks } = useSessionEditorStore.getState().draft;
     return {
-      surface: 'session_generator',
+      surface: 'sesiones',
       userId,
       sport: sportId,
       currentRoute: pathname ?? '',
@@ -226,7 +227,7 @@ export function SikuChatPanel() {
   );
 
   const sikuStream = useSikuStream({
-    surface: 'session_generator',
+    surface: 'sesiones',
     buildContext,
     onFrontendTool,
   });
@@ -248,7 +249,7 @@ export function SikuChatPanel() {
     if (editDiff.length === 0) return;
     sendSikuFeedback({
       turn_id: turnId,
-      surface: 'session_generator',
+      surface: 'sesiones',
       kind: 'accepted_with_edits',
       edit_diff: editDiff.slice(0, 200),
     });
@@ -397,7 +398,7 @@ export function SikuChatPanel() {
                         setMsgRatings((prev) => ({ ...prev, [m.id]: value }));
                         sendSikuFeedback({
                           turn_id: msgTurnIds[m.id] as string,
-                          surface: 'session_generator',
+                          surface: 'sesiones',
                           kind: 'rating',
                           rating: value,
                         });

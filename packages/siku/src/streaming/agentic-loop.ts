@@ -98,6 +98,8 @@ export interface RunSikuLoopOptions {
 	 * esos tools NO se registran en la surface — el modelo ni los ve.
 	 */
 	appApi?: AppApiToolContext;
+	/** Si se proporciona, restringe (o amplía) los tools de la surface base. */
+	enabledSkills?: string[];
 	/**
 	 * [§9 ingesta] Contexto de lectura de datos PROPIOS de SIKU (hoy: athlete.get_load,
 	 * la carga real del Postgres de SIKU). Canal SEPARADO de `appApi` a propósito: aquel
@@ -447,7 +449,7 @@ async function runSikuLoopRounds(
 	// con `appApi` (SIKU_APPAPI_BASE_URL), y athlete.get_load con `sikuData` (BD propia).
 	// Sin cada contexto, sus tools ni aparecen en el array que ve el modelo.
 	const toolDefs = [
-		...getToolsForSurface(context.surface),
+		...getToolsForSurface(context.surface, options.enabledSkills),
 		...(options.appApi ? ATHLETE_DATA_TOOLS : []),
 		// athlete.get_load (S1) se inyecta lazy con sikuData; monitoring_reader (S4) NO lo
 		// recibe por aquí — expone su propio monitoring.get_load_metrics en TOOLS_BY_SURFACE

@@ -25,7 +25,8 @@ import { type Subject, readSubject, subjectHref } from '@/lib/coaching/subject';
 import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { ROSTER_RAIL_DICTIONARIES } from '@/lib/i18n/dictionaries/roster-rail';
 import { useDict } from '@/lib/i18n/provider';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useMemo, useState } from 'react';
 import { RosterRail } from './roster-rail';
 import type { RailAthlete, RailGroup, RailTab } from './roster-rail-props';
@@ -43,7 +44,7 @@ export function RosterRailContainer() {
 }
 
 function RosterRailData() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useDict(ROSTER_RAIL_DICTIONARIES);

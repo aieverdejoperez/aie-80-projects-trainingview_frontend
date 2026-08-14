@@ -23,7 +23,8 @@ import {
   Share2,
   Undo,
 } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlanningCreatorSchema } from '../api/contracts/planning-creator.contract';
 import {
@@ -103,7 +104,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   const createTemplate = useCreatePlanningTemplateMutation();
 
   const activeSeason = useActiveSeason(userId);
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const params = useParams();
   const seasonSlug = typeof params.seasonSlug === 'string' ? params.seasonSlug : '';
   const urlPlanId = typeof params.planId === 'string' ? params.planId : '';
