@@ -114,6 +114,34 @@ describe('editor de sesión · añadir/borrar/mover/duplicar nodos', () => {
   });
 
   /**
+   * El nieto (la Nota que cuelga de un paso nuevo) llega con un `level` de relleno del
+   * formulario: no puede ser el real, porque depende de dónde acabe colgado el paso. Un
+   * `cloneNode` que PRESERVA el `level` de entrada lo dejaría mal (ej. level 1 en vez de
+   * 4). Control: el nieto tiene que salir en `padre.level + 1`, no en el que traía.
+   */
+  it('calcula el level del subárbol entero, no solo el de la raíz insertada', () => {
+    const store = useSessionEditorStore.getState();
+    const bloque = store.draft.blocks.find((b) => b.id === 'b-warmup');
+    const ronda = bloque?.nodes?.[0]?.children?.[0]; // 'wu-1-r', level 2
+    expect(ronda?.level).toBe(2);
+
+    store.addNode(bloque?.id ?? '', ronda?.id ?? '', {
+      kind: 'exercise',
+      volume: '25m',
+      // level de relleno deliberadamente incorrecto, para probar que el store lo ignora.
+      children: [{ id: 'placeholder', level: 1, kind: 'info', prefix: 'Nota', text: 'control' }],
+    });
+
+    const hijoNuevo = useSessionEditorStore
+      .getState()
+      .draft.blocks.find((b) => b.id === 'b-warmup')
+      ?.nodes?.[0]?.children?.[0]?.children?.at(-1);
+    expect(hijoNuevo?.level).toBe(3);
+    expect(hijoNuevo?.children?.[0]?.level).toBe(4);
+    expect(hijoNuevo?.children?.[0]?.id).not.toBe('placeholder');
+  });
+
+  /**
    * `wu-1` (nivel 1) → `wu-1-r` (nivel 2, "ronda" con 3 hijos) es la anidación real de
    * `INITIAL_BLOCKS`. Añadir un hijo a `wu-1-r` tiene que colgar de ÉL, no de la raíz del
    * bloque, y su `level` tiene que salir calculado (3), no copiado del padre (2).

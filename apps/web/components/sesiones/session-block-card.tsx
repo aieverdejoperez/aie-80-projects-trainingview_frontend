@@ -16,7 +16,12 @@ import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
-import { BlockHeaderRow, NodeWorkSet, SessionBlockTree } from './session-block-tree';
+import {
+  AddStepControl,
+  BlockHeaderRow,
+  NodeWorkSet,
+  SessionBlockTree,
+} from './session-block-tree';
 import { StructureSummary, splitVariantChildren, summaryText } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
@@ -53,7 +58,8 @@ export function SessionBlockCard({ block, index, total }: Props) {
   // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
   // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
   // nadie le pasaba nada: por eso toda la estructura salía lima.
-  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
+  const sportId = useSessionEditorStore((s) => s.draft.sportId);
+  const sportColor = defaultSportColor(sportId);
 
   /**
    * El primer nodo top-level se promueve a la cabecera con sus chips editables; su ESTRUCTURA
@@ -318,15 +324,32 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 {tieneVariaciones && headerNode && (
                   <NodeWorkSet blockId={block.id} node={headerNode} withOwnLine={false} />
                 )}
-                {railNodes.length > 0 && (
+                {railNodes.length > 0 ? (
                   <SessionBlockTree
                     blockId={block.id}
                     nodes={railNodes}
                     sportColor={sportColor}
+                    sportId={sportId}
                     depthOffset={1}
                   />
+                ) : (
+                  // Solo variaciones, sin más estructura: `SessionBlockTree` no llega a
+                  // pintarse (y con él, su "+ Añadir paso" de cierre), así que hace falta
+                  // el mismo control aquí para poder seguir añadiendo pasos al bloque.
+                  <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} />
                 )}
               </div>
+            </div>
+          )}
+
+          {/*
+            Bloque sin ninguna estructura todavía — el hueco real que arregla esta tanda.
+            `addBlock` (composer "Añadir bloque") deja `nodes: []`, y hasta ahora no había
+            ninguna forma humana de rellenarlo: solo el chat SIKU podía poblar `nodes`.
+          */}
+          {railNodes.length === 0 && !tieneVariaciones && (
+            <div className="p-1.5">
+              <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} />
             </div>
           )}
 

@@ -15,7 +15,12 @@ import type {
   SessionDraft,
   V6ExerciseNode,
 } from './session-editor-types';
-import { computeTotalMeters } from './session-volume';
+import {
+  type VolumeFamily,
+  computeTotalAmount,
+  computeTotalMeters,
+  unitFamilyOf,
+} from './session-volume';
 
 interface SessionEditorState {
   draft: SessionDraft;
@@ -279,14 +284,24 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
 
   addNode: (blockId, parentNodeId, node) =>
     set((s) => {
-      const build = (level: V6ExerciseNode['level']): V6ExerciseNode => ({
-        ...node,
+      // Asigna id y `level` a TODO el subárbol que llega (no solo a la raíz que se
+      // inserta): el `id`/`level` que traiga `node.children` es un placeholder del
+      // formulario (p. ej. el hijo `info/Nota` de un paso nuevo), nunca el real — el real
+      // depende de dónde acabe colgado. `cloneNode` no vale aquí porque PRESERVA el
+      // `level` de entrada (correcto al duplicar un árbol ya consistente, no al insertar
+      // uno nuevo con niveles todavía sin calcular).
+      const materialize = (
+        n: Omit<V6ExerciseNode, 'id' | 'level'>,
+        level: V6ExerciseNode['level'],
+      ): V6ExerciseNode => ({
+        ...n,
         id: nextId('n'),
         level,
-        material: node.material ? [...node.material] : undefined,
-        rest: node.rest ? { ...node.rest } : undefined,
-        children: node.children ? node.children.map(cloneNode) : undefined,
+        material: n.material ? [...n.material] : undefined,
+        rest: n.rest ? { ...n.rest } : undefined,
+        children: n.children?.map((c) => materialize(c, clampLevel(level + 1))),
       });
+      const build = (level: V6ExerciseNode['level']): V6ExerciseNode => materialize(node, level);
 
       // Inserta en la raíz del bloque.
       if (parentNodeId === null) {
@@ -463,13 +478,31 @@ const TSS_PER_MIN_BY_ZONE: Record<string, number> = {
   Z5: 2.1,
 };
 
+/** Rótulo de "cuánto trabajo hay" según la familia de unidad del deporte de la sesión. */
+const VOLUME_LABEL_BY_FAMILY: Record<VolumeFamily, string> = {
+  distance: 'Distancia',
+  time: 'Duración total',
+  reps: 'Volumen',
+};
+
 export function selectTotals(draft: SessionDraft): {
   distanceM: number;
   durationMin: number;
   blocksCount: number;
   tss: number;
+  /**
+   * Total de `volume` en la unidad base del deporte de la sesión (metros para
+   * natación/running/ciclismo, minutos para movilidad, repeticiones para fuerza).
+   * `distanceM` se queda tal cual para quien ya lo consume asumiendo natación; esto es
+   * lo mismo generalizado — ver `unitFamilyOf`/`computeTotalAmount` en `session-volume.ts`.
+   */
+  volumeAmount: number;
+  volumeFamily: VolumeFamily;
+  volumeLabel: string;
 } {
+  const family = unitFamilyOf(draft.sportId);
   let distanceM = 0;
+  let volumeAmount = 0;
   let durationMin = 0;
   let tss = 0;
   for (const b of draft.blocks) {
@@ -480,6 +513,11 @@ export function selectTotals(draft: SessionDraft): {
     distanceM += b.nodes?.length
       ? b.nodes.reduce((acc, node) => acc + computeTotalMeters(node), 0)
       : (b.distance_m ?? 0);
+    volumeAmount += b.nodes?.length
+      ? b.nodes.reduce((acc, node) => acc + computeTotalAmount(node, family), 0)
+      : family === 'distance'
+        ? (b.distance_m ?? 0)
+        : 0;
     const dur = b.duration_min ?? 0;
     durationMin += dur;
     if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);
@@ -489,5 +527,8 @@ export function selectTotals(draft: SessionDraft): {
     durationMin,
     blocksCount: draft.blocks.length,
     tss: Math.round(tss),
+    volumeAmount,
+    volumeFamily: family,
+    volumeLabel: VOLUME_LABEL_BY_FAMILY[family],
   };
 }
