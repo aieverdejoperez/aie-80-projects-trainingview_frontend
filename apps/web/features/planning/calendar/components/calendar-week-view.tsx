@@ -28,10 +28,13 @@ export function CalendarWeekView(props: CalendarViewProps) {
     onOpenSession,
     onMoveEvent,
     onResizeEvent,
+    sikuSlot,
+    librarySlot,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
-  const [showSidebar, setShowSidebar] = useState(true);
+  const [sidebarTab, setSidebarTab] = useState<'resumen' | 'siku' | 'biblioteca'>('resumen');
+  const showSidebar = true;
   const [hourHeight, setHourHeight] = useState<number>(34); // Default 34px = 24h fit on screen (816px)
 
   // Encontrar la semana actual basada en el día seleccionado, o el día de hoy, o mostrar la primera
@@ -146,22 +149,6 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 <Plus size={14} strokeWidth={1.75} />
               </button>
             </div>
-
-            {/* Ocultar / Mostrar Resumen */}
-            <button
-              type="button"
-              onClick={() => setShowSidebar(!showSidebar)}
-              // `whitespace-nowrap`: a 390 px «Ocultar Resumen» se partía en dos líneas
-              // DENTRO de su propio botón y lo dejaba el doble de alto que sus vecinos.
-              className="text-xs font-bold whitespace-nowrap text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xs transition-colors"
-            >
-              <Icon
-                name={showSidebar ? 'panel-right-close' : 'panel-right-open'}
-                size={14}
-                className="text-[color:var(--color-text-faint)]"
-              />
-              {showSidebar ? 'Ocultar Resumen' : 'Mostrar Resumen'}
-            </button>
           </div>
         }
       />
@@ -246,8 +233,57 @@ export function CalendarWeekView(props: CalendarViewProps) {
                 «Resumen semana» repartía 788 px entre dos cajas de 390 para enseñar «0m» y
                 «0 km». Un resumen no gana nada estirándose. Apilados de dos en dos miden lo
                 que medirían en el carril y además ocupan la mitad de alto. */}
-              {showSidebar && (
-                <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <div
+                className={cn(
+                  'flex-col gap-4 w-full sticky top-6 self-start',
+                  showSidebar ? 'flex' : 'hidden',
+                )}
+                style={{ height: 'calc(100vh - 3rem)' }}
+              >
+                {/* TABS del Sidebar */}
+                <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarTab('resumen')}
+                    className={cn(
+                      'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                      sidebarTab === 'resumen'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    Resumen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarTab('siku')}
+                    className={cn(
+                      'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                      sidebarTab === 'siku'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    SIKU
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarTab('biblioteca')}
+                    className={cn(
+                      'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                      sidebarTab === 'biblioteca'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    Biblioteca
+                  </button>
+                </div>
+
+                {/* CONTENIDO del Sidebar */}
+                <div className="flex flex-col gap-4 w-full h-full overflow-y-auto pb-6">
+                  {sidebarTab === 'resumen' && (
+                    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
                   {/* Resumen semana */}
                   <Card
                     padding="lg"
@@ -395,8 +431,20 @@ export function CalendarWeekView(props: CalendarViewProps) {
                   </Card>
                 </div>
               )}
+                {sidebarTab === 'siku' && (
+                  <div className="flex flex-col h-full bg-[color:var(--color-surface)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)]">
+                    {sikuSlot}
+                  </div>
+                )}
+                {sidebarTab === 'biblioteca' && (
+                  <div className="flex flex-col h-full bg-[color:var(--color-surface)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)]">
+                    {librarySlot}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+        </div>
         )}
       </div>
     </div>
