@@ -115,8 +115,14 @@ const PLOT_LEFT_PX = 80;
 function VolumeTimeChart() {
   const planning = usePlanningStore((s) => s.active);
 
-  const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
-  const seasonEnd = useMemo(() => parseISO(planning.end_date), [planning.end_date]);
+  const seasonStart = useMemo(
+    () => parseISO(planning.start_date ?? new Date().toISOString()),
+    [planning.start_date],
+  );
+  const seasonEnd = useMemo(
+    () => parseISO(planning.end_date ?? new Date().toISOString()),
+    [planning.end_date],
+  );
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart));
 
   // Volumen total de cada micro (suma de duration_min de todas sus sesiones)

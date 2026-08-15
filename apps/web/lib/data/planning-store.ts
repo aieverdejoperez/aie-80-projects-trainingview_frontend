@@ -169,7 +169,7 @@ function durationDays(startISO: string, endISO: string): number {
  * año natural" aunque solo se planifiquen unos meses.
  */
 function rebuild(planning: Planning): Planning {
-  const seasonStart = parseISO(planning.start_date);
+  const seasonStart = parseISO(planning.start_date ?? isoDate(new Date()));
   let seasonCursor = seasonStart;
 
   const macros: Macrocycle[] = planning.macrocycles.map((macro) => {
@@ -227,7 +227,7 @@ function rebuild(planning: Planning): Planning {
   });
 
   // Season end: solo se expande sobre lo declarado, nunca contrae
-  const declaredSeasonEnd = parseISO(planning.end_date);
+  const declaredSeasonEnd = parseISO(planning.end_date ?? isoDate(new Date()));
   const childrenSeasonEnd =
     macros.length > 0 ? parseISO(macros[macros.length - 1]?.end_date!) : declaredSeasonEnd;
   const seasonEnd = isAfter(childrenSeasonEnd, declaredSeasonEnd)
@@ -335,8 +335,10 @@ export const usePlanningStore = create<PlanningState>()(
           };
           // Inyectamos duración real vía un meta para que rebuild la respete.
           // Placeholder simple: usar un rango temporal cualquiera con duración 84d.
-          newMacro.start_date = s.active.end_date;
-          newMacro.end_date = isoDate(addDays(parseISO(s.active.end_date), 83));
+          newMacro.start_date = s.active.end_date ?? isoDate(new Date());
+          newMacro.end_date = isoDate(
+            addDays(parseISO(s.active.end_date ?? isoDate(new Date())), 83),
+          );
           return {
             active: rebuild({
               ...s.active,

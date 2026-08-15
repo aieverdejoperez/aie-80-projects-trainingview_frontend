@@ -71,7 +71,7 @@ export function SeasonRoadmap() {
   //   · con macros → snap al min(start) / max(end) de los bloques (auto-fit)
   // Mantener la lógica local evita tener que mutar el store al añadir/quitar bloques.
   const { seasonStart, seasonEnd } = useMemo(() => {
-    const planningStart = parseISO(planning.start_date);
+    const planningStart = parseISO(planning.start_date ?? new Date().toISOString());
     if (planning.macrocycles.length === 0) {
       return {
         seasonStart: planningStart,
