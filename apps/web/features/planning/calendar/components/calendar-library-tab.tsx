@@ -1,7 +1,7 @@
 'use client';
 
-import { LIBRARY_SPORTS } from '@/features/planning/api/mocks/weekly-planner-fixtures';
 import { useLibrarySessionsQuery } from '@/features/planning/library/api/queries/use-library';
+import { LIBRARY_SPORTS } from '@/features/planning/sessions/api/mocks/weekly-planner-fixtures';
 import type { WeeklyPlannerLibraryItemVM } from '@/features/planning/sessions/components/weekly-planner-view-props';
 import { LibraryPanel } from '@/features/planning/sessions/components/weekly-planner/library-panel';
 import {
@@ -14,7 +14,11 @@ import { useMemo, useState } from 'react';
 export function CalendarLibraryTab({
   onCreateSession,
 }: {
-  onCreateSession?: (item: WeeklyPlannerLibraryItemVM) => void;
+  onCreateSession?: (
+    item?: WeeklyPlannerLibraryItemVM,
+    dayIndex?: number,
+    dateISO?: string,
+  ) => void;
 }) {
   const librarySessionsQuery = useLibrarySessionsQuery();
   const sportsQuery = useSportsQuery();

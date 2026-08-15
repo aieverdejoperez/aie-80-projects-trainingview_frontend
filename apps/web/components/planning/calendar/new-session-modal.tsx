@@ -589,7 +589,7 @@ export function NewSessionModal({
                 <Dialog.Description className="mt-0.5 text-xs font-normal text-[#707582]">
                   {step === 'browse'
                     ? formatHeaderDate(date)
-                    : `${disciplineName} · Ajusta los detalles.`}
+                    : `${selectedDiscipline?.name ?? getActivityMeta(type).label} · Ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -821,7 +821,7 @@ function BrowseStep({
                     setSelectedSportId(sport.id);
                     const sportDisciplines = disciplines.filter((d) => d.sportId === sport.id);
                     if (sportDisciplines.length > 0) {
-                      onSelectDiscipline(sportDisciplines[0].id);
+                      onSelectDiscipline(sportDisciplines[0]?.id ?? sport.id);
                     } else {
                       onSelectDiscipline(sport.id);
                     }

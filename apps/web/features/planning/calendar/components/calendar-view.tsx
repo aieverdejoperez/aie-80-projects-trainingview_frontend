@@ -51,6 +51,8 @@ export function CalendarView(props: CalendarViewProps) {
     onChangeActivityVisibility,
     onCloseDayDetail,
     sikuSlot,
+    librarySlot,
+    onCreateFromTemplate,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;

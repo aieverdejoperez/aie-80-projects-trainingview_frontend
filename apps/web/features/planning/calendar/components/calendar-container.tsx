@@ -798,18 +798,18 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onOpenSession,
     onExpandDay,
     onCreate,
-    onCreateFromTemplate: (templateId, dateISO) => {
+    onCreateFromTemplate: (templateId: string, dateISO: string) => {
       const libraryItems = libraryQuery.data?.items ?? [];
       const item = libraryItems.find((i) => i.id === templateId);
       if (!item) return;
 
       const disciplines = disciplinesQuery.data ?? [];
-      const match = disciplines.find((d) => d.mapsTo === item.sport) || disciplines[0];
+      const match = disciplines.find((d) => d.sportId === item.sport) || disciplines[0];
       if (!match) return;
 
       createActivityMutation.mutate({
         startAtUtc: `${dateISO}T09:00:00Z`,
-        seasonId: activeSeason?.id,
+        seasonId: seasonId ?? undefined,
         sessionPlan: {
           sportDisciplineId: match.id,
           name: item.name,
@@ -842,6 +842,7 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     librarySlot: (
       <CalendarLibraryTab
         onCreateSession={(item) => {
+          if (!item) return;
           const params = new URLSearchParams(search);
           params.set('new', '1');
           params.set('templateId', item.id);
