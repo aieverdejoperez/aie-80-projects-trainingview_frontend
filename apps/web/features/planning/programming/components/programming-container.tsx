@@ -14,7 +14,7 @@ import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
-import { useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import { normalizeSportCode, useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
@@ -777,6 +777,18 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
     return matchingEvent?.title ?? undefined;
   }, [effectiveOpenedSessionId, deduplicatedEvents]);
+  const activeCalendarSports = useMemo(() => {
+    const sports = new Set<string>();
+    for (const ev of filteredEvents) {
+      if (ev.sportDisciplineId) {
+        const presentation = presentationOf(ev, resolveSportPresentation);
+        if (presentation.sport) {
+          sports.add(normalizeSportCode(presentation.sport));
+        }
+      }
+    }
+    return Array.from(sports);
+  }, [filteredEvents, resolveSportPresentation]);
 
   const viewProps = {
     dateRangeLabel,
@@ -841,6 +853,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     ),
     librarySlot: (
       <ProgrammingLibraryTab
+        activeCalendarSports={activeCalendarSports}
         onCreateSession={(item) => {
           if (!item) return;
           const params = new URLSearchParams(search);

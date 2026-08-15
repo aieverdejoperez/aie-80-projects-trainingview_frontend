@@ -13,12 +13,14 @@ import { useMemo, useState } from 'react';
 
 export function ProgrammingLibraryTab({
   onCreateSession,
+  activeCalendarSports,
 }: {
   onCreateSession?: (
     item?: WeeklyPlannerLibraryItemVM,
     dayIndex?: number,
     dateISO?: string,
   ) => void;
+  activeCalendarSports?: string[];
 }) {
   const librarySessionsQuery = useLibrarySessionsQuery();
   const sportsQuery = useSportsQuery();
@@ -79,9 +81,14 @@ export function ProgrammingLibraryTab({
       else if (normalized) activeSportCodes.add(normalized);
     }
 
-    const filtered = LIBRARY_SPORTS.filter((item) => activeSportCodes.has(item.sportId));
+    let filtered = LIBRARY_SPORTS.filter((item) => activeSportCodes.has(item.sportId));
+    
+    if (activeCalendarSports && activeCalendarSports.length > 0) {
+      filtered = filtered.filter((item) => activeCalendarSports.includes(item.sportId));
+    }
+
     return filtered.length > 0 ? filtered : LIBRARY_SPORTS;
-  }, [sessions, sportsQuery.data, disciplinesQuery.data]);
+  }, [sessions, sportsQuery.data, disciplinesQuery.data, activeCalendarSports]);
 
   const libraryItems: WeeklyPlannerLibraryItemVM[] = useMemo(() => {
     const selectedSportCode =

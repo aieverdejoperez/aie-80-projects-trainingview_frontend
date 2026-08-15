@@ -25,7 +25,6 @@ import { SessionSummaryTab } from '@/components/sesiones/session-summary-tab';
 import { SessionTracksTab } from '@/components/sesiones/session-tracks-tab';
 import { SessionZoneBar } from '@/components/sesiones/session-zone-bar';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
-import { SikuPromptBar } from '@/components/sesiones/siku-prompt-bar';
 import type { EditorTab } from '@/lib/data/session-editor-types';
 import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
@@ -57,7 +56,7 @@ function RightPanelBody({ tab }: { tab: EditorTab }) {
   }
 }
 
-function SessionCardPanel({ tab, showPromptBar }: { tab: EditorTab; showPromptBar: boolean }) {
+function SessionCardPanel({ tab }: { tab: EditorTab }) {
   return (
     <section
       data-component-id="CMP-R012.C001-EDITOR-RightPanel"
@@ -79,7 +78,6 @@ function SessionCardPanel({ tab, showPromptBar }: { tab: EditorTab; showPromptBa
       >
         <RightPanelBody tab={tab} />
       </div>
-      {showPromptBar && <SikuPromptBar />}
     </section>
   );
 }
@@ -97,20 +95,9 @@ export function SessionEditorView(props: SessionEditorViewProps) {
       // dentro del editor movía la página. Ahora el editor ocupa el hueco disponible.
       className="flex h-full min-h-0 flex-col gap-2"
     >
-      {/* En escritorio, chat y sesión van lado a lado (Figma 18869:31823). En móvil se
-          apilan: el chat ya no tiene pastilla propia en la fila de tabs, así que si aquí
-          quedara oculto en pantallas pequeñas no habría forma de llegar a él. */}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:flex-row lg:overflow-hidden">
-        {/* SIKU va SIEMPRE a la izquierda (Figma 18869:31823) y abierto por defecto; se
-            cierra desde su propia aspa y se repliega a la barra de SIKU del pie de la
-            tarjeta de sesión. En móvil se apila arriba. */}
-        {isChatOpen && (
-          <div className="flex min-h-[320px] shrink-0 flex-col lg:min-h-0 lg:w-[38%] lg:max-w-[520px]">
-            <SikuChatPanel />
-          </div>
-        )}
         <div className="flex min-h-[420px] min-w-0 flex-1 flex-col lg:min-h-0">
-          <SessionCardPanel tab={'training'} showPromptBar={!isChatOpen} />
+          <SessionCardPanel tab={'training'} />
         </div>
         {/* Futuro panel de biblioteca dedicado (isLibraryOpen). Actualmente la biblioteca
             vive en RightPanelBody; dejamos el condicional preparado. */}
