@@ -9,15 +9,19 @@
 // El tab de vista, el filtro de deporte y el día seleccionado son estado LOCAL.
 
 import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
+import { useSportDisciplinesQuery } from '@/shared/sports-catalog';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
+import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
+import { useLibraryQuery } from '../../library/api/queries/use-library';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
 import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
@@ -40,6 +44,7 @@ import {
   type SportPresentationResolver,
   useSportPresentationResolver,
 } from '../lib/sport-presentation';
+import { CalendarLibraryTab } from './calendar-library-tab';
 import { CalendarMonthView } from './calendar-month-view';
 import type {
   CalendarApiSync,
@@ -470,6 +475,9 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
       });
     },
   });
+  const createActivityMutation = useCreateActivityMutation();
+  const libraryQuery = useLibraryQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
 
   const monthGrid = useMemo(
     () =>
@@ -764,6 +772,12 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     return matchingEvent?.sessionId || openedSessionId;
   }, [openedSessionId, deduplicatedEvents]);
 
+  const openedSessionTitle = useMemo(() => {
+    if (!effectiveOpenedSessionId) return undefined;
+    const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    return matchingEvent?.title ?? undefined;
+  }, [effectiveOpenedSessionId, deduplicatedEvents]);
+
   const viewProps = {
     dateRangeLabel,
     activeTab,
@@ -784,6 +798,28 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onOpenSession,
     onExpandDay,
     onCreate,
+    onCreateFromTemplate: (templateId, dateISO) => {
+      const libraryItems = libraryQuery.data?.items ?? [];
+      const item = libraryItems.find((i) => i.id === templateId);
+      if (!item) return;
+
+      const disciplines = disciplinesQuery.data ?? [];
+      const match = disciplines.find((d) => d.mapsTo === item.sport) || disciplines[0];
+      if (!match) return;
+
+      createActivityMutation.mutate({
+        startAtUtc: `${dateISO}T09:00:00Z`,
+        seasonId: activeSeason?.id,
+        sessionPlan: {
+          sportDisciplineId: match.id,
+          name: item.name,
+          type: 'aerobic',
+          durationMinutes: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+          intensity: 'moderate',
+          description: item.description ?? '',
+        },
+      });
+    },
     onMoveEvent,
     onResizeEvent,
     selectedActivityId,
@@ -796,6 +832,23 @@ function CalendarBoard({ activeView }: { activeView: 'programming' | 'week' | 'm
     onCloseDayDetail,
     openedSessionId: effectiveOpenedSessionId,
     onCloseSession: () => setOpenedSessionId(null),
+    sikuSlot: (
+      <SikuChatPanel
+        contextSessionId={effectiveOpenedSessionId}
+        contextSessionTitle={openedSessionTitle}
+        onClearContext={() => setOpenedSessionId(null)}
+      />
+    ),
+    librarySlot: (
+      <CalendarLibraryTab
+        onCreateSession={(item) => {
+          const params = new URLSearchParams(search);
+          params.set('new', '1');
+          params.set('templateId', item.id);
+          router.push(`${pathname}?${params.toString()}`, { scroll: false });
+        }}
+      />
+    ),
   };
 
   const showNewSessionModal = searchParams.get('new') === '1';

@@ -12,6 +12,7 @@ export function DayCell({
   onSelectDay,
   onExpandDay,
   onCreate,
+  onCreateFromTemplate,
   onOpenSession,
   onMoveEvent,
   onSelectActivity,
@@ -21,6 +22,7 @@ export function DayCell({
   onSelectDay: (dateISO: string) => void;
   onExpandDay: (dateISO: string) => void;
   onCreate: (dateISO?: string) => void;
+  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string) => void;
@@ -49,6 +51,20 @@ export function DayCell({
       onDrop={(e) => {
         e.preventDefault();
         setIsDragOver(false);
+
+        try {
+          const jsonStr = e.dataTransfer.getData('application/json');
+          if (jsonStr) {
+            const data = JSON.parse(jsonStr);
+            if (data.type === 'library-item' && data.item) {
+              onCreateFromTemplate?.(data.item.id, cell.dateISO);
+              return;
+            }
+          }
+        } catch (err) {
+          // ignore
+        }
+
         const eventId = e.dataTransfer.getData('text/plain');
         if (eventId) {
           onMoveEvent?.(eventId, cell.dateISO);

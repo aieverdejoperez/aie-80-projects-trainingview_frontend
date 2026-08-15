@@ -137,7 +137,15 @@ type PendingConfirm =
       resolve: (confirmed: boolean) => void;
     };
 
-export function SikuChatPanel() {
+export function SikuChatPanel({
+  contextSessionId,
+  contextSessionTitle,
+  onClearContext,
+}: {
+  contextSessionId?: string | null;
+  contextSessionTitle?: string;
+  onClearContext?: () => void;
+} = {}) {
   // El panel sólo se monta cuando el chat está abierto, así que alternar aquí = cerrar.
   const closeChat = useSessionEditorStore((s) => s.toggleChat);
   const chat = useSessionEditorStore((s) => s.draft.chat);
@@ -195,7 +203,6 @@ export function SikuChatPanel() {
     const userId = (token && getAccessTokenUserId(token)) || 'unknown';
     // Estado FRESCO del store (no la snapshot del render): la continuación tras
     // aplicar `session.apply_blocks` debe enviar los bloques POST-apply; cerrar
-    // sobre `draft.blocks` del render mandaría el estado pre-apply (stale).
     const { sportId, blocks } = useSessionEditorStore.getState().draft;
     return {
       surface: 'sesiones',
@@ -203,8 +210,13 @@ export function SikuChatPanel() {
       sport: sportId,
       currentRoute: pathname ?? '',
       activeSessionBlocks: blocks,
+      // If a session is selected in the calendar but not currently open in the editor
+      ...(contextSessionId && {
+        activeSessionId: contextSessionId,
+        activeSessionTitle: contextSessionTitle,
+      }),
     };
-  }, [pathname]);
+  }, [pathname, contextSessionId, contextSessionTitle]);
 
   const onFrontendTool = useCallback(
     (event: { id: string; name: string; input: unknown }) =>
@@ -377,7 +389,31 @@ export function SikuChatPanel() {
         </div>
       </header>
 
-      {/* Lista de mensajes */}
+      {/* Selected Session Context Badge */}
+      {contextSessionId && (
+        <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-2">
+          <div className="flex flex-col">
+            <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-faint)]">
+              Contexto activo
+            </span>
+            <span className="truncate text-sm font-medium text-[color:var(--color-text-strong)]">
+              {contextSessionTitle || 'Sesión seleccionada'}
+            </span>
+          </div>
+          {onClearContext && (
+            <button
+              type="button"
+              onClick={onClearContext}
+              className="flex h-6 w-6 items-center justify-center rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]"
+              title="Quitar selección"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 2) Historial de mensajes (scrollable) */}
       <div
         ref={scrollRef}
         className="relative flex-1 overflow-y-auto px-4 py-4"

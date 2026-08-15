@@ -272,6 +272,8 @@ export interface CalendarViewProps {
   onExpandDay: (dateISO: string) => void;
   /** Abre el modal de alta de sesión (opcionalmente con fecha). */
   onCreate: (dateISO?: string) => void;
+  /** El usuario suelta una plantilla de la biblioteca en este día. */
+  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   /** Evento disparado cuando se cambia el filtro superior. */
   onFilterChange?: (filter: string) => void;
   /** Reschedule an event by dragging and dropping it on a date and time. */
@@ -288,6 +290,8 @@ export interface CalendarViewProps {
   onCloseDayDetail?: () => void;
   openedSessionId?: string | null;
   onCloseSession?: () => void;
+  sikuSlot?: React.ReactNode;
+  librarySlot?: React.ReactNode;
 }
 
 // ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────
