@@ -51,6 +51,8 @@ export const SikuContextSchema = z.object({
 	// Hydrated from the relevant Zustand store on the active surface (S1/S3):
 	activePlanningId: z.string().optional(),
 	activeSessionBlocks: z.array(SessionBlockSchema).optional(),
+	activeSessionId: z.string().optional(),
+	activeSessionTitle: z.string().optional(),
 	currentLoadMetrics: z
 		.object({
 			ctl: z.number(),

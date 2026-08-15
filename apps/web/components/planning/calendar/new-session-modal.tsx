@@ -589,7 +589,7 @@ export function NewSessionModal({
                 <Dialog.Description className="mt-0.5 text-xs font-normal text-[#707582]">
                   {step === 'browse'
                     ? formatHeaderDate(date)
-                    : `${getActivityMeta(type).label} · Ajusta los detalles.`}
+                    : `${selectedDiscipline?.name ?? getActivityMeta(type).label} · Ajusta los detalles.`}
                 </Dialog.Description>
               </div>
             </div>
@@ -631,6 +631,7 @@ export function NewSessionModal({
           ) : (
             <FormStep
               type={type}
+              disciplineName={selectedDiscipline?.name ?? getActivityMeta(type).label}
               accentColor={null}
               title={title}
               setTitle={setTitle}
@@ -688,9 +689,7 @@ function BrowseStep({
   onCreateBlank: () => void;
   isSaving?: boolean;
 }) {
-  const [filterState, setFilterState] = useState<
-    'todas' | 'planificada' | 'programada' | 'realizada'
-  >('todas');
+  const [filterState, setFilterState] = useState<string>('mine');
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
 
   const displaySports = useMemo(() => {
@@ -820,7 +819,12 @@ function BrowseStep({
                   type="button"
                   onClick={() => {
                     setSelectedSportId(sport.id);
-                    onSelectDiscipline(sport.id); // For fallback map
+                    const sportDisciplines = disciplines.filter((d) => d.sportId === sport.id);
+                    if (sportDisciplines.length > 0) {
+                      onSelectDiscipline(sportDisciplines[0]?.id ?? sport.id);
+                    } else {
+                      onSelectDiscipline(sport.id);
+                    }
                   }}
                   disabled={isSaving}
                   className={cn(
@@ -887,22 +891,13 @@ function BrowseStep({
                 </h3>
               </div>
 
-              {/* Cápsulas de Filtro Centradas (Todas / Planificada / Programada / Realizada) */}
+              {/* Cápsulas de Filtro Centradas (Biblioteca Tabs) */}
               <div className="mb-3 flex items-center justify-center gap-2.5 w-full">
-                {[
-                  { id: 'todas', label: 'Todas' },
-                  { id: 'planificada', label: 'Planificada' },
-                  { id: 'programada', label: 'Programada' },
-                  { id: 'realizada', label: 'Realizada' },
-                ].map((chip) => (
+                {LIBRARY_TABS.map((chip) => (
                   <button
                     key={chip.id}
                     type="button"
-                    onClick={() =>
-                      setFilterState(
-                        chip.id as 'todas' | 'planificada' | 'programada' | 'realizada',
-                      )
-                    }
+                    onClick={() => setFilterState(chip.id)}
                     className={cn(
                       'h-[30px] rounded-full px-4 text-xs font-bold transition-all',
                       filterState === chip.id
@@ -970,7 +965,7 @@ function LibraryItemRow({
   onPickLibrary,
 }: {
   item: ApiLibraryItem;
-  filterState: 'todas' | 'planificada' | 'programada' | 'realizada';
+  filterState: string;
   sportTheme: SportStateTheme;
   isSaving?: boolean;
   onPickLibrary: (item: ApiLibraryItem) => void;
@@ -979,64 +974,15 @@ function LibraryItemRow({
   const [isSelected, setIsSelected] = useState(false);
 
   const isActive = isHovered || isSelected;
-  const isTodas = filterState === 'todas';
-  const isProgramada = filterState === 'programada';
-  const isRealizada = filterState === 'realizada';
-  const isPlanificada = filterState === 'planificada' || isTodas;
 
-  const rowBg = isActive
-    ? isProgramada
-      ? sportTheme.mainColor
-      : isRealizada
-        ? '#F3F3F5'
-        : sportTheme.softBg
-    : '#FFFFFF';
-
-  const rowBorder = isActive ? (isProgramada ? 'transparent' : sportTheme.mainColor) : '#E2E2E7';
-
-  const borderStyleClass = isActive && isPlanificada ? 'border-dashed' : 'border-solid';
-
-  const textColor = isActive
-    ? isProgramada
-      ? '#FFFFFF'
-      : isRealizada
-        ? '#1A1C1D'
-        : sportTheme.mainColor
-    : '#1A1C1D';
-
-  const subtextColor = isActive
-    ? isProgramada
-      ? 'rgba(255, 255, 255, 0.85)'
-      : isRealizada
-        ? '#707582'
-        : sportTheme.mainColor
-    : '#707582';
-
-  const iconBg = isActive
-    ? isProgramada
-      ? 'rgba(255, 255, 255, 0.2)'
-      : isRealizada
-        ? '#FFFFFF'
-        : 'rgba(255, 255, 255, 0.9)'
-    : '#F3F3F5';
-
-  const iconColor = isActive
-    ? isProgramada
-      ? '#FFFFFF'
-      : isRealizada
-        ? '#1A1C1D'
-        : sportTheme.mainColor
-    : '#1A1C1D';
-
-  const btnBg = isActive
-    ? isProgramada
-      ? 'rgba(255, 255, 255, 0.3)'
-      : isRealizada
-        ? '#E2E2E7'
-        : sportTheme.mainColor
-    : '#F3F3F5';
-
-  const btnColor = isActive ? (isProgramada || isPlanificada ? '#FFFFFF' : '#1A1C1D') : '#1A1C1D';
+  const rowBg = isActive ? sportTheme.softBg : '#FFFFFF';
+  const rowBorder = isActive ? sportTheme.mainColor : '#E2E2E7';
+  const textColor = isActive ? sportTheme.mainColor : '#1A1C1D';
+  const subtextColor = isActive ? sportTheme.mainColor : '#707582';
+  const iconBg = isActive ? 'rgba(255, 255, 255, 0.9)' : '#F3F3F5';
+  const iconColor = isActive ? sportTheme.mainColor : '#1A1C1D';
+  const btnBg = isActive ? sportTheme.mainColor : '#F3F3F5';
+  const btnColor = isActive ? '#FFFFFF' : '#1A1C1D';
 
   return (
     <div
@@ -1052,20 +998,14 @@ function LibraryItemRow({
       }}
       className={cn(
         'group flex h-[52px] items-center gap-3 rounded-[14px] px-3.5 border-2 shadow-xs transition-colors duration-150 ease-out cursor-pointer select-none',
-        borderStyleClass,
+        'border-solid',
       )}
     >
       {/* Grip 6 dots SVG */}
       <span
         className="flex flex-col gap-0.5 cursor-grab transition-colors duration-150"
         style={{
-          color: isActive
-            ? isProgramada
-              ? 'rgba(255, 255, 255, 0.7)'
-              : isRealizada
-                ? '#707582'
-                : sportTheme.mainColor
-            : '#707582',
+          color: isActive ? sportTheme.mainColor : '#707582',
         }}
       >
         <div className="flex gap-0.5">
@@ -1105,7 +1045,6 @@ function LibraryItemRow({
           className="truncate text-3xs font-semibold leading-tight mt-0.5 transition-colors duration-150"
           style={{
             color: subtextColor,
-            opacity: isActive && isPlanificada ? 0.85 : 1,
           }}
         >
           {item.durationMin ? `${item.durationMin} min` : ''}{' '}
@@ -1140,6 +1079,7 @@ function LibraryItemRow({
 
 function FormStep({
   type,
+  disciplineName,
   accentColor,
   title,
   setTitle,
@@ -1158,6 +1098,7 @@ function FormStep({
   isSaving,
 }: {
   type: ActivityType;
+  disciplineName: string;
   accentColor?: string | null;
   title: string;
   setTitle: (v: string) => void;

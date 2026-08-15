@@ -11,6 +11,7 @@ export function MonthGrid({
   onSelectDay,
   onExpandDay,
   onCreate,
+  onCreateFromTemplate,
   onOpenSession,
   onMoveEvent,
   onSelectActivity,
@@ -21,6 +22,7 @@ export function MonthGrid({
   onSelectDay: (dateISO: string) => void;
   onExpandDay: (dateISO: string) => void;
   onCreate: (dateISO?: string) => void;
+  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string) => void;
@@ -52,6 +54,7 @@ export function MonthGrid({
               onSelectDay={onSelectDay}
               onExpandDay={onExpandDay}
               onCreate={onCreate}
+              onCreateFromTemplate={onCreateFromTemplate}
               onOpenSession={onOpenSession}
               onMoveEvent={onMoveEvent}
               onSelectActivity={onSelectActivity}

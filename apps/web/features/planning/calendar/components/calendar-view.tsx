@@ -13,6 +13,7 @@ import { ActivityVisibilityControl } from './activity-visibility-control';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { tabPanelProps } from '@/shared/ui';
+import { useState } from 'react';
 import type { CalendarLoadLevel, CalendarViewProps, CalendarViewTab } from './calendar-view-props';
 
 import { ApiSyncHint } from './api-sync-hint';
@@ -49,9 +50,13 @@ export function CalendarView(props: CalendarViewProps) {
     activityVisibilityError,
     onChangeActivityVisibility,
     onCloseDayDetail,
+    sikuSlot,
+    librarySlot,
+    onCreateFromTemplate,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
+  const [sidebarTab, setSidebarTab] = useState<'resumen' | 'siku' | 'biblioteca'>('resumen');
 
   // El panel de la derecha existe cuando hay un día abierto (o cargándolo), o cuando hay
   // una actividad seleccionada cuya visibilidad se está tocando. En cualquier otro caso
@@ -113,6 +118,7 @@ export function CalendarView(props: CalendarViewProps) {
                     onSelectDay={onSelectDay}
                     onExpandDay={onExpandDay}
                     onCreate={onCreate}
+                    onCreateFromTemplate={onCreateFromTemplate}
                     onOpenSession={onOpenSession}
                     onMoveEvent={onMoveEvent}
                     onSelectActivity={onSelectActivity}
@@ -121,38 +127,105 @@ export function CalendarView(props: CalendarViewProps) {
               </div>
 
               {/* Columna derecha: detalle del día. Sólo existe cuando hay algo que enseñar. */}
-              <div className={cn('flex-col gap-4 w-full', showDayPanel ? 'flex' : 'hidden')}>
-                <DayDetail
-                  detail={dayDetail}
-                  loading={dayLoading}
-                  onOpenSession={onOpenSession}
-                  onCloseDayDetail={onCloseDayDetail}
-                />
-                {selectedActivityId && onChangeActivityVisibility ? (
-                  <ActivityVisibilityControl
-                    visibility={activityVisibility}
-                    loading={activityVisibilityLoading ?? false}
-                    changing={activityVisibilityChanging ?? false}
-                    error={activityVisibilityError ?? false}
-                    labels={{
-                      inherit: t.visibility_inherit,
-                      public: t.visibility_public,
-                      private: t.visibility_private,
-                      loading: t.visibility_loading,
-                      saving: t.visibility_saving,
-                      error: t.visibility_error,
-                      label: t.visibility_activity_label,
-                      origin: {
-                        activity: t.visibility_origin_activity,
-                        planification: t.visibility_origin_planification,
-                        season: t.visibility_origin_season,
-                        safe_default: t.visibility_origin_safe_default,
-                      },
-                      safeDefault: t.visibility_safe_default,
+              <div
+                className={cn(
+                  'flex-col gap-4 w-full sticky top-6 self-start',
+                  showDayPanel ? 'flex' : 'hidden',
+                )}
+                style={{ height: 'calc(100vh - 3rem)' }}
+              >
+                {/* Tabs Header */}
+                <div className="flex gap-1 p-1 bg-[color:var(--color-surface-muted)] rounded-xl border border-[color:var(--color-border)] shrink-0">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSidebarTab('resumen')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setSidebarTab('resumen');
                     }}
-                    onChange={onChangeActivityVisibility}
-                  />
-                ) : null}
+                    className={cn(
+                      'flex-1 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors text-center cursor-pointer',
+                      sidebarTab === 'resumen'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    Resumen
+                  </div>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSidebarTab('siku')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setSidebarTab('siku');
+                    }}
+                    className={cn(
+                      'flex-1 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors text-center cursor-pointer',
+                      sidebarTab === 'siku'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    SIKU
+                  </div>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSidebarTab('biblioteca')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setSidebarTab('biblioteca');
+                    }}
+                    className={cn(
+                      'flex-1 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors text-center cursor-pointer',
+                      sidebarTab === 'biblioteca'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    BIBLIOTECA
+                  </div>
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 bg-[color:var(--color-surface)] rounded-2xl border border-[color:var(--color-border)]">
+                  {sidebarTab === 'resumen' && (
+                    <>
+                      <DayDetail
+                        detail={dayDetail}
+                        loading={dayLoading}
+                        onOpenSession={onOpenSession}
+                        onCloseDayDetail={onCloseDayDetail}
+                      />
+                      {selectedActivityId && onChangeActivityVisibility ? (
+                        <ActivityVisibilityControl
+                          visibility={activityVisibility}
+                          loading={activityVisibilityLoading ?? false}
+                          changing={activityVisibilityChanging ?? false}
+                          error={activityVisibilityError ?? false}
+                          labels={{
+                            inherit: t.visibility_inherit,
+                            public: t.visibility_public,
+                            private: t.visibility_private,
+                            loading: t.visibility_loading,
+                            saving: t.visibility_saving,
+                            error: t.visibility_error,
+                            label: t.visibility_activity_label,
+                            origin: {
+                              activity: t.visibility_origin_activity,
+                              planification: t.visibility_origin_planification,
+                              season: t.visibility_origin_season,
+                              safe_default: t.visibility_origin_safe_default,
+                            },
+                            safeDefault: t.visibility_safe_default,
+                          }}
+                          onChange={onChangeActivityVisibility}
+                        />
+                      ) : null}
+                    </>
+                  )}
+                  {sidebarTab === 'siku' && sikuSlot}
+                  {sidebarTab === 'biblioteca' && librarySlot}
+                </div>
               </div>
             </div>
 
