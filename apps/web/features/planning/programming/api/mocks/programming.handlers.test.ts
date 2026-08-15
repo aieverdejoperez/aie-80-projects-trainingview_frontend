@@ -62,7 +62,7 @@ const group = (id: string) => ({ kind: 'group' as const, id });
 const titles = (events: Awaited<ReturnType<typeof programmingFor>>) =>
   events.map((event) => event.title);
 
-describe('GET activities/programming · sujeto ATLETA', () => {
+describe('GET activities/calendar · sujeto ATLETA', () => {
   it('trae sus sesiones personales Y las de sus grupos', async () => {
     const events = await programmingFor(athlete('ath-marc-vidal'));
 
@@ -106,7 +106,7 @@ describe('GET activities/programming · sujeto ATLETA', () => {
   });
 });
 
-describe('GET activities/programming · sujeto GRUPO', () => {
+describe('GET activities/calendar · sujeto GRUPO', () => {
   it('devuelve el programmingio del grupo, no una lista vacía', async () => {
     const events = await programmingFor(group('grp-triatlon-elite'));
 

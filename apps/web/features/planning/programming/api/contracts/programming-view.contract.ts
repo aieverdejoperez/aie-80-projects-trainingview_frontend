@@ -149,9 +149,11 @@ export function toProgrammingSearchParams(params: ProgrammingViewRequest): Recor
   return search;
 }
 
-export async function getProgrammingView(params: ProgrammingViewRequest): Promise<ProgrammingViewResponse> {
+export async function getProgrammingView(
+  params: ProgrammingViewRequest,
+): Promise<ProgrammingViewResponse> {
   const response = await apiClient
-    .get('activities/programming', {
+    .get('activities/calendar', {
       searchParams: toProgrammingSearchParams(params),
     })
     .json();
