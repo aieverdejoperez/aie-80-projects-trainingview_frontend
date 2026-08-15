@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CalendarEventSchema } from '../../../calendar/api/contracts/calendar-view.contract';
+import { CalendarEventSchema } from '../../../programming/api/contracts/programming-view.contract';
 import activitiesCatalogFx from '../mocks/fixtures/activities-catalog.json';
 import {
   ActivitiesCatalogResponseSchema,

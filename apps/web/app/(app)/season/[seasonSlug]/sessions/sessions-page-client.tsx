@@ -2,9 +2,9 @@
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
-import { useCalendarViewQuery } from '@/features/planning/calendar/api/queries';
-import { toChipStatus } from '@/features/planning/calendar/lib/calendar-derive';
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
+import { useProgrammingViewQuery } from '@/features/planning/programming/api/queries';
+import { toChipStatus } from '@/features/planning/programming/lib/programming-derive';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
@@ -59,12 +59,12 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     data: activities,
     isLoading,
     isError,
-  } = useCalendarViewQuery({ seasonId, subject: urlSubject, fromUtc, toUtc }, Boolean(seasonId));
+  } = useProgrammingViewQuery({ seasonId, subject: urlSubject, fromUtc, toUtc }, Boolean(seasonId));
 
   // Mapeamos las actividades al formato de sesión (ResolvedSessionSummary) para que el WeeklyPlannerContainer pueda pintarlas.
   const sessions = useMemo<ResolvedSessionSummary[]>(() => {
     if (!activities) return [];
-    return activities.map((a) => {
+    return activities.map((a: any) => {
       // Calculamos la hora y fecha local a partir de startAtUtc
       let time = '00:00';
       let date = a.date ?? '';
@@ -79,7 +79,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
         seasonId: a.seasonId ?? seasonId,
         // biome-ignore lint/suspicious/noExplicitAny: <explanation>
         status: (a.status as any) ?? 'draft',
-        isPlayable: toChipStatus(a) === 'planned' && a.sourceModule === 'TrainingSession',
+        isPlayable: toChipStatus(a as any) === 'planned' && a.sourceModule === 'TrainingSession',
         blockCount: 0,
         durationMin: a.durationMin ?? undefined,
         distanceM: a.sessionPlan?.distanceKm ? a.sessionPlan.distanceKm * 1000 : undefined,

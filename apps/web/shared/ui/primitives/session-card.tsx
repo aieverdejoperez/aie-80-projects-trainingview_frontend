@@ -1,7 +1,7 @@
 // SessionCard — la cajita de una sesión. La MISMA en programación y en la ficha del atleta.
 //
 // POR QUÉ VIVE EN `shared/ui` Y NO EN EL CALENDARIO:
-// esta cajita nació dentro de `features/planning/calendar` (`getChipStyle` + `SessionChip`),
+// esta cajita nació dentro de `features/planning/programming` (`getChipStyle` + `SessionChip`),
 // que es donde se diseñó. Pero la semana del atleta enseña exactamente lo mismo —una sesión
 // programada, con su deporte, su título y su duración— y la regla B1 prohíbe que
 // `features/athletes` importe de `features/planning`. Sin un sitio neutro la alternativa era

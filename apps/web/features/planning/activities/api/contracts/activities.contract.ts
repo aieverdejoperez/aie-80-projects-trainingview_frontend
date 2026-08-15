@@ -2,7 +2,7 @@
 //
 // Endpoints (grupo /api/v1/activities, RequireAuthorization):
 //   POST /api/v1/activities               → CreateActivity (alta planificada, R12
-//     alta-actividad) → 201 con la MISMA CalendarEventHeader de /activities/calendar
+//     alta-actividad) → 201 con la MISMA ProgrammingEventHeader de /activities/calendar
 //   POST /api/v1/activities/{id}/schedule → ScheduleActivity → 201 { eventId,
 //     startAtUtc, durationMin }
 //
@@ -18,7 +18,7 @@
 //   CreateActivity: spec R12-alta-actividad §IN (backend EN PARALELO en tv-be-alta;
 //     a 2026-07-27 la ruta aún no está en Endpoints/TrainingActivities). El 201 se
 //     ancla al DTO YA TIPADO ActivityCalendarHeaderDto (ActivityCalendarEndpoints.cs),
-//     que es 1:1 con CalendarEventSchema — el alta comparte proyección con el
+//     que es 1:1 con ProgrammingEventSchema — el alta comparte proyección con el
 //     calendario a propósito: un DTO nuevo sería drift gratuito.
 //   ScheduleActivityRequest: StartAtUtc (DateTimeOffset) + DurationMin (Range 1..), opcional.
 //   Respuesta 201 schedule = { eventId, startAtUtc?, durationMin } — el hueco asignado,
@@ -38,9 +38,9 @@ import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
 import {
-  type CalendarEvent,
-  CalendarEventSchema,
-} from '../../../calendar/api/contracts/calendar-view.contract';
+  type ProgrammingEvent,
+  ProgrammingEventSchema,
+} from '../../../programming/api/contracts/programming-view.contract';
 
 // ─── CreateActivity — POST /activities (alta planificada, R12 alta-actividad) ───
 // Alta de la actividad planificada desde el modal Nueva sesión: disciplina del
@@ -107,15 +107,15 @@ export function createActivityErrorMessage(error: unknown): string {
 }
 
 /**
- * POST activities → 201 con la MISMA CalendarEventHeader que GET
- * /activities/calendar (reutiliza CalendarEventSchema: cero DTO nuevo).
+ * POST activities → 201 con la MISMA ProgrammingEventHeader que GET
+ * /activities/calendar (reutiliza ProgrammingEventSchema: cero DTO nuevo).
  */
-export async function createActivityRequest(body: CreateActivityRequest): Promise<CalendarEvent> {
+export async function createActivityRequest(body: CreateActivityRequest): Promise<ProgrammingEvent> {
   try {
     const response = await apiClient
       .post('activities', { json: CreateActivityRequestSchema.parse(body) })
       .json();
-    return CalendarEventSchema.parse(response);
+    return ProgrammingEventSchema.parse(response);
   } catch (error) {
     const normalized = await normalizeApiError(error, CREATE_ACTIVITY_FALLBACK_MESSAGE);
     const message = CREATE_ACTIVITY_ERROR_MESSAGES[normalized.code];
@@ -134,7 +134,7 @@ export async function createActivityRequest(body: CreateActivityRequest): Promis
 // cada resize. Verificado contra el OpenAPI de beta (2026-07-25):
 //   body  { startAtUtc: string, durationMin?: int }
 //   201   { eventId: uuid, startAtUtc: string?, durationMin: int }
-// La respuesta NO es el CalendarEventHeader completo: son solo los 3 campos del hueco
+// La respuesta NO es el ProgrammingEventHeader completo: son solo los 3 campos del hueco
 // recién asignado.
 
 export const ScheduleActivityRequestSchema = z

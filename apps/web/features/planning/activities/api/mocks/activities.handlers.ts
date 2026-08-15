@@ -12,8 +12,8 @@
 import { getApiBaseUrl } from '@/lib/api/base-url';
 import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-disciplines.json';
 import { http, HttpResponse } from 'msw';
-import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
-import { addMockEvent, findMockEvent } from '../../../calendar/api/mocks/calendar.handlers';
+import type { ProgrammingEvent } from '../../../programming/api/contracts/programming-view.contract';
+import { addMockEvent, findMockEvent } from '../../../programming/api/mocks/programming.handlers';
 import { findMockSession } from '../../../sessions/api/mocks/sessions.handlers';
 import { CreateActivityRequestSchema } from '../contracts/activities.contract';
 import {
@@ -69,7 +69,7 @@ function disciplineExists(sportDisciplineId: string): boolean {
 }
 
 export const activitiesHandlers = [
-  // POST /activities → 201 con la MISMA CalendarEventHeader que /calendar (R12
+  // POST /activities → 201 con la MISMA ProgrammingEventHeader que /calendar (R12
   // alta-actividad). Espejo del backend en curso: valida el body contra el propio
   // contrato, exige disciplina del catálogo, resuelve el título vía snapshot de la
   // sesión prescriptiva y responde con eventId uuid REAL — el mock viejo devolvía
@@ -105,7 +105,7 @@ export const activitiesHandlers = [
             ? 'planned'
             : 'scheduled';
 
-    const event: CalendarEvent = {
+    const event: ProgrammingEvent = {
       eventId: crypto.randomUUID(),
       userId: MOCK_USER_ID,
       // seasonId del evento es Guid? en el DTO: solo se refleja si es un uuid real.
@@ -172,7 +172,7 @@ export const activitiesHandlers = [
     const start = body.startAtUtc;
     const seq = Date.now().toString().slice(-12).padStart(12, '0');
 
-    const newEvent: CalendarEvent = {
+    const newEvent: ProgrammingEvent = {
       eventId: `e0e0e0e0-0000-4000-8000-${seq}`,
       userId: MOCK_USER_ID,
       seasonId: MOCK_SEASON_ID,

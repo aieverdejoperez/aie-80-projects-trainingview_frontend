@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import {

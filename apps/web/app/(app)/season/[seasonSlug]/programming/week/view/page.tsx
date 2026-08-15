@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { CalendarContainer } from '@/features/planning/calendar';
+import { ProgrammingContainer } from '@/features/planning/programming';
 import { AutoSkeleton } from '@/shared/ui';
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 export default function Page() {
   return (
     <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
-      <CalendarContainer activeView="week" />
+      <ProgrammingContainer activeView="week" />
     </Suspense>
   );
 }

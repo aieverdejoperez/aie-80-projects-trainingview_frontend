@@ -13,7 +13,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { CalendarEvent } from '../../../calendar/api/contracts/calendar-view.contract';
+import type { ProgrammingEvent } from '../../../programming/api/contracts/programming-view.contract';
 import {
   type ActivitiesCatalogResponse,
   type CreateActivityRequest,
@@ -47,7 +47,7 @@ export function useActivitiesCatalogQuery() {
 }
 
 export interface UseCreateActivityMutationOptions {
-  onSuccess?: (data: CalendarEvent) => void;
+  onSuccess?: (data: ProgrammingEvent) => void;
   onError?: (error: unknown) => void;
 }
 
@@ -67,12 +67,12 @@ const CREATE_ACTIVITY_INVALIDATED_KEYS = [
 /**
  * Alta de la actividad planificada (POST /activities, R12 alta-actividad).
  * Sustituye al retirado useConfigureActivityMutation (ConfigureActivity murió en
- * la refactor CQRS). El 201 es la MISMA CalendarEventHeader que /calendar, así
+ * la refactor CQRS). El 201 es la MISMA ProgrammingEventHeader que /calendar, así
  * que se invalidan las queries de planning para que el evento aparezca sin recarga.
  */
 export function useCreateActivityMutation(options: UseCreateActivityMutationOptions = {}) {
   const queryClient = useQueryClient();
-  return useMutation<CalendarEvent, unknown, CreateActivityRequest>({
+  return useMutation<ProgrammingEvent, unknown, CreateActivityRequest>({
     mutationFn: (input) => createActivityRequest(input),
     onSuccess: (data) => {
       for (const queryKey of CREATE_ACTIVITY_INVALIDATED_KEYS) {

@@ -14,7 +14,7 @@
 // acento semántico y sale de los tokens semánticos del tema.
 //
 // Quien necesite el color REAL de un deporte tiene el catálogo a mano: el calendario
-// vivo (`features/planning/calendar`) resuelve `sportDisciplineId → deporte → colorHex`
+// vivo (`features/planning/programming`) resuelve `sportDisciplineId → deporte → colorHex`
 // y el modal de alta usa `sportColor()` sobre el deporte elegido.
 
 import type { SportCode } from '@/features/onboarding/api/contracts';

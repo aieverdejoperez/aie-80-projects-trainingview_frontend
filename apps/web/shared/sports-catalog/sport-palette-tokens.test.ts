@@ -24,7 +24,7 @@
 // `@/shared/sports-catalog`. Sin color en el catálogo, o entidad que no resuelve →
 // `NEUTRAL_SPORT_COLOR`; NUNCA el color de otro deporte. Y mientras el catálogo está en
 // vuelo no se pinta neutro para repintar después: se deja sin color (ver
-// `features/planning/calendar/lib/sport-presentation.ts`).
+// `features/planning/programming/lib/sport-presentation.ts`).
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

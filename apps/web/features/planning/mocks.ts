@@ -1,7 +1,7 @@
 // Agregador de handlers MSW del feature planning (todas las pantallas).
 import { activitiesHandlers } from './activities/api/mocks/activities.handlers';
-import { activityVisibilityHandlers } from './calendar/api/mocks/activity-visibility.handlers';
-import { calendarHandlers } from './calendar/api/mocks/calendar.handlers';
+import { activityVisibilityHandlers } from './programming/api/mocks/activity-visibility.handlers';
+import { programmingHandlers } from './programming/api/mocks/programming.handlers';
 import { trainingResourceHandlers } from './explorer/api/mocks/training-resource.handlers';
 import { libraryHandlers } from './library/api/mocks/library.handlers';
 import { myCoachesHandlers } from './my-coaches/api/mocks/my-coaches.handlers';
@@ -15,7 +15,7 @@ import { visibilityReviewHandlers } from './seasons/api/mocks/visibility-review.
 import { sessionsHandlers } from './sessions/api/mocks/sessions.handlers';
 
 export const planningHandlers = [
-  ...calendarHandlers,
+  ...programmingHandlers,
   ...activityVisibilityHandlers,
   ...activitiesHandlers,
   // El catálogo deportivo (sports-catalog/*) YA NO viaja con planning: es un módulo

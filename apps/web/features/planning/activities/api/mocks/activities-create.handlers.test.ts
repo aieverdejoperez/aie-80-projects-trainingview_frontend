@@ -10,7 +10,7 @@ import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-discipl
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CalendarEventSchema } from '../../../calendar/api/contracts/calendar-view.contract';
+import { CalendarEventSchema } from '../../../programming/api/contracts/programming-view.contract';
 
 const server = setupServer();
 
@@ -20,7 +20,7 @@ beforeAll(async () => {
   process.env.NEXT_PUBLIC_API_BASE_URL = 'http://localhost/api/v1';
   const activitiesModule = await import('./activities.handlers');
   const sessionsModule = await import('../../../sessions/api/mocks/sessions.handlers');
-  const calendarModule = await import('../../../calendar/api/mocks/calendar.handlers');
+  const calendarModule = await import('../../../programming/api/mocks/programming.handlers');
   calendarEvents = calendarModule.calendarEvents;
   server.use(...activitiesModule.activitiesHandlers, ...sessionsModule.sessionsHandlers);
   server.listen({ onUnhandledRequest: 'error' });

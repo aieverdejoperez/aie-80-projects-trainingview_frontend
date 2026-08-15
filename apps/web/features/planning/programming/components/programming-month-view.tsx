@@ -1,0 +1,243 @@
+'use client';
+
+import { SessionEditorContainer } from '@/features/planning/sessions';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
+import { AutoSkeleton, Button, Icon, tabPanelProps } from '@/shared/ui';
+import { X } from 'lucide-react';
+import { useState } from 'react';
+import { ActivityVisibilityControl } from './activity-visibility-control';
+import { DayDetail } from './programming-day-detail';
+
+import { MonthGrid } from './programming-grid';
+import { ProgrammingHeader } from './programming-header';
+import type { ProgrammingViewProps } from './programming-view-props';
+
+export function ProgrammingMonthView(props: ProgrammingViewProps) {
+  const {
+    activeTab,
+    monthGrid,
+    dayDetail,
+    dayLoading,
+    apiSync,
+    periodLabel,
+    onPrevPeriod,
+    onNextPeriod,
+    onChangeTab,
+    onFilterChange,
+    onSelectDay,
+    onOpenSession,
+    onExpandDay,
+    onCreate,
+    onMoveEvent,
+    onCloseDayDetail,
+    selectedActivityId,
+    activityVisibility,
+    activityVisibilityLoading,
+    activityVisibilityChanging,
+    activityVisibilityError,
+    onChangeActivityVisibility,
+    onSelectActivity,
+    openedSessionId,
+    onCloseSession,
+    sikuSlot,
+    librarySlot,
+  } = props;
+
+  const t = useDict(PLANNING_DICTIONARIES).calendar;
+  const [sidebarTab, setSidebarTab] = useState<'resumen' | 'siku' | 'biblioteca'>('resumen');
+
+  // El panel siempre existe ahora para albergar SIKU y Biblioteca
+  const showSidebar = true;
+
+  return (
+    <div
+      data-page-id="PAGE-R011.C001-Programming-Month"
+      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+    >
+      {/* Header específico de Mes */}
+      <ProgrammingHeader
+        dateRangeLabel={props.dateRangeLabel}
+        activeTab={activeTab}
+        periodLabel={periodLabel}
+        onPrevPeriod={onPrevPeriod}
+        onNextPeriod={onNextPeriod}
+        onChangeTab={onChangeTab}
+        onFilterChange={onFilterChange}
+      />
+
+      {/* Layout Grid + Sidebar */}
+      <div {...tabPanelProps('programming', activeTab)} className="flex flex-col gap-6">
+        {apiSync === 'error' ? (
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/40 px-6 py-16 text-center text-xs text-[color:var(--color-danger-strong)]">
+            {t.sync_error}
+          </div>
+        ) : (
+          <div
+            className={cn(
+              'grid items-start w-full transition-all duration-300',
+              showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-6' : 'grid-cols-1',
+            )}
+          >
+            {/* Month Grid */}
+            <div className="flex flex-col w-full gap-4 relative">
+              {apiSync === 'loading' ? (
+                <AutoSkeleton variant="calendar" />
+              ) : (
+                <MonthGrid
+                  grid={monthGrid}
+                  dayDetail={dayDetail}
+                  onSelectDay={onSelectDay}
+                  onExpandDay={onExpandDay}
+                  onCreate={onCreate}
+                  onOpenSession={onOpenSession}
+                  onMoveEvent={onMoveEvent}
+                  onSelectActivity={onSelectActivity}
+                  renderInlineDetail={
+                    openedSessionId
+                      ? () => (
+                          <div className="flex flex-col w-full bg-[color:var(--color-surface-muted)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-hidden">
+                            {/* Cabecera inline similar al modal */}
+                            <div className="flex shrink-0 items-center justify-between border-b border-[color:var(--color-border-soft)] px-4 py-3 bg-[color:var(--color-surface)]">
+                              <div>
+                                <h3 className="text-sm font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
+                                  Editor de Sesión · SIKU
+                                </h3>
+                              </div>
+                              <Button
+                                eventId="planning.calendar.session_detail.close"
+                                variant="ghost"
+                                size="sm"
+                                onClick={onCloseSession}
+                                title="Cerrar"
+                                className="flex size-8 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-0 text-[color:var(--color-text-strong)] shadow-2xs transition hover:bg-[color:var(--color-surface-muted)] cursor-pointer"
+                              >
+                                <X size={16} />
+                              </Button>
+                            </div>
+                            <div className="p-2 min-h-[400px]">
+                              <SessionEditorContainer sessionId={openedSessionId} />
+                            </div>
+                          </div>
+                        )
+                      : undefined
+                  }
+                />
+              )}
+            </div>
+
+            {/* Sidebar */}
+            <div
+              className={cn(
+                'flex-col gap-4 w-full sticky top-6 self-start',
+                showSidebar ? 'flex' : 'hidden',
+              )}
+              style={{ height: 'calc(100vh - 3rem)' }}
+            >
+              {/* TABS del Sidebar */}
+              <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
+                <button
+                  type="button"
+                  onClick={() => setSidebarTab('resumen')}
+                  className={cn(
+                    'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                    sidebarTab === 'resumen'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Resumen
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarTab('siku')}
+                  className={cn(
+                    'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                    sidebarTab === 'siku'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  SIKU
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarTab('biblioteca')}
+                  className={cn(
+                    'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                    sidebarTab === 'biblioteca'
+                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                      : 'hover:text-[color:var(--color-text-strong)]',
+                  )}
+                >
+                  Biblioteca
+                </button>
+              </div>
+
+              {/* CONTENIDO del Sidebar */}
+              <div className="flex flex-col gap-4 w-full h-full bg-[color:var(--color-surface)] p-5 rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-y-auto">
+                {sidebarTab === 'resumen' && (
+                  <>
+                    {!dayDetail && !dayLoading ? (
+                      <div className="flex flex-col items-center justify-center h-full text-center py-10 px-4 text-[color:var(--color-text-soft)]">
+                        <Icon name="calendar" size={32} className="mb-4 opacity-50" />
+                        <p className="text-sm font-medium">Selecciona un día en el programmingio para ver el resumen de la jornada.</p>
+                      </div>
+                    ) : (
+                      <>
+                        <DayDetail
+                          detail={dayDetail}
+                          loading={dayLoading}
+                          onOpenSession={onOpenSession}
+                          onCloseDayDetail={onCloseDayDetail}
+                        />
+                        {selectedActivityId && onChangeActivityVisibility ? (
+                          <ActivityVisibilityControl
+                            visibility={activityVisibility}
+                            loading={activityVisibilityLoading ?? false}
+                            changing={activityVisibilityChanging ?? false}
+                            error={activityVisibilityError ?? false}
+                            labels={{
+                              inherit: t.visibility_inherit,
+                              public: t.visibility_public,
+                              private: t.visibility_private,
+                              loading: t.visibility_loading,
+                              saving: t.visibility_saving,
+                              error: t.visibility_error,
+                              label: t.visibility_activity_label,
+                              origin: {
+                                activity: t.visibility_origin_activity,
+                                planification: t.visibility_origin_planification,
+                                season: t.visibility_origin_season,
+                                safe_default: t.visibility_origin_safe_default,
+                              },
+                              safeDefault: t.visibility_safe_default,
+                            }}
+                            onChange={onChangeActivityVisibility}
+                          />
+                        ) : null}
+                        <Button
+                          eventId="planning.calendar.create"
+                          variant="primary"
+                          size="lg"
+                          className="w-full font-bold shadow-md bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-xl mt-2"
+                          onClick={() => onCreate()}
+                        >
+                          <Icon name="plus" size={16} className="mr-2" />
+                          AÑADIR SESIÓN
+                        </Button>
+                      </>
+                    )}
+                  </>
+                )}
+                {sidebarTab === 'siku' && sikuSlot}
+                {sidebarTab === 'biblioteca' && librarySlot}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

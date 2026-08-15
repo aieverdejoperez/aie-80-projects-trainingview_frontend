@@ -407,7 +407,7 @@ export const routesConfig = {
                     programming: {
                       path: 'programming',
                       kind: 'app-screen',
-                      analytics: 'app.planning.programming.schedule',
+                      analytics: 'app.planning.calendar.schedule',
                     },
                     week: {
                       path: 'week',
