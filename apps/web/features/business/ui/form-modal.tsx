@@ -24,7 +24,7 @@ import type { ReactNode } from 'react';
 
 /** Campo rectangular de la rejilla de negocio. Un solo tratamiento para input/select/textarea. */
 export const fieldInputClass =
-  'w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]';
+  'w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]';
 
 export interface FormModalProps {
   open: boolean;

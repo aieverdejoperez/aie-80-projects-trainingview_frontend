@@ -213,7 +213,10 @@ export function SessionDetailSesionesTab({
           className="flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black shadow-2xs border border-[color:var(--color-accent-strong)]"
           style={{
             backgroundColor: 'var(--color-accent)',
-            color: 'var(--color-text-strong)',
+            // Tinta INVARIANTE sobre el color de marca. Con `--color-text-strong` la
+            // píldora del deporte se quedaba en blanco sobre el acento en los cuatro temas
+            // oscuros. El guard no lo veía: aquí el fondo va por `style` inline.
+            color: 'var(--color-on-primary)',
           }}
         >
           <SportGlyph name={sportName} size={16} />

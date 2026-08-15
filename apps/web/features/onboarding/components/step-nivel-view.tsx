@@ -171,7 +171,7 @@ export function StepNivelView(props: StepNivelViewProps) {
                         Math.max(0, Math.min(60, Number(e.target.value) || 0)),
                       )
                     }
-                    className="h-8 w-16 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+                    className="h-8 w-16 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-xs focus-visible:border-[color:var(--color-label)] focus-visible:outline-none"
                   />
                   {entry.ai_calibrated && (
                     <span className="ml-auto rounded-[var(--radius-pill)] bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-accent)]">

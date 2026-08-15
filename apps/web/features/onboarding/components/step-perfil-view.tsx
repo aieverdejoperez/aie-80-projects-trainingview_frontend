@@ -314,7 +314,7 @@ function inputClass(invalid: boolean) {
   return cn(
     'h-11 w-full rounded-[var(--radius-md)] border bg-[color:var(--color-surface)] px-3 text-base text-[color:var(--color-text-strong)] transition outline-none',
     'placeholder:text-[color:var(--color-text-faint)]',
-    'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25',
+    'focus-visible:border-[color:var(--color-label)]',
     invalid
       ? 'border-[color:var(--color-danger)] focus-visible:border-[color:var(--color-danger)] focus-visible:ring-[color:var(--color-danger)]/25'
       : 'border-[color:var(--color-border)]',

@@ -325,19 +325,24 @@ export function TabsBar({ tab, onTabChange }: { tab: TabId; onTabChange: (t: Tab
   );
 }
 
-function AlertBanner() {
+function AlertBanner({ acwr }: { acwr: number }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
+  // El aviso SALE DEL DATO o no sale. Antes era un cartel fijo con «1.42» escrito a mano
+  // mientras el gauge de al lado decía 0.79: dos respuestas a la misma pregunta en la
+  // misma pantalla. Un aviso que aparece siempre, diga lo que diga la serie, enseña al
+  // usuario a ignorar los avisos — que es lo último que puede permitirse el de carga.
+  if (acwr < 1.3) return null;
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-warning)]/30 bg-[color:var(--color-warning)]/8 p-3"
+      className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-warn)]/30 bg-[color:var(--color-warn)]/8 p-3"
     >
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-warning)]/15 text-[color:var(--color-warning)]">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-warn)]/15 text-[color:var(--color-warn)]">
         <Icon name="alert-triangle" size={14} />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
         <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
-          ACWR ligeramente alto · 1.42
+          {`ACWR ${acwr >= 1.5 ? 'alto' : 'ligeramente alto'} · ${acwr.toFixed(2)}`}
         </span>
         <span className="text-xs leading-snug text-[color:var(--color-text-muted)]">
           La carga de la última semana supera el promedio de las 4 anteriores. Considera reducir
@@ -389,7 +394,7 @@ export function PerformanceTab({
         onCompareChange={onCompareChange}
       />
 
-      <AlertBanner />
+      <AlertBanner acwr={weekly[weekly.length - 1]?.acwr ?? 1} />
 
       {/* LA MISMA BANDA QUE INICIO — y ahora el mismo componente. Aquí había cinco
           tarjetas sueltas, cada una con su borde, su fondo y su sombra, en una rejilla
@@ -417,17 +422,17 @@ export function PerformanceTab({
           <LoadACWRChart weekly={weekly} />
         </Card>
         <Card title="Distribución por zonas" subtitle="% tiempo en zona · período actual">
-          <ZoneDonut zones={zones} />
+          <ZoneBars zones={zones} />
         </Card>
         <Card title="Adherencia y consistencia" subtitle="Plan vs. ejecución">
           <AdherenceWidget />
         </Card>
       </div>
 
-      <Card
-        title="Performance Management Chart"
-        subtitle="CTL (fitness) · ATL (fatiga) · TSB (forma) · 90 días"
-      >
+      {/* En cristiano: la jerga «Performance Management Chart» era el único título en
+          inglés de toda la pantalla. Los términos técnicos (CTL/ATL/TSB) se quedan en el
+          subtítulo, entre paréntesis, que es donde un rótulo enseña sin exigir. */}
+      <Card title="Forma y fatiga" subtitle="Fitness (CTL) · Fatiga (ATL) · Forma (TSB) · 90 días">
         <PMCChart points={pmc} />
       </Card>
 
@@ -479,20 +484,33 @@ function Card({
 
 // ─── Volume chart ───────────────────────────────────────────────────────────
 
+// EL IDIOMA DE LAS GRÁFICAS DE ESTA PANTALLA (rediseño 12-08-2026, pedido por Laurent:
+// «esto es muy hortera y no pega con nuestra imagen»). Tres reglas, las mismas seis veces:
+//
+//  1. FUERA la rejilla de contable. Las líneas punteadas con su columna de números eran
+//     lo más visible de cada tarjeta sin ser el dato. La escala la dan una línea base
+//     fina y UNA referencia escrita (el máximo), en texto faint.
+//  2. El PASADO en onyx tenue (12%), el AHORA en onyx pleno con su valor encima. Una
+//     serie donde todas las barras gritan igual no señala nada; la última semana es la
+//     pregunta que trae al usuario aquí.
+//  3. El color de verdad se gasta UNA vez por tarjeta, y solo como señal: lima = lo tuyo
+//     hecho (adherencia, un PR), semántico = un estado que avisa (ACWR). Nunca de relleno.
+const PAST_INK = 0.12;
+
 function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const max = Math.max(1, ...weekly.map((w) => w.distance_km));
   const W = 600;
   const H = 180;
-  const padL = 32;
+  const padL = 8;
   const padR = 8;
-  const padT = 12;
+  const padT = 26;
   const padB = 22;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
-  const barW = innerW / weekly.length - 6;
-
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(max * t));
+  const slot = innerW / weekly.length;
+  const barW = Math.min(26, slot * 0.55);
+  const last = weekly.length - 1;
 
   return (
     <div className="overflow-hidden">
@@ -502,59 +520,58 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
         role="img"
         aria-label={dict.weekly_volume_aria}
       >
-        {ticks.map((tick, i) => {
-          const y = padT + innerH - (tick / max) * innerH;
-          return (
-            <g key={i}>
-              <line
-                x1={padL}
-                x2={W - padR}
-                y1={y}
-                y2={y}
-                stroke="var(--color-border-soft)"
-                strokeDasharray={i === 0 ? undefined : '2 3'}
-              />
-              <text
-                x={padL - 6}
-                y={y + 3}
-                textAnchor="end"
-                fontSize="9"
-                fill="var(--color-text-muted)"
-              >
-                {tick}
-              </text>
-            </g>
-          );
-        })}
+        {/* La escala, dicha una vez y en voz baja: el techo de la serie. */}
+        <text x={padL} y={12} fontSize="9" fill="var(--color-text-faint)">
+          {`máx ${max} km`}
+        </text>
+        <line
+          x1={padL}
+          x2={W - padR}
+          y1={padT + innerH}
+          y2={padT + innerH}
+          stroke="var(--color-border-soft)"
+        />
         {weekly.map((w, i) => {
           const h = (w.distance_km / max) * innerH;
-          const x = padL + (innerW / weekly.length) * i + 3;
+          const x = padL + slot * i + (slot - barW) / 2;
           const y = padT + innerH - h;
+          const esAhora = i === last;
           return (
             <g key={w.weekStartISO}>
               <rect
                 x={x}
                 y={y}
                 width={barW}
-                height={Math.max(2, h)}
-                rx={3}
-                // Onyx, no lima. El lima es el color del CTA —el único botón sobre el
-                // que se pulsa en la pantalla— y usarlo también para rellenar barras hace
-                // que deje de significar "aquí se actúa": pasa a ser el color de la casa y
-                // ya no dirige la vista a ningún sitio. Los datos se pintan en la tinta de
-                // la marca.
+                height={Math.max(3, h)}
+                rx={barW / 2}
+                // Onyx siempre —el lima es del CTA—, pero en DOS voces: el pasado tenue,
+                // el ahora pleno. Con las doce barras al mismo volumen, la tarjeta era un
+                // muro; así la vista aterriza donde está la pregunta.
                 fill="var(--color-text-strong)"
-                opacity={0.85}
+                opacity={esAhora ? 1 : PAST_INK}
               >
                 <title>{`${w.weekLabel}: ${w.distance_km} km · ${w.sessions} sesiones`}</title>
               </rect>
-              {(i === 0 || i === weekly.length - 1 || i % 3 === 0) && (
+              {esAhora && (
+                <text
+                  x={x + barW / 2}
+                  y={y - 7}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="700"
+                  fill="var(--color-text-strong)"
+                >
+                  {`${w.distance_km} km`}
+                </text>
+              )}
+              {(i === 0 || i === last || i % 3 === 0) && (
                 <text
                   x={x + barW / 2}
                   y={H - 6}
                   textAnchor="middle"
                   fontSize="9"
-                  fill="var(--color-text-muted)"
+                  fill={esAhora ? 'var(--color-text-strong)' : 'var(--color-text-faint)'}
+                  fontWeight={esAhora ? 700 : 400}
                 >
                   {w.weekLabel}
                 </text>
@@ -575,7 +592,7 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
     lastAcwr >= 1.5
       ? 'var(--color-danger)'
       : lastAcwr >= 1.3
-        ? 'var(--color-warning)'
+        ? 'var(--color-warn)'
         : 'var(--color-success)';
   const max = Math.max(1, ...weekly.map((w) => w.loadScore));
   const W = 360;
@@ -586,37 +603,58 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
   const padB = 20;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
-  const barW = innerW / weekly.length - 4;
+
+  const slot = innerW / weekly.length;
+  const slimW = Math.min(18, slot * 0.55);
+  const last = weekly.length - 1;
 
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_140px]">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[160px] w-full">
-        <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="var(--color-border)" />
+        {/* El rótulo «Load score (sRPE × min)» ya lo dice el subtítulo de la tarjeta:
+            repetirlo DENTRO del lienzo era ruido flotando sobre los datos. */}
+        <line
+          x1={padL}
+          x2={W - padR}
+          y1={H - padB}
+          y2={H - padB}
+          stroke="var(--color-border-soft)"
+        />
         {weekly.map((w, i) => {
           const h = (w.loadScore / max) * innerH;
-          const x = padL + (innerW / weekly.length) * i + 2;
+          const x = padL + slot * i + (slot - slimW) / 2;
           const y = padT + innerH - h;
+          const esAhora = i === last;
           return (
-            <rect
-              key={w.weekStartISO}
-              x={x}
-              y={y}
-              width={barW}
-              height={Math.max(2, h)}
-              rx={2}
-              // Onyx como el resto de las series. En lima estas barras eran lo más
-              // llamativo de la pantalla sin ser lo más importante, y encima repetían el
-              // color del único botón sobre el que se pulsa.
-              fill="var(--color-text-strong)"
-              opacity={i === weekly.length - 1 ? 1 : 0.55}
-            >
-              <title>{`${w.weekLabel}: load ${w.loadScore} · ACWR ${w.acwr}`}</title>
-            </rect>
+            <g key={w.weekStartISO}>
+              <rect
+                x={x}
+                y={y}
+                width={slimW}
+                height={Math.max(3, h)}
+                rx={slimW / 2}
+                // Mismo idioma que Volumen: pasado tenue, ahora pleno. (Y onyx, no lima:
+                // el lima es del CTA.)
+                fill="var(--color-text-strong)"
+                opacity={esAhora ? 1 : PAST_INK}
+              >
+                <title>{`${w.weekLabel}: load ${w.loadScore} · ACWR ${w.acwr}`}</title>
+              </rect>
+              {esAhora && (
+                <text
+                  x={x + slimW / 2}
+                  y={y - 6}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fontWeight="700"
+                  fill="var(--color-text-strong)"
+                >
+                  {w.loadScore}
+                </text>
+              )}
+            </g>
           );
         })}
-        <text x={padL} y={padT + 8} fontSize="9" fill="var(--color-text-muted)">
-          Load score (sRPE × min)
-        </text>
       </svg>
       <ACWRGauge value={lastAcwr} color={acwrColor} />
     </div>
@@ -626,7 +664,11 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
 function ACWRGauge({ value, color }: { value: number; color: string }) {
   const clamped = Math.min(2.5, Math.max(0.4, value));
   const pct = (clamped - 0.4) / 2.1;
-  const angle = -90 + pct * 180;
+  // −180° = extremo IZQUIERDO del riel (valor mínimo) · 0° = derecho (máximo). La fórmula
+  // anterior (−90 + pct·180) ponía el mínimo en el VÉRTICE del arco: la aguja marcaba
+  // siempre medio riel más allá de la verdad. Se vio al dibujar los umbrales con la
+  // fórmula buena y no caer donde la aguja.
+  const angle = -180 + pct * 180;
   const cx = 70;
   const cy = 90;
   const r = 56;
@@ -634,41 +676,47 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
   const px = cx + r * Math.cos(rad);
   const py = cy + r * Math.sin(rad);
 
+  // Las marcas de umbral (1.3 = alerta, 1.5 = riesgo), como rayitas finas en el riel.
+  const marca = (v: number) => {
+    const p = (Math.min(2.5, Math.max(0.4, v)) - 0.4) / 2.1;
+    const a = ((-180 + p * 180) * Math.PI) / 180;
+    return {
+      x1: cx + (r - 7) * Math.cos(a),
+      y1: cy + (r - 7) * Math.sin(a),
+      x2: cx + (r + 7) * Math.cos(a),
+      y2: cy + (r + 7) * Math.sin(a),
+    };
+  };
+
   return (
     <div className="flex flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-2">
       <svg viewBox="0 0 140 110" className="h-[100px] w-[140px]">
+        {/* Riel NEUTRO con dos marcas de umbral. El arco semáforo verde-ámbar-rojo pintaba
+            los tres estados a la vez, siempre, y convertía el widget en una feria: el
+            color de estado se gasta UNA vez, en la aguja, que es la que dice dónde estás.
+            Los umbrales quedan como rayitas —la geometría informa, el color señala. */}
         <path
           d="M 14 90 A 56 56 0 0 1 126 90"
           fill="none"
-          stroke="var(--color-border)"
-          strokeWidth="10"
+          stroke="var(--color-border-soft)"
+          strokeWidth="8"
           strokeLinecap="round"
         />
-        <path
-          d="M 14 90 A 56 56 0 0 1 70 34"
-          fill="none"
-          stroke="var(--color-success)"
-          strokeWidth="10"
-          strokeLinecap="round"
-          opacity="0.5"
-        />
-        <path
-          d="M 70 34 A 56 56 0 0 1 100 44"
-          fill="none"
-          stroke="var(--color-warning)"
-          strokeWidth="10"
-          strokeLinecap="round"
-          opacity="0.6"
-        />
-        <path
-          d="M 100 44 A 56 56 0 0 1 126 90"
-          fill="none"
-          stroke="var(--color-danger)"
-          strokeWidth="10"
-          strokeLinecap="round"
-          opacity="0.6"
-        />
-        <circle cx={px} cy={py} r="6" fill={color} stroke="var(--color-surface)" strokeWidth="2" />
+        {[1.3, 1.5].map((v) => {
+          const m = marca(v);
+          return (
+            <line
+              key={v}
+              x1={m.x1}
+              y1={m.y1}
+              x2={m.x2}
+              y2={m.y2}
+              stroke="var(--color-text-faint)"
+              strokeWidth="1.5"
+            />
+          );
+        })}
+        <circle cx={px} cy={py} r="7" fill={color} stroke="var(--color-surface)" strokeWidth="2" />
       </svg>
       <span className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[color:var(--color-text-strong)]">
         {value.toFixed(2)}
@@ -682,58 +730,49 @@ function ACWRGauge({ value, color }: { value: number; color: string }) {
 
 // ─── Zone distribution donut ────────────────────────────────────────────────
 
-function ZoneDonut({
+// FUERA EL DONUT. La casa ya tiene una forma para «tiempo por zonas» —la banda apilada
+// que pinta Inicio— y esta tarjeta hablaba otro dialecto: una tarta cuyo centro repetía
+// literalmente la primera fila de su propia leyenda (el mismo dato, dos veces, uno al
+// lado del otro). Ahora: la banda arriba (la proporción se VE de un golpe) y una fila
+// por zona con su riel — la leyenda ES la gráfica, no una tabla junto a un dibujo.
+function ZoneBars({
   zones,
 }: { zones: { id: string; label: string; pct: number; colorVar: string }[] }) {
-  const cx = 80;
-  const cy = 80;
-  const r = 60;
-  const stroke = 22;
-  let cumulative = 0;
-  const arcs = zones.map((z) => {
-    const startPct = cumulative;
-    cumulative += z.pct;
-    return { ...z, startPct, endPct: cumulative };
-  });
-
+  const maxPct = Math.max(1, ...zones.map((z) => z.pct));
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-[160px_1fr]">
-      <div className="flex items-center justify-center">
-        <svg viewBox="0 0 160 160" className="h-[160px] w-[160px]">
-          {arcs.map((a) => (
-            <path
-              key={a.id}
-              d={describeArc(cx, cy, r, (a.startPct / 100) * 360, (a.endPct / 100) * 360)}
-              fill="none"
-              stroke={a.colorVar}
-              strokeWidth={stroke}
-            />
-          ))}
-          <text x={cx} y={cy - 4} textAnchor="middle" fontSize="11" fill="var(--color-text-muted)">
-            tiempo
-          </text>
-          <text
-            x={cx}
-            y={cy + 14}
-            textAnchor="middle"
-            fontSize="20"
-            fontWeight="700"
-            fill="var(--color-text-strong)"
-          >
-            100%
-          </text>
-        </svg>
-      </div>
-      <ul className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-4">
+      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
         {zones.map((z) => (
-          <li key={z.id} className="flex items-center gap-2 text-xs">
+          <span
+            key={z.id}
+            className="h-full rounded-full"
+            style={{ width: `${z.pct}%`, backgroundColor: z.colorVar }}
+            title={`${z.label} · ${z.pct}%`}
+          />
+        ))}
+      </div>
+      <ul className="flex flex-col gap-2">
+        {zones.map((z) => (
+          <li key={z.id} className="flex items-center gap-2.5 text-xs">
             <span
-              className="inline-block h-3 w-3 shrink-0 rounded-sm"
+              className="inline-flex w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] py-0.5 text-2xs font-black text-[color:var(--color-on-zone)]"
               style={{ backgroundColor: z.colorVar }}
-              aria-hidden
-            />
-            <span className="flex-1 text-[color:var(--color-text)]">{z.label}</span>
-            <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+            >
+              {z.label.split(' ')[0]}
+            </span>
+            <span className="w-28 shrink-0 truncate text-[color:var(--color-text)]">
+              {z.label.split('· ')[1] ?? z.label}
+            </span>
+            {/* El riel de cada fila va relativo al MÁXIMO, no a 100: con porcentajes
+                pequeños (3%, 1%) un riel sobre 100 son cinco líneas casi vacías que no
+                comparan nada. Sobre el máximo, la jerarquía se lee de un vistazo. */}
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${(z.pct / maxPct) * 100}%`, backgroundColor: z.colorVar }}
+              />
+            </span>
+            <span className="w-9 text-right font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
               {z.pct}%
             </span>
           </li>
@@ -743,18 +782,6 @@ function ZoneDonut({
   );
 }
 
-function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
-  // SVG arc path. startAngle/endAngle in degrees, 0 = top.
-  const startRad = ((startAngle - 90) * Math.PI) / 180;
-  const endRad = ((endAngle - 90) * Math.PI) / 180;
-  const x1 = cx + r * Math.cos(startRad);
-  const y1 = cy + r * Math.sin(startRad);
-  const x2 = cx + r * Math.cos(endRad);
-  const y2 = cy + r * Math.sin(endRad);
-  const large = endAngle - startAngle <= 180 ? 0 : 1;
-  return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
-}
-
 // ─── Adherence widget ───────────────────────────────────────────────────────
 
 function AdherenceWidget() {
@@ -762,8 +789,16 @@ function AdherenceWidget() {
   const a = ADHERENCE_DATA;
   return (
     <div className="grid grid-cols-2 gap-3">
-      <SemiGauge label={dict.adherence_label} pct={a.adherencePct} accent="var(--color-success)" />
-      <SemiGauge label={dict.consistency_label} pct={a.consistencyPct} accent="var(--color-info)" />
+      {/* Cifra + riel de 4px, la forma de Inicio — fuera los medidores de salpicadero.
+          Adherencia en lima (= lo TUYO hecho del plan, como en Inicio); consistencia en
+          la tinta de la marca. Dos semánticos aquí (verde + azul) eran dos alarmas sin
+          ningún estado que avisar. */}
+      <PctTrack label={dict.adherence_label} pct={a.adherencePct} accent="var(--color-primary)" />
+      <PctTrack
+        label={dict.consistency_label}
+        pct={a.consistencyPct}
+        accent="var(--color-text-strong)"
+      />
       <ul className="col-span-2 grid grid-cols-3 gap-2 text-2xs">
         <Stat label={dict.planned_label} value={a.plannedSessions} />
         <Stat label={dict.completed_label} value={a.completedSessions} accent="success" />
@@ -773,32 +808,18 @@ function AdherenceWidget() {
   );
 }
 
-function SemiGauge({ label, pct, accent }: { label: string; pct: number; accent: string }) {
-  const radius = 50;
-  const circ = Math.PI * radius;
-  const offset = circ * (1 - pct / 100);
+function PctTrack({ label, pct, accent }: { label: string; pct: number; accent: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-2">
-      <svg viewBox="0 0 120 70" className="h-[70px] w-[120px]">
-        <path
-          d="M 10 60 A 50 50 0 0 1 110 60"
-          fill="none"
-          stroke="var(--color-border)"
-          strokeWidth="10"
-          strokeLinecap="round"
+    <div className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 p-3">
+      <span className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none text-[color:var(--color-text-strong)]">
+        {pct}
+        <span className="text-sm font-semibold text-[color:var(--color-text-muted)]">%</span>
+      </span>
+      <span className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+        <span
+          className="block h-full rounded-full"
+          style={{ width: `${pct}%`, backgroundColor: accent }}
         />
-        <path
-          d="M 10 60 A 50 50 0 0 1 110 60"
-          fill="none"
-          stroke={accent}
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[color:var(--color-text-strong)]">
-        {pct}%
       </span>
       <span className="text-2xs uppercase tracking-widest text-[color:var(--color-text-muted)]">
         {label}
@@ -837,7 +858,10 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
   const W = 900;
   const H = 220;
   const padL = 36;
-  const padR = 12;
+  // Margen derecho ancho: cada línea termina con su VALOR DE HOY escrito al lado del
+  // punto. Es la pregunta con la que se abre esta tarjeta —¿cómo estoy hoy?— y estaba
+  // contestada solo en la leyenda de abajo, a un viaje de vista de distancia del dato.
+  const padR = 56;
   const padT = 12;
   const padB = 24;
   const innerW = W - padL - padR;
@@ -860,54 +884,105 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
     // quiere ver antes de una competición. Pintarla de verde afirmaba que subir es mejor,
     // que es falso en las dos direcciones. En azul es un dato, no una nota.
     { key: 'ctl', color: 'var(--color-text-strong)', label: 'CTL · Fitness' },
-    { key: 'atl', color: 'var(--color-warning)', label: 'ATL · Fatiga' },
+    { key: 'atl', color: 'var(--color-warn)', label: 'ATL · Fatiga' },
     { key: 'tsb', color: 'var(--color-info)', label: 'TSB · Forma' },
   ];
 
-  const yTicks = 5;
+  // Etiquetas de cierre sin pisarse: si dos valores de hoy caen cerca (fitness y fatiga
+  // suelen), se separan a un mínimo de 13px manteniendo el orden vertical.
+  const finales = series
+    .map((s) => ({ ...s, vy: y(points[points.length - 1]![s.key]) }))
+    .sort((a, b) => a.vy - b.vy);
+  for (let i = 1; i < finales.length; i++) {
+    const prev = finales[i - 1]!;
+    const cur = finales[i]!;
+    if (cur.vy - prev.vy < 13) cur.vy = prev.vy + 13;
+  }
+
+  const hoy = points[points.length - 1]!;
 
   return (
     <div className="flex flex-col gap-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[220px] w-full">
-        {Array.from({ length: yTicks + 1 }).map((_, i) => {
-          const v = min + (range * i) / yTicks;
-          const yy = y(v);
-          return (
-            <g key={i}>
-              <line
-                x1={padL}
-                x2={W - padR}
-                y1={yy}
-                y2={yy}
-                stroke="var(--color-border-soft)"
-                strokeDasharray={v === 0 ? undefined : '2 4'}
-              />
-              <text
-                x={padL - 6}
-                y={yy + 3}
-                fontSize="9"
-                textAnchor="end"
-                fill="var(--color-text-muted)"
-              >
-                {v.toFixed(0)}
-              </text>
-            </g>
-          );
-        })}
+        <defs>
+          {/* El suelo bajo el fitness se DESVANECE. La versión anterior era un bloque
+              plano hasta el fondo del lienzo: con el mínimo en negativo, media tarjeta
+              quedaba pintada de gris — un muro, no una sombra. El mismo degradado que ya
+              usa Evolución: una familia, un truco. */}
+          <linearGradient id="pmc-suelo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-text-strong)" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="var(--color-text-strong)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {/* Tres referencias y basta: el CERO (la única línea con significado — encima
+            hay forma, debajo fatiga), y el techo/suelo escritos en voz baja. */}
+        <line
+          x1={padL}
+          x2={W - padR}
+          y1={y(0)}
+          y2={y(0)}
+          stroke="var(--color-text-faint)"
+          strokeWidth={1}
+          opacity={0.5}
+        />
+        {[min, max].map((v) => (
+          <text
+            key={v}
+            x={padL - 6}
+            y={y(v) + 3}
+            fontSize="9"
+            textAnchor="end"
+            fill="var(--color-text-faint)"
+          >
+            {v.toFixed(0)}
+          </text>
+        ))}
+        <text
+          x={padL - 6}
+          y={y(0) + 3}
+          fontSize="9"
+          textAnchor="end"
+          fill="var(--color-text-muted)"
+        >
+          0
+        </text>
+        <path
+          d={`${points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.ctl)}`).join(' ')} L ${x(points.length - 1)} ${y(min)} L ${x(0)} ${y(min)} Z`}
+          fill="url(#pmc-suelo)"
+        />
         {series.map((s) => {
           const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`).join(' ');
           return (
             <g key={s.key}>
-              <path d={d} fill="none" stroke={s.color} strokeWidth={2} />
-              <circle
-                cx={x(points.length - 1)}
-                cy={y(points[points.length - 1]?.[s.key] ?? 0)}
-                r={3.5}
-                fill={s.color}
+              {/* La fatiga va PUNTEADA: tres líneas que solo se distinguen por el color
+                  dejan fuera a quien no distingue ese color, y ésta es la que avisa. */}
+              <path
+                d={d}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={2}
+                strokeDasharray={s.key === 'atl' ? '6 4' : undefined}
               />
+              <circle cx={x(points.length - 1)} cy={y(hoy[s.key])} r={3.5} fill={s.color} />
             </g>
           );
         })}
+        {/* El valor de HOY, escrito donde termina cada línea. Es la pregunta con la que
+            se abre la tarjeta y estaba contestada solo en la leyenda, a un viaje de vista
+            del dato. La tinta va en onyx —el color ya lo pone el punto de al lado— y las
+            etiquetas se separan si dos valores caen juntos. */}
+        {finales.map((s) => (
+          <text
+            key={s.key}
+            x={W - padR + 8}
+            y={s.vy + 3}
+            fontSize="10"
+            fontWeight="700"
+            fill="var(--color-text-strong)"
+          >
+            {hoy[s.key].toFixed(0)}
+          </text>
+        ))}
         {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
           <text
             key={i}
@@ -915,30 +990,27 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
             y={H - 6}
             fontSize="9"
             textAnchor="middle"
-            fill="var(--color-text-muted)"
+            fill={i === points.length - 1 ? 'var(--color-text-strong)' : 'var(--color-text-faint)'}
+            fontWeight={i === points.length - 1 ? 700 : 400}
           >
             {points[i]?.date.slice(5)}
           </text>
         ))}
       </svg>
       <div className="flex flex-wrap gap-3 text-2xs">
-        {series.map((s) => {
-          const last = points[points.length - 1]!;
-          const value = last[s.key];
-          return (
-            <div key={s.key} className="flex items-center gap-1.5">
-              <span
-                className="inline-block h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: s.color }}
-                aria-hidden
-              />
-              <span className="text-[color:var(--color-text-muted)]">{s.label}</span>
-              <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
-                {value.toFixed(1)}
-              </span>
-            </div>
-          );
-        })}
+        {series.map((s) => (
+          <div key={s.key} className="flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: s.color }}
+              aria-hidden
+            />
+            <span className="text-[color:var(--color-text-muted)]">{s.label}</span>
+            <span className="font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">
+              {hoy[s.key].toFixed(1)}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1040,20 +1112,22 @@ function EvolutionLineChart({
       {points.map((p, i) =>
         p.isPR ? (
           <g key={i}>
+            {/* Un récord es LO TUYO LOGRADO: la señal de la casa, lima con canto onyx.
+                En ámbar parecía una advertencia — un PR avisando de peligro. */}
             <circle
               cx={x(i)}
               cy={y(p.value)}
               r={5}
-              fill="var(--color-warning)"
-              stroke="var(--color-surface)"
-              strokeWidth={2}
+              fill="var(--color-primary)"
+              stroke="var(--color-text-strong)"
+              strokeWidth={1.5}
             />
             <text
               x={x(i)}
               y={y(p.value) - 8}
               fontSize="9"
               textAnchor="middle"
-              fill="var(--color-warning)"
+              fill="var(--color-text-strong)"
               fontWeight="700"
             >
               PR
@@ -1080,13 +1154,23 @@ function EvolutionLineChart({
           y={y(v) + 3}
           fontSize="9"
           textAnchor="end"
-          fill="var(--color-text-muted)"
+          fill="var(--color-text-faint)"
         >
-          {v.toFixed(1)}
+          {fmtPace(v)}
         </text>
       ))}
     </svg>
   );
+}
+
+/**
+ * Un ritmo se escribe m:ss, no en segundos con decimal: «209.2» en el eje no se lo lee
+ * nadie que entrene — «3:29» sí. El dato de la serie son segundos por km/100m.
+ */
+function fmtPace(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 // ─── PR widget ──────────────────────────────────────────────────────────────

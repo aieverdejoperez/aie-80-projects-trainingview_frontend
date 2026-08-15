@@ -113,7 +113,7 @@ export function zonePillStyle(zoneNumber: number): React.CSSProperties {
   const hasToken = zoneNumber >= 1 && zoneNumber <= 5;
   return {
     backgroundColor: hasToken ? `var(--color-zone-${zoneNumber})` : 'var(--color-border)',
-    color: zoneNumber >= 4 && hasToken ? 'var(--color-surface)' : 'var(--color-on-zone)',
+    color: 'var(--color-on-zone)',
   };
 }
 

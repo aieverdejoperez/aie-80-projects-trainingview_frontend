@@ -125,7 +125,7 @@ export function AthleteGroupSettingsDialog({
                 onChange={(e) => setName(e.target.value)}
                 aria-label={t.settings_name}
                 aria-invalid={nombreVacio}
-                className="w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)]"
+                className="w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
               />
             </Campo>
 
@@ -136,7 +136,7 @@ export function AthleteGroupSettingsDialog({
                 rows={3}
                 onChange={(e) => setDescription(e.target.value)}
                 aria-label={t.settings_description}
-                className="w-full resize-none rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-primary)]"
+                className="w-full resize-none rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)] focus:border-[color:var(--color-label)]"
               />
             </Campo>
 

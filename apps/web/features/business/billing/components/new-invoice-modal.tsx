@@ -356,7 +356,7 @@ export function NewInvoiceModal({
 }
 
 const inputClass =
-  'w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]';
+  'w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]';
 const selectClass = inputClass;
 
 function Field({

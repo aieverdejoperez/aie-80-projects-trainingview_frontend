@@ -439,7 +439,7 @@ export function AthletesView({
               value={sort}
               onChange={(e) => onChangeSort(e.target.value as AthleteSort)}
               data-event-id="athletes.list.sort"
-              className="rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-xs font-bold text-[color:var(--color-text-strong)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+              className="rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-xs font-bold text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]"
             >
               {SORTS.map((s) => (
                 <option key={s} value={s}>

@@ -292,7 +292,7 @@ function RestEditor({
         value={value}
         onChange={(e) => commit({ value: e.target.value })}
         placeholder="30''  o  1'30''"
-        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
       />
       <p className="px-1 text-2xs text-[color:var(--color-text-faint)]">
         Formato: <code className="font-mono">30''</code> · <code className="font-mono">1'</code> ·{' '}
@@ -324,7 +324,7 @@ function PaceEditor({
           onChange(e.target.value);
         }}
         placeholder="1'35/100"
-        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+        className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"
       />
       <p className="px-1 text-2xs text-[color:var(--color-text-faint)]">
         Formato: <code className="font-mono">1'35/100</code> ·{' '}

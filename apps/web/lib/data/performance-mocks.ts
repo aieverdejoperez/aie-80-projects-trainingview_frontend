@@ -164,64 +164,35 @@ export interface ZoneSlice {
   colorVar: string;
 }
 
+// LA RAMPA DE ZONAS ES LA DEL TEMA, NO UNA PALETA PROPIA. Estos cortes llevaban unos
+// oklch() inventados que no coincidían con `--color-zone-1..5` (la rampa que ya pinta la
+// barra de zonas de Inicio y el panel de perfiles): la MISMA Z2 tenía un verde aquí y
+// otro allí. Y las etiquetas van en el idioma del producto — «Easy/Endurance/Threshold»
+// era el único rincón en inglés. El tema define 5 tokens: en ciclismo, Z6 y Z7 comparten
+// el color tope (la familia «máximo») y se distinguen por su etiqueta.
 export const ZONE_DISTRIBUTION_BY_SPORT: Partial<Record<SportCode, ZoneSlice[]>> = {
   running: [
-    { id: 'z1', label: 'Z1 · Easy', pct: 38, colorVar: 'oklch(70% 0.10 220)' },
-    {
-      id: 'z2',
-      label: 'Z2 · Endurance',
-      pct: 32,
-      colorVar: 'oklch(72% 0.13 145)',
-    },
-    { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'oklch(80% 0.15 90)' },
-    {
-      id: 'z4',
-      label: 'Z4 · Threshold',
-      pct: 9,
-      colorVar: 'oklch(70% 0.18 40)',
-    },
-    { id: 'z5', label: 'Z5 · VO2max', pct: 3, colorVar: 'oklch(58% 0.22 25)' },
+    { id: 'z1', label: 'Z1 · Suave', pct: 38, colorVar: 'var(--color-zone-1)' },
+    { id: 'z2', label: 'Z2 · Fondo', pct: 32, colorVar: 'var(--color-zone-2)' },
+    { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'var(--color-zone-3)' },
+    { id: 'z4', label: 'Z4 · Umbral', pct: 9, colorVar: 'var(--color-zone-4)' },
+    { id: 'z5', label: 'Z5 · VO2máx', pct: 3, colorVar: 'var(--color-zone-5)' },
   ],
   cycling: [
-    {
-      id: 'z1',
-      label: 'Z1 · Active Rec.',
-      pct: 22,
-      colorVar: 'oklch(70% 0.10 220)',
-    },
-    {
-      id: 'z2',
-      label: 'Z2 · Endurance',
-      pct: 41,
-      colorVar: 'oklch(72% 0.13 145)',
-    },
-    { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'oklch(78% 0.15 110)' },
-    {
-      id: 'z4',
-      label: 'Z4 · Threshold',
-      pct: 11,
-      colorVar: 'oklch(80% 0.16 80)',
-    },
-    { id: 'z5', label: 'Z5 · VO2max', pct: 5, colorVar: 'oklch(70% 0.18 40)' },
-    { id: 'z6', label: 'Z6 · Anaer.', pct: 2, colorVar: 'oklch(60% 0.21 25)' },
-    { id: 'z7', label: 'Z7 · Neuro.', pct: 1, colorVar: 'oklch(48% 0.20 15)' },
+    { id: 'z1', label: 'Z1 · Recuperación', pct: 22, colorVar: 'var(--color-zone-1)' },
+    { id: 'z2', label: 'Z2 · Fondo', pct: 41, colorVar: 'var(--color-zone-2)' },
+    { id: 'z3', label: 'Z3 · Tempo', pct: 18, colorVar: 'var(--color-zone-3)' },
+    { id: 'z4', label: 'Z4 · Umbral', pct: 11, colorVar: 'var(--color-zone-4)' },
+    { id: 'z5', label: 'Z5 · VO2máx', pct: 5, colorVar: 'var(--color-zone-5)' },
+    { id: 'z6', label: 'Z6 · Anaeróbico', pct: 2, colorVar: 'var(--color-zone-5)' },
+    { id: 'z7', label: 'Z7 · Neuromuscular', pct: 1, colorVar: 'var(--color-zone-5)' },
   ],
   swimming: [
-    { id: 'z1', label: 'Z1 · Easy', pct: 35, colorVar: 'oklch(70% 0.10 220)' },
-    {
-      id: 'z2',
-      label: 'Z2 · Endurance',
-      pct: 30,
-      colorVar: 'oklch(72% 0.13 175)',
-    },
-    {
-      id: 'z3',
-      label: 'Z3 · Threshold (CSS)',
-      pct: 20,
-      colorVar: 'oklch(80% 0.15 90)',
-    },
-    { id: 'z4', label: 'Z4 · VO2max', pct: 10, colorVar: 'oklch(70% 0.18 40)' },
-    { id: 'z5', label: 'Z5 · Sprint', pct: 5, colorVar: 'oklch(58% 0.22 25)' },
+    { id: 'z1', label: 'Z1 · Suave', pct: 35, colorVar: 'var(--color-zone-1)' },
+    { id: 'z2', label: 'Z2 · Fondo', pct: 30, colorVar: 'var(--color-zone-2)' },
+    { id: 'z3', label: 'Z3 · Umbral (CSS)', pct: 20, colorVar: 'var(--color-zone-3)' },
+    { id: 'z4', label: 'Z4 · VO2máx', pct: 10, colorVar: 'var(--color-zone-4)' },
+    { id: 'z5', label: 'Z5 · Sprint', pct: 5, colorVar: 'var(--color-zone-5)' },
   ],
 };
 

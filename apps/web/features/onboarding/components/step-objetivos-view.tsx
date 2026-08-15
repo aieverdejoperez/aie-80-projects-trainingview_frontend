@@ -289,7 +289,7 @@ function EventForm({ initial, sports, sportNames, labels, onCancel, onSave }: Ev
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={tp.goals_event_placeholder}
-          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-label)] focus-visible:outline-none"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs">
@@ -299,7 +299,7 @@ function EventForm({ initial, sports, sportNames, labels, onCancel, onSave }: Ev
           value={date}
           min="2026-04-26"
           onChange={(e) => setDate(e.target.value)}
-          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-label)] focus-visible:outline-none"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs">
@@ -307,7 +307,7 @@ function EventForm({ initial, sports, sportNames, labels, onCancel, onSave }: Ev
         <select
           value={sport}
           onChange={(e) => setSport(e.target.value as SportCode)}
-          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 text-sm focus-visible:border-[color:var(--color-label)] focus-visible:outline-none"
         >
           {sports.map((s) => (
             <option key={s} value={s}>
@@ -327,7 +327,7 @@ function EventForm({ initial, sports, sportNames, labels, onCancel, onSave }: Ev
           value={distance}
           onChange={(e) => setDistance(e.target.value === '' ? '' : Number(e.target.value))}
           placeholder="42.195"
-          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]/25"
+          className="h-10 rounded-[var(--radius-sm)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-sm focus-visible:border-[color:var(--color-label)] focus-visible:outline-none"
         />
       </label>
       <div className="col-span-full mt-1 flex items-center justify-end gap-2">

@@ -353,7 +353,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   type="date"
                   value={planning.start_date}
                   onChange={(e) => setRange(e.target.value, planning.end_date)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
                 />
                 <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
                 <input
@@ -361,7 +361,7 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   value={planning.end_date}
                   min={planning.start_date}
                   onChange={(e) => setRange(planning.start_date, e.target.value)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
+                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
                 />
               </div>
 

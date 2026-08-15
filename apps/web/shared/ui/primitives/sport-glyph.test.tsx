@@ -8,9 +8,11 @@ import { renderWithProviders } from '@/tests/shared/render';
 import { SPORT_GLYPH_NAMES, SportGlyph } from './sport-glyph';
 
 describe('SportGlyph', () => {
-  it('expone los 31 deportes del set Figma, incluidos los 8 del landing', () => {
-    // 29 + triathlon y climbing, añadidos con el rediseño del calendario.
-    expect(SPORT_GLYPH_NAMES).toHaveLength(31);
+  it('expone los 32 deportes del set, incluidos los 8 del landing', () => {
+    // 29 del Figma + triathlon y climbing (rediseño del calendario) + canoe (12-08-2026:
+    // kayak y canoa son deportes SEPARADOS del catálogo y compartían pictograma; la canoa
+    // tiene ahora el suyo, dibujado en la geometría del set porque el Figma aún no lo trae).
+    expect(SPORT_GLYPH_NAMES).toHaveLength(32);
     for (const sport of [
       'running',
       'cycling',
@@ -22,6 +24,7 @@ describe('SportGlyph', () => {
       'ski',
       'triathlon',
       'climbing',
+      'canoe',
     ] as const) {
       expect(SPORT_GLYPH_NAMES).toContain(sport);
     }

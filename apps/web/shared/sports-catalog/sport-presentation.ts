@@ -71,10 +71,12 @@ const GLYPH_BY_SPORT_CODE: Record<string, SportGlyphName> = {
   strength: 'strength',
   triathlon: 'triathlon',
   kayak: 'kayak',
-  // El set de Figma rotula este pictograma "piragüismo" (ver cabecera de
-  // sport-glyph.tsx): cubre kayak y canoa, que en el catálogo son deportes separados.
-  canoe: 'kayak',
-  canoa: 'kayak',
+  // Kayak y canoa son deportes SEPARADOS en el catálogo, con color propio cada uno, y
+  // hasta hoy compartían pictograma. Ya no: el de kayak dibuja una pala de doble hoja
+  // (que es lo que define un kayak) y la canoa tiene el suyo, con casco abierto y pala
+  // de una hoja. Ver el comentario de `canoe` en sport-glyph.tsx.
+  canoe: 'canoe',
+  canoa: 'canoe',
 
   // Un deporte que no esté aquí se pinta NEUTRO. No se le asigna un glyph
   // aproximado: disfrazar un deporte de otro es peor que dejarlo sin identidad.

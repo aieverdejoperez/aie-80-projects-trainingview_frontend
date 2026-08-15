@@ -70,7 +70,11 @@ export function ActivityVisibilityControl({
         {labels.origin[visibility.resolvedFrom]} · {effective}
       </span>
       {safe ? (
-        <span role="alert" className="text-xs text-[color:var(--color-warning)]">
+        // `--color-warn-strong`, no `--color-warning`: ese token NO EXISTE en el tema
+        // (existe `--color-warn`), así que este aviso de seguridad llevaba semanas
+        // pintándose con la tinta heredada — invisible como aviso. El grado -strong es
+        // el de texto sobre fondo claro (mismo criterio que el aviso de factura).
+        <span role="alert" className="text-xs text-[color:var(--color-warn-strong)]">
           {labels.safeDefault}
         </span>
       ) : null}
