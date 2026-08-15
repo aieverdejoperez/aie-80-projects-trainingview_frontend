@@ -9,6 +9,7 @@ export * from './dashboard.contract';
 export * from './dictionaries.contract';
 export * from './disputes.contract';
 export * from './events-tokens.contract';
+export * from './faqs.contract';
 export * from './feature-flags.contract';
 export * from './impersonate.contract';
 export * from './intensity-metrics.contract';

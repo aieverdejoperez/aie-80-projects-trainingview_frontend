@@ -166,6 +166,7 @@ export const adminRoutesConfig = {
           },
         },
         siku: { path: 'siku', section: 'content' },
+        faqs: { path: 'faqs', section: 'content' },
         themes: { path: 'themes', section: 'platform' },
         i18n: { path: 'i18n', section: 'content' },
         emailCommunication: {

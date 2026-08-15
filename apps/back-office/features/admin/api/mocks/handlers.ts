@@ -57,6 +57,7 @@ import {
   MOCK_EXERCISES,
   MOCK_FACTORS,
   MOCK_FACTOR_CATEGORIES,
+  MOCK_FAQS,
   MOCK_INTENSITY_METRICS,
   MOCK_INTENSITY_ZONES,
   MOCK_METRIC_UNIT_DEFINITIONS,
@@ -1976,6 +1977,87 @@ export const adminAuthHandlers = [
   ),
   http.get(`${API}/backoffice/sports-catalog/exercises`, () => HttpResponse.json(MOCK_EXERCISES)),
   http.get(`${API}/backoffice/sports-catalog/factors`, () => HttpResponse.json(MOCK_FACTORS)),
+  http.get(`${API}/backoffice/sports-catalog/faqs`, ({ request }) => {
+    const url = new URL(request.url);
+    const category = url.searchParams.get('category');
+    const locale = url.searchParams.get('locale');
+    const isActiveStr = url.searchParams.get('isActive');
+    const q = url.searchParams.get('q')?.toLowerCase();
+
+    let items = [...MOCK_FAQS];
+    if (category) {
+      items = items.filter((f) => f.category === category);
+    }
+    if (locale) {
+      items = items.filter((f) => f.locale === locale);
+    }
+    if (isActiveStr !== null && isActiveStr !== undefined) {
+      const active = isActiveStr === 'true';
+      items = items.filter((f) => f.isActive === active);
+    }
+    if (q) {
+      items = items.filter(
+        (f) => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q),
+      );
+    }
+    return HttpResponse.json(items);
+  }),
+  http.get(`${API}/backoffice/sports-catalog/faqs/:id`, ({ params }) => {
+    const item = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!item) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    return HttpResponse.json(item);
+  }),
+  http.post(`${API}/backoffice/sports-catalog/faqs`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const newItem = {
+      id: crypto.randomUUID(),
+      category: String(body.category ?? 'cuenta'),
+      question: String(body.question ?? ''),
+      answer: String(body.answer ?? ''),
+      locale: String(body.locale ?? 'es'),
+      sortOrder: Number(body.sortOrder ?? 0),
+      isActive: Boolean(body.isActive ?? true),
+      views: 0,
+      helpfulVotes: 0,
+      notHelpfulVotes: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    MOCK_FAQS.push(newItem);
+    return HttpResponse.json(newItem, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/faqs/:id`, async ({ params, request }) => {
+    const existing = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!existing) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const updated = {
+      ...existing,
+      category: String(body.category ?? existing.category),
+      question: String(body.question ?? existing.question),
+      answer: String(body.answer ?? existing.answer),
+      locale: String(body.locale ?? existing.locale),
+      sortOrder: Number(body.sortOrder ?? existing.sortOrder),
+      isActive: typeof body.isActive === 'boolean' ? body.isActive : existing.isActive,
+      updatedAt: new Date().toISOString(),
+    };
+    const idx = MOCK_FAQS.findIndex((f) => f.id === params.id);
+    if (idx !== -1) MOCK_FAQS[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+  http.put(`${API}/backoffice/sports-catalog/faqs/:id/active`, async ({ params, request }) => {
+    const existing = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!existing) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const body = (await request.json().catch(() => ({}))) as { isActive?: boolean };
+    existing.isActive = Boolean(body.isActive);
+    existing.updatedAt = new Date().toISOString();
+    return HttpResponse.json(existing);
+  }),
+  http.delete(`${API}/backoffice/sports-catalog/faqs/:id`, ({ params }) => {
+    const index = MOCK_FAQS.findIndex((f) => f.id === params.id);
+    if (index === -1) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    MOCK_FAQS.splice(index, 1);
+    return HttpResponse.json({ success: true });
+  }),
   http.get(`${API}/backoffice/sports-catalog/training-factor-categories`, () =>
     HttpResponse.json(MOCK_FACTOR_CATEGORIES),
   ),

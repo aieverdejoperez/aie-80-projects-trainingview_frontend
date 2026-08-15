@@ -103,6 +103,13 @@ export const ADMIN_NAV: AdminNavSection[] = [
         requires: 'siku.read',
       },
       {
+        id: 'faqs',
+        label: 'Preguntas frecuentes (FAQ)',
+        route: ADMIN_ROUTES.faqs(),
+        icon: 'contract',
+        requires: 'faqs.read',
+      },
+      {
         id: 'themes',
         label: 'Temas y apariencia',
         route: ADMIN_ROUTES.themes(),

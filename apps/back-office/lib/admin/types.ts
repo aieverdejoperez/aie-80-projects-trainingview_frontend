@@ -93,6 +93,9 @@ export type AdminPermission =
   | 'kb.read'
   | 'kb.write'
   | 'kb.publish'
+  // FAQs
+  | 'faqs.read'
+  | 'faqs.manage'
   // Tickets
   | 'tickets.read'
   | 'tickets.assign'
@@ -165,6 +168,8 @@ export const ADMIN_ROLE_PERMISSIONS: Readonly<Record<AdminRole, ReadonlySet<Admi
     'kb.read',
     'kb.write',
     'kb.publish',
+    'faqs.read',
+    'faqs.manage',
     'tickets.read',
     'tickets.assign',
     'tickets.resolve',
@@ -220,6 +225,8 @@ export const ADMIN_ROLE_PERMISSIONS: Readonly<Record<AdminRole, ReadonlySet<Admi
     'kb.read',
     'kb.write',
     'kb.publish',
+    'faqs.read',
+    'faqs.manage',
     'tickets.read',
     'tickets.assign',
     'tickets.resolve',

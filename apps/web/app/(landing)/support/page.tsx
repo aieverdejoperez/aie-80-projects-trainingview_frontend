@@ -1,3 +1,4 @@
+import { FAQ_ITEMS } from '@/lib/data/faq';
 import { HELP_CATEGORIES, type HelpCategoryIcon, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -139,7 +140,47 @@ export default function SoportePage() {
         </ul>
       </section>
 
-      <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-surface)] px-20">
+      {/* Sección FAQ Destacada */}
+      <section
+        className="flex flex-col items-center gap-8 bg-[var(--color-surface)] px-20 py-16 border-t border-[var(--color-border)]"
+        data-component-id="CMP-LND-HelpQuickFaqs"
+      >
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+            Preguntas Frecuentes
+          </span>
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+            Respuestas rápidas a tus dudas
+          </h2>
+          <p className="max-w-[60ch] text-sm text-[var(--color-text-muted)]">
+            Consulta las dudas más habituales sobre sincronización, planes y el funcionamiento de
+            SIKU AI.
+          </p>
+        </div>
+
+        <div className="grid w-full max-w-[1280px] grid-cols-1 md:grid-cols-2 gap-4">
+          {FAQ_ITEMS.slice(0, 6).map((faq) => (
+            <div
+              key={faq.id}
+              className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5 transition-colors duration-150 hover:border-[var(--color-primary)]/40"
+            >
+              <h3 className="text-sm font-bold text-[color:var(--color-text-strong)]">
+                {faq.question}
+              </h3>
+              <p className="text-xs leading-relaxed text-[var(--color-text)]">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+
+        <Link
+          href={ROUTES.landing.faq()}
+          className="inline-flex items-center gap-2 text-sm font-bold text-[color:var(--color-primary)] hover:underline mt-2"
+        >
+          Ver todas las preguntas frecuentes ({FAQ_ITEMS.length}) →
+        </Link>
+      </section>
+
+      <section className="flex h-[280px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
         <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
           ¿No encuentras lo que buscas?
         </h2>

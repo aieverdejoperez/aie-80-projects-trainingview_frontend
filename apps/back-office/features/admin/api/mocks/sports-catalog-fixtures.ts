@@ -491,3 +491,66 @@ export const MOCK_SUPPORTED_LOCALES: SupportedLocale[] = [
     sortOrder: 3,
   },
 ];
+
+export const MOCK_FAQS = [
+  {
+    id: '11111111-1111-1111-1111-111111111101',
+    category: 'cuenta',
+    question: '¿Cómo creo una cuenta en TrainingView?',
+    answer:
+      'Puedes registrarte en trainingview.es completando el formulario inicial con tu correo electrónico y contraseña. Tras verificar tu email, accederás a un onboarding guiado de 3 pasos para configurar tus datos antropométricos, zonas de entrenamiento y deportes principales.',
+    locale: 'es',
+    sortOrder: 1,
+    isActive: true,
+    views: 450,
+    helpfulVotes: 42,
+    notHelpfulVotes: 2,
+    createdAt: '2026-08-01T10:00:00Z',
+    updatedAt: '2026-08-01T10:00:00Z',
+  },
+  {
+    id: '11111111-1111-1111-1111-111111111104',
+    category: 'integraciones',
+    question: '¿Qué dispositivos y plataformas son compatibles con TrainingView?',
+    answer:
+      'TrainingView ofrece integración nativa y bidireccional con Garmin Connect, Strava, Polar Flow, Wahoo Cloud, Apple Health (iOS) y Zwift. Además, soporta la importación y exportación manual de archivos estándar .FIT, .TCX y .GPX.',
+    locale: 'es',
+    sortOrder: 4,
+    isActive: true,
+    views: 890,
+    helpfulVotes: 112,
+    notHelpfulVotes: 5,
+    createdAt: '2026-08-01T10:00:00Z',
+    updatedAt: '2026-08-01T10:00:00Z',
+  },
+  {
+    id: '11111111-1111-1111-1111-111111111107',
+    category: 'siku-ai',
+    question: '¿Qué es SIKU AI y cómo ayuda a mi entrenamiento?',
+    answer:
+      'SIKU AI es nuestro asistente de inteligencia artificial especializado en ciencias del deporte y periodización del entrenamiento. Analiza tu historial de carga, fatiga acumulada (ATL), estado de forma (CTL) y equilibrio (TSB) para recomendarte ajustes en tus sesiones diarias o estructurar bloques completos de entrenamiento.',
+    locale: 'es',
+    sortOrder: 7,
+    isActive: true,
+    views: 1200,
+    helpfulVotes: 230,
+    notHelpfulVotes: 8,
+    createdAt: '2026-08-01T10:00:00Z',
+    updatedAt: '2026-08-01T10:00:00Z',
+  },
+  {
+    id: '11111111-1111-1111-1111-111111111112',
+    category: 'facturacion',
+    question: '¿Qué incluye el plan Free de TrainingView?',
+    answer:
+      'El plan Free permite registrar 1 deporte activo, uso del calendario básico, sincronización con Garmin y Strava, registro de hasta 100 actividades al año, acceso a la red social básica y 5 consultas mensuales con SIKU AI.',
+    locale: 'es',
+    sortOrder: 12,
+    isActive: true,
+    views: 780,
+    helpfulVotes: 64,
+    notHelpfulVotes: 4,
+    createdAt: '2026-08-01T10:00:00Z',
+    updatedAt: '2026-08-01T10:00:00Z',
+  },
+];

@@ -10,11 +10,13 @@ import { useMemo, useState } from 'react';
 
 const CATEGORY_LABEL: Record<Exclude<FaqCategory, 'all'>, string> = {
   cuenta: 'Cuenta',
-  planes: 'Planes',
-  'siku-ai': 'SIKU AI',
   integraciones: 'Integraciones',
+  'siku-ai': 'SIKU AI',
+  planes: 'Entrenamientos',
+  facturacion: 'Facturación',
   'train-link': 'Train-Link',
   privacidad: 'Privacidad',
+  soporte: 'Soporte',
 };
 
 export function FaqHero() {
