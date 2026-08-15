@@ -227,7 +227,15 @@ function rebuild(planning: Planning): Planning {
   });
 
   // Season end: solo se expande sobre lo declarado, nunca contrae
-  const declaredSeasonEnd = parseISO(planning.end_date ?? isoDate(new Date()));
+  const declaredSeasonEnd = (() => {
+    const end = parseISO(planning.end_date ?? isoDate(new Date()));
+    if (end < seasonStart) {
+      const fallback = new Date(seasonStart);
+      fallback.setFullYear(fallback.getFullYear() + 1);
+      return fallback;
+    }
+    return end;
+  })();
   const childrenSeasonEnd =
     macros.length > 0 ? parseISO(macros[macros.length - 1]?.end_date!) : declaredSeasonEnd;
   const seasonEnd = isAfter(childrenSeasonEnd, declaredSeasonEnd)

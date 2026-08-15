@@ -91,8 +91,20 @@ const PLOT_LEFT_PX = 80;
 function VolumeTimeChart() {
   const planning = usePlanningCreatorStore((s) => s.active);
 
-  const seasonStart = useMemo(() => parseISO(planning.start_date), [planning.start_date]);
-  const seasonEnd = useMemo(() => parseISO(planning.end_date), [planning.end_date]);
+  const seasonStart = useMemo(
+    () => parseISO(planning.start_date ?? new Date().toISOString()),
+    [planning.start_date],
+  );
+  const seasonEnd = useMemo(() => {
+    const start = parseISO(planning.start_date ?? new Date().toISOString());
+    const end = parseISO(planning.end_date ?? new Date().toISOString());
+    if (end < start) {
+      const fallback = new Date(start);
+      fallback.setFullYear(fallback.getFullYear() + 1);
+      return fallback;
+    }
+    return end;
+  }, [planning.start_date, planning.end_date]);
   const seasonDays = Math.max(1, differenceInDays(seasonEnd, seasonStart) + 1);
 
   const microVolumes = useMemo(() => {
