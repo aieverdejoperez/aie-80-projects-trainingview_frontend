@@ -137,7 +137,7 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   //   · `POST training-sessions/assistant/generate` — frontend-first (SIKU); el ancla `$`
   //     de las entradas de training-sessions impide capturarlo.
   'training-session': [
-    'GET activities/calendar$',
+    'GET activities/programming$',
     // ⭐ VUELVE 2026-07-27 (spec R12-alta-actividad): el alta planificada POST
     // /activities existe de nuevo en backend (CreatePlannedManualActivity, DTO =
     // CalendarEventHeader). El viejo ConfigureActivity murió en la refactor CQRS

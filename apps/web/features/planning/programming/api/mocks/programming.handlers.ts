@@ -46,7 +46,9 @@ function cloneFixture<T>(value: T): T {
 }
 
 /** Store en memoria del programmingio del usuario autenticado (mock stateful). */
-export const programmingEvents: ProgrammingEvent[] = cloneFixture(programmingViewFx as ProgrammingEvent[]);
+export const programmingEvents: ProgrammingEvent[] = cloneFixture(
+  programmingViewFx as ProgrammingEvent[],
+);
 
 /**
  * Lo creado PARA otro atleta, en su propio cajón. Un evento pertenece a una persona:
@@ -141,7 +143,10 @@ function totalDuration(session: StoredSession): number {
   return (session.blocks ?? []).reduce((acc, block) => acc + (block.durationMin ?? 0), 0);
 }
 
-function toProgrammingEvent(session: ResolvedSession<StoredSession>, ownerId: string): ProgrammingEvent {
+function toProgrammingEvent(
+  session: ResolvedSession<StoredSession>,
+  ownerId: string,
+): ProgrammingEvent {
   const durationMin = totalDuration(session) || 60;
   const startAtUtc = `${session.date}T${session.time}:00+00:00`;
   const endAtUtc = new Date(new Date(startAtUtc).getTime() + durationMin * 60_000).toISOString();
@@ -189,7 +194,7 @@ export const programmingHandlers = [
   // "Vacío + stateful" (Carles 2026-06-19): SIN temporada creada devuelve [] → la pantalla
   // muestra el estado vacío de Temporadas. En cuanto existe ≥1 temporada en el store, los
   // eventos sembrados aparecen. Mantiene coherente toda la sección Temporada.
-  http.get(`${API}/activities/calendar`, ({ request }) => {
+  http.get(`${API}/activities/programming`, ({ request }) => {
     if (listSeasons().length === 0) return HttpResponse.json([]);
 
     const url = new URL(request.url);
