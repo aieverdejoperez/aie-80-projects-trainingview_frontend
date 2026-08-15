@@ -150,7 +150,10 @@ function isoDate(d: Date): string {
  *
  * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
  */
-export function toChip(ev: ProgrammingEvent, resolve: SportPresentationResolver): ProgrammingDayChip {
+export function toChip(
+  ev: ProgrammingEvent,
+  resolve: SportPresentationResolver,
+): ProgrammingDayChip {
   const presentation = presentationOf(ev, resolve);
   return {
     eventId: ev.eventId,
@@ -367,13 +370,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
   // Mes ancla de la grid = el mes del día seleccionado/efectivo o la fecha ancla actual.
   const anchor = useMemo(() => {
-    const dateToAnchor = selectedDate || (activeView === 'week' ? effectiveSelectedDate : null);
-    if (dateToAnchor) {
-      const [y, m] = dateToAnchor.split('-').map(Number);
+    if (activeView === 'week' && effectiveSelectedDate) {
+      const [y, m] = effectiveSelectedDate.split('-').map(Number);
       return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
     }
     return anchorDate;
-  }, [selectedDate, effectiveSelectedDate, activeView, anchorDate]);
+  }, [effectiveSelectedDate, activeView, anchorDate]);
 
   // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
   const visibleRange = useMemo(() => {
