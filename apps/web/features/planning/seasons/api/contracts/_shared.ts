@@ -292,8 +292,8 @@ export const PlanningSchema = z
   .object({
     id: z.string(),
     name: z.string().min(1).max(120),
-    start_date: isoDate,
-    end_date: isoDate,
+    start_date: isoDate.nullable(),
+    end_date: isoDate.nullable(),
     macrocycles: z.array(MacrocycleSchema).default([]),
     updated_at: z.string().datetime().optional(),
     // ── Versionado (doctrina Temporada≠Planificación) ─────────────────────
