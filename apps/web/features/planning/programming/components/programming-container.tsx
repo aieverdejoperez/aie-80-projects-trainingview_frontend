@@ -452,8 +452,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     if (filterType === 'Todos') return deduplicatedEvents;
     return deduplicatedEvents.filter((ev) => {
       const status = toChipStatus(ev);
-      if (filterType === 'Programadas') return status === 'planned';
-      if (filterType === 'Planificadas') return status === 'draft';
+      if (filterType === 'Programadas')
+        return status === 'planned' && ev.sourceModule === 'TrainingSession';
+      if (filterType === 'Planificadas')
+        return (
+          status === 'draft' || (status === 'planned' && ev.sourceModule !== 'TrainingSession')
+        );
       if (filterType === 'Realizadas') return status === 'finished';
       return true;
     });
