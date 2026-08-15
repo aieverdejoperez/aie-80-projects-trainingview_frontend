@@ -50,13 +50,16 @@ export type DisciplineSystemZones = z.infer<typeof DisciplineSystemZonesSchema>;
 
 export async function getDisciplineSystemZones(
   disciplineId: string,
-): Promise<DisciplineSystemZones> {
+): Promise<DisciplineSystemZones | null> {
   try {
     const response = await apiClient
       .get(`sports-catalog/disciplines/${encodeURIComponent(disciplineId)}/intensity-zones`)
       .json();
     return DisciplineSystemZonesSchema.parse(response);
-  } catch (error) {
+  } catch (error: any) {
+    if (error.name === 'HTTPError' && error.response?.status === 404) {
+      return null;
+    }
     throw await normalizeApiError(error);
   }
 }

@@ -140,7 +140,10 @@ export function usePlanningPersistence(): PlanningPersistence {
     if (!activePlanQuery.data) return;
     // No pisar ediciones locales sin guardar con un refetch
     if (usePlanningCreatorStore.getState().isDirty) return;
-    hydratePlanning(PlanningCreatorSchema.parse(activePlanQuery.data));
+    const data = activePlanQuery.data;
+    const start_date = data.start_date ?? new Date().toISOString().slice(0, 10);
+    const end_date = data.end_date ?? new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
+    hydratePlanning(PlanningCreatorSchema.parse({ ...data, start_date, end_date }));
   }, [activePlanQuery.data, hydratePlanning]);
 
   const fail = (error: unknown) => setLastError(errorMessage(error));
@@ -242,7 +245,9 @@ export function usePlanningPersistence(): PlanningPersistence {
       // preserveHistory: el guardado sincroniza ids/casacadas del servidor pero
       // NO borra los stacks de undo/redo (bug: tras el autosave ya no se podía
       // volver atrás).
-      hydratePlanning(PlanningCreatorSchema.parse(response), {
+      const start_date = response.start_date ?? new Date().toISOString().slice(0, 10);
+      const end_date = response.end_date ?? new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
+      hydratePlanning(PlanningCreatorSchema.parse({ ...response, start_date, end_date }), {
         preserveHistory: true,
       });
       setClean();

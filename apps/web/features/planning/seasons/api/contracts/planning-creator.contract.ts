@@ -104,8 +104,8 @@ export type MacrocycleCreator = z.infer<typeof MacrocycleCreatorSchema>;
 export const PlanningCreatorSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(120),
-  start_date: isoDate.nullable(),
-  end_date: isoDate.nullable(),
+  start_date: isoDate,
+  end_date: isoDate,
   macrocycles: z.array(MacrocycleCreatorSchema).default([]),
   updated_at: z.string().datetime().optional(),
 });

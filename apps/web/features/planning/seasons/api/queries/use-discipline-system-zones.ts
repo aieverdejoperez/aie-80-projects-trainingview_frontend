@@ -22,7 +22,7 @@ export function useDisciplineSystemZonesQuery(
   disciplineId: string | null | undefined,
   options?: { enabled?: boolean },
 ) {
-  return useQuery<DisciplineSystemZones>({
+  return useQuery<DisciplineSystemZones | null>({
     queryKey: ['sports-catalog', 'disciplines', disciplineId, 'intensity-zones'] as const,
     queryFn: () => getDisciplineSystemZones(disciplineId as string),
     enabled: Boolean(disciplineId) && (options?.enabled ?? true),
