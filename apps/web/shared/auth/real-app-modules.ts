@@ -225,10 +225,6 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
     'PUT planification/:id/visibility',
     'GET activity/:activityId/visibility',
     'PUT activity/:activityId/visibility',
-    'GET planning/library$',
-    'GET planning/library/sessions$',
-    'GET planning/library/sessions/:id$',
-    'POST planning/library/sessions$',
   ],
   // SIKU — apps/siku-service (NO AppApi; servicio propio, SIKU_SPEC.md §2.1).
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
