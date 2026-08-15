@@ -58,12 +58,9 @@ export function CalendarView(props: CalendarViewProps) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const [sidebarTab, setSidebarTab] = useState<'resumen' | 'siku' | 'biblioteca'>('resumen');
 
-  // El panel de la derecha existe cuando hay un día abierto (o cargándolo), o cuando hay
-  // una actividad seleccionada cuya visibilidad se está tocando. En cualquier otro caso
-  // no se pinta: ni panel vacío ni columna reservada.
-  const showDayPanel = Boolean(
-    dayDetail || dayLoading || (selectedActivityId && onChangeActivityVisibility),
-  );
+  // El panel de la derecha siempre existe ahora para albergar SIKU y Biblioteca,
+  // cumpliendo con el requisito de que siempre esté visible.
+  const showDayPanel = true;
 
   return (
     <div
@@ -190,12 +187,20 @@ export function CalendarView(props: CalendarViewProps) {
                 <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 bg-[color:var(--color-surface)] rounded-2xl border border-[color:var(--color-border)]">
                   {sidebarTab === 'resumen' && (
                     <>
-                      <DayDetail
-                        detail={dayDetail}
-                        loading={dayLoading}
-                        onOpenSession={onOpenSession}
-                        onCloseDayDetail={onCloseDayDetail}
-                      />
+                      {!dayDetail && !dayLoading ? (
+                        <div className="flex flex-col items-center justify-center h-full p-8 text-center text-[color:var(--color-text-muted)]">
+                          <p className="text-sm">
+                            Selecciona un día en el calendario para ver el resumen de la jornada.
+                          </p>
+                        </div>
+                      ) : (
+                        <DayDetail
+                          detail={dayDetail}
+                          loading={dayLoading}
+                          onOpenSession={onOpenSession}
+                          onCloseDayDetail={onCloseDayDetail}
+                        />
+                      )}
                       {selectedActivityId && onChangeActivityVisibility ? (
                         <ActivityVisibilityControl
                           visibility={activityVisibility}
