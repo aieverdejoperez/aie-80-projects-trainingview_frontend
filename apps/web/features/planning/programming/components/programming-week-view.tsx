@@ -242,7 +242,7 @@ export function ProgrammingWeekView(props: ProgrammingViewProps) {
                   'flex-col gap-4 w-full sticky top-6 self-start',
                   showSidebar ? 'flex' : 'hidden',
                 )}
-                style={{ height: 'calc(100vh - 3rem)' }}
+                style={{ maxHeight: 'calc(100vh - 3rem)' }}
               >
                 {/* TABS del Sidebar */}
                 <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
@@ -285,7 +285,7 @@ export function ProgrammingWeekView(props: ProgrammingViewProps) {
                 </div>
 
                 {/* CONTENIDO del Sidebar */}
-                <div className="flex flex-col gap-4 w-full h-full overflow-y-auto pb-6">
+                <div className="flex flex-col gap-4 w-full flex-1 min-h-0 overflow-y-auto pb-6">
                   {sidebarTab === 'resumen' && (
                     <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
                       {/* Resumen semana */}

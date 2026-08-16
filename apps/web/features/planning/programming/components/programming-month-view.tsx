@@ -155,7 +155,7 @@ export function ProgrammingMonthView(props: ProgrammingViewProps) {
                 'flex-col gap-4 w-full sticky top-6 self-start',
                 showSidebar ? 'flex' : 'hidden',
               )}
-              style={{ height: 'calc(100vh - 3rem)' }}
+              style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
               {/* TABS del Sidebar */}
               <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
@@ -200,7 +200,7 @@ export function ProgrammingMonthView(props: ProgrammingViewProps) {
               </div>
 
               {/* CONTENIDO del Sidebar */}
-              <div className="flex flex-col gap-4 w-full h-full bg-[color:var(--color-surface)] p-5 rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-y-auto">
+              <div className="flex flex-col gap-4 w-full flex-1 min-h-0 bg-[color:var(--color-surface)] p-5 rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-y-auto">
                 {sidebarTab === 'resumen' &&
                   (!dayDetail && !dayLoading ? (
                     <div className="flex flex-col items-center justify-center h-full text-center py-10 px-4 text-[color:var(--color-text-soft)]">
