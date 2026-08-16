@@ -327,24 +327,23 @@ function buildMonthGrid(
   let currentMesoStart = 0;
 
   for (let i = 1; i < weeks.length; i++) {
-    const prev = weeks[i - 1];
     const curr = weeks[i];
 
     // Spans de Macrociclo
-    if (curr.macro && prev.macro && curr.macro.id === prev.macro.id) {
+    const currentMacro = weeks[currentMacroStart]?.macro;
+    if (curr.macro && currentMacro && curr.macro.id === currentMacro.id) {
       // Continúa el mismo macrociclo
-      const targetMacro = weeks[currentMacroStart].macro;
-      if (targetMacro) targetMacro.span += 1;
+      currentMacro.span += 1;
       curr.macro = undefined; // Se oculta en esta fila porque la primera abarca todo
     } else {
       currentMacroStart = i;
     }
 
     // Spans de Mesociclo
-    if (curr.meso && prev.meso && curr.meso.id === prev.meso.id) {
+    const currentMeso = weeks[currentMesoStart]?.meso;
+    if (curr.meso && currentMeso && curr.meso.id === currentMeso.id) {
       // Continúa el mismo mesociclo
-      const targetMeso = weeks[currentMesoStart].meso;
-      if (targetMeso) targetMeso.span += 1;
+      currentMeso.span += 1;
       curr.meso = undefined;
     } else {
       currentMesoStart = i;
