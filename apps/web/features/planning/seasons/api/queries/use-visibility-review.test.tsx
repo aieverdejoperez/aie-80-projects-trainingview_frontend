@@ -88,8 +88,9 @@ describe('visibility review queries', () => {
       ['season', 'list'],
       ['season'],
       ['plan'],
-      ['calendar'],
-      ['explorer'],
+      ['planning', 'calendar'],
+      ['planning', 'programming'],
+      ['training-explorer'],
     ]) {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey });
     }
