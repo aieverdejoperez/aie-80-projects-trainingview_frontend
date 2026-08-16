@@ -537,27 +537,43 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     onCreateFromTemplate: (templateId: string, dateISO: string) => {
       const librarySessions = librarySessionsQuery.data?.sessions ?? [];
       const session = librarySessions.find((s) => s.id === templateId);
-      if (!session) return;
+      if (!session) {
+        console.error('ProgrammingContainer: session not found', templateId);
+        return;
+      }
 
       const disciplines = disciplinesQuery.data ?? [];
       const rawSport = session.activities?.[0]?.sport;
+      // Match by code, or id. Fallback to first if available.
       const match =
-        disciplines.find((d) => d.sportId === rawSport || d.id === rawSport) || disciplines[0];
-      if (!match) return;
+        disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
 
-      createActivityMutation.mutate({
-        startAtUtc: `${dateISO}T09:00:00Z`,
-        seasonId: seasonId ?? undefined,
-        sessionPlan: {
-          sportDisciplineId: match.id,
-          name: session.name,
-          type: 'aerobic',
-          durationMinutes:
-            session.activities.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60,
-          intensity: 'moderate',
-          description: '',
-        },
+      const sportDisciplineId = match?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to swimming if empty
+      const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
+
+      console.log('ProgrammingContainer: dispatching create activity for template', {
+        templateId,
+        dateISO,
+        sportDisciplineId,
       });
+
+      createActivityMutation.mutate(
+        {
+          startAtUtc: `${dateISO}T09:00:00Z`,
+          seasonId: seasonId ?? undefined,
+          sessionPlan: {
+            sportDisciplineId,
+            name: session.name || 'Nueva sesin',
+            type: 'aerobic',
+            durationMinutes: Math.max(1, Math.round(duration)),
+            intensity: 'moderate',
+            description: '',
+          },
+        },
+        {
+          onError: (err) => console.error('ProgrammingContainer: createActivity error', err),
+        },
+      );
     },
     onMoveEvent,
     onResizeEvent,
