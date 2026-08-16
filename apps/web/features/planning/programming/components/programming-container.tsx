@@ -539,31 +539,27 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       const session = librarySessions.find((s) => s.id === templateId);
       if (!session) {
         console.error('ProgrammingContainer: session not found', templateId);
+        alert('Error: No se encontró la sesión en la biblioteca (' + templateId + ')');
         return;
       }
 
       const disciplines = disciplinesQuery.data ?? [];
       const rawSport = session.activities?.[0]?.sport;
       // Match by code, or id. Fallback to first if available.
-      const match =
-        disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
-
+      const match = disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
+      
       const sportDisciplineId = match?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to swimming if empty
       const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
 
-      console.log('ProgrammingContainer: dispatching create activity for template', {
-        templateId,
-        dateISO,
-        sportDisciplineId,
-      });
-
+      console.log('ProgrammingContainer: dispatching create activity for template', { templateId, dateISO, sportDisciplineId });
+      
       createActivityMutation.mutate(
         {
           startAtUtc: `${dateISO}T09:00:00Z`,
           seasonId: seasonId ?? undefined,
           sessionPlan: {
             sportDisciplineId,
-            name: session.name || 'Nueva sesin',
+            name: session.name || 'Nueva sesión',
             type: 'aerobic',
             durationMinutes: Math.max(1, Math.round(duration)),
             intensity: 'moderate',
@@ -571,8 +567,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
           },
         },
         {
-          onError: (err) => console.error('ProgrammingContainer: createActivity error', err),
-        },
+          onError: (err: unknown) => {
+            console.error('ProgrammingContainer: createActivity error', err);
+            // @ts-ignore
+            alert(`Fallo en la API al crear actividad:\n${err?.message || JSON.stringify(err)}`);
+          }
+        }
       );
     },
     onMoveEvent,
