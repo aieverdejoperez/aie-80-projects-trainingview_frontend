@@ -539,7 +539,16 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       const session = librarySessions.find((s) => s.id === templateId);
       if (!session) {
         console.error('ProgrammingContainer: session not found', templateId);
-        alert('Error: No se encontró la sesión en la biblioteca (' + templateId + ')');
+        fetch('/api/telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            context: 'ProgrammingContainer: session not found',
+            error: 'La sesión no se encontró en la caché de React Query (librarySessionsQuery)',
+            payload: { templateId, dateISO }
+          }),
+          keepalive: true
+        }).catch(() => {});
         return;
       }
 
@@ -569,8 +578,17 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         {
           onError: (err: unknown) => {
             console.error('ProgrammingContainer: createActivity error', err);
-            // @ts-ignore
-            alert(`Fallo en la API al crear actividad:\n${err?.message || JSON.stringify(err)}`);
+            // Envío de telemetría silenciosa al servidor (Log Sink)
+            fetch('/api/telemetry', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                context: 'ProgrammingContainer: createActivity',
+                error: err instanceof Error ? { message: err.message, stack: err.stack } : err,
+                payload: { templateId, dateISO, sportDisciplineId }
+              }),
+              keepalive: true
+            }).catch(() => {});
           }
         }
       );
