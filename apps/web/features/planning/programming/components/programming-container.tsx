@@ -22,7 +22,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
 import { useLibraryQuery } from '../../library/api/queries/use-library';
+import type { ActivePlanResponse } from '../../seasons/api/contracts/plan-versions.contract';
+import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
+import { macroColor } from '../../seasons/lib/planning-colors';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
 import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
@@ -229,6 +232,7 @@ function buildMonthGrid(
   selectedISO: string,
   eventsByDay: ReadonlyMap<string, ProgrammingEvent[]>,
   resolve: SportPresentationResolver,
+  activePlan?: ActivePlanResponse | null,
 ): ProgrammingMonthGrid {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
@@ -262,7 +266,49 @@ function buildMonthGrid(
       });
       cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
-    weeks.push(week);
+
+    // Calcular el macrociclo de la semana (por ejemplo, el que caiga en el jueves)
+    let weekMacroColor: string | undefined;
+    let weekMacroName: string | undefined;
+    let weekMicroName: string | undefined;
+
+    if (activePlan?.macrocycles) {
+      // El jueves (día 3, empezando en 0) es un buen representante de la semana
+      const thursdayISO = week[3]?.dateISO;
+      if (thursdayISO) {
+        const macroIdx = activePlan.macrocycles.findIndex(
+          (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
+        );
+        if (macroIdx >= 0) {
+          const macro = activePlan.macrocycles[macroIdx];
+          weekMacroColor = macroColor(macroIdx);
+          weekMacroName = macro?.name;
+
+          const meso = macro?.mesocycles.find(
+            (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
+          );
+          if (meso) {
+            const micro = meso.microcycles.find(
+              (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
+            );
+            if (micro) {
+              weekMicroName = micro.name;
+            }
+          }
+        }
+      }
+    }
+
+    weeks.push({
+      days: week,
+      cycleInfo: weekMacroColor
+        ? {
+            macroColor: weekMacroColor,
+            macroName: weekMacroName,
+            microName: weekMicroName,
+          }
+        : undefined,
+    });
   }
 
   return { weekdayLabels, weeks };
@@ -405,6 +451,8 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     seasonSlug ? Boolean(seasonId) : true,
   );
 
+  const activePlanQuery = useActivePlanQuery(seasonId ?? '', subject);
+
   // Logging estructurado de errores para diagnóstico
   useEffect(() => {
     if (viewQuery.isError) {
@@ -493,17 +541,25 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         effectiveSelectedDate ?? '',
         eventsByDay,
         resolveSportPresentation,
+        activePlanQuery.data,
       ),
-    [anchor, todayISO, effectiveSelectedDate, eventsByDay, resolveSportPresentation],
+    [
+      anchor,
+      todayISO,
+      effectiveSelectedDate,
+      eventsByDay,
+      resolveSportPresentation,
+      activePlanQuery.data,
+    ],
   );
 
   const periodLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week =
-        monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
-        monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
+      const weekRow =
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
         monthGrid.weeks[0];
-      const firstDay = week?.[0];
+      const firstDay = weekRow?.days[0];
       if (firstDay) {
         const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
         return `SEMANA ${getISOWeek(first)}`;
@@ -515,12 +571,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
     if (activeView === 'week') {
-      const week =
-        monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
-        monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
+      const weekRow =
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
         monthGrid.weeks[0];
-      const firstDay = week?.[0];
-      const lastDay = week?.[week.length - 1];
+      const firstDay = weekRow?.days[0];
+      const lastDay = weekRow?.days[weekRow.days.length - 1];
       if (firstDay && lastDay) {
         const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
         const last = new Date(`${lastDay.dateISO}T00:00:00Z`);
@@ -852,6 +908,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     onCloseSession: () => setOpenedSessionId(null),
     sikuSlot: (
       <SikuChatPanel
+        variant="embedded"
         contextSessionId={effectiveOpenedSessionId}
         contextSessionTitle={openedSessionTitle}
         onClearContext={() => setOpenedSessionId(null)}

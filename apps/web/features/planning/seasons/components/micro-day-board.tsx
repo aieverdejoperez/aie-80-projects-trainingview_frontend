@@ -139,7 +139,7 @@ export function MicroDayBoard({
         )}
       </header>
 
-      <div className="grid grid-cols-1 gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
+      <div className="grid grid-cols-1 items-start gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
         {micro.days.map((day) => {
           const date = parseISO(day.date);
           const dayMinutes = day.sessions.reduce((sum, s) => sum + s.duration_min, 0);
@@ -171,7 +171,7 @@ export function MicroDayBoard({
                 </div>
               </div>
 
-              <div className="flex flex-1 flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5">
                 {day.sessions.length === 0 ? (
                   <p className="mt-1 text-2xs text-[color:var(--color-text-faint)]">Sin sesiones</p>
                 ) : (
@@ -199,9 +199,27 @@ export function MicroDayBoard({
               <button
                 type="button"
                 onClick={() => {
+                  let lastModality = '';
+                  for (let i = micro.days.length - 1; i >= 0; i--) {
+                    const sessions = micro.days[i].sessions;
+                    for (let j = sessions.length - 1; j >= 0; j--) {
+                      if (sessions[j].sport_discipline_id) {
+                        lastModality = sessions[j].sport_discipline_id;
+                        break;
+                      }
+                    }
+                    if (lastModality) break;
+                  }
+
                   const defaultDisciplineId =
-                    athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
-                  addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId);
+                    lastModality || athleteProfileQuery.data?.disciplines?.[0]?.disciplineId || '';
+
+                  const newName = lastModality
+                    ? (disciplineOptions.find((d) => d.id === lastModality)?.label ??
+                      'Nueva sesión')
+                    : 'Nueva sesión';
+
+                  addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId, newName);
                 }}
                 className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-2xs font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)]"
                 aria-label={`Añadir sesión al ${format(date, 'EEE d', { locale: es })}`}
@@ -370,7 +388,21 @@ function SessionCard({
               }
 
               const pick = (id: string) => {
-                onUpdate({ sport_discipline_id: id, zones: [] });
+                const newModality = disciplineOptions.find((d) => d.id === id);
+                const oldModality = disciplineOptions.find(
+                  (d) => d.id === session.sport_discipline_id,
+                );
+
+                const shouldUpdateName =
+                  !session.name ||
+                  session.name === 'Nueva sesión' ||
+                  (oldModality && session.name === oldModality.label);
+
+                onUpdate({
+                  sport_discipline_id: id,
+                  zones: [],
+                  ...(shouldUpdateName && newModality ? { name: newModality.label } : {}),
+                });
                 setSelectedMetricId('');
                 setModalityOpen(false);
                 setModalitySearch('');

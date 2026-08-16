@@ -17,7 +17,9 @@ import { useDict } from '@/lib/i18n/provider';
 import { Button, Heading, Icon, TabBar } from '@/shared/ui';
 import type { ProgrammingViewTab } from './programming-view-props';
 
-export function ProgrammingFilter({ onFilterChange }: { onFilterChange?: (filter: string) => void }) {
+export function ProgrammingFilter({
+  onFilterChange,
+}: { onFilterChange?: (filter: string) => void }) {
   const [filter, setFilter] = useState('Todos');
   const [isOpen, setIsOpen] = useState(false);
   const options = ['Todos', 'Programadas', 'Planificadas', 'Realizadas'];
@@ -165,8 +167,8 @@ export function ProgrammingHeader({
 
       {/* Right side action (filter, etc). `md:justify-end` alinea las acciones a la derecha del último 1fr */}
       <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:justify-end min-w-0">
-        {rightExtra}
         <ProgrammingFilter onFilterChange={onFilterChange} />
+        {rightExtra}
       </div>
     </header>
   );

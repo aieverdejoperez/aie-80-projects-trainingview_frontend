@@ -125,13 +125,13 @@ export const TOP_NAV: TopNavSection[] = [
         id: 'programacion',
         label: 'Programación',
         route: ROUTES.app.season.bySeason.programming(),
-        icon: 'calendar',
+        icon: 'seasons',
       },
       {
         id: 'planificacion',
         label: 'Planificación',
         route: ROUTES.app.season.bySeason.plan(),
-        icon: 'seasons',
+        icon: 'calendar',
       },
       {
         id: 'sesion',

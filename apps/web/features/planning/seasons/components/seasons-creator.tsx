@@ -72,7 +72,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
   const subject = useSubject();
   const planning = usePlanningCreatorStore((s) => s.active);
   const renamePlanning = usePlanningCreatorStore((s) => s.renamePlanning);
-  const setRange = usePlanningCreatorStore((s) => s.setRange);
   const past = usePlanningCreatorStore((s) => s.past);
   const future = usePlanningCreatorStore((s) => s.future);
   const isDirty = usePlanningCreatorStore((s) => s.isDirty);
@@ -348,23 +347,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         {plannings.length > 0 && (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex grow basis-[300px] items-center gap-1.5">
-                <input
-                  type="date"
-                  value={planning.start_date}
-                  onChange={(e) => setRange(e.target.value, planning.end_date)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
-                />
-                <span className="text-2xs text-[color:var(--color-text-faint)]">→</span>
-                <input
-                  type="date"
-                  value={planning.end_date}
-                  min={planning.start_date}
-                  onChange={(e) => setRange(planning.start_date, e.target.value)}
-                  className="flex-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
-                />
-              </div>
-
               <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
                 <Button
                   variant="secondary"

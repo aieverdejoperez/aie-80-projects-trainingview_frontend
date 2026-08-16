@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils/cn';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { Button, Card, Icon, KpiStrip, SportGlyph, Text } from '@/shared/ui';
+import { Button, Icon, KpiStrip, SportGlyph, Text } from '@/shared/ui';
 import type { ProgrammingDayDetailVM, ProgrammingDaySessionVM } from './programming-view-props';
 
 export function DayDetail({
@@ -35,22 +35,18 @@ export function DayDetail({
   // esta columna ya decide si existe.
   if (loading) {
     return (
-      <Card padding="lg" radius="lg" className="border-[color:var(--color-card-border)]">
+      <div className="py-4 text-center">
         <Text tone="muted" className="text-sm">
           {t.day_loading}
         </Text>
-      </Card>
+      </div>
     );
   }
   if (!detail) return null;
 
   return (
     <>
-      <Card
-        padding="none"
-        radius="lg"
-        className="gap-0 border-[color:var(--color-card-border)] p-[18px]"
-      >
+      <div className="flex flex-col gap-0">
         {/* Cabecera del día (Figma 18609-33134) */}
         <div className="flex items-center gap-3">
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-sm font-black text-[color:var(--color-surface-inverse)] shadow-2xs">
@@ -176,7 +172,7 @@ export function DayDetail({
             ))}
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* ESTADO DE FORMA. Eran tres cifras en `divide-x` dentro de una tarjeta: una caja
           alrededor de otra para enseñar tres números. Sacando el título fuera, la banda ES

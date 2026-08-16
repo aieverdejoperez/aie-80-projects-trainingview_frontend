@@ -57,6 +57,7 @@ export interface PlanningPersistence {
     microId: string,
     dayId: string,
     defaultDisciplineId?: string,
+    defaultName?: string,
   ) => void;
   updateSession: (
     macroId: string,
@@ -142,7 +143,9 @@ export function usePlanningPersistence(): PlanningPersistence {
     if (usePlanningCreatorStore.getState().isDirty) return;
     const data = activePlanQuery.data;
     const start_date = data.start_date ?? new Date().toISOString().slice(0, 10);
-    const end_date = data.end_date ?? new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
+    const end_date =
+      data.end_date ??
+      new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
     hydratePlanning(PlanningCreatorSchema.parse({ ...data, start_date, end_date }));
   }, [activePlanQuery.data, hydratePlanning]);
 
@@ -246,7 +249,9 @@ export function usePlanningPersistence(): PlanningPersistence {
       // NO borra los stacks de undo/redo (bug: tras el autosave ya no se podía
       // volver atrás).
       const start_date = response.start_date ?? new Date().toISOString().slice(0, 10);
-      const end_date = response.end_date ?? new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
+      const end_date =
+        response.end_date ??
+        new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10);
       hydratePlanning(PlanningCreatorSchema.parse({ ...response, start_date, end_date }), {
         preserveHistory: true,
       });
@@ -375,7 +380,14 @@ export function usePlanningPersistence(): PlanningPersistence {
       removeLocalMicrocycle(macroId, mesoId, microId);
     },
 
-    createSession: (macroId, mesoId, microId, dayId, defaultDisciplineId?: string) => {
+    createSession: (
+      macroId,
+      mesoId,
+      microId,
+      dayId,
+      defaultDisciplineId?: string,
+      defaultName?: string,
+    ) => {
       begin();
       const planning = usePlanningCreatorStore.getState().active;
       const day = planning.macrocycles
@@ -387,7 +399,7 @@ export function usePlanningPersistence(): PlanningPersistence {
 
       const optimisticSession: Session = {
         id: crypto.randomUUID(),
-        name: `Sesión ${day.sessions.length + 1}`,
+        name: defaultName || `Sesión ${day.sessions.length + 1}`,
         type: 'endurance',
         duration_min: 60,
         intensity: 'moderate',

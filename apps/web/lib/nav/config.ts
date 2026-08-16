@@ -77,7 +77,7 @@ export const NAV: NavSection[] = [
           {
             id: 'programacion',
             label: 'Programación',
-            icon: 'calendar',
+            icon: 'seasons',
             route: ROUTES.app.season.programming(),
             rId: 'R011',
           },
@@ -91,7 +91,7 @@ export const NAV: NavSection[] = [
           {
             id: 'temporadas',
             label: 'Planificación',
-            icon: 'seasons',
+            icon: 'calendar',
             route: ROUTES.app.season.plan(),
             rId: 'R013',
           },

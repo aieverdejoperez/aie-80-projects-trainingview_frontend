@@ -24,6 +24,7 @@ import {
   mesoColor as mesoPaletteColor,
   microColor as microPaletteColor,
 } from '../lib/planning-colors';
+import { useActiveSeason } from '../season-store';
 import { usePlanningCreatorStore } from '../store';
 import type { PlanningPersistence } from '../use-planning-persistence';
 import {
@@ -853,32 +854,13 @@ function MacroInlinePanel({
   onChangeStart: (v: string) => void;
   onChangeEnd: (v: string) => void;
 }) {
+  const activeSeason = useActiveSeason(null);
+
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <div className="flex flex-col gap-1">
-        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-          Inicio
-        </span>
-        <input
-          type="date"
-          value={startDate}
-          onChange={(e) => onChangeStart(e.target.value)}
-          title={planningRange}
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-          Fin
-        </span>
-        <input
-          type="date"
-          value={endDate}
-          min={startDate}
-          onChange={(e) => onChangeEnd(e.target.value)}
-          className="rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text)] outline-none transition-colors focus:border-[color:var(--color-label)]"
-        />
-      </div>
+    <div className="px-1 py-2">
+      <span className="text-sm font-semibold tracking-wider text-[color:var(--color-text-strong)]">
+        Planificación - {activeSeason.name}
+      </span>
     </div>
   );
 }

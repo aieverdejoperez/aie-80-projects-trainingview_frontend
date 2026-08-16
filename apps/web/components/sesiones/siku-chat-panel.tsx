@@ -141,10 +141,12 @@ export function SikuChatPanel({
   contextSessionId,
   contextSessionTitle,
   onClearContext,
+  variant = 'standalone',
 }: {
   contextSessionId?: string | null;
   contextSessionTitle?: string;
   onClearContext?: () => void;
+  variant?: 'standalone' | 'embedded';
 } = {}) {
   // El panel sólo se monta cuando el chat está abierto, así que alternar aquí = cerrar.
   const closeChat = useSessionEditorStore((s) => s.toggleChat);
@@ -347,7 +349,11 @@ export function SikuChatPanel({
       // Figma 18869:31823 — el chat es una tarjeta BLANCA independiente, hermana de la
       // tarjeta de la sesión, sobre el lienzo gris de la app (antes iba en gris y se
       // fundía con el fondo).
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]"
+      className={cn(
+        'flex h-full min-h-0 flex-col overflow-hidden',
+        variant === 'standalone' &&
+          'rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-sm)]',
+      )}
     >
       {/* Header del panel chat */}
       <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">

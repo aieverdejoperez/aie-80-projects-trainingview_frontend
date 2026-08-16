@@ -101,8 +101,6 @@ export function NewSeasonModal({
   const todayStr = format(new Date(), 'yyyy-MM-dd');
   // Form states pre-filled with Figma defaults or dynamic defaults
   const [name, setName] = useState('Temporada 2026');
-  const [startDate, setStartDate] = useState(todayStr);
-  const [endDate, setEndDate] = useState('2026-12-31');
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
   const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
   const [sportId, setSportId] = useState('');
@@ -117,8 +115,6 @@ export function NewSeasonModal({
       setSelectedAthleteId(DEFAULT_ATHLETE_ID);
       setSearchQuery('');
       setName('Temporada 2026');
-      setStartDate(format(new Date(), 'yyyy-MM-dd'));
-      setEndDate('2026-12-31');
       setObjectiveName('Maratón de Valencia');
       setObjectiveDate('2026-11-29');
       setSportId('');
@@ -145,10 +141,7 @@ export function NewSeasonModal({
       setValidationError(tm.error_name_required);
       return;
     }
-    if (!startDate || !endDate || endDate <= startDate) {
-      setValidationError(tm.error_dates_order);
-      return;
-    }
+
     if (!selectedGroupId && !selectedAthleteId) {
       setValidationError(tm.error_athlete_required);
       return;
@@ -166,8 +159,7 @@ export function NewSeasonModal({
     const body: SeasonCreateRequest = {
       name: trimmedName,
       sport_id: sportId || undefined,
-      start_date: startDate,
-      end_date: endDate,
+
       status: 'borrador',
       group_id: selectedGroupId || undefined,
       group_name: group ? group.name : undefined,
@@ -365,34 +357,6 @@ export function NewSeasonModal({
                     No se pudo cargar SportsCatalog; puedes crear la temporada sin deporte.
                   </span>
                 ) : null}
-              </div>
-
-              {/* Inicio / Fin */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel htmlFor="new-season-start" icon="clock">
-                    {tm.start_label}
-                  </FieldLabel>
-                  <input
-                    id="new-season-start"
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel htmlFor="new-season-end" icon="fork">
-                    {tm.end_label}
-                  </FieldLabel>
-                  <input
-                    id="new-season-end"
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
               </div>
 
               {/* Objetivo / Fecha Objetivo */}

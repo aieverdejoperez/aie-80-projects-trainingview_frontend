@@ -90,7 +90,10 @@ export interface ProgrammingDayChip {
  * programmingio. El `title` entra ya resuelto por el view, que es quien sabe traducir el
  * deporte a nombre visible cuando la sesión no trae título propio.
  */
-export function programmingChipToSessionCard(chip: ProgrammingDayChip, title: string): SessionCardVM {
+export function programmingChipToSessionCard(
+  chip: ProgrammingDayChip,
+  title: string,
+): SessionCardVM {
   return {
     id: chip.eventId,
     title,
@@ -137,12 +140,21 @@ export interface ProgrammingDayCell {
   overflowCount: number;
 }
 
-/** Grid de mes lista para render (cabeceras + 6 semanas de 7 celdas). */
+export interface ProgrammingWeekInfo {
+  days: ProgrammingDayCell[];
+  cycleInfo?: {
+    macroColor: string;
+    macroName?: string;
+    microName?: string;
+  };
+}
+
+/** Configuración de la rejilla de mes, derivada en cliente. */
 export interface ProgrammingMonthGrid {
-  /** Etiquetas de cabecera de día (L M X J V S D), localizadas. */
+  /** [L, M, X, J, V, S, D] en locale `es-ES`. */
   weekdayLabels: string[];
-  /** Filas de la grid; cada fila = 7 celdas. */
-  weeks: ProgrammingDayCell[][];
+  /** Las 6 semanas a pintar. */
+  weeks: ProgrammingWeekInfo[];
 }
 
 // ── Sidebar de detalle del día ─────────────────────────────────────────────────
