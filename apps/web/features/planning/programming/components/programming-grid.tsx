@@ -31,9 +31,8 @@ export function MonthGrid({
   return (
     <div className="flex flex-col w-full gap-4">
       {/* Cabecera de días (L M X J V S D) */}
-      <div className="grid grid-cols-[6px_4px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
-        <div /> {/* Hueco para la barra de macrociclo */}
-        <div /> {/* Hueco para la barra de mesociclo */}
+      <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
+        <div /> {/* Hueco para la barra de macro/mesociclo */}
         {grid.weekdayLabels.map((label, i) => (
           <Text
             key={`${label}-${i}`}
@@ -46,7 +45,7 @@ export function MonthGrid({
       </div>
 
       {/* Grid de días (6 semanas) */}
-      <div className="grid grid-cols-[6px_4px_repeat(7,minmax(0,1fr))] gap-4">
+      <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4">
         {grid.weeks.flatMap((week, weekIndex) => {
           const cells: ReactNode[] = [];
 
@@ -57,10 +56,10 @@ export function MonthGrid({
                 key={`macro-indicator-${weekIndex}`}
                 style={{
                   gridColumn: 1,
-                  gridRow: `span ${week.macro.span}`,
+                  gridRow: `${weekIndex + 1} / span ${week.macro.span}`,
                   backgroundColor: week.macro.color,
                 }}
-                className="w-full h-full rounded-full shadow-sm"
+                className="w-[6px] h-full rounded-full shadow-sm justify-self-start"
                 title={`Macrociclo: ${week.macro.name}`}
               />,
             );
@@ -72,11 +71,11 @@ export function MonthGrid({
               <div
                 key={`meso-indicator-${weekIndex}`}
                 style={{
-                  gridColumn: 2,
-                  gridRow: `span ${week.meso.span}`,
+                  gridColumn: 1,
+                  gridRow: `${weekIndex + 1} / span ${week.meso.span}`,
                   backgroundColor: week.meso.color,
                 }}
-                className="w-full h-full rounded-full shadow-sm opacity-70"
+                className="w-[5px] h-full rounded-full shadow-sm opacity-70 justify-self-end"
                 title={`Mesociclo: ${week.meso.name}${week.microName ? ` · Microciclo: ${week.microName}` : ''}`}
               />,
             );
@@ -86,7 +85,7 @@ export function MonthGrid({
             ...week.days.map((cell, dayIndex) => (
               <div
                 key={cell.dateISO}
-                style={{ gridColumn: dayIndex + 3 }} // Columnas 3 a 9 (1 y 2 son para los ciclos)
+                style={{ gridColumn: dayIndex + 2 }} // Columnas 2 a 8 (1 es para los ciclos)
                 className="min-w-0 h-full flex flex-col"
               >
                 <DayCell
