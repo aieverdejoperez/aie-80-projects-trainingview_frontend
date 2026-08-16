@@ -29,6 +29,7 @@ export function ProgrammingWeekView(props: ProgrammingViewProps) {
     onFilterChange,
     onSelectDay,
     onCreate,
+    onCreateFromTemplate,
     onOpenSession,
     onMoveEvent,
     onResizeEvent,
@@ -224,6 +225,7 @@ export function ProgrammingWeekView(props: ProgrammingViewProps) {
                     hourHeight={hourHeight}
                     onSelectDay={onSelectDay}
                     onOpenSession={onOpenSession}
+                    onCreateFromTemplate={onCreateFromTemplate}
                     onMoveEvent={onMoveEvent}
                     onResizeEvent={onResizeEvent}
                   />
@@ -461,6 +463,7 @@ function WeekDayColumn({
   hourHeight,
   onSelectDay,
   onOpenSession,
+  onCreateFromTemplate,
   onMoveEvent,
   onResizeEvent,
 }: {
@@ -469,6 +472,7 @@ function WeekDayColumn({
   hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
+  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
@@ -519,6 +523,20 @@ function WeekDayColumn({
         e.preventDefault();
         setIsDragOver(false);
         setDragTarget(null);
+
+        try {
+          const jsonStr = e.dataTransfer.getData('application/json');
+          if (jsonStr) {
+            const data = JSON.parse(jsonStr);
+            if (data.type === 'library-item' && data.item) {
+              onCreateFromTemplate?.(data.item.id, cell.dateISO);
+              return;
+            }
+          }
+        } catch (err) {
+          // ignore
+        }
+
         const eventId = e.dataTransfer.getData('text/plain');
         if (eventId) {
           const rect = e.currentTarget.getBoundingClientRect();
@@ -843,6 +861,7 @@ function WeekTimeGridBody({
   hourHeight,
   onSelectDay,
   onOpenSession,
+  onCreateFromTemplate,
   onMoveEvent,
   onResizeEvent,
 }: {
@@ -850,6 +869,7 @@ function WeekTimeGridBody({
   hourHeight: number;
   onSelectDay: (dateISO: string) => void;
   onOpenSession?: (sessionId: string) => void;
+  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
@@ -909,6 +929,7 @@ function WeekTimeGridBody({
             hourHeight={hourHeight}
             onSelectDay={onSelectDay}
             onOpenSession={onOpenSession}
+            onCreateFromTemplate={onCreateFromTemplate}
             onMoveEvent={onMoveEvent}
             onResizeEvent={onResizeEvent}
           />

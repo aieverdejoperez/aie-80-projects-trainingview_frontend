@@ -30,6 +30,7 @@ export function ProgrammingMonthView(props: ProgrammingViewProps) {
     onOpenSession,
     onExpandDay,
     onCreate,
+    onCreateFromTemplate,
     onMoveEvent,
     onCloseDayDetail,
     selectedActivityId,
@@ -113,6 +114,7 @@ export function ProgrammingMonthView(props: ProgrammingViewProps) {
                   onSelectDay={onSelectDay}
                   onExpandDay={onExpandDay}
                   onCreate={onCreate}
+                  onCreateFromTemplate={onCreateFromTemplate}
                   onOpenSession={onOpenSession}
                   onMoveEvent={onMoveEvent}
                   onSelectActivity={onSelectActivity}
