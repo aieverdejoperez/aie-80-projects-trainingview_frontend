@@ -142,11 +142,19 @@ export interface ProgrammingDayCell {
 
 export interface ProgrammingWeekInfo {
   days: ProgrammingDayCell[];
-  cycleInfo?: {
-    macroColor: string;
-    macroName?: string;
-    microName?: string;
+  macro?: {
+    id: string;
+    color: string;
+    name: string;
+    span: number;
   };
+  meso?: {
+    id: string;
+    color: string;
+    name: string;
+    span: number;
+  };
+  microName?: string;
 }
 
 /** Configuración de la rejilla de mes, derivada en cliente. */

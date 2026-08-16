@@ -267,27 +267,42 @@ function buildMonthGrid(
       cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
 
-    // Calcular el macrociclo de la semana (por ejemplo, el que caiga en el jueves)
-    let weekMacroColor: string | undefined;
-    let weekMacroName: string | undefined;
+    // Calcular el macrociclo y mesociclo de la semana
+    let weekMacro: ProgrammingWeekInfo['macro'];
+    let weekMeso: ProgrammingWeekInfo['meso'];
     let weekMicroName: string | undefined;
 
     if (activePlan?.macrocycles) {
-      // El jueves (día 3, empezando en 0) es un buen representante de la semana
+      // El jueves (día 3) como representante de la semana
       const thursdayISO = week[3]?.dateISO;
       if (thursdayISO) {
-        const macroIdx = activePlan.macrocycles.findIndex(
+        const macro = activePlan.macrocycles.find(
           (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
         );
-        if (macroIdx >= 0) {
-          const macro = activePlan.macrocycles[macroIdx];
-          weekMacroColor = macroColor(macroIdx);
-          weekMacroName = macro?.name;
+        if (macro) {
+          const macroIdx = activePlan.macrocycles.indexOf(macro);
+          weekMacro = {
+            id: macro.id,
+            color: macroColor(macroIdx),
+            name: macro.name,
+            span: 1,
+          };
 
-          const meso = macro?.mesocycles.find(
+          const meso = macro.mesocycles.find(
             (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
           );
           if (meso) {
+            const mesoIdx = macro.mesocycles.indexOf(meso);
+            // Reutilizamos macroColor pero con un índice basado en macro+meso, o usamos el índice del meso
+            // para darle un color ligeramente diferente, o el mismo del macro con opacidad.
+            // Según Figma/diseño, el meso suele heredar el tono. Usaremos macroColor(mesoIdx + macroIdx * 3) para variar
+            weekMeso = {
+              id: meso.id,
+              color: macroColor(macroIdx * 5 + mesoIdx),
+              name: meso.name,
+              span: 1,
+            };
+
             const micro = meso.microcycles.find(
               (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
             );
@@ -301,14 +316,39 @@ function buildMonthGrid(
 
     weeks.push({
       days: week,
-      cycleInfo: weekMacroColor
-        ? {
-            macroColor: weekMacroColor,
-            macroName: weekMacroName,
-            microName: weekMicroName,
-          }
-        : undefined,
+      macro: weekMacro,
+      meso: weekMeso,
+      microName: weekMicroName,
     });
+  }
+
+  // Segunda pasada: Calcular spans (row-span) para líneas continuas
+  let currentMacroStart = 0;
+  let currentMesoStart = 0;
+
+  for (let i = 1; i < weeks.length; i++) {
+    const prev = weeks[i - 1];
+    const curr = weeks[i];
+
+    // Spans de Macrociclo
+    if (curr.macro && prev.macro && curr.macro.id === prev.macro.id) {
+      // Continúa el mismo macrociclo
+      const targetMacro = weeks[currentMacroStart].macro;
+      if (targetMacro) targetMacro.span += 1;
+      curr.macro = undefined; // Se oculta en esta fila porque la primera abarca todo
+    } else {
+      currentMacroStart = i;
+    }
+
+    // Spans de Mesociclo
+    if (curr.meso && prev.meso && curr.meso.id === prev.meso.id) {
+      // Continúa el mismo mesociclo
+      const targetMeso = weeks[currentMesoStart].meso;
+      if (targetMeso) targetMeso.span += 1;
+      curr.meso = undefined;
+    } else {
+      currentMesoStart = i;
+    }
   }
 
   return { weekdayLabels, weeks };
@@ -802,7 +842,9 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     async (eventId: string, startAtUtc: string, durationMin: number) => {
       try {
         await scheduleActivityRequest(eventId, { startAtUtc, durationMin });
-        queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+        queryClient.invalidateQueries({
+          queryKey: ['planning', 'programming'],
+        });
       } catch (err) {
         console.error('[ProgrammingBoard] Error redimensionando evento:', err);
       }
