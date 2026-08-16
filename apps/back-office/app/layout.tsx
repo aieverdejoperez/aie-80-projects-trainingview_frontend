@@ -9,7 +9,7 @@ import './globals.css';
 // back-office es idéntica a la de la web.
 const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['400', '700', '800'],
   style: ['normal', 'italic'],
   variable: '--font-display-src',
   display: 'swap',
@@ -17,7 +17,7 @@ const montserrat = Montserrat({
 
 const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body-src',
   display: 'swap',
 });
