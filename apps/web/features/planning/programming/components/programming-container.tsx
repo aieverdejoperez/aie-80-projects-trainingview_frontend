@@ -15,106 +15,38 @@ import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
 import { normalizeSportCode, useSportDisciplinesQuery } from '@/shared/sports-catalog';
-import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { scheduleActivityRequest } from '../../activities/api/contracts/activities.contract';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
 import { useLibraryQuery } from '../../library/api/queries/use-library';
-import type { ActivePlanResponse } from '../../seasons/api/contracts/plan-versions.contract';
 import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
-import { macroColor } from '../../seasons/lib/planning-colors';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { type SeasonRef, useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
-import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
+import { useOwnedSeasons, useSeasonsHydrated } from '../../seasons/season-store';
 import { useProgrammingViewQuery } from '../api/queries';
 import {
   useActivityVisibilityQuery,
   useSetActivityVisibilityMutation,
 } from '../api/queries/activity-visibility.queries';
+import { useProgrammingGrid } from '../hooks/use-programming-grid';
+import { applyOptimisticMove, useProgrammingSync } from '../hooks/use-programming-sync';
 import {
   buildDayDetail,
   dedupeEvents,
-  eventStartInstant,
-  formatDuration,
   groupEventsByDay,
+  presentationOf,
+  programmingRangeForSeason,
   toChipStatus,
 } from '../lib/programming-derive';
-import {
-  type ProgrammingSportPresentation,
-  type SportPresentationResolver,
-  useSportPresentationResolver,
-} from '../lib/sport-presentation';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
 import { ProgrammingLibraryTab } from './programming-library-tab';
 import { ProgrammingMonthView } from './programming-month-view';
-import type {
-  ProgrammingApiSync,
-  ProgrammingDayCell,
-  ProgrammingDayChip,
-  ProgrammingDayDetailVM,
-  ProgrammingMonthGrid,
-  ProgrammingViewTab,
-} from './programming-view-props';
+import type { ProgrammingDayDetailVM, ProgrammingViewTab } from './programming-view-props';
 import { ProgrammingWeekView } from './programming-week-view';
 import { SessionDetailModal } from './session-detail-modal';
 
-const MAX_CHIPS_PER_DAY = 6;
-
-// Actualización optimista del drag&drop sobre las cachés de LISTA del programmingio
-// (['planning','programming', params]). OJO: las claves hermanas
-// ['planning','programming','day',...] y ['planning','programming','summary',...] cachean
-// OBJETOS, no arrays; un matcher por prefijo las incluiría y el .map crashearía con el
-// detalle de día cacheado. El predicate las excluye y la guarda de Array.isArray protege
-// ante futuros cambios de forma de la caché. Exportada para test.
-export function applyOptimisticMove(
-  queryClient: QueryClient,
-  eventId: string,
-  targetDateISO: string,
-  targetTimeUtc = '09:00:00Z',
-): void {
-  queryClient.setQueriesData(
-    {
-      predicate: (query) => {
-        const key = query.queryKey;
-        return (
-          key.length === 3 &&
-          key[0] === 'planning' &&
-          key[1] === 'programming' &&
-          typeof key[2] === 'object' &&
-          key[2] !== null
-        );
-      },
-    },
-    (old: unknown) => {
-      // Guarda defensiva: si la caché no es la lista esperada, no tocarla.
-      if (!Array.isArray(old)) return old;
-      return (old as ProgrammingEvent[]).map((ev) =>
-        ev.eventId === eventId
-          ? {
-              ...ev,
-              startAtUtc: `${targetDateISO}T${targetTimeUtc}`,
-              date: targetDateISO,
-              scheduled: true,
-            }
-          : ev,
-      );
-    },
-  );
-}
-
-/**
- * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
- * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
- * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
- */
-function presentationOf(
-  event: ProgrammingEvent,
-  resolve: SportPresentationResolver,
-): ProgrammingSportPresentation {
-  return resolve(event.sportDisciplineId);
-}
+export { applyOptimisticMove };
 
 // Formatos es-ES (UTC: la fecha del día es unidad de programmingio, no instante con zona).
 const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', {
@@ -142,215 +74,6 @@ const rangeFmt = new Intl.DateTimeFormat('es-ES', {
 
 function isoDate(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-/**
- * Construye el chip de la grid a partir del evento real.
- *
- * `secondaryLabel` sale vacío y `block`/`customIconSvg` sin valor: distancia, volumen en
- * unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
- * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
- *
- * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
- */
-export function toChip(
-  ev: ProgrammingEvent,
-  resolve: SportPresentationResolver,
-): ProgrammingDayChip {
-  const presentation = presentationOf(ev, resolve);
-  return {
-    eventId: ev.eventId,
-    sessionId: ev.sessionId ?? ev.eventId,
-    activityId: ev.eventId,
-    sourceModule: ev.sourceModule,
-    eventType: ev.eventType,
-    sport: presentation.sport,
-    sportColor: presentation.sportColor,
-    primaryLabel: formatDuration(ev.durationMin),
-    secondaryLabel: '',
-    title: ev.title ?? undefined,
-    startAtUtc: eventStartInstant(ev) ?? '',
-    durationMin: ev.durationMin,
-    status: toChipStatus(ev),
-  };
-}
-
-/** El más temprano de dos instantes ISO. Comparación por instante, no por texto. */
-function earliest(a: string, b: string): string {
-  return Date.parse(a) <= Date.parse(b) ? a : b;
-}
-
-/** El más tardío de dos instantes ISO. */
-function latest(a: string, b: string): string {
-  return Date.parse(a) >= Date.parse(b) ? a : b;
-}
-
-/**
- * Ventana que se pide al backend: la UNIÓN de la temporada completa y del rango que
- * la rejilla está pintando ahora mismo.
- *
- * La temporada entera entra porque el resumen agrega toda la temporada, no solo el mes
- * visible (mes y semana son proyecciones de los mismos datos).
- *
- * El rango visible entra porque **todo día que se dibuja tiene que consultarse**. Antes
- * la ventana se recortaba a la temporada y la rejilla seguía anclada al mes del día
- * seleccionado (por defecto, HOY), así que una temporada que empieza más tarde pintaba
- * un mes entero de días clicables que la query nunca pedía. Consecuencias reales en beta
- * (2026-07-31): una sesión creada en uno de esos días respondía 201, se guardaba con su
- * `seasonId` correcto y no aparecía JAMÁS —sin ningún error, porque no lo había: el dato
- * estaba y la pantalla no lo pedía—; y un chip arrastrado a uno de esos días se
- * desvanecía al refrescar, con toda la pinta de haberse borrado.
- *
- * Estirar la ventana no ensucia la vista: la query filtra además por `seasonId`
- * server-side, así que ampliar el rango de fechas no cuela eventos de otras temporadas.
- */
-export function programmingRangeForSeason(
-  season: SeasonRef | undefined,
-  visibleRange: { fromUtc: string; toUtc: string },
-): { fromUtc: string; toUtc: string } {
-  const isDay = (value: string | null | undefined): value is string =>
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-
-  // Los dos bordes se resuelven POR SEPARADO: una temporada abierta (`end_date: null`, su
-  // estado por defecto desde 2026-07-31) tiene inicio pero no fin, y tratarla como "sin
-  // rango" desperdiciaría el inicio que sí conocemos.
-  return {
-    fromUtc: isDay(season?.start_date)
-      ? earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc)
-      : visibleRange.fromUtc,
-    // Sin fin no hay borde derecho que respetar; basta con cubrir lo que se está pintando.
-    toUtc: isDay(season?.end_date)
-      ? latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc)
-      : visibleRange.toUtc,
-  };
-}
-
-/** Construye la grid de mes (6 semanas L→D) centrada en `anchor`, con eventos por día. */
-function buildMonthGrid(
-  anchor: Date,
-  todayISO: string,
-  selectedISO: string,
-  eventsByDay: ReadonlyMap<string, ProgrammingEvent[]>,
-  resolve: SportPresentationResolver,
-  activePlan?: ActivePlanResponse | null,
-): ProgrammingMonthGrid {
-  const year = anchor.getUTCFullYear();
-  const month = anchor.getUTCMonth();
-
-  // Primer día del mes y arranque de la grid en lunes (L=1 … D=0→7).
-  const first = new Date(Date.UTC(year, month, 1));
-  const firstDow = (first.getUTCDay() + 6) % 7; // 0 = lunes
-  const gridStart = new Date(first);
-  gridStart.setUTCDate(first.getUTCDate() - firstDow);
-
-  const weekdayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
-  const weeks: ProgrammingDayCell[][] = [];
-  const cursor = new Date(gridStart);
-  for (let w = 0; w < 6; w++) {
-    const week: ProgrammingDayCell[] = [];
-    for (let d = 0; d < 7; d++) {
-      const dateISO = isoDate(cursor);
-      // Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
-      // `position` era frontend-first y ya no viaja en el DTO real).
-      const dayEvents = eventsByDay.get(dateISO) ?? [];
-      const chips = dayEvents.slice(0, MAX_CHIPS_PER_DAY).map((ev) => toChip(ev, resolve));
-      week.push({
-        dateISO,
-        dayNumber: cursor.getUTCDate(),
-        inCurrentMonth: cursor.getUTCMonth() === month,
-        isToday: dateISO === todayISO,
-        isSelected: dateISO === selectedISO,
-        chips,
-        overflowCount: Math.max(0, dayEvents.length - MAX_CHIPS_PER_DAY),
-      });
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    // Calcular el macrociclo y mesociclo de la semana
-    let weekMacro: ProgrammingWeekInfo['macro'];
-    let weekMeso: ProgrammingWeekInfo['meso'];
-    let weekMicroName: string | undefined;
-
-    if (activePlan?.macrocycles) {
-      // El jueves (día 3) como representante de la semana
-      const thursdayISO = week[3]?.dateISO;
-      if (thursdayISO) {
-        const macro = activePlan.macrocycles.find(
-          (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
-        );
-        if (macro) {
-          const macroIdx = activePlan.macrocycles.indexOf(macro);
-          weekMacro = {
-            id: macro.id,
-            color: macroColor(macroIdx),
-            name: macro.name,
-            span: 1,
-          };
-
-          const meso = macro.mesocycles.find(
-            (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
-          );
-          if (meso) {
-            const mesoIdx = macro.mesocycles.indexOf(meso);
-            // Reutilizamos macroColor pero con un índice basado en macro+meso, o usamos el índice del meso
-            // para darle un color ligeramente diferente, o el mismo del macro con opacidad.
-            // Según Figma/diseño, el meso suele heredar el tono. Usaremos macroColor(mesoIdx + macroIdx * 3) para variar
-            weekMeso = {
-              id: meso.id,
-              color: macroColor(macroIdx * 5 + mesoIdx),
-              name: meso.name,
-              span: 1,
-            };
-
-            const micro = meso.microcycles.find(
-              (m) => m.start_date <= thursdayISO && m.end_date >= thursdayISO,
-            );
-            if (micro) {
-              weekMicroName = micro.name;
-            }
-          }
-        }
-      }
-    }
-
-    weeks.push({
-      days: week,
-      macro: weekMacro,
-      meso: weekMeso,
-      microName: weekMicroName,
-    });
-  }
-
-  // Segunda pasada: Calcular spans (row-span) para líneas continuas
-  let currentMacroStart = 0;
-  let currentMesoStart = 0;
-
-  for (let i = 1; i < weeks.length; i++) {
-    const curr = weeks[i];
-
-    // Spans de Macrociclo
-    const currentMacro = weeks[currentMacroStart]?.macro;
-    if (curr.macro && currentMacro && curr.macro.id === currentMacro.id) {
-      // Continúa el mismo macrociclo
-      currentMacro.span += 1;
-      curr.macro = undefined; // Se oculta en esta fila porque la primera abarca todo
-    } else {
-      currentMacroStart = i;
-    }
-
-    // Spans de Mesociclo
-    const currentMeso = weeks[currentMesoStart]?.meso;
-    if (curr.meso && currentMeso && curr.meso.id === currentMeso.id) {
-      // Continúa el mismo mesociclo
-      currentMeso.span += 1;
-      curr.meso = undefined;
-    } else {
-      currentMesoStart = i;
-    }
-  }
-
-  return { weekdayLabels, weeks };
 }
 
 /**
@@ -517,16 +240,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     setHasTimedOut(false);
   }, [viewQuery.isPending, viewQuery.data, activeView]);
 
-  // Fallo al sincronizar movimientos de drag&drop (flush del buffer): se refleja en el
-  // estado de sync visible para que el usuario sepa que hay cambios sin guardar.
-  const [moveSyncFailed, setMoveSyncFailed] = useState(false);
-
-  const apiSync: ProgrammingApiSync =
-    hasTimedOut || moveSyncFailed || (viewQuery.isError && !viewQuery.data)
-      ? 'error'
-      : viewQuery.isPending && !viewQuery.data
-        ? 'loading'
-        : 'ready';
+  const { apiSync, onMoveEvent, onResizeEvent } = useProgrammingSync({
+    isPending: viewQuery.isPending,
+    isError: viewQuery.isError,
+    hasData: !!viewQuery.data,
+    hasTimedOut,
+  });
 
   // Filtro superior ('Todos' | 'Programadas' | 'Planificadas' | 'Realizadas')
   const [filterType, setFilterType] = useState<string>('Todos');
@@ -574,7 +293,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
   const monthGrid = useMemo(
     () =>
-      buildMonthGrid(
+      useProgrammingGrid(
         anchor,
         todayISO,
         effectiveSelectedDate ?? '',
@@ -741,8 +460,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     [activityVisibilityMutation, selectedActivityId],
   );
 
-  const queryClient = useQueryClient();
-
   const onCreate = useCallback(
     (dateISO?: string) => {
       // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
@@ -754,101 +471,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
     [router, pathname, search],
-  );
-
-  // Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas
-  const pendingMovesRef = useRef(
-    new Map<string, { targetDateISO: string; targetTimeUtc: string }>(),
-  );
-  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const flushPendingMoves = useCallback(
-    async (init?: { keepalive?: boolean }) => {
-      if (pendingMovesRef.current.size === 0) return;
-      // Snapshot: el buffer NO se vacía por adelantado; cada movimiento se retira solo
-      // tras confirmarse, así un fallo no pierde el cambio (queda para el próximo flush).
-      const moves = Array.from(pendingMovesRef.current.entries());
-
-      let hadErrors = false;
-      for (const [eventId, moveInfo] of moves) {
-        try {
-          await scheduleActivityRequest(
-            eventId,
-            {
-              startAtUtc: `${moveInfo.targetDateISO}T${moveInfo.targetTimeUtc}`,
-            },
-            { keepalive: init?.keepalive },
-          );
-          // Retirar del buffer solo si no llegó un movimiento más nuevo del mismo evento.
-          if (pendingMovesRef.current.get(eventId) === moveInfo) {
-            pendingMovesRef.current.delete(eventId);
-          }
-        } catch (err) {
-          // El movimiento sigue encolado (o fue sustituido por uno más nuevo del mismo
-          // evento); se reintentará en el próximo flush.
-          hadErrors = true;
-          console.error('[ProgrammingBoard] Error sincronizando movimiento:', err);
-        }
-      }
-      setMoveSyncFailed(hadErrors);
-      queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
-      queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
-    },
-    [queryClient],
-  );
-
-  // Sincronizar cambios pendientes al desmontar o cambiar de ruta
-  useEffect(() => {
-    return () => {
-      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-      void flushPendingMoves();
-    };
-  }, [flushPendingMoves]);
-
-  // Sincronizar también al cerrar/recargar la pestaña: dentro de la ventana de debounce
-  // el cleanup de React no llega a ejecutarse, así que beforeunload dispara el flush con
-  // keepalive para que las peticiones ya emitidas sobrevivan al cierre del documento.
-  useEffect(() => {
-    const onBeforeUnload = () => {
-      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-      void flushPendingMoves({ keepalive: true });
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [flushPendingMoves]);
-
-  const onMoveEvent = useCallback(
-    (eventId: string, targetDateISO: string, targetTimeUtc = '09:00:00Z') => {
-      // 1. Actualización optimista inmediata en la UI (0ms latencia)
-      applyOptimisticMove(queryClient, eventId, targetDateISO, targetTimeUtc);
-
-      // 2. Acumular en memoria local y sincronizar con debounce de 2s para ahorrar BD
-      pendingMovesRef.current.set(eventId, { targetDateISO, targetTimeUtc });
-
-      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-      flushTimerRef.current = setTimeout(() => {
-        void flushPendingMoves();
-      }, 2000);
-    },
-    [queryClient, flushPendingMoves],
-  );
-
-  // Redimensionar desde la vista semanal (bordes del chip): un solo POST al soltar,
-  // sin buffer (no es de alta frecuencia como el drag). Mismo endpoint que el drag
-  // (activities/{id}/schedule); el prefijo ['planning','programming'] invalida lista,
-  // día y resumen.
-  const onResizeEvent = useCallback(
-    async (eventId: string, startAtUtc: string, durationMin: number) => {
-      try {
-        await scheduleActivityRequest(eventId, { startAtUtc, durationMin });
-        queryClient.invalidateQueries({
-          queryKey: ['planning', 'programming'],
-        });
-      } catch (err) {
-        console.error('[ProgrammingBoard] Error redimensionando evento:', err);
-      }
-    },
-    [queryClient],
   );
 
   const onChangeTab = useCallback(

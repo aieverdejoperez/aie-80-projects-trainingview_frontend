@@ -566,8 +566,8 @@ export function LibraryContainer() {
       seasons={(seasonData?.seasons ?? []).map((season) => ({
         id: season.id,
         name: season.name,
-        startDate: season.start_date,
-        endDate: season.end_date,
+        startDate: season.start_date ?? '',
+        endDate: season.end_date ?? '',
       }))}
       applyTarget={applyTarget}
       applyPending={apply.isPending}

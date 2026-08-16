@@ -201,10 +201,13 @@ export function MicroDayBoard({
                 onClick={() => {
                   let lastModality = '';
                   for (let i = micro.days.length - 1; i >= 0; i--) {
-                    const sessions = micro.days[i].sessions;
+                    const day = micro.days[i];
+                    if (!day) continue;
+                    const sessions = day.sessions;
                     for (let j = sessions.length - 1; j >= 0; j--) {
-                      if (sessions[j].sport_discipline_id) {
-                        lastModality = sessions[j].sport_discipline_id;
+                      const session = sessions[j];
+                      if (session?.sport_discipline_id) {
+                        lastModality = session.sport_discipline_id;
                         break;
                       }
                     }

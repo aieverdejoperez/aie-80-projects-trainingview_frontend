@@ -18,6 +18,7 @@ import type {
   ProgrammingDaySessionVM,
   ProgrammingLoadLevel,
 } from '../components/programming-view-props';
+import type { ProgrammingSportPresentation, SportPresentationResolver } from './sport-presentation';
 
 /** Clave de agrupación de los eventos sin temporada asignada. */
 export const NO_SEASON_KEY = '__sin-temporada__';
@@ -58,6 +59,16 @@ export function eventStartInstant(event: ProgrammingEvent): string | null {
   return day ? `${day}T00:00:00Z` : null;
 }
 
+/** El más temprano de dos instantes ISO. Comparación por instante, no por texto. */
+function earliest(a: string, b: string): string {
+  return Date.parse(a) <= Date.parse(b) ? a : b;
+}
+
+/** El más tardío de dos instantes ISO. */
+function latest(a: string, b: string): string {
+  return Date.parse(a) >= Date.parse(b) ? a : b;
+}
+
 // ── Agrupaciones ──────────────────────────────────────────────────────────────
 
 /** Eventos deduplicados por `eventId`, conservando el orden de llegada. */
@@ -77,7 +88,9 @@ export function dedupeEvents(events: readonly ProgrammingEvent[]): ProgrammingEv
  * Day no existe en el backend. Dentro de cada día los eventos quedan ordenados por hora de
  * inicio — antes se ordenaban por el campo `position`, que era frontend-first y ya no viaja.
  */
-export function groupEventsByDay(events: readonly ProgrammingEvent[]): Map<string, ProgrammingEvent[]> {
+export function groupEventsByDay(
+  events: readonly ProgrammingEvent[],
+): Map<string, ProgrammingEvent[]> {
   const byDay = new Map<string, ProgrammingEvent[]>();
   for (const event of events) {
     const day = eventDateISO(event);
@@ -147,6 +160,64 @@ export function toChipStatus(event: ProgrammingEvent): ProgrammingChipStatus {
     return 'planned';
   }
   return event.scheduled ? 'planned' : 'draft';
+}
+
+/**
+ * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
+ * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
+ * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
+ */
+export function presentationOf(
+  event: ProgrammingEvent,
+  resolve: SportPresentationResolver,
+): ProgrammingSportPresentation {
+  return resolve(event.sportDisciplineId);
+}
+
+/**
+ * Construye el chip de la grid a partir del evento real.
+ */
+export function toChip(
+  ev: ProgrammingEvent,
+  resolve: SportPresentationResolver,
+): ProgrammingDayChip {
+  const presentation = presentationOf(ev, resolve);
+  return {
+    eventId: ev.eventId,
+    sessionId: ev.sessionId ?? ev.eventId,
+    activityId: ev.eventId,
+    sourceModule: ev.sourceModule,
+    eventType: ev.eventType,
+    sport: presentation.sport,
+    sportColor: presentation.sportColor,
+    primaryLabel: formatDuration(ev.durationMin),
+    secondaryLabel: '',
+    title: ev.title ?? undefined,
+    startAtUtc: eventStartInstant(ev) ?? '',
+    durationMin: ev.durationMin,
+    status: toChipStatus(ev),
+  };
+}
+
+/**
+ * Ventana que se pide al backend: la UNIÓN de la temporada completa y del rango que
+ * la rejilla está pintando ahora mismo.
+ */
+export function programmingRangeForSeason(
+  season: { start_date?: string | null; end_date?: string | null } | undefined,
+  visibleRange: { fromUtc: string; toUtc: string },
+): { fromUtc: string; toUtc: string } {
+  const isDay = (value: string | null | undefined): value is string =>
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+  return {
+    fromUtc: isDay(season?.start_date)
+      ? earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc)
+      : visibleRange.fromUtc,
+    toUtc: isDay(season?.end_date)
+      ? latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc)
+      : visibleRange.toUtc,
+  };
 }
 
 // ── Formato ───────────────────────────────────────────────────────────────────

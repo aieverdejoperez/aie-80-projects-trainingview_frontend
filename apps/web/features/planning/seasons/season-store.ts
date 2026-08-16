@@ -196,7 +196,7 @@ export function useHydrateSeasons(userId: string | null = null) {
         id: s.id,
         name: s.name,
         sportId: s.sport_id ?? undefined,
-        start_date: s.start_date,
+        start_date: s.start_date ?? undefined,
         end_date: s.end_date,
         active_planning_id: s.active_planning_id,
       })),
