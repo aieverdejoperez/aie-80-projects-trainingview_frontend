@@ -51,7 +51,11 @@ export function DayCell({
         }
       }}
       onDragEnter={() => setIsDragOver(true)}
-      onDragLeave={() => setIsDragOver(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsDragOver(false);
+        }
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setIsDragOver(false);

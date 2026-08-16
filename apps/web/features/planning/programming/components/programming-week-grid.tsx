@@ -67,9 +67,11 @@ function WeekDayColumn({
         e.preventDefault();
         setIsDragOver(true);
       }}
-      onDragLeave={() => {
-        setIsDragOver(false);
-        setDragTarget(null);
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsDragOver(false);
+          setDragTarget(null);
+        }
       }}
       onDrop={(e) => {
         e.preventDefault();

@@ -19,7 +19,7 @@ import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
-import { useLibraryQuery } from '../../library/api/queries/use-library';
+import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
 import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
@@ -287,7 +287,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     },
   });
   const createActivityMutation = useCreateActivityMutation();
-  const libraryQuery = useLibraryQuery();
+  const librarySessionsQuery = useLibrarySessionsQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
 
   const monthGrid = useMemo(
@@ -535,12 +535,14 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     onExpandDay,
     onCreate,
     onCreateFromTemplate: (templateId: string, dateISO: string) => {
-      const libraryItems = libraryQuery.data?.items ?? [];
-      const item = libraryItems.find((i) => i.id === templateId);
-      if (!item) return;
+      const librarySessions = librarySessionsQuery.data?.sessions ?? [];
+      const session = librarySessions.find((s) => s.id === templateId);
+      if (!session) return;
 
       const disciplines = disciplinesQuery.data ?? [];
-      const match = disciplines.find((d) => d.sportId === item.sport) || disciplines[0];
+      const rawSport = session.activities?.[0]?.sport;
+      const match =
+        disciplines.find((d) => d.sportId === rawSport || d.id === rawSport) || disciplines[0];
       if (!match) return;
 
       createActivityMutation.mutate({
@@ -548,11 +550,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         seasonId: seasonId ?? undefined,
         sessionPlan: {
           sportDisciplineId: match.id,
-          name: item.name,
+          name: session.name,
           type: 'aerobic',
-          durationMinutes: item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+          durationMinutes:
+            session.activities.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60,
           intensity: 'moderate',
-          description: item.description ?? '',
+          description: '',
         },
       });
     },
