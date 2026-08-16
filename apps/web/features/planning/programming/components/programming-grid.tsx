@@ -31,7 +31,7 @@ export function MonthGrid({
   return (
     <div className="flex flex-col w-full gap-4">
       {/* Cabecera de días (L M X J V S D) */}
-      <div className="grid grid-cols-[6px_6px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
+      <div className="grid grid-cols-[6px_4px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
         <div /> {/* Hueco para la barra de macrociclo */}
         <div /> {/* Hueco para la barra de mesociclo */}
         {grid.weekdayLabels.map((label, i) => (
@@ -46,7 +46,7 @@ export function MonthGrid({
       </div>
 
       {/* Grid de días (6 semanas) */}
-      <div className="grid grid-cols-[6px_6px_repeat(7,minmax(0,1fr))] gap-4">
+      <div className="grid grid-cols-[6px_4px_repeat(7,minmax(0,1fr))] gap-4">
         {grid.weeks.flatMap((week, weekIndex) => {
           const cells: ReactNode[] = [];
 
@@ -56,6 +56,7 @@ export function MonthGrid({
               <div
                 key={`macro-indicator-${weekIndex}`}
                 style={{
+                  gridColumn: 1,
                   gridRow: `span ${week.macro.span}`,
                   backgroundColor: week.macro.color,
                 }}
@@ -71,10 +72,11 @@ export function MonthGrid({
               <div
                 key={`meso-indicator-${weekIndex}`}
                 style={{
+                  gridColumn: 2,
                   gridRow: `span ${week.meso.span}`,
                   backgroundColor: week.meso.color,
                 }}
-                className="w-full h-full rounded-full shadow-sm opacity-80"
+                className="w-full h-full rounded-full shadow-sm opacity-70"
                 title={`Mesociclo: ${week.meso.name}${week.microName ? ` · Microciclo: ${week.microName}` : ''}`}
               />,
             );
@@ -85,7 +87,7 @@ export function MonthGrid({
               <div
                 key={cell.dateISO}
                 style={{ gridColumn: dayIndex + 3 }} // Columnas 3 a 9 (1 y 2 son para los ciclos)
-                className="contents"
+                className="min-w-0 h-full flex flex-col"
               >
                 <DayCell
                   cell={cell}
