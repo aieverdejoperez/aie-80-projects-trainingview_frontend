@@ -532,28 +532,57 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                     <>
                       {selectedActivityId && selectedSessionDetail ? (
                         <div className="flex flex-col gap-6 p-2">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
-                              style={{
-                                backgroundColor:
-                                  selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
-                              }}
-                            >
-                              <SportGlyph
-                                name={selectedSessionDetail.sport ?? undefined}
-                                size={20}
-                                className="text-white"
-                              />
-                            </span>
-                            <div className="flex flex-col min-w-0">
-                              <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
-                                {selectedSessionDetail.title}
-                              </Text>
-                              <Text tone="faint" className="text-xs font-medium truncate">
-                                {selectedSessionDetail.metaLabel}
-                              </Text>
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
+                                style={{
+                                  backgroundColor:
+                                    selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
+                                }}
+                              >
+                                <SportGlyph
+                                  name={selectedSessionDetail.sport ?? undefined}
+                                  size={20}
+                                  className="text-white"
+                                />
+                              </span>
+                              <div className="flex flex-col min-w-0">
+                                <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
+                                  {selectedSessionDetail.title}
+                                </Text>
+                                <Text tone="faint" className="text-xs font-medium truncate">
+                                  {selectedSessionDetail.metaLabel}
+                                </Text>
+                              </div>
                             </div>
+                            {onChangeActivityVisibility && (
+                              <div className="shrink-0 mt-0.5">
+                                <ActivityVisibilityControl
+                                  visibility={activityVisibility}
+                                  loading={activityVisibilityLoading ?? false}
+                                  changing={activityVisibilityChanging ?? false}
+                                  error={activityVisibilityError ?? false}
+                                  labels={{
+                                    inherit: t.visibility_inherit,
+                                    public: t.visibility_public,
+                                    private: t.visibility_private,
+                                    loading: t.visibility_loading,
+                                    saving: t.visibility_saving,
+                                    error: t.visibility_error,
+                                    label: t.visibility_activity_label,
+                                    origin: {
+                                      activity: t.visibility_origin_activity,
+                                      planification: t.visibility_origin_planification,
+                                      season: t.visibility_origin_season,
+                                      safe_default: t.visibility_origin_safe_default,
+                                    },
+                                    safeDefault: t.visibility_safe_default,
+                                  }}
+                                  onChange={onChangeActivityVisibility}
+                                />
+                              </div>
+                            )}
                           </div>
 
                           <div className="flex flex-col gap-2 pt-2">
@@ -586,31 +615,6 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                           onCloseDayDetail={onCloseDayDetail}
                         />
                       )}
-                      {selectedActivityId && onChangeActivityVisibility ? (
-                        <ActivityVisibilityControl
-                          visibility={activityVisibility}
-                          loading={activityVisibilityLoading ?? false}
-                          changing={activityVisibilityChanging ?? false}
-                          error={activityVisibilityError ?? false}
-                          labels={{
-                            inherit: t.visibility_inherit,
-                            public: t.visibility_public,
-                            private: t.visibility_private,
-                            loading: t.visibility_loading,
-                            saving: t.visibility_saving,
-                            error: t.visibility_error,
-                            label: t.visibility_activity_label,
-                            origin: {
-                              activity: t.visibility_origin_activity,
-                              planification: t.visibility_origin_planification,
-                              season: t.visibility_origin_season,
-                              safe_default: t.visibility_origin_safe_default,
-                            },
-                            safeDefault: t.visibility_safe_default,
-                          }}
-                          onChange={onChangeActivityVisibility}
-                        />
-                      ) : null}
                     </>
                   ))}
                 {sidebarTab === 'siku' && sikuSlot}
