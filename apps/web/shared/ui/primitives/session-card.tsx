@@ -219,6 +219,9 @@ export function getSessionCardStyle(
 export interface SessionCardProps {
   session: SessionCardVM;
   density?: SessionCardDensity;
+  className?: string;
+  style?: CSSProperties;
+  draggable?: boolean;
   /**
    * Destino ya construido por el borde (contenedor) con los builders de rutas. Con `href` la
    * cajita es un enlace de verdad —se puede abrir en otra pestaña y el navegador la anuncia
@@ -245,6 +248,7 @@ export function SessionCard({
   onDragStart,
   title,
   className,
+  style: customStyle,
   'data-event-id': dataEventId,
 }: SessionCardProps) {
   const styles = getSessionCardStyle(session, density);
@@ -324,7 +328,7 @@ export function SessionCard({
         draggable={draggable}
         onDragStart={onDragStart}
         className={cn(styles.className, className)}
-        style={styles.style}
+        style={{ ...styles.style, ...customStyle }}
       >
         {content}
       </Link>
@@ -341,7 +345,7 @@ export function SessionCard({
       draggable={draggable}
       onDragStart={onDragStart}
       className={cn(styles.className, className)}
-      style={styles.style}
+      style={{ ...styles.style, ...customStyle }}
     >
       {content}
     </button>
