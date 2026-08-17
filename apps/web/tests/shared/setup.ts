@@ -7,6 +7,19 @@ import { afterEach, beforeEach } from 'vitest';
 
 import { clearAdapters } from '@/shared/analytics';
 
+// jsdom no implementa ResizeObserver. Radix (`@radix-ui/react-popover` vía
+// `react-use-size`) lo usa para medir el trigger en cuanto se monta un Popover —
+// ningún test anterior había abierto uno, así que este hueco no se había notado:
+// `ReferenceError: ResizeObserver is not defined` en cualquier click que abra un
+// `Popover.Root` (EditPopover, PopoverContent, menús de acciones…).
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 afterEach(() => {
   cleanup();
 });

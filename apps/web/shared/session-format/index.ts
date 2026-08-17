@@ -20,3 +20,7 @@ export type {
 // biblioteca y vive aquí para que el editor de sesiones renderice con lo MISMO.
 export { RepeatRail, WorkLine, WorkSep, WorkSet, railTint } from './work-line';
 export type { WorkBlockRailVM, WorkLineVM } from './work-line';
+
+// Campos del formulario de creación de un paso, por deporte.
+export { resolveSportFieldConfig, sportHasStepEditor } from './sport-field-catalog';
+export type { SportFieldConfig, VolumeUnit } from './sport-field-catalog';

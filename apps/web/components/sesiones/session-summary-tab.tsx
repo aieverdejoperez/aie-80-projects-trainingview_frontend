@@ -1,15 +1,9 @@
 'use client';
 
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { formatAmount } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
 import { KpiStrip } from '@/shared/ui';
-
-/** Parte «1,20 km» en cifra y unidad. Si no hay espacio, no hay unidad: no se inventa. */
-function splitUnit(text: string): { value: string; unit?: string } {
-  const space = text.indexOf(' ');
-  if (space < 0) return { value: text };
-  return { value: text.slice(0, space), unit: text.slice(space + 1) };
-}
 
 export function SessionSummaryTab() {
   const draft = useSessionEditorStore((s) => s.draft);
@@ -24,21 +18,18 @@ export function SessionSummaryTab() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const formatDistance = (m: number) => {
-    if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
-    return `${m} m`;
-  };
-
   /**
    * Cifra y unidad SEPARADAS en el dato, no partidas al pintar. Antes se guardaban juntas
    * («25,5 km/h») y la celda hacía `value.split(' ')` para sacar la unidad: cualquier valor
    * con dos espacios —o sin ninguno— salía a medias y nadie se enteraba.
    */
   const STATS = [
+    // Sin `splitUnit`: `formatAmount` ya escribe la unidad pegada a la cifra ("1.2km",
+    // "45'", "48 reps"), como en todo el resto de la app — nunca con espacio.
     {
       key: 'distance',
-      label: 'Distancia',
-      ...splitUnit(formatDistance(totals.distanceM)),
+      label: totals.volumeLabel,
+      value: formatAmount(totals.volumeAmount, totals.volumeFamily),
     },
     { key: 'time', label: 'Tiempo', value: formatTime(totals.durationMin) },
     { key: 'speed', label: 'Vel. media', value: '25,5', unit: 'km/h' },

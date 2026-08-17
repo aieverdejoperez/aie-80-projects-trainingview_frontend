@@ -15,7 +15,12 @@ import type {
   SessionDraft,
   V6ExerciseNode,
 } from './session-editor-types';
-import { computeTotalMeters } from './session-volume';
+import {
+  type VolumeFamily,
+  computeTotalAmount,
+  computeTotalMeters,
+  unitFamilyOf,
+} from './session-volume';
 
 interface SessionEditorState {
   draft: SessionDraft;
@@ -45,12 +50,30 @@ interface SessionEditorState {
   toggleAllSelected: (force?: boolean) => void;
   /** Añade un bloque vacío del tipo elegido, al final de la sesión. */
   addBlock: (kind: BlockKind) => void;
+  /** Renombra un bloque. El título nace del tipo (`BLOCK_KIND_LABEL`) pero no hay por qué
+   *  quedarse ahí — "Serie repetida" no dice nada de qué serie es. */
+  renameBlock: (id: string, label: string) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
   resetBlocks: () => void;
   /** Edición granular de un nodo del árbol V6 (zona, volumen, descanso, etc). */
   updateNodeField: (blockId: string, nodeId: string, patch: Partial<V6ExerciseNode>) => void;
+  /**
+   * Inserta un nodo nuevo. `parentNodeId: null` lo añade a la raíz del bloque; si no,
+   * lo cuelga como último hijo del nodo con ese id (a cualquier profundidad).
+   */
+  addNode: (
+    blockId: string,
+    parentNodeId: string | null,
+    node: Omit<V6ExerciseNode, 'id' | 'level'>,
+  ) => void;
+  /** Borra un nodo (y su subárbol) a cualquier profundidad. */
+  removeNode: (blockId: string, nodeId: string) => void;
+  /** Clona un nodo y su subárbol, insertando la copia justo detrás del original. */
+  duplicateNode: (blockId: string, nodeId: string) => void;
+  /** Intercambia un nodo con su hermano anterior/siguiente, a cualquier profundidad. */
+  moveNode: (blockId: string, nodeId: string, dir: -1 | 1) => void;
   /** Marca un nodo como seleccionado (click en editor o tool `session.select_node` de SIKU). */
   setSelectedNode: (blockId: string, nodeId: string) => void;
   clearSelectedNode: () => void;
@@ -98,6 +121,11 @@ let idSeq = 0;
 function nextId(prefix: string): string {
   idSeq += 1;
   return `${prefix}-${idSeq}`;
+}
+
+/** `V6Level` es 1..5: un nodo insertado más allá del nivel 5 se queda en 5. */
+function clampLevel(n: number): V6ExerciseNode['level'] {
+  return Math.min(Math.max(n, 1), 5) as V6ExerciseNode['level'];
 }
 
 const BLOCK_KIND_LABEL: Record<BlockKind, string> = {
@@ -199,6 +227,13 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       }),
     ),
 
+  renameBlock: (id, label) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: s.draft.blocks.map((b) => (b.id === id ? { ...b, label } : b)),
+      }),
+    ),
+
   removeBlock: (id) =>
     set((s) => withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) })),
 
@@ -253,6 +288,113 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       return withDirty(s, {
         blocks: s.draft.blocks.map((b) =>
           b.id === blockId && b.nodes ? { ...b, nodes: patchNodes(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  addNode: (blockId, parentNodeId, node) =>
+    set((s) => {
+      // Asigna id y `level` a TODO el subárbol que llega (no solo a la raíz que se
+      // inserta): el `id`/`level` que traiga `node.children` es un placeholder del
+      // formulario (p. ej. el hijo `info/Nota` de un paso nuevo), nunca el real — el real
+      // depende de dónde acabe colgado. `cloneNode` no vale aquí porque PRESERVA el
+      // `level` de entrada (correcto al duplicar un árbol ya consistente, no al insertar
+      // uno nuevo con niveles todavía sin calcular).
+      const materialize = (
+        n: Omit<V6ExerciseNode, 'id' | 'level'>,
+        level: V6ExerciseNode['level'],
+      ): V6ExerciseNode => ({
+        ...n,
+        id: nextId('n'),
+        level,
+        material: n.material ? [...n.material] : undefined,
+        rest: n.rest ? { ...n.rest } : undefined,
+        children: n.children?.map((c) => materialize(c, clampLevel(level + 1))),
+      });
+      const build = (level: V6ExerciseNode['level']): V6ExerciseNode => materialize(node, level);
+
+      // Inserta en la raíz del bloque.
+      if (parentNodeId === null) {
+        return withDirty(s, {
+          blocks: s.draft.blocks.map((b) =>
+            b.id === blockId ? { ...b, nodes: [...(b.nodes ?? []), build(1)] } : b,
+          ),
+        });
+      }
+
+      // Cuelga como último hijo del nodo `parentNodeId`, a cualquier profundidad.
+      const insertUnder = (nodes: ReadonlyArray<V6ExerciseNode>, depth: number): V6ExerciseNode[] =>
+        nodes.map((n) => {
+          if (n.id === parentNodeId) {
+            return { ...n, children: [...(n.children ?? []), build(clampLevel(depth + 1))] };
+          }
+          if (n.children && n.children.length > 0) {
+            return { ...n, children: insertUnder(n.children, depth + 1) };
+          }
+          return n;
+        });
+
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: insertUnder(b.nodes, 1) } : b,
+        ),
+      });
+    }),
+
+  removeNode: (blockId, nodeId) =>
+    set((s) => {
+      const removeFrom = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] =>
+        nodes
+          .filter((n) => n.id !== nodeId)
+          .map((n) => (n.children ? { ...n, children: removeFrom(n.children) } : n));
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: removeFrom(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  duplicateNode: (blockId, nodeId) =>
+    set((s) => {
+      const duplicateIn = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] => {
+        const idx = nodes.findIndex((n) => n.id === nodeId);
+        if (idx !== -1) {
+          const original = nodes[idx];
+          if (!original) return [...nodes];
+          const clone = cloneNode(original);
+          const next = [...nodes];
+          next.splice(idx + 1, 0, clone);
+          return next;
+        }
+        return nodes.map((n) => (n.children ? { ...n, children: duplicateIn(n.children) } : n));
+      };
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: duplicateIn(b.nodes) } : b,
+        ),
+      });
+    }),
+
+  moveNode: (blockId, nodeId, dir) =>
+    set((s) => {
+      const moveIn = (nodes: ReadonlyArray<V6ExerciseNode>): V6ExerciseNode[] => {
+        const idx = nodes.findIndex((n) => n.id === nodeId);
+        if (idx !== -1) {
+          const target = idx + dir;
+          if (target < 0 || target >= nodes.length) return [...nodes];
+          const next = [...nodes];
+          const tmp = next[idx];
+          const swap = next[target];
+          if (!tmp || !swap) return next;
+          next[idx] = swap;
+          next[target] = tmp;
+          return next;
+        }
+        return nodes.map((n) => (n.children ? { ...n, children: moveIn(n.children) } : n));
+      };
+      return withDirty(s, {
+        blocks: s.draft.blocks.map((b) =>
+          b.id === blockId && b.nodes ? { ...b, nodes: moveIn(b.nodes) } : b,
         ),
       });
     }),
@@ -346,13 +488,31 @@ const TSS_PER_MIN_BY_ZONE: Record<string, number> = {
   Z5: 2.1,
 };
 
+/** Rótulo de "cuánto trabajo hay" según la familia de unidad del deporte de la sesión. */
+const VOLUME_LABEL_BY_FAMILY: Record<VolumeFamily, string> = {
+  distance: 'Distancia',
+  time: 'Duración total',
+  reps: 'Volumen',
+};
+
 export function selectTotals(draft: SessionDraft): {
   distanceM: number;
   durationMin: number;
   blocksCount: number;
   tss: number;
+  /**
+   * Total de `volume` en la unidad base del deporte de la sesión (metros para
+   * natación/running/ciclismo, minutos para movilidad, repeticiones para fuerza).
+   * `distanceM` se queda tal cual para quien ya lo consume asumiendo natación; esto es
+   * lo mismo generalizado — ver `unitFamilyOf`/`computeTotalAmount` en `session-volume.ts`.
+   */
+  volumeAmount: number;
+  volumeFamily: VolumeFamily;
+  volumeLabel: string;
 } {
+  const family = unitFamilyOf(draft.sportId);
   let distanceM = 0;
+  let volumeAmount = 0;
   let durationMin = 0;
   let tss = 0;
   for (const b of draft.blocks) {
@@ -363,6 +523,11 @@ export function selectTotals(draft: SessionDraft): {
     distanceM += b.nodes?.length
       ? b.nodes.reduce((acc, node) => acc + computeTotalMeters(node), 0)
       : (b.distance_m ?? 0);
+    volumeAmount += b.nodes?.length
+      ? b.nodes.reduce((acc, node) => acc + computeTotalAmount(node, family), 0)
+      : family === 'distance'
+        ? (b.distance_m ?? 0)
+        : 0;
     const dur = b.duration_min ?? 0;
     durationMin += dur;
     if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);
@@ -372,5 +537,8 @@ export function selectTotals(draft: SessionDraft): {
     durationMin,
     blocksCount: draft.blocks.length,
     tss: Math.round(tss),
+    volumeAmount,
+    volumeFamily: family,
+    volumeLabel: VOLUME_LABEL_BY_FAMILY[family],
   };
 }

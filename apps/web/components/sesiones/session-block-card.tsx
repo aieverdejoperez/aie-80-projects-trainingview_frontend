@@ -14,9 +14,14 @@ import { cn } from '@/lib/utils/cn';
 import { RepeatRail, railTint } from '@/shared/session-format';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
-import { ChevronDown, Copy, GripVertical, MoreHorizontal, Trash2 } from 'lucide-react';
-import { useMemo } from 'react';
-import { BlockHeaderRow, NodeWorkSet, SessionBlockTree } from './session-block-tree';
+import { ChevronDown, Copy, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  AddStepControl,
+  BlockHeaderRow,
+  NodeWorkSet,
+  SessionBlockTree,
+} from './session-block-tree';
 import { StructureSummary, splitVariantChildren, summaryText } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
@@ -50,10 +55,16 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const remove = useSessionEditorStore((s) => s.removeBlock);
   const move = useSessionEditorStore((s) => s.moveBlock);
   const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
+  const rename = useSessionEditorStore((s) => s.renameBlock);
+  // El título nacía fijo del tipo ("Serie repetida", "Bloques"…) y no había forma de
+  // ponerle el nombre real del entrenamiento. Edición inline, no un modal: es una tarjeta
+  // de una lista larga y un modal por cada renombrado sería más fricción que el propio dato.
+  const [renaming, setRenaming] = useState(false);
   // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
   // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
   // nadie le pasaba nada: por eso toda la estructura salía lima.
-  const sportColor = useSessionEditorStore((s) => defaultSportColor(s.draft.sportId));
+  const sportId = useSessionEditorStore((s) => s.draft.sportId);
+  const sportColor = defaultSportColor(sportId);
 
   /**
    * El primer nodo top-level se promueve a la cabecera con sus chips editables; su ESTRUCTURA
@@ -81,6 +92,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
   }, [block.nodes]);
   const allNodes = useMemo<ReadonlyArray<V6ExerciseNode>>(() => block.nodes ?? [], [block.nodes]);
   const hasNodes = allNodes.length > 0;
+  // Sin esto, "+ Añadir rango" solo aparecía cuando YA había variaciones: el control que
+  // crea la primera es el mismo que pinta las que ya existen (`NodeWorkSet`), así que un
+  // nodo cabecera que repite pero todavía no tiene ninguna se quedaba sin forma de crear
+  // la primera — huevo y gallina.
+  const puedeAnadirRango = Boolean(headerNode?.multiplier);
 
   /**
    * La repetición del BLOQUE. Desplegado se pinta como carril VERTICAL a la izquierda del
@@ -182,8 +198,37 @@ export function SessionBlockCard({ block, index, total }: Props) {
         />
 
         {/* CONTRAÍDO: resumen de una línea — es lo único visible, tiene que decirlo todo.
-            EXPANDIDO: los chips editables del nodo raíz; el cuerpo enseña sus hijos. */}
-        {hasNodes && !block.expanded ? (
+            EXPANDIDO: los chips editables del nodo raíz; el cuerpo enseña sus hijos.
+            RENOMBRANDO: gana a los dos — es una acción explícita del menú, no un estado
+            que conviva con "ver el resumen" o "ver los chips". */}
+        {renaming ? (
+          <div className="flex min-w-0 flex-1 items-center py-1.5 pl-2.5 pr-1">
+            <input
+              // Foco automático deliberado: se abre desde un click explícito en
+              // "Renombrar" — el foco tiene que ir al campo que se acaba de pedir.
+              autoFocus
+              type="text"
+              defaultValue={block.label}
+              aria-label="Nombre del bloque"
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={(e) => {
+                rename(block.id, e.target.value.trim() || block.label);
+                setRenaming(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setRenaming(false);
+                }
+              }}
+              className="w-full rounded-md border border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] px-2 py-1 text-[13px] font-bold text-[color:var(--color-text-strong)] outline-none"
+            />
+          </div>
+        ) : hasNodes && !block.expanded ? (
           <button
             type="button"
             onClick={() => toggleExpanded(block.id)}
@@ -243,6 +288,14 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 sideOffset={4}
                 className="z-50 min-w-[180px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
               >
+                <button
+                  type="button"
+                  onClick={() => setRenaming(true)}
+                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden />
+                  Renombrar
+                </button>
                 <button
                   type="button"
                   onClick={() => duplicate(block.id)}
@@ -308,25 +361,48 @@ export function SessionBlockCard({ block, index, total }: Props) {
           // que se ve en el Figma 19520-16 que NO existe: allí la caja del bloque es una,
           // y dentro van directamente las filas.
         >
-          {(railNodes.length > 0 || tieneVariaciones) && (
+          {(railNodes.length > 0 || tieneVariaciones || puedeAnadirRango) && (
             <div className="flex items-stretch border-t border-[color:var(--color-border)]">
               <RepeatRail block={rail} sportColor={sportColor} depth={0} />
               <div className="min-w-0 flex-1 p-1.5">
                 {/* Las variaciones del nodo raíz, en la MISMA caja hundida que usa el árbol:
                     la tarjeta es el bloque, su carril lleva el `12x` y su cabecera la línea
-                    `100m`, así que aquí sólo falta lo que la serie hace por repetición. */}
-                {tieneVariaciones && headerNode && (
+                    `100m`, así que aquí sólo falta lo que la serie hace por repetición.
+                    `puedeAnadirRango` (sin esperar a `tieneVariaciones`) es lo que deja
+                    crear el PRIMER rango de la cabecera: si solo se pintara con variantes
+                    ya existentes, nunca se podría crear la primera — el control que la
+                    crea es el mismo `NodeWorkSet` que las pinta. */}
+                {(tieneVariaciones || puedeAnadirRango) && headerNode && (
                   <NodeWorkSet blockId={block.id} node={headerNode} withOwnLine={false} />
                 )}
-                {railNodes.length > 0 && (
+                {railNodes.length > 0 ? (
                   <SessionBlockTree
                     blockId={block.id}
                     nodes={railNodes}
                     sportColor={sportColor}
+                    sportId={sportId}
                     depthOffset={1}
                   />
+                ) : (
+                  // Solo variaciones, sin más estructura: `SessionBlockTree` no llega a
+                  // pintarse (y con él, su "+ Añadir paso" de cierre), así que hace falta
+                  // el mismo control aquí para poder seguir añadiendo pasos al bloque.
+                  <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} />
                 )}
               </div>
+            </div>
+          )}
+
+          {/*
+            Bloque sin ninguna estructura todavía — el hueco real que arregla esta tanda.
+            `addBlock` (composer "Añadir bloque") deja `nodes: []`, y hasta ahora no había
+            ninguna forma humana de rellenarlo: solo el chat SIKU podía poblar `nodes`.
+            `!puedeAnadirRango` evita pintar esto DOS veces: si el nodo cabecera repite, ya
+            entra por la rama de arriba (con su "+ Añadir rango" encima).
+          */}
+          {railNodes.length === 0 && !tieneVariaciones && !puedeAnadirRango && (
+            <div className="p-1.5">
+              <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} />
             </div>
           )}
 
