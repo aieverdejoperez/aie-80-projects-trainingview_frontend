@@ -16,6 +16,7 @@ export function DayCell({
   onOpenSession,
   onMoveEvent,
   onSelectActivity,
+  selectedActivityId,
 }: {
   cell: ProgrammingDayCell;
   dayDetail: ProgrammingDayDetailVM | null;
