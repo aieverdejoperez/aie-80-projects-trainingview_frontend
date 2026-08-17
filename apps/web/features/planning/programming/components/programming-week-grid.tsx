@@ -147,6 +147,10 @@ function WeekDayColumn({
           onOpenSession={onOpenSession}
           onSelectDay={() => onSelectDay(cell.dateISO)}
           onResizeEvent={onResizeEvent}
+          isActivitySelected={
+            selectedActivityId != null &&
+            (selectedActivityId === chip.activityId || selectedActivityId === chip.eventId)
+          }
         />
       ))}
     </div>
@@ -159,12 +163,14 @@ function VerticalSessionChip({
   onOpenSession,
   onSelectDay,
   onResizeEvent,
+  isActivitySelected,
 }: {
   chip: ProgrammingDayChip;
   hourHeight: number;
   onOpenSession?: (sessionId: string) => void;
-  onSelectDay?: () => void;
+  onSelectDay: () => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
+  isActivitySelected?: boolean;
 }) {
   const isCompleted = chip.status === 'finished';
   const isDraft = chip.status === 'draft';
@@ -319,6 +325,12 @@ function VerticalSessionChip({
         height: `${height}px`,
         zIndex: tempStartOffset || tempDurationOffset ? 40 : 10,
         ...chipInlineStyle,
+        ...(isActivitySelected
+          ? {
+              boxShadow: 'inset 0 0 0 2.5px var(--color-text-strong, #000)',
+              backgroundColor: 'color-mix(in srgb, var(--color-surface-muted) 70%, transparent)',
+            }
+          : {}),
       }}
     >
       {/* Handle top */}
@@ -418,6 +430,7 @@ export function WeekTimeGridBody({
   onCreateFromTemplate,
   onMoveEvent,
   onResizeEvent,
+  selectedActivityId,
 }: {
   week?: ProgrammingDayCell[];
   hourHeight: number;
@@ -426,6 +439,7 @@ export function WeekTimeGridBody({
   onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
+  selectedActivityId?: string | null;
 }) {
   const hours = Array.from({ length: 24 }, (_, i) => i); // 00:00 to 23:00
 
@@ -486,6 +500,7 @@ export function WeekTimeGridBody({
             onCreateFromTemplate={onCreateFromTemplate}
             onMoveEvent={onMoveEvent}
             onResizeEvent={onResizeEvent}
+            selectedActivityId={selectedActivityId}
           />
         ))}
       </div>

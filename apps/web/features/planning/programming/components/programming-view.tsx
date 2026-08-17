@@ -279,6 +279,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                     onCreateFromTemplate={onCreateFromTemplate}
                     onMoveEvent={onMoveEvent}
                     onResizeEvent={onResizeEvent}
+                    selectedActivityId={selectedActivityId}
                   />
                 </div>
               ) : (
@@ -292,6 +293,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   onOpenSession={onOpenSession}
                   onMoveEvent={onMoveEvent}
                   onSelectActivity={onSelectActivity}
+                  selectedActivityId={selectedActivityId}
                   renderInlineDetail={
                     openedSessionId
                       ? () => (
