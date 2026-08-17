@@ -372,8 +372,8 @@
       "path": "/season/[seasonSlug]/programming",
       "kind": "app-screen",
       "slice": {
-        "feature": "planning/calendar",
-        "screen": "calendar"
+        "feature": "planning/programming",
+        "screen": "programming"
       },
       "figmaFrame": "PAGE-R011.C001-calendar"
     },
