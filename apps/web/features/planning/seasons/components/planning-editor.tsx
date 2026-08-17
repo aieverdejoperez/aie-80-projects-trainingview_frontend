@@ -233,6 +233,20 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                 </Button>
               ) : null
             }
+            bottomAction={
+              macrocycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  eventId="planning.plan.macrocycle.add"
+                  eventProps={{ placement: 'list' }}
+                  onClick={addMacrocycle}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir macrociclo
+                </Button>
+              ) : null
+            }
             headerAction={<PillButton onClick={addMacrocycle} label="Añadir macrociclo" />}
           >
             {macrocycles.map((macro, macroIdx) => {
@@ -293,6 +307,20 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   onClick={() => addMesocycle(selectedMacro.id)}
                 >
                   <Plus className="h-3.5 w-3.5" /> Crear mesociclo
+                </Button>
+              ) : null
+            }
+            bottomAction={
+              selectedMacro && selectedMacro.mesocycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  eventId="planning.plan.mesocycle.add"
+                  eventProps={{ placement: 'list' }}
+                  onClick={() => addMesocycle(selectedMacro.id)}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir mesociclo
                 </Button>
               ) : null
             }
@@ -373,6 +401,20 @@ export function PlanningEditor({ persistence }: { persistence: PlanningPersisten
                   onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
                 >
                   <Plus className="h-3.5 w-3.5" /> Crear microciclo
+                </Button>
+              ) : null
+            }
+            bottomAction={
+              selectedMacro && selectedMeso && selectedMeso.microcycles.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full text-xs"
+                  eventId="planning.plan.microcycle.add"
+                  eventProps={{ placement: 'list' }}
+                  onClick={() => addMicrocycle(selectedMacro.id, selectedMeso.id)}
+                >
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Añadir microciclo
                 </Button>
               ) : null
             }
