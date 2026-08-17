@@ -15,6 +15,7 @@ import {
   fetchRolePermissionAssignments,
 } from '@/features/admin/api/contracts/role-permissions.contract';
 import {
+  type PushSubscriptionView,
   type UserAuditLogPageResponse,
   type UserDetailUnavailableTabResponse,
   type UserProfileTabResponse,
@@ -24,8 +25,10 @@ import {
   fetchAdminUserAuditLogPage,
   fetchAdminUserNotesTab,
   fetchAdminUserProfileTab,
+  fetchAdminUserPushSubscriptions,
   fetchAdminUserRoleAssignmentsTab,
   fetchAdminUserSubscriptionsTab,
+  sendAdminUserPushNotification,
 } from '@/features/admin/api/contracts/user-detail.contract';
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
 import {
@@ -59,7 +62,7 @@ interface AdminUserDrawerProps {
   onUserChanged?: () => void;
 }
 
-type Tab = 'profile' | 'roles' | 'subscriptions' | 'audit' | 'notes';
+type Tab = 'profile' | 'roles' | 'subscriptions' | 'push' | 'audit' | 'notes';
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type LoadState<T> = {
@@ -94,6 +97,9 @@ export function AdminUserDrawer({
   const [auditState, setAuditState] = useState<LoadState<UserAuditLogPageResponse>>(() =>
     createLoadState<UserAuditLogPageResponse>(),
   );
+  const [pushState, setPushState] = useState<LoadState<PushSubscriptionView[]>>(() =>
+    createLoadState<PushSubscriptionView[]>(),
+  );
   const [notesState, setNotesState] = useState<LoadState<UserDetailUnavailableTabResponse>>(() =>
     createLoadState<UserDetailUnavailableTabResponse>(),
   );
@@ -126,6 +132,7 @@ export function AdminUserDrawer({
       setProfileState(createLoadState<UserProfileTabResponse>());
       setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
+      setPushState(createLoadState<PushSubscriptionView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -147,6 +154,7 @@ export function AdminUserDrawer({
       setProfileState(createLoadState<UserProfileTabResponse>());
       setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
+      setPushState(createLoadState<PushSubscriptionView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -325,6 +333,36 @@ export function AdminUserDrawer({
       cancelled = true;
     };
   }, [open, userId, subscriptionsReloadKey]);
+
+  useEffect(() => {
+    if (!open || !userId) return;
+
+    let cancelled = false;
+    setPushState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserPushSubscriptions(userId)
+      .then((data) => {
+        if (!cancelled) {
+          setPushState({ status: 'ready', data, error: null });
+        }
+      })
+      .catch((err) => {
+        logError('admin-user-push-tab', err);
+        if (!cancelled) {
+          setPushState({
+            status: 'error',
+            data: null,
+            error:
+              err instanceof Error
+                ? err.message
+                : 'No se pudo cargar la pestaña Push Notifications.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, userId]);
 
   useEffect(() => {
     if (!open || !userId) return;
@@ -627,6 +665,8 @@ export function AdminUserDrawer({
                 />
               )}
 
+              {userId && tab === 'push' && <PushTab state={pushState} userId={userId} />}
+
               {userId && tab === 'audit' && (
                 <AuditTab
                   state={auditState}
@@ -681,6 +721,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'profile', label: 'Perfil' },
   { id: 'roles', label: 'Roles' },
   { id: 'subscriptions', label: 'Suscripciones' },
+  { id: 'push', label: 'Push' },
   { id: 'audit', label: 'Audit log' },
   { id: 'notes', label: 'Notas' },
 ];
@@ -1341,6 +1382,137 @@ function AuditTab({
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+function PushTab({
+  state,
+  userId,
+}: {
+  state: LoadState<PushSubscriptionView[]>;
+  userId: string;
+}) {
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (state.status === 'loading' || state.status === 'idle') {
+    return <SectionLoader label="Cargando suscripciones push..." />;
+  }
+
+  if (state.status === 'error') {
+    return <SectionError message={state.error ?? 'No se pudo cargar la pestaña Push.'} />;
+  }
+
+  const subscriptions = state.data ?? [];
+
+  async function handleSend(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title || !message) return;
+
+    setSending(true);
+    setError(null);
+    try {
+      await sendAdminUserPushNotification(userId, { title, message });
+      setTitle('');
+      setMessage('');
+      alert('Notificación push enviada con éxito');
+    } catch (err) {
+      logError('admin-user-send-push', err);
+      setError(err instanceof Error ? err.message : 'No se pudo enviar la notificación.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Suscripciones Push
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Dispositivos registrados para recibir notificaciones web push.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+            {subscriptions.length}
+          </span>
+        </div>
+
+        {subscriptions.length === 0 ? (
+          <EmptyState>Sin suscripciones push</EmptyState>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+            <table className="w-full text-[12px]">
+              <thead className="bg-[color:var(--color-surface-muted)]">
+                <tr>
+                  <Th>Endpoint</Th>
+                  <Th className="w-40">Creada el</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {subscriptions.map((sub, i) => (
+                  <tr key={i} className="border-t border-[color:var(--color-border-soft)]">
+                    <Td>
+                      <span className="break-all font-mono text-[10px] text-[color:var(--color-text)]">
+                        {sub.endpoint}
+                      </span>
+                    </Td>
+                    <Td>
+                      <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                        {new Date(sub.createdAt).toLocaleString('es-ES')}
+                      </span>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {subscriptions.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Enviar Notificación Manual
+          </div>
+          <form onSubmit={handleSend} className="flex flex-col gap-3">
+            {error && (
+              <div className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                {error}
+              </div>
+            )}
+            <input
+              type="text"
+              placeholder="Título de la notificación"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)]"
+            />
+            <textarea
+              placeholder="Mensaje de la notificación"
+              required
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="w-full resize-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)]"
+            />
+            <button
+              type="submit"
+              disabled={sending}
+              className="self-end rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {sending ? 'Enviando...' : 'Enviar Push'}
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

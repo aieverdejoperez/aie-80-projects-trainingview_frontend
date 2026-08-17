@@ -170,3 +170,41 @@ export async function fetchAdminUserNotesTab(
     tab: 'notes',
   });
 }
+
+export const PushSubscriptionViewSchema = z
+  .object({
+    endpoint: z.string().url(),
+    createdAt: z.string().datetime(),
+  })
+  .strict();
+export type PushSubscriptionView = z.infer<typeof PushSubscriptionViewSchema>;
+
+export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushSubscriptionView[]> {
+  const response = await apiClient.get(`backoffice/users/${id}/push-subscriptions`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las suscripciones push.',
+    'No tienes permisos para ver las suscripciones push de este usuario.',
+  );
+  return z.array(PushSubscriptionViewSchema).parse(payload);
+}
+
+export async function sendAdminUserPushNotification(
+  id: string,
+  command: { title: string; message: string },
+): Promise<void> {
+  const response = await apiClient.post(`backoffice/users/${id}/push-notifications`, {
+    json: command,
+    throwHttpErrors: false,
+  });
+
+  if (response.status !== 204) {
+    await readBackofficeJson<unknown>(
+      response,
+      'No se pudo enviar la notificación push.',
+      'No tienes permisos para enviar notificaciones push a este usuario.',
+    );
+  }
+}
