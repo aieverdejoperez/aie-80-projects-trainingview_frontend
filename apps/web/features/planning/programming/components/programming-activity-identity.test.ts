@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
 import { buildSportPresentationResolver } from '../lib/sport-presentation';
-import { toChip } from './programming-container';
+import { toChip } from '../lib/programming-derive';
 
 /**
  * Catálogo vacío pero YA cargado: toda modalidad resuelve a neutro. Es el resolver
@@ -47,6 +47,6 @@ describe('programming activity identity', () => {
   it('un evento sin programar sigue siendo pintable (se ancla a las 00:00Z de su día)', () => {
     const chip = toChip({ ...event, scheduled: false, startAtUtc: null }, resolveNeutral);
     expect(chip.startAtUtc).toBe('2026-07-06T00:00:00Z');
-    expect(chip.status).toBe('planned');
+    expect(chip.status).toBe('draft');
   });
 });

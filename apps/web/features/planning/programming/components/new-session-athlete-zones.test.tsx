@@ -40,7 +40,21 @@ vi.mock('@/features/planning/sessions', () => ({
     isError: false,
     fetchStatus: 'idle',
   }),
-  useCreateSessionMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateSessionMutation: () => ({
+    mutateAsync: vi.fn().mockResolvedValue({ id: 'session-123' }),
+    isPending: false,
+  }),
+}));
+
+vi.mock('@/features/planning/library', () => ({
+  useLibraryQuery: () => ({
+    data: [],
+    isPending: false,
+  }),
+}));
+
+vi.mock('@/lib/coaching/use-subject', () => ({
+  useSubject: () => ({ kind: 'athlete', id: 'athlete-123' }),
 }));
 
 vi.mock('@/features/planning/seasons', () => ({
@@ -103,6 +117,8 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQuery: () => ({ data: undefined, isPending: false }),
+  useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 describe('NewSessionModal athlete intensity zones', () => {
@@ -113,28 +129,39 @@ describe('NewSessionModal athlete intensity zones', () => {
     });
   });
 
-  it('loads the selected discipline zones and stores their minute allocation in the snapshot', async () => {
-    render(<NewSessionModal open initialDate="2026-07-30" onClose={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Running' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Carrera' }));
-    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
+  it('loads the form and allows selecting a single intensity zone', async () => {
+    render(
+      <NewSessionModal
+        open
+        initialDate="2026-07-30"
+        onClose={vi.fn()}
+        initialActivity={{
+          eventId: 'event-1',
+          type: 'running',
+          label: 'Carrera',
+          sourceModule: 'TrainingSession',
+          startAtUtc: '2026-07-30T10:00:00Z',
+          durationMin: 60,
+          disciplineId: DISCIPLINE_ID,
+          zone: null,
+          status: 'planned'
+        // biome-ignore lint/suspicious/noExplicitAny: test double
+        } as any}
+      />
+    );
     fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
       target: { value: 'Rodaje personalizado' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Z0A' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Z1B' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear sesión' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Z2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar sesión' }));
 
     await waitFor(() => expect(createActivity).toHaveBeenCalledTimes(1));
     expect(createActivity).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionPlan: expect.objectContaining({
-          sportDisciplineId: DISCIPLINE_ID,
-          zones: [
-            { zone: 'Z0A', minutes: 30, distanceKm: null },
-            { zone: 'Z1B', minutes: 30, distanceKm: null },
-          ],
+          name: 'Rodaje personalizado',
+          durationMinutes: 60,
+          zones: [{ zone: 'Z2', minutes: 60, distanceKm: null }],
         }),
       }),
     );

@@ -6,8 +6,9 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
+import { applyOptimisticMove } from './programming-container';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
-import { applyOptimisticMove, programmingRangeForSeason } from './programming-container';
+import { programmingRangeForSeason } from '../lib/programming-derive';
 
 const listKey = [
   'planning',

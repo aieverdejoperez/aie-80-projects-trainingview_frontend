@@ -25,22 +25,22 @@ describe('visibility review MSW handlers', () => {
     expect(response.status).toBe(200);
     expect(body.review_token).toBe('visibility-review:sample-1:public');
     expect(body.counts).toEqual({
-      public_count: 2,
-      private_count: 2,
-      unresolved_count: 2,
+      public_count: 1,
+      private_count: 1,
+      unresolved_count: 1,
     });
-    expect(body.planifications[0].activities).toHaveLength(3);
+    expect(body.activities).toHaveLength(3);
   });
 
   it('keeps overrides when confirmed with reset_descendants false', async () => {
     const response = await fetch(
-      'http://localhost/api/v1/planification/plan-sample-1/visibility/reset',
+      'http://localhost/api/v1/season/sample-1/visibility/reset',
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           is_public: true,
-          review_token: 'visibility-review:plan-sample-1:public',
+          review_token: 'visibility-review:sample-1:public',
           reset_descendants: false,
         }),
       },
@@ -48,7 +48,7 @@ describe('visibility review MSW handlers', () => {
 
     expect(response.status).toBe(200);
     const review = await fetch(
-      'http://localhost/api/v1/planification/plan-sample-1/visibility/review?is_public=true',
+      'http://localhost/api/v1/season/sample-1/visibility/review?is_public=true',
     );
     expect((await review.json()).counts).toEqual({
       public_count: 1,
@@ -82,7 +82,7 @@ describe('visibility review MSW handlers', () => {
     expect((await reset.json()).counts).toEqual({
       public_count: 0,
       private_count: 0,
-      unresolved_count: 2,
+      unresolved_count: 1,
     });
   });
 });

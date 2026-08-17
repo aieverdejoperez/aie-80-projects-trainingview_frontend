@@ -174,7 +174,7 @@ for (const raw of sessionsFx as unknown as Array<TrainingSession & { athleteId: 
     title: raw.title,
     blocks: (raw.blocks ?? []) as SessionBlock[],
     chat: (raw.chat ?? []) as ChatMessage[],
-    status: raw.status ?? 'planned',
+    status: raw.status ?? 'draft',
     overrideOf: null,
     overrideBaseVersion: null,
     version: 1,
@@ -197,7 +197,7 @@ for (const group of groupsFx.groups) {
 // 3 · Lo personal de cada atleta del roster.
 for (const athlete of groupsFx.athletes) {
   for (const seed of athlete.sessions as SeedSession[]) {
-    sessions.push(fromSeed(seed, { kind: 'athlete', athleteId: athlete.id }, 'planned'));
+    sessions.push(fromSeed(seed, { kind: 'athlete', athleteId: athlete.id }, 'draft'));
   }
 }
 
@@ -208,7 +208,7 @@ for (const override of groupsFx.overrides) {
   const created = fromSeed(
     override as SeedSession,
     { kind: 'athlete', athleteId: override.athleteId },
-    'planned',
+    'draft',
   );
   created.overrideOf = override.overrideOf;
   created.overrideBaseVersion = base?.version ?? null;

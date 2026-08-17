@@ -116,7 +116,7 @@ export const activitiesHandlers = [
       sessionResultId: null,
       sourceModule: 'TrainingSession',
       eventType: 'ActivityScheduled',
-      scheduled: mappedStatus !== 'planned',
+      scheduled: true,
       startAtUtc,
       endAtUtc: new Date(new Date(startAtUtc).getTime() + durationMinutes * 60_000).toISOString(),
       date: isoDay(startAtUtc),

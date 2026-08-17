@@ -31,13 +31,13 @@ function makeChip(overrides: Partial<ProgrammingDayChip> = {}): ProgrammingDayCh
 /** Todo el color que un estilo pinta, en una sola cadena inspeccionable. */
 function styleColors(chip: ProgrammingDayChip): string {
   const styles = getChipStyle(chip);
-  return JSON.stringify([
-    styles.style,
-    styles.tileBg,
-    styles.iconStyle,
-    styles.titleStyle,
-    styles.labelStyle,
-  ]);
+  // Only stringify the specific dynamic style objects to avoid false positives 
+  // with CSS variables in static classNames (e.g. text-[color:var(--color-text-strong)])
+  return JSON.stringify({
+    tileStyle: styles.tileStyle,
+    iconStyle: styles.iconStyle,
+    tileBg: styles.tileBg,
+  });
 }
 
 describe('getChipStyle · el color sale del catálogo', () => {
@@ -52,8 +52,8 @@ describe('getChipStyle · el color sale del catálogo', () => {
   // guard en un freno al diseño. Lo que sí se fija es que el tinte se compone con
   // `color-mix(in oklch, …)` SOBRE el color del catálogo, que es la regla.
   it('el tinte sigue componiéndose con color-mix(in oklch, …) sobre el color del catálogo', () => {
-    const styles = getChipStyle(makeChip({ status: 'planned' }));
-    expect(styles.style.backgroundColor).toMatch(
+    const styles = getChipStyle(makeChip({ status: 'draft' }));
+    expect(styles.tileStyle?.backgroundColor).toMatch(
       new RegExp(`^color-mix\\(in oklch, ${CATALOG_COLOR} \\d+%, transparent\\)$`),
     );
   });

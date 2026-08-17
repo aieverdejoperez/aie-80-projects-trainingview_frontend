@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CalendarEventSchema } from '../../../programming/api/contracts/programming-view.contract';
+import { ProgrammingEventSchema } from '../../../programming/api/contracts/programming-view.contract';
 import activitiesCatalogFx from '../mocks/fixtures/activities-catalog.json';
 import {
   ActivitiesCatalogResponseSchema,
@@ -81,18 +81,18 @@ describe('contrato activities · catalog (GET activities/catalog)', () => {
 
 describe('contrato activities · create (POST activities, R12 alta-actividad)', () => {
   // ─── Test 1 · golden (respuesta 201 = CalendarEventHeader) ─────────────────
-  it('el 201 del alta parsea contra CalendarEventSchema (mismo DTO que /calendar)', () => {
-    expect(() => CalendarEventSchema.parse(makeCreatedEventHeader())).not.toThrow();
+  it('el 201 del alta parsea contra ProgrammingEventSchema (mismo DTO que /calendar)', () => {
+    expect(() => ProgrammingEventSchema.parse(makeCreatedEventHeader())).not.toThrow();
   });
 
   // ─── Test 2 · strict ───────────────────────────────────────────────────────
   it('rechaza una clave inesperada en la cabecera (strict muerde)', () => {
-    expect(() => CalendarEventSchema.parse({ ...makeCreatedEventHeader(), __extra: 1 })).toThrow();
+    expect(() => ProgrammingEventSchema.parse({ ...makeCreatedEventHeader(), __extra: 1 })).toThrow();
   });
 
   it('⭐ rechaza la ActivityView vieja (activityId+blockCount): ese DTO murió con ConfigureActivity', () => {
     expect(() =>
-      CalendarEventSchema.parse({
+      ProgrammingEventSchema.parse({
         activityId: UUID,
         userId: UUID2,
         title: 'Sesión de fuerza',

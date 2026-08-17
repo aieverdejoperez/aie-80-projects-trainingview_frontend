@@ -20,12 +20,12 @@ const scopesPedidos: { sports: string[]; disciplines: string[] } = {
 
 vi.mock('@/shared/sports-catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/sports-catalog')>()),
-  useSportsQuery: (scope: string) => {
-    scopesPedidos.sports.push(scope);
+  useSportsQuery: (options: unknown) => {
+    scopesPedidos.sports.push((options as any)?.scope);
     return { data: [], isPending: false };
   },
-  useSportDisciplinesQuery: (scope: string) => {
-    scopesPedidos.disciplines.push(scope);
+  useSportDisciplinesQuery: (options: unknown) => {
+    scopesPedidos.disciplines.push((options as any)?.scope);
     return { data: [], isPending: false };
   },
 }));

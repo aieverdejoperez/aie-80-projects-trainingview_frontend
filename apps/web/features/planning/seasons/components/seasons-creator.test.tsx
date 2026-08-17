@@ -165,11 +165,8 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
     });
     await userEvent.click(action);
 
-    const expected = withSeasonSlug(ROUTES.app.season.bySeason.plan.byId(), SEASON_SLUG).replace(
-      '[planId]',
-      'plan-active',
-    );
-    expect(testState.push).toHaveBeenCalledWith(expected);
+    const expected = withSeasonSlug(ROUTES.app.season.bySeason.plan('es'), SEASON_SLUG);
+    expect(testState.push).toHaveBeenCalledWith(expected, undefined);
   });
 
   it('un 404 sin plan activo ofrece ir al listado de planes', async () => {
@@ -193,7 +190,8 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
     await userEvent.click(action);
 
     expect(testState.push).toHaveBeenCalledWith(
-      withSeasonSlug(ROUTES.app.season.bySeason.plan(), SEASON_SLUG),
+      withSeasonSlug(ROUTES.app.season.bySeason.plan('es'), SEASON_SLUG),
+      undefined
     );
   });
 

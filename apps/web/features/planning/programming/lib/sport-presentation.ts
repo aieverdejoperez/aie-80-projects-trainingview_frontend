@@ -131,8 +131,8 @@ export function useSportPresentationResolver(): SportPresentationResolver {
   // de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
   // y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
   // los dos, porque el índice de abajo solo conoce lo que recibe.
-  const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const sportsQuery = useSportsQuery({ scope: 'historical' });
+  const disciplinesQuery = useSportDisciplinesQuery({ scope: 'historical' });
 
   const sports = sportsQuery.data;
   const disciplines = disciplinesQuery.data;

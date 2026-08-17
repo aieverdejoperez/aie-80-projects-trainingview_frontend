@@ -13,8 +13,8 @@ import { describe, expect, it } from 'vitest';
 import integrationsFixture from '../mocks/fixtures/integrations.json';
 import { IntegrationSchema, IntegrationsListSchema } from './integrations.contract';
 
-function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mock_id' | '_contract'> {
-  const { _mock_id, _contract, ...rest } = obj;
+function stripMeta<T extends Record<string, unknown>>(obj: T): Omit<T, '_mockId' | '_contract'> {
+  const { _mockId, _contract, ...rest } = obj;
   return rest;
 }
 

@@ -10,7 +10,7 @@ import sportsDisciplinesFx from '@/shared/sports-catalog/fixtures/sports-discipl
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CalendarEventSchema } from '../../../programming/api/contracts/programming-view.contract';
+import { ProgrammingEventSchema } from '../../../programming/api/contracts/programming-view.contract';
 
 const server = setupServer();
 
@@ -21,7 +21,7 @@ beforeAll(async () => {
   const activitiesModule = await import('./activities.handlers');
   const sessionsModule = await import('../../../sessions/api/mocks/sessions.handlers');
   const calendarModule = await import('../../../programming/api/mocks/programming.handlers');
-  calendarEvents = calendarModule.calendarEvents;
+  calendarEvents = calendarModule.programmingEvents;
   server.use(...activitiesModule.activitiesHandlers, ...sessionsModule.sessionsHandlers);
   server.listen({ onUnhandledRequest: 'error' });
 });
@@ -59,7 +59,7 @@ describe('MSW alta de actividad · POST /activities', () => {
     expect(response.status).toBe(201);
     const json = await response.json();
     // El mock cumple su propio contrato: la respuesta ES una cabecera de calendario.
-    expect(() => CalendarEventSchema.parse(json)).not.toThrow();
+    expect(() => ProgrammingEventSchema.parse(json)).not.toThrow();
     expect(UUID_RE.test(json.eventId)).toBe(true);
     expect(json.sportDisciplineId).toBe(DISCIPLINE_ID);
     expect(json.scheduled).toBe(true);
@@ -101,7 +101,7 @@ describe('MSW alta de actividad · POST /activities', () => {
     });
     expect(response.status).toBe(201);
     const json = await response.json();
-    expect(() => CalendarEventSchema.parse(json)).not.toThrow();
+    expect(() => ProgrammingEventSchema.parse(json)).not.toThrow();
     expect(json.sessionId).toBe(session.id);
     expect(json.title).toBe('Serie 6×400 a CV');
   });

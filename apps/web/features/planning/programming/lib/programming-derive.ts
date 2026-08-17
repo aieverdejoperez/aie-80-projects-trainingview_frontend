@@ -144,7 +144,7 @@ export function toChipStatus(event: ProgrammingEvent): ProgrammingChipStatus {
   const statusStr = (event.status ?? '').trim().toLowerCase();
 
   if (
-    ['finished', 'completada', 'realizada', 'done', 'ejecutada', 'terminada', 'finished'].includes(
+    ['finished', 'completed', 'completada', 'realizada', 'done', 'ejecutada', 'terminada'].includes(
       statusStr,
     )
   ) {

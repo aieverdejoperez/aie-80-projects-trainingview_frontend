@@ -105,7 +105,7 @@
     "sportId": "running",
     "specificSportId": "track",
     "title": "Series 6x800 · Pista",
-    "status": "confirmed",
+    "status": "draft",
     "dirty": false,
     "blocks": [
       {
@@ -169,7 +169,7 @@
     "sportId": "cycling",
     "specificSportId": "trainer",
     "title": "Rodillo · Sweet Spot 3×12'",
-    "status": "completed",
+    "status": "finished",
     "dirty": false,
     "blocks": [
       {
@@ -231,7 +231,7 @@
     "intensityProfileId": "swim-pace-pool",
     "materialProfileId": "swim-openwater",
     "title": "Aguas abiertas · Umbral CSS",
-    "status": "confirmed",
+    "status": "draft",
     "dirty": false,
     "blocks": [
       {
