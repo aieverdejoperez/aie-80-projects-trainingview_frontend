@@ -140,11 +140,13 @@ type PendingConfirm =
 export function SikuChatPanel({
   contextSessionId,
   contextSessionTitle,
+  contextElement,
   onClearContext,
   variant = 'standalone',
 }: {
   contextSessionId?: string | null;
   contextSessionTitle?: string;
+  contextElement?: React.ReactNode;
   onClearContext?: () => void;
   variant?: 'standalone' | 'embedded';
 } = {}) {
@@ -383,15 +385,17 @@ export function SikuChatPanel({
           </span>
           {/* Cerrar: el chat no desaparece, se REPLIEGA a la barra de SIKU del pie de la
               sesión, que es desde donde se vuelve a abrir. Nunca se pierde el hilo. */}
-          <button
-            type="button"
-            onClick={closeChat}
-            title="Cerrar el chat"
-            aria-label="Cerrar el chat"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
-          >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
+          {variant !== 'embedded' && (
+            <button
+              type="button"
+              onClick={closeChat}
+              title="Cerrar el chat"
+              aria-label="Cerrar el chat"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full text-[color:var(--color-text-muted)] transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          )}
         </div>
       </header>
 
@@ -400,11 +404,15 @@ export function SikuChatPanel({
         <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-2">
           <div className="flex flex-col">
             <span className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-faint)]">
-              Contexto activo
+              Estamos editando:
             </span>
-            <span className="truncate text-sm font-medium text-[color:var(--color-text-strong)]">
-              {contextSessionTitle || 'Sesión seleccionada'}
-            </span>
+            {contextElement ? (
+              contextElement
+            ) : (
+              <span className="truncate text-sm font-medium text-[color:var(--color-text-strong)]">
+                {contextSessionTitle || 'Sesión seleccionada'}
+              </span>
+            )}
           </div>
           {onClearContext && (
             <button
