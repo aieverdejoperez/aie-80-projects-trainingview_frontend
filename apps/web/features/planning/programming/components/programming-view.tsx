@@ -6,9 +6,9 @@ import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { AutoSkeleton, Button, Card, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { Minus, Plus, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityVisibilityControl } from './activity-visibility-control';
-import { DayDetail } from './programming-day-detail';
+import { DayDetail, SessionRow } from './programming-day-detail';
 
 import { MonthGrid } from './programming-grid';
 import { ProgrammingHeader } from './programming-header';
@@ -69,14 +69,23 @@ export function ProgrammingView(props: ProgrammingViewProps) {
 
   // En mes, si hay resumen se auto-cambia. En semana, el resumen siempre está (resumen global o del día).
   useEffect(() => {
-    if (!isWeekView) {
+    if (openedSessionId) {
+      setSidebarTab('siku');
+      // Hacer scroll hacia abajo para que el usuario vea que se abrió el editor
+      setTimeout(() => {
+        const el = document.getElementById('session-inline-editor-container');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 100);
+    } else if (!isWeekView) {
       if (showResumen) {
         setSidebarTab('resumen');
       } else {
         setSidebarTab((prev) => (prev === 'resumen' ? 'biblioteca' : prev));
       }
     }
-  }, [showResumen, isWeekView]);
+  }, [showResumen, isWeekView, openedSessionId]);
 
   const showSidebar = true;
 
@@ -297,7 +306,10 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   renderInlineDetail={
                     openedSessionId
                       ? () => (
-                          <div className="flex flex-col w-full bg-[color:var(--color-surface-muted)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-hidden">
+                          <div
+                            id="session-inline-editor-container"
+                            className="flex flex-col w-full bg-[color:var(--color-surface-muted)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] overflow-hidden"
+                          >
                             <div className="flex shrink-0 items-center justify-between border-b border-[color:var(--color-border-soft)] px-4 py-3 bg-[color:var(--color-surface)]">
                               <div>
                                 <h3 className="text-sm font-extrabold tracking-tight text-[color:var(--color-text-strong)]">
@@ -364,18 +376,20 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                 >
                   SIKU
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setSidebarTab('biblioteca')}
-                  className={cn(
-                    'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
-                    sidebarTab === 'biblioteca'
-                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
-                      : 'hover:text-[color:var(--color-text-strong)]',
-                  )}
-                >
-                  Biblioteca
-                </button>
+                {!openedSessionId && (
+                  <button
+                    type="button"
+                    onClick={() => setSidebarTab('biblioteca')}
+                    className={cn(
+                      'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                      sidebarTab === 'biblioteca'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'hover:text-[color:var(--color-text-strong)]',
+                    )}
+                  >
+                    Biblioteca
+                  </button>
+                )}
               </div>
 
               <div
@@ -383,8 +397,10 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   'flex flex-col w-full flex-1 min-h-0 bg-[color:var(--color-surface)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)]',
                   isWeekView && sidebarTab === 'resumen'
                     ? 'pb-6 overflow-y-auto'
-                    : 'p-5 overflow-y-auto',
-                  (!isWeekView || sidebarTab !== 'resumen') && 'gap-4',
+                    : sidebarTab === 'siku'
+                      ? 'overflow-hidden'
+                      : 'p-5 overflow-y-auto',
+                  (!isWeekView || sidebarTab !== 'resumen') && sidebarTab !== 'siku' && 'gap-4',
                 )}
               >
                 {sidebarTab === 'resumen' &&
@@ -620,7 +636,16 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                       )}
                     </>
                   ))}
-                {sidebarTab === 'siku' && sikuSlot}
+                {sidebarTab === 'siku' &&
+                  (isValidElement(sikuSlot)
+                    ? cloneElement(sikuSlot as React.ReactElement<unknown>, {
+                        contextElement: selectedSessionDetail ? (
+                          <div className="pointer-events-none mb-1">
+                            <SessionRow session={selectedSessionDetail} onOpen={() => {}} />
+                          </div>
+                        ) : undefined,
+                      })
+                    : sikuSlot)}
                 {sidebarTab === 'biblioteca' && librarySlot}
               </div>
             </div>

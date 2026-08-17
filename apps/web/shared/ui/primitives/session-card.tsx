@@ -230,11 +230,9 @@ export interface SessionCardProps {
   href?: string;
   onClick?: MouseEventHandler<HTMLElement>;
   onDoubleClick?: MouseEventHandler<HTMLElement>;
-  draggable?: boolean;
   onDragStart?: DragEventHandler<HTMLElement>;
   /** Tooltip nativo. Útil en densidad compacta, donde el texto se trunca. */
   title?: string;
-  className?: string;
   'data-event-id'?: string;
 }
 

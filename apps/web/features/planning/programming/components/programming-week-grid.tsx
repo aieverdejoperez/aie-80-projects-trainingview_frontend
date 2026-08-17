@@ -14,6 +14,7 @@ function WeekDayColumn({
   onCreateFromTemplate,
   onMoveEvent,
   onResizeEvent,
+  selectedActivityId,
 }: {
   cell: ProgrammingDayCell;
   hours: number[];
@@ -23,6 +24,7 @@ function WeekDayColumn({
   onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
   onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
+  selectedActivityId?: string | null;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragTarget, setDragTarget] = useState<{
