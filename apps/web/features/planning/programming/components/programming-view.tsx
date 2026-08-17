@@ -4,16 +4,18 @@ import { SessionEditorContainer } from '@/features/planning/sessions';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton, Button, Card, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
+import { AutoSkeleton, Button, Icon, Text, tabPanelProps } from '@/shared/ui';
 import { Minus, Plus, X } from 'lucide-react';
-import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityVisibilityControl } from './activity-visibility-control';
+import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { DayDetail, SessionRow } from './programming-day-detail';
 
 import { MonthGrid } from './programming-grid';
 import { ProgrammingHeader } from './programming-header';
 import type { ProgrammingViewProps } from './programming-view-props';
 import { WeekTimeGridBody } from './programming-week-grid';
+import { ProgrammingSidebarActivity } from './sidebar/programming-sidebar-activity';
+import { ProgrammingSidebarSummary } from './sidebar/programming-sidebar-summary';
+import { useWeekGridScroll } from './use-week-grid-scroll';
 
 export function ProgrammingView(props: ProgrammingViewProps) {
   const {
@@ -116,54 +118,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
   ];
 
   // Drag to scroll logic for week view
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isDraggingScrollRef = useRef(false);
-  const dragStartYRef = useRef(0);
-  const initialScrollTopRef = useRef(0);
-
-  const handleGridPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    if (
-      target.closest('button') ||
-      target.closest('input') ||
-      target.closest('[draggable="true"]') ||
-      target.closest('.cursor-ns-resize')
-    ) {
-      return;
-    }
-
-    isDraggingScrollRef.current = true;
-    dragStartYRef.current = e.clientY;
-    if (scrollContainerRef.current) {
-      initialScrollTopRef.current = scrollContainerRef.current.scrollTop;
-      scrollContainerRef.current.style.cursor = 'grabbing';
-      scrollContainerRef.current.style.userSelect = 'none';
-    }
-  };
-
-  const handleGridPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingScrollRef.current || !scrollContainerRef.current) return;
-    const deltaY = e.clientY - dragStartYRef.current;
-    scrollContainerRef.current.scrollTop = initialScrollTopRef.current - deltaY;
-  };
-
-  const handleGridPointerUp = () => {
-    if (isDraggingScrollRef.current && scrollContainerRef.current) {
-      isDraggingScrollRef.current = false;
-      scrollContainerRef.current.style.cursor = '';
-      scrollContainerRef.current.style.userSelect = '';
-    }
-  };
-
-  useEffect(() => {
-    if (isWeekView && scrollContainerRef.current) {
-      const now = new Date();
-      const currentHour = now.getHours();
-      const currentMinute = now.getMinutes();
-      const nowTopPos = (currentHour + currentMinute / 60) * hourHeight;
-      scrollContainerRef.current.scrollTop = Math.max(0, nowTopPos - 100);
-    }
-  }, [hourHeight, isWeekView]);
+  const { scrollContainerRef, pointerHandlers } = useWeekGridScroll(hourHeight, isWeekView);
 
   return (
     <div
@@ -243,10 +198,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               ) : isWeekView ? (
                 <div
                   ref={scrollContainerRef}
-                  onPointerDown={handleGridPointerDown}
-                  onPointerMove={handleGridPointerMove}
-                  onPointerUp={handleGridPointerUp}
-                  onPointerCancel={handleGridPointerUp}
+                  {...pointerHandlers}
                   className="overflow-y-auto relative bg-[color:var(--color-surface)] touch-pan-y cursor-grab active:cursor-grabbing"
                 >
                   <div className="sticky top-0 z-30 flex border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
@@ -405,140 +357,13 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               >
                 {sidebarTab === 'resumen' &&
                   (isWeekView ? (
-                    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 px-5 pt-5">
-                      <Card
-                        padding="lg"
-                        radius="lg"
-                        className="border-[color:var(--color-card-border)]"
-                      >
-                        <Text className="text-base font-bold text-[color:var(--color-text-strong)] mb-4">
-                          Resumen semana
-                        </Text>
-                        <div className="grid grid-cols-2 gap-3">
-                          {weekStats.map((stat) => {
-                            const currentVal = editableStats[stat.label] ?? stat.value;
-                            const isEditing = editingStatLabel === stat.label;
-                            return (
-                              <div
-                                key={stat.label}
-                                onClick={() => setEditingStatLabel(stat.label)}
-                                className="bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-surface-muted)]/80 rounded-lg p-3 flex flex-col gap-1 items-start cursor-pointer transition relative group"
-                              >
-                                <div className="flex items-center justify-between w-full text-[color:var(--color-text-faint)]">
-                                  <div className="flex items-center gap-1.5">
-                                    <Icon
-                                      name={stat.icon as React.ComponentProps<typeof Icon>['name']}
-                                      size={14}
-                                    />
-                                    <span className="text-3xs uppercase tracking-widest font-bold">
-                                      {stat.label}
-                                    </span>
-                                  </div>
-                                  <Icon
-                                    name="pencil"
-                                    size={10}
-                                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                  />
-                                </div>
-                                {isEditing ? (
-                                  <input
-                                    type="text"
-                                    value={currentVal}
-                                    onChange={(e) => handleStatChange(stat.label, e.target.value)}
-                                    onBlur={() => setEditingStatLabel(null)}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') setEditingStatLabel(null);
-                                    }}
-                                    className="w-full bg-[color:var(--color-surface)] text-xs font-bold text-[color:var(--color-text-strong)] px-1.5 py-0.5 rounded border border-[color:var(--color-primary)] outline-none"
-                                  />
-                                ) : (
-                                  <Text className="text-lg font-bold text-[color:var(--color-text-strong)]">
-                                    {currentVal}
-                                  </Text>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </Card>
-                      <Card
-                        padding="lg"
-                        radius="lg"
-                        className="border-[color:var(--color-card-border)]"
-                      >
-                        <Text className="text-base font-bold text-[color:var(--color-text-strong)] mb-4">
-                          Distribución por zonas
-                        </Text>
-                        <div className="flex flex-col gap-3">
-                          {[
-                            { label: 'Z1', percent: 0, colorVar: '--color-zone-1' },
-                            { label: 'Z2', percent: 0, colorVar: '--color-zone-2' },
-                            { label: 'Z3', percent: 0, colorVar: '--color-zone-3' },
-                            { label: 'Z4', percent: 0, colorVar: '--color-zone-4' },
-                            { label: 'Z5', percent: 0, colorVar: '--color-zone-5' },
-                          ].map((z) => (
-                            <div key={z.label} className="flex flex-col gap-1.5">
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold w-4">{z.label}</span>
-                                <span className="text-xs text-[color:var(--color-text-faint)]">
-                                  {z.percent}%
-                                </span>
-                              </div>
-                              <div className="w-full bg-[color:var(--color-surface-muted)] h-1.5 rounded-full overflow-hidden flex">
-                                <div
-                                  className="h-full"
-                                  style={{
-                                    width: `${z.percent}%`,
-                                    backgroundColor: `var(${z.colorVar})`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </Card>
-                      <Card
-                        padding="lg"
-                        radius="lg"
-                        className="border-[color:var(--color-card-border)] flex flex-col gap-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <Text className="text-base font-bold text-[color:var(--color-text-strong)]">
-                            Carga semanal
-                          </Text>
-                          <Text tone="muted" className="text-xs">
-                            6 sem
-                          </Text>
-                        </div>
-                        <div className="h-32 flex items-end justify-between px-2 gap-2 mt-2">
-                          {[516, 517, 518, 519, 520, 521].map((weekNum, idx) => {
-                            const isCurrent = idx === 5;
-                            const heights = ['h-16', 'h-14', 'h-14', 'h-14', 'h-[90%]', 'h-14'];
-                            const values = [600, 516, 510, 517, 680, 518];
-                            return (
-                              <div
-                                key={weekNum}
-                                className="flex flex-col items-center gap-1 w-full flex-1"
-                              >
-                                <span className="text-3xs text-[color:var(--color-text-muted)]">
-                                  {values[idx]}
-                                </span>
-                                <div
-                                  className={cn(
-                                    'w-full rounded-t-sm transition-colors',
-                                    heights[idx],
-                                    isCurrent ? 'bg-[color:var(--color-primary)]' : 'bg-slate-200',
-                                  )}
-                                />
-                                <span className="text-3xs text-[color:var(--color-text-muted)]">
-                                  {weekNum}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </Card>
-                    </div>
+                    <ProgrammingSidebarSummary
+                      weekStats={weekStats}
+                      editableStats={editableStats}
+                      editingStatLabel={editingStatLabel}
+                      onStatChange={handleStatChange}
+                      onSetEditingStatLabel={setEditingStatLabel}
+                    />
                   ) : !dayDetail && !dayLoading ? (
                     <div className="flex flex-col items-center justify-center h-full text-center py-10 px-4 text-[color:var(--color-text-soft)]">
                       <Icon name="calendar" size={32} className="mb-4 opacity-50" />
@@ -549,83 +374,18 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   ) : (
                     <>
                       {selectedActivityId && selectedSessionDetail ? (
-                        <div className="flex flex-col gap-6 p-2">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
-                                style={{
-                                  backgroundColor:
-                                    selectedSessionDetail.sportColor ||
-                                    'var(--color-surface-muted)',
-                                }}
-                              >
-                                <SportGlyph
-                                  name={selectedSessionDetail.sport ?? undefined}
-                                  size={20}
-                                  className="text-white"
-                                />
-                              </span>
-                              <div className="flex flex-col min-w-0">
-                                <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
-                                  {selectedSessionDetail.title}
-                                </Text>
-                                <Text tone="faint" className="text-xs font-medium truncate">
-                                  {selectedSessionDetail.metaLabel}
-                                </Text>
-                              </div>
-                            </div>
-                            {onChangeActivityVisibility && (
-                              <div className="shrink-0 mt-0.5">
-                                <ActivityVisibilityControl
-                                  visibility={activityVisibility}
-                                  loading={activityVisibilityLoading ?? false}
-                                  changing={activityVisibilityChanging ?? false}
-                                  error={activityVisibilityError ?? false}
-                                  labels={{
-                                    inherit: t.visibility_inherit,
-                                    public: t.visibility_public,
-                                    private: t.visibility_private,
-                                    loading: t.visibility_loading,
-                                    saving: t.visibility_saving,
-                                    error: t.visibility_error,
-                                    label: t.visibility_activity_label,
-                                    origin: {
-                                      activity: t.visibility_origin_activity,
-                                      planification: t.visibility_origin_planification,
-                                      season: t.visibility_origin_season,
-                                      safe_default: t.visibility_origin_safe_default,
-                                    },
-                                    safeDefault: t.visibility_safe_default,
-                                  }}
-                                  onChange={onChangeActivityVisibility}
-                                />
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col gap-2 pt-2">
-                            <Button
-                              eventId="planning.calendar.open_session"
-                              variant="primary"
-                              size="md"
-                              className="w-full flex items-center justify-center gap-2"
-                              onClick={() => onOpenSession(selectedSessionDetail.sessionId)}
-                            >
-                              Abrir en el editor
-                            </Button>
-
-                            <Button
-                              eventId="planning.calendar.select_activity"
-                              variant="ghost"
-                              size="md"
-                              className="w-full text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]"
-                              onClick={() => onSelectActivity?.(null)}
-                            >
-                              Volver a vista del día
-                            </Button>
-                          </div>
-                        </div>
+                        <ProgrammingSidebarActivity
+                          selectedActivityId={selectedActivityId}
+                          selectedSessionDetail={selectedSessionDetail}
+                          activityVisibility={activityVisibility}
+                          activityVisibilityLoading={activityVisibilityLoading ?? false}
+                          activityVisibilityChanging={activityVisibilityChanging ?? false}
+                          activityVisibilityError={activityVisibilityError ?? false}
+                          t={t}
+                          onChangeActivityVisibility={onChangeActivityVisibility}
+                          onOpenSession={onOpenSession}
+                          onSelectActivity={onSelectActivity}
+                        />
                       ) : (
                         <DayDetail
                           detail={dayDetail}
