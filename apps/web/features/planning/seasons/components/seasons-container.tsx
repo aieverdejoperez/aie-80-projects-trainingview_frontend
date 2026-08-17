@@ -9,8 +9,9 @@ import { useSubject } from '@/lib/coaching/use-subject';
 // de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
 // components/sesiones/).
 import { AutoSkeleton } from '@/shared/ui';
+import { Button } from '@/shared/ui';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
-import { useSeasonsHydrated, useSubjectSeasons } from '../season-store';
+import { useSeasonsError, useSeasonsHydrated, useSubjectSeasons } from '../season-store';
 
 export function SeasonsContainer() {
   const params = useParams<{ seasonSlug: string; planId?: string }>();
@@ -18,6 +19,7 @@ export function SeasonsContainer() {
   const subject = useSubject();
   const seasons = useSubjectSeasons(subject);
   const hydrated = useSeasonsHydrated();
+  const error = useSeasonsError();
   const seasonSlug = params.seasonSlug;
   const planId = params.planId;
   const legacyId = searchParams.get('id');
@@ -26,7 +28,9 @@ export function SeasonsContainer() {
   // del slug y solo lo usamos como fallback para conservar esos deep links.
   const seasonId = resolvedSeasonId ?? (legacyId && legacyId !== 'list' ? legacyId : null);
 
-  const content = !seasonSlug ? (
+  const content = error ? (
+    <SeasonFetchError error={error} />
+  ) : !seasonSlug ? (
     <SeasonsCreatorContainer />
   ) : seasonId ? (
     <SeasonsCreatorContainer />
@@ -57,6 +61,17 @@ function SeasonRouteError() {
   return (
     <div className="flex min-h-[400px] items-center justify-center" role="alert">
       No encontramos esta temporada.
+    </div>
+  );
+}
+
+function SeasonFetchError({ error }: { error: string }) {
+  return (
+    <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[color:var(--color-danger)] bg-[color:var(--color-danger-soft)]/20 p-6 text-center m-4 lg:m-6">
+      <p className="text-sm font-semibold text-[color:var(--color-danger-strong)]">{error}</p>
+      <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+        Reintentar Carga
+      </Button>
     </div>
   );
 }
