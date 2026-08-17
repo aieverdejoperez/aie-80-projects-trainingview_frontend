@@ -1,192 +1,192 @@
 {
-	"stats": {
-		"total": 24,
-		"active": 19,
-		"atRisk": 3,
-		"pendingPayment": 2,
-		"pendingPaymentCents": 36000,
-		"newThisMonth": 3
-	},
-	"athletes": [
-		{
-			"id": "ath-ana-serrano",
-			"name": "Ana Serrano",
-			"handle": "ana_swim",
-			"avatarUrl": null,
-			"sport": "swimming",
-			"status": "active",
-			"weeklyLoad": 420,
-			"plannedLoad": 450,
-			"completedSessions": 22,
-			"plannedSessions": 24,
-			"planName": "Elite",
-			"planPriceCents": 18000,
-			"nextSessionAtUtc": "2026-04-18T07:00:00Z",
-			"sikuGrade": "A+",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-javier-martinez",
-			"name": "Javier Martínez",
-			"handle": "javi_bike",
-			"avatarUrl": null,
-			"sport": "cycling",
-			"status": "active",
-			"weeklyLoad": 510,
-			"plannedLoad": 520,
-			"completedSessions": 21,
-			"plannedSessions": 24,
-			"planName": "Sub3",
-			"planPriceCents": 12000,
-			"nextSessionAtUtc": "2026-04-18T09:30:00Z",
-			"sikuGrade": "B+",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-lucia-gomez",
-			"name": "Lucía Gómez",
-			"handle": "lucia_runs",
-			"avatarUrl": null,
-			"sport": "running",
-			"status": "active",
-			"weeklyLoad": 380,
-			"plannedLoad": 400,
-			"completedSessions": 23,
-			"plannedSessions": 24,
-			"planName": "Lite",
-			"planPriceCents": 9000,
-			"nextSessionAtUtc": "2026-04-19T06:00:00Z",
-			"sikuGrade": "A-",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-marc-vidal",
-			"name": "Marc Vidal",
-			"handle": "marcvidal",
-			"avatarUrl": null,
-			"sport": "triathlon",
-			"status": "risk",
-			"weeklyLoad": 600,
-			"plannedLoad": 435,
-			"completedSessions": 19,
-			"plannedSessions": 24,
-			"planName": "Triatlón",
-			"planPriceCents": 22000,
-			"nextSessionAtUtc": "2026-04-24T15:00:00Z",
-			"sikuGrade": "B",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-sara-ruiz",
-			"name": "Sara Ruiz",
-			"handle": "sara_r",
-			"avatarUrl": null,
-			"sport": "swimming",
-			"status": "active",
-			"weeklyLoad": 340,
-			"plannedLoad": 360,
-			"completedSessions": 22,
-			"plannedSessions": 24,
-			"planName": "Elite",
-			"planPriceCents": 18000,
-			"nextSessionAtUtc": "2026-04-21T05:30:00Z",
-			"sikuGrade": "A",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-diego-torres",
-			"name": "Diego Torres",
-			"handle": "dtorres",
-			"avatarUrl": null,
-			"sport": "trail",
-			"status": "resting",
-			"weeklyLoad": 290,
-			"plannedLoad": 300,
-			"completedSessions": 20,
-			"plannedSessions": 24,
-			"planName": "Lite",
-			"planPriceCents": 9000,
-			"nextSessionAtUtc": null,
-			"sikuGrade": null,
-			"paymentOverdue": true
-		},
-		{
-			"id": "ath-pablo-ruiz",
-			"name": "Pablo Ruiz",
-			"handle": "pabloruiz",
-			"avatarUrl": null,
-			"sport": "cycling",
-			"status": "active",
-			"weeklyLoad": 465,
-			"plannedLoad": 480,
-			"completedSessions": 22,
-			"plannedSessions": 24,
-			"planName": "Pro",
-			"planPriceCents": 15000,
-			"nextSessionAtUtc": "2026-04-18T16:00:00Z",
-			"sikuGrade": "A",
-			"paymentOverdue": false
-		},
-		{
-			"id": "ath-elena-cano",
-			"name": "Elena Cano",
-			"handle": "elenacano",
-			"avatarUrl": null,
-			"sport": "running",
-			"status": "paused",
-			"weeklyLoad": 210,
-			"plannedLoad": 380,
-			"completedSessions": 15,
-			"plannedSessions": 24,
-			"planName": "Lite",
-			"planPriceCents": 9000,
-			"nextSessionAtUtc": "2026-04-23T17:00:00Z",
-			"sikuGrade": "B-",
-			"paymentOverdue": true
-		}
-	],
-	"details": {
-		"ath-ana-serrano": {
-			"monthlySessions": 18,
-			"streakDays": 12,
-			"revenueTotalCents": 234000,
-			"planFocus": "Técnica + Resistencia",
-			"customerSinceUtc": "2024-11-04T00:00:00Z",
-			"payments": [
-				{
-					"id": "pay-1",
-					"dateUtc": "2026-04-22T00:00:00Z",
-					"amountCents": 18000,
-					"status": "paid"
-				},
-				{
-					"id": "pay-2",
-					"dateUtc": "2026-03-22T00:00:00Z",
-					"amountCents": 18000,
-					"status": "paid"
-				},
-				{
-					"id": "pay-3",
-					"dateUtc": "2026-02-22T00:00:00Z",
-					"amountCents": 18000,
-					"status": "paid"
-				}
-			],
-			"upcomingSessions": [
-				{
-					"id": "up-1",
-					"startsAtUtc": "2026-04-20T07:00:00Z",
-					"title": "Series 6×200 — Umbral",
-					"durationMin": 60
-				},
-				{
-					"id": "up-2",
-					"startsAtUtc": "2026-04-22T07:00:00Z",
-					"title": "Técnica + patada",
-					"durationMin": 45
-				}
-			],
-			"last7dLoad": [55, 40, 70, 30, 95, 60, 70]
-		}
-	}
+  "stats": {
+    "total": 24,
+    "active": 19,
+    "atRisk": 3,
+    "pendingPayment": 2,
+    "pendingPaymentCents": 36000,
+    "newThisMonth": 3
+  },
+  "athletes": [
+    {
+      "id": "ath-ana-serrano",
+      "name": "Ana Serrano",
+      "handle": "ana_swim",
+      "avatarUrl": null,
+      "sport": "swimming",
+      "status": "active",
+      "weeklyLoad": 420,
+      "plannedLoad": 450,
+      "completedSessions": 22,
+      "plannedSessions": 24,
+      "planName": "Elite",
+      "planPriceCents": 18000,
+      "nextSessionAtUtc": "2026-04-18T07:00:00Z",
+      "sikuGrade": "A+",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-javier-martinez",
+      "name": "Javier Martínez",
+      "handle": "javi_bike",
+      "avatarUrl": null,
+      "sport": "cycling",
+      "status": "active",
+      "weeklyLoad": 510,
+      "plannedLoad": 520,
+      "completedSessions": 21,
+      "plannedSessions": 24,
+      "planName": "Sub3",
+      "planPriceCents": 12000,
+      "nextSessionAtUtc": "2026-04-18T09:30:00Z",
+      "sikuGrade": "B+",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-lucia-gomez",
+      "name": "Lucía Gómez",
+      "handle": "lucia_runs",
+      "avatarUrl": null,
+      "sport": "running",
+      "status": "active",
+      "weeklyLoad": 380,
+      "plannedLoad": 400,
+      "completedSessions": 23,
+      "plannedSessions": 24,
+      "planName": "Lite",
+      "planPriceCents": 9000,
+      "nextSessionAtUtc": "2026-04-19T06:00:00Z",
+      "sikuGrade": "A-",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-marc-vidal",
+      "name": "Marc Vidal",
+      "handle": "marcvidal",
+      "avatarUrl": null,
+      "sport": "triathlon",
+      "status": "risk",
+      "weeklyLoad": 600,
+      "plannedLoad": 435,
+      "completedSessions": 19,
+      "plannedSessions": 24,
+      "planName": "Triatlón",
+      "planPriceCents": 22000,
+      "nextSessionAtUtc": "2026-04-24T15:00:00Z",
+      "sikuGrade": "B",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-sara-ruiz",
+      "name": "Sara Ruiz",
+      "handle": "sara_r",
+      "avatarUrl": null,
+      "sport": "swimming",
+      "status": "active",
+      "weeklyLoad": 340,
+      "plannedLoad": 360,
+      "completedSessions": 22,
+      "plannedSessions": 24,
+      "planName": "Elite",
+      "planPriceCents": 18000,
+      "nextSessionAtUtc": "2026-04-21T05:30:00Z",
+      "sikuGrade": "A",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-diego-torres",
+      "name": "Diego Torres",
+      "handle": "dtorres",
+      "avatarUrl": null,
+      "sport": "trail",
+      "status": "resting",
+      "weeklyLoad": 290,
+      "plannedLoad": 300,
+      "completedSessions": 20,
+      "plannedSessions": 24,
+      "planName": "Lite",
+      "planPriceCents": 9000,
+      "nextSessionAtUtc": null,
+      "sikuGrade": null,
+      "paymentOverdue": true
+    },
+    {
+      "id": "ath-pablo-ruiz",
+      "name": "Pablo Ruiz",
+      "handle": "pabloruiz",
+      "avatarUrl": null,
+      "sport": "cycling",
+      "status": "active",
+      "weeklyLoad": 465,
+      "plannedLoad": 480,
+      "completedSessions": 22,
+      "plannedSessions": 24,
+      "planName": "Pro",
+      "planPriceCents": 15000,
+      "nextSessionAtUtc": "2026-04-18T16:00:00Z",
+      "sikuGrade": "A",
+      "paymentOverdue": false
+    },
+    {
+      "id": "ath-elena-cano",
+      "name": "Elena Cano",
+      "handle": "elenacano",
+      "avatarUrl": null,
+      "sport": "running",
+      "status": "paused",
+      "weeklyLoad": 210,
+      "plannedLoad": 380,
+      "completedSessions": 15,
+      "plannedSessions": 24,
+      "planName": "Lite",
+      "planPriceCents": 9000,
+      "nextSessionAtUtc": "2026-04-23T17:00:00Z",
+      "sikuGrade": "B-",
+      "paymentOverdue": true
+    }
+  ],
+  "details": {
+    "ath-ana-serrano": {
+      "monthlySessions": 18,
+      "streakDays": 12,
+      "revenueTotalCents": 234000,
+      "planFocus": "Técnica + Resistencia",
+      "customerSinceUtc": "2024-11-04T00:00:00Z",
+      "payments": [
+        {
+          "id": "pay-1",
+          "dateUtc": "2026-04-22T00:00:00Z",
+          "amountCents": 18000,
+          "status": "paid"
+        },
+        {
+          "id": "pay-2",
+          "dateUtc": "2026-03-22T00:00:00Z",
+          "amountCents": 18000,
+          "status": "paid"
+        },
+        {
+          "id": "pay-3",
+          "dateUtc": "2026-02-22T00:00:00Z",
+          "amountCents": 18000,
+          "status": "paid"
+        }
+      ],
+      "upcomingSessions": [
+        {
+          "id": "up-1",
+          "startsAtUtc": "2026-04-20T07:00:00Z",
+          "title": "Series 6×200 — Umbral",
+          "durationMin": 60
+        },
+        {
+          "id": "up-2",
+          "startsAtUtc": "2026-04-22T07:00:00Z",
+          "title": "Técnica + patada",
+          "durationMin": 45
+        }
+      ],
+      "last7dLoad": [55, 40, 70, 30, 95, 60, 70]
+    }
+  }
 }

@@ -1,280 +1,82 @@
-"use client";
+'use client';
 
-// calendar-container.tsx — wiring estable de la pantalla calendar (Figma 16893-16509).
+// programming-container.tsx — wiring estable de la pantalla programming (Figma 16893-16509).
 //
-// Concentra TODA la lógica de datos del calendario SIN store local. Hay UN solo endpoint:
-//   - GET /activities/calendar → eventos del usuario en un rango UTC (useCalendarViewQuery)
-// El detalle del día y el resumen se DERIVAN de ese array en cliente (`lib/calendar-derive`):
-// ni el nodo Day ni el nodo Summary ni el multi-calendario existen en el backend.
+// Concentra TODA la lógica de datos del programmingio SIN store local. Hay UN solo endpoint:
+//   - GET /activities/calendar → eventos del usuario en un rango UTC (useProgrammingViewQuery)
+// El detalle del día y el resumen se DERIVAN de ese array en cliente (`lib/programming-derive`):
+// ni el nodo Day ni el nodo Summary ni el multi-programmingio existen en el backend.
 // El tab de vista, el filtro de deporte y el día seleccionado son estado LOCAL.
 
-import { NewSessionModal } from "@/components/planning/calendar/new-session-modal";
-import { GroupSubjectNotice } from "@/lib/coaching/group-subject-notice";
-import { useSubject } from "@/lib/coaching/use-subject";
-import { useTrack } from "@/shared/analytics";
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
-import { getISOWeek } from "date-fns";
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
+import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
+import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useTrack } from '@/shared/analytics';
+import { normalizeSportCode, useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import { getISOWeek } from 'date-fns';
+import { useParams, usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
+import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
+import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
+import { SeasonsContainer } from '../../seasons/components/seasons-container';
+import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
+import { useSeasonsHydrated, useSubjectSeasons } from '../../seasons/season-store';
+import { useProgrammingViewQuery } from '../api/queries';
 import {
-	useParams,
-	usePathname,
-	useRouter,
-	useSearchParams,
-} from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { scheduleActivityRequest } from "../../activities/api/contracts/activities.contract";
-import type { CalendarEvent } from "../../calendar/api/contracts/calendar-view.contract";
-import { useCalendarViewQuery } from "../../calendar/api/queries";
+  useActivityVisibilityQuery,
+  useSetActivityVisibilityMutation,
+} from '../api/queries/activity-visibility.queries';
+import { useProgrammingGrid } from '../hooks/use-programming-grid';
+import { applyOptimisticMove, useProgrammingSync } from '../hooks/use-programming-sync';
 import {
-	useActivityVisibilityQuery,
-	useSetActivityVisibilityMutation,
-} from "../../calendar/api/queries/activity-visibility.queries";
-import { CalendarMonthView } from "../../calendar/components/calendar-month-view";
-import type {
-	CalendarApiSync,
-	CalendarDayCell,
-	CalendarDayChip,
-	CalendarDayDetailVM,
-	CalendarMonthGrid,
-	CalendarViewTab,
-} from "../../calendar/components/calendar-view-props";
-import { CalendarWeekView } from "../../calendar/components/calendar-week-view";
-import { SessionDetailModal } from "../../calendar/components/session-detail-modal";
-import {
-	buildDayDetail,
-	dedupeEvents,
-	eventStartInstant,
-	formatDuration,
-	groupEventsByDay,
-	toChipStatus,
-} from "../../calendar/lib/calendar-derive";
-import {
-	type CalendarSportPresentation,
-	type SportPresentationResolver,
-	useSportPresentationResolver,
-} from "../../calendar/lib/sport-presentation";
-import { SeasonsContainer } from "../../seasons/components/seasons-container";
-import { resolveSeasonIdFromSlug } from "../../seasons/lib/season-slug";
-import {
-	type SeasonRef,
-	useOwnedSeasons,
-	useSeasonsHydrated,
-} from "../../seasons/season-store";
-import { ProgrammingView } from "./programming-view";
+  buildDayDetail,
+  dedupeEvents,
+  groupEventsByDay,
+  presentationOf,
+  programmingRangeForSeason,
+  toChipStatus,
+} from '../lib/programming-derive';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
+import { ProgrammingLibraryTab } from './programming-library-tab';
+import { ProgrammingView } from './programming-view';
+import type { ProgrammingDayDetailVM, ProgrammingViewTab } from './programming-view-props';
+import { SessionDetailModal } from './session-detail-modal';
 
-const MAX_CHIPS_PER_DAY = 6;
+export { applyOptimisticMove };
 
-// Actualización optimista del drag&drop sobre las cachés de LISTA del calendario
-// (['planning','calendar', params]). OJO: las claves hermanas
-// ['planning','calendar','day',...] y ['planning','calendar','summary',...] cachean
-// OBJETOS, no arrays; un matcher por prefijo las incluiría y el .map crashearía con el
-// detalle de día cacheado. El predicate las excluye y la guarda de Array.isArray protege
-// ante futuros cambios de forma de la caché. Exportada para test.
-export function applyOptimisticMove(
-	queryClient: QueryClient,
-	eventId: string,
-	targetDateISO: string,
-	targetTimeUtc = "09:00:00Z",
-): void {
-	queryClient.setQueriesData(
-		{
-			predicate: (query) => {
-				const key = query.queryKey;
-				return (
-					key.length === 3 &&
-					key[0] === "planning" &&
-					key[1] === "calendar" &&
-					typeof key[2] === "object" &&
-					key[2] !== null
-				);
-			},
-		},
-		(old: unknown) => {
-			// Guarda defensiva: si la caché no es la lista esperada, no tocarla.
-			if (!Array.isArray(old)) return old;
-			return (old as CalendarEvent[]).map((ev) =>
-				ev.eventId === eventId
-					? {
-							...ev,
-							startAtUtc: `${targetDateISO}T${targetTimeUtc}`,
-							date: targetDateISO,
-							scheduled: true,
-						}
-					: ev,
-			);
-		},
-	);
-}
-
-/**
- * Presentación (pictograma + color) de un evento, resuelta contra el CATÁLOGO real:
- * `sportDisciplineId` → modalidad → deporte padre → `colorHex`. El join vive en
- * `lib/sport-presentation.ts`; aquí solo se aplica al evento.
- */
-function presentationOf(
-	event: CalendarEvent,
-	resolve: SportPresentationResolver,
-): CalendarSportPresentation {
-	return resolve(event.sportDisciplineId);
-}
-
-// Formatos es-ES (UTC: la fecha del día es unidad de calendario, no instante con zona).
-const weekdayLongFmt = new Intl.DateTimeFormat("es-ES", {
-	weekday: "long",
-	timeZone: "UTC",
+// Formatos es-ES (UTC: la fecha del día es unidad de programmingio, no instante con zona).
+const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  timeZone: 'UTC',
 });
-const longDateFmt = new Intl.DateTimeFormat("es-ES", {
-	day: "numeric",
-	month: "long",
-	timeZone: "UTC",
+const longDateFmt = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
 });
 // Mes y año se formatean por SEPARADO a propósito. El patrón es-ES de
 // `{ month: 'long', year: 'numeric' }` intercala la preposición ("junio de 2026"),
 // y el diseño pide "JUNIO 2026". El "de" lo mete el idioma, no el código, así que
 // no se puede quitar con un replace sin romper otros locales.
-const monthLongFmt = new Intl.DateTimeFormat("es-ES", {
-	month: "long",
-	timeZone: "UTC",
+const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
+  month: 'long',
+  timeZone: 'UTC',
 });
-const rangeFmt = new Intl.DateTimeFormat("es-ES", {
-	day: "2-digit",
-	month: "short",
-	timeZone: "UTC",
+const rangeFmt = new Intl.DateTimeFormat('es-ES', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
 });
 
 function isoDate(d: Date): string {
-	return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
 /**
- * Construye el chip de la grid a partir del evento real.
- *
- * `secondaryLabel` sale vacío y `block`/`customIconSvg` sin valor: distancia, volumen en
- * unidades, bloque de vida e icono a medida NO existen en el DTO real (eran
- * enriquecimientos frontend-first). El chip degrada con elegancia en vez de inventarlos.
- *
- * `sport`/`sportColor` los pone el catálogo a través de `resolve`.
- */
-export function toChip(
-	ev: CalendarEvent,
-	resolve: SportPresentationResolver,
-): CalendarDayChip {
-	const presentation = presentationOf(ev, resolve);
-	return {
-		eventId: ev.eventId,
-		activityId: ev.eventId,
-		sourceModule: ev.sourceModule,
-		eventType: ev.eventType,
-		sport: presentation.sport,
-		sportColor: presentation.sportColor,
-		primaryLabel: formatDuration(ev.durationMin),
-		secondaryLabel: "",
-		title: ev.title ?? undefined,
-		startAtUtc: eventStartInstant(ev) ?? "",
-		durationMin: ev.durationMin,
-		status: toChipStatus(ev),
-	};
-}
-
-/** El más temprano de dos instantes ISO. Comparación por instante, no por texto. */
-function earliest(a: string, b: string): string {
-	return Date.parse(a) <= Date.parse(b) ? a : b;
-}
-
-/** El más tardío de dos instantes ISO. */
-function latest(a: string, b: string): string {
-	return Date.parse(a) >= Date.parse(b) ? a : b;
-}
-
-/**
- * Ventana que se pide al backend: la UNIÓN de la temporada completa y del rango que
- * la rejilla está pintando ahora mismo.
- *
- * La temporada entera entra porque el resumen agrega toda la temporada, no solo el mes
- * visible (mes y semana son proyecciones de los mismos datos).
- *
- * El rango visible entra porque **todo día que se dibuja tiene que consultarse**. Antes
- * la ventana se recortaba a la temporada y la rejilla seguía anclada al mes del día
- * seleccionado (por defecto, HOY), así que una temporada que empieza más tarde pintaba
- * un mes entero de días clicables que la query nunca pedía. Consecuencias reales en beta
- * (2026-07-31): una sesión creada en uno de esos días respondía 201, se guardaba con su
- * `seasonId` correcto y no aparecía JAMÁS —sin ningún error, porque no lo había: el dato
- * estaba y la pantalla no lo pedía—; y un chip arrastrado a uno de esos días se
- * desvanecía al refrescar, con toda la pinta de haberse borrado.
- *
- * Estirar la ventana no ensucia la vista: la query filtra además por `seasonId`
- * server-side, así que ampliar el rango de fechas no cuela eventos de otras temporadas.
- */
-export function calendarRangeForSeason(
-	season: SeasonRef | undefined,
-	visibleRange: { fromUtc: string; toUtc: string },
-): { fromUtc: string; toUtc: string } {
-	const isDay = (value: string | null | undefined): value is string =>
-		typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
-
-	// Los dos bordes se resuelven POR SEPARADO: una temporada abierta (`end_date: null`, su
-	// estado por defecto desde 2026-07-31) tiene inicio pero no fin, y tratarla como "sin
-	// rango" desperdiciaría el inicio que sí conocemos.
-	return {
-		fromUtc: isDay(season?.start_date)
-			? earliest(`${season.start_date}T00:00:00.000Z`, visibleRange.fromUtc)
-			: visibleRange.fromUtc,
-		// Sin fin no hay borde derecho que respetar; basta con cubrir lo que se está pintando.
-		toUtc: isDay(season?.end_date)
-			? latest(`${season.end_date}T23:59:59.999Z`, visibleRange.toUtc)
-			: visibleRange.toUtc,
-	};
-}
-
-/** Construye la grid de mes (6 semanas L→D) centrada en `anchor`, con eventos por día. */
-function buildMonthGrid(
-	anchor: Date,
-	todayISO: string,
-	selectedISO: string,
-	eventsByDay: ReadonlyMap<string, CalendarEvent[]>,
-	resolve: SportPresentationResolver,
-): CalendarMonthGrid {
-	const year = anchor.getUTCFullYear();
-	const month = anchor.getUTCMonth();
-
-	// Primer día del mes y arranque de la grid en lunes (L=1 … D=0→7).
-	const first = new Date(Date.UTC(year, month, 1));
-	const firstDow = (first.getUTCDay() + 6) % 7; // 0 = lunes
-	const gridStart = new Date(first);
-	gridStart.setUTCDate(first.getUTCDate() - firstDow);
-
-	const weekdayLabels = ["L", "M", "X", "J", "V", "S", "D"];
-
-	const weeks: CalendarDayCell[][] = [];
-	const cursor = new Date(gridStart);
-	for (let w = 0; w < 6; w++) {
-		const week: CalendarDayCell[] = [];
-		for (let d = 0; d < 7; d++) {
-			const dateISO = isoDate(cursor);
-			// Ya vienen ordenados por hora de inicio desde `groupEventsByDay` (el campo
-			// `position` era frontend-first y ya no viaja en el DTO real).
-			const dayEvents = eventsByDay.get(dateISO) ?? [];
-			const chips = dayEvents
-				.slice(0, MAX_CHIPS_PER_DAY)
-				.map((ev) => toChip(ev, resolve));
-			week.push({
-				dateISO,
-				dayNumber: cursor.getUTCDate(),
-				inCurrentMonth: cursor.getUTCMonth() === month,
-				isToday: dateISO === todayISO,
-				isSelected: dateISO === selectedISO,
-				chips,
-				overflowCount: Math.max(0, dayEvents.length - MAX_CHIPS_PER_DAY),
-			});
-			cursor.setUTCDate(cursor.getUTCDate() + 1);
-		}
-		weeks.push(week);
-	}
-
-	return { weekdayLabels, weeks };
-}
-
-/**
- * Gate de la ruta /season/calendar:
+ * Gate de la ruta /season/programming:
  *   - Mientras el store de temporadas no ha hidratado → el board gestiona su propio estado
  *     (skeleton in-place, como hasta ahora).
  *   - Con 0 temporadas → renderiza la pantalla de Temporadas en estado vacío (Figma
@@ -283,594 +85,596 @@ function buildMonthGrid(
  *     DRY: cero componentes nuevos.
  *   - Con ≥1 temporada → el board de mes de siempre.
  *
- * ⚠️ Antes este gate preguntaba a `GET /calendars` (0 calendarios = sin temporada). Ese
- * endpoint no existe: multi-calendario está descartado. La condición real es la misma —
+ * ⚠️ Antes este gate preguntaba a `GET /programmings` (0 programmingios = sin temporada). Ese
+ * endpoint no existe: multi-programmingio está descartado. La condición real es la misma —
  * "¿tiene el usuario alguna temporada?" — y se resuelve contra el store de temporadas, sin
  * inventar una llamada de red. Vive en su propio componente para no romper el orden de
  * hooks del board cuando se ramifica.
  */
 export function ProgrammingContainer({
-	activeView = "programming",
-}: { activeView?: "programming" | "week" | "month" }) {
-	const seasons = useOwnedSeasons();
-	const seasonsHydrated = useSeasonsHydrated();
-	const subject = useSubject();
+  activeView = 'month',
+}: { activeView?: 'programming' | 'week' | 'month' }) {
+  const subject = useSubject();
+  const seasons = useSubjectSeasons(subject);
+  const seasonsHydrated = useSeasonsHydrated();
 
-	// El sujeto GRUPO se corta ANTES del board: si dejáramos montar el tablero, cada estado
-	// vacío suyo (resumen a cero, rejilla sin chips) pasaría por "este grupo no entrena",
-	// cuando lo que ocurre es que la agregación no existe. El gate va aquí, tras los hooks,
-	// para no alterar su orden.
-	if (subject.kind === "group") {
-		return <GroupSubjectNotice screen="El calendario" />;
-	}
+  // El sujeto GRUPO se corta ANTES del board: si dejáramos montar el tablero, cada estado
+  // vacío suyo (resumen a cero, rejilla sin chips) pasaría por "este grupo no entrena",
+  // cuando lo que ocurre es que la agregación no existe. El gate va aquí, tras los hooks,
+  // para no alterar su orden.
+  if (subject.kind === 'group') {
+    return <GroupSubjectNotice screen="El programmingio" />;
+  }
 
-	// Solo decidimos el vacío cuando el store ha hidratado; antes de eso el board mantiene su
-	// skeleton en sitio (nunca parpadea el estado vacío sobre datos que sí existen).
-	if (seasonsHydrated && seasons.length === 0) {
-		return <SeasonsContainer />;
-	}
+  // Solo decidimos el vacío cuando el store ha hidratado; antes de eso el board mantiene su
+  // skeleton en sitio (nunca parpadea el estado vacío sobre datos que sí existen).
+  if (seasonsHydrated && seasons.length === 0) {
+    return <SeasonsContainer />;
+  }
 
-	return <CalendarBoard activeView={activeView} />;
+  return <ProgrammingBoard activeView={activeView} />;
 }
 
-function CalendarBoard({
-	activeView,
-}: { activeView: "programming" | "week" | "month" }) {
-	const router = useRouter();
-	const pathname = usePathname();
-	const searchParams = useSearchParams();
-	const search = searchParams.toString();
+function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' | 'month' }) {
+  const router = useLocalizedRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
 
-	const activeTab: CalendarViewTab =
-		activeView === "programming" ? "schedule" : activeView;
-	const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
-		null,
-	);
-	const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
-	const track = useTrack();
+  // A QUIÉN se está mirando. Viene de la URL (`?athlete=`), que es donde el carril lo
+  // escribe: el board no necesita saber quién lo puso ni mantener estado propio.
+  const subject = useSubject();
 
-	// Día seleccionado: por defecto null (solo se abre el sidebar si se pulsa en un día concreto).
-	const todayISO = useMemo(() => isoDate(new Date()), []);
-	const [selectedDate, setSelectedDate] = useState<string | null>(() => {
-		const d = searchParams.get("date");
-		return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
-	});
+  const activeTab: ProgrammingViewTab = activeView === 'programming' ? 'month' : activeView;
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
+  const track = useTrack();
 
-	const [anchorDate, setAnchorDate] = useState<Date>(() => {
-		const d = searchParams.get("date");
-		const base =
-			d && /^\d{4}-\d{2}-\d{2}$/.test(d)
-				? new Date(`${d}T00:00:00Z`)
-				: new Date();
-		return new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1));
-	});
+  // Día seleccionado: por defecto null (solo se abre el sidebar si se pulsa en un día concreto).
+  const todayISO = useMemo(() => isoDate(new Date()), []);
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
+    const d = searchParams.get('date');
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  });
 
-	useEffect(() => {
-		const d = searchParams.get("date");
-		if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
-			setSelectedDate(d);
-			const base = new Date(`${d}T00:00:00Z`);
-			setAnchorDate(
-				new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1)),
-			);
-		}
-	}, [search]);
+  const [anchorDate, setAnchorDate] = useState<Date>(() => {
+    const d = searchParams.get('date');
+    const base = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00Z`) : new Date();
+    return new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1));
+  });
 
-	// Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
-	// identificador: hay que resolverlo contra la lista del store. La URL es la fuente de
-	// verdad — no el store de temporada activa, que el layout sincroniza en un efecto y va
-	// un render por detrás al cambiar de temporada con el selector.
-	const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
-	const ownedSeasons = useOwnedSeasons();
-	const seasonId = useMemo(
-		() =>
-			seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, ownedSeasons) : null,
-		[seasonSlug, ownedSeasons],
-	);
-	const selectedSeason = useMemo(
-		() => ownedSeasons.find((season) => season.id === seasonId),
-		[ownedSeasons, seasonId],
-	);
+  useEffect(() => {
+    const d = searchParams.get('date');
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      setSelectedDate(d);
+      const base = new Date(`${d}T00:00:00Z`);
+      setAnchorDate(new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), 1)));
+    }
+  }, [search]);
 
-	// Fecha seleccionada/efectiva: en vista semanal por defecto es HOY (o inicio de temporada si hoy es anterior)
-	const effectiveSelectedDate = useMemo(() => {
-		if (selectedDate) return selectedDate;
-		if (activeView === "week") {
-			if (selectedSeason?.start_date && todayISO < selectedSeason.start_date) {
-				return selectedSeason.start_date;
-			}
-			return todayISO;
-		}
-		return null;
-	}, [selectedDate, activeView, selectedSeason, todayISO]);
+  // Temporada de la URL. El slug es híbrido (`slugify(nombre)-sufijo de id`) y NO es el
+  // identificador: hay que resolverlo contra la lista del store. La URL es la fuente de
+  // verdad — no el store de temporada activa, que el layout sincroniza en un efecto y va
+  // un render por detrás al cambiar de temporada con el selector.
+  const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
+  const subjectSeasons = useSubjectSeasons(subject);
+  const seasonId = useMemo(
+    () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, subjectSeasons) : null),
+    [seasonSlug, subjectSeasons],
+  );
+  const selectedSeason = useMemo(
+    () => subjectSeasons.find((season) => season.id === seasonId),
+    [subjectSeasons, seasonId],
+  );
 
-	// Mes ancla de la grid = el mes del día seleccionado/efectivo o la fecha ancla actual.
-	const anchor = useMemo(() => {
-		const dateToAnchor =
-			selectedDate || (activeView === "week" ? effectiveSelectedDate : null);
-		if (dateToAnchor) {
-			const [y, m] = dateToAnchor.split("-").map(Number);
-			return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
-		}
-		return anchorDate;
-	}, [selectedDate, effectiveSelectedDate, activeView, anchorDate]);
+  // Fecha seleccionada/efectiva: en vista semanal por defecto es HOY (o inicio de temporada si hoy es anterior)
+  const effectiveSelectedDate = useMemo(() => {
+    if (selectedDate) return selectedDate;
+    if (activeView === 'week') {
+      if (selectedSeason?.start_date && todayISO < selectedSeason.start_date) {
+        return selectedSeason.start_date;
+      }
+      return todayISO;
+    }
+    return null;
+  }, [selectedDate, activeView, selectedSeason, todayISO]);
 
-	// Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
-	const visibleRange = useMemo(() => {
-		const from = new Date(anchor);
-		from.setUTCDate(from.getUTCDate() - 7);
-		const to = new Date(anchor);
-		to.setUTCMonth(to.getUTCMonth() + 1);
-		to.setUTCDate(to.getUTCDate() + 7);
-		return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
-	}, [anchor]);
+  // Mes ancla de la grid = el mes del día seleccionado/efectivo o la fecha ancla actual.
+  const anchor = useMemo(() => {
+    if (activeView === 'week' && effectiveSelectedDate) {
+      const [y, m] = effectiveSelectedDate.split('-').map(Number);
+      return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
+    }
+    return anchorDate;
+  }, [effectiveSelectedDate, activeView, anchorDate]);
 
-	const range = useMemo(
-		() => calendarRangeForSeason(selectedSeason, visibleRange),
-		[selectedSeason, visibleRange],
-	);
+  // Rango UTC de la grid visible (mes ± semanas de relleno) para el contrato de eventos.
+  const visibleRange = useMemo(() => {
+    const from = new Date(anchor);
+    from.setUTCDate(from.getUTCDate() - 7);
+    const to = new Date(anchor);
+    to.setUTCMonth(to.getUTCMonth() + 1);
+    to.setUTCDate(to.getUTCDate() + 7);
+    return { fromUtc: from.toISOString(), toUtc: to.toISOString() };
+  }, [anchor]);
 
-	// A QUIÉN se está mirando. Viene de la URL (`?athlete=`), que es donde el carril lo
-	// escribe: el board no necesita saber quién lo puso ni mantener estado propio, y un
-	// enlace pegado en un chat reproduce la misma pantalla.
-	const subject = useSubject();
+  const range = useMemo(
+    () => programmingRangeForSeason(selectedSeason, visibleRange),
+    [selectedSeason, visibleRange],
+  );
 
-	const viewQuery = useCalendarViewQuery(
-		useMemo(
-			() => ({ ...range, seasonId: seasonId ?? undefined, subject }),
-			[range, seasonId, subject],
-		),
-		seasonSlug ? Boolean(seasonId) : true,
-	);
+  const viewQuery = useProgrammingViewQuery(
+    useMemo(
+      () => ({ ...range, seasonId: seasonId ?? undefined, subject }),
+      [range, seasonId, subject],
+    ),
+    seasonSlug ? Boolean(seasonId) : true,
+  );
 
-	// Logging estructurado de errores para diagnóstico
-	useEffect(() => {
-		if (viewQuery.isError) {
-			console.error(
-				"[CalendarBoard] Error cargando vista de eventos de calendario:",
-				viewQuery.error,
-			);
-		}
-	}, [viewQuery.isError, viewQuery.error]);
+  const activePlanQuery = useActivePlanQuery(seasonId ?? '', subject);
 
-	const [hasTimedOut, setHasTimedOut] = useState(false);
-	useEffect(() => {
-		if (viewQuery.isPending && !viewQuery.data) {
-			const timer = setTimeout(() => {
-				setHasTimedOut(true);
-				console.error("[CalendarBoard] Timeout cargando datos de calendario", {
-					activeView,
-					viewPending: viewQuery.isPending,
-				});
-			}, 10000);
-			return () => clearTimeout(timer);
-		}
-		setHasTimedOut(false);
-	}, [viewQuery.isPending, viewQuery.data, activeView]);
+  // Logging estructurado de errores para diagnóstico
+  useEffect(() => {
+    if (viewQuery.isError) {
+      console.error(
+        '[ProgrammingBoard] Error cargando vista de eventos de programmingio:',
+        viewQuery.error,
+      );
+    }
+  }, [viewQuery.isError, viewQuery.error]);
 
-	// Fallo al sincronizar movimientos de drag&drop (flush del buffer): se refleja en el
-	// estado de sync visible para que el usuario sepa que hay cambios sin guardar.
-	const [moveSyncFailed, setMoveSyncFailed] = useState(false);
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+  useEffect(() => {
+    if (viewQuery.isPending && !viewQuery.data) {
+      const timer = setTimeout(() => {
+        setHasTimedOut(true);
+        console.error('[ProgrammingBoard] Timeout cargando datos de programmingio', {
+          activeView,
+          viewPending: viewQuery.isPending,
+        });
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+    setHasTimedOut(false);
+  }, [viewQuery.isPending, viewQuery.data, activeView]);
 
-	const apiSync: CalendarApiSync =
-		hasTimedOut || moveSyncFailed || (viewQuery.isError && !viewQuery.data)
-			? "error"
-			: viewQuery.isPending && !viewQuery.data
-				? "loading"
-				: "ready";
+  const { apiSync, onMoveEvent, onResizeEvent } = useProgrammingSync({
+    isPending: viewQuery.isPending,
+    isError: viewQuery.isError,
+    hasData: !!viewQuery.data,
+    hasTimedOut,
+  });
 
-	// Eventos deduplicados por ID para evitar duplicados si la API los devuelve por error.
-	const deduplicatedEvents = useMemo(
-		() => dedupeEvents(viewQuery.data ?? []),
-		[viewQuery.data],
-	);
+  // Filtro superior ('Todos' | 'Programadas' | 'Planificadas' | 'Realizadas')
+  const [filterType, setFilterType] = useState<string>('Todos');
 
-	// Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
-	const eventsByDay = useMemo(
-		() => groupEventsByDay(deduplicatedEvents),
-		[deduplicatedEvents],
-	);
+  // Eventos deduplicados por ID para evitar duplicados si la API los devuelve por error.
+  const deduplicatedEvents = useMemo(() => dedupeEvents(viewQuery.data ?? []), [viewQuery.data]);
 
-	// Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
-	// la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
-	// vuelo el resolver devuelve color `null` y la rejilla se pinta sin color: repintarla
-	// entera un instante después sería un parpadeo de color en toda la pantalla.
-	const resolveSportPresentation = useSportPresentationResolver();
-	const activityVisibilityQuery = useActivityVisibilityQuery(
-		selectedActivityId ?? "",
-	);
-	const activityVisibilityMutation = useSetActivityVisibilityMutation({
-		activityId: selectedActivityId ?? "",
-		onSuccess: (data) => {
-			track("planning.calendar.change_activity_visibility", {
-				activityId: data.activityId,
-				configuredIsPublic: data.configuredIsPublic,
-			});
-		},
-	});
+  // Eventos filtrados según el selector superior
+  const filteredEvents = useMemo(() => {
+    if (filterType === 'Todos') return deduplicatedEvents;
+    return deduplicatedEvents.filter((ev) => {
+      const status = toChipStatus(ev);
+      if (filterType === 'Programadas')
+        return status === 'planned' && ev.sourceModule === 'TrainingSession';
+      if (filterType === 'Planificadas')
+        return (
+          status === 'draft' || (status === 'planned' && ev.sourceModule !== 'TrainingSession')
+        );
+      if (filterType === 'Realizadas') return status === 'finished';
+      return true;
+    });
+  }, [deduplicatedEvents, filterType]);
 
-	const monthGrid = useMemo(
-		() =>
-			buildMonthGrid(
-				anchor,
-				todayISO,
-				effectiveSelectedDate ?? "",
-				eventsByDay,
-				resolveSportPresentation,
-			),
-		[
-			anchor,
-			todayISO,
-			effectiveSelectedDate,
-			eventsByDay,
-			resolveSportPresentation,
-		],
-	);
+  // Agrupación por día EN CLIENTE (el nodo Day no existe en el backend).
+  const eventsByDay = useMemo(() => groupEventsByDay(filteredEvents), [filteredEvents]);
 
-	const periodLabel = useMemo(() => {
-		if (activeView === "week") {
-			const week =
-				monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
-				monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
-				monthGrid.weeks[0];
-			const firstDay = week?.[0];
-			if (firstDay) {
-				const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
-				return `SEMANA ${getISOWeek(first)}`;
-			}
-		}
-		return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
-	}, [anchor, activeView, monthGrid]);
+  // Color y pictograma de cada evento salen del CATÁLOGO (colorHex del deporte padre de
+  // la modalidad), no de una paleta escrita en el frontend. Mientras el catálogo está en
+  // vuelo el resolver devuelve color `null` y la rejilla se pinta sin color: repintarla
+  // entera un instante después sería un parpadeo de color en toda la pantalla.
+  const resolveSportPresentation = useSportPresentationResolver();
+  const activityVisibilityQuery = useActivityVisibilityQuery(selectedActivityId ?? '');
+  const activityVisibilityMutation = useSetActivityVisibilityMutation({
+    activityId: selectedActivityId ?? '',
+    onSuccess: (data) => {
+      track('planning.calendar.change_activity_visibility', {
+        activityId: data.activityId,
+        configuredIsPublic: data.configuredIsPublic,
+      });
+    },
+  });
+  const createActivityMutation = useCreateActivityMutation();
+  const librarySessionsQuery = useLibrarySessionsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
 
-	// Etiqueta de rango de fechas de la cabecera
-	const dateRangeLabel = useMemo(() => {
-		if (activeView === "week") {
-			const week =
-				monthGrid.weeks.find((w) => w.some((d) => d.isSelected)) ||
-				monthGrid.weeks.find((w) => w.some((d) => d.isToday)) ||
-				monthGrid.weeks[0];
-			const firstDay = week?.[0];
-			const lastDay = week?.[week.length - 1];
-			if (firstDay && lastDay) {
-				const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
-				const last = new Date(`${lastDay.dateISO}T00:00:00Z`);
-				return `${rangeFmt.format(first)} – ${rangeFmt.format(last)} ${last.getUTCFullYear()}`;
-			}
-		}
+  const monthGrid = useMemo(
+    () =>
+      useProgrammingGrid(
+        anchor,
+        todayISO,
+        effectiveSelectedDate ?? '',
+        eventsByDay,
+        resolveSportPresentation,
+        activePlanQuery.data,
+      ),
+    [
+      anchor,
+      todayISO,
+      effectiveSelectedDate,
+      eventsByDay,
+      resolveSportPresentation,
+      activePlanQuery.data,
+    ],
+  );
 
-		// Para mes y schedule, mostrar el rango del mes actual (ej: 01 al 31)
-		const firstDay = new Date(anchor);
-		const lastDay = new Date(anchor);
-		lastDay.setUTCMonth(lastDay.getUTCMonth() + 1);
-		lastDay.setUTCDate(0);
-		return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
-	}, [monthGrid, anchor, activeView]);
+  const periodLabel = useMemo(() => {
+    if (activeView === 'week') {
+      const weekRow =
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
+        monthGrid.weeks[0];
+      const firstDay = weekRow?.days[0];
+      if (firstDay) {
+        const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
+        return `SEMANA ${getISOWeek(first)}`;
+      }
+    }
+    return `${monthLongFmt.format(anchor)} ${anchor.getUTCFullYear()}`.toUpperCase();
+  }, [anchor, activeView, monthGrid]);
 
-	// Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
-	const dayDetail: CalendarDayDetailVM | null = useMemo(() => {
-		if (!selectedDate) return null;
-		const dayDate = new Date(`${selectedDate}T00:00:00Z`);
-		if (Number.isNaN(dayDate.getTime())) return null;
-		return buildDayDetail(
-			selectedDate,
-			eventsByDay,
-			{
-				weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
-				longDateLabel: longDateFmt.format(dayDate),
-			},
-			// Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
-			// chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
-			// color aproximados.
-			(event) => {
-				const presentation = presentationOf(event, resolveSportPresentation);
-				return {
-					sport: presentation.sport,
-					sportColor: presentation.sportColor,
-				};
-			},
-		);
-	}, [selectedDate, eventsByDay, resolveSportPresentation]);
+  // Etiqueta de rango de fechas de la cabecera
+  const dateRangeLabel = useMemo(() => {
+    if (activeView === 'week') {
+      const weekRow =
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
+        monthGrid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
+        monthGrid.weeks[0];
+      const firstDay = weekRow?.days[0];
+      const lastDay = weekRow?.days[weekRow.days.length - 1];
+      if (firstDay && lastDay) {
+        const first = new Date(`${firstDay.dateISO}T00:00:00Z`);
+        const last = new Date(`${lastDay.dateISO}T00:00:00Z`);
+        return `${rangeFmt.format(first)} – ${rangeFmt.format(last)} ${last.getUTCFullYear()}`;
+      }
+    }
 
-	const apiEventCount = viewQuery.data?.length ?? 0;
+    // Para mes y schedule, mostrar el rango del mes actual (ej: 01 al 31)
+    const firstDay = new Date(anchor);
+    const lastDay = new Date(anchor);
+    lastDay.setUTCMonth(lastDay.getUTCMonth() + 1);
+    lastDay.setUTCDate(0);
+    return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
+  }, [monthGrid, anchor, activeView]);
 
-	// Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas.
-	const sportFilterLabel = "Deporte";
+  // Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
+  const dayDetail: ProgrammingDayDetailVM | null = useMemo(() => {
+    if (!selectedDate) return null;
+    const dayDate = new Date(`${selectedDate}T00:00:00Z`);
+    if (Number.isNaN(dayDate.getTime())) return null;
+    return buildDayDetail(
+      selectedDate,
+      eventsByDay,
+      {
+        weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
+        longDateLabel: longDateFmt.format(dayDate),
+      },
+      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
+      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
+      // color aproximados.
+      (event) => {
+        const presentation = presentationOf(event, resolveSportPresentation);
+        return {
+          sport: presentation.sport,
+          sportColor: presentation.sportColor,
+        };
+      },
+    );
+  }, [selectedDate, eventsByDay, resolveSportPresentation]);
 
-	useEffect(() => {
-		const newSession = searchParams.get("newSession");
-		const prefill = searchParams.get("prefill");
-		if (!newSession || !prefill) return;
-		// Se limpian SOLO los dos parámetros consumidos. Antes se navegaba a `pathname`
-		// pelado, lo que borraba de paso el `?athlete=` y deseleccionaba al atleta que el
-		// entrenador acababa de elegir.
-		const params = new URLSearchParams(search);
-		params.delete("newSession");
-		params.delete("prefill");
-		const qs = params.toString();
-		router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-	}, [search, router, pathname, searchParams]);
+  const apiEventCount = viewQuery.data?.length ?? 0;
 
-	// ── Handlers ──────────────────────────────────────────────────────────────────
-	const onPrevPeriod = useCallback(() => {
-		if (activeView === "week") {
-			const referenceISO = effectiveSelectedDate || todayISO;
-			const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-			baseDate.setUTCDate(baseDate.getUTCDate() - 7);
-			const nextISO = isoDate(baseDate);
-			setSelectedDate(nextISO);
-			setAnchorDate(
-				new Date(
-					Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1),
-				),
-			);
-			return;
-		}
-		setAnchorDate((prev) => {
-			const d = new Date(prev);
-			d.setUTCMonth(d.getUTCMonth() - 1);
-			d.setUTCDate(1);
-			return d;
-		});
-	}, [effectiveSelectedDate, todayISO, activeView]);
+  // Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas.
+  const sportFilterLabel = 'Deporte';
 
-	const onNextPeriod = useCallback(() => {
-		if (activeView === "week") {
-			const referenceISO = effectiveSelectedDate || todayISO;
-			const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-			baseDate.setUTCDate(baseDate.getUTCDate() + 7);
-			const nextISO = isoDate(baseDate);
-			setSelectedDate(nextISO);
-			setAnchorDate(
-				new Date(
-					Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1),
-				),
-			);
-			return;
-		}
-		setAnchorDate((prev) => {
-			const d = new Date(prev);
-			d.setUTCMonth(d.getUTCMonth() + 1);
-			d.setUTCDate(1);
-			return d;
-		});
-	}, [effectiveSelectedDate, todayISO, activeView]);
+  useEffect(() => {
+    const newSession = searchParams.get('newSession');
+    const prefill = searchParams.get('prefill');
+    if (!newSession || !prefill) return;
+    // Se limpian SOLO los dos parámetros consumidos. Antes se navegaba a `pathname`
+    // pelado, lo que borraba de paso el `?athlete=` y deseleccionaba al atleta que el
+    // entrenador acababa de elegir.
+    const params = new URLSearchParams(search);
+    params.delete('newSession');
+    params.delete('prefill');
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [search, router, pathname, searchParams]);
 
-	const onSelectDay = useCallback(
-		(dateISO: string) => setSelectedDate(dateISO),
-		[],
-	);
-	const onOpenSession = useCallback((sessionId: string) => {
-		setOpenedSessionId(sessionId);
-	}, []);
-	const onExpandDay = useCallback(
-		(dateISO: string) => setSelectedDate(dateISO),
-		[],
-	);
-	// No-op deliberado: sin catálogo de disciplinas no se puede filtrar por deporte (ver
-	// `sportFilterLabel`). Se mantiene el handler para no cambiar el contrato del view.
-	const onToggleSportFilter = useCallback(() => {}, []);
+  // ── Handlers ──────────────────────────────────────────────────────────────────
+  const onPrevPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() - 7);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() - 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [effectiveSelectedDate, todayISO, activeView]);
 
-	const onSelectActivity = useCallback(
-		(activityId: string) => {
-			setSelectedActivityId(activityId);
-			track("planning.calendar.select_activity", { activityId });
-		},
-		[track],
-	);
+  const onNextPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() + 7);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() + 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [effectiveSelectedDate, todayISO, activeView]);
 
-	const onChangeActivityVisibility = useCallback(
-		(value: boolean | null) => {
-			if (selectedActivityId) activityVisibilityMutation.mutate(value);
-		},
-		[activityVisibilityMutation, selectedActivityId],
-	);
+  const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+  const onOpenSession = useCallback((sessionId: string) => {
+    setOpenedSessionId(sessionId);
+  }, []);
+  const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
 
-	const queryClient = useQueryClient();
+  const onFilterChange = useCallback((filter: string) => {
+    setFilterType(filter);
+  }, []);
 
-	const onCreate = useCallback(
-		(dateISO?: string) => {
-			// Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
-			// se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
-			// al atleta y la sesión acababa creándose en el calendario del entrenador.
-			const params = new URLSearchParams(search);
-			params.set("new", "1");
-			if (dateISO) params.set("date", dateISO);
-			router.push(`${pathname}?${params.toString()}`, { scroll: false });
-		},
-		[router, pathname, search],
-	);
+  // No-op deliberado: sin catálogo de disciplinas no se puede filtrar por deporte (ver
+  // `sportFilterLabel`). Se mantiene el handler para no cambiar el contrato del view.
+  const onToggleSportFilter = useCallback(() => {}, []);
 
-	// Buffer local de movimientos pendientes para no saturar la BD con peticiones continuas
-	const pendingMovesRef = useRef(
-		new Map<string, { targetDateISO: string; targetTimeUtc: string }>(),
-	);
-	const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onSelectActivity = useCallback(
+    (activityId: string | null) => {
+      setSelectedActivityId(activityId);
+      track('planning.calendar.select_activity', { activityId });
+    },
+    [track],
+  );
 
-	const flushPendingMoves = useCallback(
-		async (init?: { keepalive?: boolean }) => {
-			if (pendingMovesRef.current.size === 0) return;
-			// Snapshot: el buffer NO se vacía por adelantado; cada movimiento se retira solo
-			// tras confirmarse, así un fallo no pierde el cambio (queda para el próximo flush).
-			const moves = Array.from(pendingMovesRef.current.entries());
+  const onChangeActivityVisibility = useCallback(
+    (value: boolean | null) => {
+      if (selectedActivityId) activityVisibilityMutation.mutate(value);
+    },
+    [activityVisibilityMutation, selectedActivityId],
+  );
 
-			let hadErrors = false;
-			for (const [eventId, moveInfo] of moves) {
-				try {
-					await scheduleActivityRequest(
-						eventId,
-						{
-							startAtUtc: `${moveInfo.targetDateISO}T${moveInfo.targetTimeUtc}`,
-						},
-						{ keepalive: init?.keepalive },
-					);
-					// Retirar del buffer solo si no llegó un movimiento más nuevo del mismo evento.
-					if (pendingMovesRef.current.get(eventId) === moveInfo) {
-						pendingMovesRef.current.delete(eventId);
-					}
-				} catch (err) {
-					// El movimiento sigue encolado (o fue sustituido por uno más nuevo del mismo
-					// evento); se reintentará en el próximo flush.
-					hadErrors = true;
-					console.error("[CalendarBoard] Error sincronizando movimiento:", err);
-				}
-			}
-			setMoveSyncFailed(hadErrors);
-			queryClient.invalidateQueries({ queryKey: ["planning", "calendar"] });
-			queryClient.invalidateQueries({ queryKey: ["planning", "day"] });
-		},
-		[queryClient],
-	);
+  const onCreate = useCallback(
+    (dateISO?: string) => {
+      // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
+      // se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
+      // al atleta y la sesión acababa creándose en el programmingio del entrenador.
+      const params = new URLSearchParams(search);
+      params.set('new', '1');
+      if (dateISO) params.set('date', dateISO);
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [router, pathname, search],
+  );
 
-	// Sincronizar cambios pendientes al desmontar o cambiar de ruta
-	useEffect(() => {
-		return () => {
-			if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-			void flushPendingMoves();
-		};
-	}, [flushPendingMoves]);
+  const onChangeTab = useCallback(
+    (tab: ProgrammingViewTab) => {
+      const params = new URLSearchParams(search);
+      const targetSubPath = tab === 'week' ? 'week/view' : tab === 'schedule' ? 'programming' : tab;
+      const basePath = pathname.replace(/\/programming(\/.*)?$/, '');
+      const queryStr = params.toString();
+      const targetUrl = `${basePath}/programming/${targetSubPath}${queryStr ? `?${queryStr}` : ''}`;
+      router.push(targetUrl, { scroll: false });
+    },
+    [pathname, router, search],
+  );
 
-	// Sincronizar también al cerrar/recargar la pestaña: dentro de la ventana de debounce
-	// el cleanup de React no llega a ejecutarse, así que beforeunload dispara el flush con
-	// keepalive para que las peticiones ya emitidas sobrevivan al cierre del documento.
-	useEffect(() => {
-		const onBeforeUnload = () => {
-			if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-			void flushPendingMoves({ keepalive: true });
-		};
-		window.addEventListener("beforeunload", onBeforeUnload);
-		return () => window.removeEventListener("beforeunload", onBeforeUnload);
-	}, [flushPendingMoves]);
+  const onCloseDayDetail = useCallback(() => {
+    setSelectedDate(null);
+  }, []);
 
-	const onMoveEvent = useCallback(
-		(eventId: string, targetDateISO: string, targetTimeUtc = "09:00:00Z") => {
-			// 1. Actualización optimista inmediata en la UI (0ms latencia)
-			applyOptimisticMove(queryClient, eventId, targetDateISO, targetTimeUtc);
+  const effectiveOpenedSessionId = useMemo(() => {
+    if (!openedSessionId) return null;
+    const matchingEvent = deduplicatedEvents.find(
+      (e) => e.sessionId === openedSessionId || e.eventId === openedSessionId,
+    );
+    return matchingEvent?.sessionId || openedSessionId;
+  }, [openedSessionId, deduplicatedEvents]);
 
-			// 2. Acumular en memoria local y sincronizar con debounce de 2s para ahorrar BD
-			pendingMovesRef.current.set(eventId, { targetDateISO, targetTimeUtc });
+  const openedSessionTitle = useMemo(() => {
+    if (!effectiveOpenedSessionId) return undefined;
+    const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    return matchingEvent?.title ?? undefined;
+  }, [effectiveOpenedSessionId, deduplicatedEvents]);
 
-			if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-			flushTimerRef.current = setTimeout(() => {
-				void flushPendingMoves();
-			}, 2000);
-		},
-		[queryClient, flushPendingMoves],
-	);
+  const openedSessionPlan = useMemo(() => {
+    if (!effectiveOpenedSessionId) return null;
+    const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    return matchingEvent?.sessionPlan ?? null;
+  }, [effectiveOpenedSessionId, deduplicatedEvents]);
 
-	// Redimensionar desde la vista semanal (bordes del chip): un solo POST al soltar,
-	// sin buffer (no es de alta frecuencia como el drag). Mismo endpoint que el drag
-	// (activities/{id}/schedule); el prefijo ['planning','calendar'] invalida lista,
-	// día y resumen.
-	const onResizeEvent = useCallback(
-		async (eventId: string, startAtUtc: string, durationMin: number) => {
-			try {
-				await scheduleActivityRequest(eventId, { startAtUtc, durationMin });
-				queryClient.invalidateQueries({ queryKey: ["planning", "calendar"] });
-			} catch (err) {
-				console.error("[CalendarBoard] Error redimensionando evento:", err);
-			}
-		},
-		[queryClient],
-	);
+  const activeCalendarSports = useMemo(() => {
+    const sports = new Set<string>();
+    for (const ev of filteredEvents) {
+      if (ev.sportDisciplineId) {
+        const presentation = presentationOf(ev, resolveSportPresentation);
+        if (presentation.sport) {
+          sports.add(normalizeSportCode(presentation.sport));
+        }
+      }
+    }
+    return Array.from(sports);
+  }, [filteredEvents, resolveSportPresentation]);
 
-	const onChangeTab = useCallback(
-		(tab: CalendarViewTab) => {
-			const params = new URLSearchParams(search);
-			const route = tab === "schedule" ? "programming" : tab;
-			const segments = pathname.split("/");
-			const lastSegment = segments[segments.length - 1];
-			if (
-				lastSegment === "programming" ||
-				lastSegment === "week" ||
-				lastSegment === "month"
-			) {
-				segments[segments.length - 1] = route;
-			} else {
-				segments.push(route);
-			}
-			router.push(`${segments.join("/")}?${params.toString()}`, {
-				scroll: false,
-			});
-		},
-		[pathname, router, search],
-	);
+  const viewProps = {
+    dateRangeLabel,
+    activeTab,
+    sportFilterLabel,
+    monthGrid,
+    dayDetail,
+    apiSync,
+    // El detalle del día se deriva de los mismos eventos: no tiene carga propia.
+    dayLoading: apiSync === 'loading',
+    apiEventCount,
+    periodLabel,
+    onPrevPeriod,
+    onNextPeriod,
+    onChangeTab,
+    onFilterChange,
+    onToggleSportFilter,
+    onSelectDay,
+    onOpenSession,
+    onExpandDay,
+    onCreate,
+    onCreateFromTemplate: (templateId: string, dateISO: string) => {
+      const librarySessions = librarySessionsQuery.data?.sessions ?? [];
+      const session = librarySessions.find((s) => s.id === templateId);
+      if (!session) {
+        console.error('ProgrammingContainer: session not found', templateId);
+        fetch('/api/telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            context: 'ProgrammingContainer: session not found',
+            error: 'La sesión no se encontró en la caché de React Query (librarySessionsQuery)',
+            payload: { templateId, dateISO },
+          }),
+          keepalive: true,
+        }).catch(() => {});
+        return;
+      }
 
-	const onCloseDayDetail = useCallback(() => {
-		setSelectedDate(null);
-	}, []);
+      const disciplines = disciplinesQuery.data ?? [];
+      const rawSport = session.activities?.[0]?.sport;
+      // Match by code, or id. Fallback to first if available.
+      const match =
+        disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
 
-	const viewProps = {
-		dateRangeLabel,
-		activeTab,
-		sportFilterLabel,
-		monthGrid,
-		dayDetail,
-		apiSync,
-		// El detalle del día se deriva de los mismos eventos: no tiene carga propia.
-		dayLoading: apiSync === "loading",
-		apiEventCount,
-		periodLabel,
-		onPrevPeriod,
-		onNextPeriod,
-		onChangeTab,
-		onToggleSportFilter,
-		onSelectDay,
-		onOpenSession,
-		onExpandDay,
-		onCreate,
-		onMoveEvent,
-		onResizeEvent,
-		selectedActivityId,
-		activityVisibility: activityVisibilityQuery.data,
-		activityVisibilityLoading: activityVisibilityQuery.isPending,
-		activityVisibilityChanging: activityVisibilityMutation.isPending,
-		activityVisibilityError:
-			activityVisibilityQuery.isError || activityVisibilityMutation.isError,
-		onSelectActivity,
-		onChangeActivityVisibility,
-		onCloseDayDetail,
-	};
+      const sportDisciplineId = match?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to swimming if empty
+      const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
 
-	const showNewSessionModal = searchParams.get("new") === "1";
-	const newSessionDate = searchParams.get("date") || todayISO;
+      console.log('ProgrammingContainer: dispatching create activity for template', {
+        templateId,
+        dateISO,
+        sportDisciplineId,
+      });
 
-	const handleCloseNewSession = useCallback(() => {
-		const params = new URLSearchParams(search);
-		params.delete("new");
-		params.delete("date");
-		router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-	}, [router, pathname, search]);
+      createActivityMutation.mutate(
+        {
+          startAtUtc: `${dateISO}T09:00:00Z`,
+          seasonId: seasonId ?? undefined,
+          sessionPlan: {
+            sportDisciplineId,
+            name: session.name || 'Nueva sesión',
+            type: 'aerobic',
+            durationMinutes: Math.max(1, Math.round(duration)),
+            intensity: 'moderate',
+            description: '',
+          },
+        },
+        {
+          onError: (err: unknown) => {
+            console.error('ProgrammingContainer: createActivity error', err);
+            // Envío de telemetría silenciosa al servidor (Log Sink)
+            fetch('/api/telemetry', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                context: 'ProgrammingContainer: createActivity',
+                error: err instanceof Error ? { message: err.message, stack: err.stack } : err,
+                payload: { templateId, dateISO, sportDisciplineId },
+              }),
+              keepalive: true,
+            }).catch(() => {});
+          },
+        },
+      );
+    },
+    onMoveEvent,
+    onResizeEvent,
+    selectedActivityId,
+    activityVisibility: activityVisibilityQuery.data,
+    activityVisibilityLoading: activityVisibilityQuery.isPending,
+    activityVisibilityChanging: activityVisibilityMutation.isPending,
+    activityVisibilityError: activityVisibilityQuery.isError || activityVisibilityMutation.isError,
+    onSelectActivity,
+    onChangeActivityVisibility,
+    onCloseDayDetail,
+    openedSessionId: effectiveOpenedSessionId,
+    openedSessionPlan,
+    onCloseSession: () => setOpenedSessionId(null),
+    sikuSlot: (
+      <SikuChatPanel
+        variant="embedded"
+        contextSessionId={effectiveOpenedSessionId}
+        contextSessionTitle={openedSessionTitle}
+        onClearContext={() => setOpenedSessionId(null)}
+      />
+    ),
+    librarySlot: (
+      <ProgrammingLibraryTab
+        activeCalendarSports={activeCalendarSports}
+        onCreateSession={(item) => {
+          if (!item) return;
+          const params = new URLSearchParams(search);
+          params.set('new', '1');
+          params.set('templateId', item.id);
+          router.push(`${pathname}?${params.toString()}`, { scroll: false });
+        }}
+      />
+    ),
+  };
 
-	const renderedView = (() => {
-		if (activeView === "week") return <CalendarWeekView {...viewProps} />;
-		if (activeView === "month") return <CalendarMonthView {...viewProps} />;
-		return <ProgrammingView {...viewProps} />;
-	})();
+  const showNewSessionModal = searchParams.get('new') === '1';
+  const newSessionDate = searchParams.get('date') || todayISO;
 
-	return (
-		<>
-			{renderedView}
-			{showNewSessionModal && (
-				<NewSessionModal
-					open={showNewSessionModal}
-					initialDate={newSessionDate}
-					onClose={handleCloseNewSession}
-				/>
-			)}
-			{openedSessionId && (
-				<SessionDetailModal
-					open={!!openedSessionId}
-					sessionId={openedSessionId}
-					onClose={() => setOpenedSessionId(null)}
-				/>
-			)}
-		</>
-	);
+  const handleCloseNewSession = useCallback(() => {
+    const params = new URLSearchParams(search);
+    params.delete('new');
+    params.delete('date');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [router, pathname, search]);
+
+  const renderedView = <ProgrammingView {...viewProps} />;
+
+  return (
+    <>
+      {renderedView}
+      {showNewSessionModal && (
+        <NewSessionModal
+          open={showNewSessionModal}
+          initialDate={newSessionDate}
+          onClose={handleCloseNewSession}
+        />
+      )}
+      {openedSessionId && activeView !== 'month' && (
+        <SessionDetailModal
+          open={!!openedSessionId}
+          sessionId={effectiveOpenedSessionId}
+          onClose={() => setOpenedSessionId(null)}
+        />
+      )}
+    </>
+  );
 }
 
 // ── NOTA DE MIGRACIÓN (Figma 16893-16509: grid de mes + detalle del día) ──────────
 // La pantalla se alimenta de UN endpoint real, `GET /activities/calendar`, y agrega el resto
-// en cliente (`lib/calendar-derive`). El multi-calendario y los nodos Day/Summary se
+// en cliente (`lib/programming-derive`). El multi-programmingio y los nodos Day/Summary se
 // retiraron: eran frontend-first contra rutas que el backend no tiene.
 //
 // PENDIENTE (el backend aún no expone el dato, no se inventa):

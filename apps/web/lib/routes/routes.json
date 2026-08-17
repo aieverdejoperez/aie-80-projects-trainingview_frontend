@@ -41,10 +41,11 @@
     "app.season": "/season",
     "app.season.bySeason": "/season/[seasonSlug]",
     "app.season.bySeason.programming": "/season/[seasonSlug]/programming",
-    "app.season.bySeason.calendar": "/season/[seasonSlug]/calendar",
-    "app.season.bySeason.calendar.programming": "/season/[seasonSlug]/calendar/programming",
-    "app.season.bySeason.calendar.week": "/season/[seasonSlug]/calendar/week",
-    "app.season.bySeason.calendar.month": "/season/[seasonSlug]/calendar/month",
+    "app.season.bySeason.programming.programming": "/season/[seasonSlug]/programming/programming",
+    "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
+    "app.season.bySeason.programming.week.view": "/season/[seasonSlug]/programming/week/view",
+    "app.season.bySeason.programming.week.edit": "/season/[seasonSlug]/programming/week/edit",
+    "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
@@ -53,13 +54,11 @@
     "app.season.bySeason.privacy": "/season/[seasonSlug]/privacy",
     "app.season.bySeason.library": "/season/[seasonSlug]/library",
     "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
-    "app.season.bySeason.plan.byId": "/season/[seasonSlug]/plan/[planId]",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
     "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
     "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
     "app.season.programming": "/season/programming",
-    "app.season.calendar": "/season/calendar",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
     "app.season.sessions.editor": "/season/sessions/editor",
@@ -371,31 +370,40 @@
     {
       "key": "app.season.bySeason.programming",
       "path": "/season/[seasonSlug]/programming",
-      "kind": "app-screen"
-    },
-    {
-      "key": "app.season.bySeason.calendar",
-      "path": "/season/[seasonSlug]/calendar",
       "kind": "app-screen",
       "slice": {
-        "feature": "planning/calendar",
-        "screen": "calendar"
+        "feature": "planning/programming",
+        "screen": "programming"
       },
       "figmaFrame": "PAGE-R011.C001-calendar"
     },
     {
-      "key": "app.season.bySeason.calendar.programming",
-      "path": "/season/[seasonSlug]/calendar/programming",
+      "key": "app.season.bySeason.programming.programming",
+      "path": "/season/[seasonSlug]/programming/programming",
       "kind": "app-screen"
     },
     {
-      "key": "app.season.bySeason.calendar.week",
-      "path": "/season/[seasonSlug]/calendar/week",
+      "key": "app.season.bySeason.programming.week",
+      "path": "/season/[seasonSlug]/programming/week",
       "kind": "app-screen"
     },
     {
-      "key": "app.season.bySeason.calendar.month",
-      "path": "/season/[seasonSlug]/calendar/month",
+      "key": "app.season.bySeason.programming.week.view",
+      "path": "/season/[seasonSlug]/programming/week/view",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming.week.edit",
+      "path": "/season/[seasonSlug]/programming/week/edit",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/sessions",
+        "screen": "session-editor"
+      }
+    },
+    {
+      "key": "app.season.bySeason.programming.month",
+      "path": "/season/[seasonSlug]/programming/month",
       "kind": "app-screen"
     },
     {
@@ -449,11 +457,6 @@
     {
       "key": "app.season.bySeason.plan",
       "path": "/season/[seasonSlug]/plan",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.bySeason.plan.byId",
-      "path": "/season/[seasonSlug]/plan/[planId]",
       "kind": "app-screen",
       "slice": {
         "feature": "planning/seasons",
@@ -496,11 +499,6 @@
     {
       "key": "app.season.programming",
       "path": "/season/programming",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.calendar",
-      "path": "/season/calendar",
       "kind": "static"
     },
     {

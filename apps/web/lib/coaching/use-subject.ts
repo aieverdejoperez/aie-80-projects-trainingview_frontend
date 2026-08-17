@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // useSubject — el sujeto de la pantalla, leído de la URL, con IDENTIDAD ESTABLE.
 //
@@ -12,20 +12,20 @@
 // que Next también renueva— para que navegar cambiando otro parámetro cualquiera
 // (el `date` del calendario, sin ir más lejos) no cuente como cambio de sujeto.
 
-import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useSearchParams } from 'next/navigation';
+import { useMemo } from 'react';
 
-import { SELF, type Subject, readSubject, subjectId } from "./subject";
+import { SELF, type Subject, readSubject, subjectId } from './subject';
 
 export function useSubject(): Subject {
-	const searchParams = useSearchParams();
-	const read = readSubject(searchParams);
-	const kind = read.kind;
-	const id = subjectId(read);
+  const searchParams = useSearchParams();
+  const read = readSubject(searchParams);
+  const kind = read.kind;
+  const id = subjectId(read);
 
-	return useMemo<Subject>(() => {
-		if (kind === "athlete" && id) return { kind: "athlete", id };
-		if (kind === "group" && id) return { kind: "group", id };
-		return SELF;
-	}, [kind, id]);
+  return useMemo<Subject>(() => {
+    if (kind === 'athlete' && id) return { kind: 'athlete', id };
+    if (kind === 'group' && id) return { kind: 'group', id };
+    return SELF;
+  }, [kind, id]);
 }

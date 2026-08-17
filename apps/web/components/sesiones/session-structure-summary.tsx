@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Resumen de una estructura de sesión — FUENTE ÚNICA del estado MINIMIZADO del editor.
 //
@@ -38,23 +38,18 @@
 // mano de la línea —volumen, chip de zona, separador y descanso— que ya se había ido
 // separando del original (el descanso a 13 px donde el compartido lo pinta a 12).
 
-import type { V6ExerciseNode } from "@/lib/data/session-editor-types";
-import { cn } from "@/lib/utils/cn";
-import {
-	RepeatRail,
-	WorkLine,
-	type WorkLineVM,
-	WorkSet,
-} from "@/shared/session-format";
-import { getZoneColorInfo } from "@/shared/ui";
-import type { ReactNode } from "react";
+import type { V6ExerciseNode } from '@/lib/data/session-editor-types';
+import { cn } from '@/lib/utils/cn';
+import { RepeatRail, WorkLine, type WorkLineVM, WorkSet } from '@/shared/session-format';
+import { getZoneColorInfo } from '@/shared/ui';
+import type { ReactNode } from 'react';
 
 /** "Z3", "z3b", "Z2-Z4" → 3 / 2. Cualquier otra cosa → null. */
 export function zoneNumber(zone: string | undefined): number | null {
-	const digits = String(zone ?? "").replace(/\D/g, "");
-	if (!digits) return null;
-	const value = Number(digits[0]);
-	return value >= 1 && value <= 5 ? value : null;
+  const digits = String(zone ?? '').replace(/\D/g, '');
+  if (!digits) return null;
+  const value = Number(digits[0]);
+  return value >= 1 && value <= 5 ? value : null;
 }
 
 /**
@@ -64,14 +59,14 @@ export function zoneNumber(zone: string | undefined): number | null {
  *  · `line`  = una serie, con sus variaciones por repetición colgando de ella.
  */
 export type StructureNode =
-	| { kind: "line"; key: string; line: WorkLineVM; variants: WorkLineVM[] }
-	| {
-			kind: "group";
-			key: string;
-			repeatLabel?: string;
-			restLabel?: string;
-			children: StructureNode[];
-	  };
+  | { kind: 'line'; key: string; line: WorkLineVM; variants: WorkLineVM[] }
+  | {
+      kind: 'group';
+      key: string;
+      repeatLabel?: string;
+      restLabel?: string;
+      children: StructureNode[];
+    };
 
 /**
  * ¿Este hijo es una VARIACIÓN por repetición y no estructura?
@@ -80,40 +75,38 @@ export type StructureNode =
  * distinto, el mismo nodo sale como fila propia en una y como variante en la otra.
  */
 export function isVariantNode(node: V6ExerciseNode): boolean {
-	return node.kind === "info" || Boolean(node.text?.startsWith("["));
+  return node.kind === 'info' || Boolean(node.text?.startsWith('['));
 }
 
 /** Un nodo traducido a la línea compartida. */
 function lineOf(node: V6ExerciseNode, key: string): WorkLineVM {
-	// Repeticiones y volumen van JUNTOS y sin separador: son una sola cifra (`12×100m`).
-	// Un nodo de info no tiene volumen y su texto ES la cantidad (`1º-4º`).
-	const amount = node.multiplier
-		? `${node.multiplier.replace(/x$/i, "×")}${node.volume ?? ""}`
-		: (node.volume ?? node.text ?? "");
-	const note = [node.style, node.exerciseType, ...(node.material ?? [])]
-		.filter(Boolean)
-		.join(" · ");
-	return {
-		id: key,
-		amount,
-		note: note || undefined,
-		zone: node.zone,
-		zoneColor: node.zone ? getZoneColorInfo(node.zone).token : undefined,
-		rest: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
-		pace: node.pace,
-	};
+  // Repeticiones y volumen van JUNTOS y sin separador: son una sola cifra (`12×100m`).
+  // Un nodo de info no tiene volumen y su texto ES la cantidad (`1º-4º`).
+  const amount = node.multiplier
+    ? `${node.multiplier.replace(/x$/i, '×')}${node.volume ?? ''}`
+    : (node.volume ?? node.text ?? '');
+  const note = [node.style, node.exerciseType, ...(node.material ?? [])]
+    .filter(Boolean)
+    .join(' · ');
+  return {
+    id: key,
+    amount,
+    note: note || undefined,
+    zone: node.zone,
+    zoneColor: node.zone ? getZoneColorInfo(node.zone).token : undefined,
+    rest: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+    pace: node.pace,
+  };
 }
 
 function tieneAlgoQueDecir(line: WorkLineVM): boolean {
-	return Boolean(
-		line.amount || line.note || line.zone || line.rest || line.pace,
-	);
+  return Boolean(line.amount || line.note || line.zone || line.rest || line.pace);
 }
 
 /** Una variación, con la clave estable de su ruta en el árbol. */
 export interface VariantEntry {
-	node: V6ExerciseNode;
-	key: string;
+  node: V6ExerciseNode;
+  key: string;
 }
 
 /**
@@ -123,22 +116,22 @@ export interface VariantEntry {
  * variaciones, aunque el modelo las envuelva en el mismo `info Variación`.
  */
 function tieneLineaPropia(node: V6ExerciseNode): boolean {
-	return Boolean(node.volume || node.text);
+  return Boolean(node.volume || node.text);
 }
 
 /** ¿Este nodo aporta algo a una línea? Mismo criterio que `tieneAlgoQueDecir`, sobre el nodo. */
 function nodoDiceAlgo(node: V6ExerciseNode): boolean {
-	return Boolean(
-		node.multiplier ||
-			node.volume ||
-			node.text ||
-			node.style ||
-			node.exerciseType ||
-			node.material?.length ||
-			node.zone ||
-			node.rest ||
-			node.pace,
-	);
+  return Boolean(
+    node.multiplier ||
+      node.volume ||
+      node.text ||
+      node.style ||
+      node.exerciseType ||
+      node.material?.length ||
+      node.zone ||
+      node.rest ||
+      node.pace,
+  );
 }
 
 /**
@@ -150,18 +143,14 @@ function nodoDiceAlgo(node: V6ExerciseNode): boolean {
  * Quedándose en el primer nivel, ese envoltorio no dice nada, se descarta por vacío y con él
  * se van las cuatro zonas del bloque.
  */
-function flattenVariants(
-	nodes: ReadonlyArray<V6ExerciseNode>,
-	prefix: string,
-): VariantEntry[] {
-	const out: VariantEntry[] = [];
-	for (const node of nodes) {
-		const key = `${prefix}${node.id}`;
-		if (nodoDiceAlgo(node)) out.push({ node, key });
-		if (node.children?.length)
-			out.push(...flattenVariants(node.children, `${key}-`));
-	}
-	return out;
+function flattenVariants(nodes: ReadonlyArray<V6ExerciseNode>, prefix: string): VariantEntry[] {
+  const out: VariantEntry[] = [];
+  for (const node of nodes) {
+    const key = `${prefix}${node.id}`;
+    if (nodoDiceAlgo(node)) out.push({ node, key });
+    if (node.children?.length) out.push(...flattenVariants(node.children, `${key}-`));
+  }
+  return out;
 }
 
 /**
@@ -175,15 +164,15 @@ function flattenVariants(
  * recibe las dos listas ya separadas y no puede confundirlas.
  */
 export function splitVariantChildren(
-	node: V6ExerciseNode,
-	prefix = "",
+  node: V6ExerciseNode,
+  prefix = '',
 ): { variants: VariantEntry[]; blocks: V6ExerciseNode[] } {
-	const hijos = node.children ?? [];
-	if (!tieneLineaPropia(node)) return { variants: [], blocks: [...hijos] };
-	return {
-		variants: flattenVariants(hijos.filter(isVariantNode), prefix),
-		blocks: hijos.filter((hijo) => !isVariantNode(hijo)),
-	};
+  const hijos = node.children ?? [];
+  if (!tieneLineaPropia(node)) return { variants: [], blocks: [...hijos] };
+  return {
+    variants: flattenVariants(hijos.filter(isVariantNode), prefix),
+    blocks: hijos.filter((hijo) => !isVariantNode(hijo)),
+  };
 }
 
 /**
@@ -193,61 +182,53 @@ export function splitVariantChildren(
  * que el entrenador haya escrito— no abre caja y sus hijos suben al nivel del padre. Es lo
  * mismo que hace el árbol desplegado (`soloAgrupa`), así que las dos vistas anidan igual.
  */
-export function toStructure(
-	nodes: ReadonlyArray<V6ExerciseNode>,
-	prefix = "",
-): StructureNode[] {
-	const out: StructureNode[] = [];
+export function toStructure(nodes: ReadonlyArray<V6ExerciseNode>, prefix = ''): StructureNode[] {
+  const out: StructureNode[] = [];
 
-	for (const node of nodes) {
-		const key = `${prefix}${node.id}`;
-		const hijos = node.children ?? [];
+  for (const node of nodes) {
+    const key = `${prefix}${node.id}`;
+    const hijos = node.children ?? [];
 
-		if (node.volume) {
-			// Serie con volumen propio: sus variaciones cuelgan de ella y lo que NO sea variación
-			// es estructura de verdad y sigue detrás, al mismo nivel.
-			const { variants, blocks } = splitVariantChildren(node, `${key}-`);
-			out.push({
-				kind: "line",
-				key,
-				line: lineOf(node, key),
-				variants: variants.map((v) => lineOf(v.node, v.key)),
-			});
-			out.push(...toStructure(blocks, `${key}-`));
-			continue;
-		}
+    if (node.volume) {
+      // Serie con volumen propio: sus variaciones cuelgan de ella y lo que NO sea variación
+      // es estructura de verdad y sigue detrás, al mismo nivel.
+      const { variants, blocks } = splitVariantChildren(node, `${key}-`);
+      out.push({
+        kind: 'line',
+        key,
+        line: lineOf(node, key),
+        variants: variants.map((v) => lineOf(v.node, v.key)),
+      });
+      out.push(...toStructure(blocks, `${key}-`));
+      continue;
+    }
 
-		if (hijos.length === 0) {
-			const line = lineOf(node, key);
-			if (tieneAlgoQueDecir(line))
-				out.push({ kind: "line", key, line, variants: [] });
-			continue;
-		}
+    if (hijos.length === 0) {
+      const line = lineOf(node, key);
+      if (tieneAlgoQueDecir(line)) out.push({ kind: 'line', key, line, variants: [] });
+      continue;
+    }
 
-		const children = toStructure(hijos, `${key}-`);
-		if (node.multiplier || node.rest) {
-			out.push({
-				kind: "group",
-				key,
-				repeatLabel: node.multiplier?.toLowerCase(),
-				restLabel: node.rest
-					? `${node.rest.mode}./${node.rest.value}`
-					: undefined,
-				children,
-			});
-		} else {
-			out.push(...children);
-		}
-	}
+    const children = toStructure(hijos, `${key}-`);
+    if (node.multiplier || node.rest) {
+      out.push({
+        kind: 'group',
+        key,
+        repeatLabel: node.multiplier?.toLowerCase(),
+        restLabel: node.rest ? `${node.rest.mode}./${node.rest.value}` : undefined,
+        children,
+      });
+    } else {
+      out.push(...children);
+    }
+  }
 
-	return out;
+  return out;
 }
 
 /** Los datos de una línea, en el mismo orden en que se pintan. */
 function lineText(line: WorkLineVM): string {
-	return [line.amount, line.note, line.zone, line.rest, line.pace]
-		.filter(Boolean)
-		.join(" ");
+  return [line.amount, line.note, line.zone, line.rest, line.pace].filter(Boolean).join(' ');
 }
 
 /**
@@ -258,37 +239,30 @@ function lineText(line: WorkLineVM): string {
  * ellos se leía una ristra donde el `2x` parecía un tramo más — cuando no desaparecía.
  */
 export function summaryText(nodes: ReadonlyArray<V6ExerciseNode>): string {
-	return structureText(toStructure(nodes));
+  return structureText(toStructure(nodes));
 }
 
 function structureText(nodes: ReadonlyArray<StructureNode>): string {
-	return nodes
-		.map((node) => {
-			if (node.kind === "group") {
-				const marca = [node.repeatLabel, node.restLabel]
-					.filter(Boolean)
-					.join(" ");
-				const dentro = structureText(node.children);
-				return [marca, dentro && `(${dentro})`].filter(Boolean).join(" ");
-			}
-			return [lineText(node.line), ...node.variants.map(lineText)]
-				.filter(Boolean)
-				.join(" + ");
-		})
-		.filter(Boolean)
-		.join(" + ");
+  return nodes
+    .map((node) => {
+      if (node.kind === 'group') {
+        const marca = [node.repeatLabel, node.restLabel].filter(Boolean).join(' ');
+        const dentro = structureText(node.children);
+        return [marca, dentro && `(${dentro})`].filter(Boolean).join(' ');
+      }
+      return [lineText(node.line), ...node.variants.map(lineText)].filter(Boolean).join(' + ');
+    })
+    .filter(Boolean)
+    .join(' + ');
 }
 
 /** El `+` que separa dos tramos consecutivos. */
 function Plus() {
-	return (
-		<span
-			aria-hidden
-			className="shrink-0 text-xs text-[color:var(--color-label)]"
-		>
-			+
-		</span>
-	);
+  return (
+    <span aria-hidden className="shrink-0 text-xs text-[color:var(--color-label)]">
+      +
+    </span>
+  );
 }
 
 /**
@@ -303,27 +277,27 @@ function Plus() {
  * línea DENTRO de la caja y la unidad visual se conserva aunque ocupe dos filas.
  */
 function GroupBox({
-	node,
-	sportColor,
-	depth,
+  node,
+  sportColor,
+  depth,
 }: {
-	node: Extract<StructureNode, { kind: "group" }>;
-	sportColor: string;
-	depth: number;
+  node: Extract<StructureNode, { kind: 'group' }>;
+  sportColor: string;
+  depth: number;
 }) {
-	return (
-		<span className="flex min-w-0 max-w-full items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]">
-			<RepeatRail
-				block={{ repeatLabel: node.repeatLabel, restLabel: node.restLabel }}
-				sportColor={sportColor}
-				depth={depth}
-				dense
-			/>
-			<span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-2 py-1">
-				{renderNodes(node.children, sportColor, depth + 1)}
-			</span>
-		</span>
-	);
+  return (
+    <span className="flex min-w-0 max-w-full items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]">
+      <RepeatRail
+        block={{ repeatLabel: node.repeatLabel, restLabel: node.restLabel }}
+        sportColor={sportColor}
+        depth={depth}
+        dense
+      />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-2 py-1">
+        {renderNodes(node.children, sportColor, depth + 1)}
+      </span>
+    </span>
+  );
 }
 
 /**
@@ -332,69 +306,57 @@ function GroupBox({
  * repartirse entre las líneas del `wrap` de fuera y volveríamos a desbordar.
  */
 function renderNodes(
-	nodes: ReadonlyArray<StructureNode>,
-	sportColor: string,
-	depth: number,
+  nodes: ReadonlyArray<StructureNode>,
+  sportColor: string,
+  depth: number,
 ): ReactNode[] {
-	const out: ReactNode[] = [];
-	nodes.forEach((node, index) => {
-		if (index > 0) out.push(<Plus key={`${node.key}-mas`} />);
-		out.push(
-			node.kind === "group" ? (
-				<GroupBox
-					key={node.key}
-					node={node}
-					sportColor={sportColor}
-					depth={depth}
-				/>
-			) : node.variants.length > 0 ? (
-				// Serie con variaciones: la caja hundida es la MISMA del árbol desplegado, así que
-				// "estas variaciones son de esta serie" se lee igual esté el bloque abierto o no.
-				<WorkSet
-					key={node.key}
-					set={node.line}
-					variants={node.variants}
-					dense
-				/>
-			) : (
-				<WorkLine key={node.key} line={node.line} dense />
-			),
-		);
-	});
-	return out;
+  const out: ReactNode[] = [];
+  nodes.forEach((node, index) => {
+    if (index > 0) out.push(<Plus key={`${node.key}-mas`} />);
+    out.push(
+      node.kind === 'group' ? (
+        <GroupBox key={node.key} node={node} sportColor={sportColor} depth={depth} />
+      ) : node.variants.length > 0 ? (
+        // Serie con variaciones: la caja hundida es la MISMA del árbol desplegado, así que
+        // "estas variaciones son de esta serie" se lee igual esté el bloque abierto o no.
+        <WorkSet key={node.key} set={node.line} variants={node.variants} dense />
+      ) : (
+        <WorkLine key={node.key} line={node.line} dense />
+      ),
+    );
+  });
+  return out;
 }
 
 export function StructureSummary({
-	nodes,
-	rail,
-	sportColor = "var(--color-primary)",
-	className,
+  nodes,
+  rail,
+  sportColor = 'var(--color-primary)',
+  className,
 }: {
-	nodes: ReadonlyArray<V6ExerciseNode>;
-	/**
-	 * Repetición y descanso que envuelven a TODO el tramo. Al plegar un bloque de
-	 * "3× (4×100m + 50m)" sin esto, la línea decía 450 m donde hay 1.350: no es un
-	 * adorno, es la diferencia entre leer bien la sesión y leerla mal.
-	 */
-	rail?: { repeatLabel?: string; restLabel?: string } | null;
-	sportColor?: string;
-	className?: string;
+  nodes: ReadonlyArray<V6ExerciseNode>;
+  /**
+   * Repetición y descanso que envuelven a TODO el tramo. Al plegar un bloque de
+   * "3× (4×100m + 50m)" sin esto, la línea decía 450 m donde hay 1.350: no es un
+   * adorno, es la diferencia entre leer bien la sesión y leerla mal.
+   */
+  rail?: { repeatLabel?: string; restLabel?: string } | null;
+  sportColor?: string;
+  className?: string;
 }) {
-	const items = toStructure(nodes);
-	if (items.length === 0) return null;
+  const items = toStructure(nodes);
+  if (items.length === 0) return null;
 
-	const conCarril = Boolean(rail?.repeatLabel || rail?.restLabel);
+  const conCarril = Boolean(rail?.repeatLabel || rail?.restLabel);
 
-	return (
-		// `items-stretch` para que el carril del bloque llegue de arriba abajo aunque el
-		// contenido ocupe varias líneas, igual que en la Biblioteca.
-		<span className={cn("flex min-w-0 items-stretch gap-1.5", className)}>
-			{conCarril && rail && (
-				<RepeatRail block={rail} sportColor={sportColor} depth={0} dense />
-			)}
-			<span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
-				{renderNodes(items, sportColor, conCarril ? 1 : 0)}
-			</span>
-		</span>
-	);
+  return (
+    // `items-stretch` para que el carril del bloque llegue de arriba abajo aunque el
+    // contenido ocupe varias líneas, igual que en la Biblioteca.
+    <span className={cn('flex min-w-0 items-stretch gap-1.5', className)}>
+      {conCarril && rail && <RepeatRail block={rail} sportColor={sportColor} depth={0} dense />}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
+        {renderNodes(items, sportColor, conCarril ? 1 : 0)}
+      </span>
+    </span>
+  );
 }

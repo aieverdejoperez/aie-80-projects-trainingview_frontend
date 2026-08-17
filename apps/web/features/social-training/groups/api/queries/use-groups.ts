@@ -4,52 +4,48 @@
 // funciones tipadas del contrato groups. Los side effects (invalidación de cache,
 // tracking, toasts) viven en el container vía onSuccess/onError.
 
-"use client";
+'use client';
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
-	type GroupMembershipResponse,
-	type TrainingGroupsResponse,
-	getTrainingGroups,
-	joinTrainingGroup,
-	leaveTrainingGroup,
-} from "../contracts/groups.contract";
+  type GroupMembershipResponse,
+  type TrainingGroupsResponse,
+  getTrainingGroups,
+  joinTrainingGroup,
+  leaveTrainingGroup,
+} from '../contracts/groups.contract';
 
 export function useTrainingGroupsQuery() {
-	return useQuery<TrainingGroupsResponse>({
-		queryKey: ["social-training", "groups"],
-		queryFn: getTrainingGroups,
-		staleTime: 60 * 1000,
-	});
+  return useQuery<TrainingGroupsResponse>({
+    queryKey: ['social-training', 'groups'],
+    queryFn: getTrainingGroups,
+    staleTime: 60 * 1000,
+  });
 }
 
 export interface UseJoinGroupMutationOptions {
-	onSuccess?: (data: GroupMembershipResponse) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: GroupMembershipResponse) => void;
+  onError?: (error: unknown) => void;
 }
 
-export function useJoinGroupMutation(
-	options: UseJoinGroupMutationOptions = {},
-) {
-	return useMutation<GroupMembershipResponse, unknown, string>({
-		mutationFn: (groupId) => joinTrainingGroup(groupId),
-		onSuccess: options.onSuccess,
-		onError: options.onError,
-	});
+export function useJoinGroupMutation(options: UseJoinGroupMutationOptions = {}) {
+  return useMutation<GroupMembershipResponse, unknown, string>({
+    mutationFn: (groupId) => joinTrainingGroup(groupId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
 }
 
 export interface UseLeaveGroupMutationOptions {
-	onSuccess?: (data: GroupMembershipResponse) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: GroupMembershipResponse) => void;
+  onError?: (error: unknown) => void;
 }
 
-export function useLeaveGroupMutation(
-	options: UseLeaveGroupMutationOptions = {},
-) {
-	return useMutation<GroupMembershipResponse, unknown, string>({
-		mutationFn: (groupId) => leaveTrainingGroup(groupId),
-		onSuccess: options.onSuccess,
-		onError: options.onError,
-	});
+export function useLeaveGroupMutation(options: UseLeaveGroupMutationOptions = {}) {
+  return useMutation<GroupMembershipResponse, unknown, string>({
+    mutationFn: (groupId) => leaveTrainingGroup(groupId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
 }

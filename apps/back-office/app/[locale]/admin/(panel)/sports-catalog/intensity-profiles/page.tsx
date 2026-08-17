@@ -1,5 +1,6 @@
 'use client';
 
+import { SportsCatalogIntensityZonesPanel } from '@/components/admin/sports-catalog-intensity-zones-panel';
 import {
   type IntensityProfile,
   deleteIntensityProfile,
@@ -7,7 +8,7 @@ import {
 import { sportsCatalogDict, useDict } from '@/lib/i18n-admin';
 import { logError } from '@/lib/log-error';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useCatalog } from '../_components/catalog-context';
 import {
   ActionsCell,
@@ -19,7 +20,14 @@ import {
 
 export default function IntensityProfilesTabPage() {
   const t = useDict(sportsCatalogDict);
-  const { intensityProfiles, openCreate, openEdit, openIntensityZones } = useCatalog();
+  const {
+    intensityProfiles,
+    openCreate,
+    openEdit,
+    openIntensityZones,
+    intensityZonesModalState,
+    closeIntensityZonesModal,
+  } = useCatalog();
   const { rows, loading, error, errorMessage } = intensityProfiles;
   const router = useRouter();
   const pathname = usePathname();
@@ -69,30 +77,59 @@ export default function IntensityProfilesTabPage() {
         </>
       }
     >
-      {filtered.map((profile) => (
-        <tr key={profile.id} className="border-t border-[color:var(--color-border-soft)]">
-          <NameCell onClick={() => openEdit('intensityProfile', profile)}>{profile.name}</NameCell>
-          <td className="px-3 py-2 text-[color:var(--color-text-muted)]">
-            {profile.description || '—'}
-          </td>
-          <ActionsCell>
-            <div className="flex justify-end gap-2">
-              <RowActionButton
-                onClick={() => openEdit('intensityProfile', profile)}
-                label={t.actions.edit}
-              />
-              <RowActionButton
-                onClick={() => openIntensityZones(profile, 'intensityProfile')}
-                label={t.actions.zones}
-              />
-              <RowActionButton
-                onClick={() => void handleDelete(profile)}
-                label={t.actions.delete}
-              />
-            </div>
-          </ActionsCell>
-        </tr>
-      ))}
+      {filtered.map((profile) => {
+        const isZonesExpanded =
+          intensityZonesModalState.target?.id === profile.id &&
+          intensityZonesModalState.type === 'intensityProfile';
+
+        return (
+          <Fragment key={profile.id}>
+            <tr className="border-t border-[color:var(--color-border-soft)]">
+              <NameCell onClick={() => openEdit('intensityProfile', profile)}>
+                {profile.name}
+              </NameCell>
+              <td className="px-3 py-2 text-[color:var(--color-text-muted)]">
+                {profile.description || '—'}
+              </td>
+              <ActionsCell>
+                <div className="flex justify-end gap-2">
+                  <RowActionButton
+                    onClick={() => openEdit('intensityProfile', profile)}
+                    label={t.actions.edit}
+                  />
+                  <RowActionButton
+                    onClick={() => {
+                      if (isZonesExpanded) {
+                        closeIntensityZonesModal();
+                      } else {
+                        openIntensityZones(profile, 'intensityProfile');
+                      }
+                    }}
+                    label={isZonesExpanded ? 'Ocultar zonas' : t.actions.zones}
+                  />
+                  <RowActionButton
+                    onClick={() => void handleDelete(profile)}
+                    label={t.actions.delete}
+                  />
+                </div>
+              </ActionsCell>
+            </tr>
+            {isZonesExpanded && (
+              <tr className="border-t border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/20">
+                <td colSpan={3} className="p-3 sm:p-5 max-w-0">
+                  <div className="w-full max-w-full overflow-hidden">
+                    <SportsCatalogIntensityZonesPanel
+                      target={profile}
+                      type="intensityProfile"
+                      onClose={closeIntensityZonesModal}
+                    />
+                  </div>
+                </td>
+              </tr>
+            )}
+          </Fragment>
+        );
+      })}
     </CatalogTable>
   );
 }

@@ -1,2 +1,2 @@
 // Barrel — handlers MSW del feature performance.
-export { performanceHandlers } from "./handlers";
+export { performanceHandlers } from './handlers';

@@ -26,6 +26,7 @@ import type {
   MicrocycleCreator as Microcycle,
   Session,
 } from '../api/contracts/planning-creator.contract';
+import { useDisciplineSystemZonesQuery } from '../api/queries/use-discipline-system-zones';
 import type { PlanningPersistence } from '../use-planning-persistence';
 
 /** «1h 30m», «45m». Sin ceros a la izquierda ni «0h» delante de los minutos. */
@@ -138,7 +139,7 @@ export function MicroDayBoard({
         )}
       </header>
 
-      <div className="grid grid-cols-1 gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
+      <div className="grid grid-cols-1 items-start gap-px bg-[color:var(--color-border-soft)] sm:grid-cols-7">
         {micro.days.map((day) => {
           const date = parseISO(day.date);
           const dayMinutes = day.sessions.reduce((sum, s) => sum + s.duration_min, 0);
@@ -170,7 +171,7 @@ export function MicroDayBoard({
                 </div>
               </div>
 
-              <div className="flex flex-1 flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5">
                 {day.sessions.length === 0 ? (
                   <p className="mt-1 text-2xs text-[color:var(--color-text-faint)]">Sin sesiones</p>
                 ) : (
@@ -198,9 +199,30 @@ export function MicroDayBoard({
               <button
                 type="button"
                 onClick={() => {
+                  let lastModality = '';
+                  for (let i = micro.days.length - 1; i >= 0; i--) {
+                    const day = micro.days[i];
+                    if (!day) continue;
+                    const sessions = day.sessions;
+                    for (let j = sessions.length - 1; j >= 0; j--) {
+                      const session = sessions[j];
+                      if (session?.sport_discipline_id) {
+                        lastModality = session.sport_discipline_id;
+                        break;
+                      }
+                    }
+                    if (lastModality) break;
+                  }
+
                   const defaultDisciplineId =
-                    athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
-                  addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId);
+                    lastModality || athleteProfileQuery.data?.disciplines?.[0]?.disciplineId || '';
+
+                  const newName = lastModality
+                    ? (disciplineOptions.find((d) => d.id === lastModality)?.label ??
+                      'Nueva sesión')
+                    : 'Nueva sesión';
+
+                  addSession(macro.id, meso.id, micro.id, day.id, defaultDisciplineId, newName);
                 }}
                 className="mt-auto inline-flex h-8 items-center justify-center gap-1 rounded-md border border-dashed border-[color:var(--color-border)] text-2xs font-medium text-[color:var(--color-text-muted)] transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-primary)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)]"
                 aria-label={`Añadir sesión al ${format(date, 'EEE d', { locale: es })}`}
@@ -369,7 +391,21 @@ function SessionCard({
               }
 
               const pick = (id: string) => {
-                onUpdate({ sport_discipline_id: id, zones: [] });
+                const newModality = disciplineOptions.find((d) => d.id === id);
+                const oldModality = disciplineOptions.find(
+                  (d) => d.id === session.sport_discipline_id,
+                );
+
+                const shouldUpdateName =
+                  !session.name ||
+                  session.name === 'Nueva sesión' ||
+                  (oldModality && session.name === oldModality.label);
+
+                onUpdate({
+                  sport_discipline_id: id,
+                  zones: [],
+                  ...(shouldUpdateName && newModality ? { name: newModality.label } : {}),
+                });
                 setSelectedMetricId('');
                 setModalityOpen(false);
                 setModalitySearch('');
@@ -478,6 +514,7 @@ function SessionCard({
       {session.sport_discipline_id && (
         <SessionZonePicker
           availableZones={athleteDiscipline?.zones}
+          disciplineId={session.sport_discipline_id}
           selectedZones={session.zones ?? []}
           pending={zonesPending}
           onChange={(zones) => {
@@ -502,26 +539,41 @@ function distributeZoneMinutes(codes: string[], durationMinutes: number) {
 
 function SessionZonePicker({
   availableZones,
+  disciplineId,
   selectedZones,
   pending,
   onChange,
 }: {
   availableZones: AthleteIntensityZone[] | undefined;
+  /** UUID de la disciplina — se usa para consultar las zonas del catálogo del
+   *  sistema cuando el atleta no tiene la disciplina en su perfil. */
+  disciplineId: string;
   selectedZones: NonNullable<Session['zones']>;
   pending: boolean;
   onChange: (zones: NonNullable<Session['zones']>) => void;
 }) {
-  if (pending) {
+  // Zonas del catálogo del sistema: sólo se activa cuando el atleta NO tiene
+  // la disciplina configurada en su perfil (availableZones vacía/undefined).
+  const needsSystemZones = !availableZones?.length;
+  const systemZonesQuery = useDisciplineSystemZonesQuery(needsSystemZones ? disciplineId : null);
+
+  if (pending || (needsSystemZones && systemZonesQuery.isPending)) {
     return <AutoSkeleton variant="text" lines={1} className="h-3 w-20" />;
   }
 
-  const defaultZones = ['Z1', 'Z2', 'Z3'];
+  // Prioridad: 1) zonas del perfil del atleta  2) zonas del sistema  3) fallback
+  const hardcodedFallback = ['Z1', 'Z2', 'Z3'];
   const zonesToRender = availableZones?.length
     ? availableZones.map((z) => ({
         code: athleteIntensityZoneCode(z),
         label: z.label,
       }))
-    : defaultZones.map((z) => ({ code: z, label: z }));
+    : systemZonesQuery.data?.zones?.length
+      ? systemZonesQuery.data.zones.map((z) => ({
+          code: `Z${z.zoneNumber}${z.subzoneCode?.trim().toUpperCase() ?? ''}`,
+          label: z.label,
+        }))
+      : hardcodedFallback.map((z) => ({ code: z, label: z }));
 
   const getMinutesForZone = (code: string) => {
     return selectedZones.find((z) => z.zone === code)?.minutes ?? 0;

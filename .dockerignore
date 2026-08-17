@@ -6,6 +6,9 @@ test-results
 playwright-report
 tmp
 _build
+graphify-out
+*.patch
+old_*.ts
 .env
 .env.local
 .env.*.local

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // OtpInput — N-digit one-time-code primitive.
 //
@@ -7,145 +7,134 @@
 // `autoComplete="one-time-code"` para el iOS keyboard hint.
 
 import {
-	type ClipboardEvent,
-	type KeyboardEvent,
-	forwardRef,
-	useEffect,
-	useImperativeHandle,
-	useRef,
-} from "react";
+  type ClipboardEvent,
+  type KeyboardEvent,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 
-import { cn } from "@/shared/utils/cn";
+import { cn } from '@/shared/utils/cn';
 
 export interface OtpInputProps {
-	value: string;
-	onChange: (value: string) => void;
-	onComplete?: (value: string) => void;
-	length?: number;
-	invalid?: boolean;
-	disabled?: boolean;
-	autoFocus?: boolean;
-	"aria-describedby"?: string;
+  value: string;
+  onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
+  length?: number;
+  invalid?: boolean;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  'aria-describedby'?: string;
 }
 
-export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
-	function OtpInput(
-		{
-			value,
-			onChange,
-			onComplete,
-			length = 6,
-			invalid,
-			disabled,
-			autoFocus,
-			"aria-describedby": ariaDescribedBy,
-		},
-		ref,
-	) {
-		const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
-		const firstInputRef = useRef<HTMLInputElement | null>(null);
-		useImperativeHandle(ref, () => firstInputRef.current as HTMLInputElement);
+export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function OtpInput(
+  {
+    value,
+    onChange,
+    onComplete,
+    length = 6,
+    invalid,
+    disabled,
+    autoFocus,
+    'aria-describedby': ariaDescribedBy,
+  },
+  ref,
+) {
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const firstInputRef = useRef<HTMLInputElement | null>(null);
+  useImperativeHandle(ref, () => firstInputRef.current as HTMLInputElement);
 
-		useEffect(() => {
-			if (autoFocus) firstInputRef.current?.focus();
-		}, [autoFocus]);
+  useEffect(() => {
+    if (autoFocus) firstInputRef.current?.focus();
+  }, [autoFocus]);
 
-		const chars = value.padEnd(length, " ").split("").slice(0, length);
+  const chars = value.padEnd(length, ' ').split('').slice(0, length);
 
-		function updateAt(index: number, char: string) {
-			const next = chars
-				.map((c, i) => (i === index ? char : c))
-				.join("")
-				.trim();
-			onChange(next);
-			if (next.length === length && onComplete) onComplete(next);
-		}
+  function updateAt(index: number, char: string) {
+    const next = chars
+      .map((c, i) => (i === index ? char : c))
+      .join('')
+      .trim();
+    onChange(next);
+    if (next.length === length && onComplete) onComplete(next);
+  }
 
-		function focusAt(index: number) {
-			const el = inputsRef.current[index];
-			if (el) {
-				el.focus();
-				el.select();
-			}
-		}
+  function focusAt(index: number) {
+    const el = inputsRef.current[index];
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }
 
-		function handleKey(index: number, e: KeyboardEvent<HTMLInputElement>) {
-			if (e.key === "Backspace") {
-				if (chars[index]?.trim()) {
-					updateAt(index, "");
-				} else if (index > 0) {
-					focusAt(index - 1);
-					updateAt(index - 1, "");
-				}
-				e.preventDefault();
-			} else if (e.key === "ArrowLeft" && index > 0) {
-				focusAt(index - 1);
-				e.preventDefault();
-			} else if (e.key === "ArrowRight" && index < length - 1) {
-				focusAt(index + 1);
-				e.preventDefault();
-			} else if (/^\d$/.test(e.key)) {
-				updateAt(index, e.key);
-				if (index < length - 1) focusAt(index + 1);
-				e.preventDefault();
-			}
-		}
+  function handleKey(index: number, e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace') {
+      if (chars[index]?.trim()) {
+        updateAt(index, '');
+      } else if (index > 0) {
+        focusAt(index - 1);
+        updateAt(index - 1, '');
+      }
+      e.preventDefault();
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      focusAt(index - 1);
+      e.preventDefault();
+    } else if (e.key === 'ArrowRight' && index < length - 1) {
+      focusAt(index + 1);
+      e.preventDefault();
+    } else if (/^\d$/.test(e.key)) {
+      updateAt(index, e.key);
+      if (index < length - 1) focusAt(index + 1);
+      e.preventDefault();
+    }
+  }
 
-		function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
-			const text = e.clipboardData
-				.getData("text")
-				.replace(/\D/g, "")
-				.slice(0, length);
-			if (!text) return;
-			onChange(text);
-			if (text.length === length && onComplete) onComplete(text);
-			focusAt(Math.min(text.length, length - 1));
-			e.preventDefault();
-		}
+  function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
+    if (!text) return;
+    onChange(text);
+    if (text.length === length && onComplete) onComplete(text);
+    focusAt(Math.min(text.length, length - 1));
+    e.preventDefault();
+  }
 
-		return (
-			// biome-ignore lint/a11y/useSemanticElements: grupo de inputs OTP; role="group" + aria-describedby es el patrón ARIA correcto, no hay elemento nativo equivalente
-			<div
-				className="flex gap-3"
-				role="group"
-				aria-describedby={ariaDescribedBy}
-			>
-				{Array.from({ length }).map((_, i) => {
-					const filled = Boolean(chars[i]?.trim());
-					return (
-						<input
-							// biome-ignore lint/suspicious/noArrayIndexKey: dígitos OTP de longitud fija que nunca se reordenan; el índice es la clave estable
-							key={i}
-							ref={(el) => {
-								inputsRef.current[i] = el;
-								if (i === 0) firstInputRef.current = el;
-							}}
-							type="text"
-							inputMode="numeric"
-							autoComplete={i === 0 ? "one-time-code" : "off"}
-							maxLength={1}
-							value={chars[i]?.trim() ?? ""}
-							disabled={disabled}
-							onChange={() => {}}
-							onKeyDown={(e) => handleKey(i, e)}
-							onPaste={handlePaste}
-							aria-label={`Dígito ${i + 1} de ${length}`}
-							aria-invalid={invalid || undefined}
-							// Estilo fiel a Figma CodeBox (9830:339): relleno = lima-soft + borde
-							// lima; vacío = gris; activo (focus) = borde lima 2px + lima-soft.
-							className={cn(
-								"h-14 w-12 rounded-xl border text-center font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-text-strong)] outline-none transition",
-								filled
-									? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]"
-									: "border-[var(--color-border-soft)] bg-[var(--color-surface-muted)]",
-								"focus:border-2 focus:border-[var(--color-primary)] focus:bg-[var(--color-primary-soft)]",
-								invalid &&
-									"border-[var(--color-danger)] bg-[var(--color-danger-soft)] focus:border-[var(--color-danger)]",
-							)}
-						/>
-					);
-				})}
-			</div>
-		);
-	},
-);
+  return (
+    <div className="flex gap-3" role="group" aria-describedby={ariaDescribedBy}>
+      {Array.from({ length }).map((_, i) => {
+        const filled = Boolean(chars[i]?.trim());
+        return (
+          <input
+            key={i}
+            ref={(el) => {
+              inputsRef.current[i] = el;
+              if (i === 0) firstInputRef.current = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            autoComplete={i === 0 ? 'one-time-code' : 'off'}
+            maxLength={1}
+            value={chars[i]?.trim() ?? ''}
+            disabled={disabled}
+            onChange={() => {}}
+            onKeyDown={(e) => handleKey(i, e)}
+            onPaste={handlePaste}
+            aria-label={`Dígito ${i + 1} de ${length}`}
+            aria-invalid={invalid || undefined}
+            // Estilo fiel a Figma CodeBox (9830:339): relleno = lima-soft + borde
+            // lima; vacío = gris; activo (focus) = borde lima 2px + lima-soft.
+            className={cn(
+              'h-14 w-12 rounded-xl border text-center font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-text-strong)] outline-none transition',
+              filled
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+                : 'border-[var(--color-border-soft)] bg-[var(--color-surface-muted)]',
+              'focus:border-2 focus:border-[var(--color-primary)] focus:bg-[var(--color-primary-soft)]',
+              invalid &&
+                'border-[var(--color-danger)] bg-[var(--color-danger-soft)] focus:border-[var(--color-danger)]',
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+});

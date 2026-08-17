@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // figma-frame: /season/[seasonSlug]/activities
 // activities-catalog-view.tsx — visual PURO de la pantalla ACTIVITIES.
@@ -8,115 +8,112 @@
 // el container y lo inyecta por props. Los helpers internos (CategoryTab,
 // CategorySection, ActivityCard) son presentación pura.
 
-import { ActivityIcon } from "@/components/ui/sport-icon";
-import {
-	CATALOG_ACTIVITIES,
-	type CatalogActivity,
-} from "@/lib/data/activities-catalog";
-import { PLANNING_DICTIONARIES } from "@/lib/i18n/dictionaries/planning";
-import { Link } from "@/lib/i18n/link";
-import { useDict } from "@/lib/i18n/provider";
-import { ROUTES } from "@/lib/routes/gen";
-import { getActivityCustomIcon } from "@/lib/sport-icons/custom-icon-assets";
-import { TabBar, tabPanelProps } from "@/shared/ui";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ActivityIcon } from '@/components/ui/sport-icon';
+import { CATALOG_ACTIVITIES, type CatalogActivity } from '@/lib/data/activities-catalog';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
+import { ROUTES } from '@/lib/routes/gen';
+import { getActivityCustomIcon } from '@/lib/sport-icons/custom-icon-assets';
+import { TabBar, tabPanelProps } from '@/shared/ui';
+import { ArrowLeft, Search, X } from 'lucide-react';
 import type {
-	ActivitiesApiSync,
-	ActivitiesCatalogViewProps,
-} from "./activities-catalog-view-props";
+  ActivitiesApiSync,
+  ActivitiesCatalogViewProps,
+} from './activities-catalog-view-props';
 
 // Color único por actividad — distribución golden-ratio en el círculo cromático
 // (137.508°) garantiza máxima distancia angular entre vecinos. Lightness y
 // chroma rotan en pasos cortos para evitar que dos hues cercanos coincidan
 // también en luminosidad. Resultado: 70 colores perceptualmente distintos.
 const ACTIVITY_COLOR_BY_ID: ReadonlyMap<string, string> = (() => {
-	const out = new Map<string, string>();
-	CATALOG_ACTIVITIES.forEach((a, idx) => {
-		const hue = (idx * 137.508) % 360;
-		const l = 0.56 + (idx % 5) * 0.04; // 0.56, 0.60, 0.64, 0.68, 0.72
-		const c = 0.16 + (idx % 3) * 0.02; // 0.16, 0.18, 0.20
-		out.set(a.id, `oklch(${l.toFixed(2)} ${c.toFixed(2)} ${hue.toFixed(1)})`);
-	});
-	return out;
+  const out = new Map<string, string>();
+  CATALOG_ACTIVITIES.forEach((a, idx) => {
+    const hue = (idx * 137.508) % 360;
+    const l = 0.56 + (idx % 5) * 0.04; // 0.56, 0.60, 0.64, 0.68, 0.72
+    const c = 0.16 + (idx % 3) * 0.02; // 0.16, 0.18, 0.20
+    out.set(a.id, `oklch(${l.toFixed(2)} ${c.toFixed(2)} ${hue.toFixed(1)})`);
+  });
+  return out;
 })();
 
 export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
-	const {
-		query,
-		activeCategory,
-		returnDate,
-		cameFromCalendar,
-		calendarHref,
-		totalCount,
-		categoryCount,
-		tabCounts,
-		visibleSections,
-		totalFiltered,
-		apiSync,
-		apiActivityCount,
-		onQueryChange,
-		onSelectCategory,
-		onResetFilters,
-	} = props;
+  const {
+    query,
+    activeCategory,
+    returnDate,
+    cameFromCalendar,
+    calendarHref,
+    totalCount,
+    categoryCount,
+    tabCounts,
+    visibleSections,
+    totalFiltered,
+    apiSync,
+    apiActivityCount,
+    onQueryChange,
+    onSelectCategory,
+    onResetFilters,
+  } = props;
 
-	const t = useDict(PLANNING_DICTIONARIES).activities;
-	const normalizedQuery = query.trim().toLowerCase();
+  const t = useDict(PLANNING_DICTIONARIES).activities;
+  const normalizedQuery = query.trim().toLowerCase();
 
-	return (
-		<div
-			data-page-id="PAGE-R011.C002-ActivitiesCatalog"
-			data-figma-frame="R011.C002"
-			className="flex flex-col gap-6"
-		>
-			{/* Hero header */}
-			<header className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-6 py-5 shadow-[var(--shadow-sm)]">
-				<div className="flex items-start justify-between gap-3">
-					<div className="flex items-center gap-3">
-						<Link
-							href={calendarHref}
-							aria-label={t.back_to_calendar}
-							className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border-soft)] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
-						>
-							<ArrowLeft size={15} strokeWidth={2} />
-						</Link>
-						<div>
-							<h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
-								{t.title}
-							</h1>
-							<p className="mt-0.5 text-sm text-[color:var(--color-text-muted)]">
-								{cameFromCalendar && returnDate
-									? `${t.subtitle_schedule} ${formatReturnDate(returnDate)}`
-									: `${totalCount} ${t.activity_other} · ${categoryCount} · ${t.subtitle_overview}`}
-							</p>
-						</div>
-					</div>
-					<div className="relative w-[280px] shrink-0">
-						<Search
-							size={14}
-							strokeWidth={1.75}
-							className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-faint)]"
-						/>
-						<input
-							type="search"
-							value={query}
-							onChange={(e) => onQueryChange(e.target.value)}
-							placeholder={t.search_placeholder}
-							className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-primary)] focus:ring-2 focus:ring-[color:var(--color-primary-soft)]"
-						/>
-						{query && (
-							<button
-								type="button"
-								onClick={() => onQueryChange("")}
-								aria-label={t.clear_search}
-								className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
-							>
-								<X size={13} strokeWidth={2} />
-							</button>
-						)}
-					</div>
-				</div>
+  return (
+    <div
+      data-page-id="PAGE-R011.C002-ActivitiesCatalog"
+      data-figma-frame="R011.C002"
+      className="flex flex-col gap-6"
+    >
+      {/* Hero header */}
+      <header className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-6 py-5 shadow-[var(--shadow-sm)]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href={calendarHref}
+              aria-label={t.back_to_calendar}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border-soft)] text-[color:var(--color-text-muted)] transition hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]"
+            >
+              <ArrowLeft size={15} strokeWidth={2} />
+            </Link>
+            <div>
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[color:var(--color-text-strong)]">
+                {t.title}
+              </h1>
+              <p className="mt-0.5 text-sm text-[color:var(--color-text-muted)]">
+                {cameFromCalendar && returnDate
+                  ? `${t.subtitle_schedule} ${formatReturnDate(returnDate)}`
+                  : `${totalCount} ${t.activity_other} · ${categoryCount} · ${t.subtitle_overview}`}
+              </p>
+            </div>
+          </div>
+          <div className="relative w-[280px] shrink-0">
+            <Search
+              size={14}
+              strokeWidth={1.75}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-text-faint)]"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              placeholder={t.search_placeholder}
+              className="h-10 w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-9 text-sm text-[color:var(--color-text)] outline-none transition focus:border-[color:var(--color-label)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => onQueryChange('')}
+                aria-label={t.clear_search}
+                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)]"
+              >
+                <X size={13} strokeWidth={2} />
+              </button>
+            )}
+          </div>
+        </div>
 
-				{/* CATEGORÍA. Eran botones `rounded-md` sin contenedor, con `gap-0.5`: pegados
+        {/* CATEGORÍA. Eran botones `rounded-md` sin contenedor, con `gap-0.5`: pegados
             unos a otros y sin nada que dijera dónde empieza y acaba el grupo, así que en
             una fila de once la vista no distinguía la barra del resto de la cabecera. El
             activo se marcaba con `bg-primary-soft` —lima diluido— y cada pestaña llevaba
@@ -126,223 +123,211 @@ export function ActivitiesCatalogView(props: ActivitiesCatalogViewProps) {
             color de categoría sigue estando donde sirve, en la cabecera de cada sección.
             Y `flex-wrap` se cambia por deslizamiento: once rótulos en tres líneas dejaban
             de parecer una barra. */}
-				<TabBar
-					id="activities"
-					ariaLabel={t.filter_by_category}
-					eventId="planning.activities.tab.select"
-					value={activeCategory}
-					onChange={onSelectCategory}
-					tabs={[
-						{ key: "all" as const, label: t.tab_all, count: totalFiltered },
-						...tabCounts.map(({ cat, count }) => ({
-							key: cat.id,
-							label: cat.label,
-							count,
-						})),
-					]}
-				/>
-			</header>
+        <TabBar
+          id="activities"
+          ariaLabel={t.filter_by_category}
+          eventId="planning.activities.tab.select"
+          value={activeCategory}
+          onChange={onSelectCategory}
+          tabs={[
+            { key: 'all' as const, label: t.tab_all, count: totalFiltered },
+            ...tabCounts.map(({ cat, count }) => ({
+              key: cat.id,
+              label: cat.label,
+              count,
+            })),
+          ]}
+        />
+      </header>
 
-			{/* Sections — el panel de la pestaña. Antes las secciones colgaban sueltas del
+      {/* Sections — el panel de la pestaña. Antes las secciones colgaban sueltas del
           contenedor y nada las ataba a la barra de arriba; con `gap-6` propio se mantiene
           la separación que tenían como hermanas directas. */}
-			<div
-				{...tabPanelProps("activities", activeCategory)}
-				className="flex flex-col gap-6"
-			>
-				{totalFiltered === 0 ? (
-					<div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
-						<p className="text-base font-semibold text-[color:var(--color-text-strong)]">
-							{t.empty_title}
-						</p>
-						<p className="text-xs text-[color:var(--color-text-muted)]">
-							{t.empty_body}
-						</p>
-						<button
-							type="button"
-							onClick={onResetFilters}
-							className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
-						>
-							{t.reset_filters}
-						</button>
-					</div>
-				) : (
-					visibleSections.map((s) => (
-						<CategorySection
-							key={s.cat.id}
-							cat={s.cat}
-							items={s.items}
-							query={normalizedQuery}
-							returnDate={returnDate}
-						/>
-					))
-				)}
-			</div>
+      <div {...tabPanelProps('activities', activeCategory)} className="flex flex-col gap-6">
+        {totalFiltered === 0 ? (
+          <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 p-8 text-center">
+            <p className="text-base font-semibold text-[color:var(--color-text-strong)]">
+              {t.empty_title}
+            </p>
+            <p className="text-xs text-[color:var(--color-text-muted)]">{t.empty_body}</p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-2 text-xs font-semibold text-[color:var(--color-text-strong)] hover:underline"
+            >
+              {t.reset_filters}
+            </button>
+          </div>
+        ) : (
+          visibleSections.map((s) => (
+            <CategorySection
+              key={s.cat.id}
+              cat={s.cat}
+              items={s.items}
+              query={normalizedQuery}
+              returnDate={returnDate}
+            />
+          ))
+        )}
+      </div>
 
-			<ApiSyncHint apiSync={apiSync} apiActivityCount={apiActivityCount} />
-		</div>
-	);
+      <ApiSyncHint apiSync={apiSync} apiActivityCount={apiActivityCount} />
+    </div>
+  );
 }
 
 function CategorySection({
-	cat,
-	items,
-	query,
-	returnDate,
+  cat,
+  items,
+  query,
+  returnDate,
 }: {
-	cat: ActivitiesCatalogViewProps["visibleSections"][number]["cat"];
-	items: CatalogActivity[];
-	query: string;
-	returnDate?: string;
+  cat: ActivitiesCatalogViewProps['visibleSections'][number]['cat'];
+  items: CatalogActivity[];
+  query: string;
+  returnDate?: string;
 }) {
-	const t = useDict(PLANNING_DICTIONARIES).activities;
-	const Icon = cat.icon;
-	return (
-		<section
-			id={`category-${cat.id}`}
-			data-component-id={`CMP-R011.C002-ACT-Section-${cat.id}`}
-			className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-6 py-5 shadow-[var(--shadow-sm)]"
-		>
-			<header className="mb-4 flex items-start justify-between gap-3">
-				<div className="flex items-start gap-3">
-					<span
-						className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-						style={{ background: cat.surface, color: cat.accent }}
-						aria-hidden
-					>
-						<Icon size={18} strokeWidth={1.85} />
-					</span>
-					<div>
-						<h2
-							className="text-md font-semibold leading-tight tracking-tight"
-							style={{ color: cat.accent }}
-						>
-							{cat.label}
-						</h2>
-						<p className="mt-0.5 max-w-[640px] text-xs leading-snug text-[color:var(--color-text-muted)]">
-							{cat.description}
-						</p>
-					</div>
-				</div>
-				<span
-					className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-widest"
-					style={{ background: cat.surface, color: cat.accent }}
-				>
-					{items.length}{" "}
-					{items.length === 1 ? t.activity_one : t.activity_other}
-				</span>
-			</header>
+  const t = useDict(PLANNING_DICTIONARIES).activities;
+  const Icon = cat.icon;
+  return (
+    <section
+      id={`category-${cat.id}`}
+      data-component-id={`CMP-R011.C002-ACT-Section-${cat.id}`}
+      className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-6 py-5 shadow-[var(--shadow-sm)]"
+    >
+      <header className="mb-4 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+            style={{ background: cat.surface, color: cat.accent }}
+            aria-hidden
+          >
+            <Icon size={18} strokeWidth={1.85} />
+          </span>
+          <div>
+            <h2
+              className="text-md font-semibold leading-tight tracking-tight"
+              style={{ color: cat.accent }}
+            >
+              {cat.label}
+            </h2>
+            <p className="mt-0.5 max-w-[640px] text-xs leading-snug text-[color:var(--color-text-muted)]">
+              {cat.description}
+            </p>
+          </div>
+        </div>
+        <span
+          className="shrink-0 rounded-full px-2 py-1 font-mono text-2xs font-semibold uppercase tracking-widest"
+          style={{ background: cat.surface, color: cat.accent }}
+        >
+          {items.length} {items.length === 1 ? t.activity_one : t.activity_other}
+        </span>
+      </header>
 
-			<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-				{items.map((a) => (
-					<ActivityCard
-						key={a.id}
-						activity={a}
-						highlight={query}
-						returnDate={returnDate}
-					/>
-				))}
-			</div>
-		</section>
-	);
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {items.map((a) => (
+          <ActivityCard key={a.id} activity={a} highlight={query} returnDate={returnDate} />
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function ActivityCard({
-	activity,
-	highlight,
-	returnDate,
+  activity,
+  highlight,
+  returnDate,
 }: {
-	activity: CatalogActivity;
-	highlight: string;
-	returnDate?: string;
+  activity: CatalogActivity;
+  highlight: string;
+  returnDate?: string;
 }) {
-	const accent =
-		ACTIVITY_COLOR_BY_ID.get(activity.id) ?? "var(--color-text-muted)";
-	const query: Record<string, string> = {
-		newSession: activity.mapsTo,
-		prefill: activity.label,
-	};
-	if (returnDate) query.date = returnDate;
-	return (
-		<Link
-			href={{ pathname: ROUTES.app.season.calendar(), query }}
-			data-component-id={`CMP-R011.C002-ACT-Card-${activity.id}`}
-			className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-			style={{ borderLeftColor: accent, borderLeftWidth: 2 }}
-		>
-			<span
-				className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
-				style={{
-					background: `color-mix(in oklch, ${accent} 16%, transparent)`,
-					color: accent,
-				}}
-				aria-hidden
-			>
-				<ActivityIcon
-					icon={activity.icon}
-					customSportIcon={getActivityCustomIcon(activity.id)}
-					fill
-					size={20}
-					strokeWidth={2}
-				/>
-			</span>
-			<div className="min-w-0 flex-1 self-center">
-				<div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
-					{highlightText(activity.label, highlight)}
-				</div>
-				<div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
-					{highlightText(activity.description, highlight)}
-				</div>
-			</div>
-		</Link>
-	);
+  const accent = ACTIVITY_COLOR_BY_ID.get(activity.id) ?? 'var(--color-text-muted)';
+  const query: Record<string, string> = {
+    newSession: activity.mapsTo,
+    prefill: activity.label,
+  };
+  if (returnDate) query.date = returnDate;
+  return (
+    <Link
+      href={{ pathname: ROUTES.app.season.programming(), query }}
+      data-component-id={`CMP-R011.C002-ACT-Card-${activity.id}`}
+      className="group flex h-11 items-stretch gap-2 overflow-hidden rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-1 pl-1 pr-2.5 transition outline-none hover:-translate-y-px hover:border-[color:var(--color-border)] hover:bg-[color:var(--color-surface-muted)] hover:shadow-[var(--shadow-sm)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+      style={{ borderLeftColor: accent, borderLeftWidth: 2 }}
+    >
+      <span
+        className="flex w-[52px] shrink-0 items-center justify-center self-stretch rounded-md"
+        style={{
+          background: `color-mix(in oklch, ${accent} 16%, transparent)`,
+          color: accent,
+        }}
+        aria-hidden
+      >
+        <ActivityIcon
+          icon={activity.icon}
+          customSportIcon={getActivityCustomIcon(activity.id)}
+          fill
+          size={20}
+          strokeWidth={2}
+        />
+      </span>
+      <div className="min-w-0 flex-1 self-center">
+        <div className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-strong)]">
+          {highlightText(activity.label, highlight)}
+        </div>
+        <div className="truncate text-2xs leading-tight text-[color:var(--color-text-muted)]">
+          {highlightText(activity.description, highlight)}
+        </div>
+      </div>
+    </Link>
+  );
 }
 
 function ApiSyncHint({
-	apiSync,
-	apiActivityCount,
+  apiSync,
+  apiActivityCount,
 }: {
-	apiSync: ActivitiesApiSync;
-	apiActivityCount: number;
+  apiSync: ActivitiesApiSync;
+  apiActivityCount: number;
 }) {
-	const t = useDict(PLANNING_DICTIONARIES).activities;
-	const label =
-		apiSync === "loading"
-			? t.hint_loading
-			: apiSync === "error"
-				? t.hint_error
-				: `${t.hint_ok} · ${apiActivityCount} ${t.activity_other}`;
-	return (
-		<div className="flex justify-center pt-1 pb-3">
-			<span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
-				{label}
-			</span>
-		</div>
-	);
+  const t = useDict(PLANNING_DICTIONARIES).activities;
+  const label =
+    apiSync === 'loading'
+      ? t.hint_loading
+      : apiSync === 'error'
+        ? t.hint_error
+        : `${t.hint_ok} · ${apiActivityCount} ${t.activity_other}`;
+  return (
+    <div className="flex justify-center pt-1 pb-3">
+      <span className="font-mono text-3xs uppercase tracking-widest text-[color:var(--color-text-faint)]">
+        {label}
+      </span>
+    </div>
+  );
 }
 
 function formatReturnDate(iso: string): string {
-	const d = new Date(`${iso}T00:00:00`);
-	if (Number.isNaN(d.getTime())) return iso;
-	return d.toLocaleDateString("es-ES", {
-		weekday: "long",
-		day: "numeric",
-		month: "long",
-	});
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 }
 
 function highlightText(text: string, query: string): React.ReactNode {
-	if (!query) return text;
-	const lower = text.toLowerCase();
-	const idx = lower.indexOf(query);
-	if (idx === -1) return text;
-	return (
-		<>
-			{text.slice(0, idx)}
-			<mark className="rounded bg-[color:var(--color-primary-soft)] px-0.5 text-[color:var(--color-text-strong)]">
-				{text.slice(idx, idx + query.length)}
-			</mark>
-			{text.slice(idx + query.length)}
-		</>
-	);
+  if (!query) return text;
+  const lower = text.toLowerCase();
+  const idx = lower.indexOf(query);
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded bg-[color:var(--color-primary-soft)] px-0.5 text-[color:var(--color-text-strong)]">
+        {text.slice(idx, idx + query.length)}
+      </mark>
+      {text.slice(idx + query.length)}
+    </>
+  );
 }

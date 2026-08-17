@@ -1,4 +1,4 @@
-﻿// API contract — POST /onboarding/complete
+// API contract — POST /onboarding/complete
 //
 // ENDURECIDO strict-by-default (fase Zods, CONTRACT_AUDIT_2026-06-03 §5/§7.2).
 // Marca el wizard como completado.
@@ -17,17 +17,14 @@
 //   (step-preferencias) consume `result.redirect_to`: el tipo de salida se mantiene
 //   estable componiendo progress (backend) + extras (FE-first). Ver TV-705.
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
+import { type OnboardingProgressView, OnboardingProgressViewSchema } from './_shared';
 import {
-	type OnboardingProgressView,
-	OnboardingProgressViewSchema,
-} from "./_shared";
-import {
-	type OnboardingCompleteExtras,
-	defaultOnboardingCompleteExtras,
-} from "./complete-extras.contract";
+  type OnboardingCompleteExtras,
+  defaultOnboardingCompleteExtras,
+} from './complete-extras.contract';
 
 /**
  * Salida RICA que consume el UI: progreso real del backend + extras FE-first.
@@ -35,31 +32,29 @@ import {
  * de los extras hasta que el backend los devuelva (TV-705). Shape estable.
  */
 export interface OnboardingCompleteResponse {
-	completed: boolean;
-	awarded_badges: OnboardingCompleteExtras["awarded_badges"];
-	redirect_to: string;
-	progress: OnboardingProgressView;
+  completed: boolean;
+  awarded_badges: OnboardingCompleteExtras['awarded_badges'];
+  redirect_to: string;
+  progress: OnboardingProgressView;
 }
 
 export function composeOnboardingComplete(
-	progress: OnboardingProgressView,
-	extras: OnboardingCompleteExtras = defaultOnboardingCompleteExtras,
+  progress: OnboardingProgressView,
+  extras: OnboardingCompleteExtras = defaultOnboardingCompleteExtras,
 ): OnboardingCompleteResponse {
-	return {
-		completed: progress.isCompleted,
-		awarded_badges: extras.awarded_badges,
-		redirect_to: extras.redirect_to,
-		progress,
-	};
+  return {
+    completed: progress.isCompleted,
+    awarded_badges: extras.awarded_badges,
+    redirect_to: extras.redirect_to,
+    progress,
+  };
 }
 
 export async function completeOnboarding(): Promise<OnboardingCompleteResponse> {
-	try {
-		const response = await apiClient.post("onboarding/complete").json();
-		return composeOnboardingComplete(
-			OnboardingProgressViewSchema.parse(response),
-		);
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+  try {
+    const response = await apiClient.post('onboarding/complete').json();
+    return composeOnboardingComplete(OnboardingProgressViewSchema.parse(response));
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

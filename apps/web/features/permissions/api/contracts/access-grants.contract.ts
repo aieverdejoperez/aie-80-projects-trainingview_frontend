@@ -55,9 +55,9 @@
 // ENDURECIDO strict-by-default: todos los objetos `.strict()`, camelCase end-to-end,
 // fechas ISO 8601 con offset.
 
-import { apiClient } from "@/lib/api/client";
-import { AccessScopeSchema } from "@/shared/permissions";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { AccessScopeSchema } from '@/shared/permissions';
+import { z } from 'zod';
 
 const IsoDateTime = z.string().datetime({ offset: true });
 
@@ -66,12 +66,7 @@ const IsoDateTime = z.string().datetime({ offset: true });
  * tiene, y es lo que la pantalla enseña para que "por qué me ve esta persona" tenga
  * respuesta sin tener que recordarlo.
  */
-export const GranteeRoleSchema = z.enum([
-	"coach",
-	"assistant_coach",
-	"staff",
-	"group_owner",
-]);
+export const GranteeRoleSchema = z.enum(['coach', 'assistant_coach', 'staff', 'group_owner']);
 export type GranteeRole = z.infer<typeof GranteeRoleSchema>;
 
 /**
@@ -83,16 +78,11 @@ export type GranteeRole = z.infer<typeof GranteeRoleSchema>;
  *                   al salir del grupo, sin que nadie tenga que acordarse.
  *  · `team`       — asistente del equipo de una temporada → muere al salir del equipo.
  */
-export const GrantOriginSchema = z.enum([
-	"invitation",
-	"request",
-	"group",
-	"team",
-]);
+export const GrantOriginSchema = z.enum(['invitation', 'request', 'group', 'team']);
 export type GrantOrigin = z.infer<typeof GrantOriginSchema>;
 
 /** Estado de la concesión. Lo calcula el servidor (ver decisión 5). */
-export const GrantStatusSchema = z.enum(["active", "expired", "revoked"]);
+export const GrantStatusSchema = z.enum(['active', 'expired', 'revoked']);
 export type GrantStatus = z.infer<typeof GrantStatusSchema>;
 
 /**
@@ -104,58 +94,58 @@ export type GrantStatus = z.infer<typeof GrantStatusSchema>;
  * misma fila y no puedan discrepar.
  */
 export const AccessGrantSchema = z
-	.object({
-		id: z.string().min(1),
+  .object({
+    id: z.string().min(1),
 
-		/** DE QUIÉN son los datos. El dueño del consentimiento. */
-		subjectId: z.string().min(1),
-		subjectName: z.string().min(1),
+    /** DE QUIÉN son los datos. El dueño del consentimiento. */
+    subjectId: z.string().min(1),
+    subjectName: z.string().min(1),
 
-		/** A QUIÉN se le conceden. */
-		granteeId: z.string().min(1),
-		granteeName: z.string().min(1),
-		granteeRole: GranteeRoleSchema,
+    /** A QUIÉN se le conceden. */
+    granteeId: z.string().min(1),
+    granteeName: z.string().min(1),
+    granteeRole: GranteeRoleSchema,
 
-		/**
-		 * SOBRE QUÉ. Vacío es legítimo y significa "no ve nada": una relación que sigue viva
-		 * con todos los permisos retirados. No se modela como `null` porque entonces habría
-		 * dos formas de decir lo mismo y la interfaz tendría que tratar las dos.
-		 */
-		scopes: z.array(AccessScopeSchema),
+    /**
+     * SOBRE QUÉ. Vacío es legítimo y significa "no ve nada": una relación que sigue viva
+     * con todos los permisos retirados. No se modela como `null` porque entonces habría
+     * dos formas de decir lo mismo y la interfaz tendría que tratar las dos.
+     */
+    scopes: z.array(AccessScopeSchema),
 
-		origin: GrantOriginSchema,
-		/** Id de la invitación, solicitud, grupo o equipo que la originó. */
-		originRef: z.string().min(1).nullable(),
+    origin: GrantOriginSchema,
+    /** Id de la invitación, solicitud, grupo o equipo que la originó. */
+    originRef: z.string().min(1).nullable(),
 
-		/** DESDE CUÁNDO. */
-		grantedAtUtc: IsoDateTime,
-		/** HASTA CUÁNDO. `null` = sin caducidad, y la pantalla lo dice con esas palabras. */
-		expiresAtUtc: IsoDateTime.nullable(),
-		/** Cuándo se retiró. Sólo con `status: 'revoked'`. */
-		revokedAtUtc: IsoDateTime.nullable(),
+    /** DESDE CUÁNDO. */
+    grantedAtUtc: IsoDateTime,
+    /** HASTA CUÁNDO. `null` = sin caducidad, y la pantalla lo dice con esas palabras. */
+    expiresAtUtc: IsoDateTime.nullable(),
+    /** Cuándo se retiró. Sólo con `status: 'revoked'`. */
+    revokedAtUtc: IsoDateTime.nullable(),
 
-		/**
-		 * Última vez que el destinatario LEYÓ algo con esta concesión, o `null` si nunca.
-		 *
-		 * Es el dato que convierte la pantalla de permisos en algo accionable: un acceso
-		 * concedido hace ocho meses que nadie ha usado se retira sin pensarlo, y uno que se
-		 * usó ayer no. Sin él, la lista es un inventario y no una decisión.
-		 */
-		lastAccessAtUtc: IsoDateTime.nullable(),
+    /**
+     * Última vez que el destinatario LEYÓ algo con esta concesión, o `null` si nunca.
+     *
+     * Es el dato que convierte la pantalla de permisos en algo accionable: un acceso
+     * concedido hace ocho meses que nadie ha usado se retira sin pensarlo, y uno que se
+     * usó ayer no. Sin él, la lista es un inventario y no una decisión.
+     */
+    lastAccessAtUtc: IsoDateTime.nullable(),
 
-		status: GrantStatusSchema,
-	})
-	.strict();
+    status: GrantStatusSchema,
+  })
+  .strict();
 export type AccessGrant = z.infer<typeof AccessGrantSchema>;
 
 export const AccessGrantsResponseSchema = z
-	.object({
-		/** Concesiones que YO he dado: quién me ve. */
-		granted: z.array(AccessGrantSchema),
-		/** Concesiones que HE RECIBIDO: a quién veo yo. */
-		received: z.array(AccessGrantSchema),
-	})
-	.strict();
+  .object({
+    /** Concesiones que YO he dado: quién me ve. */
+    granted: z.array(AccessGrantSchema),
+    /** Concesiones que HE RECIBIDO: a quién veo yo. */
+    received: z.array(AccessGrantSchema),
+  })
+  .strict();
 export type AccessGrantsResponse = z.infer<typeof AccessGrantsResponseSchema>;
 
 // ─── Rastro de acceso (categoría especial) ──────────────────────────
@@ -166,31 +156,31 @@ export type AccessGrantsResponse = z.infer<typeof AccessGrantsResponseSchema>;
  * mi sueño, y cuándo" es exactamente la pregunta que hoy no tiene respuesta.
  */
 export const AccessAuditEntrySchema = z
-	.object({
-		id: z.string().min(1),
-		grantId: z.string().min(1),
-		/** Ámbito consumido por esa lectura. */
-		scope: AccessScopeSchema,
-		/** Quién leyó. Se guarda el nombre además del id: un id no se lee en una auditoría. */
-		actorId: z.string().min(1),
-		actorName: z.string().min(1),
-		accessedAtUtc: IsoDateTime,
-		/** Qué se leyó, en el vocabulario del contrato ("wellness", "athletes/{id}"). */
-		resource: z.string().min(1),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    grantId: z.string().min(1),
+    /** Ámbito consumido por esa lectura. */
+    scope: AccessScopeSchema,
+    /** Quién leyó. Se guarda el nombre además del id: un id no se lee en una auditoría. */
+    actorId: z.string().min(1),
+    actorName: z.string().min(1),
+    accessedAtUtc: IsoDateTime,
+    /** Qué se leyó, en el vocabulario del contrato ("wellness", "athletes/{id}"). */
+    resource: z.string().min(1),
+  })
+  .strict();
 export type AccessAuditEntry = z.infer<typeof AccessAuditEntrySchema>;
 
 export const AccessAuditResponseSchema = z
-	.object({ entries: z.array(AccessAuditEntrySchema) })
-	.strict();
+  .object({ entries: z.array(AccessAuditEntrySchema) })
+  .strict();
 export type AccessAuditResponse = z.infer<typeof AccessAuditResponseSchema>;
 
 // ─── Lecturas ───────────────────────────────────────────────────────
 /** GET access/grants → lo que he concedido y lo que he recibido. */
 export async function getAccessGrants(): Promise<AccessGrantsResponse> {
-	const response = await apiClient.get("access/grants").json();
-	return AccessGrantsResponseSchema.parse(response);
+  const response = await apiClient.get('access/grants').json();
+  return AccessGrantsResponseSchema.parse(response);
 }
 
 /**
@@ -200,11 +190,9 @@ export async function getAccessGrants(): Promise<AccessGrantsResponse> {
  * datos, no del que los mira: un entrenador no puede consultar el registro de sus
  * propios accesos para saber si le están vigilando.
  */
-export async function getAccessAudit(
-	grantId: string,
-): Promise<AccessAuditResponse> {
-	const response = await apiClient.get(`access/grants/${grantId}/audit`).json();
-	return AccessAuditResponseSchema.parse(response);
+export async function getAccessAudit(grantId: string): Promise<AccessAuditResponse> {
+  const response = await apiClient.get(`access/grants/${grantId}/audit`).json();
+  return AccessAuditResponseSchema.parse(response);
 }
 
 // ─── Escrituras ─────────────────────────────────────────────────────
@@ -215,16 +203,16 @@ export async function getAccessAudit(
  * declare de quién son los datos que cede es dejarle ceder los de otro.
  */
 export const CreateAccessGrantSchema = z
-	.object({
-		granteeId: z.string().min(1),
-		granteeRole: GranteeRoleSchema,
-		scopes: z.array(AccessScopeSchema),
-		origin: GrantOriginSchema,
-		originRef: z.string().min(1).nullable().default(null),
-		/** `null` = sin caducidad. Hay que decirlo explícitamente, no omitirlo. */
-		expiresAtUtc: IsoDateTime.nullable().default(null),
-	})
-	.strict();
+  .object({
+    granteeId: z.string().min(1),
+    granteeRole: GranteeRoleSchema,
+    scopes: z.array(AccessScopeSchema),
+    origin: GrantOriginSchema,
+    originRef: z.string().min(1).nullable().default(null),
+    /** `null` = sin caducidad. Hay que decirlo explícitamente, no omitirlo. */
+    expiresAtUtc: IsoDateTime.nullable().default(null),
+  })
+  .strict();
 export type CreateAccessGrant = z.infer<typeof CreateAccessGrantSchema>;
 
 /**
@@ -235,13 +223,11 @@ export type CreateAccessGrant = z.infer<typeof CreateAccessGrantSchema>;
  * pestañas— deja dos concesiones y revocar una parece no hacer nada porque la otra sigue
  * abierta. Es el mismo problema que resuelve `clientMessageId` en mensajería.
  */
-export async function createAccessGrant(
-	body: CreateAccessGrant,
-): Promise<AccessGrant> {
-	const response = await apiClient
-		.post("access/grants", { json: CreateAccessGrantSchema.parse(body) })
-		.json();
-	return AccessGrantSchema.parse(response);
+export async function createAccessGrant(body: CreateAccessGrant): Promise<AccessGrant> {
+  const response = await apiClient
+    .post('access/grants', { json: CreateAccessGrantSchema.parse(body) })
+    .json();
+  return AccessGrantSchema.parse(response);
 }
 
 /**
@@ -251,14 +237,14 @@ export async function createAccessGrant(
  * sólo lo que cambia, para que dos pestañas abiertas no se pisen.
  */
 export const UpdateAccessGrantSchema = z
-	.object({
-		scopes: z.array(AccessScopeSchema).optional(),
-		expiresAtUtc: IsoDateTime.nullable().optional(),
-	})
-	.strict()
-	.refine((patch) => Object.keys(patch).length > 0, {
-		message: "Un PATCH sin cambios no es una petición",
-	});
+  .object({
+    scopes: z.array(AccessScopeSchema).optional(),
+    expiresAtUtc: IsoDateTime.nullable().optional(),
+  })
+  .strict()
+  .refine((patch) => Object.keys(patch).length > 0, {
+    message: 'Un PATCH sin cambios no es una petición',
+  });
 export type UpdateAccessGrant = z.infer<typeof UpdateAccessGrantSchema>;
 
 /**
@@ -269,15 +255,15 @@ export type UpdateAccessGrant = z.infer<typeof UpdateAccessGrantSchema>;
  * en la concesión".
  */
 export async function updateAccessGrant(
-	grantId: string,
-	patch: UpdateAccessGrant,
+  grantId: string,
+  patch: UpdateAccessGrant,
 ): Promise<AccessGrant> {
-	const response = await apiClient
-		.patch(`access/grants/${grantId}`, {
-			json: UpdateAccessGrantSchema.parse(patch),
-		})
-		.json();
-	return AccessGrantSchema.parse(response);
+  const response = await apiClient
+    .patch(`access/grants/${grantId}`, {
+      json: UpdateAccessGrantSchema.parse(patch),
+    })
+    .json();
+  return AccessGrantSchema.parse(response);
 }
 
 /**
@@ -291,5 +277,5 @@ export async function updateAccessGrant(
  * acceso" dos veces quiere lo mismo las dos.
  */
 export async function revokeAccessGrant(grantId: string): Promise<void> {
-	await apiClient.delete(`access/grants/${grantId}`);
+  await apiClient.delete(`access/grants/${grantId}`);
 }

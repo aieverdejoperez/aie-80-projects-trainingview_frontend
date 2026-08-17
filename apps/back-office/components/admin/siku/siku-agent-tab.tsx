@@ -1,243 +1,430 @@
-"use client";
+'use client';
 
 import {
-	type SikuAdminAgentConfig,
-	fetchSikuAdminAgentConfig,
-	updateSikuAdminAgentConfig,
-} from "@/features/admin/api/contracts/siku-admin.contract";
-import { emitAudit } from "@/lib/admin/audit-client";
-import { useHasPermission } from "@/lib/admin/use-require-permission";
-import { useState } from "react";
-import { SikuCard, SikuStateBlock, useSikuFetch } from "./siku-shared";
+  type SikuAdminAgentConfig,
+  type SikuModelStep,
+  fetchSikuAdminAgentConfig,
+  updateSikuAdminAgentConfig,
+} from '@/features/admin/api/contracts/siku-admin.contract';
+import { emitAudit } from '@/lib/admin/audit-client';
+import { useHasPermission } from '@/lib/admin/use-require-permission';
+import { Icon } from '@shared/ui';
+import { useEffect, useState } from 'react';
+import { SikuBadge, SikuCard, SikuStateBlock, fmtTokens, useSikuFetch } from './siku-shared';
+
+const MODEL_PRESETS = [
+  { label: 'Gemini 1.5 Flash (Google - Rápido & Económico)', value: 'gemini-1.5-flash' },
+  { label: 'Gemini 1.5 Pro (Google - Razonamiento Avanzado)', value: 'gemini-1.5-pro' },
+  { label: 'Gemini 3.5 Pro (Google - Alta Capacidad)', value: 'gemini-3.5-pro' },
+  { label: 'GPT-4o Mini (OpenAI - Ligero)', value: 'gpt-4o-mini' },
+  { label: 'GPT-4o (OpenAI - Multimodal Avanzado)', value: 'gpt-4o' },
+  { label: 'Claude 3.5 Sonnet (Anthropic - Alta Precisión)', value: 'claude-3-5-sonnet' },
+  { label: 'Claude 3.5 Haiku (Anthropic - Latencia Baja)', value: 'claude-3-5-haiku' },
+];
 
 export function SikuAgentTab() {
-	const canWrite = useHasPermission("siku.write");
-	const [saving, setSaving] = useState(false);
-	const [actionError, setActionError] = useState<string | null>(null);
+  const canWrite = useHasPermission('siku.write');
+  const { state, reload } = useSikuFetch<SikuAdminAgentConfig>(async () => {
+    return await fetchSikuAdminAgentConfig();
+  }, []);
 
-	const { state, reload } = useSikuFetch<SikuAdminAgentConfig>(async () => {
-		return await fetchSikuAdminAgentConfig();
-	}, []);
+  if (state.status !== 'ready')
+    return <SikuStateBlock state={state} onRetry={() => void reload()} />;
 
-	if (state.status !== "ready")
-		return <SikuStateBlock state={state} onRetry={() => void reload()} />;
+  return <SikuAgentForm configData={state.data} canWrite={canWrite} reload={reload} />;
+}
 
-	const data = state.data;
-	const config = data.config;
+function SikuAgentForm({
+  configData,
+  canWrite,
+  reload,
+}: {
+  configData: SikuAdminAgentConfig;
+  canWrite: boolean;
+  reload: () => Promise<void>;
+}) {
+  const config = configData.config;
+  const [enabled, setEnabled] = useState(!!config);
+  const [priority, setPriority] = useState<'low' | 'normal' | 'high' | 'critical'>(
+    (config?.priority as 'low' | 'normal' | 'high' | 'critical') ?? 'normal',
+  );
 
-	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		if (!canWrite) return;
-		setActionError(null);
-		setSaving(true);
+  // Inicializar el pipeline en cascada (Waterfall)
+  const [pipeline, setPipeline] = useState<SikuModelStep[]>(() => {
+    if (config?.models_pipeline && config.models_pipeline.length > 0) {
+      return config.models_pipeline;
+    }
+    // Fallback desde campos planos heredados
+    const list: SikuModelStep[] = [];
+    const globalMax = config?.max_tokens_per_agent ?? 4096;
+    if (config?.llm_primary) {
+      list.push({ model: config.llm_primary, max_tokens: globalMax });
+    }
+    if (config?.llm_fallback_1) {
+      list.push({ model: config.llm_fallback_1, max_tokens: Math.min(globalMax * 2, 8192) });
+    }
+    if (config?.llm_fallback_2) {
+      list.push({ model: config.llm_fallback_2, max_tokens: Math.min(globalMax * 3, 16384) });
+    }
+    if (config?.llm_fallback_3) {
+      list.push({ model: config.llm_fallback_3, max_tokens: Math.min(globalMax * 4, 32768) });
+    }
 
-		try {
-			const formData = new FormData(e.currentTarget);
-			const enabled = formData.get("enabled") === "on";
+    if (list.length === 0) {
+      return [
+        { model: 'gemini-1.5-flash', max_tokens: 2000 },
+        { model: 'gemini-1.5-pro', max_tokens: 4000 },
+        { model: 'claude-3-5-sonnet', max_tokens: 8000 },
+      ];
+    }
+    return list;
+  });
 
-			let newConfig: NonNullable<SikuAdminAgentConfig["config"]> | null = null;
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-			if (enabled) {
-				newConfig = {
-					llm_primary: formData.get("llm_primary") as string,
-					llm_fallback_1: (formData.get("llm_fallback_1") as string) || null,
-					llm_fallback_2: (formData.get("llm_fallback_2") as string) || null,
-					llm_fallback_3: (formData.get("llm_fallback_3") as string) || null,
-					priority: formData.get("priority") as "low" | "normal" | "high",
-					max_tokens_per_agent: Number.parseInt(
-						formData.get("max_tokens_per_agent") as string,
-						10,
-					),
-				};
-			}
+  // Sincronizar si cambia el servidor
+  useEffect(() => {
+    if (config?.models_pipeline && config.models_pipeline.length > 0) {
+      setPipeline(config.models_pipeline);
+    }
+  }, [config]);
 
-			const reason = formData.get("reason") as string;
+  const addStep = () => {
+    setPipeline((prev) => [
+      ...prev,
+      { model: 'gemini-1.5-flash', max_tokens: (prev[prev.length - 1]?.max_tokens ?? 2000) * 2 },
+    ]);
+  };
 
-			await updateSikuAdminAgentConfig(newConfig!, reason);
-			await emitAudit({
-				action: "admin.siku.agent_config",
-				entity: { type: "siku_settings", id: "agent_config" },
-				severity: "WARN",
-				reason: `Configuración de Agente SIKU actualizada · ${reason}`,
-			});
-			await reload();
-		} catch (err) {
-			setActionError(err instanceof Error ? err.message : String(err));
-		} finally {
-			setSaving(false);
-		}
-	};
+  const removeStep = (index: number) => {
+    setPipeline((prev) => prev.filter((_, i) => i !== index));
+  };
 
-	return (
-		<div className="flex flex-col gap-4">
-			{actionError && (
-				<div
-					role="alert"
-					className="text-[12px] text-[color:var(--color-primary-deep)]"
-				>
-					{actionError}
-				</div>
-			)}
+  const updateStep = (index: number, key: keyof SikuModelStep, val: string | number) => {
+    setPipeline((prev) => {
+      const next = [...prev];
+      const current = next[index];
+      if (!current) return prev;
+      next[index] = { ...current, [key]: val };
+      return next;
+    });
+  };
 
-			<SikuCard
-				title="Configuración de Agente SIKU"
-				subtitle="Forzar enrutado LLM · Sobrescribe selección por Tier"
-				componentId="CMP-R025.C09-SIKU-AgentConfig"
-			>
-				<form onSubmit={handleSubmit} className="flex flex-col gap-4">
-					<div className="flex items-center gap-2">
-						<input
-							type="checkbox"
-							id="enabled"
-							name="enabled"
-							defaultChecked={!!config}
-							disabled={!canWrite}
-							className="accent-[color:var(--color-primary)]"
-						/>
-						<label htmlFor="enabled" className="text-[13px] font-semibold">
-							Habilitar configuración personalizada
-						</label>
-					</div>
+  const moveStep = (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= pipeline.length) return;
+    setPipeline((prev) => {
+      const next = [...prev];
+      const temp = next[index]!;
+      next[index] = next[targetIndex]!;
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
 
-					<div className="grid grid-cols-2 gap-4">
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="llm_primary"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								LLM Principal
-							</label>
-							<input
-								id="llm_primary"
-								name="llm_primary"
-								type="text"
-								defaultValue={config?.llm_primary ?? ""}
-								placeholder="ej: gemini-3.5-pro"
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
-							/>
-						</div>
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canWrite) return;
+    setActionError(null);
 
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="priority"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								Prioridad
-							</label>
-							<select
-								id="priority"
-								name="priority"
-								defaultValue={config?.priority ?? "normal"}
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] focus:border-[color:var(--color-primary)] focus:outline-none"
-							>
-								<option value="low">Low</option>
-								<option value="normal">Normal</option>
-								<option value="high">High</option>
-							</select>
-						</div>
+    if (enabled && pipeline.length === 0) {
+      setActionError(
+        'Debes añadir al menos un modelo al Waterfall si la configuración está activa.',
+      );
+      return;
+    }
 
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="llm_fallback_1"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								Fallback 1
-							</label>
-							<input
-								id="llm_fallback_1"
-								name="llm_fallback_1"
-								type="text"
-								defaultValue={config?.llm_fallback_1 ?? ""}
-								placeholder="ej: gemini-3.5-flash"
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
-							/>
-						</div>
+    setSaving(true);
 
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="max_tokens_per_agent"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								Tokens máximos
-							</label>
-							<input
-								id="max_tokens_per_agent"
-								name="max_tokens_per_agent"
-								type="number"
-								min="1"
-								defaultValue={config?.max_tokens_per_agent ?? 4096}
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] focus:border-[color:var(--color-primary)] focus:outline-none"
-							/>
-						</div>
+    try {
+      const formData = new FormData(e.currentTarget);
+      const reason = (formData.get('reason') as string) || '';
 
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="llm_fallback_2"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								Fallback 2
-							</label>
-							<input
-								id="llm_fallback_2"
-								name="llm_fallback_2"
-								type="text"
-								defaultValue={config?.llm_fallback_2 ?? ""}
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
-							/>
-						</div>
+      let newConfig: NonNullable<SikuAdminAgentConfig['config']> | null = null;
 
-						<div className="flex flex-col gap-1.5">
-							<label
-								htmlFor="llm_fallback_3"
-								className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-							>
-								Fallback 3
-							</label>
-							<input
-								id="llm_fallback_3"
-								name="llm_fallback_3"
-								type="text"
-								defaultValue={config?.llm_fallback_3 ?? ""}
-								disabled={!canWrite}
-								className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
-							/>
-						</div>
-					</div>
+      if (enabled && pipeline.length > 0) {
+        const primary = pipeline[0]!;
+        newConfig = {
+          llm_primary: primary.model,
+          llm_fallback_1: pipeline[1]?.model ?? null,
+          llm_fallback_2: pipeline[2]?.model ?? null,
+          llm_fallback_3: pipeline[3]?.model ?? null,
+          priority,
+          max_tokens_per_agent: primary.max_tokens,
+          models_pipeline: pipeline,
+        };
+      }
 
-					<div className="mt-4 flex flex-col gap-1.5 border-t border-[color:var(--color-border-soft)] pt-4">
-						<label
-							htmlFor="reason"
-							className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
-						>
-							Motivo del cambio (requerido para audit log)
-						</label>
-						<input
-							id="reason"
-							name="reason"
-							type="text"
-							required
-							disabled={!canWrite}
-							placeholder="Ej: Cambio a Gemini por fallo de claude"
-							className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
-						/>
-					</div>
+      await updateSikuAdminAgentConfig(newConfig!, reason);
+      await emitAudit({
+        action: 'admin.siku.agent_config',
+        entity: { type: 'siku_settings', id: 'agent_config' },
+        severity: 'WARN',
+        reason: `Configuración de Agente SIKU (Waterfall) actualizada · ${reason}`,
+      });
+      await reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
+  };
 
-					<div className="flex justify-end">
-						<button
-							type="submit"
-							disabled={!canWrite || saving}
-							className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-						>
-							{saving ? "Guardando..." : "Guardar Configuración"}
-						</button>
-					</div>
-				</form>
-			</SikuCard>
-		</div>
-	);
+  return (
+    <div className="flex flex-col gap-4">
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] p-3 text-[12px] text-[color:var(--color-primary-deep)]"
+        >
+          {actionError}
+        </div>
+      )}
+
+      <SikuCard
+        title="Enrutado de Modelos IA · Cascada / Waterfall con Límites por Modelo"
+        subtitle="Define el orden de fallback y el límite máximo de tokens para cada modelo (Optimización de Costes)"
+        componentId="CMP-R025.C09-SIKU-AgentConfigWaterfall"
+      >
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-4">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="enabled"
+                name="enabled"
+                checked={enabled}
+                onChange={(e) => setEnabled(e.target.checked)}
+                disabled={!canWrite}
+                className="h-4 w-4 rounded accent-[color:var(--color-primary)]"
+              />
+              <label htmlFor="enabled" className="text-[13px] font-semibold">
+                Habilitar enrutado personalizado en cascada (Waterfall)
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="priority"
+                className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
+              >
+                Prioridad:
+              </label>
+              <select
+                id="priority"
+                name="priority"
+                value={priority}
+                onChange={(e) =>
+                  setPriority(e.target.value as 'low' | 'normal' | 'high' | 'critical')
+                }
+                disabled={!canWrite || !enabled}
+                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[12px] focus:border-[color:var(--color-primary)] focus:outline-none"
+              >
+                <option value="low">Baja (Low)</option>
+                <option value="normal">Normal</option>
+                <option value="high">Alta (High)</option>
+                <option value="critical">Crítica (Critical)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Flujo de Cascada / Diagrama Visual */}
+          {enabled && (
+            <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3.5">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-muted)]">
+                Flujo Activo de Conmutación (Waterfall Pipeline):
+              </span>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {pipeline.length === 0 ? (
+                  <span className="text-[12px] text-[color:var(--color-text-faint)]">
+                    Sin modelos configurados. Añade uno a continuación.
+                  </span>
+                ) : (
+                  pipeline.map((step, idx) => (
+                    <div key={`flow-${idx}`} className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] shadow-[var(--shadow-sm)]">
+                        <span className="font-mono text-[10px] font-bold text-[color:var(--color-text-muted)]">
+                          #{idx + 1}
+                        </span>
+                        <span className="font-semibold text-[color:var(--color-text-strong)]">
+                          {step.model || '(Sin modelo)'}
+                        </span>
+                        <SikuBadge tone={idx === 0 ? 'success' : 'neutral'}>
+                          {fmtTokens(step.max_tokens)} tkns
+                        </SikuBadge>
+                      </div>
+                      {idx < pipeline.length - 1 && (
+                        <span className="font-mono text-[13px] text-[color:var(--color-text-muted)]">
+                          ➔
+                        </span>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Lista editable de modelos y límite de tokens por modelo */}
+          {enabled && (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-strong)]">
+                  Secuencia de Modelos y Límites de Tokens ({pipeline.length})
+                </h4>
+                {canWrite && (
+                  <button
+                    type="button"
+                    onClick={addStep}
+                    className="flex items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                  >
+                    + Añadir Modelo al Waterfall
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                {pipeline.map((step, idx) => {
+                  const isPreset = MODEL_PRESETS.some((p) => p.value === step.model);
+                  return (
+                    <div
+                      key={`step-${idx}`}
+                      className="grid grid-cols-[80px_1fr_140px_100px] items-center gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 transition-colors hover:border-[color:var(--color-border)]"
+                    >
+                      {/* Nivel / Orden */}
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[10px] uppercase text-[color:var(--color-text-faint)]">
+                          {idx === 0 ? 'Principal' : `Fallback ${idx}`}
+                        </span>
+                        <span className="font-mono text-[12px] font-bold">Paso #{idx + 1}</span>
+                      </div>
+
+                      {/* Selección de Modelo */}
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-mono uppercase text-[color:var(--color-text-faint)]">
+                          Modelo IA
+                        </label>
+                        <div className="flex gap-2">
+                          <select
+                            value={isPreset ? step.model : 'custom'}
+                            onChange={(e) => {
+                              if (e.target.value !== 'custom') {
+                                updateStep(idx, 'model', e.target.value);
+                              }
+                            }}
+                            disabled={!canWrite}
+                            className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                          >
+                            {MODEL_PRESETS.map((preset) => (
+                              <option key={preset.value} value={preset.value}>
+                                {preset.label}
+                              </option>
+                            ))}
+                            <option value="custom">Otro modelo personalizado…</option>
+                          </select>
+                          {!isPreset && (
+                            <input
+                              type="text"
+                              value={step.model}
+                              placeholder="ej: gpt-4.5-preview"
+                              onChange={(e) => updateStep(idx, 'model', e.target.value)}
+                              disabled={!canWrite}
+                              className="w-48 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Límite de Tokens por modelo */}
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-mono uppercase text-[color:var(--color-text-faint)]">
+                          Máx. Tokens (Paso #{idx + 1})
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          step="100"
+                          value={step.max_tokens}
+                          onChange={(e) =>
+                            updateStep(
+                              idx,
+                              'max_tokens',
+                              Number.parseInt(e.target.value, 10) || 1000,
+                            )
+                          }
+                          disabled={!canWrite}
+                          className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 font-mono text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                        />
+                      </div>
+
+                      {/* Acciones Reordenar / Borrar */}
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          disabled={!canWrite || idx === 0}
+                          onClick={() => moveStep(idx, 'up')}
+                          title="Subir prioridad"
+                          className="rounded border border-[color:var(--color-border)] p-1 text-[11px] disabled:opacity-30 hover:bg-[color:var(--color-surface-muted)]"
+                        >
+                          ▲
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canWrite || idx === pipeline.length - 1}
+                          onClick={() => moveStep(idx, 'down')}
+                          title="Bajar prioridad"
+                          className="rounded border border-[color:var(--color-border)] p-1 text-[11px] disabled:opacity-30 hover:bg-[color:var(--color-surface-muted)]"
+                        >
+                          ▼
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canWrite}
+                          onClick={() => removeStep(idx)}
+                          title="Eliminar paso"
+                          className="ml-1 rounded border border-[color:var(--color-primary-deep)] p-1 text-[11px] text-[color:var(--color-primary-deep)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_10%,transparent)]"
+                        >
+                          <Icon name="x" size={13} strokeWidth={2} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Audit Reason */}
+          <div className="flex flex-col gap-1.5 border-t border-[color:var(--color-border-soft)] pt-4">
+            <label
+              htmlFor="reason"
+              className="text-[12px] font-medium text-[color:var(--color-text-muted)]"
+            >
+              Motivo del cambio (requerido para audit log)
+            </label>
+            <input
+              id="reason"
+              name="reason"
+              type="text"
+              required
+              disabled={!canWrite}
+              placeholder="Ej: Optimización de costes: Gemini 1.5 Flash (2k tkns) ➔ Gemini 1.5 Pro (4k tkns) ➔ Claude 3.5 Sonnet (8k tkns)"
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] placeholder:text-[color:var(--color-text-faint)] focus:border-[color:var(--color-primary)] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={!canWrite || saving}
+              className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {saving ? 'Guardando...' : 'Guardar Configuración Waterfall'}
+            </button>
+          </div>
+        </form>
+      </SikuCard>
+    </div>
+  );
 }

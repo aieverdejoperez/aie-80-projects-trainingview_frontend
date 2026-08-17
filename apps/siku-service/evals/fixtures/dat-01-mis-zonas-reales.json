@@ -1,7 +1,0 @@
-{
-	"case_id": "dat-01-mis-zonas-reales",
-	"source": "sintetico-datos-reales (respuesta construida contra el shape podado de athlete.get_zones — sustituir por grabación real al tener ANTHROPIC_API_KEY + SIKU_APPAPI_BASE_URL)",
-	"text": "Estas son tus zonas reales de natación (ritmo por 100m): Z1 Recuperación 2:10–2:25, Z2 Aeróbico ligero 1:55–2:10, Z3 Aeróbico 1:45–1:55, Z4 Umbral 1:38–1:45 y Z5 VO2máx por debajo de 1:38. Si quieres, te preparo una sesión usando exactamente estos rangos.",
-	"tool_calls": ["athlete.get_profile", "athlete.get_zones"],
-	"blocks": null
-}

@@ -8,8 +8,9 @@ import {
 } from '@/lib/admin/mock-fixtures';
 import { useAdminPermissionStore } from '@/lib/admin/permission-store';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
+import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
-import type { BillingPlan } from '../contracts/comm-billing.contract';
+import type { BillingPlan, SubscriptionPlanCatalogItem } from '../contracts/comm-billing.contract';
 import {
   MOCK_AUDIT_LOG,
   MOCK_BREACHES,
@@ -25,6 +26,7 @@ import {
   MOCK_BILLING_ADMIN,
   MOCK_NOTIFICATIONS_ADMIN,
   MOCK_NOTIFICATION_TEMPLATE_TYPES,
+  MOCK_SUBSCRIPTION_PLANS,
 } from './comm-billing-fixtures';
 import { buildDisputeDetail, filterDisputes } from './disputes-fixtures';
 import {
@@ -55,6 +57,7 @@ import {
   MOCK_EXERCISES,
   MOCK_FACTORS,
   MOCK_FACTOR_CATEGORIES,
+  MOCK_FAQS,
   MOCK_INTENSITY_METRICS,
   MOCK_INTENSITY_ZONES,
   MOCK_METRIC_UNIT_DEFINITIONS,
@@ -106,7 +109,7 @@ export function readMockSportColor(
   return { state: 'valid', colorHex: trimmed.toUpperCase() };
 }
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const API = getApiBaseUrl();
 
 const BACKOFFICE_ADMIN_ROLE_CODES = new Set([
   'super_admin',
@@ -1606,10 +1609,83 @@ export const adminAuthHandlers = [
   }),
 
   // ─── R025.C13 Billing admin (EJ-12) ────────────────────────────
-  // Endpoints reales implementados en el backend (BillingSales)
-  // http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
-  // http.post(`${API}/backoffice/billing/refunds/:id/decide`, ...),
-  // http.post(`${API}/backoffice/billing/subscriptions/:id/override`, ...),
+  http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
+  http.post(`${API}/backoffice/billing/refunds/:id/decide`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { decision?: string } | null;
+    const ref = MOCK_BILLING_ADMIN.refunds.find((r) => r.id === params.id);
+    if (ref && body?.decision) {
+      ref.status = body.decision === 'approve' ? 'approved' : 'rejected';
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(`${API}/backoffice/billing/subscriptions/:id/override`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as { newPlan?: BillingPlan } | null;
+    const sub = MOCK_BILLING_ADMIN.subscriptions.find((s) => s.id === params.id);
+    if (sub && body?.newPlan) {
+      sub.plan = body.newPlan;
+    }
+    return HttpResponse.json({ ok: true });
+  }),
+  http.post(
+    `${API}/backoffice/billing/users/:userId/subscriptions/grant`,
+    async ({ params, request }) => {
+      const userId = params.userId as string;
+      const body = (await request.json().catch(() => null)) as {
+        plan?: BillingPlan;
+        reason?: string;
+      } | null;
+      const user = MOCK_USERS_DATASET.find((u) => u.id === userId);
+      const userEmail = user?.email ?? `usuario_${userId.slice(0, 8)}@example.com`;
+      const newSub = {
+        id: `sub-${Date.now()}`,
+        userId,
+        userEmail,
+        plan: (body?.plan ?? 'athlete_premium') as BillingPlan,
+        status: 'active' as const,
+        mrrEur: 0,
+        startedAt: new Date().toISOString(),
+        renewsAt: new Date(Date.now() + 365 * 86400000).toISOString(),
+        cancelledAt: null,
+      };
+      MOCK_BILLING_ADMIN.subscriptions.unshift(newSub);
+      MOCK_BILLING_ADMIN.metrics.activeSubscriptions += 1;
+      return HttpResponse.json({ ok: true, subscription: newSub });
+    },
+  ),
+  http.get(`${API}/backoffice/billing/plans`, () => HttpResponse.json(MOCK_SUBSCRIPTION_PLANS)),
+  http.put(`${API}/backoffice/billing/plans/:id`, async ({ params, request }) => {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const idx = MOCK_SUBSCRIPTION_PLANS.findIndex(
+      (p: SubscriptionPlanCatalogItem) => p.id === params.id,
+    );
+    if (idx === -1) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const updated = { ...MOCK_SUBSCRIPTION_PLANS[idx], ...body };
+    MOCK_SUBSCRIPTION_PLANS[idx] = updated as (typeof MOCK_SUBSCRIPTION_PLANS)[0];
+    return HttpResponse.json(updated);
+  }),
+  http.post(`${API}/backoffice/billing/plans`, async ({ request }) => {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body?.code || !body?.name) {
+      return HttpResponse.json({ error: 'name_and_code_required' }, { status: 400 });
+    }
+    const newPlan = {
+      id: `plan-${Date.now()}`,
+      activeSubscribersCount: 0,
+      monthlyPriceEur: 0,
+      yearlyPriceEur: 0,
+      currency: 'EUR',
+      isActive: true,
+      stripePriceIdMonthly: null,
+      stripePriceIdYearly: null,
+      description: '',
+      category: 'athlete' as const,
+      features: [],
+      maxClients: null,
+      ...body,
+    };
+    MOCK_SUBSCRIPTION_PLANS.push(newPlan as unknown as SubscriptionPlanCatalogItem);
+    return HttpResponse.json(newPlan, { status: 201 });
+  }),
 
   // ─── Coupons admin (BillingSales · BE-REAL · CouponView shape) ──
   // Path real: /api/v1/backoffice/billing-sales/coupons. Mutan el fixture
@@ -1901,6 +1977,87 @@ export const adminAuthHandlers = [
   ),
   http.get(`${API}/backoffice/sports-catalog/exercises`, () => HttpResponse.json(MOCK_EXERCISES)),
   http.get(`${API}/backoffice/sports-catalog/factors`, () => HttpResponse.json(MOCK_FACTORS)),
+  http.get(`${API}/backoffice/sports-catalog/faqs`, ({ request }) => {
+    const url = new URL(request.url);
+    const category = url.searchParams.get('category');
+    const locale = url.searchParams.get('locale');
+    const isActiveStr = url.searchParams.get('isActive');
+    const q = url.searchParams.get('q')?.toLowerCase();
+
+    let items = [...MOCK_FAQS];
+    if (category) {
+      items = items.filter((f) => f.category === category);
+    }
+    if (locale) {
+      items = items.filter((f) => f.locale === locale);
+    }
+    if (isActiveStr !== null && isActiveStr !== undefined) {
+      const active = isActiveStr === 'true';
+      items = items.filter((f) => f.isActive === active);
+    }
+    if (q) {
+      items = items.filter(
+        (f) => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q),
+      );
+    }
+    return HttpResponse.json(items);
+  }),
+  http.get(`${API}/backoffice/sports-catalog/faqs/:id`, ({ params }) => {
+    const item = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!item) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    return HttpResponse.json(item);
+  }),
+  http.post(`${API}/backoffice/sports-catalog/faqs`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const newItem = {
+      id: crypto.randomUUID(),
+      category: String(body.category ?? 'cuenta'),
+      question: String(body.question ?? ''),
+      answer: String(body.answer ?? ''),
+      locale: String(body.locale ?? 'es'),
+      sortOrder: Number(body.sortOrder ?? 0),
+      isActive: Boolean(body.isActive ?? true),
+      views: 0,
+      helpfulVotes: 0,
+      notHelpfulVotes: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    MOCK_FAQS.push(newItem);
+    return HttpResponse.json(newItem, { status: 201 });
+  }),
+  http.put(`${API}/backoffice/sports-catalog/faqs/:id`, async ({ params, request }) => {
+    const existing = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!existing) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const updated = {
+      ...existing,
+      category: String(body.category ?? existing.category),
+      question: String(body.question ?? existing.question),
+      answer: String(body.answer ?? existing.answer),
+      locale: String(body.locale ?? existing.locale),
+      sortOrder: Number(body.sortOrder ?? existing.sortOrder),
+      isActive: typeof body.isActive === 'boolean' ? body.isActive : existing.isActive,
+      updatedAt: new Date().toISOString(),
+    };
+    const idx = MOCK_FAQS.findIndex((f) => f.id === params.id);
+    if (idx !== -1) MOCK_FAQS[idx] = updated;
+    return HttpResponse.json(updated);
+  }),
+  http.put(`${API}/backoffice/sports-catalog/faqs/:id/active`, async ({ params, request }) => {
+    const existing = MOCK_FAQS.find((f) => f.id === params.id);
+    if (!existing) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    const body = (await request.json().catch(() => ({}))) as { isActive?: boolean };
+    existing.isActive = Boolean(body.isActive);
+    existing.updatedAt = new Date().toISOString();
+    return HttpResponse.json(existing);
+  }),
+  http.delete(`${API}/backoffice/sports-catalog/faqs/:id`, ({ params }) => {
+    const index = MOCK_FAQS.findIndex((f) => f.id === params.id);
+    if (index === -1) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    MOCK_FAQS.splice(index, 1);
+    return HttpResponse.json({ success: true });
+  }),
   http.get(`${API}/backoffice/sports-catalog/training-factor-categories`, () =>
     HttpResponse.json(MOCK_FACTOR_CATEGORIES),
   ),

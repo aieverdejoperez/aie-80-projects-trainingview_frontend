@@ -1,37 +1,37 @@
 {
-	"campaigns": [
-		{
-			"id": "cmp_001",
-			"name": "Newsletter pretemporada",
-			"channel": "email",
-			"status": "active",
-			"reach": 1240,
-			"conversions": 38
-		},
-		{
-			"id": "cmp_002",
-			"name": "Reels técnica de carrera",
-			"channel": "social",
-			"status": "active",
-			"reach": 8600,
-			"conversions": 54
-		},
-		{
-			"id": "cmp_003",
-			"name": "Trae a un amigo",
-			"channel": "referral",
-			"status": "paused",
-			"reach": 320,
-			"conversions": 12
-		},
-		{
-			"id": "cmp_004",
-			"name": "Promo Black Friday",
-			"channel": "email",
-			"status": "completed",
-			"reach": 1180,
-			"conversions": 71
-		}
-	],
-	"referralCode": "COACH-MARTI-2026"
+  "campaigns": [
+    {
+      "id": "cmp_001",
+      "name": "Newsletter pretemporada",
+      "channel": "email",
+      "status": "active",
+      "reach": 1240,
+      "conversions": 38
+    },
+    {
+      "id": "cmp_002",
+      "name": "Reels técnica de carrera",
+      "channel": "social",
+      "status": "active",
+      "reach": 8600,
+      "conversions": 54
+    },
+    {
+      "id": "cmp_003",
+      "name": "Trae a un amigo",
+      "channel": "referral",
+      "status": "paused",
+      "reach": 320,
+      "conversions": 12
+    },
+    {
+      "id": "cmp_004",
+      "name": "Promo Black Friday",
+      "channel": "email",
+      "status": "finished",
+      "reach": 1180,
+      "conversions": 71
+    }
+  ],
+  "referralCode": "COACH-MARTI-2026"
 }

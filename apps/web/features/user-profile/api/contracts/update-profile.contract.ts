@@ -1,4 +1,4 @@
-﻿// API contract — PUT /users/me/profile
+// API contract — PUT /users/me/profile
 // Actualiza los datos del perfil del usuario autenticado. Único endpoint del
 // feature user-profile (de momento).
 //
@@ -16,32 +16,30 @@
 //   laxitud: aceptaba dos casings y resolvía a mano). `.strict()` → un campo extra falla.
 //   Findings al pie.
 
-import { z } from "zod";
+import { z } from 'zod';
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
 export const UpdateProfileRequestSchema = z
-	.object({
-		first_name: z.string().trim().min(2).max(80),
-		last_name: z.string().trim().min(2).max(80),
-		birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-		phone: z.string().trim().max(24).nullable().optional(),
-		avatar_url: z.string().url().nullable().optional(),
-		time_zone: z.string().min(2).max(80),
-	})
-	.strict();
+  .object({
+    first_name: z.string().trim().min(2).max(80),
+    last_name: z.string().trim().min(2).max(80),
+    birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    phone: z.string().trim().max(24).nullable().optional(),
+    avatar_url: z.string().url().nullable().optional(),
+    time_zone: z.string().min(2).max(80),
+  })
+  .strict();
 export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
 
-export async function updateProfileRequest(
-	body: UpdateProfileRequest,
-): Promise<void> {
-	const parsed = UpdateProfileRequestSchema.parse(body);
-	try {
-		await apiClient.put("users/me/profile", { json: parsed }).json();
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+export async function updateProfileRequest(body: UpdateProfileRequest): Promise<void> {
+  const parsed = UpdateProfileRequestSchema.parse(body);
+  try {
+    await apiClient.put('users/me/profile', { json: parsed }).json();
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }
 
 // ── Findings (endurecimiento strict, 2026-06-05) ───────────────────────────────

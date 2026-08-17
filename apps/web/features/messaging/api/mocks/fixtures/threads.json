@@ -1,172 +1,172 @@
 [
-	{
-		"id": "thr-ana",
-		"kind": "dm",
-		"participant": {
-			"id": "usr-ana",
-			"name": "Ana Serrano",
-			"initials": "AS",
-			"roleLabel": "Coach",
-			"verifiedLabel": "Coach verificada",
-			"online": true,
-			"presenceLabel": "En línea hace 2 min · Coach · Responde en ~15 min"
-		},
-		"lastMessage": {
-			"text": "Perfecto, nos vemos en la piscina el lunes",
-			"sentAtUtc": "2026-06-05T08:42:00Z",
-			"senderId": "usr-ana",
-			"kind": "text",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 0,
-		"muted": false,
-		"updatedAtUtc": "2026-06-05T08:42:00Z"
-	},
-	{
-		"id": "thr-siku",
-		"kind": "assistant",
-		"participant": {
-			"id": "usr-siku",
-			"name": "SIKU",
-			"initials": "SK",
-			"roleLabel": "IA",
-			"verifiedLabel": null,
-			"online": false,
-			"presenceLabel": "Asistente de entrenamiento · siempre disponible"
-		},
-		"lastMessage": {
-			"text": "Tu resumen semanal está listo",
-			"sentAtUtc": "2026-06-05T08:05:00Z",
-			"senderId": "usr-siku",
-			"kind": "text",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 1,
-		"muted": false,
-		"updatedAtUtc": "2026-06-05T08:05:00Z"
-	},
-	{
-		"id": "thr-laura",
-		"kind": "dm",
-		"participant": {
-			"id": "usr-laura",
-			"name": "Coach Laura",
-			"initials": "CL",
-			"roleLabel": "Coach",
-			"verifiedLabel": null,
-			"online": true,
-			"presenceLabel": "En línea · Coach"
-		},
-		"lastMessage": {
-			"text": "Te he actualizado el plan de esta semana",
-			"sentAtUtc": "2026-06-05T07:15:00Z",
-			"senderId": "usr-me",
-			"kind": "plan",
-			"fromMe": true,
-			"readByPeer": true
-		},
-		"unreadCount": 2,
-		"muted": false,
-		"updatedAtUtc": "2026-06-05T07:15:00Z"
-	},
-	{
-		"id": "thr-club",
-		"kind": "group",
-		"participant": {
-			"id": "grp-club-natacion",
-			"name": "Club Natación Madrid",
-			"initials": "CN",
-			"roleLabel": "Club",
-			"verifiedLabel": null,
-			"online": false,
-			"presenceLabel": "38 miembros"
-		},
-		"groupId": "grp-club-natacion",
-		"lastMessage": {
-			"text": "Nuevo horario para las sesiones de tarde",
-			"sentAtUtc": "2026-06-04T18:20:00Z",
-			"senderId": "usr-club-admin",
-			"kind": "file",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 5,
-		"muted": true,
-		"updatedAtUtc": "2026-06-04T18:20:00Z"
-	},
-	{
-		"id": "thr-javier",
-		"kind": "dm",
-		"participant": {
-			"id": "usr-javier",
-			"name": "Javier Martínez",
-			"initials": "JM",
-			"roleLabel": "Atleta",
-			"verifiedLabel": null,
-			"online": false,
-			"presenceLabel": "Visto por última vez ayer"
-		},
-		"lastMessage": {
-			"text": "Gracias por la sesión de hoy",
-			"sentAtUtc": "2026-06-04T16:10:00Z",
-			"senderId": "usr-javier",
-			"kind": "text",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 0,
-		"muted": false,
-		"updatedAtUtc": "2026-06-04T16:10:00Z"
-	},
-	{
-		"id": "thr-garcia",
-		"kind": "dm",
-		"participant": {
-			"id": "usr-garcia",
-			"name": "Dr. García",
-			"initials": "DG",
-			"roleLabel": "Médico",
-			"verifiedLabel": null,
-			"online": false,
-			"presenceLabel": "Servicio médico"
-		},
-		"lastMessage": {
-			"text": "Los resultados de la analítica están listos",
-			"sentAtUtc": "2026-06-02T10:00:00Z",
-			"senderId": "usr-garcia",
-			"kind": "file",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 1,
-		"muted": false,
-		"updatedAtUtc": "2026-06-02T10:00:00Z"
-	},
-	{
-		"id": "thr-equipo",
-		"kind": "group",
-		"participant": {
-			"id": "grp-triatlon",
-			"name": "Equipo Triatlón",
-			"initials": "ET",
-			"roleLabel": "Equipo",
-			"verifiedLabel": null,
-			"online": false,
-			"presenceLabel": "12 miembros"
-		},
-		"groupId": "grp-triatlon",
-		"lastMessage": {
-			"text": "Marc: ¿Quién se apunta al sábado?",
-			"sentAtUtc": "2026-06-02T09:30:00Z",
-			"senderId": "usr-marc",
-			"kind": "text",
-			"fromMe": false,
-			"readByPeer": false
-		},
-		"unreadCount": 0,
-		"muted": false,
-		"updatedAtUtc": "2026-06-02T09:30:00Z"
-	}
+  {
+    "id": "thr-ana",
+    "kind": "dm",
+    "participant": {
+      "id": "usr-ana",
+      "name": "Ana Serrano",
+      "initials": "AS",
+      "roleLabel": "Coach",
+      "verifiedLabel": "Coach verificada",
+      "online": true,
+      "presenceLabel": "En línea hace 2 min · Coach · Responde en ~15 min"
+    },
+    "lastMessage": {
+      "text": "Perfecto, nos vemos en la piscina el lunes",
+      "sentAtUtc": "2026-06-05T08:42:00Z",
+      "senderId": "usr-ana",
+      "kind": "text",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 0,
+    "muted": false,
+    "updatedAtUtc": "2026-06-05T08:42:00Z"
+  },
+  {
+    "id": "thr-siku",
+    "kind": "assistant",
+    "participant": {
+      "id": "usr-siku",
+      "name": "SIKU",
+      "initials": "SK",
+      "roleLabel": "IA",
+      "verifiedLabel": null,
+      "online": false,
+      "presenceLabel": "Asistente de entrenamiento · siempre disponible"
+    },
+    "lastMessage": {
+      "text": "Tu resumen semanal está listo",
+      "sentAtUtc": "2026-06-05T08:05:00Z",
+      "senderId": "usr-siku",
+      "kind": "text",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 1,
+    "muted": false,
+    "updatedAtUtc": "2026-06-05T08:05:00Z"
+  },
+  {
+    "id": "thr-laura",
+    "kind": "dm",
+    "participant": {
+      "id": "usr-laura",
+      "name": "Coach Laura",
+      "initials": "CL",
+      "roleLabel": "Coach",
+      "verifiedLabel": null,
+      "online": true,
+      "presenceLabel": "En línea · Coach"
+    },
+    "lastMessage": {
+      "text": "Te he actualizado el plan de esta semana",
+      "sentAtUtc": "2026-06-05T07:15:00Z",
+      "senderId": "usr-me",
+      "kind": "plan",
+      "fromMe": true,
+      "readByPeer": true
+    },
+    "unreadCount": 2,
+    "muted": false,
+    "updatedAtUtc": "2026-06-05T07:15:00Z"
+  },
+  {
+    "id": "thr-club",
+    "kind": "group",
+    "participant": {
+      "id": "grp-club-natacion",
+      "name": "Club Natación Madrid",
+      "initials": "CN",
+      "roleLabel": "Club",
+      "verifiedLabel": null,
+      "online": false,
+      "presenceLabel": "38 miembros"
+    },
+    "groupId": "grp-club-natacion",
+    "lastMessage": {
+      "text": "Nuevo horario para las sesiones de tarde",
+      "sentAtUtc": "2026-06-04T18:20:00Z",
+      "senderId": "usr-club-admin",
+      "kind": "file",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 5,
+    "muted": true,
+    "updatedAtUtc": "2026-06-04T18:20:00Z"
+  },
+  {
+    "id": "thr-javier",
+    "kind": "dm",
+    "participant": {
+      "id": "usr-javier",
+      "name": "Javier Martínez",
+      "initials": "JM",
+      "roleLabel": "Atleta",
+      "verifiedLabel": null,
+      "online": false,
+      "presenceLabel": "Visto por última vez ayer"
+    },
+    "lastMessage": {
+      "text": "Gracias por la sesión de hoy",
+      "sentAtUtc": "2026-06-04T16:10:00Z",
+      "senderId": "usr-javier",
+      "kind": "text",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 0,
+    "muted": false,
+    "updatedAtUtc": "2026-06-04T16:10:00Z"
+  },
+  {
+    "id": "thr-garcia",
+    "kind": "dm",
+    "participant": {
+      "id": "usr-garcia",
+      "name": "Dr. García",
+      "initials": "DG",
+      "roleLabel": "Médico",
+      "verifiedLabel": null,
+      "online": false,
+      "presenceLabel": "Servicio médico"
+    },
+    "lastMessage": {
+      "text": "Los resultados de la analítica están listos",
+      "sentAtUtc": "2026-06-02T10:00:00Z",
+      "senderId": "usr-garcia",
+      "kind": "file",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 1,
+    "muted": false,
+    "updatedAtUtc": "2026-06-02T10:00:00Z"
+  },
+  {
+    "id": "thr-equipo",
+    "kind": "group",
+    "participant": {
+      "id": "grp-triatlon",
+      "name": "Equipo Triatlón",
+      "initials": "ET",
+      "roleLabel": "Equipo",
+      "verifiedLabel": null,
+      "online": false,
+      "presenceLabel": "12 miembros"
+    },
+    "groupId": "grp-triatlon",
+    "lastMessage": {
+      "text": "Marc: ¿Quién se apunta al sábado?",
+      "sentAtUtc": "2026-06-02T09:30:00Z",
+      "senderId": "usr-marc",
+      "kind": "text",
+      "fromMe": false,
+      "readByPeer": false
+    },
+    "unreadCount": 0,
+    "muted": false,
+    "updatedAtUtc": "2026-06-02T09:30:00Z"
+  }
 ]

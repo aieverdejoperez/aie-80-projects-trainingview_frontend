@@ -13,41 +13,41 @@
 //
 // Nota: cuando aterrice TV-592 (app/[locale]/), actualizar el glob base.
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LANDING_DIR = join(root, "app", "(landing)");
-const SITEMAP_GEN = join(root, "lib", "routes", "sitemap.gen.ts");
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const LANDING_DIR = join(root, 'app', '(landing)');
+const SITEMAP_GEN = join(root, 'lib', 'routes', 'sitemap.gen.ts');
 
 /** Recorre un dir recursivamente y devuelve los page.tsx. */
 function findPages(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = join(dir, entry);
-		if (statSync(full).isDirectory()) out.push(...findPages(full));
-		else if (entry === "page.tsx") out.push(full);
-	}
-	return out;
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) out.push(...findPages(full));
+    else if (entry === 'page.tsx') out.push(full);
+  }
+  return out;
 }
 
 /** app/(landing)/pricing/page.tsx -> '/pricing' ; app/(landing)/page.tsx -> '/' */
 function toRoute(file) {
-	const rel = file
-		.slice(LANDING_DIR.length)
-		.replace(/\\/g, "/")
-		.replace(/\/page\.tsx$/, "");
-	return rel === "" ? "/" : rel;
+  const rel = file
+    .slice(LANDING_DIR.length)
+    .replace(/\\/g, '/')
+    .replace(/\/page\.tsx$/, '');
+  return rel === '' ? '/' : rel;
 }
 
 const pageRoutes = findPages(LANDING_DIR)
-	.map(toRoute)
-	.filter((r) => !r.includes("[")); // dinámicas fuera
+  .map(toRoute)
+  .filter((r) => !r.includes('[')); // dinámicas fuera
 
-const declared = [
-	...readFileSync(SITEMAP_GEN, "utf8").matchAll(/"path":\s*"([^"]+)"/g),
-].map((m) => m[1]);
+const declared = [...readFileSync(SITEMAP_GEN, 'utf8').matchAll(/"path":\s*"([^"]+)"/g)].map(
+  (m) => m[1],
+);
 
 const declaredSet = new Set(declared);
 const pageSet = new Set(pageRoutes);
@@ -56,26 +56,18 @@ const orphans = pageRoutes.filter((r) => !declaredSet.has(r)); // página sin si
 const stale = declared.filter((r) => !pageSet.has(r)); // sitemap sin página
 
 if (orphans.length === 0 && stale.length === 0) {
-	console.log(
-		`✓ sitemap coherente: ${pageRoutes.length} páginas públicas, todas declaradas.`,
-	);
-	process.exit(0);
+  console.log(`✓ sitemap coherente: ${pageRoutes.length} páginas públicas, todas declaradas.`);
+  process.exit(0);
 }
 
 if (orphans.length) {
-	console.error(
-		`❌ ${orphans.length} página(s) pública(s) SIN entrada en el sitemap (orphan):`,
-	);
-	for (const r of orphans)
-		console.error(`    ${r}  — declara meta.sitemap en lib/routes/config.ts`);
+  console.error(`❌ ${orphans.length} página(s) pública(s) SIN entrada en el sitemap (orphan):`);
+  for (const r of orphans)
+    console.error(`    ${r}  — declara meta.sitemap en lib/routes/config.ts`);
 }
 if (stale.length) {
-	console.error(
-		`❌ ${stale.length} entrada(s) de sitemap SIN page.tsx (stale → 404):`,
-	);
-	for (const r of stale)
-		console.error(
-			`    ${r}  — crea la página o quita meta.sitemap del registry`,
-		);
+  console.error(`❌ ${stale.length} entrada(s) de sitemap SIN page.tsx (stale → 404):`);
+  for (const r of stale)
+    console.error(`    ${r}  — crea la página o quita meta.sitemap del registry`);
 }
 process.exit(1);

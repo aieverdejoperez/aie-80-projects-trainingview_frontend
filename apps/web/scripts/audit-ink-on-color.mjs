@@ -33,12 +33,12 @@
 // la regla vive escrita en el propio componente. Aquí se cubre lo que SÍ es estático, que
 // es de donde salían casi todos.
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SCAN_DIRS = ["features", "components", "shared/ui", "app"];
+const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SCAN_DIRS = ['features', 'components', 'shared/ui', 'app'];
 
 /**
  * Fondos SATURADOS: el lima de la marca y las zonas de intensidad.
@@ -97,126 +97,150 @@ const OK_INK = String.raw`text-\[color:var\(--color-on-(?:primary|zone)\)\]`;
  * hover; si no la declara, hereda la de reposo y ahí está el fallo.
  */
 function stripHover(classes) {
-	return classes.replace(/hover:[^\s"']+/g, " ");
+  return classes.replace(/hover:[^\s"']+/g, ' ');
 }
 function onlyHover(classes) {
-	return (classes.match(/hover:[^\s"']+/g) ?? []).join(" ");
+  return (classes.match(/hover:[^\s"']+/g) ?? []).join(' ');
 }
 
+/**
+ * EL MISMO FALLO, PERO POR `style` INLINE.
+ *
+ * El guard leía sólo clases de Tailwind, así que todo lo que pinta el fondo con
+ * `style={{ backgroundColor: 'var(--color-accent)' }}` entraba libre — y ahí es donde más
+ * se usa, porque el color de zona y el del deporte se calculan en tiempo de ejecución.
+ * Se coló en tres sitios a la vez: la píldora de deporte del detalle de sesión, las
+ * chapas Z4/Z5 del panel de zonas y el aviso de factura rectificada.
+ *
+ * Se busca el par dentro del MISMO objeto de estilo: un fondo que es un dato y, a menos de
+ * 200 caracteres, una tinta que se invierte con el tema. El límite de distancia evita
+ * emparejar dos objetos distintos del mismo fichero.
+ */
+const STYLE_BG = String.raw`(?:background|backgroundColor): *['"\`]var\(--color-(?:primary|accent|zone-[1-5]|danger-soft|warn-soft|success-soft|info-soft)`;
+const STYLE_INK = String.raw`color: *['"\`]var\(--color-(?:text[a-z-]*|surface)\)`;
+
 const RULES = [
-	{
-		id: "tinta-del-tema-sobre-color",
-		fix: "Usa `text-[color:var(--color-on-primary)]` (o `--color-on-zone`): la tinta del tema se vuelve blanca en los temas oscuros.",
-		test: (classes) => {
-			const base = stripHover(classes);
-			return (
-				new RegExp(COLOR_BG).test(base) && new RegExp(THEME_INK).test(base)
-			);
-		},
-	},
-	{
-		id: "tinta-del-mismo-color-que-el-fondo",
-		fix: "El color va en el FONDO; la tinta, negra (`--color-on-primary` / `--color-on-zone`).",
-		test: (classes) => {
-			const base = stripHover(classes);
-			return (
-				new RegExp(COLOR_BG).test(base) && new RegExp(BRAND_INK).test(base)
-			);
-		},
-	},
-	{
-		id: "tinta-del-tema-sobre-fondo-semantico",
-		fix: "Sobre `--color-danger-soft` (y warn/success/info) escribe con su `-strong`: los cuatro fondos son invariantes y la tinta del tema se vuelve blanca en los temas oscuros.",
-		test: (classes) => {
-			const base = stripHover(classes);
-			return (
-				new RegExp(SEMANTIC_BG).test(base) && new RegExp(THEME_INK).test(base)
-			);
-		},
-	},
-	{
-		id: "hover-que-se-tiñe-sin-declarar-su-tinta",
-		fix: "Añade `hover:text-[color:var(--color-on-primary)]`: al teñirse el fondo, la tinta de reposo se queda y desaparece.",
-		test: (classes) => {
-			const hover = onlyHover(classes);
-			return (
-				new RegExp(`hover:${COLOR_BG}`).test(hover) &&
-				!new RegExp(`hover:${OK_INK}`).test(hover)
-			);
-		},
-	},
+  {
+    id: 'tinta-del-tema-sobre-color-por-style-inline',
+    fix: 'El fondo va por `style` pero la tinta también cuenta: usa `--color-on-primary`, `--color-on-zone` o el `-strong` de la familia. `--color-text-*` y `--color-surface` se INVIERTEN con el tema.',
+    // Esta regla necesita ver el bloque entero, no una cadena entrecomillada suelta, así
+    // que se marca para que el recorrido la evalúe sobre la línea completa y sus vecinas.
+    multilinea: true,
+    test: (bloque) =>
+      new RegExp(`${STYLE_BG}[\\s\\S]{0,200}?${STYLE_INK}`).test(bloque) ||
+      new RegExp(`${STYLE_INK}[\\s\\S]{0,200}?${STYLE_BG}`).test(bloque),
+  },
+  {
+    id: 'tinta-del-tema-sobre-color',
+    fix: 'Usa `text-[color:var(--color-on-primary)]` (o `--color-on-zone`): la tinta del tema se vuelve blanca en los temas oscuros.',
+    test: (classes) => {
+      const base = stripHover(classes);
+      return new RegExp(COLOR_BG).test(base) && new RegExp(THEME_INK).test(base);
+    },
+  },
+  {
+    id: 'tinta-del-mismo-color-que-el-fondo',
+    fix: 'El color va en el FONDO; la tinta, negra (`--color-on-primary` / `--color-on-zone`).',
+    test: (classes) => {
+      const base = stripHover(classes);
+      return new RegExp(COLOR_BG).test(base) && new RegExp(BRAND_INK).test(base);
+    },
+  },
+  {
+    id: 'tinta-del-tema-sobre-fondo-semantico',
+    fix: 'Sobre `--color-danger-soft` (y warn/success/info) escribe con su `-strong`: los cuatro fondos son invariantes y la tinta del tema se vuelve blanca en los temas oscuros.',
+    test: (classes) => {
+      const base = stripHover(classes);
+      return new RegExp(SEMANTIC_BG).test(base) && new RegExp(THEME_INK).test(base);
+    },
+  },
+  {
+    id: 'hover-que-se-tiñe-sin-declarar-su-tinta',
+    fix: 'Añade `hover:text-[color:var(--color-on-primary)]`: al teñirse el fondo, la tinta de reposo se queda y desaparece.',
+    test: (classes) => {
+      const hover = onlyHover(classes);
+      return (
+        new RegExp(`hover:${COLOR_BG}`).test(hover) && !new RegExp(`hover:${OK_INK}`).test(hover)
+      );
+    },
+  },
 ];
 
 function walk(dir, out = []) {
-	let entries;
-	try {
-		entries = readdirSync(dir);
-	} catch {
-		return out;
-	}
-	for (const entry of entries) {
-		if (entry === "node_modules" || entry.startsWith(".")) continue;
-		const full = join(dir, entry);
-		if (statSync(full).isDirectory()) walk(full, out);
-		else if (/\.tsx$/.test(full) && !/\.(test|spec)\.tsx$/.test(full))
-			out.push(full);
-	}
-	return out;
+  let entries;
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (entry === 'node_modules' || entry.startsWith('.')) continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (/\.tsx$/.test(full) && !/\.(test|spec)\.tsx$/.test(full)) out.push(full);
+  }
+  return out;
 }
 
 const findings = [];
 for (const scanDir of SCAN_DIRS) {
-	for (const file of walk(join(APP_ROOT, scanDir))) {
-		const lines = readFileSync(file, "utf8").split(/\r?\n/);
-		for (let i = 0; i < lines.length; i++) {
-			const line = lines[i];
-			// Los comentarios explican la regla y citan los tokens: no son código.
-			if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-			// Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
-			// —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
-			// clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
-			// Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
-			// ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
-			// backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
-			const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
-			for (const rule of RULES) {
-				if (segments.some((segment) => rule.test(segment))) {
-					findings.push({
-						file: relative(APP_ROOT, file).split("\\").join("/"),
-						line: i + 1,
-						rule,
-					});
-					break;
-				}
-			}
-		}
-	}
+  for (const file of walk(join(APP_ROOT, scanDir))) {
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      // Los comentarios explican la regla y citan los tokens: no son código.
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+      // Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
+      // —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
+      // clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
+      // Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
+      // ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
+      // backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
+      const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
+      // Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
+      // línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
+      // lo que evita emparejar las dos ramas de un ternario.
+      //
+      // SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
+      // rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
+      // 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
+      // fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
+      const ventana = lines
+        .slice(i, i + 9)
+        .map((l) => l.replace(/\/\/.*$/, ''))
+        .join('\n');
+      for (const rule of RULES) {
+        if (rule.multilinea ? rule.test(ventana) : segments.some((s) => rule.test(s))) {
+          findings.push({
+            file: relative(APP_ROOT, file).split('\\').join('/'),
+            line: i + 1,
+            rule,
+          });
+          break;
+        }
+      }
+    }
+  }
 }
 
-const quiet = process.argv.includes("--quiet");
+const quiet = process.argv.includes('--quiet');
 
 if (findings.length === 0) {
-	console.log(
-		"✓ tinta sobre color: ningún texto o icono se pierde sobre su propio fondo.",
-	);
-	process.exit(0);
+  console.log('✓ tinta sobre color: ningún texto o icono se pierde sobre su propio fondo.');
+  process.exit(0);
 }
 
-console.error(
-	`\n❌ ${findings.length} sitio(s) con tinta ilegible sobre un fondo de color:\n`,
-);
+console.error(`\n❌ ${findings.length} sitio(s) con tinta ilegible sobre un fondo de color:\n`);
 if (!quiet) {
-	let lastRule = "";
-	for (const { file, line, rule } of findings) {
-		if (rule.id !== lastRule) {
-			console.error(`  ── ${rule.id}`);
-			console.error(`     ${rule.fix}\n`);
-			lastRule = rule.id;
-		}
-		console.error(`     ${file}:${line}`);
-	}
+  let lastRule = '';
+  for (const { file, line, rule } of findings) {
+    if (rule.id !== lastRule) {
+      console.error(`  ── ${rule.id}`);
+      console.error(`     ${rule.fix}\n`);
+      lastRule = rule.id;
+    }
+    console.error(`     ${file}:${line}`);
+  }
 }
-console.error(
-	"\nLa regla completa y el porqué, en `app/theme.css` (busca `--color-on-zone`).\n",
-);
+console.error('\nLa regla completa y el porqué, en `app/theme.css` (busca `--color-on-zone`).\n');
 process.exit(1);

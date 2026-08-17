@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Pestaña "Gráfica" del editor de sesión.
 //
@@ -13,20 +13,20 @@
 // dibujar. Hasta que exista `GET activities/{id}/streams` (ver `docs/BACKEND_GAPS.md`), lo
 // honesto es decir que no hay datos.
 
-import { SessionTabPlaceholder } from "@/components/sesiones/session-tab-placeholder";
-import { LineChart } from "lucide-react";
+import { SessionTabPlaceholder } from '@/components/sesiones/session-tab-placeholder';
+import { LineChart } from 'lucide-react';
 
 export function SessionChartTab() {
-	return (
-		<SessionTabPlaceholder
-			variant="embedded"
-			title="Sin datos de telemetría"
-			description="Las gráficas se dibujan con las series de la actividad ejecutada (velocidad, pulso, potencia, cadencia y altitud). Esta sesión todavía no tiene actividad registrada."
-			icon={<LineChart className="h-6 w-6" aria-hidden />}
-			bullets={[
-				"Aparecerán al sincronizar el reloj o subir el archivo de la actividad.",
-				"Podrás seleccionar un tramo y ver sus medias reales.",
-			]}
-		/>
-	);
+  return (
+    <SessionTabPlaceholder
+      variant="embedded"
+      title="Sin datos de telemetría"
+      description="Las gráficas se dibujan con las series de la actividad ejecutada (velocidad, pulso, potencia, cadencia y altitud). Esta sesión todavía no tiene actividad registrada."
+      icon={<LineChart className="h-6 w-6" aria-hidden />}
+      bullets={[
+        'Aparecerán al sincronizar el reloj o subir el archivo de la actividad.',
+        'Podrás seleccionar un tramo y ver sus medias reales.',
+      ]}
+    />
+  );
 }

@@ -1,15 +1,11 @@
-import { SessionsPageClient } from "./sessions-page-client";
+import { redirect } from 'next/navigation';
 
-export const metadata = {
-	title: "Sesiones · TrainingView",
-};
+import { withSeasonSlug } from '@/features/planning/seasons';
+import { ROUTES } from '@/lib/routes/gen';
 
-// PAGE-R012.C001-session-editor — la ruta `/season/<seasonSlug>/sessions` muestra
-// el editor SIKU como vista por defecto. La gestión múltiple (listado/biblioteca)
-// vive en `/season/<seasonSlug>/library` (R011.C020).
-export default async function Page({
-	params,
-}: { params: Promise<{ seasonSlug: string }> }) {
-	const { seasonSlug } = await params;
-	return <SessionsPageClient seasonSlug={seasonSlug} />;
+// PAGE-R012.C001-session-editor — la ruta legacy `/season/<seasonSlug>/sessions`
+// redirige a `/season/<seasonSlug>/programming/week/edit`.
+export default async function Page({ params }: { params: Promise<{ seasonSlug: string }> }) {
+  const { seasonSlug } = await params;
+  redirect(withSeasonSlug(ROUTES.app.season.bySeason.programming.week.edit(), seasonSlug));
 }

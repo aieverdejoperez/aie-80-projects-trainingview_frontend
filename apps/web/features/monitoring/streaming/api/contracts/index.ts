@@ -1,2 +1,2 @@
 // Barrel de contracts — monitoring/streaming.
-export * from "./streaming-config.contract";
+export * from './streaming-config.contract';

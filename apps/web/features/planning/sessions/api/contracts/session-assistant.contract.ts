@@ -12,38 +12,34 @@
 // La respuesta devuelve el id de la sesión generada para que la UI pueda navegar a su
 // editor. Hoy la pantalla vuelve al listado porque ese enrutado aún no está cableado.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 export const GenerateSessionRequestSchema = z.object({
-	/** Texto libre del usuario describiendo la sesión que quiere. */
-	prompt: z.string().min(1),
-	/** Temporada en cuyo contexto se genera la sesión. */
-	seasonSlug: z.string().min(1),
+  /** Texto libre del usuario describiendo la sesión que quiere. */
+  prompt: z.string().min(1),
+  /** Temporada en cuyo contexto se genera la sesión. */
+  seasonSlug: z.string().min(1),
 });
 
-export type GenerateSessionRequest = z.infer<
-	typeof GenerateSessionRequestSchema
->;
+export type GenerateSessionRequest = z.infer<typeof GenerateSessionRequestSchema>;
 
 export const GenerateSessionResponseSchema = z
-	.object({
-		sessionId: z.string(),
-	})
-	.strict();
+  .object({
+    sessionId: z.string(),
+  })
+  .strict();
 
-export type GenerateSessionResponse = z.infer<
-	typeof GenerateSessionResponseSchema
->;
+export type GenerateSessionResponse = z.infer<typeof GenerateSessionResponseSchema>;
 
 export async function generateSessionFromPrompt(
-	body: GenerateSessionRequest,
+  body: GenerateSessionRequest,
 ): Promise<GenerateSessionResponse> {
-	const response = await apiClient
-		.post("training-sessions/assistant/generate", {
-			json: GenerateSessionRequestSchema.parse(body),
-		})
-		.json();
+  const response = await apiClient
+    .post('training-sessions/assistant/generate', {
+      json: GenerateSessionRequestSchema.parse(body),
+    })
+    .json();
 
-	return GenerateSessionResponseSchema.parse(response);
+  return GenerateSessionResponseSchema.parse(response);
 }

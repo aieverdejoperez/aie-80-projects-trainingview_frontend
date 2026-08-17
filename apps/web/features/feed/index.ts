@@ -5,8 +5,8 @@
 // no arrastrar msw al bundle de componentes); viven en api/mocks y se agregan
 // aparte en `./mocks` (los registra el worker MSW por separado).
 
-export * from "./api/contracts";
-export * from "./api/queries";
+export * from './api/contracts';
+export * from './api/queries';
 // Capa UI (split view/container): view puro (B8) + container que cablea el contrato.
-export type { FeedViewProps } from "./components/feed-view-props";
-export { FeedContainer } from "./components/feed-container";
+export type { FeedViewProps } from './components/feed-view-props';
+export { FeedContainer } from './components/feed-container';

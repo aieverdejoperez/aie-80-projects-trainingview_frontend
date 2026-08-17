@@ -1,4 +1,4 @@
-﻿// API contract — GET /onboarding/progress
+// API contract — GET /onboarding/progress
 //
 // ENDURECIDO strict-by-default (fase Zods, CONTRACT_AUDIT_2026-06-03 §5/§7.2).
 // Devuelve el estado actual del wizard del usuario.
@@ -15,17 +15,14 @@
 // NUNCA emite ese shape → eliminado. El contrato Zod ES la spec ejecutable: si el
 // backend omite o renombra un campo, el parse falla ruidoso (no silencioso).
 
-import { apiClient } from "@/lib/api/client";
+import { apiClient } from '@/lib/api/client';
 
-import {
-	type OnboardingProgressView,
-	OnboardingProgressViewSchema,
-} from "./_shared";
+import { type OnboardingProgressView, OnboardingProgressViewSchema } from './_shared';
 
 export const OnboardingProgressResponseSchema = OnboardingProgressViewSchema;
 export type OnboardingProgressResponse = OnboardingProgressView;
 
 export async function getOnboardingProgress(): Promise<OnboardingProgressResponse> {
-	const response = await apiClient.get("onboarding/progress").json();
-	return OnboardingProgressResponseSchema.parse(response);
+  const response = await apiClient.get('onboarding/progress').json();
+  return OnboardingProgressResponseSchema.parse(response);
 }

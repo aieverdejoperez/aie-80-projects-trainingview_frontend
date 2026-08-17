@@ -4,10 +4,10 @@
 //
 // NOTA: "contract" aquí es el DOMINIO (acuerdo coach↔atleta), no los contratos Zod.
 
-import type { CoachingContract } from "../api/contracts/contracts.contract";
+import type { CoachingContract } from '../api/contracts/contracts.contract';
 
 export interface ContractsViewProps {
-	contracts: CoachingContract[];
-	loading: boolean;
-	error: boolean;
+  contracts: CoachingContract[];
+  loading: boolean;
+  error: boolean;
 }

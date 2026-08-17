@@ -1,11 +1,7 @@
-import {
-	DEFAULT_LOCALE,
-	type Locale,
-	SUPPORTED_LOCALES,
-} from "@/lib/i18n/locales";
-import { withLocale } from "@/lib/routes/gen";
-import { SITEMAP_ENTRIES } from "@/lib/routes/sitemap.gen";
-import type { MetadataRoute } from "next";
+import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/locales';
+import { withLocale } from '@/lib/routes/gen';
+import { SITEMAP_ENTRIES } from '@/lib/routes/sitemap.gen';
+import type { MetadataRoute } from 'next';
 
 // app/sitemap.ts (TV-562) — sitemap.xml nativo de Next 15.
 //
@@ -21,30 +17,28 @@ import type { MetadataRoute } from "next";
 // `next build`; importar el `env` validado (lib/env.ts) dispararía su superRefine de
 // producción en build-time (sin env prod completo) y rompería la colección. La base
 // del sitio tiene default seguro, así que el acceso directo aquí es la excepción correcta.
-const BASE = (
-	process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100"
-).replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100').replace(/\/$/, '');
 
 function absUrl(path: string, locale: Locale): string {
-	return `${BASE}${withLocale(path, locale)}`;
+  return `${BASE}${withLocale(path, locale)}`;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-	const lastModified = new Date();
+  const lastModified = new Date();
 
-	return SITEMAP_ENTRIES.map((entry) => {
-		const languages: Record<string, string> = {};
-		for (const locale of SUPPORTED_LOCALES) {
-			languages[locale] = absUrl(entry.path, locale);
-		}
-		languages["x-default"] = absUrl(entry.path, DEFAULT_LOCALE);
+  return SITEMAP_ENTRIES.map((entry) => {
+    const languages: Record<string, string> = {};
+    for (const locale of SUPPORTED_LOCALES) {
+      languages[locale] = absUrl(entry.path, locale);
+    }
+    languages['x-default'] = absUrl(entry.path, DEFAULT_LOCALE);
 
-		return {
-			url: absUrl(entry.path, DEFAULT_LOCALE),
-			lastModified,
-			changeFrequency: entry.changeFreq,
-			priority: entry.priority,
-			alternates: { languages },
-		};
-	});
+    return {
+      url: absUrl(entry.path, DEFAULT_LOCALE),
+      lastModified,
+      changeFrequency: entry.changeFreq,
+      priority: entry.priority,
+      alternates: { languages },
+    };
+  });
 }

@@ -202,3 +202,16 @@ Playwright con `py -3` (no `python`). Haz los fetch **dentro de la página**
 engañosos. Scripts de referencia en `.qa/` (raíz del workspace).
 
 Al probar un endpoint sin sesión: **401 = existe** · **404 = no desplegado** · **500 = roto**.
+
+---
+
+## 7. Telemetría y Log Sink (Errores de Frontend)
+
+Si un usuario reporta que "un botón no hace nada" pero no ves errores en el backend `.NET`, es probable que el frontend esté fallando en silencio o abortando la petición antes de enviarla. 
+Para depurar estos errores invisibles en producción/beta, usamos un **Log Sink** nativo que vuelca los errores del navegador directamente en los logs de Railway del servicio frontend.
+
+Para activarlo:
+1. Añade la variable `ENABLE_FRONTEND_TELEMETRY=true` al servicio `beta` (frontend) en Railway.
+2. Esto activará el endpoint `/api/telemetry` que captura excepciones del cliente (p.ej. fallos en `createActivityMutation`).
+3. Verás un bloque `============ FRONTEND TELEMETRY LOG ============` en los logs de Railway del frontend.
+4. Apágalo (`false` o bórralo) cuando termines para evitar spam en los logs.

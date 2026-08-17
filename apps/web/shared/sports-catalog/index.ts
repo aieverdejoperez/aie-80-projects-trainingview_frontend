@@ -15,49 +15,49 @@
 // para que el código de producto no arrastre msw en su grafo de imports.
 
 export {
-	SportSchema,
-	SportsResponseSchema,
-	getSports,
-} from "./sports.contract";
-export type { Sport, SportsResponse } from "./sports.contract";
+  SportSchema,
+  SportsResponseSchema,
+  getSports,
+} from './sports.contract';
+export type { Sport, SportsResponse } from './sports.contract';
 
 export {
-	SportDisciplineSchema,
-	SportsDisciplinesResponseSchema,
-	getSportsDisciplines,
-} from "./sports-disciplines.contract";
+  SportDisciplineSchema,
+  SportsDisciplinesResponseSchema,
+  getSportsDisciplines,
+} from './sports-disciplines.contract';
 export type {
-	SportDiscipline,
-	SportsDisciplinesResponse,
-} from "./sports-disciplines.contract";
+  SportDiscipline,
+  SportsDisciplinesResponse,
+} from './sports-disciplines.contract';
 
 export {
-	SPORTS_CATALOG_QUERY_KEY,
-	useSportDisciplinesQuery,
-	useSportsQuery,
-	useCatalogExercisesQuery,
-} from "./use-sports-catalog";
+  SPORTS_CATALOG_QUERY_KEY,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+  useCatalogExercisesQuery,
+} from './use-sports-catalog';
 
 // Presentación (icono estático del FE + color servido por el catálogo). Vive aquí y
 // no en cada pantalla para que la regla "deporte desconocido → neutro" sea una sola,
 // y no seis mapas escritos a mano que caen cada uno a un deporte distinto.
 export {
-	DEFAULT_SPORT_COLORS,
-	NEUTRAL_SPORT_COLOR,
-	defaultSportColor,
-	isNeutralSportColor,
-	normalizeSportCode,
-	sportColor,
-	sportColorFromHex,
-	sportGlyphForCode,
-} from "./sport-presentation";
+  DEFAULT_SPORT_COLORS,
+  NEUTRAL_SPORT_COLOR,
+  defaultSportColor,
+  isNeutralSportColor,
+  normalizeSportCode,
+  sportColor,
+  sportColorFromHex,
+  sportGlyphForCode,
+} from './sport-presentation';
 
 // Secciones del selector de deporte (Resistencia · Agua · Fuerza y fitness · …). El
 // catálogo no trae categoría, así que la pone el frontend — pero SIN decidir qué
 // deportes existen: lo que no reconoce cae en "Otros deportes" y se sigue viendo.
 export {
-	FALLBACK_GROUP_ID,
-	SPORT_GROUPS,
-	sportGroupIdForCode,
-} from "./sport-groups";
-export type { SportGroupDefinition } from "./sport-groups";
+  FALLBACK_GROUP_ID,
+  SPORT_GROUPS,
+  sportGroupIdForCode,
+} from './sport-groups';
+export type { SportGroupDefinition } from './sport-groups';

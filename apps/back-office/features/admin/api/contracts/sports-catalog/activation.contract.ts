@@ -1,19 +1,17 @@
-import { readBackofficeJson } from "@/lib/admin/api-error";
-import { apiClient } from "@shared/api";
-import { z } from "zod";
-import { GROUP } from "./shared";
+import { readBackofficeJson } from '@/lib/admin/api-error';
+import { apiClient } from '@shared/api';
+import { z } from 'zod';
+import { GROUP } from './shared';
 
 // ── Baja y reactivación de entradas de catálogo ─────────────────────────────
 // Un único cuerpo `{ isActive }` para las dos entidades: `false` da de baja,
 // `true` reactiva. La operación es idempotente y reversible.
 export const SetCatalogEntryActiveRequestSchema = z
-	.object({
-		isActive: z.boolean(),
-	})
-	.strict();
-export type SetCatalogEntryActiveRequest = z.infer<
-	typeof SetCatalogEntryActiveRequestSchema
->;
+  .object({
+    isActive: z.boolean(),
+  })
+  .strict();
+export type SetCatalogEntryActiveRequest = z.infer<typeof SetCatalogEntryActiveRequestSchema>;
 
 /**
  * No devolvemos la entidad actualizada a propósito: el endpoint todavía se está
@@ -22,44 +20,33 @@ export type SetCatalogEntryActiveRequest = z.infer<
  * (`reload()`), igual que hace `deleteMetric`.
  */
 async function setCatalogEntryActive(
-	path: string,
-	isActive: boolean,
-	fallbackMessage: string,
-	forbiddenMessage: string,
+  path: string,
+  isActive: boolean,
+  fallbackMessage: string,
+  forbiddenMessage: string,
 ): Promise<void> {
-	const body = SetCatalogEntryActiveRequestSchema.parse({ isActive });
-	const response = await apiClient.put(path, {
-		json: body,
-		throwHttpErrors: false,
-	});
-	await readBackofficeJson<unknown>(
-		response,
-		fallbackMessage,
-		forbiddenMessage,
-	);
+  const body = SetCatalogEntryActiveRequestSchema.parse({ isActive });
+  const response = await apiClient.put(path, {
+    json: body,
+    throwHttpErrors: false,
+  });
+  await readBackofficeJson<unknown>(response, fallbackMessage, forbiddenMessage);
 }
 
 export function setSportActive(id: string, isActive: boolean): Promise<void> {
-	return setCatalogEntryActive(
-		`${GROUP}/sports/${id}/active`,
-		isActive,
-		isActive
-			? "No se pudo reactivar el deporte."
-			: "No se pudo dar de baja el deporte.",
-		"No tienes permisos para cambiar el estado de los deportes.",
-	);
+  return setCatalogEntryActive(
+    `${GROUP}/sports/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar el deporte.' : 'No se pudo dar de baja el deporte.',
+    'No tienes permisos para cambiar el estado de los deportes.',
+  );
 }
 
-export function setDisciplineActive(
-	id: string,
-	isActive: boolean,
-): Promise<void> {
-	return setCatalogEntryActive(
-		`${GROUP}/disciplines/${id}/active`,
-		isActive,
-		isActive
-			? "No se pudo reactivar la disciplina."
-			: "No se pudo dar de baja la disciplina.",
-		"No tienes permisos para cambiar el estado de las disciplinas.",
-	);
+export function setDisciplineActive(id: string, isActive: boolean): Promise<void> {
+  return setCatalogEntryActive(
+    `${GROUP}/disciplines/${id}/active`,
+    isActive,
+    isActive ? 'No se pudo reactivar la disciplina.' : 'No se pudo dar de baja la disciplina.',
+    'No tienes permisos para cambiar el estado de las disciplinas.',
+  );
 }
