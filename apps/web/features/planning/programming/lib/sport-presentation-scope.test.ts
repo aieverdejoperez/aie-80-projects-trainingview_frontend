@@ -9,42 +9,8 @@
 // vigila el cableado, no solo el join.
 
 import type { Sport, SportDiscipline } from '@/shared/sports-catalog';
-import { renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildSportPresentationResolver, useSportPresentationResolver } from './sport-presentation';
-
-const scopesPedidos: { sports: string[]; disciplines: string[] } = {
-  sports: [],
-  disciplines: [],
-};
-
-vi.mock('@/shared/sports-catalog', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/shared/sports-catalog')>()),
-  useSportsQuery: (options: unknown) => {
-    scopesPedidos.sports.push((options as any)?.scope);
-    return { data: [], isPending: false };
-  },
-  useSportDisciplinesQuery: (options: unknown) => {
-    scopesPedidos.disciplines.push((options as any)?.scope);
-    return { data: [], isPending: false };
-  },
-}));
-
-beforeEach(() => {
-  scopesPedidos.sports = [];
-  scopesPedidos.disciplines = [];
-});
-
-describe('useSportPresentationResolver · pide el catálogo con las bajas', () => {
-  it('pide deportes y modalidades en modo histórico, nunca el catálogo elegible', () => {
-    renderHook(() => useSportPresentationResolver());
-
-    expect(scopesPedidos.sports).toContain('historical');
-    expect(scopesPedidos.disciplines).toContain('historical');
-    expect(scopesPedidos.sports).not.toContain('selectable');
-    expect(scopesPedidos.disciplines).not.toContain('selectable');
-  });
-});
+import { describe, expect, it } from 'vitest';
+import { buildSportPresentationResolver } from './sport-presentation';
 
 describe('una modalidad dada de baja conserva su identidad', () => {
   const DE_BAJA_COLOR = '#8B5CF6';

@@ -164,7 +164,7 @@ function toProgrammingEvent(
     sessionResultId: null,
     sourceModule: 'TrainingSession',
     eventType: 'ActivityScheduled',
-    scheduled: session.status !== 'planned',
+    scheduled: session.status !== 'draft',
     startAtUtc,
     endAtUtc,
     date: session.date,
