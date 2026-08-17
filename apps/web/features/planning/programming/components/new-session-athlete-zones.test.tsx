@@ -135,19 +135,21 @@ describe('NewSessionModal athlete intensity zones', () => {
         open
         initialDate="2026-07-30"
         onClose={vi.fn()}
-        initialActivity={{
-          eventId: 'event-1',
-          type: 'running',
-          label: 'Carrera',
-          sourceModule: 'TrainingSession',
-          startAtUtc: '2026-07-30T10:00:00Z',
-          durationMin: 60,
-          disciplineId: DISCIPLINE_ID,
-          zone: null,
-          status: 'planned'
-        // biome-ignore lint/suspicious/noExplicitAny: test double
-        } as any}
-      />
+        initialActivity={
+          {
+            eventId: 'event-1',
+            type: 'running',
+            label: 'Carrera',
+            sourceModule: 'TrainingSession',
+            startAtUtc: '2026-07-30T10:00:00Z',
+            durationMin: 60,
+            disciplineId: DISCIPLINE_ID,
+            zone: null,
+            status: 'planned',
+            // biome-ignore lint/suspicious/noExplicitAny: test double
+          } as any
+        }
+      />,
     );
     fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
       target: { value: 'Rodaje personalizado' },

@@ -44,9 +44,6 @@ import { getApiBaseUrl } from '@/lib/api/base-url';
 import { http, HttpResponse } from 'msw';
 
 import sportZonesFx from './fixtures/sport-zones.json';
-// Nombre y color de estreno de una zona nueva. En un fixture, no aquí: son DATO de
-// dominio y el guard B7 prohíbe —con razón— hexadecimales sueltos en TS.
-import zoneDefaultsFx from './fixtures/zone-defaults.json';
 
 const API = getApiBaseUrl();
 
@@ -121,7 +118,7 @@ export const userProfileHandlers = [
     if (!zonesState[sportProfileId]) {
       return HttpResponse.json(
         { errorCode: 'sport_profile_not_found', errorMessage: 'El deporte no existe.' },
-        { status: 400 }
+        { status: 400 },
       );
     }
     return HttpResponse.json(zonesState[sportProfileId]);
@@ -133,21 +130,24 @@ export const userProfileHandlers = [
     if (!zonesState[sportProfileId]) {
       return HttpResponse.json(
         { errorCode: 'sport_profile_not_found', errorMessage: 'El deporte no existe.' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const body = await request.json().catch(() => ({}));
     // biome-ignore lint/suspicious/noExplicitAny: type erasure for legacy api fallback
     const rows = (body as any).rows || (body as any).zones;
-    
+
     if (!Array.isArray(rows)) {
       return HttpResponse.json(
-        { errorCode: 'validation_failed', errorMessage: 'El payload debe contener un array de zonas.' },
-        { status: 400 }
+        {
+          errorCode: 'validation_failed',
+          errorMessage: 'El payload debe contener un array de zonas.',
+        },
+        { status: 400 },
       );
     }
-    
+
     zonesState[sportProfileId] = rows;
     return HttpResponse.json(zonesState[sportProfileId]);
   }),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
-import { buildSportPresentationResolver } from '../lib/sport-presentation';
 import { toChip } from '../lib/programming-derive';
+import { buildSportPresentationResolver } from '../lib/sport-presentation';
 
 /**
  * Catálogo vacío pero YA cargado: toda modalidad resuelve a neutro. Es el resolver

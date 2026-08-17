@@ -87,7 +87,9 @@ describe('contrato activities · create (POST activities, R12 alta-actividad)', 
 
   // ─── Test 2 · strict ───────────────────────────────────────────────────────
   it('rechaza una clave inesperada en la cabecera (strict muerde)', () => {
-    expect(() => ProgrammingEventSchema.parse({ ...makeCreatedEventHeader(), __extra: 1 })).toThrow();
+    expect(() =>
+      ProgrammingEventSchema.parse({ ...makeCreatedEventHeader(), __extra: 1 }),
+    ).toThrow();
   });
 
   it('⭐ rechaza la ActivityView vieja (activityId+blockCount): ese DTO murió con ConfigureActivity', () => {

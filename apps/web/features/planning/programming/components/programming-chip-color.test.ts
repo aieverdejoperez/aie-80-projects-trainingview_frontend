@@ -31,7 +31,7 @@ function makeChip(overrides: Partial<ProgrammingDayChip> = {}): ProgrammingDayCh
 /** Todo el color que un estilo pinta, en una sola cadena inspeccionable. */
 function styleColors(chip: ProgrammingDayChip): string {
   const styles = getChipStyle(chip);
-  // Only stringify the specific dynamic style objects to avoid false positives 
+  // Only stringify the specific dynamic style objects to avoid false positives
   // with CSS variables in static classNames (e.g. text-[color:var(--color-text-strong)])
   return JSON.stringify({
     tileStyle: styles.tileStyle,

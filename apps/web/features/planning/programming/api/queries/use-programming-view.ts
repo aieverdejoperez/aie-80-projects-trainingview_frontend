@@ -17,7 +17,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { type ProgrammingViewRequest, getProgrammingView } from '../contracts/programming-view.contract';
+import {
+  type ProgrammingViewRequest,
+  getProgrammingView,
+} from '../contracts/programming-view.contract';
 
 export function useProgrammingViewQuery(params: ProgrammingViewRequest, enabled = true) {
   return useQuery({

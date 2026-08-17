@@ -46,18 +46,20 @@ function validate(body: Record<string, unknown>): Record<string, string[]> | nul
 // Se pasan a setupServer (no a server.use) para que resetHandlers los restaure.
 const server = setupServer(
   http.get(`${API}/users/me/profile`, () => HttpResponse.json(profileState)),
-  http.get(`${API}/users/me/profile-extras`, () => HttpResponse.json({
-    email_verified: false,
-    handle: 'valid_handle',
-    bio: '',
-    city: '',
-    country: null,
-    locale: 'es-ES',
-    oauth_provider: null,
-    is_minor: false,
-    two_factor_enabled: false,
-    created_at: new Date(0).toISOString(),
-  })),
+  http.get(`${API}/users/me/profile-extras`, () =>
+    HttpResponse.json({
+      email_verified: false,
+      handle: 'valid_handle',
+      bio: '',
+      city: '',
+      country: null,
+      locale: 'es-ES',
+      oauth_provider: null,
+      is_minor: false,
+      two_factor_enabled: false,
+      created_at: new Date(0).toISOString(),
+    }),
+  ),
   http.put(`${API}/users/me/profile`, async ({ request }) => {
     putCount += 1;
     const body = (await request.json()) as Record<string, unknown>;

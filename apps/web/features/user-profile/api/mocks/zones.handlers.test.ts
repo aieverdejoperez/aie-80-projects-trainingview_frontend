@@ -1,4 +1,3 @@
-import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type * as ZonesContract from '../contracts/zones.contract';
@@ -28,22 +27,25 @@ describe('zonas de intensidad (JSONB mock)', () => {
 
   it('PUT /zones reemplaza las zonas del deporte', async () => {
     const initial = await contract.getSportZones(SPORT_PROFILE_ID);
-    const newZones = [...initial, {
-      ...initial[0],
-      zoneId: crypto.randomUUID(),
-      sequenceOrder: 99,
-      zoneNumber: 99,
-      label: 'Z99',
-    }];
-    
+    const newZones = [
+      ...initial,
+      {
+        ...initial[0],
+        zoneId: crypto.randomUUID(),
+        sequenceOrder: 99,
+        zoneNumber: 99,
+        label: 'Z99',
+      },
+    ];
+
     const result = await contract.replaceSportZones({
       sportProfileId: SPORT_PROFILE_ID,
-      body: { zones: newZones }
+      body: { zones: newZones },
     });
-    
+
     expect(result.length).toBe(newZones.length);
-    expect(result.find(z => z.label === 'Z99')).toBeDefined();
-    
+    expect(result.find((z) => z.label === 'Z99')).toBeDefined();
+
     // Check that GET returns the new state
     const after = await contract.getSportZones(SPORT_PROFILE_ID);
     expect(after.length).toBe(newZones.length);

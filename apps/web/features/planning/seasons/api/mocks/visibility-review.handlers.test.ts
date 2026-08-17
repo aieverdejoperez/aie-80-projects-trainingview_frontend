@@ -33,18 +33,15 @@ describe('visibility review MSW handlers', () => {
   });
 
   it('keeps overrides when confirmed with reset_descendants false', async () => {
-    const response = await fetch(
-      'http://localhost/api/v1/season/sample-1/visibility/reset',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          is_public: true,
-          review_token: 'visibility-review:sample-1:public',
-          reset_descendants: false,
-        }),
-      },
-    );
+    const response = await fetch('http://localhost/api/v1/season/sample-1/visibility/reset', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        is_public: true,
+        review_token: 'visibility-review:sample-1:public',
+        reset_descendants: false,
+      }),
+    });
 
     expect(response.status).toBe(200);
     const review = await fetch(

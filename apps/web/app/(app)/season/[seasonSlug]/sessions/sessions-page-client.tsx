@@ -64,6 +64,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
   // Mapeamos las actividades al formato de sesión (ResolvedSessionSummary) para que el WeeklyPlannerContainer pueda pintarlas.
   const sessions = useMemo<ResolvedSessionSummary[]>(() => {
     if (!activities) return [];
+    // biome-ignore lint/suspicious/noExplicitAny: <explanation>
     return activities.map((a: any) => {
       // Calculamos la hora y fecha local a partir de startAtUtc
       let time = '00:00';
@@ -79,6 +80,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
         seasonId: a.seasonId ?? seasonId,
         // biome-ignore lint/suspicious/noExplicitAny: <explanation>
         status: (a.status as any) ?? 'draft',
+        // biome-ignore lint/suspicious/noExplicitAny: <explanation>
         isPlayable: toChipStatus(a as any) === 'planned' && a.sourceModule === 'TrainingSession',
         blockCount: 0,
         durationMin: a.durationMin ?? undefined,

@@ -191,7 +191,7 @@ describe('SeasonsCreatorView — estados de error del detalle de plan', () => {
 
     expect(testState.push).toHaveBeenCalledWith(
       withSeasonSlug(ROUTES.app.season.bySeason.plan('es'), SEASON_SLUG),
-      undefined
+      undefined,
     );
   });
 
