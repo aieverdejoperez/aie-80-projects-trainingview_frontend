@@ -25,7 +25,8 @@ export function DayCell({
   onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
-  onSelectActivity?: (activityId: string) => void;
+  onSelectActivity?: (activityId: string | null) => void;
+  selectedActivityId?: string | null;
 }) {
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
@@ -41,7 +42,10 @@ export function DayCell({
       selected={isSelected}
       muted={isMuted}
       dropActive={isDragOver}
-      onClick={() => onSelectDay(cell.dateISO)}
+      onClick={() => {
+        onSelectDay(cell.dateISO);
+        onSelectActivity?.(null);
+      }}
       onDragOver={(e) => {
         e.preventDefault();
         if (e.dataTransfer.types.includes('application/json')) {
@@ -84,6 +88,7 @@ export function DayCell({
           onClick={(e) => {
             e.stopPropagation();
             onSelectDay(cell.dateISO);
+            onSelectActivity?.(null);
           }}
           className={cn(
             'flex size-7 items-center justify-center text-sm font-extrabold transition-all focus:outline-none',
@@ -102,6 +107,7 @@ export function DayCell({
           onClick={(e) => {
             e.stopPropagation();
             onCreate(cell.dateISO);
+            onSelectActivity?.(null);
           }}
           className="mt-auto flex h-[29px] w-full items-center justify-center rounded-[7.5px] border-[1.5px] border-dashed border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-surface-inverse)] hover:text-[color:var(--color-surface-inverse)] focus:outline-none transition-all duration-150"
         >
@@ -126,6 +132,10 @@ export function DayCell({
           key={chip.eventId}
           chip={chip}
           isSelected={isSelected}
+          isActivitySelected={
+            selectedActivityId != null &&
+            (selectedActivityId === chip.activityId || selectedActivityId === chip.eventId)
+          }
           dayDetail={dayDetail}
           onClick={(e) => {
             e.stopPropagation();
@@ -143,6 +153,7 @@ export function DayCell({
           onClick={(e) => {
             e.stopPropagation();
             onSelectDay(cell.dateISO);
+            onSelectActivity?.(null);
           }}
           className="flex items-center justify-between gap-1.5 w-full rounded-full py-1 pl-1 pr-0.5 text-xs font-bold text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition-colors group/overflow mt-0.5"
           title={`Ver las ${cell.chips.length + cell.overflowCount} sesiones del día`}

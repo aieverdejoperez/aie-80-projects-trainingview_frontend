@@ -185,6 +185,7 @@ export interface ProgrammingDayHeaderVM {
 /** Una fila de la lista SESIONES del sidebar. */
 export interface ProgrammingDaySessionVM {
   sessionId: string;
+  activityId: string;
   /**
    * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
    * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
@@ -309,6 +310,9 @@ export interface ProgrammingViewProps {
   onChangeActivityVisibility?: (value: boolean | null) => void;
   onCloseDayDetail?: () => void;
   openedSessionId?: string | null;
+  openedSessionPlan?: import(
+    '../api/contracts/programming-view.contract',
+  ).ProgrammingEvent['sessionPlan'];
   onCloseSession?: () => void;
   sikuSlot?: React.ReactNode;
   librarySlot?: React.ReactNode;

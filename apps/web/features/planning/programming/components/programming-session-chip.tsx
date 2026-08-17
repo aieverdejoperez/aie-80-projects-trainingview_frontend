@@ -14,6 +14,7 @@ export function SessionChip({
   onClick: (e: React.MouseEvent<HTMLElement>) => void;
   onOpenSession?: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
+  isActivitySelected?: boolean;
 }) {
   return (
     <SessionCard
@@ -38,7 +39,11 @@ export function SessionChip({
         e.dataTransfer.setData('text/plain', chip.eventId);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="cursor-grab active:cursor-grabbing"
+      className={cn(
+        'cursor-grab active:cursor-grabbing hover:bg-[color:var(--color-surface-muted)]/70',
+        isActivitySelected &&
+          '!border-black !ring-1 !ring-black bg-[color:var(--color-surface-muted)]/70',
+      )}
     />
   );
 }

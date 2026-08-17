@@ -332,6 +332,7 @@ export function buildDayDetail(
       const presentation = sportOf(event);
       return {
         sessionId: event.sessionId ?? event.eventId,
+        activityId: event.eventId,
         sport: presentation.sport,
         sportColor: presentation.sportColor,
         title: event.title ?? 'Sesión sin título',

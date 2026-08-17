@@ -53,6 +53,7 @@ const ProgrammingSessionPlanZoneSchema = z
     distanceKm: z.number().nullable(),
   })
   .strict();
+export type ProgrammingSessionPlanZone = z.infer<typeof ProgrammingSessionPlanZoneSchema>;
 
 export const ProgrammingSessionPlanSnapshotSchema = z
   .object({
@@ -67,6 +68,7 @@ export const ProgrammingSessionPlanSnapshotSchema = z
     zones: z.array(ProgrammingSessionPlanZoneSchema).nullable(),
   })
   .strict();
+export type ProgrammingSessionPlanSnapshot = z.infer<typeof ProgrammingSessionPlanSnapshotSchema>;
 
 export const ProgrammingEventSchema = z
   .object({

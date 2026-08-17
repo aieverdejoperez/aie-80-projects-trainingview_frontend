@@ -501,6 +501,13 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
     return matchingEvent?.title ?? undefined;
   }, [effectiveOpenedSessionId, deduplicatedEvents]);
+
+  const openedSessionPlan = useMemo(() => {
+    if (!effectiveOpenedSessionId) return null;
+    const matchingEvent = deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    return matchingEvent?.sessionPlan ?? null;
+  }, [effectiveOpenedSessionId, deduplicatedEvents]);
+
   const activeCalendarSports = useMemo(() => {
     const sports = new Set<string>();
     for (const ev of filteredEvents) {
@@ -545,9 +552,9 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
           body: JSON.stringify({
             context: 'ProgrammingContainer: session not found',
             error: 'La sesión no se encontró en la caché de React Query (librarySessionsQuery)',
-            payload: { templateId, dateISO }
+            payload: { templateId, dateISO },
           }),
-          keepalive: true
+          keepalive: true,
         }).catch(() => {});
         return;
       }
@@ -555,13 +562,18 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       const disciplines = disciplinesQuery.data ?? [];
       const rawSport = session.activities?.[0]?.sport;
       // Match by code, or id. Fallback to first if available.
-      const match = disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
-      
+      const match =
+        disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
+
       const sportDisciplineId = match?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to swimming if empty
       const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
 
-      console.log('ProgrammingContainer: dispatching create activity for template', { templateId, dateISO, sportDisciplineId });
-      
+      console.log('ProgrammingContainer: dispatching create activity for template', {
+        templateId,
+        dateISO,
+        sportDisciplineId,
+      });
+
       createActivityMutation.mutate(
         {
           startAtUtc: `${dateISO}T09:00:00Z`,
@@ -585,12 +597,12 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
               body: JSON.stringify({
                 context: 'ProgrammingContainer: createActivity',
                 error: err instanceof Error ? { message: err.message, stack: err.stack } : err,
-                payload: { templateId, dateISO, sportDisciplineId }
+                payload: { templateId, dateISO, sportDisciplineId },
               }),
-              keepalive: true
+              keepalive: true,
             }).catch(() => {});
-          }
-        }
+          },
+        },
       );
     },
     onMoveEvent,
@@ -604,6 +616,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     onChangeActivityVisibility,
     onCloseDayDetail,
     openedSessionId: effectiveOpenedSessionId,
+    openedSessionPlan,
     onCloseSession: () => setOpenedSessionId(null),
     sikuSlot: (
       <SikuChatPanel
@@ -653,6 +666,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         <SessionDetailModal
           open={!!openedSessionId}
           sessionId={effectiveOpenedSessionId}
+          sessionPlan={openedSessionPlan}
           onClose={() => setOpenedSessionId(null)}
         />
       )}

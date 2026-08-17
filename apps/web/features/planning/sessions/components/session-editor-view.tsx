@@ -82,8 +82,67 @@ function SessionCardPanel({ tab }: { tab: EditorTab }) {
   );
 }
 
+function SessionPlanSidebar({
+  plan,
+}: { plan: NonNullable<SessionEditorViewProps['sessionPlan']> }) {
+  return (
+    <section className="flex h-full flex-col gap-4 overflow-y-auto rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+          Planificación
+        </h3>
+        {plan.name && (
+          <p className="text-xs text-[color:var(--color-text-muted)] line-clamp-2">{plan.name}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between items-center rounded-md bg-[color:var(--color-surface-muted)] p-2 px-3 text-xs">
+          <span className="text-[color:var(--color-text-muted)]">Duración</span>
+          <span className="font-medium text-[color:var(--color-text-strong)]">
+            {plan.durationMinutes} min
+          </span>
+        </div>
+        {plan.distanceKm != null && plan.distanceKm > 0 && (
+          <div className="flex justify-between items-center rounded-md bg-[color:var(--color-surface-muted)] p-2 px-3 text-xs">
+            <span className="text-[color:var(--color-text-muted)]">Distancia</span>
+            <span className="font-medium text-[color:var(--color-text-strong)]">
+              {plan.distanceKm} km
+            </span>
+          </div>
+        )}
+      </div>
+
+      {plan.zones && plan.zones.length > 0 && (
+        <div className="mt-2 flex flex-col gap-2">
+          <h4 className="text-xs font-semibold text-[color:var(--color-text-strong)]">
+            Zonas asignadas
+          </h4>
+          <div className="flex flex-col gap-1">
+            {plan.zones.map((z, idx) => (
+              <div
+                key={idx}
+                className="flex justify-between items-center rounded-md border border-[color:var(--color-border-faint)] p-2 px-3 text-xs"
+              >
+                <span className="font-medium text-[color:var(--color-text-strong)]">{z.zone}</span>
+                <span className="text-[color:var(--color-text-muted)]">
+                  {z.minutes != null
+                    ? `${z.minutes}'`
+                    : z.distanceKm != null
+                      ? `${z.distanceKm}km`
+                      : '-'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function SessionEditorView(props: SessionEditorViewProps) {
-  const { activeTab, isChatOpen, isLibraryOpen, apiSync, apiErrorMessage } = props;
+  const { activeTab, isChatOpen, isLibraryOpen, apiSync, apiErrorMessage, sessionPlan } = props;
 
   return (
     <main
@@ -96,6 +155,11 @@ export function SessionEditorView(props: SessionEditorViewProps) {
       className="flex h-full min-h-0 flex-col gap-2"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:flex-row lg:overflow-hidden">
+        {sessionPlan && (
+          <div className="hidden shrink-0 flex-col overflow-hidden lg:flex lg:w-[240px]">
+            <SessionPlanSidebar plan={sessionPlan} />
+          </div>
+        )}
         <div className="flex min-h-[420px] min-w-0 flex-1 flex-col lg:min-h-0">
           <SessionCardPanel tab={'training'} />
         </div>
