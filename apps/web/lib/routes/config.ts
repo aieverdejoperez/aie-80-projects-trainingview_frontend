@@ -400,7 +400,7 @@ export const routesConfig = {
                 programming: {
                   path: 'programming',
                   kind: 'app-screen',
-                  slice: { feature: 'planning/calendar', screen: 'calendar' },
+                  slice: { feature: 'planning/programming', screen: 'programming' },
                   analytics: 'app.planning.calendar.view',
                   meta: { figmaFrame: 'PAGE-R011.C001-calendar' },
                   children: {
