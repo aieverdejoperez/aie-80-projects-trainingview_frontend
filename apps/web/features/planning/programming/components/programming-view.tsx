@@ -75,9 +75,9 @@ export function ProgrammingView(props: ProgrammingViewProps) {
       setTimeout(() => {
         const el = document.getElementById('session-inline-editor-container');
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-      }, 100);
+      }, 300);
     } else if (!isWeekView) {
       if (showResumen) {
         setSidebarTab('resumen');
@@ -349,34 +349,34 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               )}
               style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
-              <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
-                {(!isWeekView ? showResumen : true) && (
+              {!openedSessionId && (
+                <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
+                  {(!isWeekView ? showResumen : true) && (
+                    <button
+                      type="button"
+                      onClick={() => setSidebarTab('resumen')}
+                      className={cn(
+                        'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
+                        sidebarTab === 'resumen'
+                          ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                          : 'hover:text-[color:var(--color-text-strong)]',
+                      )}
+                    >
+                      Resumen
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setSidebarTab('resumen')}
+                    onClick={() => setSidebarTab('siku')}
                     className={cn(
                       'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
-                      sidebarTab === 'resumen'
+                      sidebarTab === 'siku'
                         ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
                         : 'hover:text-[color:var(--color-text-strong)]',
                     )}
                   >
-                    Resumen
+                    SIKU
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSidebarTab('siku')}
-                  className={cn(
-                    'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
-                    sidebarTab === 'siku'
-                      ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
-                      : 'hover:text-[color:var(--color-text-strong)]',
-                  )}
-                >
-                  SIKU
-                </button>
-                {!openedSessionId && (
                   <button
                     type="button"
                     onClick={() => setSidebarTab('biblioteca')}
@@ -389,8 +389,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   >
                     Biblioteca
                   </button>
-                )}
-              </div>
+                </div>
+              )}
 
               <div
                 className={cn(
