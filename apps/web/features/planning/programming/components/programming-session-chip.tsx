@@ -44,7 +44,7 @@ export function SessionChip({
       className={cn(
         'cursor-grab active:cursor-grabbing hover:bg-[color:var(--color-surface-muted)]/70',
         isActivitySelected &&
-          '!border-black !ring-1 !ring-black bg-[color:var(--color-surface-muted)]/70',
+          '!border !border-black !ring-1 !ring-black bg-[color:var(--color-surface-muted)]/70',
       )}
     />
   );
