@@ -82,7 +82,7 @@ export function ProgrammingLibraryTab({
     }
 
     let filtered = LIBRARY_SPORTS.filter((item) => activeSportCodes.has(item.sportId));
-    
+
     if (activeCalendarSports && activeCalendarSports.length > 0) {
       filtered = filtered.filter((item) => activeCalendarSports.includes(item.sportId));
     }

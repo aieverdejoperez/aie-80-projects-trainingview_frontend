@@ -4,8 +4,8 @@ export async function POST(request: Request) {
   // Option to disable frontend telemetry via environment variable.
   // If not explicitly set to 'true', we log it by default (fail-safe log collection)
   // Or we could disable it by default. The user asked "pon una opcion para activarla... desactivaria pero no daria error"
-  // Let's use process.env.ENABLE_FRONTEND_TELEMETRY === 'true' to enable it. 
-  // Wait, if it's disabled, they won't see the error. Let's make it ENABLE_FRONTEND_TELEMETRY === 'false' to disable it, 
+  // Let's use process.env.ENABLE_FRONTEND_TELEMETRY === 'true' to enable it.
+  // Wait, if it's disabled, they won't see the error. Let's make it ENABLE_FRONTEND_TELEMETRY === 'false' to disable it,
   // so it's on by default unless disabled. Wait, the user said: "una opcion para que en los logs del backoffice pueda activarla... desactivar y que la api se desactivaria"
   // So they want a feature flag. Let's make it so ENABLE_FRONTEND_TELEMETRY='true' enables it.
 
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    
+
     // Log the error to stdout/stderr. Railway automatically captures this.
     console.error('============ FRONTEND TELEMETRY LOG ============');
     console.error(JSON.stringify(body, null, 2));

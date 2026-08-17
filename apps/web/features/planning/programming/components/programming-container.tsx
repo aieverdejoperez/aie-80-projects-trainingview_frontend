@@ -40,8 +40,8 @@ import {
   toChipStatus,
 } from '../lib/programming-derive';
 import { useSportPresentationResolver } from '../lib/sport-presentation';
-import { ProgrammingCalendarView } from './programming-calendar-view';
 import { ProgrammingLibraryTab } from './programming-library-tab';
+import { ProgrammingView } from './programming-view';
 import type { ProgrammingDayDetailVM, ProgrammingViewTab } from './programming-view-props';
 import { SessionDetailModal } from './session-detail-modal';
 
@@ -650,7 +650,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [router, pathname, search]);
 
-  const renderedView = <ProgrammingCalendarView {...viewProps} />;
+  const renderedView = <ProgrammingView {...viewProps} />;
 
   return (
     <>

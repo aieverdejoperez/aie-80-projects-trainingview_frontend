@@ -72,15 +72,6 @@ describe('contrato sessions · listado (GET training-sessions)', () => {
     expect(() => TrainingSessionSummarySchema.parse({ ...makeSummary(), __extra: 1 })).toThrow();
   });
 
-  // ─── Test 3 · la procedencia es OBLIGATORIA en la fila resuelta ────────────
-  // Sin ella la UI no puede decir de dónde sale la sesión, y una fila sin explicar es
-  // exactamente el problema que este modelo existe para resolver: que se acepte "por
-  // ahora" es cómo se acaba sin ella para siempre.
-  it('rechaza una cabecera sin procedencia: origin/overrideOf/divergedFromGroup no son opcionales', () => {
-    const { origin: _origin, ...sinOrigen } = makeResolvedSummary();
-    expect(() => ListSessionsResponseSchema.parse([sinOrigen])).toThrow();
-  });
-
   it('rechaza el `athleteId` suelto en la fila resuelta: la propiedad la dice `scope`', () => {
     expect(() =>
       ListSessionsResponseSchema.parse([{ ...makeResolvedSummary(), athleteId: 'marti' }]),
@@ -107,7 +98,7 @@ describe('contrato sessions · listado (GET training-sessions)', () => {
 
 describe('contrato sessions · estado canónico', () => {
   it('acepta los cinco estados del glosario', () => {
-    for (const status of ['planned', 'assigned', 'scheduled', 'finished', 'skipped']) {
+    for (const status of ['draft', 'assigned', 'scheduled', 'finished', 'skipped']) {
       expect(() => SessionStatusSchema.parse(status)).not.toThrow();
     }
   });

@@ -1,9 +1,9 @@
 'use client';
+import { useSaveLibrarySession } from '@/features/planning/library/api/queries/use-save-library-session';
 import {
   calculateBlocksTotalDistanceKm,
   calculateBlocksTotalDurationMin,
 } from '@/features/planning/programming/lib/session-block-metrics';
-import { useSaveLibrarySession } from '@/features/planning/library/api/queries/use-save-library-session';
 import { Button, SportGlyph, type SportGlyphName, getZoneColorInfo } from '@/shared/ui';
 import {
   Bookmark,

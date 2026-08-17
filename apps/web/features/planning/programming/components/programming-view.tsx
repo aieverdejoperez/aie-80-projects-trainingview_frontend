@@ -15,7 +15,7 @@ import { ProgrammingHeader } from './programming-header';
 import type { ProgrammingViewProps } from './programming-view-props';
 import { WeekTimeGridBody } from './programming-week-grid';
 
-export function ProgrammingCalendarView(props: ProgrammingViewProps) {
+export function ProgrammingView(props: ProgrammingViewProps) {
   const {
     dateRangeLabel,
     activeTab,
@@ -538,7 +538,8 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                                 className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
                                 style={{
                                   backgroundColor:
-                                    selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
+                                    selectedSessionDetail.sportColor ||
+                                    'var(--color-surface-muted)',
                                 }}
                               >
                                 <SportGlyph

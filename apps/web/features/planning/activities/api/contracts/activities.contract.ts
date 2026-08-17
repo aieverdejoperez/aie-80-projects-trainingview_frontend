@@ -110,7 +110,9 @@ export function createActivityErrorMessage(error: unknown): string {
  * POST activities → 201 con la MISMA ProgrammingEventHeader que GET
  * /activities/calendar (reutiliza ProgrammingEventSchema: cero DTO nuevo).
  */
-export async function createActivityRequest(body: CreateActivityRequest): Promise<ProgrammingEvent> {
+export async function createActivityRequest(
+  body: CreateActivityRequest,
+): Promise<ProgrammingEvent> {
   try {
     const response = await apiClient
       .post('activities', { json: CreateActivityRequestSchema.parse(body) })

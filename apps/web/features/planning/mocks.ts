@@ -1,11 +1,11 @@
 // Agregador de handlers MSW del feature planning (todas las pantallas).
 import { activitiesHandlers } from './activities/api/mocks/activities.handlers';
-import { activityVisibilityHandlers } from './programming/api/mocks/activity-visibility.handlers';
-import { programmingHandlers } from './programming/api/mocks/programming.handlers';
 import { trainingResourceHandlers } from './explorer/api/mocks/training-resource.handlers';
 import { libraryHandlers } from './library/api/mocks/library.handlers';
 import { myCoachesHandlers } from './my-coaches/api/mocks/my-coaches.handlers';
 import { myTeamHandlers } from './my-team/api/mocks/my-team.handlers';
+import { activityVisibilityHandlers } from './programming/api/mocks/activity-visibility.handlers';
+import { programmingHandlers } from './programming/api/mocks/programming.handlers';
 import { planDetailHandlers } from './seasons/api/mocks/plan-detail.handlers';
 import { planVersionsHandlers } from './seasons/api/mocks/plan-versions.handlers';
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';

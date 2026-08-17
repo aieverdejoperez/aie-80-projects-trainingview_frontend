@@ -403,7 +403,7 @@ export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionD
     title: 'Sesión SIKU · Natación · Bloques Z3',
     blocks: [...INITIAL_BLOCKS],
     chat: [...INITIAL_CHAT],
-    status: 'planned',
+    status: 'draft',
     dirty: false,
   };
 }

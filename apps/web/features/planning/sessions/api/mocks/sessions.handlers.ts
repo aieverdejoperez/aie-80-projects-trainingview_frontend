@@ -36,7 +36,7 @@ import {
 const API = getApiBaseUrl();
 
 const STATUSES: readonly SessionStatus[] = [
-  'planned',
+  'draft',
   'assigned',
   'scheduled',
   'finished',
@@ -44,7 +44,7 @@ const STATUSES: readonly SessionStatus[] = [
 ];
 
 /** Transiciones que el PATCH admite; el resto es 409 invalid_status_transition. */
-const PATCHABLE_STATUSES: readonly string[] = ['planned', 'scheduled', 'skipped'];
+const PATCHABLE_STATUSES: readonly string[] = ['draft', 'scheduled', 'skipped'];
 
 /**
  * Lectura puntual para otros mirrors (alta de actividad R12: el snapshot de título
@@ -187,7 +187,7 @@ export const sessionsHandlers = [
       title: body?.title as string | undefined,
       blocks: (body?.blocks as StoredSession['blocks']) ?? [],
       chat: [],
-      status: 'planned',
+      status: 'draft',
       overrideOf: null,
       overrideBaseVersion: null,
       version: 1,

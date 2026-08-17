@@ -8,7 +8,7 @@
       "clientName": "Bruno Lacasa",
       "amountCents": 9000,
       "currency": "EUR",
-      "status": "draft",
+      "status": "planned",
       "issuedAtUtc": "2026-08-06T00:00:00+00:00",
       "dueAtUtc": "2026-08-20T00:00:00+00:00"
     },

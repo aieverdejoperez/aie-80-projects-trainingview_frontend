@@ -43,7 +43,7 @@ function toContractBlock(block: SessionBlock): ContractSessionBlock {
 // AppApi) y `completed` (lo provoca el enlace con la actividad ejecutada) responden
 // 409 invalid_status_transition: si el draft está en uno de ellos no se envía
 // `status` y el backend conserva el que ya tenga.
-const PATCH_STATUSES = new Set<SessionDraft['status']>(['planned', 'scheduled', 'skipped']);
+const PATCH_STATUSES = new Set<SessionDraft['status']>(['draft', 'scheduled', 'skipped']);
 
 export function toUpdateSessionRequest(draft: SessionDraft): UpdateSessionRequest {
   return {

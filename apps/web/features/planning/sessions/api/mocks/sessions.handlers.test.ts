@@ -49,7 +49,7 @@ describe('POST training-sessions', () => {
     expect(response.status).toBe(201);
     const created = await response.json();
     expect(created.id).toBeTruthy();
-    expect(created.status).toBe('planned');
+    expect(created.status).toBe('draft');
     expect(created.blocks).toEqual([]);
     expect(created.chat).toEqual([]);
     expect(created.dirty).toBe(false);
@@ -116,8 +116,8 @@ describe('PATCH training-sessions/{id} · máquina de estados', () => {
     expect(confirmed.status).toBe(200);
     expect((await confirmed.json()).status).toBe('scheduled');
 
-    const back = await patch('sess-swim-001', { status: 'planned' });
-    expect((await back.json()).status).toBe('planned');
+    const back = await patch('sess-swim-001', { status: 'draft' });
+    expect((await back.json()).status).toBe('draft');
   });
 
   it('devuelve el recurso ENTERO, no un delta', async () => {

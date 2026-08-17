@@ -310,6 +310,7 @@ export interface ProgrammingViewProps {
   onChangeActivityVisibility?: (value: boolean | null) => void;
   onCloseDayDetail?: () => void;
   openedSessionId?: string | null;
+  // biome-ignore format: TypeScript import() type does not support trailing comma
   openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
   onCloseSession?: () => void;
   sikuSlot?: React.ReactNode;

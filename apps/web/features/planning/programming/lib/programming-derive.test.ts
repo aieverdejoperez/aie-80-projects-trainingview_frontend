@@ -143,7 +143,7 @@ describe('toChipStatus', () => {
   it('mapea los estados conocidos del backend', () => {
     expect(toChipStatus(makeEvent({ status: 'Completed' }))).toBe('finished');
     expect(toChipStatus(makeEvent({ status: 'skipped' }))).toBe('skipped');
-    expect(toChipStatus(makeEvent({ status: 'Draft' }))).toBe('planned');
+    expect(toChipStatus(makeEvent({ status: 'Draft' }))).toBe('draft');
   });
 
   it('degrada a planned ante un estado desconocido (no puede tumbar la rejilla)', () => {
@@ -151,7 +151,7 @@ describe('toChipStatus', () => {
   });
 
   it('un evento sin programar se pinta como borrador', () => {
-    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('planned');
+    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('draft');
   });
 });
 
