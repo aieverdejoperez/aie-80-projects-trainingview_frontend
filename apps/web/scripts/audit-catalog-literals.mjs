@@ -57,7 +57,7 @@ const EXCEPCIONES_HEREDADAS = [
   // separar Programación de Calendario): excepción retirada el 2026-08-11.
   // `session-detail-contract.ts` ya NO replica el catálogo: excepción retirada el
   // 2026-08-04. La lista solo puede encoger.
-  'components/planning/calendar/new-session-modal.tsx',
+  'components/planning/programming/new-session-modal.tsx',
   // `EventSportSchema`: enum zod de los 5 deportes admitidos en eventos de social training.
   'features/social-training/events/api/contracts/events.contract.ts',
   // `GroupSportSchema`: enum zod de los 5 deportes válidos para un grupo de entrenamiento.
@@ -91,9 +91,9 @@ const EXCEPCIONES_HEREDADAS = [
   // `SPORTS`: tiles de la franja de deportes de la landing, en el orden del Figma.
   'components/landing/sports-strip.tsx',
   // `SPORT_STACK_ORDER`: orden de apilado de deportes en las barras del panel de métricas.
-  'components/planning/calendar/metrics-panel.tsx',
+  'components/planning/programming/metrics-panel.tsx',
   // `SORT_ORDER`: orden de las sesiones por tipo de actividad dentro de cada día.
-  'components/planning/calendar/views.tsx',
+  'components/planning/programming/views.tsx',
 ];
 
 // ─────────────── VOCABULARIO DEL CATÁLOGO ───────────────
