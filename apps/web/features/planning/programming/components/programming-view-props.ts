@@ -306,13 +306,11 @@ export interface ProgrammingViewProps {
   activityVisibilityLoading?: boolean;
   activityVisibilityChanging?: boolean;
   activityVisibilityError?: boolean;
-  onSelectActivity?: (activityId: string) => void;
+  onSelectActivity?: (activityId: string | null) => void;
   onChangeActivityVisibility?: (value: boolean | null) => void;
   onCloseDayDetail?: () => void;
   openedSessionId?: string | null;
-  openedSessionPlan?: import(
-    '../api/contracts/programming-view.contract',
-  ).ProgrammingEvent['sessionPlan'];
+  openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
   onCloseSession?: () => void;
   sikuSlot?: React.ReactNode;
   librarySlot?: React.ReactNode;

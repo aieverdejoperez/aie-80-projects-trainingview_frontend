@@ -445,7 +445,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   const onToggleSportFilter = useCallback(() => {}, []);
 
   const onSelectActivity = useCallback(
-    (activityId: string) => {
+    (activityId: string | null) => {
       setSelectedActivityId(activityId);
       track('planning.calendar.select_activity', { activityId });
     },
@@ -666,7 +666,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         <SessionDetailModal
           open={!!openedSessionId}
           sessionId={effectiveOpenedSessionId}
-          sessionPlan={openedSessionPlan}
           onClose={() => setOpenedSessionId(null)}
         />
       )}

@@ -26,7 +26,7 @@ export function MonthGrid({
   onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
   onOpenSession: (sessionId: string) => void;
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
-  onSelectActivity?: (activityId: string) => void;
+  onSelectActivity?: (activityId: string | null) => void;
   renderInlineDetail?: () => ReactNode;
   selectedActivityId?: string | null;
 }) {

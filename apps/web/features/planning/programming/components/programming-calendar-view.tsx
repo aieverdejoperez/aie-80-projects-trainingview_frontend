@@ -558,6 +558,7 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
 
                           <div className="flex flex-col gap-2 pt-2">
                             <Button
+                              eventId="planning.calendar.open_session"
                               variant="primary"
                               size="md"
                               className="w-full flex items-center justify-center gap-2"
@@ -567,6 +568,7 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                             </Button>
 
                             <Button
+                              eventId="planning.calendar.select_activity"
                               variant="ghost"
                               size="md"
                               className="w-full text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]"

@@ -1,4 +1,5 @@
 'use client';
+import { cn } from '@/lib/utils/cn';
 import { SessionCard } from '@/shared/ui';
 import { programmingChipToSessionCard } from './programming-view-props';
 import type { ProgrammingDayChip, ProgrammingDayDetailVM } from './programming-view-props';
@@ -7,6 +8,7 @@ export function SessionChip({
   chip,
   onClick,
   onOpenSession,
+  isActivitySelected,
 }: {
   chip: ProgrammingDayChip;
   isSelected?: boolean;
