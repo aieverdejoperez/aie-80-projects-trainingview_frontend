@@ -638,13 +638,16 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   ))}
                 {sidebarTab === 'siku' &&
                   (isValidElement(sikuSlot)
-                    ? cloneElement(sikuSlot as React.ReactElement<unknown>, {
-                        contextElement: selectedSessionDetail ? (
-                          <div className="pointer-events-none mb-1">
-                            <SessionRow session={selectedSessionDetail} onOpen={() => {}} />
-                          </div>
-                        ) : undefined,
-                      })
+                    ? cloneElement(
+                        sikuSlot as React.ReactElement<{ contextElement?: React.ReactNode }>,
+                        {
+                          contextElement: selectedSessionDetail ? (
+                            <div className="pointer-events-none mb-1">
+                              <SessionRow session={selectedSessionDetail} onOpen={() => {}} />
+                            </div>
+                          ) : undefined,
+                        },
+                      )
                     : sikuSlot)}
                 {sidebarTab === 'biblioteca' && librarySlot}
               </div>

@@ -26,6 +26,8 @@ import { SessionTracksTab } from '@/components/sesiones/session-tracks-tab';
 import { SessionZoneBar } from '@/components/sesiones/session-zone-bar';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import type { EditorTab } from '@/lib/data/session-editor-types';
+import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
+import { useDict } from '@/lib/i18n/provider';
 import type { SessionApiSync, SessionEditorViewProps } from './session-editor-view-props';
 
 function RightPanelBody({ tab }: { tab: EditorTab }) {
@@ -85,6 +87,8 @@ function SessionCardPanel({ tab }: { tab: EditorTab }) {
 function SessionPlanSidebar({
   plan,
 }: { plan: NonNullable<SessionEditorViewProps['sessionPlan']> }) {
+  const t = useDict(PLANNING_DICTIONARIES).library;
+
   return (
     <section className="flex h-full flex-col gap-4 overflow-y-auto rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
       <div className="flex flex-col gap-1">
@@ -98,14 +102,14 @@ function SessionPlanSidebar({
 
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center rounded-md bg-[color:var(--color-surface-muted)] p-2 px-3 text-xs">
-          <span className="text-[color:var(--color-text-muted)]">Duración</span>
+          <span className="text-[color:var(--color-text-muted)]">{t.m_duration}</span>
           <span className="font-medium text-[color:var(--color-text-strong)]">
             {plan.durationMinutes} min
           </span>
         </div>
         {plan.distanceKm != null && plan.distanceKm > 0 && (
           <div className="flex justify-between items-center rounded-md bg-[color:var(--color-surface-muted)] p-2 px-3 text-xs">
-            <span className="text-[color:var(--color-text-muted)]">Distancia</span>
+            <span className="text-[color:var(--color-text-muted)]">{t.m_distance}</span>
             <span className="font-medium text-[color:var(--color-text-strong)]">
               {plan.distanceKm} km
             </span>
