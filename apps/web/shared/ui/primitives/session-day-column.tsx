@@ -19,9 +19,9 @@ import type { SessionCardDensity } from './session-card';
 /** Geometría por densidad. Misma pareja de densidades que `SessionCard`, y por lo mismo. */
 const BOX: Record<SessionCardDensity, string> = {
   comfortable:
-    'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3',
+    'flex flex-col gap-1.5 min-h-[100px] transition-colors duration-150 bg-[color:var(--color-surface)] border-[1.5px] rounded-[14px] p-3 select-none',
   compact:
-    'flex flex-col gap-1 min-h-[112px] transition-colors duration-150 bg-[color:var(--color-surface)] border-[1.5px] rounded-[12px] p-1.5',
+    'flex flex-col gap-1 min-h-[112px] transition-colors duration-150 bg-[color:var(--color-surface)] border-[1.5px] rounded-[12px] p-1.5 select-none',
 };
 
 const STACK: Record<SessionCardDensity, string> = {

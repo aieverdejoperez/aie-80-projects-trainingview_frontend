@@ -31,7 +31,7 @@ export function MonthGrid({
   selectedActivityId?: string | null;
 }) {
   return (
-    <div className="flex flex-col w-full gap-4 select-none">
+    <div className="flex flex-col w-full gap-4">
       {/* Cabecera de días (L M X J V S D) */}
       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
         <div /> {/* Hueco para la barra de macro/mesociclo */}
