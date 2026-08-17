@@ -43,9 +43,15 @@ export function SessionChip({
       }}
       className={cn(
         'cursor-grab active:cursor-grabbing hover:bg-[color:var(--color-surface-muted)]/70',
-        isActivitySelected &&
-          '!ring-2 !ring-inset !ring-black bg-[color:var(--color-surface-muted)]/70',
       )}
+      style={
+        isActivitySelected
+          ? {
+              boxShadow: 'inset 0 0 0 2.5px var(--color-text-strong, #000)',
+              backgroundColor: 'color-mix(in srgb, var(--color-surface-muted) 70%, transparent)',
+            }
+          : undefined
+      }
     />
   );
 }
