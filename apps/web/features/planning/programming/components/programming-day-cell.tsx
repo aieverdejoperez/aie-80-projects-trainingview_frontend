@@ -141,8 +141,7 @@ export function DayCell({
           onClick={(e) => {
             e.stopPropagation();
             onSelectDay(cell.dateISO);
-            if (chip.sourceModule === 'TrainingSession' && chip.eventType === 'ActivityScheduled')
-              onSelectActivity?.(chip.activityId ?? chip.eventId);
+            onSelectActivity?.(chip.activityId ?? chip.eventId);
           }}
           onOpenSession={onOpenSession}
           onSelectActivity={onSelectActivity}
