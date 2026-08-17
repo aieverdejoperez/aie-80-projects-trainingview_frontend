@@ -4,7 +4,7 @@ import { SessionEditorContainer } from '@/features/planning/sessions';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
-import { AutoSkeleton, Button, Card, Icon, Text, tabPanelProps } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, Icon, SportGlyph, Text, tabPanelProps } from '@/shared/ui';
 import { Minus, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityVisibilityControl } from './activity-visibility-control';
@@ -44,6 +44,7 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
     onChangeActivityVisibility,
     onSelectActivity,
     openedSessionId,
+    openedSessionPlan,
     onCloseSession,
     sikuSlot,
     librarySlot,
@@ -58,6 +59,13 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
   );
 
   const showResumen = (!!dayDetail || dayLoading) && !openedSessionId;
+
+  const selectedSessionDetail = useMemo(() => {
+    if (!selectedActivityId || !dayDetail) return null;
+    return dayDetail.sessions.find(
+      (s) => s.sessionId === selectedActivityId || s.activityId === selectedActivityId,
+    );
+  }, [selectedActivityId, dayDetail]);
 
   // En mes, si hay resumen se auto-cambia. En semana, el resumen siempre está (resumen global o del día).
   useEffect(() => {
@@ -306,7 +314,10 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                               </Button>
                             </div>
                             <div className="p-2 min-h-[400px]">
-                              <SessionEditorContainer sessionId={openedSessionId} />
+                              <SessionEditorContainer
+                                sessionId={openedSessionId}
+                                sessionPlan={openedSessionPlan}
+                              />
                             </div>
                           </div>
                         )
@@ -519,12 +530,60 @@ export function ProgrammingCalendarView(props: ProgrammingViewProps) {
                     </div>
                   ) : (
                     <>
-                      <DayDetail
-                        detail={dayDetail}
-                        loading={dayLoading}
-                        onOpenSession={onOpenSession}
-                        onCloseDayDetail={onCloseDayDetail}
-                      />
+                      {selectedActivityId && selectedSessionDetail ? (
+                        <div className="flex flex-col gap-6 p-2">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
+                              style={{
+                                backgroundColor:
+                                  selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
+                              }}
+                            >
+                              <SportGlyph
+                                name={selectedSessionDetail.sport ?? undefined}
+                                size={20}
+                                className="text-white"
+                              />
+                            </span>
+                            <div className="flex flex-col min-w-0">
+                              <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
+                                {selectedSessionDetail.title}
+                              </Text>
+                              <Text tone="faint" className="text-xs font-medium truncate">
+                                {selectedSessionDetail.metaLabel}
+                              </Text>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col gap-2 pt-2">
+                            <Button
+                              variant="primary"
+                              size="md"
+                              className="w-full flex items-center justify-center gap-2"
+                              onClick={() => onOpenSession(selectedSessionDetail.sessionId)}
+                            >
+                              Abrir en el editor
+                            </Button>
+
+                            <Button
+                              variant="ghost"
+                              size="md"
+                              className="w-full text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]"
+                              onClick={() => onSelectActivity?.(null)}
+                            >
+                              Volver a vista del día
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <DayDetail
+                          detail={dayDetail}
+                          loading={dayLoading}
+                          onOpenSession={onOpenSession}
+                          onCloseDayDetail={onCloseDayDetail}
+                        />
+                      )}
                       {selectedActivityId && onChangeActivityVisibility ? (
                         <ActivityVisibilityControl
                           visibility={activityVisibility}

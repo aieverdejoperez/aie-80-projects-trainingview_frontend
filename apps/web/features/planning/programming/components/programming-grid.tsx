@@ -16,6 +16,7 @@ export function MonthGrid({
   onMoveEvent,
   onSelectActivity,
   renderInlineDetail,
+  selectedActivityId,
 }: {
   grid: ProgrammingViewProps['monthGrid'];
   dayDetail: ProgrammingViewProps['dayDetail'];
@@ -27,6 +28,7 @@ export function MonthGrid({
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string) => void;
   renderInlineDetail?: () => ReactNode;
+  selectedActivityId?: string | null;
 }) {
   return (
     <div className="flex flex-col w-full gap-4">
@@ -98,6 +100,7 @@ export function MonthGrid({
                   onOpenSession={onOpenSession}
                   onMoveEvent={onMoveEvent}
                   onSelectActivity={onSelectActivity}
+                  selectedActivityId={selectedActivityId}
                 />
               </div>
             )),

@@ -9,6 +9,7 @@
 // El tipo rico EditorTab vive en lib/data/session-editor-types (capa de dominio del
 // editor, no api/).
 
+import type { ProgrammingSessionPlanSnapshot } from '@/features/planning/programming/api/contracts/programming-view.contract';
 import type { EditorTab } from '@/lib/data/session-editor-types';
 
 /** Estado del fetch del contrato GET training-sessions/{id} (capa API-ready). */
@@ -24,4 +25,5 @@ export interface SessionEditorViewProps {
   apiSync: SessionApiSync;
   /** Copy del fallo cuando `apiSync === 'error'` (404 session_not_found, etc.). */
   apiErrorMessage?: string;
+  sessionPlan?: ProgrammingSessionPlanSnapshot | null;
 }

@@ -20,9 +20,12 @@ import { useSessionQuery } from '../api/queries';
 import { SessionEditorView } from './session-editor-view';
 import type { SessionApiSync } from './session-editor-view-props';
 
+import type { ProgrammingSessionPlanSnapshot } from '@/features/planning/programming/api/contracts/programming-view.contract';
+
 interface SessionEditorContainerProps {
   /** Id de la sesión a editar. Sin él el editor no tiene recurso que cargar. */
   sessionId?: string;
+  sessionPlan?: ProgrammingSessionPlanSnapshot | null;
 }
 
 /**
@@ -38,7 +41,7 @@ export function SessionEditorContainer(props: SessionEditorContainerProps) {
   return <SessionEditorBoard {...props} />;
 }
 
-function SessionEditorBoard({ sessionId }: SessionEditorContainerProps) {
+function SessionEditorBoard({ sessionId, sessionPlan }: SessionEditorContainerProps) {
   const activeTab = useSessionEditorStore((s) => s.activeTab);
   const isChatOpen = useSessionEditorStore((s) => s.isChatOpen);
   const isLibraryOpen = useSessionEditorStore((s) => s.isLibraryOpen);
@@ -74,6 +77,7 @@ function SessionEditorBoard({ sessionId }: SessionEditorContainerProps) {
       isLibraryOpen={isLibraryOpen}
       apiSync={apiSync}
       apiErrorMessage={sessionApi.isError ? sessionErrorMessage(sessionApi.error) : undefined}
+      sessionPlan={sessionPlan}
     />
   );
 }
