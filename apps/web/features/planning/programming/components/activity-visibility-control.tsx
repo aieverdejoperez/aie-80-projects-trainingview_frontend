@@ -45,7 +45,10 @@ export function ActivityVisibilityControl({
   const effective = visibility.effectiveIsPublic ? labels.public : labels.private;
   const safe = visibility.resolvedFrom === 'safe_default';
   return (
-    <div data-testid="activity-visibility-control" className="flex flex-col gap-1">
+    <div
+      data-testid="activity-visibility-control"
+      className="flex flex-col gap-1 items-end text-right"
+    >
       <label className="text-xs font-semibold text-[color:var(--color-text-muted)]">
         <span className="sr-only">{labels.label}</span>
         <select
