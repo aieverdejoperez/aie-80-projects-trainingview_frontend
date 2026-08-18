@@ -79,7 +79,7 @@ export function DistributorsTable() {
                     variant="ghost"
                     className="h-7 px-2 text-[11px]"
                     onClick={() => {
-                      window.location.href = `${ADMIN_ROUTES.verification.kyb()}/${distributor.id}`;
+                      window.location.href = `${ADMIN_ROUTES.kyc()}/${distributor.id}`;
                     }}
                     eventId={'backoffice.kyc.distributor.open'}
                   >

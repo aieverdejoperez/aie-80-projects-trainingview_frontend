@@ -1,0 +1,19 @@
+# CODEOWNERS — Carles (@carlescsb1990) es dueño de TODA la capa estable del frontend.
+# El rol de diseño/re-export (Laurent-VP) solo puede MERGEAR cambios a la capa de
+# views (*-view.tsx + su -view-props.ts + su test). Cualquier otro fichero
+# (contratos, mocks, lib/data, i18n, rutas, middleware, design-system, containers,
+# stores, queries, .github, configs…) requiere la revisión de Carles.
+#
+# Enforcement (activo 2026-06-11): ruleset "laurent-view-only" en beta + main
+# (pull_request + require code owner review) con BYPASS para Carles / Pedro / Ramón.
+# Solo Laurent-VP queda restringido; el resto del equipo sigue con push libre a beta.
+# Complementa el check CI view-scope-guard (feedback rápido sobre PRs de Laurent-VP).
+
+# Por defecto: Carles posee TODO.
+*                                          @carlescsb1990
+
+# Capa de views (regenerable por diseño) — SIN owner → Laurent la mergea solo.
+# (Si una de estas toca algo fuera de su scope, lo caza view-scope-guard.)
+*-view.tsx
+*-view-props.ts
+*-view.test.tsx

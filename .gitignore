@@ -1,0 +1,66 @@
+﻿# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# Design-lock: toggle LOCAL (no versionado) que arma el bloqueo view-only del
+# rol de diseño en el hook pre-commit, en cualquier rama. Ver apps/web/CLAUDE.laurent.md.
+.design-lock
+
+# dependencies
+/node_modules
+node_modules/
+**/node_modules/
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+**/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# playwright / test artifacts
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Reports locales (Lighthouse, profiling)
+tmp/
+
+# Artefacto local de la herramienta de code-review (graph.db)
+.code-review-graph/
+
+# Worktrees efimeros de agentes: nunca deben versionarse.
+.claude/worktrees/
+
+# Grafo de conocimiento de graphify: ARTEFACTO DERIVADO, se regenera del propio código.
+# Fuera de git desde 2026-08-02: 13 commits suyos metieron +2.8M/-0.9M líneas, ~18 veces
+# más diff que TODO el código de producto del repo en 1265 commits, y bloqueaban checkouts
+# y rebases con "your local changes would be overwritten". Reconstruirlo es gratis (solo
+# AST, sin coste de API) y el hook post-commit lo mantiene al día:
+#     graphify update .
+# Mismo criterio que Sourcegraph con sus índices SCIP: se generan, no se versionan.
+graphify-out/

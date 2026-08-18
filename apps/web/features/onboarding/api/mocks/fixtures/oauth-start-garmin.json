@@ -1,0 +1,4 @@
+{
+  "redirect_url": "/onboarding/integraciones/callback?provider=garmin&code=mock-success&state=mock-state-garmin",
+  "state": "mock-state-garmin"
+}
