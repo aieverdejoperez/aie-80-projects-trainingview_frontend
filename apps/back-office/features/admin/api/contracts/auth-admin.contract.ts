@@ -1,4 +1,4 @@
-﻿// API contract: Admin Auth (R025 backoffice acceso)
+// API contract: Admin Auth (R025 backoffice acceso)
 // Doctrine: NUNCA mocks dentro de componentes; estos request fns son la única vía.
 // MSW intercepta en network y resuelve contra fixtures JSON (cuando NEXT_PUBLIC_MOCK_API=true).
 // Detalle ADRs: admin-001 (routing) · admin-002 (cookie + step-up).
@@ -208,6 +208,10 @@ export function isAdminLoginSuccess(r: AdminLoginResponse): r is AdminLoginSucce
 /** Mensaje genérico para mostrar en UI ante cualquier error de credenciales.
  *  Anti-enum: NO expone si es email/password/rol. */
 export const ADMIN_LOGIN_GENERIC_ERROR = 'Credenciales no válidas.';
+
+/** Mensaje para mostrar cuando la API está caída o hay un error de red/500. */
+export const ADMIN_LOGIN_TECHNICAL_ERROR =
+  'Tenemos problemas técnicos y estamos solucionándolo. Por favor, inténtalo más tarde.';
 
 /** Mensaje cuenta bloqueada con countdown (segundos restantes opcional). */
 export function formatLockoutMessage(retryAfterSeconds: number | undefined): string {

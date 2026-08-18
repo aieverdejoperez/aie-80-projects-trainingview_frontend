@@ -3,6 +3,7 @@
 import { BackofficeSsoEntry } from '@/components/auth/backoffice-sso-entry';
 import {
   ADMIN_LOGIN_GENERIC_ERROR,
+  ADMIN_LOGIN_TECHNICAL_ERROR,
   AdminLoginRequestSchema,
   adminLoginRequest,
   formatLockoutMessage,
@@ -178,7 +179,7 @@ export function AdminLoginForm({
         return;
       }
     } catch (err) {
-      // Network error / parse error → mensaje genérico.
+      // Network error / parse error → mensaje técnico.
       logError('admin-login', err);
       // Si el login fue contra el backend real (auth real o MOCK_API=false),
       // limpia la sesión real en el servidor antes de borrar el token local.
@@ -188,7 +189,7 @@ export function AdminLoginForm({
         });
       }
       clearAccessToken();
-      setState({ kind: 'error', message: ADMIN_LOGIN_GENERIC_ERROR });
+      setState({ kind: 'error', message: ADMIN_LOGIN_TECHNICAL_ERROR });
     }
   }
 

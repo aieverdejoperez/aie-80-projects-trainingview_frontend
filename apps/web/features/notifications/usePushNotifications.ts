@@ -56,7 +56,7 @@ export function usePushNotifications() {
       if (!VAPID_PUBLIC_KEY) {
         throw new Error(
           'Las notificaciones push no están disponibles en este momento. ' +
-          'Contacta con el administrador.',
+            'Contacta con el administrador.',
         );
       }
 
