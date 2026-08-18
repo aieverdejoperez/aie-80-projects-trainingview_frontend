@@ -1,0 +1,7 @@
+
+# Security audit reports (generados, no versionar)
+security-reports/
+lib/i18n/.generated/
+
+# uiMatch fidelity check output (CLI tool, global install)
+uimatch-report/

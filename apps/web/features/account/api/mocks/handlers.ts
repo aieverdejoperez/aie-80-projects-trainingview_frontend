@@ -425,7 +425,4 @@ export const accountHandlers = [
   http.post(`${API}/users/by-handle/:handle/unfollow`, () =>
     HttpResponse.json({ ok: true, following: false }),
   ),
-
-  // ─── Devices Telemetry Sync ──────────────────────────────────────────
-  http.post(`${API}/devices/sync`, () => HttpResponse.json({ success: true })),
 ];

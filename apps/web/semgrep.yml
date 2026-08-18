@@ -1,0 +1,67 @@
+# Semgrep config TrainingView — reglas custom del proyecto.
+#
+# IMPORTANTE: los rulesets oficiales de Semgrep (p/owasp-top-ten, p/typescript,
+# p/react, p/nextjs, p/jwt, p/secrets, etc.) NO se listan aquí. Se cargan vía
+# flags --config=p/... en `npm run security:scan` (ver package.json).
+#
+# Este archivo contiene únicamente patrones específicos de TrainingView.
+# Ejecutar: `npm run security:scan` o `bash scripts/security-audit.sh`.
+
+rules:
+  # ── tv-no-inline-mocks ───────────────────────────────────────────────────
+  # Doctrina API-ready: ningún mock dentro de componentes UI.
+  # Ver CLAUDE.md §7 + frontend/docs/FRONT_API_CONTRACTS.md.
+  - id: tv-no-inline-mocks
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: |
+      Mocks no pueden vivir dentro de componentes. Usar lib/api/contracts/<resource>.contract.ts + MSW fixtures.
+      Ver CLAUDE.md §7 doctrina API-ready.
+    pattern-either:
+      - pattern: |
+          const mockData = $X;
+      - pattern: |
+          const FAKE_$X = $Y;
+      - pattern: |
+          const [$S, $SET] = useState([ { $K: $V, ... }, ... ]);
+      - pattern: |
+          useState([ { $K: $V, ... }, ... ]);
+    paths:
+      include:
+        - "**/components/**/*.tsx"
+
+  # ── tv-cookie-security ───────────────────────────────────────────────────
+  # Cookies sensibles (auth/session) en cliente sin httpOnly + sameSite.
+  # Excluye cookies UI legítimas: consent UE (cookie-banner), locale (i18n),
+  # mock auth dev, server-side route handlers.
+  - id: tv-cookie-security
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: |
+      Cookies sensibles en cliente sin httpOnly + sameSite. Mover a server-side route con NextResponse.cookies.
+    pattern: |
+      document.cookie = $X
+    paths:
+      exclude:
+        - "**/lib/auth/session.ts"
+        - "**/lib/admin/session-store.ts"
+        - "**/lib/admin/impersonate-store.ts"
+        - "**/components/marketing/cookie-banner.tsx"
+        - "**/lib/i18n/provider.tsx"
+        - "**/app/**/route.ts"
+        - "**/app/**/route.tsx"
+
+  # ── tv-no-hardcoded-secret ───────────────────────────────────────────────
+  # Hardcoded credentials.
+  - id: tv-no-hardcoded-secret
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: |
+      Secret hardcoded detectado. Usar process.env + .env.local + secrets manager en prod.
+    pattern-regex: |
+      (?i)(password|secret|api[_-]?key|token)\s*[:=]\s*["'][a-zA-Z0-9]{16,}["']
+    paths:
+      exclude:
+        - "**/lib/api/mocks/**"
+        - "**/lib/admin/mock-fixtures.ts"
+        - "**/*.test.*"

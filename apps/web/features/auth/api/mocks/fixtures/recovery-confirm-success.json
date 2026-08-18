@@ -1,0 +1,5 @@
+{
+  "_mock_id": "MOCK-auth-recovery-confirm-success",
+  "_contract": "DTO-AuthRecoveryConfirmResponse",
+  "success": true
+}

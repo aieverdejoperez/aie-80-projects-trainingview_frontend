@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { isRealAppModule } from '@/shared/auth/real-app-modules';
 import { safeMigrate } from '@/shared/persist/safe-persist';
 
@@ -170,21 +169,16 @@ export function useSubjectSeasons(subject: Subject, userId?: string | null): Sea
   const seasons = useOwnedSeasons(userId);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
   const effectiveUserId = userId ?? ownerUserId;
-  const { isAthlete } = useViewerRole();
 
   return useMemo(() => {
     if (subject.kind === 'athlete') return seasons.filter((s) => s.athlete_id === subject.id);
     if (subject.kind === 'group') return seasons.filter((s) => s.group_id === subject.id);
-
-    // Si el visualizador es atleta, TODAS sus temporadas son suyas (solo tiene su propio calendario).
-    if (isAthlete) return seasons;
-
     return seasons.filter(
       (s) =>
         (!s.athlete_id && !s.group_id) ||
         (Boolean(effectiveUserId) && s.athlete_id === effectiveUserId),
     );
-  }, [seasons, subject, effectiveUserId, isAthlete]);
+  }, [seasons, subject, effectiveUserId]);
 }
 
 export function useSeasonsHydrated(userId?: string | null): boolean {
