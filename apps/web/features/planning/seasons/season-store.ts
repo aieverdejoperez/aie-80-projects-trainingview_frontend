@@ -170,8 +170,10 @@ export function useSubjectSeasons(subject: Subject, userId?: string | null): Sea
   return useMemo(() => {
     if (subject.kind === 'athlete') return seasons.filter((s) => s.athlete_id === subject.id);
     if (subject.kind === 'group') return seasons.filter((s) => s.group_id === subject.id);
-    return seasons.filter((s) => !s.athlete_id && !s.group_id);
-  }, [seasons, subject]);
+    return seasons.filter(
+      (s) => (!s.athlete_id && !s.group_id) || (Boolean(userId) && s.athlete_id === userId),
+    );
+  }, [seasons, subject, userId]);
 }
 
 export function useSeasonsHydrated(userId?: string | null): boolean {

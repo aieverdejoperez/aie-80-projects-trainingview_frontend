@@ -269,6 +269,10 @@ export const Events = {
     category: 'analytics',
     description: 'Notification preferences updated.',
   },
+  'settings.notifications.push.toggle': {
+    category: 'analytics',
+    description: 'User toggled web push notifications subscription on this device.',
+  },
   'settings.preferences.update': {
     category: 'analytics',
     description: 'User preferences updated.',

@@ -12,11 +12,13 @@
 // los 7 locales de PLANNING_DICTIONARIES), y misma alta que el selector del
 // top-nav (NewSeasonModal + useCreateSeasonMutation).
 
+import { readSubject } from '@/lib/coaching/subject';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { Button, Icon, Text } from '@/shared/ui';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useCreateSeasonMutation } from '../api/queries';
@@ -27,6 +29,8 @@ import { NewSeasonModal } from './new-season-modal';
 export function SeasonEmptyState() {
   const t = useDict(PLANNING_DICTIONARIES).seasons;
   const router = useLocalizedRouter();
+  const searchParams = useSearchParams();
+  const subject = readSubject(searchParams);
   const [modalOpen, setModalOpen] = useState(false);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
@@ -37,6 +41,8 @@ export function SeasonEmptyState() {
         id: created.id,
         name: created.name,
         sportId: created.sport_id ?? undefined,
+        athlete_id: created.athlete_id,
+        group_id: created.group_id,
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
@@ -76,7 +82,9 @@ export function SeasonEmptyState() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         submitting={createMutation.isPending}
-        submitError={createMutation.isError}
+        submitError={createMutation.error}
+        initialAthleteId={subject.kind === 'athlete' ? subject.id : null}
+        initialGroupId={subject.kind === 'group' ? subject.id : null}
         onSubmit={(body) => createMutation.mutate(body)}
       />
     </div>

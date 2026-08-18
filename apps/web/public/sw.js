@@ -1,26 +1,76 @@
+self.addEventListener("install", () => {
+	self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+	event.waitUntil(clients.claim());
+});
+
 self.addEventListener("push", (event) => {
-	if (event.data) {
-		const data = event.data.json();
+	if (!event.data) return;
+
+	try {
+		const payload = event.data.json();
+		const title = payload.title || "TrainingView";
+
 		const options = {
-			body: data.body,
-			icon: data.icon || "/icon-192x192.png",
-			badge: "/badge-72x72.png",
-			vibrate: [100, 50, 100],
+			body: payload.body || "",
+			icon: payload.icon || "/icon-192x192.png",
+			badge: payload.badge || "/icon-192x192.png",
+			image: payload.image || undefined,
+			vibrate: payload.vibrate || [100, 50, 100],
+			tag: payload.tag || undefined,
+			renotify: Boolean(payload.renotify),
+			silent: Boolean(payload.silent),
+			requireInteraction: Boolean(payload.requireInteraction),
+			actions: Array.isArray(payload.actions) ? payload.actions : [],
 			data: {
+				url: payload.url || (payload.data && payload.data.url) || "/",
+				actionUrls: payload.actionUrls || (payload.data && payload.data.actionUrls) || {},
 				dateOfArrival: Date.now(),
-				primaryKey: "2",
-				url: data.url,
+				extra: payload.data || {},
 			},
 		};
-		event.waitUntil(self.registration.showNotification(data.title, options));
+
+		// Actualizar contador badge en el icono de la app si el navegador lo soporta
+		if (typeof payload.badgeCount === "number" && "setAppBadge" in navigator) {
+			navigator.setAppBadge(payload.badgeCount).catch(() => {});
+		}
+
+		event.waitUntil(self.registration.showNotification(title, options));
+	} catch (err) {
+		console.error("Error procesando notificación push:", err);
 	}
 });
 
 self.addEventListener("notificationclick", (event) => {
 	event.notification.close();
-	if (event.notification.data && event.notification.data.url) {
-		event.waitUntil(clients.openWindow(event.notification.data.url));
-	} else {
-		event.waitUntil(clients.openWindow("/"));
+
+	const notificationData = event.notification.data || {};
+	let targetUrl = notificationData.url || "/";
+
+	// Si el usuario hizo clic en un botón de acción específico
+	if (event.action && notificationData.actionUrls && notificationData.actionUrls[event.action]) {
+		targetUrl = notificationData.actionUrls[event.action];
 	}
+
+	// Limpiar contador badge al interactuar con la notificación
+	if ("clearAppBadge" in navigator) {
+		navigator.clearAppBadge().catch(() => {});
+	}
+
+	event.waitUntil(
+		clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+			for (const client of windowClients) {
+				if (client.url.includes(targetUrl) && "focus" in client) {
+					return client.focus();
+				}
+			}
+			if (clients.openWindow) {
+				return clients.openWindow(targetUrl);
+			}
+		})
+	);
 });
+
+

@@ -1,9 +1,9 @@
 'use client';
 
-// new-season-modal.tsx — alta de temporada rediseñada según Figma.
+// new-season-modal.tsx — alta de temporada conectada con atletas, grupos y roles reales.
 //
 // Modal canónico (Radix Dialog: focus-trap + Escape + portal automáticos).
-// Permite seleccionar un grupo (Team) o un atleta individual (con buscador),
+// Permite seleccionar el destino (Para mí / Grupo / Atleta individual)
 // e introduce los detalles del plan (Nombre, Inicio, Fin, Objetivo Carrera A, Fecha Objetivo).
 //
 // Copy 100% useDict (7 locales via PLANNING_DICTIONARIES), color 100% tokens var(--*).
@@ -14,72 +14,36 @@ import { useSportsQuery } from '@/shared/sports-catalog';
 import { Button, Icon } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
-import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { SeasonCreateRequest } from '../api/contracts/season-create.contract';
 
-// Sport por defecto del alta.
-interface GroupItem {
-  id: string;
-  name: string;
-  countBadge: string;
-  avatars: Array<{ text: string; bg: string }>;
-}
-
-const GROUPS_DATA: GroupItem[] = [
-  {
-    id: '11111111-1111-4111-8111-111111111111',
-    name: 'Team 1',
-    countBadge: '+5',
-    avatars: [
-      { text: 'MV', bg: 'bg-blue-600' },
-      { text: 'LS', bg: 'bg-emerald-600' },
-      { text: 'CR', bg: 'bg-orange-600' },
-    ],
-  },
-  {
-    id: '22222222-2222-4222-8222-222222222222',
-    name: 'Team 2',
-    countBadge: '+3',
-    avatars: [
-      { text: 'AP', bg: 'bg-emerald-600' },
-      { text: 'JG', bg: 'bg-amber-800' },
-      { text: 'NB', bg: 'bg-blue-600' },
-    ],
-  },
-  {
-    id: '33333333-3333-4333-8333-333333333333',
-    name: 'Team 3',
-    countBadge: '+1',
-    avatars: [
-      { text: 'DR', bg: 'bg-orange-600' },
-      { text: 'EM', bg: 'bg-emerald-600' },
-    ],
-  },
-];
-
-interface AthleteItem {
+export interface NewSeasonModalAthlete {
   id: string;
   name: string;
 }
 
-const ATHLETES_DATA: AthleteItem[] = [
-  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', name: 'Marc Vidal' },
-  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', name: 'Laura Sanz' },
-  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', name: 'Carlos Ruiz' },
-  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', name: 'Ana Pérez' },
-];
-
-const DEFAULT_ATHLETE_ID = ATHLETES_DATA[0]?.id ?? null;
+export interface NewSeasonModalGroup {
+  id: string;
+  name: string;
+  countBadge?: string;
+  avatars?: Array<{ text: string; bg: string }>;
+}
 
 export interface NewSeasonModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   submitting: boolean;
-  submitError: boolean;
+  submitError?: unknown;
   onSubmit: (body: SeasonCreateRequest) => void;
+  initialAthleteId?: string | null;
+  initialGroupId?: string | null;
+  athletes?: NewSeasonModalAthlete[];
+  groups?: NewSeasonModalGroup[];
+  isCoach?: boolean;
 }
+
+type TargetKind = 'self' | 'group' | 'athlete';
 
 export function NewSeasonModal({
   open,
@@ -87,49 +51,86 @@ export function NewSeasonModal({
   submitting,
   submitError,
   onSubmit,
+  initialAthleteId,
+  initialGroupId,
+  athletes = [],
+  groups = [],
+  isCoach = true,
 }: NewSeasonModalProps) {
   const t = useDict(PLANNING_DICTIONARIES).seasons;
   const tm = t.new_modal;
 
-  // Selected state
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(DEFAULT_ATHLETE_ID);
+  const currentYear = useMemo(() => new Date().getFullYear(), []);
 
-  // Search state
+  // Target selection kind ('self' | 'group' | 'athlete')
+  const [targetKind, setTargetKind] = useState<TargetKind>('self');
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(null);
+
+  // Search state for athletes
   const [searchQuery, setSearchQuery] = useState('');
 
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-  // Form states pre-filled with Figma defaults or dynamic defaults
-  const [name, setName] = useState('Temporada 2026');
+  // Form states pre-filled
+  const [name, setName] = useState(`Temporada ${currentYear}`);
   const [objectiveName, setObjectiveName] = useState('Maratón de Valencia');
-  const [objectiveDate, setObjectiveDate] = useState('2026-11-29');
+  const [objectiveDate, setObjectiveDate] = useState(`${currentYear}-11-29`);
   const [sportId, setSportId] = useState('');
   const sportsQuery = useSportsQuery();
 
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Reset to Figma defaults when opened
+  // Reset / initialize state when modal opens
   useEffect(() => {
     if (open) {
-      setSelectedGroupId(null);
-      setSelectedAthleteId(DEFAULT_ATHLETE_ID);
+      if (initialAthleteId) {
+        setTargetKind('athlete');
+        setSelectedAthleteId(initialAthleteId);
+        setSelectedGroupId(null);
+      } else if (initialGroupId) {
+        setTargetKind('group');
+        setSelectedGroupId(initialGroupId);
+        setSelectedAthleteId(null);
+      } else {
+        setTargetKind('self');
+        setSelectedAthleteId(null);
+        setSelectedGroupId(null);
+      }
       setSearchQuery('');
-      setName('Temporada 2026');
+      setName(`Temporada ${currentYear}`);
       setObjectiveName('Maratón de Valencia');
-      setObjectiveDate('2026-11-29');
+      setObjectiveDate(`${currentYear}-11-29`);
       setSportId('');
       setValidationError(null);
     }
-  }, [open]);
+  }, [open, initialAthleteId, initialGroupId, currentYear]);
+
+  const handleTargetKindChange = (kind: TargetKind) => {
+    setTargetKind(kind);
+    setValidationError(null);
+    if (kind === 'self') {
+      setSelectedAthleteId(null);
+      setSelectedGroupId(null);
+    } else if (kind === 'group' && groups.length > 0 && !selectedGroupId) {
+      setSelectedGroupId(groups[0]?.id ?? null);
+      setSelectedAthleteId(null);
+    } else if (kind === 'athlete' && athletes.length > 0 && !selectedAthleteId) {
+      setSelectedAthleteId(athletes[0]?.id ?? null);
+      setSelectedGroupId(null);
+    }
+  };
 
   const handleGroupSelect = (groupId: string) => {
+    setTargetKind('group');
     setSelectedGroupId(groupId);
     setSelectedAthleteId(null);
+    setValidationError(null);
   };
 
   const handleAthleteSelect = (athleteId: string) => {
+    setTargetKind('athlete');
     setSelectedAthleteId(athleteId);
     setSelectedGroupId(null);
+    setValidationError(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -142,10 +143,16 @@ export function NewSeasonModal({
       return;
     }
 
-    if (!selectedGroupId && !selectedAthleteId) {
+    if (targetKind === 'athlete' && !selectedAthleteId) {
       setValidationError(tm.error_athlete_required);
       return;
     }
+
+    if (targetKind === 'group' && !selectedGroupId) {
+      setValidationError('Debes seleccionar un grupo');
+      return;
+    }
+
     if (objectiveName.trim() && !objectiveDate) {
       setValidationError(tm.error_objective_date_required);
       return;
@@ -153,18 +160,17 @@ export function NewSeasonModal({
 
     setValidationError(null);
 
-    const group = GROUPS_DATA.find((g) => g.id === selectedGroupId);
-    const athlete = ATHLETES_DATA.find((a) => a.id === selectedAthleteId);
+    const group = groups.find((g) => g.id === selectedGroupId);
+    const athlete = athletes.find((a) => a.id === selectedAthleteId);
 
     const body: SeasonCreateRequest = {
       name: trimmedName,
       sport_id: sportId || undefined,
-
       status: 'borrador',
-      group_id: selectedGroupId || undefined,
-      group_name: group ? group.name : undefined,
-      athlete_id: selectedAthleteId || undefined,
-      athlete_name: athlete ? athlete.name : undefined,
+      group_id: targetKind === 'group' ? selectedGroupId || undefined : undefined,
+      group_name: targetKind === 'group' ? (group ? group.name : undefined) : undefined,
+      athlete_id: targetKind === 'athlete' ? selectedAthleteId || undefined : undefined,
+      athlete_name: targetKind === 'athlete' ? (athlete ? athlete.name : undefined) : undefined,
       objectives: objectiveName.trim()
         ? [
             {
@@ -180,11 +186,21 @@ export function NewSeasonModal({
     onSubmit(body);
   };
 
-  const filteredAthletes = ATHLETES_DATA.filter((a) =>
-    a.name.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredAthletes = useMemo(() => {
+    return athletes.filter((a) => a.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [athletes, searchQuery]);
 
-  const errorMessage = validationError ?? (submitError ? tm.error_submit : null);
+  const errorMessage =
+    validationError ??
+    (submitError instanceof Error
+      ? submitError.message
+      : typeof submitError === 'string'
+        ? submitError
+        : submitError
+          ? tm.error_submit
+          : null);
+
+  const hasTargets = isCoach && (athletes.length > 0 || groups.length > 0);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -219,102 +235,166 @@ export function NewSeasonModal({
           </header>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            {/* GRUPOS */}
-            <div className="flex flex-col gap-2">
-              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
-                {tm.groups_title}
-              </span>
-              <div className="grid grid-cols-3 gap-3">
-                {GROUPS_DATA.map((group) => {
-                  const isSelected = selectedGroupId === group.id;
-                  return (
+            {/* ASIGNACIÓN / DESTINATARIO (Solo para Coach con atletas o grupos) */}
+            {hasTargets && (
+              <div className="flex flex-col gap-3">
+                <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
+                  Destinatario de la temporada
+                </span>
+
+                {/* Selector de tipo de destino */}
+                <div className="flex rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-1 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleTargetKindChange('self')}
+                    className={cn(
+                      'flex-1 rounded-md py-1.5 text-xs font-semibold transition-all',
+                      targetKind === 'self'
+                        ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                        : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                    )}
+                  >
+                    Para mí (Coach)
+                  </button>
+                  {athletes.length > 0 && (
                     <button
-                      key={group.id}
                       type="button"
-                      onClick={() => handleGroupSelect(group.id)}
+                      onClick={() => handleTargetKindChange('athlete')}
                       className={cn(
-                        'flex flex-col items-center justify-center p-3 rounded-xl border transition-all text-center focus:outline-none bg-[color:var(--color-surface)]',
-                        isSelected
-                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]/20 ring-1 ring-[color:var(--color-primary)]'
-                          : 'border-[color:var(--color-border)] hover:border-slate-300',
+                        'flex-1 rounded-md py-1.5 text-xs font-semibold transition-all',
+                        targetKind === 'athlete'
+                          ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                          : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
                       )}
                     >
-                      {/* Overlapping Avatars */}
-                      <div className="flex -space-x-1.5 mb-2.5">
-                        {group.avatars.map((avatar, idx) => (
-                          <div
-                            key={idx}
+                      Atleta ({athletes.length})
+                    </button>
+                  )}
+                  {groups.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleTargetKindChange('group')}
+                      className={cn(
+                        'flex-1 rounded-md py-1.5 text-xs font-semibold transition-all',
+                        targetKind === 'group'
+                          ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
+                          : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
+                      )}
+                    >
+                      Grupo ({groups.length})
+                    </button>
+                  )}
+                </div>
+
+                {/* Sub-panel Grupos */}
+                {targetKind === 'group' && groups.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                    {groups.map((group) => {
+                      const isSelected = selectedGroupId === group.id;
+                      return (
+                        <button
+                          key={group.id}
+                          type="button"
+                          onClick={() => handleGroupSelect(group.id)}
+                          className={cn(
+                            'flex flex-col items-center justify-center p-3 rounded-xl border transition-all text-center focus:outline-none bg-[color:var(--color-surface)]',
+                            isSelected
+                              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]/20 ring-1 ring-[color:var(--color-primary)]'
+                              : 'border-[color:var(--color-border)] hover:border-slate-300',
+                          )}
+                        >
+                          {group.avatars && group.avatars.length > 0 ? (
+                            <div className="flex -space-x-1.5 mb-2">
+                              {group.avatars.map((avatar, idx) => (
+                                <div
+                                  key={idx}
+                                  className={cn(
+                                    'w-6 h-6 rounded-full flex items-center justify-center text-white text-3xs font-bold border border-[color:var(--color-surface)] shrink-0',
+                                    avatar.bg,
+                                  )}
+                                >
+                                  {avatar.text}
+                                </div>
+                              ))}
+                              {group.countBadge && (
+                                <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-3xs font-bold border border-[color:var(--color-surface)] shrink-0">
+                                  {group.countBadge}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-[color:var(--color-surface-muted)] flex items-center justify-center text-[color:var(--color-text-muted)] mb-1.5">
+                              <Icon name="users" size={14} />
+                            </div>
+                          )}
+                          <span className="text-xs font-bold text-[color:var(--color-text-strong)] truncate max-w-full">
+                            {group.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Sub-panel Atletas */}
+                {targetKind === 'athlete' && (
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <div className="relative">
+                      <Icon
+                        name="search"
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={tm.search_placeholder}
+                        className="h-9 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-9 pr-3 text-xs text-[color:var(--color-text)] outline-none transition focus:border-slate-400 placeholder:text-slate-400 font-medium"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto py-1">
+                      {filteredAthletes.map((athlete) => {
+                        const isSelected = selectedAthleteId === athlete.id;
+                        return (
+                          <button
+                            key={athlete.id}
+                            type="button"
+                            onClick={() => handleAthleteSelect(athlete.id)}
                             className={cn(
-                              'w-6 h-6 rounded-full flex items-center justify-center text-white text-3xs font-bold border border-[color:var(--color-surface)] shrink-0',
-                              avatar.bg,
+                              'inline-flex items-center gap-1.5 border px-3 py-1.5 rounded-lg cursor-pointer text-xs font-bold transition-all focus:outline-none',
+                              isSelected
+                                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]/25 text-[color:var(--color-text-strong)] ring-1 ring-[color:var(--color-primary)]'
+                                : 'border-[color:var(--color-border)] hover:border-slate-300 text-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]',
                             )}
                           >
-                            {avatar.text}
-                          </div>
-                        ))}
-                        <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-3xs font-bold border border-[color:var(--color-surface)] shrink-0">
-                          {group.countBadge}
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
-                        {group.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* INDIVIDUAL */}
-            <div className="flex flex-col gap-2.5">
-              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase">
-                {tm.individual_title}
-              </span>
-              {/* Search Bar */}
-              <div className="relative">
-                <Icon
-                  name="search"
-                  size={15}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={tm.search_placeholder}
-                  className="h-10 w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-10 pr-3 text-sm text-[color:var(--color-text)] outline-none transition focus:border-slate-400 placeholder:text-slate-400 font-medium"
-                />
-              </div>
-
-              {/* Athletes Chips */}
-              <div className="flex flex-wrap gap-2">
-                {filteredAthletes.map((athlete) => {
-                  const isSelected = selectedAthleteId === athlete.id;
-                  return (
-                    <button
-                      key={athlete.id}
-                      type="button"
-                      onClick={() => handleAthleteSelect(athlete.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 border px-3 py-1.5 rounded-lg cursor-pointer text-xs font-bold transition-all focus:outline-none',
-                        isSelected
-                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]/25 text-[color:var(--color-text-strong)] ring-1 ring-[color:var(--color-primary)]'
-                          : 'border-[color:var(--color-border)] hover:border-slate-300 text-[color:var(--color-text-strong)] bg-[color:var(--color-surface)]',
+                            <div className="w-5 h-5 rounded-full bg-slate-900 flex items-center justify-center text-white shrink-0">
+                              <Icon name="profile" size={10} className="text-white" />
+                            </div>
+                            {athlete.name}
+                          </button>
+                        );
+                      })}
+                      {filteredAthletes.length === 0 && (
+                        <span className="text-xs text-[color:var(--color-text-muted)] italic py-1">
+                          No se encontraron atletas.
+                        </span>
                       )}
-                    >
-                      <div className="w-5 h-5 rounded-full bg-slate-900 flex items-center justify-center text-white shrink-0">
-                        <Icon name="profile" size={10} className="text-white" />
-                      </div>
-                      {athlete.name}
-                    </button>
-                  );
-                })}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* DETALLES */}
-            <div className="flex flex-col gap-3.5 border-t border-slate-100 pt-4">
-              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-1">
+            <div
+              className={cn(
+                'flex flex-col gap-3.5',
+                hasTargets && 'border-t border-[color:var(--color-border-soft)] pt-4',
+              )}
+            >
+              <span className="text-2xs font-bold text-[color:var(--color-label)] tracking-wider uppercase mb-0.5">
                 {tm.details_title}
               </span>
 
@@ -400,7 +480,7 @@ export function NewSeasonModal({
             ) : null}
 
             {/* Footer Buttons */}
-            <div className="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="mt-1 flex items-center justify-end gap-3 border-t border-[color:var(--color-border-soft)] pt-4">
               <Dialog.Close asChild>
                 <Button
                   eventId="planning.season.create.cancel"
