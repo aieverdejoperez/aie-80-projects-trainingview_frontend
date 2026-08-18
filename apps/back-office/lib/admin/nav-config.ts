@@ -152,11 +152,34 @@ export const ADMIN_NAV: AdminNavSection[] = [
         requires: 'coupons.read',
       },
       {
-        id: 'kyc',
-        label: 'KYC / KYB',
-        route: ADMIN_ROUTES.kyc(),
+        id: 'verification',
+        label: 'Verificación ID',
+        route: ADMIN_ROUTES.verification.kyb(),
         icon: 'profile',
         requires: 'kyc.read',
+        children: [
+          {
+            id: 'verification-kyb',
+            label: 'KYB (Empresas)',
+            route: ADMIN_ROUTES.verification.kyb(),
+            icon: 'profile',
+            requires: 'kyc.read',
+          },
+          {
+            id: 'verification-kyc',
+            label: 'KYC (Usuarios)',
+            route: ADMIN_ROUTES.verification.kyc(),
+            icon: 'users',
+            requires: 'kyc.read',
+          },
+          {
+            id: 'verification-kybc',
+            label: 'KYBC (Mixto)',
+            route: ADMIN_ROUTES.verification.kybc(),
+            icon: 'contract',
+            requires: 'kyc.read',
+          },
+        ],
       },
 
       /*

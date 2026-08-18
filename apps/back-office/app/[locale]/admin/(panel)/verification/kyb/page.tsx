@@ -14,7 +14,7 @@ export default function KycPage() {
   useEffect(() => {
     if ((user?.role as string) === 'distributor') {
       // Si es un distribuidor, redirigirlo a su propia vista detalle
-      router.replace(`${ADMIN_ROUTES.kyc()}/${user?.id}`);
+      router.replace(`${ADMIN_ROUTES.verification.kyb()}/${user?.id}`);
     }
   }, [user, router]);
 

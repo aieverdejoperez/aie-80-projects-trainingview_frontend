@@ -42,7 +42,7 @@ export default function KycDistributorDetailPage() {
         {isPlatformAdmin && (
           <div>
             <Link
-              href={ADMIN_ROUTES.kyc()}
+              href={ADMIN_ROUTES.verification.kyb()}
               className="flex items-center gap-1 text-sm font-medium text-[color:var(--color-primary)] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" /> Volver a Distribuidores
