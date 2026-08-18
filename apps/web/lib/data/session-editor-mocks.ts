@@ -403,7 +403,7 @@ export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionD
     title: 'Sesión SIKU · Natación · Bloques Z3',
     blocks: [...INITIAL_BLOCKS],
     chat: [...INITIAL_CHAT],
-    status: 'draft',
+    status: 'planned',
     dirty: false,
   };
 }
@@ -415,3 +415,4 @@ export const SIKU_QUICK_PROMPTS: ReadonlyArray<string> = [
   'Convierte esta sesión en una de aguas abiertas',
   'Sustituye el bloque principal por 8×400m',
 ];
+

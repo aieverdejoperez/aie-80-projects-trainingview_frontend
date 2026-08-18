@@ -79,7 +79,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
         id: a.eventId, // Para poder arrastrar la tarjeta con scheduleActivity
         seasonId: a.seasonId ?? seasonId,
         status:
-          (a.status as 'draft' | 'finished' | 'scheduled' | 'assigned' | 'skipped') ?? 'draft',
+          (a.status as 'planned' | 'finished' | 'scheduled' | 'assigned' | 'skipped') ?? 'planned',
         isPlayable:
           toChipStatus(a as Parameters<typeof toChipStatus>[0]) === 'planned' &&
           a.sourceModule === 'TrainingSession',
@@ -206,3 +206,4 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     </div>
   );
 }
+

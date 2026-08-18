@@ -24,7 +24,7 @@
 
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR, defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
+import { NEUTRAL_SPORT_COLOR, defaultSportColor, isNeutralSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
 import Link from 'next/link';
 import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
 import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
@@ -166,7 +166,8 @@ export function getSessionCardStyle(
     };
   }
 
-  const sportColor = session.colorHex || defaultSportColor(glyphOf(session.sport) ?? session.sport);
+  const hasValidColor = session.colorHex && !isNeutralSportColor(session.colorHex);
+  const sportColor = hasValidColor ? session.colorHex! : defaultSportColor(glyphOf(session.sport) ?? session.sport);
 
   if (status === 'finished') {
     // REALIZADA (Figma Biblioteca): tarjeta blanca + borde SÓLIDO 2px del deporte + baldosa
@@ -253,9 +254,10 @@ export function SessionCard({
   const glyph = glyphOf(session.sport);
   const tilePx = TILE_PX[density];
 
+  const hasValidColor2 = session.colorHex && !isNeutralSportColor(session.colorHex);
   const sportColor =
     session.sport !== null
-      ? session.colorHex || defaultSportColor(glyph ?? session.sport)
+      ? hasValidColor2 ? session.colorHex! : defaultSportColor(glyph ?? session.sport)
       : session.colorHex || NEUTRAL_SPORT_COLOR;
 
   const content: ReactNode = (
@@ -371,3 +373,4 @@ export function SessionCard({
     </button>
   );
 }
+
