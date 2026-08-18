@@ -131,6 +131,18 @@ describe('resolución del color de una actividad del programmingio', () => {
     expect(pending('5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04').sport).toBeNull();
   });
 
+  it('resuelve correctamente por ID directo del deporte padre', () => {
+    expect(resolve(running.id).sportColor).toBe(RUNNING_COLOR);
+    expect(resolve(cycling.id).sportColor).toBe(GRAVEL_COLOR);
+  });
+
+  it('resuelve correctamente por código/slug de deporte o disciplina', () => {
+    expect(resolve('running').sportColor).toBe(RUNNING_COLOR);
+    expect(resolve('ciclismo').sportColor).toBe(GRAVEL_COLOR);
+    expect(resolve('trail').sportColor).toBe(RUNNING_COLOR);
+    expect(resolve('gravel').sportColor).toBe(GRAVEL_COLOR);
+  });
+
   it('un catálogo caído (sin datos, ya no pendiente) resuelve a neutro, no se queda esperando', () => {
     const failed = buildSportPresentationResolver({
       sports: [],

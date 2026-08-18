@@ -171,7 +171,17 @@ export function presentationOf(
   event: ProgrammingEvent,
   resolve: SportPresentationResolver,
 ): ProgrammingSportPresentation {
-  return resolve(event.sportDisciplineId);
+  const byDiscipline = resolve(event.sportDisciplineId);
+  if (byDiscipline.sport || byDiscipline.sportColor) {
+    return byDiscipline;
+  }
+  if (event.sessionPlan?.sportDisciplineId) {
+    const byPlan = resolve(event.sessionPlan.sportDisciplineId);
+    if (byPlan.sport || byPlan.sportColor) {
+      return byPlan;
+    }
+  }
+  return byDiscipline;
 }
 
 /**

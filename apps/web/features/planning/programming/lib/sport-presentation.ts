@@ -32,6 +32,7 @@ import {
   NEUTRAL_SPORT_COLOR,
   type Sport,
   type SportDiscipline,
+  normalizeSportCode,
   sportColor,
   sportGlyphForCode,
   useSportDisciplinesQuery,
@@ -95,25 +96,68 @@ export function buildSportPresentationResolver(options: {
   if (!options.ready) return () => PENDING_SPORT_PRESENTATION;
 
   const sportById = new Map<string, Sport>();
-  for (const sport of options.sports) sportById.set(normalizeId(sport.id), sport);
+  const sportByCode = new Map<string, Sport>();
+  for (const sport of options.sports) {
+    sportById.set(normalizeId(sport.id), sport);
+    if (sport.code) {
+      sportByCode.set(normalizeSportCode(sport.code), sport);
+      sportByCode.set(normalizeId(sport.code), sport);
+    }
+    if (sport.name) {
+      sportByCode.set(normalizeSportCode(sport.name), sport);
+    }
+  }
 
   const byDisciplineId = new Map<string, ProgrammingSportPresentation>();
   for (const discipline of options.disciplines) {
-    const parent = sportById.get(normalizeId(discipline.sportId));
+    const parent =
+      sportById.get(normalizeId(discipline.sportId)) ??
+      sportByCode.get(normalizeSportCode(discipline.sportId));
     // Modalidad huérfana (su deporte no está en el catálogo): no hay color legítimo
     // que darle, así que ni siquiera se indexa y cae al neutro como cualquier otra.
     if (!parent) continue;
-    byDisciplineId.set(normalizeId(discipline.id), {
-      sport: sportGlyphForCode(parent.code) ?? null,
+
+    const presentation: ProgrammingSportPresentation = {
+      sport: sportGlyphForCode(parent.code) ?? sportGlyphForCode(discipline.code) ?? null,
       sportColor: sportColor(parent),
       sportId: parent.id,
       sportLabel: parent.name,
-    });
+    };
+
+    byDisciplineId.set(normalizeId(discipline.id), presentation);
+    if (discipline.code) {
+      byDisciplineId.set(normalizeSportCode(discipline.code), presentation);
+      byDisciplineId.set(normalizeId(discipline.code), presentation);
+    }
+    if (discipline.name) {
+      byDisciplineId.set(normalizeSportCode(discipline.name), presentation);
+    }
   }
 
   return (sportDisciplineId) => {
     if (!sportDisciplineId) return NEUTRAL_SPORT_PRESENTATION;
-    return byDisciplineId.get(normalizeId(sportDisciplineId)) ?? NEUTRAL_SPORT_PRESENTATION;
+
+    const normalized = normalizeId(sportDisciplineId);
+    const fromDiscipline = byDisciplineId.get(normalized);
+    if (fromDiscipline) return fromDiscipline;
+
+    const normalizedCode = normalizeSportCode(sportDisciplineId);
+    const fromDisciplineCode = byDisciplineId.get(normalizedCode);
+    if (fromDisciplineCode) return fromDisciplineCode;
+
+    // Fallback: Si el ID o código es directamente el del deporte padre en la BD
+    const directSport =
+      sportById.get(normalized) ?? sportByCode.get(normalizedCode) ?? sportByCode.get(normalized);
+    if (directSport) {
+      return {
+        sport: sportGlyphForCode(directSport.code) ?? null,
+        sportColor: sportColor(directSport),
+        sportId: directSport.id,
+        sportLabel: directSport.name,
+      };
+    }
+
+    return NEUTRAL_SPORT_PRESENTATION;
   };
 }
 
