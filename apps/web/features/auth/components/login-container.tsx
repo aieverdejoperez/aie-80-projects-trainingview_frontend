@@ -46,6 +46,7 @@ type LoginErrorCode =
   | 'too_many_attempts'
   | 'account_blocked'
   | 'requires_2fa'
+  | 'technical'
   | 'generic';
 
 interface FieldErrors {
@@ -188,14 +189,15 @@ function buildSsoCallbackUrl(callbackPath: string): string {
 }
 
 function mapErrorCode(err: unknown): LoginErrorCode {
-  if (!err || typeof err !== 'object') return 'generic';
+  if (!err || typeof err !== 'object') return 'technical';
   // normalizeApiError expone `.code` (y `.kind`); algunos errores traen `.error` en el body.
-  const e = err as { code?: string; error?: string };
+  const e = err as { code?: string; error?: string; kind?: string };
   const code = e.code ?? e.error;
   if (code === 'invalid_credentials') return 'invalid_credentials';
   if (code === 'too_many_attempts' || code === 'captcha_required') return 'too_many_attempts';
   if (code === 'account_blocked') return 'account_blocked';
-  // Network / desconocido (p.ej. el TypeError "Failed to fetch") → genérico traducido.
+  if (e.kind === 'network' || String(code).startsWith('http_5')) return 'technical';
+  // Desconocido → genérico traducido.
   return 'generic';
 }
 
@@ -208,6 +210,8 @@ function humanMessage(code: LoginErrorCode, t: AuthDict): string {
     case 'too_many_attempts':
     case 'account_blocked':
       return t.errors.blocked_body;
+    case 'technical':
+      return t.errors.technical_body;
     default:
       return t.errors.generic_body;
   }
