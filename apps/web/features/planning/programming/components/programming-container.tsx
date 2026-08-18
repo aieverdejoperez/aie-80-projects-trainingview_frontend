@@ -558,12 +558,45 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       }
 
       const disciplines = disciplinesQuery.data ?? [];
+      const sports = sportsQuery.data ?? [];
       const rawSport = session.activities?.[0]?.sport;
-      // Match by code, or id. Fallback to first if available.
-      const match =
-        disciplines.find((d) => d.code === rawSport || d.id === rawSport) || disciplines[0];
+      const normalizedRaw = rawSport ? normalizeSportCode(rawSport) : '';
 
-      const sportDisciplineId = match?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to swimming if empty
+      let match = disciplines.find(
+        (d) =>
+          d.id === rawSport ||
+          d.code === rawSport ||
+          normalizeSportCode(d.code) === normalizedRaw ||
+          normalizeSportCode(d.name) === normalizedRaw,
+      );
+
+      if (!match && rawSport) {
+        const matchingSport = sports.find(
+          (s) =>
+            s.id === rawSport ||
+            s.code === rawSport ||
+            normalizeSportCode(s.code) === normalizedRaw ||
+            normalizeSportCode(s.name) === normalizedRaw,
+        );
+        if (matchingSport) {
+          match = disciplines.find((d) => d.sportId === matchingSport.id);
+        }
+      }
+
+      if (!match && session.name) {
+        const normName = normalizeSportCode(session.name);
+        const matchingSport = sports.find(
+          (s) =>
+            normName.includes(normalizeSportCode(s.name)) ||
+            normName.includes(normalizeSportCode(s.code)),
+        );
+        if (matchingSport) {
+          match = disciplines.find((d) => d.sportId === matchingSport.id);
+        }
+      }
+
+      const sportDisciplineId =
+        match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
       const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
 
       console.log('ProgrammingContainer: dispatching create activity for template', {
