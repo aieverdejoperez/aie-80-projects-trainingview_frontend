@@ -57,7 +57,17 @@ export function useLocalSikuStream({
       setError(null);
 
       try {
-        const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
+        const { CreateWebWorkerMLCEngine, hasWebGPU } = await import('@mlc-ai/web-llm');
+
+        const isWebGPUSupported = await hasWebGPU();
+        if (!isWebGPUSupported) {
+          setError(
+            'Tu navegador no soporta WebGPU o está deshabilitado. Si usas Brave, asegúrate de desactivar los escudos (Shields) o bajar la protección de huella digital (fingerprinting).',
+          );
+          setIsModelLoading(false);
+          return;
+        }
+
         const worker = new Worker(new URL('../web-llm/worker.ts', import.meta.url), {
           type: 'module',
         });
@@ -84,7 +94,10 @@ export function useLocalSikuStream({
       } catch (err) {
         if (active) {
           console.error('WebLLM init error:', err);
-          setError('Tu navegador no soporta WebGPU o hubo un error al cargar el modelo.');
+          const errorMessage = err instanceof Error ? err.message : String(err);
+          setError(
+            `Error WebGPU: ${errorMessage}. En navegadores como Brave, desactiva la protección estricta (Shields).`,
+          );
           setIsModelLoading(false);
         }
       }
