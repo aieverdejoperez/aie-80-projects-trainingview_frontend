@@ -53,6 +53,10 @@ interface SessionEditorState {
   /** Renombra un bloque. El título nace del tipo (`BLOCK_KIND_LABEL`) pero no hay por qué
    *  quedarse ahí — "Serie repetida" no dice nada de qué serie es. */
   renameBlock: (id: string, label: string) => void;
+  /** Cambia el TIPO del bloque (Calentamiento/Bloque principal/…) — antes solo se elegía
+   *  al crearlo y no había forma de corregirlo. Si el label seguía siendo el por defecto
+   *  del tipo viejo, se actualiza al del nuevo; un label ya personalizado se respeta. */
+  changeBlockKind: (id: string, kind: BlockKind) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
@@ -231,6 +235,17 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
     set((s) =>
       withDirty(s, {
         blocks: s.draft.blocks.map((b) => (b.id === id ? { ...b, label } : b)),
+      }),
+    ),
+
+  changeBlockKind: (id, kind) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: s.draft.blocks.map((b) => {
+          if (b.id !== id) return b;
+          const labelEraElPorDefecto = b.label === BLOCK_KIND_LABEL[b.kind];
+          return { ...b, kind, label: labelEraElPorDefecto ? BLOCK_KIND_LABEL[kind] : b.label };
+        }),
       }),
     ),
 

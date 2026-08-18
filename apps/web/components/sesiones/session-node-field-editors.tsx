@@ -9,8 +9,10 @@
 // o con Intro. Los nuevos (`StyleEditor`, `GearEditor`, `IntentEditor`, `NoteEditor`)
 // siguen el mismo patrón que los que ya existían.
 
+import type { ActivityType } from '@/lib/data/calendar-types';
 import type { V6ExerciseType, V6RestMode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
+import { resolveSportFieldConfig } from '@/shared/session-format';
 import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
 import { Check } from 'lucide-react';
@@ -424,6 +426,98 @@ export function IntentEditor({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Editor compuesto de "cantidad" — repeticiones + volumen juntos en un solo popover.
+ * En la línea son UN chip ("4×100m"), no dos: partirlo en dos popovers separados abriría
+ * fricción para editar lo que se lee como una sola cifra. Cada mitad es opt-in por si el
+ * nodo solo tiene una de las dos (una Ronda con repeticiones y sin volumen propio).
+ */
+export function AmountEditor({
+  multiplier,
+  volume,
+  onChangeMultiplier,
+  onChangeVolume,
+}: {
+  multiplier?: string;
+  volume?: string;
+  onChangeMultiplier?: (value: string) => void;
+  onChangeVolume?: (value: string) => void;
+}) {
+  const volUnit = volume?.match(/[a-z'']+$/i)?.[0] ?? 'm';
+  return (
+    <div className="flex flex-col gap-3">
+      {onChangeMultiplier && (
+        <NumberEditor
+          label="Repeticiones"
+          current={multiplier ?? '1x'}
+          unit="x"
+          min={1}
+          max={50}
+          onChange={onChangeMultiplier}
+        />
+      )}
+      {onChangeVolume && volume !== undefined && (
+        <NumberEditor
+          label="Volumen"
+          current={volume}
+          unit={volUnit}
+          min={0}
+          max={99999}
+          onChange={onChangeVolume}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Editor compuesto de "técnica" — Estilo/Detalle + Material + Intención juntos en un solo
+ * popover. En la línea viajan pegados en una sola frase ("Pull - Palas - Suave"): abrir
+ * tres popovers para tres palabras de la misma frase sería más fricción que la propia
+ * edición. Resuelve el catálogo del DEPORTE de la sesión — natación ofrece un `<select>`
+ * de estilos, running texto libre de terreno, etc. (`sport-field-catalog.ts`).
+ */
+export function TechniqueEditor({
+  sportId,
+  style,
+  material,
+  exerciseType,
+  onChange,
+}: {
+  sportId: ActivityType;
+  style?: string;
+  material?: ReadonlyArray<string>;
+  exerciseType?: V6ExerciseType;
+  onChange: (patch: {
+    style?: string;
+    material?: string[];
+    exerciseType?: V6ExerciseType;
+  }) => void;
+}) {
+  const catalog = resolveSportFieldConfig(sportId);
+  return (
+    <div className="flex flex-col gap-3">
+      <StyleEditor
+        label={catalog.detailLabel}
+        current={style ?? ''}
+        options={catalog.detailOptions}
+        onChange={(value) => onChange({ style: value || undefined })}
+      />
+      {catalog.gearOptions.length > 0 && (
+        <GearEditor
+          current={material ?? []}
+          options={catalog.gearOptions}
+          onChange={(value) => onChange({ material: value.length > 0 ? value : undefined })}
+        />
+      )}
+      <IntentEditor
+        current={exerciseType}
+        onChange={(value) => onChange({ exerciseType: value })}
+      />
     </div>
   );
 }
