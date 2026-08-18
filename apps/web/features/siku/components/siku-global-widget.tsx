@@ -44,7 +44,7 @@ export function SikuGlobalWidget() {
         <button
           type="button"
           onClick={() => openGlobalSiku()}
-          className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all"
+          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] right-6 z-[90] md:bottom-6 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all"
         >
           <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
         </button>
