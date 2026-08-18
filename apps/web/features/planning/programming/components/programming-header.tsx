@@ -199,8 +199,18 @@ export function ProgrammingHeader({
 
   return (
     <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
-      {/* Left side: Navigation buttons + Date range */}
+      {/* Left side: Date range + Navigation buttons */}
       <div className="flex items-center gap-4 w-full md:w-auto md:justify-start min-w-0">
+        {/* Rango de fechas */}
+        <Heading
+          level={1}
+          className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
+          size="xl"
+        >
+          {dateRangeLabel}
+        </Heading>
+
+        {/* Control de navegación */}
         <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shrink-0">
           <Button
             eventId="planning.calendar.prev_calendar"
@@ -224,15 +234,6 @@ export function ProgrammingHeader({
             <Icon name="chevron" size={16} />
           </Button>
         </div>
-
-        {/* Rango de fechas */}
-        <Heading
-          level={1}
-          className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
-          size="xl"
-        >
-          {dateRangeLabel}
-        </Heading>
       </div>
 
       {/* Pestañas de vista — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr) */}

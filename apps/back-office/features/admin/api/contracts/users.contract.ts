@@ -72,20 +72,20 @@ export type AdminUserListRequest = z.infer<typeof AdminUserListRequestSchema>;
 export const AdminUserListItemSchema = z
   .object({
     id: z.string().uuid(),
-    email: z.string().email(),
+    email: z.string(),
     name: z.string(),
-    avatarUrl: z.string().url().nullable(),
+    avatarUrl: z.string().nullable(),
     roles: z.array(z.string()),
     plan: z.string(),
-    country: z.string().length(2),
+    country: z.string(),
     isActive: z.boolean(),
     hasActiveSession: z.boolean(),
     is2faEnabled: z.boolean(),
     kycStatus: AdminUserKycFilterSchema,
-    lastLoginAt: z.string().datetime().nullable(),
-    createdAt: z.string().datetime(),
+    lastLoginAt: z.string().nullable(),
+    createdAt: z.string(),
   })
-  .strict();
+  .passthrough();
 export type AdminUserListItem = z.infer<typeof AdminUserListItemSchema>;
 
 export const AdminUserListResponseSchema = z
@@ -94,7 +94,7 @@ export const AdminUserListResponseSchema = z
     nextCursor: z.string().nullable(),
     totalCount: z.number().int().nonnegative(),
   })
-  .strict();
+  .passthrough();
 export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
 // ─── Shape REAL del backend (UserCatalogView[]) ──────────────────
@@ -108,13 +108,13 @@ export const BackofficeUserAssignmentSchema = z
     isVerified: z.boolean(),
     isActive: z.boolean(),
   })
-  .strict();
+  .passthrough();
 export type BackofficeUserAssignment = z.infer<typeof BackofficeUserAssignmentSchema>;
 
 export const BackofficeUserCatalogItemSchema = z
   .object({
     userId: z.string().uuid(),
-    email: z.string().email(),
+    email: z.string(),
     username: z.string(),
     /** Nombre del enum AccountStatus del backend: Active | PendingEmailVerification | PendingDeletion. */
     accountStatus: z.string(),
@@ -127,9 +127,11 @@ export const BackofficeUserCatalogItemSchema = z
      *  sessions/auth o audit `login`). `.nullish()` → el real, que aún no la envía,
      *  parsea OK; el mock la rellena. */
     lastLoginAt: z.string().nullish(),
+    externalId: z.string().nullish(),
+    kycStatus: z.string().nullish(),
     assignments: z.array(BackofficeUserAssignmentSchema),
   })
-  .strict();
+  .passthrough();
 export type BackofficeUserCatalogItem = z.infer<typeof BackofficeUserCatalogItemSchema>;
 
 /** La respuesta real es un array directo (sin metadatos de paginación). */
@@ -149,6 +151,15 @@ function activeRoles(assignments: BackofficeUserAssignment[]): string[] {
     .filter((assignment) => assignment.isActive)
     .map((assignment) => assignment.roleCode)
     .filter((roleCode) => roleCode && roleCode !== 'default');
+}
+
+function mapKycStatus(status?: string | null): AdminUserListItem['kycStatus'] {
+  if (!status) return 'na';
+  const normalized = status.toLowerCase();
+  if (normalized === 'verified') return 'verified';
+  if (normalized === 'pending') return 'pending';
+  if (normalized === 'rejected') return 'rejected';
+  return 'na';
 }
 
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
@@ -171,7 +182,7 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     // expone, degradamos a false hasta que TV-772 añada el dato al listado.
     hasActiveSession: u.hasActiveSession ?? false,
     is2faEnabled: false, // backend no lo provee aún
-    kycStatus: 'na', // backend no lo provee aún
+    kycStatus: mapKycStatus(u.kycStatus),
     lastLoginAt: u.lastLoginAt ?? null, // FE-first; null hasta que backend la envíe
     createdAt: u.createdAt,
   };
