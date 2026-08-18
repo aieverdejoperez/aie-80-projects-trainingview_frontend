@@ -81,6 +81,14 @@ export function ProgrammingView(props: ProgrammingViewProps) {
 
   const showSidebar = true;
 
+  const currentWeek = useMemo(() => {
+    return (
+      monthGrid.weeks.find((week) => week.days.some((day) => day.isSelected)) ||
+      monthGrid.weeks.find((week) => week.days.some((day) => day.isToday)) ||
+      monthGrid.weeks[0]
+    );
+  }, [monthGrid.weeks]);
+
   return (
     <div
       data-page-id="PAGE-R011.C001-Programming-Calendar"
@@ -94,6 +102,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
         onFilterChange={onFilterChange}
+        currentWeekDays={currentWeek?.days}
         rightExtra={
           <Button
             eventId="planning.calendar.create"
