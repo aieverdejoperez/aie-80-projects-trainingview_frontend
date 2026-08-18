@@ -119,7 +119,7 @@ const BackofficeRoleAssignmentSchema = z
     isVerified: z.boolean(),
     isActive: z.boolean(),
   })
-  .strict();
+  .passthrough();
 
 export const BackofficeMeResponseSchema = z
   .object({
@@ -132,7 +132,7 @@ export const BackofficeMeResponseSchema = z
     isSuperAdmin: z.boolean(),
     hasBackofficeAccess: z.boolean(),
   })
-  .strict();
+  .passthrough();
 export type BackofficeMeResponse = z.infer<typeof BackofficeMeResponseSchema>;
 
 export async function backofficeLoginRequest(
