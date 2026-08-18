@@ -15,7 +15,11 @@ import { useState } from 'react';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Heading, Icon, TabBar } from '@/shared/ui';
-import type { ProgrammingDayCell, ProgrammingDayChip, ProgrammingViewTab } from './programming-view-props';
+import type {
+  ProgrammingDayCell,
+  ProgrammingDayChip,
+  ProgrammingViewTab,
+} from './programming-view-props';
 
 export function ProgrammingFilter({
   onFilterChange,
@@ -87,7 +91,10 @@ export function DayBarsChart({
   const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   const perDay = (weekDays ?? []).map((d) => {
-    const tss = d.chips.reduce((acc: number, c: ProgrammingDayChip) => acc + (c.durationMin || 0), 0);
+    const tss = d.chips.reduce(
+      (acc: number, c: ProgrammingDayChip) => acc + (c.durationMin || 0),
+      0,
+    );
     return { tss, count: d.chips.length, isToday: d.isToday };
   });
 
@@ -199,7 +206,7 @@ export function ProgrammingHeader({
 
   return (
     <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
-      {/* Left side: Date range + Navigation buttons */}
+      {/* Left side: Date range */}
       <div className="flex items-center gap-4 w-full md:w-auto md:justify-start min-w-0">
         {/* Rango de fechas */}
         <Heading
@@ -209,7 +216,10 @@ export function ProgrammingHeader({
         >
           {dateRangeLabel}
         </Heading>
+      </div>
 
+      {/* Pestañas de vista y Navegación — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr) */}
+      <div className="flex w-full items-center justify-center gap-4 md:w-auto md:justify-center z-10 min-w-0">
         {/* Control de navegación */}
         <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shrink-0">
           <Button
@@ -234,10 +244,7 @@ export function ProgrammingHeader({
             <Icon name="chevron" size={16} />
           </Button>
         </div>
-      </div>
 
-      {/* Pestañas de vista — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr) */}
-      <div className="flex w-full justify-center md:w-auto md:justify-center z-10 min-w-0">
         <TabBar
           id="programming"
           ariaLabel={t.view_tabs_label}
