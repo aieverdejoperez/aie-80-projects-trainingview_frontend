@@ -1362,6 +1362,33 @@ export const adminAuthHandlers = [
     });
   }),
 
+  http.get(`${API}/backoffice/users/:id/devices`, ({ params }) => {
+    const userId = params.id as string;
+    return HttpResponse.json([
+      {
+        id: '11111111-2222-3333-4444-555555555555',
+        userId,
+        deviceId: 'dev_mock_iphone_16_pro',
+        deviceType: 'mobile',
+        platform: 'iOS',
+        browser: 'Safari',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15',
+        isStandalone: true,
+        installedAt: '2026-08-15T09:12:00.000Z',
+        installationSource: 'pwa_prompt',
+        screenResolution: '393x852 @ 3x',
+        language: 'es-ES',
+        timeZone: 'Europe/Madrid',
+        firstSeenAt: '2026-08-14T18:40:00.000Z',
+        linkedAt: '2026-08-15T09:15:00.000Z',
+        lastSeenAt: new Date().toISOString(),
+        pushEndpoint: 'https://fcm.googleapis.com/fcm/send/mock-token-iphone',
+        createdAt: '2026-08-14T18:40:00.000Z',
+        updatedAt: new Date().toISOString(),
+      },
+    ]);
+  }),
+
   // ─── API-POST-admin-users-:id-suspend ─────────────────────────
   http.post(`${API}/backoffice/users/:id/suspend`, async ({ request }) => {
     const body = (await request.json().catch(() => null)) as {

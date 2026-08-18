@@ -92,7 +92,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const [localGpuFailed, setLocalGpuFailed] = useState(false);
 
   // Efecto para priorizar GPU local si está disponible y es rápida
-  React.useEffect(() => {
+  useEffect(() => {
     const checkLocalGPU = async () => {
       if (typeof navigator !== 'undefined' && navigator.gpu) {
         try {
@@ -155,7 +155,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   });
 
   // Efecto para Auto-Fallback a la NUBE: Si la GPU local del usuario falla (ej. bloqueado por Brave Shields)
-  React.useEffect(() => {
+  useEffect(() => {
     if (localStream.error && isLocalMode && !localGpuFailed) {
       console.warn("SIKU WebLLM Local falló (probablemente bloqueado por el navegador o sin VRAM). Reactivando Cloud API...");
       setLocalGpuFailed(true);
@@ -186,7 +186,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
 
   // Efecto para Auto-Fallback: Si la nube falla, cambiamos a local
   // y WebLLM empezará a cargar en background.
-  React.useEffect(() => {
+  useEffect(() => {
     if (cloudStream.error && !isLocalMode) {
       console.warn("SIKU API Cloud falló. Activando fallback WebGPU local automáticamente...");
       setIsLocalMode(true);
