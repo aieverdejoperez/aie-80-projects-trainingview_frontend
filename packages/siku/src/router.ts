@@ -20,7 +20,7 @@ import {
 	type RoutingPolicyVersion,
 	allowsOpenModelForTier,
 } from "./routing-policy";
-import type { RoutingDecision, SikuSurface, Tier } from "./types";
+import type { ProviderName, RoutingDecision, SikuSurface, Tier } from "./types";
 
 const MODELS: Record<Tier, RoutingDecision> = {
 	T1: { model: "gemini-3.5-flash", maxTokens: 4096, provider: "gemini" },
@@ -38,10 +38,16 @@ export interface TierResolutionOptions {
 	policyVersion?: RoutingPolicyVersion;
 	/** Model ids del proveedor abierto diferenciados por tier (T1 y T2). null/ausente = no hay. */
 	openModelIds?: { T1: string; T2: string } | null;
-	/** Configuración personalizada del agente (desde admin panel). Sobrescribe el modelo y límite de tokens. */
+	/**
+	 * Configuración personalizada del agente (desde el backoffice). Sobrescribe modelo,
+	 * proveedor y límite de tokens. `primary` es el slot que aplica en esta llamada —
+	 * el caller (resolveTierProvider en agentic-loop.ts) ya resolvió `agentFallbackIndex`
+	 * a `primary` o a `fallbacks[i]` antes de invocar selectModel: este módulo no conoce
+	 * el índice, solo el slot ya elegido.
+	 */
 	agentConfig?: {
-		primaryModel: string;
-		fallbacks: string[];
+		primary: { model: string; provider: ProviderName };
+		fallbacks: Array<{ model: string; provider: ProviderName }>;
 		maxTokens: number;
 	} | null;
 }
@@ -64,10 +70,14 @@ export function selectModel(
 	const base = MODELS[tier];
 
 	if (resolution?.agentConfig) {
+		// El proveedor viaja CON el modelo — antes se perdía aquí (siempre "gemini" pase
+		// lo que pasara), así que un fallback a un proveedor distinto de Gemini rotaba de
+		// nombre de modelo pero seguía golpeando el endpoint de Gemini con un id que no
+		// reconocía. Ver resolveTierProvider en streaming/agentic-loop.ts.
 		return {
-			model: resolution.agentConfig.primaryModel,
+			model: resolution.agentConfig.primary.model,
 			maxTokens: resolution.agentConfig.maxTokens,
-			provider: "gemini",
+			provider: resolution.agentConfig.primary.provider,
 		};
 	}
 
@@ -107,25 +117,17 @@ export type FailureKind =
  * fallos ACUMULADOS del mismo tipo en el tier actual (el 1er fallo se devuelve al
  * modelo como tool_result is_error para autocorrección en el mismo tier; al 2º se
  * escala). Devuelve el tier destino o `null` si no procede escalar.
+ *
+ * Solo se llama con el router de TIERS (sin agentConfig) — el escalado por fallbacks
+ * de `agentConfig` no pasa por aquí: agentic-loop.ts lo resuelve inline avanzando
+ * `agentFallbackIndex` directamente (ver `resolveTierProvider`), porque un fallback de
+ * agentConfig es una lista plana de (proveedor, modelo), no una jerarquía de tiers.
  */
 export function decideFallback(
 	current: Tier,
 	failure: FailureKind,
 	attempt: number,
-	agentConfig?: TierResolutionOptions["agentConfig"],
 ): string | null {
-	if (agentConfig) {
-		// Si hay agentConfig, Tiers son irrelevantes para fallbacks (ya que todos usan el mismo config agent).
-		// Usamos el attempt para indexar en los fallbacks si el fallo es tratable.
-		// Provider_error podría escalar con agentConfig? El usuario dice "1,2,3 en caso de fallo".
-		// Si hay un error, intentamos el fallback `attempt - 1` ya que attempt 1 es el primer reintento (primer fallo = attempt 1).
-		// Wait, attempt es el número de fallos. attempt = 1 significa 1 fallo (se reintenta con el mismo).
-		// attempt = 2 significa que falló 2 veces.
-		// El agentic loop escala en malformed_tool_input y validator_red.
-		// ¿Queremos escalar en provider_error también para agentConfig?
-		return null; // Lo gestionaremos a nivel de loop o lo adaptamos luego.
-	}
-
 	if (current === "T3") return null; // no hay techo por encima
 	if (failure === "malformed_tool_input" && attempt >= 2)
 		return current === "T1" ? "T2" : "T3";

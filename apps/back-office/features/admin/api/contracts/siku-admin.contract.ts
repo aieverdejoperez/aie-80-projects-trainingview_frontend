@@ -384,14 +384,27 @@ export async function updateSikuAdminSettings(
 
 // ─── Agent Config ───────────────────────────────────────────────────────────
 
+/**
+ * Un slot de modelo del agente = (modelo, proveedor) inseparables — el proveedor viaja
+ * SIEMPRE con su modelo, nunca como string suelto (antes cualquier slot terminaba
+ * llamando a Gemini sin importar qué proveedor se hubiera escrito aquí).
+ */
+export const SikuAgentModelSlotSchema = z
+  .object({
+    model: z.string(),
+    provider: z.enum(['nvidia', 'gemini', 'openai-compatible']),
+  })
+  .strict();
+export type SikuAgentModelSlot = z.infer<typeof SikuAgentModelSlotSchema>;
+
 export const SikuAdminAgentConfigSchema = z
   .object({
     config: z
       .object({
-        llm_primary: z.string(),
-        llm_fallback_1: z.string().nullable(),
-        llm_fallback_2: z.string().nullable(),
-        llm_fallback_3: z.string().nullable(),
+        llm_primary: SikuAgentModelSlotSchema,
+        llm_fallback_1: SikuAgentModelSlotSchema.nullable(),
+        llm_fallback_2: SikuAgentModelSlotSchema.nullable(),
+        llm_fallback_3: SikuAgentModelSlotSchema.nullable(),
         priority: z.enum(['low', 'normal', 'high']),
         max_tokens_per_agent: z.number().int().positive(),
       })

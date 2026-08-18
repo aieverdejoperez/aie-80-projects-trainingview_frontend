@@ -14,6 +14,8 @@ import type { z } from "zod";
 import type { SystemPromptParts } from "../prompt/system-parts";
 import { ProviderRequestError } from "../providers/errors";
 import { GeminiProvider } from "../providers/gemini";
+import { NvidiaProvider } from "../providers/nvidia";
+import { resolveConfiguredProvider } from "../providers/resolve";
 import type {
 	LoopContentBlock,
 	LoopMessage,
@@ -60,6 +62,7 @@ import {
 	handleSessionValidate,
 } from "../tools/session";
 import type {
+	ProviderName,
 	SikuToolCallAudit,
 	SikuToolDefinition,
 	SikuTurnSummary,
@@ -72,6 +75,12 @@ const MAX_TOOL_ROUNDTRIPS = 8;
 export interface RunSikuLoopOptions {
 	geminiClient: OpenAI;
 	/**
+	 * Cliente NVIDIA NIM opcional (NVIDIA_API_KEY, endpoint OpenAI-compatible). Se usa
+	 * cuando `agentConfig` resuelve un slot a provider:"nvidia". Sin él, ese slot cae a
+	 * Gemini con aviso en logs — mismo fail-safe que el resto (ver providers/resolve.ts).
+	 */
+	nvidiaClient?: OpenAI;
+	/**
 	 * [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional
 	 * (Groq/Together/DeepInfra/vLLM). Lo inyecta el servicio cuando las 3 envs están
 	 * (SIKU_OPEN_MODEL_BASE_URL + SIKU_OPEN_MODEL_ID + OPENAI_API_KEY); sin él — o con
@@ -83,10 +92,16 @@ export interface RunSikuLoopOptions {
 	};
 	/** [Nivel 1, §6.3] Versión activa de la routing policy (SIKU_ROUTING_POLICY). Default 1. */
 	policyVersion?: RoutingPolicyVersion;
-	/** Configuración dinámica de agente (LLM, tokens, fallbacks). */
+	/**
+	 * Configuración dinámica de agente (desde el backoffice). El proveedor viaja CON
+	 * cada modelo — primary y cada fallback son un par (modelo, proveedor), no un
+	 * nombre de modelo suelto: así un fallback a un proveedor distinto de Gemini
+	 * golpea de verdad su propio endpoint en vez de reutilizar el cliente de Gemini
+	 * con un id de modelo que no reconoce.
+	 */
 	agentConfig?: {
-		primaryModel: string;
-		fallbacks: string[];
+		primary: { model: string; provider: ProviderName };
+		fallbacks: Array<{ model: string; provider: ProviderName }>;
 		maxTokens: number;
 		priority: string;
 	};
@@ -147,6 +162,7 @@ function resolveTierProvider(
 	surface: SikuContext["surface"],
 	options: RunSikuLoopOptions,
 	geminiProvider: SikuModelProvider,
+	nvidiaProvider: SikuModelProvider | null,
 	agentFallbackIndex = 0,
 ): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
 	const resolution: TierResolutionOptions = {
@@ -155,19 +171,20 @@ function resolveTierProvider(
 		agentConfig: options.agentConfig
 			? {
 					...options.agentConfig,
-					primaryModel:
+					primary:
 						agentFallbackIndex === 0
-							? options.agentConfig.primaryModel
+							? options.agentConfig.primary
 							: (options.agentConfig.fallbacks[agentFallbackIndex - 1] ??
-								options.agentConfig.primaryModel),
+								options.agentConfig.primary),
 				}
 			: null,
 	};
 	const decision = selectModel(tier, surface, resolution);
-	const provider =
-		decision.provider === "openai-compatible" && options.openModel
-			? options.openModel.provider
-			: geminiProvider;
+	const provider = resolveConfiguredProvider(decision.provider, {
+		gemini: geminiProvider,
+		nvidia: nvidiaProvider,
+		openaiCompatible: options.openModel?.provider ?? null,
+	});
 	return { decision, provider };
 }
 
@@ -462,6 +479,12 @@ async function runSikuLoopRounds(
 	const geminiProvider: SikuModelProvider = new GeminiProvider(
 		options.geminiClient,
 	);
+	// Adapter NVIDIA NIM — solo si el servicio inyectó un cliente (NVIDIA_API_KEY
+	// presente). Sin él, un slot de agentConfig configurado a "nvidia" cae a Gemini
+	// con aviso (resolveConfiguredProvider), nunca revienta el turno.
+	const nvidiaProvider: SikuModelProvider | null = options.nvidiaClient
+		? new NvidiaProvider(options.nvidiaClient)
+		: null;
 
 	// [F2, SIKU_LEARNING_SPEC.md §6.1] Router v2: tier/model son MUTABLES dentro del
 	// turno. El 1er fallo de un tipo se devuelve al modelo como tool_result is_error
@@ -476,6 +499,7 @@ async function runSikuLoopRounds(
 		context.surface,
 		options,
 		geminiProvider,
+		nvidiaProvider,
 		agentFallbackIndex,
 	);
 	const failuresByKind: Record<FailureKind, number> = {
@@ -525,6 +549,7 @@ async function runSikuLoopRounds(
 					context.surface,
 					options,
 					geminiProvider,
+					nvidiaProvider,
 					agentFallbackIndex,
 				));
 				telemetry.escalated = true;
@@ -542,6 +567,7 @@ async function runSikuLoopRounds(
 						context.surface,
 						options,
 						geminiProvider,
+						nvidiaProvider,
 						agentFallbackIndex,
 					));
 					telemetry.escalated = true;
@@ -710,11 +736,13 @@ async function runSikuLoopRounds(
 		// decideFallback sube de tier y la siguiente ronda reintenta con el modelo nuevo.
 		// El contador del tipo escalado se resetea para que el tier superior tenga sus
 		// propios 2 intentos antes de volver a escalar (T2 → T3). Con el modelo abierto
-		// sirviendo T1 (Nivel 1, §6.3), este mismo salto CRUZA de proveedor: T2/T3 son
-		// siempre Anthropic (routing-policy.allowsOpenModelForTier).
+		// sirviendo T1 (Nivel 1, §6.3), este mismo salto CRUZA de proveedor hacia el
+		// proveedor base del tier (routing-policy.allowsOpenModelForTier).
 		for (const kind of ["malformed_tool_input", "validator_red"] as const) {
 			if (options.agentConfig) {
-				// Agente personalizado escala usando sus fallbacks si hay fallos persistentes de validación
+				// Agente personalizado: no hay jerarquía de tiers que escalar, así que el
+				// escalado avanza por la lista de fallbacks de agentConfig — resolveTierProvider
+				// resuelve el (modelo, proveedor) real de ese slot, no solo el nombre.
 				if (
 					failuresByKind[kind] >= 2 &&
 					agentFallbackIndex < options.agentConfig.fallbacks.length
@@ -725,6 +753,7 @@ async function runSikuLoopRounds(
 						context.surface,
 						options,
 						geminiProvider,
+						nvidiaProvider,
 						agentFallbackIndex,
 					));
 					failuresByKind[kind] = 0;
@@ -744,6 +773,7 @@ async function runSikuLoopRounds(
 						context.surface,
 						options,
 						geminiProvider,
+						nvidiaProvider,
 						agentFallbackIndex,
 					));
 					failuresByKind[kind] = 0;

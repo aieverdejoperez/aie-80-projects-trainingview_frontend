@@ -29,6 +29,7 @@ import {
 } from "../_lib/auth";
 import { handlePreflight, withCors } from "../_lib/cors";
 import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
+import { getNvidiaClient } from "../_lib/nvidia-client";
 import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
 import {
 	emitPatternCacheHit,
@@ -272,6 +273,10 @@ export async function POST(request: Request): Promise<Response> {
 		}
 		throw err;
 	}
+	// Opcional a propósito: NVIDIA_API_KEY solo hace falta si agentConfig pide el
+	// proveedor "nvidia" para algún slot — sin ella, ese slot cae a Gemini con aviso
+	// (providers/resolve.ts), el stream no se rompe.
+	const nvidiaClient = getNvidiaClient();
 
 	// [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
 	// solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
@@ -290,16 +295,19 @@ export async function POST(request: Request): Promise<Response> {
 	// solo se ofrece al modelo cuando este contexto está presente.
 	const sikuData = { getLoad: () => getLatestAthleteLoad(auth.userId) };
 
-	// Fetch configuracion de agente personalizada si está definida
+	// Fetch configuracion de agente personalizada si está definida. El proveedor viaja
+	// CON cada modelo (primary y cada fallback) — antes solo se guardaba el nombre y el
+	// servicio siempre construía el turno contra Gemini, sin importar qué proveedor se
+	// hubiera configurado en el backoffice (packages/siku/src/router.ts, selectModel).
 	const rawAgentConfig = await isAgentConfigSet();
 	const agentConfig = rawAgentConfig
 		? {
-				primaryModel: rawAgentConfig.llm_primary,
+				primary: rawAgentConfig.llm_primary,
 				fallbacks: [
 					rawAgentConfig.llm_fallback_1,
 					rawAgentConfig.llm_fallback_2,
 					rawAgentConfig.llm_fallback_3,
-				].filter((x): x is string => !!x),
+				].filter((x): x is NonNullable<typeof x> => !!x),
 				maxTokens: rawAgentConfig.max_tokens_per_agent,
 				priority: rawAgentConfig.priority,
 			}
@@ -308,6 +316,7 @@ export async function POST(request: Request): Promise<Response> {
 	const response = createSseResponse(async (writer, signal) => {
 		await runSikuLoop({
 			geminiClient,
+			nvidiaClient: nvidiaClient ?? undefined,
 			openModel: openModel ?? undefined,
 			policyVersion,
 			agentConfig,

@@ -16,14 +16,19 @@ const OPEN = {
 };
 
 describe('selectModel + policy v2 (modelo abierto)', () => {
-  it('sin resolución (llamada legacy) → tabla Anthropic idéntica a la actual', () => {
+  // [2026-08-18] Router migrado de Anthropic a Gemini como proveedor base (commits
+  // 7a72df61/f243e93c, 2026-08-07/12) — estas 3 aserciones quedaron desalineadas con
+  // router.ts (tabla MODELS) y con ProviderName (types.ts, ya no incluye 'anthropic').
+  // El PRINCIPIO que verifican sigue vigente (T2/T3 nunca cambian de proveedor, es el
+  // destino garantizado del escalado); solo cambia el literal.
+  it('sin resolución (llamada legacy) → tabla Gemini idéntica a la actual', () => {
     expect(selectModel('T1', 'session_generator')).toEqual({
-      model: 'claude-haiku-4-5-20251001',
+      model: 'gemini-3.5-flash',
       maxTokens: 4096,
-      provider: 'anthropic',
+      provider: 'gemini',
     });
-    expect(selectModel('T2', 'session_generator').model).toBe('claude-sonnet-5');
-    expect(selectModel('T3', 'session_generator').model).toBe('claude-opus-4-8');
+    expect(selectModel('T2', 'session_generator').model).toBe('gemini-3.5-flash');
+    expect(selectModel('T3', 'session_generator').model).toBe('gemini-3.5-flash');
   });
 
   it('policy v2 + openModelId → T1 al proveedor abierto con el maxTokens del tier', () => {
@@ -35,23 +40,39 @@ describe('selectModel + policy v2 (modelo abierto)', () => {
   });
 
   it('T2/T3 NUNCA cambian de proveedor (son el destino del escalado cross-provider)', () => {
-    expect(selectModel('T2', 'session_generator', OPEN).provider).toBe('anthropic');
-    expect(selectModel('T3', 'session_generator', OPEN).provider).toBe('anthropic');
+    expect(selectModel('T2', 'session_generator', OPEN).provider).toBe('gemini');
+    expect(selectModel('T3', 'session_generator', OPEN).provider).toBe('gemini');
   });
 
-  it('policy v1 o sin openModelId → Anthropic aunque lo demás esté presente', () => {
+  it('policy v1 o sin openModelId → Gemini aunque lo demás esté presente', () => {
     expect(
       selectModel('T1', 'session_generator', {
         policyVersion: 1,
         openModelIds: { T1: 'x', T2: 'x' },
       }).provider,
-    ).toBe('anthropic');
+    ).toBe('gemini');
     expect(
       selectModel('T1', 'session_generator', {
         policyVersion: 2,
         openModelIds: null,
       }).provider,
-    ).toBe('anthropic');
+    ).toBe('gemini');
+  });
+
+  it('agentConfig fija modelo Y proveedor juntos — nunca cae a Gemini si se pidió otro', () => {
+    expect(
+      selectModel('T1', 'session_generator', {
+        agentConfig: {
+          primary: { model: 'meta/llama-3.1-70b-instruct', provider: 'nvidia' },
+          fallbacks: [{ model: 'gemini-3.5-flash', provider: 'gemini' }],
+          maxTokens: 4096,
+        },
+      }),
+    ).toEqual({
+      model: 'meta/llama-3.1-70b-instruct',
+      maxTokens: 4096,
+      provider: 'nvidia',
+    });
   });
 });
 

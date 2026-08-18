@@ -22,7 +22,12 @@ import {
 	dailyContextSignature,
 	runDailyRecommendation,
 } from "@tv/siku/daily";
-import { GeminiProvider, ProviderRequestError } from "@tv/siku/providers";
+import {
+	GeminiProvider,
+	NvidiaProvider,
+	ProviderRequestError,
+	resolveConfiguredProvider,
+} from "@tv/siku/providers";
 import type { SikuDailyResponse } from "@tv/siku/schemas";
 import {
 	handleAthleteGetProfile,
@@ -45,6 +50,7 @@ import {
 	todayUtc,
 } from "../_lib/daily-cache";
 import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
+import { getNvidiaClient } from "../_lib/nvidia-client";
 import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
 import {
 	buildDailyPatternKey,
@@ -236,19 +242,27 @@ export async function GET(request: Request): Promise<Response> {
 			async (): Promise<DailyCachePayload> => {
 				// T1 según router (§5: S2 daily siempre T1) — con policy v2 + envs del modelo
 				// abierto, T1 resuelve al proveedor OpenAI-compatible, EXACTAMENTE como en S1.
-				// T2 (destino del escalado §5) es siempre Anthropic.
+				// T2 (destino del escalado §5) es siempre el proveedor base del tier, salvo que
+				// agentConfig lo fije explícitamente (backoffice).
 				const openModel = getOpenModelSetup();
 				const geminiProvider = new GeminiProvider(geminiClient);
+				const nvidiaClient = getNvidiaClient();
+				const nvidiaProvider = nvidiaClient
+					? new NvidiaProvider(nvidiaClient)
+					: null;
 
+				// El proveedor viaja CON cada modelo — antes solo se guardaba el nombre y
+				// runDailyRecommendation siempre recibía geminiProvider a fuego (T2 ni
+				// miraba t2Decision.provider), sin importar qué se hubiera configurado.
 				const rawAgentConfig = await isAgentConfigSet();
 				const agentConfig = rawAgentConfig
 					? {
-							primaryModel: rawAgentConfig.llm_primary,
+							primary: rawAgentConfig.llm_primary,
 							fallbacks: [
 								rawAgentConfig.llm_fallback_1,
 								rawAgentConfig.llm_fallback_2,
 								rawAgentConfig.llm_fallback_3,
-							].filter((x): x is string => !!x),
+							].filter((x): x is NonNullable<typeof x> => !!x),
 							maxTokens: rawAgentConfig.max_tokens_per_agent,
 							priority: rawAgentConfig.priority,
 						}
@@ -263,17 +277,26 @@ export async function GET(request: Request): Promise<Response> {
 					agentConfig,
 				});
 
+				const availableProviders = {
+					gemini: geminiProvider,
+					nvidia: nvidiaProvider,
+					openaiCompatible: openModel?.provider ?? null,
+				};
+
 				const result = await runDailyRecommendation({
 					t1: {
-						provider:
-							t1Decision.provider === "openai-compatible" && openModel
-								? openModel.provider
-								: geminiProvider,
+						provider: resolveConfiguredProvider(
+							t1Decision.provider,
+							availableProviders,
+						),
 						model: t1Decision.model,
 						maxTokens: t1Decision.maxTokens,
 					},
 					t2: {
-						provider: geminiProvider,
+						provider: resolveConfiguredProvider(
+							t2Decision.provider,
+							availableProviders,
+						),
 						model: t2Decision.model,
 						maxTokens: t2Decision.maxTokens,
 					},

@@ -128,11 +128,23 @@ export async function setKillSwitch(
 
 // ─── Configuración del Agente ───────────────────────────────────────────────
 
+/**
+ * Proveedor de un slot de modelo del agente. Viaja SIEMPRE junto al nombre del modelo
+ * (nunca un string de modelo suelto) — antes el proveedor se perdía y cualquier slot
+ * caía siempre en Gemini sin importar qué se hubiera configurado (packages/siku/src/router.ts).
+ */
+export type AgentSlotProvider = "nvidia" | "gemini" | "openai-compatible";
+
+export interface AgentModelSlot {
+	model: string;
+	provider: AgentSlotProvider;
+}
+
 export interface AgentConfigData {
-	llm_primary: string;
-	llm_fallback_1: string | null;
-	llm_fallback_2: string | null;
-	llm_fallback_3: string | null;
+	llm_primary: AgentModelSlot;
+	llm_fallback_1: AgentModelSlot | null;
+	llm_fallback_2: AgentModelSlot | null;
+	llm_fallback_3: AgentModelSlot | null;
 	priority: string;
 	max_tokens_per_agent: number;
 }

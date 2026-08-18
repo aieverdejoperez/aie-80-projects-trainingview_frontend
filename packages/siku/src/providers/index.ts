@@ -5,10 +5,15 @@
 
 export { ProviderRequestError, type ProviderErrorKind } from "./errors";
 export { GeminiProvider } from "./gemini";
+export { NvidiaProvider } from "./nvidia";
 export {
 	OpenAiCompatibleProvider,
 	toOpenAiMessages,
 } from "./openai-compatible";
+export {
+	resolveConfiguredProvider,
+	type ConfiguredProviders,
+} from "./resolve";
 export type {
 	LoopContentBlock,
 	LoopMessage,
