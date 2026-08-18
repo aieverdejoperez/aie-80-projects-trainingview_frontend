@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, beta]
+  pull_request:
+    branches: [main, beta]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit · app + back-office · typecheck · lint · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: API contract drift (schemas Zod generados vs OpenAPI del backend)
+        run: npm run api:gen:check
+
+      - name: Tokens audit (new architecture)
+        run: npm run tokens:audit
+
+      - name: Boundaries audit (new architecture)
+        run: npm run boundaries:audit
+
+      - name: Route-slice audit (cada ruta = view+container+props · figma-frame=ruta)
+        run: npm run route-slice:audit:strict
+
+      - name: View-authoring audit (cero copy/rutas hardcodeadas en views)
+        run: npm run view-authoring:audit
+
+      - name: Sitemap audit (orphan/stale public routes · TV-564)
+        run: npm run sitemap:audit
+
+      - name: Back-office · routes guard + typecheck + lint (TV-685)
+        run: npm run audit:all:back-office
+
+      - name: Back-office · cross-app boundary (TV-685)
+        run: npm run audit:cross-app
+
+      # La suite corre UNA sola vez. Había un segundo paso `Coverage` que ejecutaba
+      # `vitest run --coverage` — la misma suite entera otra vez: 214 s de tests + 238 s
+      # de coverage en un run de 570 s. El 79% del CI para hacer dos veces el mismo
+      # trabajo.
+      #
+      # Ese paso no aportaba nada: llevaba `continue-on-error: true`, no subía artefacto
+      # y sus umbrales (statements 50 · branches 40 · functions 50) están muy por encima
+      # de la cobertura real (27 / 23 / 18), así que fallaban en todos los runs y el
+      # fallo se descartaba. Cuidado al leerlo desde la API: con `continue-on-error` el
+      # paso se reporta como `success` aunque el comando salga con exit 1.
+      #
+      # Si se quiere cobertura como gate de verdad, hay que bajar los umbrales a la
+      # realidad y subirlos a propósito — no dejar un paso decorativo de 4 minutos.
+      - name: Unit tests
+        run: npm run test
+
+      - name: SIKU · typecheck + lint (siku-service)
+        run: |
+          npm run typecheck:siku-service
+          npm run lint:siku-service
+
+      # Gate de evals del motor SIKU (SIKU_LEARNING_SPEC.md §5.3): sin API key corre
+      # en modo fixtures — capa 1 objetiva, determinista y gratis. Exit 1 si el
+      # pass-rate cae por debajo del baseline versionado (evals/baseline.json).
+      - name: SIKU · evals gate (modo fixtures)
+        run: npm run eval:siku
+

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+public/
+*.lock
+*.log
+.env*
+.git/
+*.min.js
+*.min.css
+next-env.d.ts

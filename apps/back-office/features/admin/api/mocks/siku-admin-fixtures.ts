@@ -407,30 +407,3 @@ export const mockSikuMemoryState: {
     },
   ],
 };
-
-// ─── Profiles (Acciones / Chat Types) ───────────────────────────────────────
-
-export const mockSikuProfilesState = [
-  {
-    id: 'general_chat',
-    name: 'Chat General',
-    system_prompt: 'Eres un asistente experto en entrenamiento de resistencia.',
-    enabled_skills: ['platform.info', 'nav.navigate'],
-    llm_config: {
-      model: 'claude-3-5-sonnet',
-      max_tokens: 4096,
-      temperature: 0.7,
-    },
-  },
-  {
-    id: 'session_generator',
-    name: 'Generador de Sesiones',
-    system_prompt: 'Eres un experto en diseñar sesiones de entrenamiento detalladas.',
-    enabled_skills: ['session.generate', 'athlete.get_profile', 'athlete.get_zones'],
-    llm_config: {
-      model: 'gemini-1.5-pro',
-      max_tokens: 8192,
-      temperature: 0.2,
-    },
-  },
-];

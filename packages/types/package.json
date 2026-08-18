@@ -1,0 +1,16 @@
+{
+	"name": "@tv/types",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Shared TypeScript types and Zod schemas — used by web, back-office and desktop.",
+	"exports": {
+		".": "./src/index.ts",
+		"./auth": "./src/auth/index.ts",
+		"./user": "./src/user/index.ts",
+		"./planning": "./src/planning/index.ts",
+		"./common": "./src/common/index.ts"
+	},
+	"dependencies": {
+		"zod": "^3.23.8"
+	}
+}

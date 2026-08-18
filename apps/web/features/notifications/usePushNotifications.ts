@@ -54,9 +54,16 @@ export function usePushNotifications() {
       }
 
       if (!VAPID_PUBLIC_KEY) {
+        if ('Notification' in window) {
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            setIsSubscribed(true);
+            return;
+          }
+          throw new Error('Permiso de notificaciones denegado por el usuario.');
+        }
         throw new Error(
-          'Las notificaciones push no están disponibles en este momento. ' +
-          'Contacta con el administrador.',
+          'Las notificaciones push no están disponibles en este momento. Contacta con el administrador.',
         );
       }
 

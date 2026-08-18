@@ -1,0 +1,21 @@
+@import "../../web/app/globals.css";
+@import "./branding-v2-tokens.css";
+
+/* Permitir que Tailwind v4 escanee componentes compartidos de @shared/ui, web components y features */
+@source "../../web";
+
+/* cache-bust: 2026-06-09 */
+/* Back-office — design system canónico de la app principal (SSoT de tokens base).
+ * branding-v2-tokens.css = capa de tokens propia del back-office (--brand-v2-*, usada
+ * por sus componentes admin); sus fuentes + colores apuntan a los canónicos. */
+
+@layer base {
+  :root {
+    /* Sobrescribir primary color en el backoffice para usar negro/gris oscuro 
+       y asegurar legibilidad sobre el fondo gris surface, evitando los botones verdes. */
+    --color-primary: #171717;
+    --color-on-primary: #ffffff;
+    --color-primary-soft: #f3f4f6;
+    --color-primary-deep: #000000;
+  }
+}

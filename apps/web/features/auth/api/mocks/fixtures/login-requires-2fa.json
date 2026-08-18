@@ -1,0 +1,8 @@
+{
+  "_mock_id": "MOCK-auth-login-requires-2fa",
+  "_contract": "DTO-AuthTwoFaChallenge",
+  "_scenario": "Triggered when email starts with '2fa' (mock convention).",
+  "_note": "Payload canónico del reto 2FA. Lo usan login y magic-link cuando el usuario requiere challenge antes de obtener sesión.",
+  "requires2fa": true,
+  "challengeToken": "mock-2fa-challenge-token"
+}

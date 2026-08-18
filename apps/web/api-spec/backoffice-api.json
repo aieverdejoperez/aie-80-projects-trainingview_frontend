@@ -1,0 +1,6351 @@
+{
+	"components": {
+		"schemas": {
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse": {
+				"additionalProperties": false,
+				"properties": {
+					"accessToken": {
+						"nullable": true,
+						"type": "string"
+					},
+					"accessTokenExpiresAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"refreshTokenExpiresAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"sessionId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoCallbackRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"intent": {
+						"nullable": true,
+						"type": "string"
+					},
+					"provider": {
+						"nullable": true,
+						"type": "string"
+					},
+					"state": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoStartRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"provider": {
+						"nullable": true,
+						"type": "string"
+					},
+					"returnTo": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeTwoFactorVerifyRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"challenge": {
+						"nullable": true,
+						"type": "string"
+					},
+					"code": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"newPassword": {
+						"maxLength": 128,
+						"minLength": 12,
+						"type": "string"
+					},
+					"token": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["newPassword", "token"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"format": "email",
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["email"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryVerifyRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"token": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["token"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAnonymizeUsersRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"reason": {
+						"nullable": true,
+						"type": "string"
+					},
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRolePermissionsRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"permissionCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRoleUsersRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkBroadcastEmailRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"body": {
+						"minLength": 1,
+						"type": "string"
+					},
+					"scope": {
+						"nullable": true,
+						"type": "string"
+					},
+					"subject": {
+						"minLength": 1,
+						"type": "string"
+					},
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"required": ["body", "subject"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkForceLogoutUsersRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView": {
+				"additionalProperties": false,
+				"properties": {
+					"ok": {
+						"type": "boolean"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkReactivateUsersRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkSuspendUsersRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"reason": {
+						"nullable": true,
+						"type": "string"
+					},
+					"user_ids": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpdatePermissionDescriptionRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"description": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["description"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpdateRoleDescriptionRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"displayName": {
+						"maxLength": 100,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["displayName"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpsertPermissionTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"description": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["description"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpsertRoleTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"displayName": {
+						"maxLength": 100,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["displayName"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserAuditLogPageView": {
+				"additionalProperties": false,
+				"properties": {
+					"hasMore": {
+						"type": "boolean"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Audits.ListAuditLogs.AuditLogView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"skip": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"take": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailProfileTabView": {
+				"additionalProperties": false,
+				"properties": {
+					"access": {
+						"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView"
+					},
+					"profile": {
+						"$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailRolesTabView": {
+				"additionalProperties": false,
+				"properties": {
+					"roleAssignments": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailUnavailableTabView": {
+				"additionalProperties": false,
+				"properties": {
+					"message": {
+						"nullable": true,
+						"type": "string"
+					},
+					"status": {
+						"nullable": true,
+						"type": "string"
+					},
+					"supported": {
+						"type": "boolean"
+					},
+					"tab": {
+						"nullable": true,
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.CreateMetricRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"measure": {
+						"maxLength": 50,
+						"minLength": 0,
+						"type": "string"
+					},
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["measure", "name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.CreateSupportedLocaleRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"maxLength": 20,
+						"minLength": 0,
+						"type": "string"
+					},
+					"fallbackLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"label": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sortOrder": {
+						"format": "int32",
+						"maximum": 2147483647,
+						"minimum": 0,
+						"type": "integer"
+					}
+				},
+				"required": ["code", "label"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZoneMetricValueRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"lowerValue": {
+						"format": "double",
+						"minimum": 0,
+						"type": "number"
+					},
+					"metricId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"upperValue": {
+						"format": "double",
+						"minimum": 0,
+						"type": "number"
+					}
+				},
+				"required": ["metricId"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZoneRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"metricValues": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZoneMetricValueRequest"
+						},
+						"type": "array"
+					},
+					"subzoneCode": {
+						"maxLength": 1,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"zoneNumber": {
+						"format": "int32",
+						"maximum": 2147483647,
+						"minimum": 0,
+						"type": "integer"
+					}
+				},
+				"required": ["metricValues"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZonesRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"zones": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZoneRequest"
+						},
+						"type": "array"
+					}
+				},
+				"required": ["zones"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpdateMetricRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"measure": {
+						"maxLength": 50,
+						"minLength": 0,
+						"type": "string"
+					},
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["measure", "name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpdateSupportedLocaleRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"fallbackLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"label": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sortOrder": {
+						"format": "int32",
+						"maximum": 2147483647,
+						"minimum": 0,
+						"type": "integer"
+					}
+				},
+				"required": ["label"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertDisciplineTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertExerciseTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertFactorTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertMetricTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertSportTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertTrainingFactorCategoryTranslationRequest": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"sourceLocale": {
+						"maxLength": 20,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"TrainingView.BillingSales.Application.Coupons.CreateCoupon.CreateCouponCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"discountType": {
+						"$ref": "#/components/schemas/TrainingView.Shared.Domain.Constants.PriceModifier"
+					},
+					"discountValue": {
+						"format": "double",
+						"type": "number"
+					},
+					"expiresOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"maxRedemptions": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					},
+					"startsOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BillingSales.Application.Coupons.Shared.CouponView": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"discountType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"discountValue": {
+						"format": "double",
+						"type": "number"
+					},
+					"expiresOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					},
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"maxRedemptions": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					},
+					"redemptionCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"startsOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.BillingSales.Application.Coupons.UpdateCoupon.UpdateCouponCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"discountType": {
+						"$ref": "#/components/schemas/TrainingView.Shared.Domain.Constants.PriceModifier"
+					},
+					"discountValue": {
+						"format": "double",
+						"nullable": true,
+						"type": "number"
+					},
+					"expiresOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"nullable": true,
+						"type": "boolean"
+					},
+					"maxRedemptions": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					},
+					"startsOn": {
+						"format": "date",
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView": {
+				"additionalProperties": false,
+				"properties": {
+					"accountStatus": {
+						"nullable": true,
+						"type": "string"
+					},
+					"assignments": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleAssignment"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"email": {
+						"nullable": true,
+						"type": "string"
+					},
+					"emailVerified": {
+						"type": "boolean"
+					},
+					"hasBackofficeAccess": {
+						"type": "boolean"
+					},
+					"isSuperAdmin": {
+						"type": "boolean"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"username": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Audits.ListAuditLogs.AuditLogView": {
+				"additionalProperties": false,
+				"properties": {
+					"actorUserId": {
+						"format": "uuid",
+						"nullable": true,
+						"type": "string"
+					},
+					"auditId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"category": {
+						"nullable": true,
+						"type": "string"
+					},
+					"createdAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"eventType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"ipAddress": {
+						"nullable": true,
+						"type": "string"
+					},
+					"message": {
+						"nullable": true,
+						"type": "string"
+					},
+					"userAgent": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.Login.LoginCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"minLength": 1,
+						"type": "string"
+					},
+					"password": {
+						"minLength": 1,
+						"type": "string"
+					},
+					"remember": {
+						"type": "boolean"
+					}
+				},
+				"required": ["email", "password"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"nullable": true,
+						"type": "string"
+					},
+					"frontendTarget": {
+						"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult": {
+				"additionalProperties": false,
+				"properties": {
+					"cooldown_seconds": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"expires_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"sent": {
+						"type": "boolean"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"token": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.Shared.MagicLinkFrontendTarget": {
+				"enum": [0, 1],
+				"format": "int32",
+				"type": "integer"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"current_password": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"totp_code": {
+						"minLength": 1,
+						"pattern": "^\\d{6}$",
+						"type": "string"
+					}
+				},
+				"required": ["current_password", "totp_code"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult": {
+				"additionalProperties": false,
+				"properties": {
+					"enrollment_id": {
+						"nullable": true,
+						"type": "string"
+					},
+					"qr_code_data_url": {
+						"nullable": true,
+						"type": "string"
+					},
+					"secret": {
+						"nullable": true,
+						"type": "string"
+					},
+					"uri": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"minLength": 1,
+						"pattern": "^\\d{6}$",
+						"type": "string"
+					},
+					"enrollment_id": {
+						"maxLength": 400,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["code", "enrollment_id"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult": {
+				"additionalProperties": false,
+				"properties": {
+					"enrolled": {
+						"type": "boolean"
+					},
+					"recovery_codes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView": {
+				"additionalProperties": false,
+				"properties": {
+					"enabledAt": {
+						"format": "date-time",
+						"nullable": true,
+						"type": "string"
+					},
+					"enrollmentExpiresAt": {
+						"format": "date-time",
+						"nullable": true,
+						"type": "string"
+					},
+					"isEnabled": {
+						"type": "boolean"
+					},
+					"status": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"challenge_token": {
+						"maxLength": 512,
+						"minLength": 0,
+						"type": "string"
+					},
+					"recovery_code": {
+						"maxLength": 128,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["challenge_token", "recovery_code"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult": {
+				"additionalProperties": false,
+				"properties": {
+					"enrolled": {
+						"type": "boolean"
+					},
+					"recovery_codes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Roles.Permissions.RolePermissionsBulkAssignView": {
+				"additionalProperties": false,
+				"properties": {
+					"assignedCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"requestedCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"skippedCount": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.BroadcastEmail.BroadcastEmailView": {
+				"additionalProperties": false,
+				"properties": {
+					"deliveredCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"ok": {
+						"type": "boolean"
+					},
+					"requestedCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"scope": {
+						"nullable": true,
+						"type": "string"
+					},
+					"skippedCount": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"format": "email",
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"password": {
+						"maxLength": 200,
+						"minLength": 0,
+						"type": "string"
+					},
+					"roleCode": {
+						"maxLength": 80,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"username": {
+						"maxLength": 80,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["email", "password", "username"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorRoleView": {
+				"additionalProperties": false,
+				"properties": {
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorView": {
+				"additionalProperties": false,
+				"properties": {
+					"accountStatus": {
+						"nullable": true,
+						"type": "string"
+					},
+					"assignments": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorRoleView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"createdAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"email": {
+						"nullable": true,
+						"type": "string"
+					},
+					"emailVerified": {
+						"type": "boolean"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"username": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.ListUsers.UserCatalogRoleView": {
+				"additionalProperties": false,
+				"properties": {
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.ListUsers.UserCatalogView": {
+				"additionalProperties": false,
+				"properties": {
+					"accountStatus": {
+						"nullable": true,
+						"type": "string"
+					},
+					"assignments": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.ListUsers.UserCatalogRoleView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"createdAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"email": {
+						"nullable": true,
+						"type": "string"
+					},
+					"emailVerified": {
+						"type": "boolean"
+					},
+					"hasActiveSession": {
+						"type": "boolean"
+					},
+					"lastLoginAt": {
+						"format": "date-time",
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"username": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"roleCode": {
+						"maxLength": 80,
+						"minLength": 0,
+						"type": "string"
+					}
+				},
+				"required": ["roleCode"],
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleUsersView": {
+				"additionalProperties": false,
+				"properties": {
+					"assignedCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"requestedCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"skippedCount": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView": {
+				"additionalProperties": false,
+				"properties": {
+					"assignedAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"deactivatedAt": {
+						"format": "date-time",
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"format": "email",
+						"maxLength": 200,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"password": {
+						"maxLength": 200,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					},
+					"username": {
+						"maxLength": 80,
+						"minLength": 0,
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorRoleView": {
+				"additionalProperties": false,
+				"properties": {
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorView": {
+				"additionalProperties": false,
+				"properties": {
+					"accountStatus": {
+						"nullable": true,
+						"type": "string"
+					},
+					"assignments": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorRoleView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"createdAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"email": {
+						"nullable": true,
+						"type": "string"
+					},
+					"emailVerified": {
+						"type": "boolean"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"username": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncResult": {
+				"additionalProperties": false,
+				"properties": {
+					"after": {
+						"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncStatus"
+					},
+					"before": {
+						"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncStatus"
+					},
+					"syncedAtUtc": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"upsertedPermissionCount": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"upsertedRoleCount": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncStatus": {
+				"additionalProperties": false,
+				"properties": {
+					"driftedPermissionCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"driftedRoleCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"extraPermissionCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"extraRoleCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"hasDrift": {
+						"type": "boolean"
+					},
+					"missingPermissionCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"missingRoleCodes": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.PermissionCatalogTextRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"description": {
+						"nullable": true,
+						"type": "string"
+					},
+					"id": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"module": {
+						"nullable": true,
+						"type": "string"
+					},
+					"translations": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.PermissionCatalogTranslationRecord"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.PermissionCatalogTranslationRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"description": {
+						"nullable": true,
+						"type": "string"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.RoleAssignment": {
+				"additionalProperties": false,
+				"properties": {
+					"isActive": {
+						"type": "boolean"
+					},
+					"isVerified": {
+						"type": "boolean"
+					},
+					"roleCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.RoleCatalogRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"displayName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"id": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"isBackofficeRole": {
+						"type": "boolean"
+					},
+					"isDefault": {
+						"type": "boolean"
+					},
+					"isEntityScoped": {
+						"type": "boolean"
+					},
+					"requiresVerification": {
+						"type": "boolean"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.RoleCatalogTextRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"displayName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"id": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"isBackofficeRole": {
+						"type": "boolean"
+					},
+					"isDefault": {
+						"type": "boolean"
+					},
+					"isEntityScoped": {
+						"type": "boolean"
+					},
+					"requiresVerification": {
+						"type": "boolean"
+					},
+					"translations": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleCatalogTranslationRecord"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.RoleCatalogTranslationRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"displayName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord": {
+				"additionalProperties": false,
+				"properties": {
+					"assignedAt": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"deactivatedAt": {
+						"format": "date-time",
+						"nullable": true,
+						"type": "string"
+					},
+					"description": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"readOnly": true,
+						"type": "boolean"
+					},
+					"module": {
+						"nullable": true,
+						"type": "string"
+					},
+					"permissionCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Notifications.Application.EmailTemplates.SaveEmailTemplate.SaveEmailTemplateCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"body": {
+						"nullable": true,
+						"type": "string"
+					},
+					"notificationType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"subject": {
+						"nullable": true,
+						"type": "string"
+					},
+					"translations": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.SaveEmailTemplate.SaveEmailTemplateTranslationCommand"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Notifications.Application.EmailTemplates.SaveEmailTemplate.SaveEmailTemplateTranslationCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"body": {
+						"nullable": true,
+						"type": "string"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"subject": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"body": {
+						"nullable": true,
+						"type": "string"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"subject": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateTypeView": {
+				"additionalProperties": false,
+				"properties": {
+					"availablePlaceholders": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"label": {
+						"nullable": true,
+						"type": "string"
+					},
+					"notificationType": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateView": {
+				"additionalProperties": false,
+				"properties": {
+					"availablePlaceholders": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"body": {
+						"nullable": true,
+						"type": "string"
+					},
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"notificationType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"subject": {
+						"nullable": true,
+						"type": "string"
+					},
+					"translations": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.Shared.Domain.Constants.PriceModifier": {
+				"enum": [1, 2],
+				"format": "int32",
+				"type": "integer"
+			},
+			"TrainingView.SharedKernel.Authorization.PermissionDefinition": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"description": {
+						"nullable": true,
+						"type": "string"
+					},
+					"module": {
+						"nullable": true,
+						"type": "string"
+					},
+					"surface": {
+						"$ref": "#/components/schemas/TrainingView.SharedKernel.Authorization.PermissionSurface"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SharedKernel.Authorization.PermissionSurface": {
+				"enum": [1, 2],
+				"format": "int32",
+				"type": "integer"
+			},
+			"TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogExportError": {
+				"additionalProperties": false,
+				"properties": {
+					"errorCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"errorMessage": {
+						"nullable": true,
+						"type": "string"
+					},
+					"missingIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogImportFileError": {
+				"additionalProperties": false,
+				"properties": {
+					"errorCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"errorMessage": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogImportResult": {
+				"additionalProperties": false,
+				"properties": {
+					"createdRows": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"errors": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogRowError"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"failedRows": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"sheetName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"totalRows": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"updatedRows": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogRowError": {
+				"additionalProperties": false,
+				"properties": {
+					"columnName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"message": {
+						"nullable": true,
+						"type": "string"
+					},
+					"rowNumber": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"sheetName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"value": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult": {
+				"additionalProperties": false,
+				"properties": {
+					"createdRows": {
+						"format": "int32",
+						"readOnly": true,
+						"type": "integer"
+					},
+					"failedRows": {
+						"format": "int32",
+						"readOnly": true,
+						"type": "integer"
+					},
+					"sheets": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogImportResult"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"totalRows": {
+						"format": "int32",
+						"readOnly": true,
+						"type": "integer"
+					},
+					"updatedRows": {
+						"format": "int32",
+						"readOnly": true,
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.CreateDiscipline.CreateDisciplineCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"exerciseIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"metricIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sportId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZoneMetricValueView": {
+				"additionalProperties": false,
+				"properties": {
+					"lowerValue": {
+						"format": "double",
+						"type": "number"
+					},
+					"metricId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"upperValue": {
+						"format": "double",
+						"type": "number"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZoneView": {
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"label": {
+						"nullable": true,
+						"type": "string"
+					},
+					"metricValues": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZoneMetricValueView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"sequenceOrder": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"subzoneCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"zoneNumber": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZonesMetricView": {
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"measureType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZonesView": {
+				"additionalProperties": false,
+				"properties": {
+					"disciplineId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"metrics": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZonesMetricView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"zones": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZoneView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.Translations.Shared.DisciplineTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.Translations.Shared.DisciplineTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.Translations.Shared.DisciplineTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Disciplines.UpdateDiscipline.UpdateDisciplineCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"exerciseIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"metricIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sportId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Exercises.CreateExercise.CreateExerciseCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"requiredFactorIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"sportId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Exercises.UpdateExercise.UpdateExerciseCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"requiredFactorIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"sportId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Factors.CreateFactor.CreateFactorCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"applicableSportIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"categoryId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Factors.Translations.Shared.FactorTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Factors.Translations.Shared.FactorTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Factors.Translations.Shared.FactorTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Factors.UpdateFactor.UpdateFactorCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"applicableSportIds": {
+						"items": {
+							"format": "uuid",
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"categoryId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Metrics.Shared.MetricUnitDefinitionView": {
+				"additionalProperties": false,
+				"properties": {
+					"displayUnit": {
+						"nullable": true,
+						"type": "string"
+					},
+					"hasVolume": {
+						"type": "boolean"
+					},
+					"quantityKind": {
+						"nullable": true,
+						"type": "string"
+					},
+					"unitCode": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Metrics.Shared.MetricVolumeView": {
+				"additionalProperties": false,
+				"properties": {
+					"volume": {
+						"format": "double",
+						"type": "number"
+					},
+					"volumeUnit": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Metrics.Translations.Shared.MetricTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Metrics.Translations.Shared.MetricTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Translations.Shared.MetricTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Sports.CreateSport.CreateSportCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Sports.Translations.Shared.SportTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Sports.Translations.Shared.SportTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Sports.Translations.Shared.SportTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Sports.UpdateSport.UpdateSportCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.TrainingFactorCategories.CreateTrainingFactorCategory.CreateTrainingFactorCategoryCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.TrainingFactorCategories.Translations.Shared.TrainingFactorCategoryTranslationView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"locale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					},
+					"updatedAt": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.TrainingFactorCategories.Translations.Shared.TrainingFactorCategoryTranslationsView": {
+				"additionalProperties": false,
+				"properties": {
+					"entityId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"entityType": {
+						"nullable": true,
+						"type": "string"
+					},
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.TrainingFactorCategories.Translations.Shared.TrainingFactorCategoryTranslationView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.TrainingFactorCategories.UpdateTrainingFactorCategory.UpdateTrainingFactorCategoryCommand": {
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"name": {
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocaleView": {
+				"additionalProperties": false,
+				"properties": {
+					"code": {
+						"nullable": true,
+						"type": "string"
+					},
+					"fallbackLocale": {
+						"nullable": true,
+						"type": "string"
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"isSource": {
+						"type": "boolean"
+					},
+					"label": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sortOrder": {
+						"format": "int32",
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocalesView": {
+				"additionalProperties": false,
+				"properties": {
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocaleView"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError": {
+				"additionalProperties": false,
+				"properties": {
+					"errorCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"errorMessage": {
+						"nullable": true,
+						"type": "string"
+					},
+					"missingLocales": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError": {
+				"additionalProperties": false,
+				"properties": {
+					"errorCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"errorMessage": {
+						"nullable": true,
+						"type": "string"
+					},
+					"missingLocales": {
+						"items": {
+							"type": "string"
+						},
+						"nullable": true,
+						"type": "array"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.UserProfile.Application.Profile.GetProfile.UserProfileView": {
+				"additionalProperties": false,
+				"properties": {
+					"avatarUrl": {
+						"nullable": true,
+						"type": "string"
+					},
+					"birthDate": {
+						"format": "date",
+						"type": "string"
+					},
+					"firstName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"lastName": {
+						"nullable": true,
+						"type": "string"
+					},
+					"phone": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sports": {
+						"items": {
+							"$ref": "#/components/schemas/TrainingView.UserProfile.Application.Profile.GetProfile.UserSportProfileView"
+						},
+						"nullable": true,
+						"type": "array"
+					},
+					"timeZone": {
+						"nullable": true,
+						"type": "string"
+					},
+					"userId": {
+						"format": "uuid",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"TrainingView.UserProfile.Application.Profile.GetProfile.UserSportProfileView": {
+				"additionalProperties": false,
+				"properties": {
+					"experienceYears": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					},
+					"isPrimary": {
+						"type": "boolean"
+					},
+					"level": {
+						"nullable": true,
+						"type": "string"
+					},
+					"preferredSessionDurationMin": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					},
+					"primaryGoal": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sportCode": {
+						"nullable": true,
+						"type": "string"
+					},
+					"sportId": {
+						"format": "int32",
+						"type": "integer"
+					},
+					"sportProfileId": {
+						"format": "uuid",
+						"type": "string"
+					},
+					"weeklySessionsTarget": {
+						"format": "int32",
+						"nullable": true,
+						"type": "integer"
+					}
+				},
+				"type": "object"
+			}
+		},
+		"securitySchemes": {
+			"Bearer": {
+				"bearerFormat": "JWT",
+				"description": "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+				"scheme": "bearer",
+				"type": "http"
+			}
+		}
+	},
+	"info": {
+		"title": "TrainingView.BackofficeApi",
+		"version": "pinned"
+	},
+	"openapi": "3.0.1",
+	"paths": {
+		"/": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["TrainingView.BackofficeApi"]
+			}
+		},
+		"/api/v1/backoffice/administrators": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.CreateAdministrator.CreateAdministratorView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/administrators/{userId}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.UpdateAdministrator.UpdateAdministratorView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/audits": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skip",
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "take",
+						"schema": {
+							"default": 50,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "category",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "actorUserId",
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Audits.ListAuditLogs.AuditLogView"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/disable": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.Disable.DisableTwoFactorCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/enroll/start": {
+			"post": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollStart.StartTwoFactorEnrollmentResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/enroll/verify": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.EnrollVerify.VerifyTwoFactorEnrollmentResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/recovery": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RecoveryLogin.ValidateTwoFactorRecoveryLoginCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/regenerate-recovery": {
+			"post": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.RegenerateRecoveryCodes.RegenerateTwoFactorRecoveryCodesResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/status": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.TwoFactor.GetStatus.TwoFactorStatusView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/2fa/verify": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeTwoFactorVerifyRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/login": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.Login.LoginCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/logout": {
+			"post": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/magic-link": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicLink.MagicLinkResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/magic-link/verify": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Auth.MagicVerify.MagicVerifyCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"410": {
+						"description": "Gone"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/recovery/confirm": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryConfirmRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/recovery/request": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/recovery/verify": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.RecoveryVerifyRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/refresh": {
+			"post": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/sso/callback": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoCallbackRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.AuthSessionResponse"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/auth/sso/start": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.AuthEndpoints.BackofficeSsoStartRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/billing-sales/coupons": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.Shared.CouponView"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["BillingSales"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.CreateCoupon.CreateCouponCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.Shared.CouponView"
+								}
+							}
+						},
+						"description": "Created"
+					}
+				},
+				"tags": ["BillingSales"]
+			}
+		},
+		"/api/v1/backoffice/billing-sales/coupons/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.Shared.CouponView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["BillingSales"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.UpdateCoupon.UpdateCouponCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BillingSales.Application.Coupons.Shared.CouponView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["BillingSales"]
+			}
+		},
+		"/api/v1/backoffice/catalog-sync": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncStatus"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			},
+			"post": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.BackofficeCatalogSyncResult"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/permissions": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.PermissionCatalogTextRecord"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/permissions/{id}/description": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpdatePermissionDescriptionRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.PermissionCatalogTextRecord"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/permissions/{id}/translations/{locale}": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpsertPermissionTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.PermissionCatalogTranslationRecord"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/roles": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleCatalogTextRecord"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/roles/{id}/description": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpdateRoleDescriptionRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleCatalogTextRecord"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/catalog/roles/{id}/translations/{locale}": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UpsertRoleTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleCatalogTranslationRecord"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/me": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Access.Shared.UserAccessView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/notifications/templates/types": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateTypeView"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["Notifications"]
+			}
+		},
+		"/api/v1/backoffice/notifications/templates/{notificationType}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "notificationType",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["Notifications"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "notificationType",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.SaveEmailTemplate.SaveEmailTemplateCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.Notifications.Application.EmailTemplates.Shared.NotificationTemplateView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["Notifications"]
+			}
+		},
+		"/api/v1/backoffice/permissions": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.SharedKernel.Authorization.PermissionDefinition"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/roles": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RoleCatalogRecord"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/roles/{roleCode}/permissions": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "roleCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			},
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "roleCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRolePermissionsRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Roles.Permissions.RolePermissionsBulkAssignView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/roles/{roleCode}/permissions/{permissionCode}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "roleCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "permissionCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Domain.RolePermissionAssignmentRecord"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/roles/{roleCode}/users": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "roleCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAssignRoleUsersRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleUsersView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/catalog-exports/{catalogType}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "catalogType",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "ids",
+						"schema": {
+							"items": {
+								"format": "uuid",
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/catalog-imports/{catalogType}": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "catalogType",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogImportFileError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/catalog-templates/{catalogType}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "catalogType",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.CreateDiscipline.CreateDisciplineCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/{disciplineId}/intensity-zones": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "disciplineId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZonesView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "disciplineId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.ReplaceIntensityZonesRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.IntensityZones.Shared.IntensityZonesView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.UpdateDiscipline.UpdateDisciplineCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.Translations.Shared.DisciplineTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/disciplines/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertDisciplineTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Disciplines.Translations.Shared.DisciplineTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercise/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercise/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercise/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercise/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertExerciseTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.CreateExercise.CreateExerciseCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.UpdateExercise.UpdateExerciseCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/exercises/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertExerciseTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Exercises.Translations.Shared.ExerciseTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Factors.CreateFactor.CreateFactorCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Factors.UpdateFactor.UpdateFactorCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Factors.Translations.Shared.FactorTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/factors/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertFactorTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Factors.Translations.Shared.FactorTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/locales": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocalesView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.CreateSupportedLocaleRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocaleView"
+								}
+							}
+						},
+						"description": "Created"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/locales/{code}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "code",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpdateSupportedLocaleRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocaleView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/locales/{code}/disable": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "code",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.SupportedLocaleView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.CreateMetricRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/unit-definitions": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Shared.MetricUnitDefinitionView"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/volume": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "durationSeconds",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "unitValue",
+						"required": true,
+						"schema": {
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "unitCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Shared.MetricVolumeView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpdateMetricRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Translations.Shared.MetricTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/metrics/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertMetricTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Metrics.Translations.Shared.MetricTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Sports.CreateSport.CreateSportCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Sports.UpdateSport.UpdateSportCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Sports.Translations.Shared.SportTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/sports/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertSportTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Sports.Translations.Shared.SportTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories": {
+			"get": {
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.TrainingFactorCategories.CreateTrainingFactorCategory.CreateTrainingFactorCategoryCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories/translations/export": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "locales",
+						"schema": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvExportError"
+								}
+							}
+						},
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories/translations/import": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"encoding": {
+								"file": {
+									"style": "form"
+								}
+							},
+							"schema": {
+								"properties": {
+									"file": {
+										"format": "binary",
+										"type": "string"
+									}
+								},
+								"required": ["file"],
+								"type": "object"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.CatalogImportExport.Shared.CatalogWorkbookImportResult"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"413": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.Translations.Shared.TranslationCsvImportError"
+								}
+							}
+						},
+						"description": "Content Too Large"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories/{id}": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.TrainingFactorCategories.UpdateTrainingFactorCategory.UpdateTrainingFactorCategoryCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories/{id}/translations": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.TrainingFactorCategories.Translations.Shared.TrainingFactorCategoryTranslationsView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/sports-catalog/training-factor-categories/{id}/translations/{locale}": {
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "locale",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.SportsCatalog.UpsertTrainingFactorCategoryTranslationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.SportsCatalog.Application.TrainingFactorCategories.Translations.Shared.TrainingFactorCategoryTranslationView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["SportsCatalog"]
+			}
+		},
+		"/api/v1/backoffice/users": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skip",
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "take",
+						"schema": {
+							"default": 50,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "roleCode",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.ListUsers.UserCatalogView"
+									},
+									"type": "array"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/bulk/anonymize": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkAnonymizeUsersRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/bulk/broadcast-email": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkBroadcastEmailRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.BroadcastEmail.BroadcastEmailView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/bulk/force-logout": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkForceLogoutUsersRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/bulk/reactivate": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkReactivateUsersRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/bulk/suspend": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkSuspendUsersRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.BulkOperationOkView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/2fa/reset": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/audits": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "skip",
+						"schema": {
+							"default": 0,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "take",
+						"schema": {
+							"default": 50,
+							"format": "int32",
+							"type": "integer"
+						}
+					},
+					{
+						"in": "query",
+						"name": "category",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserAuditLogPageView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/notes": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailUnavailableTabView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/profile": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailProfileTabView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/roles": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailRolesTabView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			},
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.AssignBackofficeRoleCommand"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/roles/{roleCode}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "roleCode",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.IdentityAccess.Application.Users.RoleAssignments.UserRoleAssignmentView"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"403": {
+						"description": "Forbidden"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		},
+		"/api/v1/backoffice/users/{userId}/subscriptions": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "userId",
+						"required": true,
+						"schema": {
+							"format": "uuid",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TrainingView.BackofficeApi.Endpoints.IdentityAccess.UserDetailUnavailableTabView"
+								}
+							}
+						},
+						"description": "OK"
+					}
+				},
+				"tags": ["IdentityAccess"]
+			}
+		}
+	},
+	"security": [
+		{
+			"Bearer": []
+		}
+	]
+}

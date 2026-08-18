@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Los PRs de actualización de versiones van a beta (flujo beta-first del equipo),
+    # no a main. main lo controla el dueño vía merge beta→main.
+    # NOTA: los *security updates* de dependabot apuntan SIEMPRE a la rama por defecto
+    # (main) por limitación de GitHub; target-branch solo redirige version-updates.
+    target-branch: "beta"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
+    groups:
+      # Agrupa parches/menores de dev para no inundar de PRs sueltos.
+      dev-minor-patch:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
