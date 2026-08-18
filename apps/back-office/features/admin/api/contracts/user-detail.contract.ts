@@ -92,7 +92,6 @@ export type UserDetailUnavailableTabResponse = z.infer<
 
 export const UserSubscriptionsTabResponseSchema = z
   .object({
-    userId: z.string().uuid(),
     subscriptions: z.array(SubscriptionRowSchema).default([]),
   })
   .passthrough();
