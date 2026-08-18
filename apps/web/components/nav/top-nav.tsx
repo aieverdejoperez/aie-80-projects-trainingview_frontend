@@ -162,9 +162,31 @@ export function TopNav({
 
           <div className="flex-1 md:hidden" />
 
-          {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
+          {/* Acciones a la derecha — buscar · notificaciones · rol · avatar */}
           <div className="flex shrink-0 items-center gap-2">
-            <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            <div className="hidden md:block">
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Buscar (Cmd+K)"
+                className="group flex h-9 w-48 lg:w-64 cursor-pointer items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] pl-3 pr-1.5 transition-all duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              >
+                <Icon
+                  name="search"
+                  size={15}
+                  className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-text-strong)]"
+                />
+                <span className="flex-1 text-left text-xs font-medium text-[color:var(--color-text-faint)]">
+                  Buscar...
+                </span>
+                <kbd className="hidden lg:inline-flex h-5 items-center rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 font-mono text-[10px] font-medium text-[color:var(--color-text-muted)]">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+            <div className="md:hidden">
+              <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            </div>
             <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
             <RoleSwitcher role={role} onChange={setRole} />
             <button

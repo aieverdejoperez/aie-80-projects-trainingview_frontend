@@ -23,9 +23,9 @@ import {
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { Button } from '@/shared/ui';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/shared/ui';
 
 /**
  * Pantallas de este segmento que NO leen `?athlete=` y por tanto no deben enseñar el
@@ -113,17 +113,25 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
 
   if (hasNoSeasons) return <SeasonEmptyState />;
 
-  const isSeasonNotFound = hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
+  const isSeasonNotFound =
+    hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
 
   if (isSeasonNotFound) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6" role="alert">
-        <h1 className="text-xl font-bold text-[color:var(--color-text-strong)]">Temporada no encontrada</h1>
+      <div
+        className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"
+        role="alert"
+      >
+        <h1 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+          Temporada no encontrada
+        </h1>
         <p className="text-sm text-[color:var(--color-text-muted)] max-w-md">
-          Esta temporada no existe o no tienes permisos para verla. Comprueba que el enlace es correcto.
+          Esta temporada no existe o no tienes permisos para verla. Comprueba que el enlace es
+          correcto.
         </p>
-        <Button 
+        <Button
           variant="secondary"
+          eventId="planning.season.retry_load"
           className="mt-4"
           onClick={() => {
             const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
