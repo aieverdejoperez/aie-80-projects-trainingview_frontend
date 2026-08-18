@@ -131,7 +131,6 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
         </p>
         <Button
           variant="secondary"
-          eventId="planning.season.retry_load"
           className="mt-4"
           eventId="planning.season.not_found_fallback"
           onClick={() => {
