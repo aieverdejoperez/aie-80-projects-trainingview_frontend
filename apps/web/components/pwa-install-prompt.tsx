@@ -108,11 +108,11 @@ export function PwaInstallPrompt() {
         'fixed left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:w-[380px] z-[95] animate-in fade-in slide-in-from-bottom-5 duration-200',
         hasFloatingActions
           ? hasSubNav
-            ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(156px+env(safe-area-inset-bottom))]'
+            ? 'bottom-[calc(192px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(138px+env(safe-area-inset-bottom))]'
           : hasSubNav
-            ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+            ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
       )}
     >
       <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">

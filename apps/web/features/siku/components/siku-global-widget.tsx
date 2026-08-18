@@ -61,8 +61,8 @@ export function SikuGlobalWidget() {
           className={cn(
             'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all',
             hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
           )}
         >
           <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />

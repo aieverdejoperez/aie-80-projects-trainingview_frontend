@@ -59,8 +59,8 @@ export function OnboardingQuickStart() {
           className={cn(
             'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
             hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
             isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
           )}
         >
@@ -81,8 +81,8 @@ export function OnboardingQuickStart() {
           className={cn(
             'fixed right-4 sm:right-6 md:bottom-24 z-[38] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
             hasSubNav
-              ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(156px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(192px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(138px+env(safe-area-inset-bottom))]',
           )}
         >
           {/* Header oscurecido como en la imagen */}
