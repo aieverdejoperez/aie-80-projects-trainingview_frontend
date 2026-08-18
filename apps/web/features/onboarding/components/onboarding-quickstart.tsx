@@ -51,7 +51,7 @@ export function OnboardingQuickStart() {
           <span className="font-semibold tracking-wide">Empezar</span>
 
           {/* Badge */}
-          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-text-strong)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
             1
           </div>
         </button>
@@ -114,7 +114,7 @@ export function OnboardingQuickStart() {
                   </div>
 
                   {step.completed ? (
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]">
                       <Check className="h-4 w-4" strokeWidth={3} />
                     </div>
                   ) : (
