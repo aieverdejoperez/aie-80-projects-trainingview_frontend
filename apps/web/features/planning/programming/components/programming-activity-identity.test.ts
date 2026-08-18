@@ -31,7 +31,7 @@ const event = {
   date: '2026-07-06',
   durationMin: 60,
   title: 'Actividad Training',
-  status: 'Scheduled',
+  status: null,
 } satisfies ProgrammingEvent;
 
 describe('programming activity identity', () => {
@@ -47,6 +47,6 @@ describe('programming activity identity', () => {
   it('un evento sin programar sigue siendo pintable (se ancla a las 00:00Z de su día)', () => {
     const chip = toChip({ ...event, scheduled: false, startAtUtc: null }, resolveNeutral);
     expect(chip.startAtUtc).toBe('2026-07-06T00:00:00Z');
-    expect(chip.status).toBe('draft');
+    expect(chip.status).toBe('planned');
   });
 });

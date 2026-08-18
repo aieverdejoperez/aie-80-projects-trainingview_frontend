@@ -90,7 +90,7 @@ describe('apps/web no tiene una paleta de deportes en CSS', () => {
     // antes de que el guard pase en verde por no estar mirando nada.
     expect(files.length).toBeGreaterThan(500);
     expect(files.some((f) => f.endsWith(join('app', 'theme.css')))).toBe(true);
-    expect(files.some((f) => f.includes(join('features', 'planning', 'calendar')))).toBe(true);
+    expect(files.some((f) => f.includes(join('features', 'planning', 'programming')))).toBe(true);
     expect(files.some((f) => f.includes(join('lib', 'nav')))).toBe(true);
   });
 });

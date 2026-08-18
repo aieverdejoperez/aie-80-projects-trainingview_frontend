@@ -48,7 +48,7 @@ interface WeeklyPlannerContainerProps {
 }
 
 const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
-  draft: 'Borrador',
+  planned: 'Planificada',
   assigned: 'Asignada',
   scheduled: 'Programada',
   finished: 'Completada',

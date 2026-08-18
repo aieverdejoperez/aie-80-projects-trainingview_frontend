@@ -132,7 +132,7 @@ const DEFAULT_DISCIPLINE = DISCIPLINE_BY_SPORT.running as string;
 
 /** Estado de sesión → `status` del evento (string libre en el DTO, ver F4 del contrato). */
 const EVENT_STATUS: Record<string, string> = {
-  draft: 'Draft',
+  draft: 'planned',
   assigned: 'Scheduled',
   confirmed: 'Scheduled',
   completed: 'Completed',
@@ -164,7 +164,7 @@ function toProgrammingEvent(
     sessionResultId: null,
     sourceModule: 'TrainingSession',
     eventType: 'ActivityScheduled',
-    scheduled: session.status !== 'draft',
+    scheduled: session.status !== 'planned',
     startAtUtc,
     endAtUtc,
     date: session.date,

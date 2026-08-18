@@ -36,21 +36,23 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
-export const SportDisciplineSchema = z.object({
-  /** Identificador de la disciplina en el catálogo (el que viaja en el alta). */
-  id: z.string().uuid(),
-  /**
-   * Deporte padre en el catálogo. Guid serializado como string; el formato no se
-   * valida a propósito (la spec solo fija `id` como uuid) — un matiz de
-   * serialización no debe tumbar el selector entero.
-   */
-  sportId: z.string().min(1),
-  /** Código estable del catálogo: la clave de mapeo del FE (nunca el GUID). */
-  code: z.string().min(1),
-  /** Nombre en el locale por defecto del catálogo. */
-  name: z.string().min(1),
-  isActive: z.boolean(),
-});
+export const SportDisciplineSchema = z
+  .object({
+    /** Identificador de la disciplina en el catálogo (el que viaja en el alta). */
+    id: z.string().uuid(),
+    /**
+     * Deporte padre en el catálogo. Guid serializado como string; el formato no se
+     * valida a propósito (la spec solo fija `id` como uuid) — un matiz de
+     * serialización no debe tumbar el selector entero.
+     */
+    sportId: z.string().min(1),
+    /** Código estable del catálogo: la clave de mapeo del FE (nunca el GUID). */
+    code: z.string().min(1),
+    /** Nombre en el locale por defecto del catálogo. */
+    name: z.string().min(1),
+    isActive: z.boolean(),
+  })
+  .strict();
 export type SportDiscipline = z.infer<typeof SportDisciplineSchema>;
 
 /** La respuesta es un array directo de disciplinas. */

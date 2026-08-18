@@ -39,7 +39,7 @@ function makeEvent(overrides: Partial<ProgrammingEvent> = {}): ProgrammingEvent 
     date: '2026-07-06',
     durationMin: 60,
     title: 'Rodaje suave Z2',
-    status: 'Scheduled',
+    status: 'planned',
     ...overrides,
   };
 }
@@ -143,15 +143,15 @@ describe('toChipStatus', () => {
   it('mapea los estados conocidos del backend', () => {
     expect(toChipStatus(makeEvent({ status: 'Completed' }))).toBe('finished');
     expect(toChipStatus(makeEvent({ status: 'skipped' }))).toBe('skipped');
-    expect(toChipStatus(makeEvent({ status: 'Draft' }))).toBe('draft');
+    expect(toChipStatus(makeEvent({ status: 'planned' }))).toBe('planned');
   });
 
-  it('degrada a planned ante un estado desconocido (no puede tumbar la rejilla)', () => {
-    expect(toChipStatus(makeEvent({ status: 'EstadoQueNadieHaVistoNunca' }))).toBe('planned');
+  it('degrada a scheduled ante un estado desconocido (no puede tumbar la rejilla)', () => {
+    expect(toChipStatus(makeEvent({ status: 'EstadoQueNadieHaVistoNunca' }))).toBe('scheduled');
   });
 
-  it('un evento sin programar se pinta como borrador', () => {
-    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('draft');
+  it('un evento sin programar se pinta como planned', () => {
+    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('planned');
   });
 });
 

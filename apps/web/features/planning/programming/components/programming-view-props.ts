@@ -79,7 +79,7 @@ export interface ProgrammingDayChip {
   /** Duración en minutos (necesaria para la altura en la vista semanal). */
   durationMin: number;
   /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+  status?: 'planned' | 'scheduled' | 'finished' | 'skipped';
 }
 
 /**
@@ -201,7 +201,7 @@ export interface ProgrammingDaySessionVM {
   /** Hora de inicio "HH:mm". */
   timeLabel: string;
   /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+  status?: 'planned' | 'scheduled' | 'finished' | 'skipped';
   /** Si true, muestra el botón de play para iniciar/programar la sesión. */
   isPlayable?: boolean;
 }
