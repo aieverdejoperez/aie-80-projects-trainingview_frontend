@@ -123,7 +123,7 @@ export function SikuPlanChat() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useLocalizedRouter();
   const pathname = usePathname();
-  const isSeasonRoute = pathname ? /^\/season\/[^/]+/.test(pathname) : false;
+  const isSeasonRoute = pathname ? /^\/([a-z]{2}\/)?season\//.test(pathname) : false;
 
   const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
   const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
@@ -233,6 +233,8 @@ export function SikuPlanChat() {
   const visibleMessages = sikuStream.messages.filter(
     (m) => (m.role === 'user' || m.role === 'assistant') && messageText(m).trim().length > 0,
   );
+
+  if (!isSeasonRoute) return null;
 
   return (
     <>
