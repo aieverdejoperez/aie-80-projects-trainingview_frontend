@@ -61,12 +61,13 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
 
   useEffect(() => {
     async function checkGPU() {
-      if (!navigator.gpu) {
+      const nav = navigator as unknown as { gpu?: { requestAdapter: () => Promise<unknown> } };
+      if (!nav.gpu) {
         setIsWebGPUSupported(false);
         return;
       }
       try {
-        const adapter = await navigator.gpu.requestAdapter();
+        const adapter = await nav.gpu.requestAdapter();
         setIsWebGPUSupported(!!adapter);
         // Si estábamos en local mode pero no hay soporte, volvemos a cloud
         if (!adapter) {

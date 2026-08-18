@@ -57,9 +57,9 @@ export function useLocalSikuStream({
       setError(null);
 
       try {
-        const { CreateMLCEngine, hasWebGPU } = await import('@mlc-ai/web-llm');
+        const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
 
-        const isWebGPUSupported = await hasWebGPU();
+        const isWebGPUSupported = !!(navigator as unknown as { gpu?: unknown }).gpu;
         if (!isWebGPUSupported) {
           setError(
             'Tu navegador no soporta WebGPU o está deshabilitado. Si usas Brave, asegúrate de desactivar los escudos (Shields) o bajar la protección de huella digital (fingerprinting).',
