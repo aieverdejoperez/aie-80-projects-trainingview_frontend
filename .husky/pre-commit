@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+# Pre-commit hook — corre lint-staged en AMBAS apps del monorepo (TV-684).
+# lint-staged cablea Biome (format + lint + organizeImports) + audits.
+# Cada subshell aisla su cwd; lint-staged sale 0 si no hay ficheros staged
+# en esa app, asi que un commit que solo toca una app no se penaliza.
+
+set -e
+( cd apps/web && npx lint-staged )
+( cd apps/back-office && npx lint-staged )
+
+# 🔒 DESIGN LOCK (rol de diseño / Laurent) — bloqueo LOCAL del scope de views.
+# Se ARMA si la rama es design/*|view/*|laurent, o si existe el toggle `.design-lock`.
+# Cuando esta armado, SOLO se puede commitear la capa de views (*-view.tsx +
+# -view-props.ts + test + .md); cualquier otro fichero staged aborta el commit.
+# (Bypass solo con --no-verify = acto deliberado. El bloqueo duro lo dara el ruleset
+#  cuando la org pase a Team; esto es la friccion local mientras tanto.)
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
+LOCK=0
+case "$BRANCH" in design/*|view/*|laurent) LOCK=1 ;; esac
+[ -f .design-lock ] && LOCK=1
+if [ "$LOCK" = "1" ]; then
+  node apps/web/scripts/audit-view-scope.mjs --staged || {
+    echo ""
+    echo "🔒 DESIGN LOCK activo — solo puedes commitear la capa de views (*-view.tsx)."
+    echo "   Doctrina: apps/web/CLAUDE.laurent.md. Si tu rol NO es diseño:"
+    echo "   borra el toggle (rm .design-lock) o trabaja fuera de una rama design/*|view/*|laurent."
+    exit 1
+  }
+fi

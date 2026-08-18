@@ -197,43 +197,6 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
   return z.array(PushSubscriptionViewSchema).parse(payload);
 }
 
-export const UserDeviceViewSchema = z
-  .object({
-    id: z.string(),
-    userId: z.string().nullable().optional(),
-    deviceId: z.string(),
-    deviceType: z.string(),
-    platform: z.string(),
-    browser: z.string(),
-    userAgent: z.string().nullable().optional(),
-    isStandalone: z.boolean(),
-    installedAt: z.string().nullable().optional(),
-    installationSource: z.string().nullable().optional(),
-    screenResolution: z.string().nullable().optional(),
-    language: z.string().nullable().optional(),
-    timeZone: z.string().nullable().optional(),
-    firstSeenAt: z.string(),
-    linkedAt: z.string().nullable().optional(),
-    lastSeenAt: z.string(),
-    pushEndpoint: z.string().nullable().optional(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-  })
-  .passthrough();
-export type UserDeviceView = z.infer<typeof UserDeviceViewSchema>;
-
-export async function fetchAdminUserDevices(id: string): Promise<UserDeviceView[]> {
-  const response = await apiClient.get(`backoffice/users/${id}/devices`, {
-    throwHttpErrors: false,
-  });
-  const payload = await readBackofficeJson<unknown>(
-    response,
-    'No se pudieron cargar los dispositivos del usuario.',
-    'No tienes permisos para ver los dispositivos de este usuario.',
-  );
-  return z.array(UserDeviceViewSchema).parse(payload);
-}
-
 export interface PushNotificationActionDto {
   action: string;
   title: string;
