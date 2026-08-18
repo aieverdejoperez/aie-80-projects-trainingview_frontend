@@ -10,16 +10,19 @@
 // override opcional para un CDN futuro (solo se inyecta en ficheros dentro del dir de la app,
 // no en este shared — por eso el default es relativo).
 
-const ASSET_BASE = (process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? '').replace(/\/+$/, '');
+const ASSET_BASE = (process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "").replace(
+	/\/+$/,
+	"",
+);
 
 /** URL completa de un asset del directorio public (mismo origen o, con override, un CDN). */
 export function assetUrl(path: string): string {
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  return `${ASSET_BASE}${clean}`;
+	const clean = path.startsWith("/") ? path : `/${path}`;
+	return `${ASSET_BASE}${clean}`;
 }
 
 /** SSoT de assets de marca. Añadir aquí cualquier asset nuevo (no hardcodear src). */
 export const ASSETS = {
-  /** Isotipo oficial multicolor de TrainingView. Lo usan BrandLogo/BrandLockup. */
-  logo: assetUrl('/trainingview-logo.svg'),
+	/** Isotipo oficial multicolor de TrainingView. Lo usan BrandLogo/BrandLockup. */
+	logo: assetUrl("/trainingview-logo.svg"),
 } as const;

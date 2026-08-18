@@ -15,18 +15,29 @@
 //   de 18. Ahora se deriva de la propia cartera —y el MRR, de las suscripciones vivas, que
 //   es la misma fuente que usan el Resumen y Servicios. Tres pantallas, un solo número.
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import { readSubscriptionsFixture } from '../../../subscriptions/api/mocks/business-subscriptions.handlers';
-import { isLive, monthlyValueCents } from '../../../subscriptions/lib/subscription-billing';
-import type { BusinessClient, ClientsSummary } from '../contracts/business-clients.contract';
-import { CLIENTS_CURRENCY, readClients, resetClientsStore, writeClients } from './clients-store';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import { readSubscriptionsFixture } from "../../../subscriptions/api/mocks/business-subscriptions.handlers";
+import {
+	isLive,
+	monthlyValueCents,
+} from "../../../subscriptions/lib/subscription-billing";
+import type {
+	BusinessClient,
+	ClientsSummary,
+} from "../contracts/business-clients.contract";
+import {
+	CLIENTS_CURRENCY,
+	readClients,
+	resetClientsStore,
+	writeClients,
+} from "./clients-store";
 
 const API = getApiBaseUrl();
 
 /** Reinicio de la cartera. Sólo lo usan los tests para no arrastrar estado entre bloques. */
 export function resetClientsFixture(): void {
-  resetClientsStore();
+	resetClientsStore();
 }
 
 /**
@@ -39,90 +50,97 @@ export function resetClientsFixture(): void {
  * arreglar.
  */
 function summarize(clients: BusinessClient[]): ClientsSummary {
-  const subscriptions = readSubscriptionsFixture();
-  const count = (status: BusinessClient['status']) =>
-    clients.filter((client) => client.status === status).length;
+	const subscriptions = readSubscriptionsFixture();
+	const count = (status: BusinessClient["status"]) =>
+		clients.filter((client) => client.status === status).length;
 
-  return {
-    total: clients.length,
-    lead: count('lead'),
-    trial: count('trial'),
-    active: count('active'),
-    paused: count('paused'),
-    churned: count('churned'),
-    mrrCents: subscriptions.filter(isLive).reduce((acc, sub) => acc + monthlyValueCents(sub), 0),
-    atRisk: clients.filter((client) => client.churnRisk === 'high').length,
-  };
+	return {
+		total: clients.length,
+		lead: count("lead"),
+		trial: count("trial"),
+		active: count("active"),
+		paused: count("paused"),
+		churned: count("churned"),
+		mrrCents: subscriptions
+			.filter(isLive)
+			.reduce((acc, sub) => acc + monthlyValueCents(sub), 0),
+		atRisk: clients.filter((client) => client.churnRisk === "high").length,
+	};
 }
 
 function listBody() {
-  const clients = readClients();
-  return { clients, currency: CLIENTS_CURRENCY, summary: summarize(clients) };
+	const clients = readClients();
+	return { clients, currency: CLIENTS_CURRENCY, summary: summarize(clients) };
 }
 
 function notFound() {
-  return HttpResponse.json({ message: 'Client not found' }, { status: 404 });
+	return HttpResponse.json({ message: "Client not found" }, { status: 404 });
 }
 
 export const businessClientsHandlers = [
-  // GET business/clients → cartera + resumen del embudo recalculado.
-  http.get(`${API}/business/clients`, () => HttpResponse.json(listBody())),
+	// GET business/clients → cartera + resumen del embudo recalculado.
+	http.get(`${API}/business/clients`, () => HttpResponse.json(listBody())),
 
-  // POST business/clients → 201 con el cliente creado · 409 si el correo ya está en cartera.
-  //
-  // Nace `lead` SIEMPRE, sin plan, sin LTV y con riesgo `low`: nada de eso se teclea, todo
-  // sale de lo que el cliente haga después. El porqué está en la cabecera del contrato.
-  http.post(`${API}/business/clients`, async ({ request }) => {
-    const body = (await request.json()) as Record<string, unknown>;
-    const email = String(body.email ?? '')
-      .trim()
-      .toLowerCase();
-    const clients = readClients();
+	// POST business/clients → 201 con el cliente creado · 409 si el correo ya está en cartera.
+	//
+	// Nace `lead` SIEMPRE, sin plan, sin LTV y con riesgo `low`: nada de eso se teclea, todo
+	// sale de lo que el cliente haga después. El porqué está en la cabecera del contrato.
+	http.post(`${API}/business/clients`, async ({ request }) => {
+		const body = (await request.json()) as Record<string, unknown>;
+		const email = String(body.email ?? "")
+			.trim()
+			.toLowerCase();
+		const clients = readClients();
 
-    // Duplicar una persona parte su historial en dos y descuadra el LTV de la cartera.
-    if (clients.some((client) => client.email.toLowerCase() === email)) {
-      return HttpResponse.json({ message: 'Email already in use' }, { status: 409 });
-    }
+		// Duplicar una persona parte su historial en dos y descuadra el LTV de la cartera.
+		if (clients.some((client) => client.email.toLowerCase() === email)) {
+			return HttpResponse.json(
+				{ message: "Email already in use" },
+				{ status: 409 },
+			);
+		}
 
-    const nowIso = new Date().toISOString().replace('.000Z', '+00:00');
-    const created: BusinessClient = {
-      id: `cli_${String(clients.length + 1).padStart(3, '0')}_new`,
-      name: String(body.name ?? '').trim(),
-      email,
-      avatarUrl: null,
-      status: 'lead',
-      plan: null,
-      planPriceCents: null,
-      billingCycle: null,
-      joinedAtUtc: nowIso,
-      renewsOnUtc: null,
-      // Un contacto recién creado no ha tenido ocasión de dar señales todavía: su última
-      // actividad es el propio alta, no `null` (que la tabla leería como «nunca apareció»).
-      lastActivityUtc: nowIso,
-      lifetimeValueCents: 0,
-      churnRisk: 'low',
-      sessionsLast30: 0,
-    };
+		const nowIso = new Date().toISOString().replace(".000Z", "+00:00");
+		const created: BusinessClient = {
+			id: `cli_${String(clients.length + 1).padStart(3, "0")}_new`,
+			name: String(body.name ?? "").trim(),
+			email,
+			avatarUrl: null,
+			status: "lead",
+			plan: null,
+			planPriceCents: null,
+			billingCycle: null,
+			joinedAtUtc: nowIso,
+			renewsOnUtc: null,
+			// Un contacto recién creado no ha tenido ocasión de dar señales todavía: su última
+			// actividad es el propio alta, no `null` (que la tabla leería como «nunca apareció»).
+			lastActivityUtc: nowIso,
+			lifetimeValueCents: 0,
+			churnRisk: "low",
+			sessionsLast30: 0,
+		};
 
-    writeClients([...clients, created]);
-    return HttpResponse.json(created, { status: 201 });
-  }),
+		writeClients([...clients, created]);
+		return HttpResponse.json(created, { status: 201 });
+	}),
 
-  // GET business/clients/:id → BusinessClient (404 si no existe).
-  http.get(`${API}/business/clients/:id`, ({ params }) => {
-    const client = readClients().find((item) => item.id === params.id);
-    return client ? HttpResponse.json(client) : notFound();
-  }),
+	// GET business/clients/:id → BusinessClient (404 si no existe).
+	http.get(`${API}/business/clients/:id`, ({ params }) => {
+		const client = readClients().find((item) => item.id === params.id);
+		return client ? HttpResponse.json(client) : notFound();
+	}),
 
-  // PATCH business/clients/:id → merge superficial de status/plan/churnRisk.
-  http.patch(`${API}/business/clients/:id`, async ({ params, request }) => {
-    const clients = readClients();
-    const client = clients.find((item) => item.id === params.id);
-    if (!client) return notFound();
+	// PATCH business/clients/:id → merge superficial de status/plan/churnRisk.
+	http.patch(`${API}/business/clients/:id`, async ({ params, request }) => {
+		const clients = readClients();
+		const client = clients.find((item) => item.id === params.id);
+		if (!client) return notFound();
 
-    const patch = (await request.json()) as Partial<BusinessClient>;
-    const updated: BusinessClient = { ...client, ...patch };
-    writeClients(clients.map((item) => (item.id === client.id ? updated : item)));
-    return HttpResponse.json(updated);
-  }),
+		const patch = (await request.json()) as Partial<BusinessClient>;
+		const updated: BusinessClient = { ...client, ...patch };
+		writeClients(
+			clients.map((item) => (item.id === client.id ? updated : item)),
+		);
+		return HttpResponse.json(updated);
+	}),
 ];

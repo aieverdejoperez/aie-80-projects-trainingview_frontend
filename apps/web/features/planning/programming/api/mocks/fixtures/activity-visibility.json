@@ -1,46 +1,46 @@
 {
-  "activities": [
-    {
-      "activity_id": "8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b",
-      "owner_id": "ath_001",
-      "season_id": "sample-1",
-      "session_plan_id": null,
-      "is_public_override": null
-    },
-    {
-      "activity_id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
-      "owner_id": "ath_001",
-      "season_id": "sample-1",
-      "session_plan_id": "plan-sample-1",
-      "is_public_override": null
-    },
-    {
-      "activity_id": "activity-explicit",
-      "owner_id": "ath_001",
-      "season_id": "sample-1",
-      "session_plan_id": "plan-sample-1",
-      "is_public_override": true
-    },
-    {
-      "activity_id": "activity-safe-default",
-      "owner_id": "ath_001",
-      "season_id": "missing-season",
-      "session_plan_id": null,
-      "is_public_override": null
-    },
-    {
-      "activity_id": "activity-missing-session-plan",
-      "owner_id": "ath_001",
-      "season_id": "sample-1",
-      "session_plan_id": "missing-plan",
-      "is_public_override": null
-    },
-    {
-      "activity_id": "activity-season-mismatch",
-      "owner_id": "ath_001",
-      "season_id": "sample-2",
-      "session_plan_id": "plan-sample-1",
-      "is_public_override": null
-    }
-  ]
+	"activities": [
+		{
+			"activity_id": "8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b",
+			"owner_id": "ath_001",
+			"season_id": "sample-1",
+			"session_plan_id": null,
+			"is_public_override": null
+		},
+		{
+			"activity_id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+			"owner_id": "ath_001",
+			"season_id": "sample-1",
+			"session_plan_id": "plan-sample-1",
+			"is_public_override": null
+		},
+		{
+			"activity_id": "activity-explicit",
+			"owner_id": "ath_001",
+			"season_id": "sample-1",
+			"session_plan_id": "plan-sample-1",
+			"is_public_override": true
+		},
+		{
+			"activity_id": "activity-safe-default",
+			"owner_id": "ath_001",
+			"season_id": "missing-season",
+			"session_plan_id": null,
+			"is_public_override": null
+		},
+		{
+			"activity_id": "activity-missing-session-plan",
+			"owner_id": "ath_001",
+			"season_id": "sample-1",
+			"session_plan_id": "missing-plan",
+			"is_public_override": null
+		},
+		{
+			"activity_id": "activity-season-mismatch",
+			"owner_id": "ath_001",
+			"season_id": "sample-2",
+			"session_plan_id": "plan-sample-1",
+			"is_public_override": null
+		}
+	]
 }

@@ -6,6 +6,6 @@
 //                       sportProfileId que necesitan las zonas)
 //   · zones           → GET/PUT /users/me/sports/{sportProfileId}/zones[/{zoneId}]
 
-export * from './sport-profiles.contract';
-export * from './update-profile.contract';
-export * from './zones.contract';
+export * from "./sport-profiles.contract";
+export * from "./update-profile.contract";
+export * from "./zones.contract";

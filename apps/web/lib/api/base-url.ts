@@ -16,24 +16,27 @@
 
 // El prefijo /api/v1 se mantiene en ambos modos para que las rutas de
 // shouldSkipRefresh (client.ts) y los paths de los contracts no cambien.
-export const BFF_BASE_PATH = '/bff/api/v1';
+export const BFF_BASE_PATH = "/bff/api/v1";
 
-export function getApiTransport(): 'direct' | 'proxy' {
-  return process.env.NEXT_PUBLIC_API_TRANSPORT === 'proxy' ? 'proxy' : 'direct';
+export function getApiTransport(): "direct" | "proxy" {
+	return process.env.NEXT_PUBLIC_API_TRANSPORT === "proxy" ? "proxy" : "direct";
 }
 
 export function getApiBaseUrl(): string {
-  if (getApiTransport() === 'proxy') {
-    // En el proceso Next, los handlers MSW de Node y cualquier fetch SSR deben
-    // apuntar al mismo origen al que reenvía el BFF. En el browser se conserva
-    // /bff para mantener same-origin y evitar registrar un Service Worker.
-    if (typeof window === 'undefined') {
-      const internalOrigin = process.env.API_INTERNAL_ORIGIN?.replace(/\/$/, '');
-      if (internalOrigin) return `${internalOrigin}/api/v1`;
-    }
-    // Path relativo same-origin: ky/fetch lo resuelven contra location.origin
-    // en el browser. El BFF handler reenvía a la red privada.
-    return BFF_BASE_PATH;
-  }
-  return process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+	if (getApiTransport() === "proxy") {
+		// En el proceso Next, los handlers MSW de Node y cualquier fetch SSR deben
+		// apuntar al mismo origen al que reenvía el BFF. En el browser se conserva
+		// /bff para mantener same-origin y evitar registrar un Service Worker.
+		if (typeof window === "undefined") {
+			const internalOrigin = process.env.API_INTERNAL_ORIGIN?.replace(
+				/\/$/,
+				"",
+			);
+			if (internalOrigin) return `${internalOrigin}/api/v1`;
+		}
+		// Path relativo same-origin: ky/fetch lo resuelven contra location.origin
+		// en el browser. El BFF handler reenvía a la red privada.
+		return BFF_BASE_PATH;
+	}
+	return process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api";
 }

@@ -6,23 +6,23 @@
 // y ~20 bandas de KPI escritas a mano, y la misma pieza se veía distinta en dos pantallas
 // seguidas. Una regla escrita en una guía se olvida; un componente importable, no.
 
-export { TabBar, tabPanelProps } from './tab-bar';
-export type { TabBarProps, TabItem } from './tab-bar';
+export { TabBar, tabPanelProps } from "./tab-bar";
+export type { TabBarProps, TabItem } from "./tab-bar";
 
-export { KpiStrip } from './kpi-strip';
-export type { KpiStripProps, KpiItem } from './kpi-strip';
+export { KpiStrip } from "./kpi-strip";
+export type { KpiStripProps, KpiItem } from "./kpi-strip";
 
 export {
-  IntensityZonesMatrixTable,
-  formatMatrixRange,
-  zonePillStyle,
-} from './intensity-zones-matrix-table';
+	IntensityZonesMatrixTable,
+	formatMatrixRange,
+	zonePillStyle,
+} from "./intensity-zones-matrix-table";
 export type {
-  IntensityZonesMatrixTableProps,
-  IntensityZonesMatrixTableStrings,
-  MatrixMetricColumn,
-  MatrixSubzoneRow,
-  MatrixZoneGroup,
-  RangeBoundaryValue,
-  RangeDraft,
-} from './intensity-zones-matrix-table';
+	IntensityZonesMatrixTableProps,
+	IntensityZonesMatrixTableStrings,
+	MatrixMetricColumn,
+	MatrixSubzoneRow,
+	MatrixZoneGroup,
+	RangeBoundaryValue,
+	RangeDraft,
+} from "./intensity-zones-matrix-table";

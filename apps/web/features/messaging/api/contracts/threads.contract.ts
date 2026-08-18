@@ -26,8 +26,8 @@
 // Casing: camelCase (el host .NET serializa camelCase por defecto). Todos los
 // objetos `.strict()`: un campo inesperado en la respuesta real fallará ruidoso.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 const isoDateTime = z.string().datetime({ offset: true });
 
@@ -36,90 +36,96 @@ const isoDateTime = z.string().datetime({ offset: true });
  * tiene presencia ni "responde en X"), `group` es un club o equipo (sin punto de
  * conexión), `dm` es una persona.
  */
-export const ThreadKindSchema = z.enum(['dm', 'group', 'assistant']);
+export const ThreadKindSchema = z.enum(["dm", "group", "assistant"]);
 export type ThreadKind = z.infer<typeof ThreadKindSchema>;
 
 /** Otro participante del hilo (desde la perspectiva del usuario actual). */
 export const ThreadParticipantSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    /** Iniciales para el avatar cuando no hay foto. El backend las manda ya calculadas. */
-    initials: z.string().min(1).max(3),
-    avatarUrl: z.string().url().nullable().optional(),
-    /** Etiqueta de rol de la cabecera ("Coach", "Club", "Médico"). */
-    roleLabel: z.string().nullable(),
-    /** Insignia de verificación ("Coach verificada") o null si no la tiene. */
-    verifiedLabel: z.string().nullable(),
-    /** Punto verde de conexión. Los grupos y SIKU van siempre en false. */
-    online: z.boolean(),
-    /** Línea de estado de la cabecera ("En línea hace 2 min · Responde en ~15 min"). */
-    presenceLabel: z.string().nullable(),
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		name: z.string().min(1),
+		/** Iniciales para el avatar cuando no hay foto. El backend las manda ya calculadas. */
+		initials: z.string().min(1).max(3),
+		avatarUrl: z.string().url().nullable().optional(),
+		/** Etiqueta de rol de la cabecera ("Coach", "Club", "Médico"). */
+		roleLabel: z.string().nullable(),
+		/** Insignia de verificación ("Coach verificada") o null si no la tiene. */
+		verifiedLabel: z.string().nullable(),
+		/** Punto verde de conexión. Los grupos y SIKU van siempre en false. */
+		online: z.boolean(),
+		/** Línea de estado de la cabecera ("En línea hace 2 min · Responde en ~15 min"). */
+		presenceLabel: z.string().nullable(),
+	})
+	.strict();
 export type ThreadParticipant = z.infer<typeof ThreadParticipantSchema>;
 
 /**
  * Tipo del último mensaje: la lista no puede enseñar "…" para una foto o un audio,
  * necesita saber qué icono poner delante del texto de vista previa.
  */
-export const ThreadPreviewKindSchema = z.enum(['text', 'image', 'voice', 'file', 'plan']);
+export const ThreadPreviewKindSchema = z.enum([
+	"text",
+	"image",
+	"voice",
+	"file",
+	"plan",
+]);
 export type ThreadPreviewKind = z.infer<typeof ThreadPreviewKindSchema>;
 
 /** Resumen del último mensaje del hilo (para la fila de la lista). */
 export const ThreadLastMessageSchema = z
-  .object({
-    text: z.string(),
-    sentAtUtc: isoDateTime,
-    senderId: z.string().min(1),
-    kind: ThreadPreviewKindSchema,
-    /** true si lo escribí yo → la fila pinta el doble check de entrega. */
-    fromMe: z.boolean(),
-    /** Solo con `fromMe`: si el otro ya lo leyó (doble check marcado). */
-    readByPeer: z.boolean(),
-  })
-  .strict();
+	.object({
+		text: z.string(),
+		sentAtUtc: isoDateTime,
+		senderId: z.string().min(1),
+		kind: ThreadPreviewKindSchema,
+		/** true si lo escribí yo → la fila pinta el doble check de entrega. */
+		fromMe: z.boolean(),
+		/** Solo con `fromMe`: si el otro ya lo leyó (doble check marcado). */
+		readByPeer: z.boolean(),
+	})
+	.strict();
 export type ThreadLastMessage = z.infer<typeof ThreadLastMessageSchema>;
 
 /** Hilo de conversación (fila de la lista de /messages). */
 export const ThreadSchema = z
-  .object({
-    id: z.string().min(1),
-    kind: ThreadKindSchema,
-    participant: ThreadParticipantSchema,
-    /**
-     * Último mensaje, o `null` si el hilo está VACÍO.
-     *
-     * Vacío es un estado real desde que existe `POST messaging/threads`: abrir la
-     * conversación con alguien crea el hilo antes de que nadie haya escrito nada.
-     * Se modela como `null` y no como un mensaje con el texto en blanco porque un
-     * mensaje inventado obliga a rellenar `senderId` y `sentAtUtc` con datos que no
-     * existen, y esos datos acaban pintándose (la fila enseñaría una hora de envío
-     * de un mensaje que nadie mandó). `null` se pinta como "sin mensajes todavía".
-     */
-    lastMessage: ThreadLastMessageSchema.nullable(),
-    /**
-     * Grupo AL QUE ESTÁ LIGADO el hilo, o `null` si es una conversación con una persona.
-     *
-     * Es el campo que convierte "un chat con varias personas" en "el chat DEL grupo", y
-     * es la razón por la que los hilos de grupo estuvieron sin cablear hasta ahora: sin
-     * él, la lista de destinatarios sería una foto congelada del día en que se creó la
-     * conversación, y quien entrara en el club después no vería nada mientras que quien
-     * se fuera seguiría leyéndolo todo.
-     *
-     * Con `groupId`, la membresía del hilo NO se almacena en el hilo: se DERIVA del
-     * grupo en cada envío. Las altas y las bajas cambian solas quién lo recibe.
-     *
-     * Siempre acompaña a `kind: 'group'` (y sólo a él). `.default(null)` para que un
-     * backend v1 que aún no lo mande no tire el parseo de la bandeja entera.
-     */
-    groupId: z.string().min(1).nullable().default(null),
-    unreadCount: z.number().int().min(0),
-    /** Notificaciones silenciadas → campana tachada en la fila. */
-    muted: z.boolean(),
-    updatedAtUtc: isoDateTime,
-  })
-  .strict();
+	.object({
+		id: z.string().min(1),
+		kind: ThreadKindSchema,
+		participant: ThreadParticipantSchema,
+		/**
+		 * Último mensaje, o `null` si el hilo está VACÍO.
+		 *
+		 * Vacío es un estado real desde que existe `POST messaging/threads`: abrir la
+		 * conversación con alguien crea el hilo antes de que nadie haya escrito nada.
+		 * Se modela como `null` y no como un mensaje con el texto en blanco porque un
+		 * mensaje inventado obliga a rellenar `senderId` y `sentAtUtc` con datos que no
+		 * existen, y esos datos acaban pintándose (la fila enseñaría una hora de envío
+		 * de un mensaje que nadie mandó). `null` se pinta como "sin mensajes todavía".
+		 */
+		lastMessage: ThreadLastMessageSchema.nullable(),
+		/**
+		 * Grupo AL QUE ESTÁ LIGADO el hilo, o `null` si es una conversación con una persona.
+		 *
+		 * Es el campo que convierte "un chat con varias personas" en "el chat DEL grupo", y
+		 * es la razón por la que los hilos de grupo estuvieron sin cablear hasta ahora: sin
+		 * él, la lista de destinatarios sería una foto congelada del día en que se creó la
+		 * conversación, y quien entrara en el club después no vería nada mientras que quien
+		 * se fuera seguiría leyéndolo todo.
+		 *
+		 * Con `groupId`, la membresía del hilo NO se almacena en el hilo: se DERIVA del
+		 * grupo en cada envío. Las altas y las bajas cambian solas quién lo recibe.
+		 *
+		 * Siempre acompaña a `kind: 'group'` (y sólo a él). `.default(null)` para que un
+		 * backend v1 que aún no lo mande no tire el parseo de la bandeja entera.
+		 */
+		groupId: z.string().min(1).nullable().default(null),
+		unreadCount: z.number().int().min(0),
+		/** Notificaciones silenciadas → campana tachada en la fila. */
+		muted: z.boolean(),
+		updatedAtUtc: isoDateTime,
+	})
+	.strict();
 export type Thread = z.infer<typeof ThreadSchema>;
 
 /** La respuesta del listado es un array directo de hilos. */
@@ -128,8 +134,8 @@ export type ThreadsResponse = z.infer<typeof ThreadsResponseSchema>;
 
 /** GET messaging/threads → lista de hilos del usuario actual. */
 export async function getThreads(): Promise<ThreadsResponse> {
-  const response = await apiClient.get('messaging/threads').json();
-  return ThreadsResponseSchema.parse(response);
+	const response = await apiClient.get("messaging/threads").json();
+	return ThreadsResponseSchema.parse(response);
 }
 
 // ─── POST messaging/threads — abrir la conversación con alguien ───────────────
@@ -154,16 +160,16 @@ export async function getThreads(): Promise<ThreadsResponse> {
  * igual para el grupo: el nombre del hilo lo pone el grupo, no quien lo abre.
  */
 export const OpenThreadRequestSchema = z.union([
-  z.object({ participantId: z.string().min(1) }).strict(),
-  z.object({ groupId: z.string().min(1) }).strict(),
+	z.object({ participantId: z.string().min(1) }).strict(),
+	z.object({ groupId: z.string().min(1) }).strict(),
 ]);
 export type OpenThreadRequest = z.infer<typeof OpenThreadRequestSchema>;
 
 /** Resultado de abrir una conversación: el hilo y si hubo que crearlo. */
 export interface OpenThreadResult {
-  thread: Thread;
-  /** `true` sólo cuando el servidor respondió 201 (no existía y lo ha creado). */
-  created: boolean;
+	thread: Thread;
+	/** `true` sólo cuando el servidor respondió 201 (no existía y lo ha creado). */
+	created: boolean;
 }
 
 /**
@@ -199,10 +205,12 @@ export interface OpenThreadResult {
  * devuelve en `created` porque es lo que permite que el test distinga "lo encontró"
  * de "lo creó" — que es toda la semántica que hay que verificar aquí.
  */
-export async function openThread(body: OpenThreadRequest): Promise<OpenThreadResult> {
-  const response = await apiClient.post('messaging/threads', {
-    json: OpenThreadRequestSchema.parse(body),
-  });
-  const thread = ThreadSchema.parse(await response.json());
-  return { thread, created: response.status === 201 };
+export async function openThread(
+	body: OpenThreadRequest,
+): Promise<OpenThreadResult> {
+	const response = await apiClient.post("messaging/threads", {
+		json: OpenThreadRequestSchema.parse(body),
+	});
+	const thread = ThreadSchema.parse(await response.json());
+	return { thread, created: response.status === 201 };
 }

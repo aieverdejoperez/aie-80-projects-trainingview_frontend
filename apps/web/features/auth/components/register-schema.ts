@@ -7,20 +7,20 @@
 //
 // Backend valida adicionalmente con zxcvbn ≥60 + email único en RegisterRequest.
 
-import { z } from 'zod';
+import { z } from "zod";
 
 export const RegisterFormSchema = z
-  .object({
-    full_name: z.string().trim().min(2).max(80),
-    email: z.string().email(),
-    password: z.string().min(8).max(128),
-    // Confirmación cliente: el backend ya recibe password_confirm; aquí validamos
-    // que ambas coincidan antes de enviar (mensaje visible vía dict, no este string).
-    confirm_password: z.string().min(1),
-  })
-  .refine((values) => values.password === values.confirm_password, {
-    path: ['confirm_password'],
-    message: 'passwords_do_not_match',
-  });
+	.object({
+		full_name: z.string().trim().min(2).max(80),
+		email: z.string().email(),
+		password: z.string().min(8).max(128),
+		// Confirmación cliente: el backend ya recibe password_confirm; aquí validamos
+		// que ambas coincidan antes de enviar (mensaje visible vía dict, no este string).
+		confirm_password: z.string().min(1),
+	})
+	.refine((values) => values.password === values.confirm_password, {
+		path: ["confirm_password"],
+		message: "passwords_do_not_match",
+	});
 
 export type RegisterFormValues = z.infer<typeof RegisterFormSchema>;

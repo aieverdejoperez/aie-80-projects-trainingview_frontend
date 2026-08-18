@@ -1,9 +1,9 @@
-import { BillingContainer } from '@/features/business/billing';
+import { BillingContainer } from "@/features/business/billing";
 
 export const metadata = {
-  title: 'Facturacion · TrainingView',
+	title: "Facturacion · TrainingView",
 };
 
 export default function Page() {
-  return <BillingContainer />;
+	return <BillingContainer />;
 }

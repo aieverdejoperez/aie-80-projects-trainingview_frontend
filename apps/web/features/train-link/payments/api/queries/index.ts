@@ -1,2 +1,2 @@
 // train-link/payments — TanStack Query hooks (barrel).
-export { usePaymentsQuery } from './use-payments';
+export { usePaymentsQuery } from "./use-payments";

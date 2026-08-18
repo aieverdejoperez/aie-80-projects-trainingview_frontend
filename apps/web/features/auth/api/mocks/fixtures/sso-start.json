@@ -1,6 +1,6 @@
 {
-  "_mock_id": "MOCK-auth-sso-start",
-  "_contract": "DTO-AuthSsoStartResponse",
-  "redirect_url": "https://accounts.google.com/o/oauth2/v2/auth?mock=true&state=mock-sso-state-1",
-  "state": "mock-sso-state-1"
+	"_mock_id": "MOCK-auth-sso-start",
+	"_contract": "DTO-AuthSsoStartResponse",
+	"redirect_url": "https://accounts.google.com/o/oauth2/v2/auth?mock=true&state=mock-sso-state-1",
+	"state": "mock-sso-state-1"
 }

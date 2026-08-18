@@ -1,6 +1,6 @@
 {
-  "_mock_id": "MOCK-auth-recovery-sent",
-  "_contract": "DTO-AuthRecoveryRequestResponse",
-  "sent": true,
-  "cooldown_seconds": 60
+	"_mock_id": "MOCK-auth-recovery-sent",
+	"_contract": "DTO-AuthRecoveryRequestResponse",
+	"sent": true,
+	"cooldown_seconds": 60
 }

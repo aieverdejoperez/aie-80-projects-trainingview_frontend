@@ -32,19 +32,19 @@
 //
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
-import { ThreadSchema } from './threads.contract';
-import type { Thread } from './threads.contract';
+import { ThreadSchema } from "./threads.contract";
+import type { Thread } from "./threads.contract";
 
 /** Cuerpo de `PUT messaging/threads/{threadId}/muted`. */
 export const SetThreadMutedRequestSchema = z
-  .object({
-    /** `true` = no me avises de este hilo. Ver la nota de arriba sobre qué implica. */
-    muted: z.boolean(),
-  })
-  .strict();
+	.object({
+		/** `true` = no me avises de este hilo. Ver la nota de arriba sobre qué implica. */
+		muted: z.boolean(),
+	})
+	.strict();
 export type SetThreadMutedRequest = z.infer<typeof SetThreadMutedRequestSchema>;
 
 /**
@@ -54,11 +54,14 @@ export type SetThreadMutedRequest = z.infer<typeof SetThreadMutedRequestSchema>;
  * vivo (`stream.contract.ts`): así la fila de la bandeja se sustituye con la verdad del
  * servidor en vez de parchearse con lo que el cliente cree que cambió.
  */
-export async function setThreadMuted(threadId: string, muted: boolean): Promise<Thread> {
-  const response = await apiClient
-    .put(`messaging/threads/${threadId}/muted`, {
-      json: SetThreadMutedRequestSchema.parse({ muted }),
-    })
-    .json();
-  return ThreadSchema.parse(response);
+export async function setThreadMuted(
+	threadId: string,
+	muted: boolean,
+): Promise<Thread> {
+	const response = await apiClient
+		.put(`messaging/threads/${threadId}/muted`, {
+			json: SetThreadMutedRequestSchema.parse({ muted }),
+		})
+		.json();
+	return ThreadSchema.parse(response);
 }

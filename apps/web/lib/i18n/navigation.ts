@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { type Locale, SUPPORTED_LOCALES } from './locales';
-import { useLocaleValue } from './provider';
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { type Locale, SUPPORTED_LOCALES } from "./locales";
+import { useLocaleValue } from "./provider";
 
 // Construye un href con el prefijo de locale. El middleware (TV-468) redirige
 // cualquier URL sin prefijo a /es/, así que un href sin prefijo igualmente
@@ -14,21 +14,21 @@ import { useLocaleValue } from './provider';
 //   localizedHref('/', 'en')          →  '/en'
 //   localizedHref('/es/season', 'es') →  '/es/season'
 export function localizedHref(path: string, locale: Locale): string {
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  for (const loc of SUPPORTED_LOCALES) {
-    if (clean === `/${loc}` || clean.startsWith(`/${loc}/`)) {
-      return clean;
-    }
-  }
-  return `/${locale}${clean === '/' ? '' : clean}`;
+	const clean = path.startsWith("/") ? path : `/${path}`;
+	for (const loc of SUPPORTED_LOCALES) {
+		if (clean === `/${loc}` || clean.startsWith(`/${loc}/`)) {
+			return clean;
+		}
+	}
+	return `/${locale}${clean === "/" ? "" : clean}`;
 }
 
 // Hook que liga localizedHref al locale activo de la URL.
 //   const lhref = useLocalizedHref();
 //   <Link href={lhref('/register')}>…</Link>
 export function useLocalizedHref(): (path: string) => string {
-  const locale = useLocaleValue();
-  return useCallback((path: string) => localizedHref(path, locale), [locale]);
+	const locale = useLocaleValue();
+	return useCallback((path: string) => localizedHref(path, locale), [locale]);
 }
 
 // Router que antepone el prefijo de locale a push/replace con rutas internas.
@@ -44,36 +44,38 @@ export function useLocalizedHref(): (path: string) => string {
 // again → ∞). We use useRef to keep a stable reference to the latest router
 // and locale, and return a SINGLE memoized object that never changes identity.
 export function useLocalizedRouter() {
-  const router = useRouter();
-  const locale = useLocaleValue();
+	const router = useRouter();
+	const locale = useLocaleValue();
 
-  // Always keep the latest router and locale in refs so the stable callbacks
-  // created below always call the current router/locale without needing to
-  // change identity.
-  const routerRef = useRef(router);
-  const localeRef = useRef(locale);
-  useEffect(() => {
-    routerRef.current = router;
-    localeRef.current = locale;
-  });
+	// Always keep the latest router and locale in refs so the stable callbacks
+	// created below always call the current router/locale without needing to
+	// change identity.
+	const routerRef = useRef(router);
+	const localeRef = useRef(locale);
+	useEffect(() => {
+		routerRef.current = router;
+		localeRef.current = locale;
+	});
 
-  // Stable object created once (empty deps) — never changes reference.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => {
-    const loc = (path: string) =>
-      path.startsWith('/') && !path.startsWith('//')
-        ? localizedHref(path, localeRef.current)
-        : path;
-    return {
-      back: () => routerRef.current.back(),
-      forward: () => routerRef.current.forward(),
-      refresh: () => routerRef.current.refresh(),
-      push: (href: string, options?: Parameters<typeof router.push>[1]) =>
-        routerRef.current.push(loc(href), options),
-      replace: (href: string, options?: Parameters<typeof router.replace>[1]) =>
-        routerRef.current.replace(loc(href), options),
-      prefetch: (href: string, options?: Parameters<typeof router.prefetch>[1]) =>
-        routerRef.current.prefetch(loc(href), options),
-    };
-  }, []);
+	// Stable object created once (empty deps) — never changes reference.
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	return useMemo(() => {
+		const loc = (path: string) =>
+			path.startsWith("/") && !path.startsWith("//")
+				? localizedHref(path, localeRef.current)
+				: path;
+		return {
+			back: () => routerRef.current.back(),
+			forward: () => routerRef.current.forward(),
+			refresh: () => routerRef.current.refresh(),
+			push: (href: string, options?: Parameters<typeof router.push>[1]) =>
+				routerRef.current.push(loc(href), options),
+			replace: (href: string, options?: Parameters<typeof router.replace>[1]) =>
+				routerRef.current.replace(loc(href), options),
+			prefetch: (
+				href: string,
+				options?: Parameters<typeof router.prefetch>[1],
+			) => routerRef.current.prefetch(loc(href), options),
+		};
+	}, []);
 }

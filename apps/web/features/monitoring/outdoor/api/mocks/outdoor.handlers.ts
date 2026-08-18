@@ -5,13 +5,15 @@
 // mock SON la spec ejecutable. El fixture incluye una sesión live de ejemplo (para el
 // caso null bastaría devolver { live: null }).
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import outdoorLiveFx from './fixtures/outdoor-live.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import outdoorLiveFx from "./fixtures/outdoor-live.json";
 
 const API = getApiBaseUrl();
 
 export const outdoorHandlers = [
-  // GET monitoring/outdoor/live → OutdoorLiveResponse ({ live: ... | null })
-  http.get(`${API}/monitoring/outdoor/live`, () => HttpResponse.json(outdoorLiveFx)),
+	// GET monitoring/outdoor/live → OutdoorLiveResponse ({ live: ... | null })
+	http.get(`${API}/monitoring/outdoor/live`, () =>
+		HttpResponse.json(outdoorLiveFx),
+	),
 ];

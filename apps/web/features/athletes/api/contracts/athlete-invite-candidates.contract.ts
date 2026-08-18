@@ -80,8 +80,8 @@
 //
 // Casing camelCase, objetos `.strict()`, fechas ISO con offset (aquí no hay ninguna).
 
-import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import { z } from "zod";
 
 /**
  * Longitud mínima de la consulta. Vive en el contrato —y no suelta en la vista— porque
@@ -111,12 +111,14 @@ export const DEFAULT_CANDIDATE_RESULTS = 8;
  * pulsar. Divergir el vocabulario obligaría a mantener dos tablas de traducción.
  */
 export const InviteCandidateRelationSchema = z.enum([
-  'invitable',
-  'already_athlete',
-  'already_invited',
-  'self',
+	"invitable",
+	"already_athlete",
+	"already_invited",
+	"self",
 ]);
-export type InviteCandidateRelation = z.infer<typeof InviteCandidateRelationSchema>;
+export type InviteCandidateRelation = z.infer<
+	typeof InviteCandidateRelationSchema
+>;
 
 /**
  * Por qué campo ha entrado este resultado. No es decoración: decide qué se pinta en la
@@ -124,43 +126,49 @@ export type InviteCandidateRelation = z.infer<typeof InviteCandidateRelationSche
  * otra pregunta; y si acertaste por nombre, el correo NO debe salir (regla 2 de
  * privacidad). El servidor lo sabe con certeza, el cliente sólo lo adivinaría.
  */
-export const InviteCandidateMatchFieldSchema = z.enum(['name', 'handle', 'email']);
-export type InviteCandidateMatchField = z.infer<typeof InviteCandidateMatchFieldSchema>;
+export const InviteCandidateMatchFieldSchema = z.enum([
+	"name",
+	"handle",
+	"email",
+]);
+export type InviteCandidateMatchField = z.infer<
+	typeof InviteCandidateMatchFieldSchema
+>;
 
 /** Una persona sugerida en el desplegable. */
 export const InviteCandidateSchema = z
-  .object({
-    /**
-     * Id de usuario. NO se manda en `POST athletes/invitations`: ese endpoint invita por
-     * `identifier` (correo o handle) y así sigue. Aquí sirve de `key` de React y de
-     * `aria-activedescendant`, y deja la puerta abierta a que el POST acepte un id el
-     * día que el backend lo prefiera.
-     */
-    id: z.string().min(1),
-    name: z.string().min(1),
-    /**
-     * Handle SIN arroba (`lucia_runs`). La arroba la pone la interfaz: guardarla en el
-     * dato obliga a quitarla en cada comparación, que es de donde salen los "@@usuario".
-     * `null` cuando no procede enseñarlo (acierto por correo exacto fuera del círculo).
-     */
-    handle: z.string().min(1).nullable(),
-    /**
-     * Correo. `null` SALVO que la consulta fuera ese correo exacto — regla 1 de
-     * privacidad. Que sea nullable no es opcionalidad de implementación: es la regla.
-     */
-    email: z.string().email().nullable(),
-    /** Iniciales ya calculadas por el servidor (máx. 3). */
-    initials: z.string().min(1).max(3),
-    avatarUrl: z.string().url().nullable(),
-    /**
-     * Por qué te sale a TI. Desambigua dos personas del mismo nombre. `null` cuando no
-     * hay contexto que enseñar sin filtrar de más (regla 2).
-     */
-    contextLabel: z.string().min(1).nullable(),
-    relation: InviteCandidateRelationSchema,
-    matchedOn: InviteCandidateMatchFieldSchema,
-  })
-  .strict();
+	.object({
+		/**
+		 * Id de usuario. NO se manda en `POST athletes/invitations`: ese endpoint invita por
+		 * `identifier` (correo o handle) y así sigue. Aquí sirve de `key` de React y de
+		 * `aria-activedescendant`, y deja la puerta abierta a que el POST acepte un id el
+		 * día que el backend lo prefiera.
+		 */
+		id: z.string().min(1),
+		name: z.string().min(1),
+		/**
+		 * Handle SIN arroba (`lucia_runs`). La arroba la pone la interfaz: guardarla en el
+		 * dato obliga a quitarla en cada comparación, que es de donde salen los "@@usuario".
+		 * `null` cuando no procede enseñarlo (acierto por correo exacto fuera del círculo).
+		 */
+		handle: z.string().min(1).nullable(),
+		/**
+		 * Correo. `null` SALVO que la consulta fuera ese correo exacto — regla 1 de
+		 * privacidad. Que sea nullable no es opcionalidad de implementación: es la regla.
+		 */
+		email: z.string().email().nullable(),
+		/** Iniciales ya calculadas por el servidor (máx. 3). */
+		initials: z.string().min(1).max(3),
+		avatarUrl: z.string().url().nullable(),
+		/**
+		 * Por qué te sale a TI. Desambigua dos personas del mismo nombre. `null` cuando no
+		 * hay contexto que enseñar sin filtrar de más (regla 2).
+		 */
+		contextLabel: z.string().min(1).nullable(),
+		relation: InviteCandidateRelationSchema,
+		matchedOn: InviteCandidateMatchFieldSchema,
+	})
+	.strict();
 export type InviteCandidate = z.infer<typeof InviteCandidateSchema>;
 
 /**
@@ -176,14 +184,16 @@ export type InviteCandidate = z.infer<typeof InviteCandidateSchema>;
  * verificable en un test y no depende de la librería de datos que usemos mañana.
  */
 export const InviteCandidatesResponseSchema = z
-  .object({
-    query: z.string(),
-    items: z.array(InviteCandidateSchema),
-    /** true si el servidor ha recortado: la interfaz pide afinar, no pagina. */
-    hasMore: z.boolean(),
-  })
-  .strict();
-export type InviteCandidatesResponse = z.infer<typeof InviteCandidatesResponseSchema>;
+	.object({
+		query: z.string(),
+		items: z.array(InviteCandidateSchema),
+		/** true si el servidor ha recortado: la interfaz pide afinar, no pagina. */
+		hasMore: z.boolean(),
+	})
+	.strict();
+export type InviteCandidatesResponse = z.infer<
+	typeof InviteCandidatesResponseSchema
+>;
 
 /**
  * Consulta demasiado corta. El servidor responde **400** `{ code: 'query_too_short' }` y
@@ -192,32 +202,35 @@ export type InviteCandidatesResponse = z.infer<typeof InviteCandidatesResponseSc
  * no llega a preguntar (ver `MIN_QUERY_LENGTH`), así que un 400 aquí es un aviso de bug.
  */
 export const CandidateSearchErrorSchema = z
-  .object({
-    code: z.enum(['query_too_short', 'rate_limited']),
-    message: z.string().optional(),
-  })
-  .strict();
+	.object({
+		code: z.enum(["query_too_short", "rate_limited"]),
+		message: z.string().optional(),
+	})
+	.strict();
 
 export class InviteCandidateSearchError extends Error {
-  readonly code: z.infer<typeof CandidateSearchErrorSchema>['code'];
+	readonly code: z.infer<typeof CandidateSearchErrorSchema>["code"];
 
-  constructor(code: z.infer<typeof CandidateSearchErrorSchema>['code'], message?: string) {
-    super(message ?? code);
-    this.name = 'InviteCandidateSearchError';
-    this.code = code;
-  }
+	constructor(
+		code: z.infer<typeof CandidateSearchErrorSchema>["code"],
+		message?: string,
+	) {
+		super(message ?? code);
+		this.name = "InviteCandidateSearchError";
+		this.code = code;
+	}
 }
 
 export interface InviteCandidatesParams {
-  /** Término tal cual lo escribió el entrenador. El servidor lo normaliza. */
-  q: string;
-  limit?: number;
-  /**
-   * Cancelación. La pasa react-query: cuando el término cambia, la petición en vuelo se
-   * aborta. Es la mitad barata de "que una respuesta tardía no pise a una más nueva"
-   * —la otra mitad, la que de verdad garantiza el orden, es la clave de caché—.
-   */
-  signal?: AbortSignal;
+	/** Término tal cual lo escribió el entrenador. El servidor lo normaliza. */
+	q: string;
+	limit?: number;
+	/**
+	 * Cancelación. La pasa react-query: cuando el término cambia, la petición en vuelo se
+	 * aborta. Es la mitad barata de "que una respuesta tardía no pise a una más nueva"
+	 * —la otra mitad, la que de verdad garantiza el orden, es la clave de caché—.
+	 */
+	signal?: AbortSignal;
 }
 
 /**
@@ -235,23 +248,29 @@ export interface InviteCandidatesParams {
  * decidir el texto; el resto sube tal cual — un 500 no es "escribe más letras".
  */
 export async function getInviteCandidates(
-  params: InviteCandidatesParams,
+	params: InviteCandidatesParams,
 ): Promise<InviteCandidatesResponse> {
-  const searchParams: Record<string, string> = { q: params.q };
-  if (params.limit) searchParams.limit = String(params.limit);
+	const searchParams: Record<string, string> = { q: params.q };
+	if (params.limit) searchParams.limit = String(params.limit);
 
-  const response = await apiClient.get('athletes/invitations/candidates', {
-    searchParams,
-    signal: params.signal,
-    throwHttpErrors: false,
-  });
+	const response = await apiClient.get("athletes/invitations/candidates", {
+		searchParams,
+		signal: params.signal,
+		throwHttpErrors: false,
+	});
 
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null);
-    const parsed = CandidateSearchErrorSchema.safeParse(payload);
-    if (parsed.success) throw new InviteCandidateSearchError(parsed.data.code, parsed.data.message);
-    throw new Error(`athletes/invitations/candidates respondió ${response.status}`);
-  }
+	if (!response.ok) {
+		const payload = await response.json().catch(() => null);
+		const parsed = CandidateSearchErrorSchema.safeParse(payload);
+		if (parsed.success)
+			throw new InviteCandidateSearchError(
+				parsed.data.code,
+				parsed.data.message,
+			);
+		throw new Error(
+			`athletes/invitations/candidates respondió ${response.status}`,
+		);
+	}
 
-  return InviteCandidatesResponseSchema.parse(await response.json());
+	return InviteCandidatesResponseSchema.parse(await response.json());
 }

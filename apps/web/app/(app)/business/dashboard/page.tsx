@@ -1,9 +1,9 @@
-import { DashboardContainer } from '@/features/business/dashboard';
+import { DashboardContainer } from "@/features/business/dashboard";
 
 export const metadata = {
-  title: 'Dashboard Negocio · TrainingView',
+	title: "Dashboard Negocio · TrainingView",
 };
 
 export default function Page() {
-  return <DashboardContainer />;
+	return <DashboardContainer />;
 }

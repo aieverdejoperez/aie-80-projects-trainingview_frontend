@@ -3,15 +3,15 @@
 // pisar el contrato. El view es PURO: la forma de los datos + los callbacks que el
 // container cablea; nada de estado ni de wiring aquí.
 
-import type { FeedItem } from '../api/contracts/feed.contract';
+import type { FeedItem } from "../api/contracts/feed.contract";
 
 export interface FeedViewProps {
-  /** Items del stream social (cards). */
-  items: FeedItem[];
-  loading: boolean;
-  error: boolean;
-  /** id del item con una mutación de like en curso (o null). */
-  pendingLikeId: string | null;
-  onLike: (item: FeedItem) => void;
-  onComment: (item: FeedItem) => void;
+	/** Items del stream social (cards). */
+	items: FeedItem[];
+	loading: boolean;
+	error: boolean;
+	/** id del item con una mutación de like en curso (o null). */
+	pendingLikeId: string | null;
+	onLike: (item: FeedItem) => void;
+	onComment: (item: FeedItem) => void;
 }

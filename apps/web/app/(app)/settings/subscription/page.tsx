@@ -1,9 +1,9 @@
-import { SubscriptionContainer } from '@/features/account';
+import { SubscriptionContainer } from "@/features/account";
 
 export const metadata = {
-  title: 'Suscripcion · TrainingView',
+	title: "Suscripcion · TrainingView",
 };
 
 export default function Page() {
-  return <SubscriptionContainer />;
+	return <SubscriptionContainer />;
 }

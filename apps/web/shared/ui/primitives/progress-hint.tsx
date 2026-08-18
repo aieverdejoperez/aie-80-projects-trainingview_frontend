@@ -6,91 +6,97 @@
 // Tokens exclusivamente v2 (var(--*)). Tipografia body via la clase
 // `font-body-v2` declarada en la guia v2.
 
-import { cn } from '@/shared/utils/cn';
+import { cn } from "@/shared/utils/cn";
 
 export interface ProgressHintProps {
-  /** Paso actual (1-indexed). Se clamps al rango [0, total]. */
-  current: number;
-  /** Numero total de pasos. Debe ser >= 1. */
-  total: number;
-  /**
-   * Texto descriptivo opcional a la izquierda. Si se omite, se renderiza el
-   * texto canonico "Paso {current} de {total}".
-   */
-  label?: string;
-  /**
-   * Variante visual. `default` muestra label + contador + barra. `compact` solo
-   * muestra la barra (con aria-label para accesibilidad).
-   */
-  variant?: 'default' | 'compact';
-  className?: string;
-  'aria-label'?: string;
+	/** Paso actual (1-indexed). Se clamps al rango [0, total]. */
+	current: number;
+	/** Numero total de pasos. Debe ser >= 1. */
+	total: number;
+	/**
+	 * Texto descriptivo opcional a la izquierda. Si se omite, se renderiza el
+	 * texto canonico "Paso {current} de {total}".
+	 */
+	label?: string;
+	/**
+	 * Variante visual. `default` muestra label + contador + barra. `compact` solo
+	 * muestra la barra (con aria-label para accesibilidad).
+	 */
+	variant?: "default" | "compact";
+	className?: string;
+	"aria-label"?: string;
 }
 
 function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
+	return Math.min(Math.max(value, min), max);
 }
 
 export function ProgressHint({
-  current,
-  total,
-  label,
-  variant = 'default',
-  className,
-  'aria-label': ariaLabel,
+	current,
+	total,
+	label,
+	variant = "default",
+	className,
+	"aria-label": ariaLabel,
 }: ProgressHintProps) {
-  const safeTotal = Math.max(1, Math.floor(total));
-  const safeCurrent = clamp(Math.floor(current), 0, safeTotal);
-  const percent = (safeCurrent / safeTotal) * 100;
+	const safeTotal = Math.max(1, Math.floor(total));
+	const safeCurrent = clamp(Math.floor(current), 0, safeTotal);
+	const percent = (safeCurrent / safeTotal) * 100;
 
-  const resolvedLabel = label ?? `Paso ${safeCurrent} de ${safeTotal}`;
-  const accessibleLabel = ariaLabel ?? resolvedLabel;
+	const resolvedLabel = label ?? `Paso ${safeCurrent} de ${safeTotal}`;
+	const accessibleLabel = ariaLabel ?? resolvedLabel;
 
-  const isCompact = variant === 'compact';
+	const isCompact = variant === "compact";
 
-  return (
-    <div
-      className={cn('flex w-full flex-col gap-[var(--space-progress-hint)]', className)}
-      aria-label={accessibleLabel}
-      data-variant={variant}
-    >
-      {!isCompact && (
-        <div
-          className={cn(
-            'font-body-v2 flex items-center justify-between',
-            'text-[length:var(--text-body-hint-size)]',
-            'font-[number:var(--text-body-hint-weight)]',
-            'text-[color:var(--color-text-muted)]',
-          )}
-        >
-          <span>{resolvedLabel}</span>
-          <span aria-hidden="true" className="text-[color:var(--color-text-faint)]">
-            {safeCurrent}/{safeTotal}
-          </span>
-        </div>
-      )}
-      <div
-        role="progressbar"
-        tabIndex={-1}
-        aria-valuemin={0}
-        aria-valuemax={safeTotal}
-        aria-valuenow={safeCurrent}
-        aria-label={accessibleLabel}
-        className={cn(
-          'relative h-[var(--size-meter-bar-h)] w-full overflow-hidden',
-          'rounded-[var(--radius-pill)]',
-          'bg-[color:var(--color-surface-muted)]',
-        )}
-      >
-        <div
-          className={cn(
-            'h-full rounded-[var(--radius-pill)]',
-            'bg-[color:var(--color-primary)]',
-            'transition-[width] duration-200 ease-out',
-          )}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </div>
-  );
+	return (
+		<div
+			className={cn(
+				"flex w-full flex-col gap-[var(--space-progress-hint)]",
+				className,
+			)}
+			aria-label={accessibleLabel}
+			data-variant={variant}
+		>
+			{!isCompact && (
+				<div
+					className={cn(
+						"font-body-v2 flex items-center justify-between",
+						"text-[length:var(--text-body-hint-size)]",
+						"font-[number:var(--text-body-hint-weight)]",
+						"text-[color:var(--color-text-muted)]",
+					)}
+				>
+					<span>{resolvedLabel}</span>
+					<span
+						aria-hidden="true"
+						className="text-[color:var(--color-text-faint)]"
+					>
+						{safeCurrent}/{safeTotal}
+					</span>
+				</div>
+			)}
+			<div
+				role="progressbar"
+				tabIndex={-1}
+				aria-valuemin={0}
+				aria-valuemax={safeTotal}
+				aria-valuenow={safeCurrent}
+				aria-label={accessibleLabel}
+				className={cn(
+					"relative h-[var(--size-meter-bar-h)] w-full overflow-hidden",
+					"rounded-[var(--radius-pill)]",
+					"bg-[color:var(--color-surface-muted)]",
+				)}
+			>
+				<div
+					className={cn(
+						"h-full rounded-[var(--radius-pill)]",
+						"bg-[color:var(--color-primary)]",
+						"transition-[width] duration-200 ease-out",
+					)}
+					style={{ width: `${percent}%` }}
+				/>
+			</div>
+		</div>
+	);
 }

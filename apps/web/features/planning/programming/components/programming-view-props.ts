@@ -13,15 +13,19 @@
 // ⚠️ Aquí NO hay ya selector de programmingio: multi-programmingio está descartado (no existe la
 // entidad Programming en el dominio). El eje de agrupación es la temporada (`seasonId`).
 
-import type { SessionCardStyle, SessionCardVM, SportGlyphName } from '@/shared/ui';
-import { getSessionCardStyle } from '@/shared/ui';
-import type { ActivityVisibilityResponse } from '../api/contracts/activity-visibility.contract';
+import type {
+	SessionCardStyle,
+	SessionCardVM,
+	SportGlyphName,
+} from "@/shared/ui";
+import { getSessionCardStyle } from "@/shared/ui";
+import type { ActivityVisibilityResponse } from "../api/contracts/activity-visibility.contract";
 
 /** Estado del fetch de los contratos del programmingio (capa API-ready). */
-export type ProgrammingApiSync = 'loading' | 'ready' | 'error';
+export type ProgrammingApiSync = "loading" | "ready" | "error";
 
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
-export type ProgrammingViewTab = 'schedule' | 'week' | 'month';
+export type ProgrammingViewTab = "schedule" | "week" | "month";
 
 // PICTOGRAMA DE DEPORTE — por qué aquí ya no hay una lista propia.
 //
@@ -55,31 +59,31 @@ export type ProgrammingSportGlyph = SportGlyphName | null;
 
 /** Chip de sesión dentro de una celda de día (grid de mes). */
 export interface ProgrammingDayChip {
-  eventId: string;
-  sessionId?: string | null;
-  activityId?: string;
-  sourceModule?: string;
-  eventType?: string;
-  /** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
-  sport: ProgrammingSport | null;
-  /** ColorHex del catálogo deportivo (opcional) */
-  sportColor?: string | null;
-  /** Custom SVG representation of the sport/event icon from database */
-  customIconSvg?: string;
-  /** Línea primaria del chip, p.ej. "1h30 · 42 km". */
-  primaryLabel: string;
-  /** Línea secundaria del chip, p.ej. "210 Uds". */
-  secondaryLabel: string;
-  /** Título de la sesión (ej. 'Desayuno alto en carbohidratos') */
-  title?: string;
-  /** Bloque al que pertenece (ej. 'alimentacion') */
-  block?: string;
-  /** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
-  startAtUtc: string;
-  /** Duración en minutos (necesaria para la altura en la vista semanal). */
-  durationMin: number;
-  /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+	eventId: string;
+	sessionId?: string | null;
+	activityId?: string;
+	sourceModule?: string;
+	eventType?: string;
+	/** Deporte → icono + token de color `--color-sport-{sport}` (o null si no aplica). */
+	sport: ProgrammingSport | null;
+	/** ColorHex del catálogo deportivo (opcional) */
+	sportColor?: string | null;
+	/** Custom SVG representation of the sport/event icon from database */
+	customIconSvg?: string;
+	/** Línea primaria del chip, p.ej. "1h30 · 42 km". */
+	primaryLabel: string;
+	/** Línea secundaria del chip, p.ej. "210 Uds". */
+	secondaryLabel: string;
+	/** Título de la sesión (ej. 'Desayuno alto en carbohidratos') */
+	title?: string;
+	/** Bloque al que pertenece (ej. 'alimentacion') */
+	block?: string;
+	/** Hora de inicio original en UTC (necesaria para posicionar en la vista semanal). */
+	startAtUtc: string;
+	/** Duración en minutos (necesaria para la altura en la vista semanal). */
+	durationMin: number;
+	/** Estado de la sesión (planned | completed | skipped | draft). */
+	status?: "planned" | "finished" | "skipped" | "draft";
 }
 
 /**
@@ -91,18 +95,19 @@ export interface ProgrammingDayChip {
  * deporte a nombre visible cuando la sesión no trae título propio.
  */
 export function programmingChipToSessionCard(
-  chip: ProgrammingDayChip,
-  title: string,
+	chip: ProgrammingDayChip,
+	title: string,
 ): SessionCardVM {
-  return {
-    id: chip.eventId,
-    title,
-    subtitle: chip.primaryLabel,
-    sport: chip.sport,
-    colorHex: chip.sportColor,
-    status: chip.status,
-    isPlayable: chip.status === 'planned' && chip.sourceModule === 'TrainingSession',
-  };
+	return {
+		id: chip.eventId,
+		title,
+		subtitle: chip.primaryLabel,
+		sport: chip.sport,
+		colorHex: chip.sportColor,
+		status: chip.status,
+		isPlayable:
+			chip.status === "planned" && chip.sourceModule === "TrainingSession",
+	};
 }
 
 /**
@@ -115,206 +120,214 @@ export function programmingChipToSessionCard(
  * «chips», la cajita habla de sesiones— y para no romper a sus consumidores.
  */
 export function getChipStyle(chip: ProgrammingDayChip): SessionCardStyle {
-  return getSessionCardStyle({
-    sport: chip.sport,
-    colorHex: chip.sportColor,
-    status: chip.status,
-  });
+	return getSessionCardStyle({
+		sport: chip.sport,
+		colorHex: chip.sportColor,
+		status: chip.status,
+	});
 }
 
 /** Una celda de día de la grid de mes. */
 export interface ProgrammingDayCell {
-  /** Fecha local ISO `YYYY-MM-DD` (clave estable + selección). */
-  dateISO: string;
-  /** Número de día del mes (1–31). */
-  dayNumber: number;
-  /** True si el día pertenece al mes en curso (los de fuera se atenúan). */
-  inCurrentMonth: boolean;
-  /** True si es el día de hoy. */
-  isToday: boolean;
-  /** True si es el día seleccionado (alimenta el sidebar). */
-  isSelected: boolean;
-  /** Chips visibles de la celda (ya recortados a `maxChips`). */
-  chips: ProgrammingDayChip[];
-  /** Nº de sesiones que NO caben (overflow "+N sesión/es"); 0 si no hay. */
-  overflowCount: number;
+	/** Fecha local ISO `YYYY-MM-DD` (clave estable + selección). */
+	dateISO: string;
+	/** Número de día del mes (1–31). */
+	dayNumber: number;
+	/** True si el día pertenece al mes en curso (los de fuera se atenúan). */
+	inCurrentMonth: boolean;
+	/** True si es el día de hoy. */
+	isToday: boolean;
+	/** True si es el día seleccionado (alimenta el sidebar). */
+	isSelected: boolean;
+	/** Chips visibles de la celda (ya recortados a `maxChips`). */
+	chips: ProgrammingDayChip[];
+	/** Nº de sesiones que NO caben (overflow "+N sesión/es"); 0 si no hay. */
+	overflowCount: number;
 }
 
 export interface ProgrammingWeekInfo {
-  days: ProgrammingDayCell[];
-  macro?: {
-    id: string;
-    color: string;
-    name: string;
-    span: number;
-  };
-  meso?: {
-    id: string;
-    color: string;
-    name: string;
-    span: number;
-  };
-  microName?: string;
+	days: ProgrammingDayCell[];
+	macro?: {
+		id: string;
+		color: string;
+		name: string;
+		span: number;
+	};
+	meso?: {
+		id: string;
+		color: string;
+		name: string;
+		span: number;
+	};
+	microName?: string;
 }
 
 /** Configuración de la rejilla de mes, derivada en cliente. */
 export interface ProgrammingMonthGrid {
-  /** [L, M, X, J, V, S, D] en locale `es-ES`. */
-  weekdayLabels: string[];
-  /** Las 6 semanas a pintar. */
-  weeks: ProgrammingWeekInfo[];
+	/** [L, M, X, J, V, S, D] en locale `es-ES`. */
+	weekdayLabels: string[];
+	/** Las 6 semanas a pintar. */
+	weeks: ProgrammingWeekInfo[];
 }
 
 // ── Sidebar de detalle del día ─────────────────────────────────────────────────
 
 /** Nivel de carga del día → badge "Carga alta | media | baja". */
-export type ProgrammingLoadLevel = 'alta' | 'media' | 'baja';
+export type ProgrammingLoadLevel = "alta" | "media" | "baja";
 
 /** Cabecera del sidebar (avatar de día + fecha + badge de carga). */
 export interface ProgrammingDayHeaderVM {
-  /** Número de día grande del avatar (p.ej. 18). */
-  dayNumber: number;
-  /** Día de la semana en mayúsculas (p.ej. "SÁBADO"). */
-  weekdayLabel: string;
-  /** Fecha larga (p.ej. "18 de abril"). */
-  longDateLabel: string;
-  /** Nivel de carga del día → badge. */
-  loadLevel: ProgrammingLoadLevel;
+	/** Número de día grande del avatar (p.ej. 18). */
+	dayNumber: number;
+	/** Día de la semana en mayúsculas (p.ej. "SÁBADO"). */
+	weekdayLabel: string;
+	/** Fecha larga (p.ej. "18 de abril"). */
+	longDateLabel: string;
+	/** Nivel de carga del día → badge. */
+	loadLevel: ProgrammingLoadLevel;
 }
 
 /** Una fila de la lista SESIONES del sidebar. */
 export interface ProgrammingDaySessionVM {
-  sessionId: string;
-  activityId: string;
-  /**
-   * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
-   * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
-   * icono; nunca cae a uno aproximado, porque un rodaje con icono de pesas es peor que no
-   * tener icono.
-   */
-  sport: SportGlyphName | null;
-  /** ColorHex del catálogo deportivo (opcional) */
-  sportColor?: string | null;
-  title: string;
-  /** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
-  metaLabel: string;
-  /** Hora de inicio "HH:mm". */
-  timeLabel: string;
-  /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
-  /** Si true, muestra el botón de play para iniciar/programar la sesión. */
-  isPlayable?: boolean;
+	sessionId: string;
+	activityId: string;
+	/**
+	 * Nulable a propósito: la modalidad puede no resolver contra el catálogo, o el deporte
+	 * puede no tener pictograma en el set de Figma. Sin deporte resuelto la fila no pinta
+	 * icono; nunca cae a uno aproximado, porque un rodaje con icono de pesas es peor que no
+	 * tener icono.
+	 */
+	sport: SportGlyphName | null;
+	/** ColorHex del catálogo deportivo (opcional) */
+	sportColor?: string | null;
+	title: string;
+	/** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
+	metaLabel: string;
+	/** Hora de inicio "HH:mm". */
+	timeLabel: string;
+	/** Estado de la sesión (planned | completed | skipped | draft). */
+	status?: "planned" | "finished" | "skipped" | "draft";
+	/** Si true, muestra el botón de play para iniciar/programar la sesión. */
+	isPlayable?: boolean;
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */
 export interface ProgrammingDayKpiVM {
-  /** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
-  value: string;
-  /** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
-  label: string;
+	/** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
+	value: string;
+	/** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
+	label: string;
 }
 
 /** Un segmento de la barra TIEMPO EN ZONAS (Z1–Z5). */
 export interface ProgrammingDayZoneVM {
-  /** Etiqueta de la zona (Z1…Z5). */
-  label: string;
-  /** Token de color de la zona (`--color-zone-{n}`). */
-  colorVar: string;
-  /** Minutos de la zona (peso del segmento). */
-  minutes: number;
-  /** Porcentaje del total [0–100] (ancho del segmento). */
-  percent: number;
-  /** Distancia recorrida en la zona en km. */
-  distanceKm?: number;
+	/** Etiqueta de la zona (Z1…Z5). */
+	label: string;
+	/** Token de color de la zona (`--color-zone-{n}`). */
+	colorVar: string;
+	/** Minutos de la zona (peso del segmento). */
+	minutes: number;
+	/** Porcentaje del total [0–100] (ancho del segmento). */
+	percent: number;
+	/** Distancia recorrida en la zona en km. */
+	distanceKm?: number;
 }
 
 /** Estado de forma del día (3 stats: FORMA · FATIGA · FRESCURA). */
 export interface ProgrammingDayFormVM {
-  fitness: number;
-  fatigue: number;
-  freshness: number;
-  statusLabel: string;
+	fitness: number;
+	fatigue: number;
+	freshness: number;
+	statusLabel: string;
 }
 
 /** Una card del bloque RESUMEN · SEMANA N (4 cards). */
 export interface ProgrammingWeekStatVM {
-  /** Icono (nombre del Icon canónico o glyph). */
-  icon: string;
-  label: string;
-  value: string;
+	/** Icono (nombre del Icon canónico o glyph). */
+	icon: string;
+	label: string;
+	value: string;
 }
 
 /** Sidebar completo de detalle del día (null mientras carga / sin selección). */
 export interface ProgrammingDayDetailVM {
-  header: ProgrammingDayHeaderVM;
-  sessions: ProgrammingDaySessionVM[];
-  kpis: ProgrammingDayKpiVM[];
-  zones: ProgrammingDayZoneVM[];
-  zonesTotalLabel: string;
-  form: ProgrammingDayFormVM;
-  weekTitle: string;
-  weekStats: ProgrammingWeekStatVM[];
+	header: ProgrammingDayHeaderVM;
+	sessions: ProgrammingDaySessionVM[];
+	kpis: ProgrammingDayKpiVM[];
+	zones: ProgrammingDayZoneVM[];
+	zonesTotalLabel: string;
+	form: ProgrammingDayFormVM;
+	weekTitle: string;
+	weekStats: ProgrammingWeekStatVM[];
 }
 
 export interface ProgrammingViewProps {
-  /** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
-  dateRangeLabel: string;
-  /** Tab de vista activa (Programación | Semana | Mes). */
-  activeTab: ProgrammingViewTab;
-  /** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
-  sportFilterLabel: string;
+	/** Etiqueta de rango de fechas visible (p.ej. "20 May – 16 Jun 2024"). */
+	dateRangeLabel: string;
+	/** Tab de vista activa (Programación | Semana | Mes). */
+	activeTab: ProgrammingViewTab;
+	/** Etiqueta del filtro de deporte activo (p.ej. "Deporte" / nombre del deporte). */
+	sportFilterLabel: string;
 
-  /** Grid de mes lista para render. */
-  monthGrid: ProgrammingMonthGrid;
-  /** Detalle del día seleccionado (null mientras carga / sin selección). */
-  dayDetail: ProgrammingDayDetailVM | null;
+	/** Grid de mes lista para render. */
+	monthGrid: ProgrammingMonthGrid;
+	/** Detalle del día seleccionado (null mientras carga / sin selección). */
+	dayDetail: ProgrammingDayDetailVM | null;
 
-  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
-  apiSync: ProgrammingApiSync;
-  /** True mientras el detalle del día está en vuelo. */
-  dayLoading: boolean;
-  /** Nº total de eventos devueltos por el contrato. */
-  apiEventCount: number;
+	/** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
+	apiSync: ProgrammingApiSync;
+	/** True mientras el detalle del día está en vuelo. */
+	dayLoading: boolean;
+	/** Nº total de eventos devueltos por el contrato. */
+	apiEventCount: number;
 
-  /** Etiqueta del periodo actual (mes y año). */
-  periodLabel: string;
-  /** Navega al periodo anterior/siguiente. */
-  onPrevPeriod: () => void;
-  onNextPeriod: () => void;
-  /** Cambia el tab de vista (Programación | Semana | Mes). */
-  onChangeTab: (tab: ProgrammingViewTab) => void;
-  /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
-  onToggleSportFilter: () => void;
-  /** Selecciona un día de la grid (alimenta el sidebar). */
-  onSelectDay: (dateISO: string) => void;
-  /** Abre el detalle de una sesión del sidebar. */
-  onOpenSession: (sessionId: string) => void;
-  /** Despliega el overflow de sesiones de una celda ("+N sesión"). */
-  onExpandDay: (dateISO: string) => void;
-  /** Abre el modal de alta de sesión (opcionalmente con fecha). */
-  onCreate: (dateISO?: string) => void;
-  /** El usuario suelta una plantilla de la biblioteca en este día. */
-  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
-  /** Evento disparado cuando se cambia el filtro superior. */
-  onFilterChange?: (filter: string) => void;
-  /** Reschedule an event by dragging and dropping it on a date and time. */
-  onMoveEvent?: (eventId: string, targetDateISO: string, targetTimeUtc?: string) => void;
-  /** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
-  onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
-  selectedActivityId?: string | null;
-  activityVisibility?: ActivityVisibilityResponse;
-  activityVisibilityLoading?: boolean;
-  activityVisibilityChanging?: boolean;
-  activityVisibilityError?: boolean;
-  onSelectActivity?: (activityId: string | null) => void;
-  onChangeActivityVisibility?: (value: boolean | null) => void;
-  onCloseDayDetail?: () => void;
-  openedSessionId?: string | null;
-  // biome-ignore format: TypeScript import() type does not support trailing comma
-  openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
-  onCloseSession?: () => void;
-  sikuSlot?: React.ReactNode;
-  librarySlot?: React.ReactNode;
+	/** Etiqueta del periodo actual (mes y año). */
+	periodLabel: string;
+	/** Navega al periodo anterior/siguiente. */
+	onPrevPeriod: () => void;
+	onNextPeriod: () => void;
+	/** Cambia el tab de vista (Programación | Semana | Mes). */
+	onChangeTab: (tab: ProgrammingViewTab) => void;
+	/** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
+	onToggleSportFilter: () => void;
+	/** Selecciona un día de la grid (alimenta el sidebar). */
+	onSelectDay: (dateISO: string) => void;
+	/** Abre el detalle de una sesión del sidebar. */
+	onOpenSession: (sessionId: string) => void;
+	/** Despliega el overflow de sesiones de una celda ("+N sesión"). */
+	onExpandDay: (dateISO: string) => void;
+	/** Abre el modal de alta de sesión (opcionalmente con fecha). */
+	onCreate: (dateISO?: string) => void;
+	/** El usuario suelta una plantilla de la biblioteca en este día. */
+	onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
+	/** Evento disparado cuando se cambia el filtro superior. */
+	onFilterChange?: (filter: string) => void;
+	/** Reschedule an event by dragging and dropping it on a date and time. */
+	onMoveEvent?: (
+		eventId: string,
+		targetDateISO: string,
+		targetTimeUtc?: string,
+	) => void;
+	/** Cambia hora de inicio y duración de un evento arrastrando sus bordes (vista semana). */
+	onResizeEvent?: (
+		eventId: string,
+		startAtUtc: string,
+		durationMin: number,
+	) => void;
+	selectedActivityId?: string | null;
+	activityVisibility?: ActivityVisibilityResponse;
+	activityVisibilityLoading?: boolean;
+	activityVisibilityChanging?: boolean;
+	activityVisibilityError?: boolean;
+	onSelectActivity?: (activityId: string | null) => void;
+	onChangeActivityVisibility?: (value: boolean | null) => void;
+	onCloseDayDetail?: () => void;
+	openedSessionId?: string | null;
+	// biome-ignore format: TypeScript import() type does not support trailing comma
+	openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
+	onCloseSession?: () => void;
+	sikuSlot?: React.ReactNode;
+	librarySlot?: React.ReactNode;
 }
 
 // ── Retirado: view-model por BLOQUE (deportiva | profesional | alimentacion) ─────

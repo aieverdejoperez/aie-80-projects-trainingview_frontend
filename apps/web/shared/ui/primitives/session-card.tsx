@@ -22,12 +22,25 @@
 //  · No decide el color: sale del catálogo deportivo (`colorHex`) y, si aún no ha llegado,
 //    del color por defecto del deporte. Nunca un hexadecimal escrito aquí.
 
-import { Icon } from '@/components/ui/icon';
-import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR, defaultSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
-import Link from 'next/link';
-import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
-import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils/cn";
+import {
+	NEUTRAL_SPORT_COLOR,
+	defaultSportColor,
+	sportGlyphForCode,
+} from "@/shared/sports-catalog";
+import Link from "next/link";
+import type {
+	CSSProperties,
+	DragEventHandler,
+	MouseEventHandler,
+	ReactNode,
+} from "react";
+import {
+	SPORT_GLYPH_NAMES,
+	SportGlyph,
+	type SportGlyphName,
+} from "./sport-glyph";
 
 /**
  * Estado de la sesión. Es lo que decide el DISEÑO de la cajita, no un adorno:
@@ -36,7 +49,7 @@ import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyp
  *  · `draft`     → borde punteado y tinte suave (lo que aún no está confirmado).
  *  · `skipped`   → cae en el trato de `planned`; no tiene diseño propio todavía.
  */
-export type SessionCardStatus = 'planned' | 'finished' | 'skipped' | 'draft';
+export type SessionCardStatus = "planned" | "finished" | "skipped" | "draft";
 
 /**
  * Densidad. Dos y solo dos, porque hay dos sitios donde vive la cajita y tienen anchos
@@ -45,7 +58,7 @@ export type SessionCardStatus = 'planned' | 'finished' | 'skipped' | 'draft';
  * queda pequeña o la de la tira desborda. El COLOR y la jerarquía son idénticos en las dos:
  * lo único que cambia es el espaciado y el cuerpo de letra.
  */
-export type SessionCardDensity = 'comfortable' | 'compact';
+export type SessionCardDensity = "comfortable" | "compact";
 
 /**
  * El view-model compartido. Deliberadamente mínimo: solo lo que la cajita PINTA.
@@ -57,47 +70,47 @@ export type SessionCardDensity = 'comfortable' | 'compact';
  * disfrazado del pictograma de otro deporte.
  */
 export interface SessionCardVM {
-  /** Identidad estable (clave de lista y, si hay navegación, sujeto del enlace). */
-  id: string;
-  /** Línea principal. Ya resuelta por quien construye el VM: aquí no hay fallbacks. */
-  title: string;
-  /** Línea secundaria: duración, distancia, carga… lo que ese lado considere el dato. */
-  subtitle: string;
-  /** `code` del catálogo o nombre de pictograma. `null` = sin deporte resuelto. */
-  sport: string | null;
-  /** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
-  colorHex?: string | null;
-  status?: SessionCardStatus;
-  /** Si true, muestra el botón de play para iniciar/programar la sesión. */
-  isPlayable?: boolean;
+	/** Identidad estable (clave de lista y, si hay navegación, sujeto del enlace). */
+	id: string;
+	/** Línea principal. Ya resuelta por quien construye el VM: aquí no hay fallbacks. */
+	title: string;
+	/** Línea secundaria: duración, distancia, carga… lo que ese lado considere el dato. */
+	subtitle: string;
+	/** `code` del catálogo o nombre de pictograma. `null` = sin deporte resuelto. */
+	sport: string | null;
+	/** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
+	colorHex?: string | null;
+	status?: SessionCardStatus;
+	/** Si true, muestra el botón de play para iniciar/programar la sesión. */
+	isPlayable?: boolean;
 }
 
 /** Geometría de la caja por densidad. El color no vive aquí: es el mismo en las dos. */
 const BOX: Record<SessionCardDensity, string> = {
-  comfortable:
-    'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none',
-  compact:
-    'w-full text-left px-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none',
+	comfortable:
+		"w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none",
+	compact:
+		"w-full text-left px-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none",
 };
 
 const TITLE_SIZE: Record<SessionCardDensity, string> = {
-  comfortable: 'text-sm',
-  compact: 'text-[11px]',
+	comfortable: "text-sm",
+	compact: "text-[11px]",
 };
 
 const LABEL_SIZE: Record<SessionCardDensity, string> = {
-  comfortable: 'text-xs',
-  compact: 'text-[10px]',
+	comfortable: "text-xs",
+	compact: "text-[10px]",
 };
 
 /** Lado de la baldosa de deporte y del pictograma suelto, en px. */
 const TILE_PX: Record<SessionCardDensity, number> = {
-  comfortable: 28,
-  compact: 22,
+	comfortable: 28,
+	compact: 22,
 };
 const GLYPH_PX: Record<SessionCardDensity, number> = {
-  comfortable: 24,
-  compact: 18,
+	comfortable: 24,
+	compact: 18,
 };
 
 /**
@@ -106,12 +119,12 @@ const GLYPH_PX: Record<SessionCardDensity, number> = {
  * devuelve `undefined` y `SportGlyph` pinta el genérico.
  */
 function glyphOf(sport: string | null | undefined): SportGlyphName | undefined {
-  if (!sport) return undefined;
-  const fromCatalog = sportGlyphForCode(sport);
-  if (fromCatalog) return fromCatalog;
-  return SPORT_GLYPH_NAMES.includes(sport as SportGlyphName)
-    ? (sport as SportGlyphName)
-    : undefined;
+	if (!sport) return undefined;
+	const fromCatalog = sportGlyphForCode(sport);
+	if (fromCatalog) return fromCatalog;
+	return SPORT_GLYPH_NAMES.includes(sport as SportGlyphName)
+		? (sport as SportGlyphName)
+		: undefined;
 }
 
 /**
@@ -121,19 +134,19 @@ function glyphOf(sport: string | null | undefined): SportGlyphName | undefined {
  * lectura tendría que estrecharla a mano.
  */
 export interface SessionCardStyle {
-  className: string;
-  style: CSSProperties;
-  /** `true` cuando el pictograma va dentro de una baldosa del color del deporte. */
-  useTileBadge: boolean;
-  tileBg?: string;
-  tileClassName?: string;
-  tileStyle?: CSSProperties;
-  iconClassName: string;
-  iconStyle?: CSSProperties;
-  titleClassName: string;
-  titleStyle?: CSSProperties;
-  labelClassName: string;
-  labelStyle?: CSSProperties;
+	className: string;
+	style: CSSProperties;
+	/** `true` cuando el pictograma va dentro de una baldosa del color del deporte. */
+	useTileBadge: boolean;
+	tileBg?: string;
+	tileClassName?: string;
+	tileStyle?: CSSProperties;
+	iconClassName: string;
+	iconStyle?: CSSProperties;
+	titleClassName: string;
+	titleStyle?: CSSProperties;
+	labelClassName: string;
+	labelStyle?: CSSProperties;
 }
 
 /**
@@ -144,208 +157,215 @@ export interface SessionCardStyle {
  * ahora es un adaptador de una línea.
  */
 export function getSessionCardStyle(
-  session: Pick<SessionCardVM, 'sport' | 'colorHex' | 'status'>,
-  density: SessionCardDensity = 'comfortable',
+	session: Pick<SessionCardVM, "sport" | "colorHex" | "status">,
+	density: SessionCardDensity = "comfortable",
 ): SessionCardStyle {
-  const box = BOX[density];
-  const titleSize = TITLE_SIZE[density];
-  const labelSize = LABEL_SIZE[density];
-  const isSport = session.sport !== null;
-  const status = session.status ?? 'planned';
+	const box = BOX[density];
+	const titleSize = TITLE_SIZE[density];
+	const labelSize = LABEL_SIZE[density];
+	const isSport = session.sport !== null;
+	const status = session.status ?? "planned";
 
-  if (!isSport) {
-    // Eventos no deportivos o sin disciplina específica
-    return {
-      className: `${box} border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]/80`,
-      style: {},
-      useTileBadge: true,
-      tileBg: session.colorHex || NEUTRAL_SPORT_COLOR,
-      iconClassName: 'text-[color:var(--color-text-strong)]',
-      titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
-      labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
-    };
-  }
+	if (!isSport) {
+		// Eventos no deportivos o sin disciplina específica
+		return {
+			className: `${box} border border-[color:var(--color-card-border)] bg-[color:var(--color-surface-muted)] shadow-2xs text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]/80`,
+			style: {},
+			useTileBadge: true,
+			tileBg: session.colorHex || NEUTRAL_SPORT_COLOR,
+			iconClassName: "text-[color:var(--color-text-strong)]",
+			titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
+			labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
+		};
+	}
 
-  const sportColor = session.colorHex || defaultSportColor(glyphOf(session.sport) ?? session.sport);
+	const sportColor =
+		session.colorHex ||
+		defaultSportColor(glyphOf(session.sport) ?? session.sport);
 
-  if (status === 'finished') {
-    // REALIZADA (Figma Biblioteca): tarjeta blanca + borde SÓLIDO 2px del deporte + baldosa
-    // sólida con pictograma blanco + texto ónix.
-    return {
-      className: `${box} bg-[color:var(--color-surface)] border-2 transition-all hover:shadow-md shadow-xs text-[color:var(--color-text-strong)]`,
-      style: { borderColor: sportColor },
-      useTileBadge: true,
-      tileBg: sportColor,
-      iconClassName: 'text-white',
-      titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
-      labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
-    };
-  }
+	if (status === "finished") {
+		// REALIZADA (Figma Biblioteca): tarjeta blanca + borde SÓLIDO 2px del deporte + baldosa
+		// sólida con pictograma blanco + texto ónix.
+		return {
+			className: `${box} bg-[color:var(--color-surface)] border-2 transition-all hover:shadow-md shadow-xs text-[color:var(--color-text-strong)]`,
+			style: { borderColor: sportColor },
+			useTileBadge: true,
+			tileBg: sportColor,
+			iconClassName: "text-white",
+			titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
+			labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
+		};
+	}
 
-  if (status === 'draft') {
-    // PLANIFICADA: Tile con borde PUNTEADO + tinte suave + texto normal (estilo calendario)
-    return {
-      className: `${box} bg-[color:var(--color-surface)] transition-all hover:bg-[color:var(--color-surface-muted)]/70 shadow-xs`,
-      style: {},
-      useTileBadge: true,
-      tileClassName: 'border-[1.5px] border-dashed shadow-2xs',
-      tileStyle: {
-        backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
-        borderColor: sportColor,
-        color: sportColor,
-      },
-      iconClassName: '',
-      iconStyle: { color: sportColor },
-      titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
-      titleStyle: {},
-      labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
-      labelStyle: {},
-    };
-  }
+	if (status === "draft") {
+		// PLANIFICADA: Tile con borde PUNTEADO + tinte suave + texto normal (estilo calendario)
+		return {
+			className: `${box} bg-[color:var(--color-surface)] transition-all hover:bg-[color:var(--color-surface-muted)]/70 shadow-xs`,
+			style: {},
+			useTileBadge: true,
+			tileClassName: "border-[1.5px] border-dashed shadow-2xs",
+			tileStyle: {
+				backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+				borderColor: sportColor,
+				color: sportColor,
+			},
+			iconClassName: "",
+			iconStyle: { color: sportColor },
+			titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
+			titleStyle: {},
+			labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
+			labelStyle: {},
+		};
+	}
 
-  // PROGRAMADA: Sin fondo sólido, icono y texto del color del deporte
-  return {
-    className: `${box} bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] transition-all hover:bg-[color:var(--color-surface-muted)]/70 shadow-xs text-[color:var(--color-text-strong)]`,
-    style: {},
-    useTileBadge: false,
-    tileBg: undefined,
-    iconClassName: '',
-    iconStyle: { color: sportColor },
-    titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
-    labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
-  };
+	// PROGRAMADA: Sin fondo sólido, icono y texto del color del deporte
+	return {
+		className: `${box} bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] transition-all hover:bg-[color:var(--color-surface-muted)]/70 shadow-xs text-[color:var(--color-text-strong)]`,
+		style: {},
+		useTileBadge: false,
+		tileBg: undefined,
+		iconClassName: "",
+		iconStyle: { color: sportColor },
+		titleClassName: `${titleSize} font-extrabold leading-snug text-[color:var(--color-text-strong)]`,
+		labelClassName: `${labelSize} font-semibold text-[color:var(--color-text-muted)] leading-snug`,
+	};
 }
 
 export interface SessionCardProps {
-  session: SessionCardVM;
-  density?: SessionCardDensity;
-  className?: string;
-  style?: CSSProperties;
-  draggable?: boolean;
-  /**
-   * Destino ya construido por el borde (contenedor) con los builders de rutas. Con `href` la
-   * cajita es un enlace de verdad —se puede abrir en otra pestaña y el navegador la anuncia
-   * como enlace—; sin él, un botón.
-   */
-  href?: string;
-  onClick?: MouseEventHandler<HTMLElement>;
-  onDoubleClick?: MouseEventHandler<HTMLElement>;
-  onDragStart?: DragEventHandler<HTMLElement>;
-  /** Tooltip nativo. Útil en densidad compacta, donde el texto se trunca. */
-  title?: string;
-  'data-event-id'?: string;
+	session: SessionCardVM;
+	density?: SessionCardDensity;
+	className?: string;
+	style?: CSSProperties;
+	draggable?: boolean;
+	/**
+	 * Destino ya construido por el borde (contenedor) con los builders de rutas. Con `href` la
+	 * cajita es un enlace de verdad —se puede abrir en otra pestaña y el navegador la anuncia
+	 * como enlace—; sin él, un botón.
+	 */
+	href?: string;
+	onClick?: MouseEventHandler<HTMLElement>;
+	onDoubleClick?: MouseEventHandler<HTMLElement>;
+	onDragStart?: DragEventHandler<HTMLElement>;
+	/** Tooltip nativo. Útil en densidad compacta, donde el texto se trunca. */
+	title?: string;
+	"data-event-id"?: string;
 }
 
 export function SessionCard({
-  session,
-  density = 'comfortable',
-  href,
-  onClick,
-  onDoubleClick,
-  draggable,
-  onDragStart,
-  title,
-  className,
-  style: customStyle,
-  'data-event-id': dataEventId,
+	session,
+	density = "comfortable",
+	href,
+	onClick,
+	onDoubleClick,
+	draggable,
+	onDragStart,
+	title,
+	className,
+	style: customStyle,
+	"data-event-id": dataEventId,
 }: SessionCardProps) {
-  const styles = getSessionCardStyle(session, density);
-  const glyph = glyphOf(session.sport);
-  const tilePx = TILE_PX[density];
+	const styles = getSessionCardStyle(session, density);
+	const glyph = glyphOf(session.sport);
+	const tilePx = TILE_PX[density];
 
-  const content: ReactNode = (
-    <>
-      {styles.useTileBadge ? (
-        <span
-          className={cn(
-            'flex shrink-0 items-center justify-center rounded-md shadow-2xs',
-            styles.tileClassName,
-          )}
-          style={{
-            width: tilePx,
-            height: tilePx,
-            backgroundColor: styles.tileBg,
-            ...styles.tileStyle,
-          }}
-        >
-          <SportGlyph
-            name={glyph}
-            size={Math.round(tilePx * 0.58)}
-            className={styles.iconClassName}
-            style={styles.iconStyle}
-          />
-        </span>
-      ) : (
-        <SportGlyph
-          name={glyph}
-          size={GLYPH_PX[density]}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
-          style={styles.iconStyle}
-        />
-      )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span
-          className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
-          style={styles.titleStyle}
-        >
-          {session.title}
-        </span>
-        <span
-          className={cn('truncate leading-snug', styles.labelClassName)}
-          style={styles.labelStyle}
-        >
-          {session.subtitle}
-        </span>
-      </span>
-      {session.isPlayable && (
-        <button
-          type="button"
-          className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (onDoubleClick) onDoubleClick(e as unknown as React.MouseEvent<HTMLElement>);
-            else if (onClick) onClick(e as unknown as React.MouseEvent<HTMLElement>);
-          }}
-          title="Programar sesión"
-        >
-          <Icon name="play" size={16} className="ml-[1px]" />
-        </button>
-      )}
-    </>
-  );
+	const content: ReactNode = (
+		<>
+			{styles.useTileBadge ? (
+				<span
+					className={cn(
+						"flex shrink-0 items-center justify-center rounded-md shadow-2xs",
+						styles.tileClassName,
+					)}
+					style={{
+						width: tilePx,
+						height: tilePx,
+						backgroundColor: styles.tileBg,
+						...styles.tileStyle,
+					}}
+				>
+					<SportGlyph
+						name={glyph}
+						size={Math.round(tilePx * 0.58)}
+						className={styles.iconClassName}
+						style={styles.iconStyle}
+					/>
+				</span>
+			) : (
+				<SportGlyph
+					name={glyph}
+					size={GLYPH_PX[density]}
+					className={cn("shrink-0 mt-0.5 self-start", styles.iconClassName)}
+					style={styles.iconStyle}
+				/>
+			)}
+			<span className="flex min-w-0 flex-1 flex-col">
+				<span
+					className={cn(
+						"capitalize truncate font-extrabold leading-snug",
+						styles.titleClassName,
+					)}
+					style={styles.titleStyle}
+				>
+					{session.title}
+				</span>
+				<span
+					className={cn("truncate leading-snug", styles.labelClassName)}
+					style={styles.labelStyle}
+				>
+					{session.subtitle}
+				</span>
+			</span>
+			{session.isPlayable && (
+				<button
+					type="button"
+					className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
+					onClick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						if (onDoubleClick)
+							onDoubleClick(e as unknown as React.MouseEvent<HTMLElement>);
+						else if (onClick)
+							onClick(e as unknown as React.MouseEvent<HTMLElement>);
+					}}
+					title="Programar sesión"
+				>
+					<Icon name="play" size={16} className="ml-[1px]" />
+				</button>
+			)}
+		</>
+	);
 
-  if (href) {
-    return (
-      <Link
-        href={href}
-        title={title}
-        data-event-id={dataEventId}
-        onClick={onClick}
-        onDoubleClick={onDoubleClick}
-        draggable={draggable}
-        onDragStart={onDragStart}
-        className={cn(styles.className, className)}
-        style={{ ...styles.style, ...customStyle }}
-      >
-        {content}
-      </Link>
-    );
-  }
+	if (href) {
+		return (
+			<Link
+				href={href}
+				title={title}
+				data-event-id={dataEventId}
+				onClick={onClick}
+				onDoubleClick={onDoubleClick}
+				draggable={draggable}
+				onDragStart={onDragStart}
+				className={cn(styles.className, className)}
+				style={{ ...styles.style, ...customStyle }}
+			>
+				{content}
+			</Link>
+		);
+	}
 
-  return (
-    <button
-      type="button"
-      title={title}
-      data-event-id={dataEventId}
-      onClick={onClick}
-      onDoubleClick={onDoubleClick}
-      draggable={draggable}
-      onDragStart={onDragStart}
-      className={cn(styles.className, className)}
-      style={{ ...styles.style, ...customStyle }}
-    >
-      {content}
-    </button>
-  );
+	return (
+		<button
+			type="button"
+			title={title}
+			data-event-id={dataEventId}
+			onClick={onClick}
+			onDoubleClick={onDoubleClick}
+			draggable={draggable}
+			onDragStart={onDragStart}
+			className={cn(styles.className, className)}
+			style={{ ...styles.style, ...customStyle }}
+		>
+			{content}
+		</button>
+	);
 }

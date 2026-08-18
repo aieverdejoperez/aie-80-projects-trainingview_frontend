@@ -1,15 +1,15 @@
-import { Suspense } from 'react';
+import { Suspense } from "react";
 
-import { TwoFaPage } from '@/features/auth';
+import { TwoFaPage } from "@/features/auth";
 
 export const metadata = {
-  title: 'Verificación en dos pasos · TrainingView',
+	title: "Verificación en dos pasos · TrainingView",
 };
 
 export default function Page() {
-  return (
-    <Suspense>
-      <TwoFaPage />
-    </Suspense>
-  );
+	return (
+		<Suspense>
+			<TwoFaPage />
+		</Suspense>
+	);
 }

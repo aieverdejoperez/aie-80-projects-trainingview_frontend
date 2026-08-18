@@ -1,284 +1,284 @@
 {
-  "22222222-2222-4222-8222-222222222222": [
-    {
-      "zoneId": "dddd0100-0000-4000-8000-000000000001",
-      "sequenceOrder": 1,
-      "zoneNumber": 0,
-      "subzoneCode": "1",
-      "label": "Reposo",
-      "colorHex": "#9AA0A6",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "970d62b3-1094-4d2b-b70e-bdeca08eb51e",
-          "metricCode": "load_factor",
-          "lowerValue": 0,
-          "upperValue": 10
-        },
-        {
-          "metricId": "1b249459-f532-49b9-95b8-f139835b1b04",
-          "metricCode": "hr",
-          "lowerValue": null,
-          "upperValue": 95
-        },
-        {
-          "metricId": "0e31e76a-848a-4845-8063-c292e8666994",
-          "metricCode": "power",
-          "lowerValue": null,
-          "upperValue": 110
-        },
-        {
-          "metricId": "ccce8841-d043-4180-9c16-3a55ff17c2d8",
-          "metricCode": "speed",
-          "lowerValue": null,
-          "upperValue": 8.5
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd1100-0000-4000-8000-000000000002",
-      "sequenceOrder": 2,
-      "zoneNumber": 1,
-      "subzoneCode": "1",
-      "label": "Recuperaci\u00f3n",
-      "colorHex": "#3DC34D",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "f0e8b613-2d21-45b3-94ec-049975e34f14",
-          "metricCode": "load_factor",
-          "lowerValue": 10,
-          "upperValue": 20
-        },
-        {
-          "metricId": "d1e22ade-6eb4-43e9-8176-75da5a7f0fe8",
-          "metricCode": "hr",
-          "lowerValue": 95,
-          "upperValue": 113
-        },
-        {
-          "metricId": "174db877-af85-4b6c-ba23-974f5a91c89b",
-          "metricCode": "power",
-          "lowerValue": 110,
-          "upperValue": 135
-        },
-        {
-          "metricId": "67ba0d37-9355-4ad9-b3ad-95e473484d5a",
-          "metricCode": "speed",
-          "lowerValue": 8.5,
-          "upperValue": 10.2
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd1200-0000-4000-8000-000000000003",
-      "sequenceOrder": 3,
-      "zoneNumber": 1,
-      "subzoneCode": "2",
-      "label": "Recuperaci\u00f3n",
-      "colorHex": "#3DC34D",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "b1ed69af-f1bb-4840-9867-1ba9e3db90b2",
-          "metricCode": "load_factor",
-          "lowerValue": 20,
-          "upperValue": 30
-        },
-        {
-          "metricId": "0f273ca7-8e31-4067-b0a0-a3769d73afc6",
-          "metricCode": "hr",
-          "lowerValue": 113,
-          "upperValue": 124
-        },
-        {
-          "metricId": "7f854f01-b91c-4a9a-aafb-6d4dfd063bd1",
-          "metricCode": "power",
-          "lowerValue": 135,
-          "upperValue": 160
-        },
-        {
-          "metricId": "452a3d66-5807-4e17-b66f-efc31be4fa4c",
-          "metricCode": "speed",
-          "lowerValue": 10.2,
-          "upperValue": 11.4
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd2100-0000-4000-8000-000000000004",
-      "sequenceOrder": 4,
-      "zoneNumber": 2,
-      "subzoneCode": "1",
-      "label": "Resistencia",
-      "colorHex": "#FE9A00",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "482861cd-1294-4b70-8bad-b4e501391e1e",
-          "metricCode": "load_factor",
-          "lowerValue": 30,
-          "upperValue": 40
-        },
-        {
-          "metricId": "18c0350f-3f67-47ea-903c-cc8a66416e08",
-          "metricCode": "hr",
-          "lowerValue": 124,
-          "upperValue": 132
-        },
-        {
-          "metricId": "685ff368-3662-4b1f-832c-9e42cd763593",
-          "metricCode": "power",
-          "lowerValue": 160,
-          "upperValue": 183
-        },
-        {
-          "metricId": "ebd1686f-85ae-4391-82fe-86f985cbb079",
-          "metricCode": "speed",
-          "lowerValue": 11.4,
-          "upperValue": 12.6
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd3100-0000-4000-8000-000000000005",
-      "sequenceOrder": 5,
-      "zoneNumber": 3,
-      "subzoneCode": "1",
-      "label": "Tempo",
-      "colorHex": "#FF6100",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "7cb71333-f63b-47f9-b2a1-fdeb7b7135ca",
-          "metricCode": "load_factor",
-          "lowerValue": 45,
-          "upperValue": 55
-        },
-        {
-          "metricId": "18c2497c-5ca2-412d-9668-2fa49f6c4381",
-          "metricCode": "hr",
-          "lowerValue": 132,
-          "upperValue": 150
-        },
-        {
-          "metricId": "b64b6b5b-8f2f-4212-8e9a-f98e767496d9",
-          "metricCode": "power",
-          "lowerValue": 184,
-          "upperValue": 220
-        },
-        {
-          "metricId": "4bc17c73-953a-4167-a959-c37e61643ae1",
-          "metricCode": "speed",
-          "lowerValue": 12.6,
-          "upperValue": 14.1
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd4100-0000-4000-8000-000000000006",
-      "sequenceOrder": 6,
-      "zoneNumber": 4,
-      "subzoneCode": "1",
-      "label": "Umbral",
-      "colorHex": "#FC2D39",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "0607c07f-5622-40a5-b223-010514371c77",
-          "metricCode": "load_factor",
-          "lowerValue": 55,
-          "upperValue": 62
-        },
-        {
-          "metricId": "f1937073-db59-4ded-a305-d16fa14531b3",
-          "metricCode": "hr",
-          "lowerValue": 150,
-          "upperValue": 160
-        },
-        {
-          "metricId": "5b741bff-b88f-4ff9-b60c-a1279cc275d2",
-          "metricCode": "power",
-          "lowerValue": 221,
-          "upperValue": 240
-        },
-        {
-          "metricId": "0e8dcbaf-c071-426b-90c8-face18416894",
-          "metricCode": "speed",
-          "lowerValue": 14.1,
-          "upperValue": 15
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd4200-0000-4000-8000-000000000007",
-      "sequenceOrder": 7,
-      "zoneNumber": 4,
-      "subzoneCode": "2",
-      "label": "Umbral",
-      "colorHex": "#FC2D39",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "86bca084-b030-4780-aff7-11b05df21c14",
-          "metricCode": "load_factor",
-          "lowerValue": 62,
-          "upperValue": 70
-        },
-        {
-          "metricId": "10b87cd6-90de-48f2-98c0-d7a5c6838267",
-          "metricCode": "hr",
-          "lowerValue": 160,
-          "upperValue": 169
-        },
-        {
-          "metricId": "7e1284a2-df24-4ad4-ac69-d45c96adbecf",
-          "metricCode": "power",
-          "lowerValue": 240,
-          "upperValue": 257
-        },
-        {
-          "metricId": "fe836291-75c1-420d-9958-eb20c365f39c",
-          "metricCode": "speed",
-          "lowerValue": 15,
-          "upperValue": 15.8
-        }
-      ]
-    },
-    {
-      "zoneId": "dddd5100-0000-4000-8000-000000000008",
-      "sequenceOrder": 8,
-      "zoneNumber": 5,
-      "subzoneCode": "1",
-      "label": "VO2 m\u00e1x",
-      "colorHex": "#7F22FE",
-      "loadFactor": 1.0,
-      "metricRanges": [
-        {
-          "metricId": "e722792e-250f-4289-9dd2-bb442e7e48b6",
-          "metricCode": "load_factor",
-          "lowerValue": 70,
-          "upperValue": 100
-        },
-        {
-          "metricId": "d8df12ac-269d-447c-a3d6-2860f7da6224",
-          "metricCode": "hr",
-          "lowerValue": 169,
-          "upperValue": null
-        },
-        {
-          "metricId": "fb1cea47-190a-42f7-8eb0-57c3be3e94a0",
-          "metricCode": "power",
-          "lowerValue": 258,
-          "upperValue": null
-        },
-        {
-          "metricId": "f7fde976-7608-4b96-905b-16620a250d76",
-          "metricCode": "speed",
-          "lowerValue": 15.8,
-          "upperValue": null
-        }
-      ]
-    }
-  ]
+	"22222222-2222-4222-8222-222222222222": [
+		{
+			"zoneId": "dddd0100-0000-4000-8000-000000000001",
+			"sequenceOrder": 1,
+			"zoneNumber": 0,
+			"subzoneCode": "1",
+			"label": "Reposo",
+			"colorHex": "#9AA0A6",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "970d62b3-1094-4d2b-b70e-bdeca08eb51e",
+					"metricCode": "load_factor",
+					"lowerValue": 0,
+					"upperValue": 10
+				},
+				{
+					"metricId": "1b249459-f532-49b9-95b8-f139835b1b04",
+					"metricCode": "hr",
+					"lowerValue": null,
+					"upperValue": 95
+				},
+				{
+					"metricId": "0e31e76a-848a-4845-8063-c292e8666994",
+					"metricCode": "power",
+					"lowerValue": null,
+					"upperValue": 110
+				},
+				{
+					"metricId": "ccce8841-d043-4180-9c16-3a55ff17c2d8",
+					"metricCode": "speed",
+					"lowerValue": null,
+					"upperValue": 8.5
+				}
+			]
+		},
+		{
+			"zoneId": "dddd1100-0000-4000-8000-000000000002",
+			"sequenceOrder": 2,
+			"zoneNumber": 1,
+			"subzoneCode": "1",
+			"label": "Recuperaci\u00f3n",
+			"colorHex": "#3DC34D",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "f0e8b613-2d21-45b3-94ec-049975e34f14",
+					"metricCode": "load_factor",
+					"lowerValue": 10,
+					"upperValue": 20
+				},
+				{
+					"metricId": "d1e22ade-6eb4-43e9-8176-75da5a7f0fe8",
+					"metricCode": "hr",
+					"lowerValue": 95,
+					"upperValue": 113
+				},
+				{
+					"metricId": "174db877-af85-4b6c-ba23-974f5a91c89b",
+					"metricCode": "power",
+					"lowerValue": 110,
+					"upperValue": 135
+				},
+				{
+					"metricId": "67ba0d37-9355-4ad9-b3ad-95e473484d5a",
+					"metricCode": "speed",
+					"lowerValue": 8.5,
+					"upperValue": 10.2
+				}
+			]
+		},
+		{
+			"zoneId": "dddd1200-0000-4000-8000-000000000003",
+			"sequenceOrder": 3,
+			"zoneNumber": 1,
+			"subzoneCode": "2",
+			"label": "Recuperaci\u00f3n",
+			"colorHex": "#3DC34D",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "b1ed69af-f1bb-4840-9867-1ba9e3db90b2",
+					"metricCode": "load_factor",
+					"lowerValue": 20,
+					"upperValue": 30
+				},
+				{
+					"metricId": "0f273ca7-8e31-4067-b0a0-a3769d73afc6",
+					"metricCode": "hr",
+					"lowerValue": 113,
+					"upperValue": 124
+				},
+				{
+					"metricId": "7f854f01-b91c-4a9a-aafb-6d4dfd063bd1",
+					"metricCode": "power",
+					"lowerValue": 135,
+					"upperValue": 160
+				},
+				{
+					"metricId": "452a3d66-5807-4e17-b66f-efc31be4fa4c",
+					"metricCode": "speed",
+					"lowerValue": 10.2,
+					"upperValue": 11.4
+				}
+			]
+		},
+		{
+			"zoneId": "dddd2100-0000-4000-8000-000000000004",
+			"sequenceOrder": 4,
+			"zoneNumber": 2,
+			"subzoneCode": "1",
+			"label": "Resistencia",
+			"colorHex": "#FE9A00",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "482861cd-1294-4b70-8bad-b4e501391e1e",
+					"metricCode": "load_factor",
+					"lowerValue": 30,
+					"upperValue": 40
+				},
+				{
+					"metricId": "18c0350f-3f67-47ea-903c-cc8a66416e08",
+					"metricCode": "hr",
+					"lowerValue": 124,
+					"upperValue": 132
+				},
+				{
+					"metricId": "685ff368-3662-4b1f-832c-9e42cd763593",
+					"metricCode": "power",
+					"lowerValue": 160,
+					"upperValue": 183
+				},
+				{
+					"metricId": "ebd1686f-85ae-4391-82fe-86f985cbb079",
+					"metricCode": "speed",
+					"lowerValue": 11.4,
+					"upperValue": 12.6
+				}
+			]
+		},
+		{
+			"zoneId": "dddd3100-0000-4000-8000-000000000005",
+			"sequenceOrder": 5,
+			"zoneNumber": 3,
+			"subzoneCode": "1",
+			"label": "Tempo",
+			"colorHex": "#FF6100",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "7cb71333-f63b-47f9-b2a1-fdeb7b7135ca",
+					"metricCode": "load_factor",
+					"lowerValue": 45,
+					"upperValue": 55
+				},
+				{
+					"metricId": "18c2497c-5ca2-412d-9668-2fa49f6c4381",
+					"metricCode": "hr",
+					"lowerValue": 132,
+					"upperValue": 150
+				},
+				{
+					"metricId": "b64b6b5b-8f2f-4212-8e9a-f98e767496d9",
+					"metricCode": "power",
+					"lowerValue": 184,
+					"upperValue": 220
+				},
+				{
+					"metricId": "4bc17c73-953a-4167-a959-c37e61643ae1",
+					"metricCode": "speed",
+					"lowerValue": 12.6,
+					"upperValue": 14.1
+				}
+			]
+		},
+		{
+			"zoneId": "dddd4100-0000-4000-8000-000000000006",
+			"sequenceOrder": 6,
+			"zoneNumber": 4,
+			"subzoneCode": "1",
+			"label": "Umbral",
+			"colorHex": "#FC2D39",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "0607c07f-5622-40a5-b223-010514371c77",
+					"metricCode": "load_factor",
+					"lowerValue": 55,
+					"upperValue": 62
+				},
+				{
+					"metricId": "f1937073-db59-4ded-a305-d16fa14531b3",
+					"metricCode": "hr",
+					"lowerValue": 150,
+					"upperValue": 160
+				},
+				{
+					"metricId": "5b741bff-b88f-4ff9-b60c-a1279cc275d2",
+					"metricCode": "power",
+					"lowerValue": 221,
+					"upperValue": 240
+				},
+				{
+					"metricId": "0e8dcbaf-c071-426b-90c8-face18416894",
+					"metricCode": "speed",
+					"lowerValue": 14.1,
+					"upperValue": 15
+				}
+			]
+		},
+		{
+			"zoneId": "dddd4200-0000-4000-8000-000000000007",
+			"sequenceOrder": 7,
+			"zoneNumber": 4,
+			"subzoneCode": "2",
+			"label": "Umbral",
+			"colorHex": "#FC2D39",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "86bca084-b030-4780-aff7-11b05df21c14",
+					"metricCode": "load_factor",
+					"lowerValue": 62,
+					"upperValue": 70
+				},
+				{
+					"metricId": "10b87cd6-90de-48f2-98c0-d7a5c6838267",
+					"metricCode": "hr",
+					"lowerValue": 160,
+					"upperValue": 169
+				},
+				{
+					"metricId": "7e1284a2-df24-4ad4-ac69-d45c96adbecf",
+					"metricCode": "power",
+					"lowerValue": 240,
+					"upperValue": 257
+				},
+				{
+					"metricId": "fe836291-75c1-420d-9958-eb20c365f39c",
+					"metricCode": "speed",
+					"lowerValue": 15,
+					"upperValue": 15.8
+				}
+			]
+		},
+		{
+			"zoneId": "dddd5100-0000-4000-8000-000000000008",
+			"sequenceOrder": 8,
+			"zoneNumber": 5,
+			"subzoneCode": "1",
+			"label": "VO2 m\u00e1x",
+			"colorHex": "#7F22FE",
+			"loadFactor": 1.0,
+			"metricRanges": [
+				{
+					"metricId": "e722792e-250f-4289-9dd2-bb442e7e48b6",
+					"metricCode": "load_factor",
+					"lowerValue": 70,
+					"upperValue": 100
+				},
+				{
+					"metricId": "d8df12ac-269d-447c-a3d6-2860f7da6224",
+					"metricCode": "hr",
+					"lowerValue": 169,
+					"upperValue": null
+				},
+				{
+					"metricId": "fb1cea47-190a-42f7-8eb0-57c3be3e94a0",
+					"metricCode": "power",
+					"lowerValue": 258,
+					"upperValue": null
+				},
+				{
+					"metricId": "f7fde976-7608-4b96-905b-16620a250d76",
+					"metricCode": "speed",
+					"lowerValue": 15.8,
+					"upperValue": null
+				}
+			]
+		}
+	]
 }

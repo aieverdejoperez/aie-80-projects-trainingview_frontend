@@ -1,32 +1,32 @@
 {
-  "contracts": [
-    {
-      "id": "ctr-2001",
-      "coachId": "coach-marc-vidal",
-      "athleteId": "athlete-self",
-      "status": "active",
-      "startAtUtc": "2026-05-21T00:00:00+00:00",
-      "monthlyCents": 9000,
-      "currency": "EUR"
-    },
-    {
-      "id": "ctr-2002",
-      "coachId": "coach-ana-ruiz",
-      "athleteId": "athlete-self",
-      "status": "paused",
-      "startAtUtc": "2026-03-01T00:00:00+00:00",
-      "monthlyCents": 12000,
-      "currency": "EUR"
-    },
-    {
-      "id": "ctr-2003",
-      "coachId": "coach-lucia-gomez",
-      "athleteId": "athlete-self",
-      "status": "ended",
-      "startAtUtc": "2025-11-01T00:00:00+00:00",
-      "endAtUtc": "2026-02-01T00:00:00+00:00",
-      "monthlyCents": 8000,
-      "currency": "EUR"
-    }
-  ]
+	"contracts": [
+		{
+			"id": "ctr-2001",
+			"coachId": "coach-marc-vidal",
+			"athleteId": "athlete-self",
+			"status": "active",
+			"startAtUtc": "2026-05-21T00:00:00+00:00",
+			"monthlyCents": 9000,
+			"currency": "EUR"
+		},
+		{
+			"id": "ctr-2002",
+			"coachId": "coach-ana-ruiz",
+			"athleteId": "athlete-self",
+			"status": "paused",
+			"startAtUtc": "2026-03-01T00:00:00+00:00",
+			"monthlyCents": 12000,
+			"currency": "EUR"
+		},
+		{
+			"id": "ctr-2003",
+			"coachId": "coach-lucia-gomez",
+			"athleteId": "athlete-self",
+			"status": "ended",
+			"startAtUtc": "2025-11-01T00:00:00+00:00",
+			"endAtUtc": "2026-02-01T00:00:00+00:00",
+			"monthlyCents": 8000,
+			"currency": "EUR"
+		}
+	]
 }
