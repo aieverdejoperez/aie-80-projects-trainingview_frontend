@@ -191,9 +191,32 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
   return z.array(PushSubscriptionViewSchema).parse(payload);
 }
 
+export interface PushNotificationActionDto {
+  action: string;
+  title: string;
+  icon?: string;
+}
+
+export interface SendAdminPushNotificationCommand {
+  title: string;
+  message: string;
+  url?: string;
+  image?: string;
+  badge?: string;
+  tag?: string;
+  renotify?: boolean;
+  silent?: boolean;
+  requireInteraction?: boolean;
+  vibrate?: number[];
+  actions?: PushNotificationActionDto[];
+  actionUrls?: Record<string, string>;
+  badgeCount?: number;
+  extraData?: Record<string, unknown>;
+}
+
 export async function sendAdminUserPushNotification(
   id: string,
-  command: { title: string; message: string },
+  command: SendAdminPushNotificationCommand,
 ): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/push-notifications`, {
     json: command,
