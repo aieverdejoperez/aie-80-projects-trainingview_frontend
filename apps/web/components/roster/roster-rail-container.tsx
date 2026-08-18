@@ -26,6 +26,7 @@ import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { ROSTER_RAIL_DICTIONARIES } from '@/lib/i18n/dictionaries/roster-rail';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
+import { buildEntitySlug } from '@/lib/slug/entity-slug';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { RosterRail } from './roster-rail';

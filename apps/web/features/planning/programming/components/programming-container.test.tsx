@@ -22,6 +22,7 @@ vi.mock('next/navigation', () => ({
 // ── store de temporadas (gate del estado vacío) ───────────────────────────────
 vi.mock('../../seasons/season-store', () => ({
   useOwnedSeasons: () => [{ id: 'season-1', name: 'Temporada 2026' }],
+  useSubjectSeasons: () => [{ id: 'season-1', name: 'Temporada 2026' }],
   useSeasonsHydrated: () => true,
 }));
 

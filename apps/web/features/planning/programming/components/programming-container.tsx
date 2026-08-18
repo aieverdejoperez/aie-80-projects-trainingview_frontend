@@ -14,7 +14,7 @@ import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
-import { normalizeSportCode, useSportDisciplinesQuery } from '@/shared/sports-catalog';
+import { normalizeSportCode, useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -287,6 +287,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   const createActivityMutation = useCreateActivityMutation();
   const librarySessionsQuery = useLibrarySessionsQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
+  const sportsQuery = useSportsQuery();
 
   const monthGrid = useMemo(
     () =>

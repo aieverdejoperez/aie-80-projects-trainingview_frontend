@@ -7,20 +7,11 @@ const server = setupServer();
 
 beforeAll(async () => {
   process.env.NEXT_PUBLIC_API_BASE_URL = 'http://localhost/api/v1';
-  const [
-    { activityVisibilityHandlers },
-    { seasonVisibilityHandlers },
-    { planificationVisibilityHandlers },
-  ] = await Promise.all([
+  const [{ activityVisibilityHandlers }, { seasonVisibilityHandlers }] = await Promise.all([
     import('./activity-visibility.handlers'),
     import('../../../seasons/api/mocks/season-visibility.handlers'),
-    import('../../../seasons/api/mocks/planification-visibility.handlers'),
   ]);
-  server.use(
-    ...activityVisibilityHandlers,
-    ...seasonVisibilityHandlers,
-    ...planificationVisibilityHandlers,
-  );
+  server.use(...activityVisibilityHandlers, ...seasonVisibilityHandlers);
   server.listen({ onUnhandledRequest: 'error' });
 });
 

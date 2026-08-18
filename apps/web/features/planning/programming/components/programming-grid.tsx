@@ -1,4 +1,5 @@
 'use client';
+import { cn } from '@/lib/utils/cn';
 import { Text } from '@/shared/ui';
 import type { ReactNode } from 'react';
 import type { ProgrammingViewProps } from './programming-view-props';
@@ -17,6 +18,7 @@ export function MonthGrid({
   onSelectActivity,
   renderInlineDetail,
   selectedActivityId,
+  activeView = 'month',
 }: {
   grid: ProgrammingViewProps['monthGrid'];
   dayDetail: ProgrammingViewProps['dayDetail'];
@@ -29,7 +31,18 @@ export function MonthGrid({
   onSelectActivity?: (activityId: string | null) => void;
   renderInlineDetail?: () => ReactNode;
   selectedActivityId?: string | null;
+  activeView?: 'month' | 'week' | 'schedule';
 }) {
+  const isWeek = activeView === 'week';
+
+  const weeksToRender = isWeek
+    ? [
+        grid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
+        grid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
+        grid.weeks[0],
+      ].filter((w): w is (typeof grid.weeks)[number] => Boolean(w))
+    : grid.weeks;
+
   return (
     <div className="flex flex-col w-full gap-4">
       {/* Cabecera de días (L M X J V S D) */}
@@ -46,9 +59,9 @@ export function MonthGrid({
         ))}
       </div>
 
-      {/* Grid de días (6 semanas) */}
+      {/* Grid de días (6 semanas en mes, 1 semana en semana) */}
       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4">
-        {grid.weeks.flatMap((week, weekIndex) => {
+        {weeksToRender.flatMap((week, weekIndex) => {
           const cells: ReactNode[] = [];
 
           // Indicador de Macrociclo
@@ -58,7 +71,7 @@ export function MonthGrid({
                 key={`macro-indicator-${weekIndex}`}
                 style={{
                   gridColumn: 1,
-                  gridRow: `${weekIndex + 1} / span ${week.macro.span}`,
+                  gridRow: `${weekIndex + 1} / span ${isWeek ? 1 : week.macro.span}`,
                   backgroundColor: week.macro.color,
                 }}
                 className="w-[6px] h-full rounded-full shadow-sm justify-self-start"
@@ -74,7 +87,7 @@ export function MonthGrid({
                 key={`meso-indicator-${weekIndex}`}
                 style={{
                   gridColumn: 1,
-                  gridRow: `${weekIndex + 1} / span ${week.meso.span}`,
+                  gridRow: `${weekIndex + 1} / span ${isWeek ? 1 : week.meso.span}`,
                   backgroundColor: week.meso.color,
                 }}
                 className="w-[5px] h-full rounded-full shadow-sm opacity-70 justify-self-end"
@@ -88,7 +101,7 @@ export function MonthGrid({
               <div
                 key={cell.dateISO}
                 style={{ gridColumn: dayIndex + 2 }} // Columnas 2 a 8 (1 es para los ciclos)
-                className="min-w-0 h-full flex flex-col"
+                className={cn('min-w-0 h-full flex flex-col', isWeek && 'min-h-[560px]')}
               >
                 <DayCell
                   cell={cell}
@@ -121,3 +134,5 @@ export function MonthGrid({
     </div>
   );
 }
+
+export { MonthGrid as ProgrammingGrid };

@@ -1022,9 +1022,10 @@ function CoachSidebar({
                       {item.value}
                     </span>
                   )}
-                </button>
-              </li>
-            ))}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </SideCard>
