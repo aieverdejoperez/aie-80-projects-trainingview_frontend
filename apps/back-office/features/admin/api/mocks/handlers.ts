@@ -3438,7 +3438,7 @@ function buildDashboardFixture(range: '7d' | '30d' | '90d' | 'custom') {
         severity: 'MEDIUM' as const,
         title: 'KYC backlog: 12 profesionales >72h',
         countdownSeconds: null,
-        href: ADMIN_ROUTES.kyc(),
+        href: ADMIN_ROUTES.verification.kyc(),
       },
       {
         id: 'alert-005',
