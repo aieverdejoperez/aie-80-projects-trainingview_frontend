@@ -1,5 +1,5 @@
-import { AdminMagicLinkPage } from "@/components/admin/admin-magic-link-page";
+import { AdminMagicLinkPage } from '@/components/admin/admin-magic-link-page';
 
 export default function MagicLinkPage() {
-	return <AdminMagicLinkPage />;
+  return <AdminMagicLinkPage />;
 }
