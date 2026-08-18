@@ -53,6 +53,7 @@ export type AuthDict = {
     blocked_body: string;
     generic_title: string;
     generic_body: string;
+    technical_body: string;
   };
   sso: {
     /** "Validando tu acceso…" (frame Figma 9397:82) */
@@ -148,6 +149,8 @@ const es: AuthDict = {
     blocked_body: 'Demasiados intentos. Espera 15 minutos o recupera tu contraseña.',
     generic_title: 'No hemos podido iniciar sesión',
     generic_body: 'Algo ha fallado. Prueba de nuevo en unos segundos.',
+    technical_body:
+      'Tenemos problemas técnicos y estamos solucionándolo. Por favor, inténtalo más tarde.',
   },
   sso: {
     verifying_title: 'Validando tu acceso…',
@@ -237,6 +240,8 @@ const en: AuthDict = {
     blocked_body: 'Too many attempts. Wait 15 minutes or reset your password.',
     generic_title: "Couldn't sign you in",
     generic_body: 'Something went wrong. Please try again in a few seconds.',
+    technical_body:
+      'We are experiencing technical issues and are working on it. Please try again later.',
   },
   sso: {
     verifying_title: 'Validating your access…',
@@ -326,6 +331,8 @@ const ca: AuthDict = {
     blocked_body: 'Massa intents. Espera 15 minuts o recupera la contrasenya.',
     generic_title: 'No hem pogut iniciar sessió',
     generic_body: 'Quelcom ha fallat. Prova-ho en uns segons.',
+    technical_body:
+      'Tenim problemes tècnics i ho estem solucionant. Si us plau, torna-ho a intentar més tard.',
   },
   sso: {
     verifying_title: 'Validant el teu accés…',
@@ -415,6 +422,8 @@ const fr: AuthDict = {
     blocked_body: 'Trop de tentatives. Patientez 15 minutes ou réinitialisez votre mot de passe.',
     generic_title: 'Connexion impossible',
     generic_body: 'Une erreur est survenue. Réessayez dans quelques secondes.',
+    technical_body:
+      'Nous rencontrons des problèmes techniques et sommes en train de les résoudre. Veuillez réessayer plus tard.',
   },
   sso: {
     verifying_title: 'Validation de votre accès…',
@@ -504,6 +513,8 @@ const de: AuthDict = {
     blocked_body: 'Zu viele Versuche. Warte 15 Minuten oder setze dein Passwort zurück.',
     generic_title: 'Anmeldung nicht möglich',
     generic_body: 'Etwas ist schiefgelaufen. Bitte in wenigen Sekunden erneut versuchen.',
+    technical_body:
+      'Wir haben technische Probleme und arbeiten an einer Lösung. Bitte versuchen Sie es später noch einmal.',
   },
   sso: {
     verifying_title: 'Zugang wird geprüft…',
@@ -593,6 +604,8 @@ const it: AuthDict = {
     blocked_body: 'Troppi tentativi. Attendi 15 minuti o reimposta la password.',
     generic_title: 'Accesso non riuscito',
     generic_body: 'Qualcosa è andato storto. Riprova fra qualche secondo.',
+    technical_body:
+      'Stiamo riscontrando problemi tecnici e stiamo lavorando per risolverli. Riprova più tardi.',
   },
   sso: {
     verifying_title: 'Convalida del tuo accesso…',
@@ -682,6 +695,8 @@ const pt: AuthDict = {
     blocked_body: 'Demasiadas tentativas. Aguarda 15 minutos ou redefine a palavra-passe.',
     generic_title: 'Não foi possível iniciar sessão',
     generic_body: 'Algo correu mal. Tenta de novo dentro de alguns segundos.',
+    technical_body:
+      'Temos problemas técnicos e estamos a trabalhar para os resolver. Por favor, tenta novamente mais tarde.',
   },
   sso: {
     verifying_title: 'A validar o teu acesso…',
