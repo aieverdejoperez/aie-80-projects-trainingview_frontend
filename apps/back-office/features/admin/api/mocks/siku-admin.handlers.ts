@@ -20,6 +20,7 @@ import {
   MOCK_SIKU_USER_USAGE,
   mockSikuAgentConfigState,
   mockSikuMemoryState,
+  mockSikuProfilesState,
   mockSikuSettingsState,
 } from './siku-admin-fixtures';
 
@@ -164,5 +165,27 @@ export const sikuAdminHandlers = [
     mockSikuAgentConfigState.updated_at = new Date().toISOString();
     mockSikuAgentConfigState.updated_reason = body.reason;
     return HttpResponse.json(mockSikuAgentConfigState);
+  }),
+
+  // ─── Profiles ─────────────────────────────────────────────────────────────
+
+  http.get(`${BASE}/profiles`, () => HttpResponse.json(mockSikuProfilesState)),
+
+  http.post(`${BASE}/profiles`, async ({ request }) => {
+    const profile = (await request.json()) as (typeof mockSikuProfilesState)[0];
+    const idx = mockSikuProfilesState.findIndex((p) => p.id === profile.id);
+    if (idx >= 0) {
+      mockSikuProfilesState[idx] = profile;
+    } else {
+      mockSikuProfilesState.push(profile);
+    }
+    return HttpResponse.json(profile);
+  }),
+
+  http.delete(`${BASE}/profiles/:id`, ({ params }) => {
+    const idx = mockSikuProfilesState.findIndex((p) => p.id === params.id);
+    if (idx === -1) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
+    mockSikuProfilesState.splice(idx, 1);
+    return HttpResponse.json({ deleted: true });
   }),
 ];

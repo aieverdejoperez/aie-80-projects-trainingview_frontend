@@ -1,5 +1,0 @@
-{
-  "_comment": "Valores con los que el BACKEND debe estrenar una zona creada por POST .../zones/groups. Viven en un fixture y no en el handler porque son DATO de dominio, no estilo: el guard B7 prohíbe hexadecimales en TS y tendría razón si esto fuese un color de interfaz. El gris neutro es deliberado — una zona recién creada todavía no significa nada, y darle el verde de Z1 sería mentir sobre su intensidad.",
-  "zoneColorHex": "#9AA0A6",
-  "zoneNamePrefix": "Zona"
-}

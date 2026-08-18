@@ -1,4 +1,0 @@
-# Normalizar line endings a LF en el repo y en todos los checkouts.
-# Evita que Windows (core.autocrlf=true) genere CRLF que biome rechaza.
-* text=auto eol=lf
-*.rs text eol=lf
