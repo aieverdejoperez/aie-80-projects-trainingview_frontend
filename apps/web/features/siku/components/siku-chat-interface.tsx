@@ -11,7 +11,7 @@ import type {
 } from '@tv/siku-contracts';
 import { Send } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalSikuStream } from '../api/queries/use-local-siku-stream';
 import { useSikuConversationMessagesQuery } from '../api/queries/use-siku-conversations';
 import { useSikuStream } from '../api/queries/use-siku-stream';
@@ -57,6 +57,28 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const { activeConversationId, setActiveConversationId } = useSikuStore();
 
   const [isLocalMode, setIsLocalMode] = useState(false);
+  const [isWebGPUSupported, setIsWebGPUSupported] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    async function checkGPU() {
+      if (!navigator.gpu) {
+        setIsWebGPUSupported(false);
+        return;
+      }
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        setIsWebGPUSupported(!!adapter);
+        // Si estábamos en local mode pero no hay soporte, volvemos a cloud
+        if (!adapter) {
+          setIsLocalMode(false);
+        }
+      } catch {
+        setIsWebGPUSupported(false);
+        setIsLocalMode(false);
+      }
+    }
+    void checkGPU();
+  }, []);
 
   // El store guarda la superficie como texto libre («coach_assistant», «global_assistant»…).
   // A partir de ahora, el backend acepta perfiles de chat dinámicos, por lo que enviamos
@@ -145,11 +167,15 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           <button
             type="button"
             onClick={() => setIsLocalMode(!isLocalMode)}
+            disabled={isWebGPUSupported === false}
+            title={
+              isWebGPUSupported === false ? 'Tu navegador no soporta WebGPU o está bloqueado' : ''
+            }
             className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
               isLocalMode
                 ? 'bg-blue-500/10 text-blue-500 border-blue-500/20'
                 : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)] border-[color:var(--color-border-soft)] hover:text-[color:var(--color-text-strong)]'
-            }`}
+            } ${isWebGPUSupported === false ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLocalMode ? 'WebGPU Local' : 'Cloud API'}
           </button>
@@ -161,11 +187,15 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           <button
             type="button"
             onClick={() => setIsLocalMode(!isLocalMode)}
+            disabled={isWebGPUSupported === false}
+            title={
+              isWebGPUSupported === false ? 'Tu navegador no soporta WebGPU o está bloqueado' : ''
+            }
             className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
               isLocalMode
                 ? 'bg-blue-500/10 text-blue-500 border-blue-500/20'
                 : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] border-[color:var(--color-border-soft)] hover:text-[color:var(--color-text-strong)]'
-            }`}
+            } ${isWebGPUSupported === false ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {isLocalMode ? 'WebGPU Local' : 'Cloud API'}
           </button>
