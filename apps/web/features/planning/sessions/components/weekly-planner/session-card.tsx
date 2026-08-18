@@ -63,8 +63,15 @@ export function SessionCard({
         isDragging && 'opacity-40 border-dashed shadow-none',
       )}
       style={{
-        borderColor: isSelected ? (sportColor || 'var(--color-primary)') : undefined,
-        boxShadow: isSelected ? `inset 0 0 0 1.5px ${sportColor || 'var(--color-primary)'}` : undefined,
+        borderColor: isSelected
+          ? `color-mix(in srgb, ${sportColor || 'var(--color-primary)'} 55%, var(--color-border))`
+          : undefined,
+        boxShadow: isSelected
+          ? `inset 0 0 0 1px color-mix(in srgb, ${sportColor || 'var(--color-primary)'} 45%, transparent)`
+          : undefined,
+        backgroundColor: isSelected
+          ? `color-mix(in srgb, ${sportColor || 'var(--color-surface-muted)'} 6%, var(--color-surface))`
+          : undefined,
       }}
     >
       {/* Chip de deporte · (título + duración·TSS) · grip, en UNA fila centrada

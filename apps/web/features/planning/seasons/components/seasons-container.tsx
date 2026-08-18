@@ -3,11 +3,7 @@
 import { useParams, useSearchParams } from 'next/navigation';
 
 import { SeasonsCreatorWithAuth } from '@/components/seasons/seasons-creator-with-auth';
-import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { useSubject } from '@/lib/coaching/use-subject';
-// SIKU S3 vive en components/ (capa de composición) para cablear features/siku + el store
-// de planning sin cruzar el límite B1 features↔features (igual que el panel S1 en
-// components/sesiones/).
 import { AutoSkeleton } from '@/shared/ui';
 import { Button } from '@/shared/ui';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
@@ -28,7 +24,7 @@ export function SeasonsContainer() {
   // del slug y solo lo usamos como fallback para conservar esos deep links.
   const seasonId = resolvedSeasonId ?? (legacyId && legacyId !== 'list' ? legacyId : null);
 
-  const content = error ? (
+  return error ? (
     <SeasonFetchError error={error} />
   ) : !seasonSlug ? (
     <SeasonsCreatorContainer />
@@ -38,14 +34,6 @@ export function SeasonsContainer() {
     <SeasonRouteError />
   ) : (
     <SeasonRouteLoading />
-  );
-
-  return (
-    <>
-      {content}
-      {/* SIKU S3 — chat flotante que razona y muta el plan de la temporada activa. */}
-      <SikuPlanChat />
-    </>
   );
 }
 

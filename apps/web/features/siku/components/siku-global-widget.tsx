@@ -23,16 +23,10 @@ export function SikuGlobalWidget() {
   const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
   const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
 
-  const isHidden = pathname?.includes('/plan') || pathname?.includes('/sessions/editor');
-
   useEffect(() => {
-    if (isHidden) {
-      setIsSikuActive(false);
-      return;
-    }
     setIsSikuActive(true);
     return () => setIsSikuActive(false);
-  }, [isHidden, setIsSikuActive]);
+  }, [setIsSikuActive]);
 
   // Enriquecer el contexto del store con los campos obligatorios del backend
   // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
@@ -46,10 +40,6 @@ export function SikuGlobalWidget() {
       currentRoute: pathname ?? '',
     };
   }, [context, pathname]);
-
-  // Ocultar si estamos en una ruta que ya tiene su propio SIKU widget especializado
-  // (evita duplicación del botón flotante en /plan o conflictos en /sessions/editor)
-  if (isHidden) return null;
 
   return (
     <>

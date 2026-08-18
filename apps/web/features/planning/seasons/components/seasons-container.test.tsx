@@ -35,12 +35,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('../season-store', () => ({
+  useSubjectSeasons: () => testState.store.seasons,
   useOwnedSeasons: () => testState.store.seasons,
   useSeasonsHydrated: () => testState.store.hydrated,
-}));
-
-vi.mock('@/components/seasons/siku-plan-chat', () => ({
-  SikuPlanChat: () => null,
+  useSeasonsError: () => null,
 }));
 
 vi.mock('./seasons-creator', () => ({

@@ -32,6 +32,7 @@
 
 import { ATHLETES_DICTIONARIES, type AthletesDict } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
 import { cn } from '@/lib/utils/cn';
 import { Spinner, SportTile, Text } from '@/shared/ui';
 import {
@@ -470,32 +471,35 @@ export function AthletesView({
             </div>
 
             <ul className="flex flex-col gap-2">
-              {athletes.map((a) => (
-                <AthleteRow
-                  key={a.id}
-                  athlete={a}
-                  expanded={a.id === expandedAthleteId}
-                  alert={attentionByAthlete.get(a.id) ?? null}
-                  detail={a.id === expandedAthleteId ? detail : null}
-                  weeks={a.id === expandedAthleteId ? weeks : []}
-                  weekCount={weekCount}
-                  isDetailLoading={isDetailLoading}
-                  isWeekLoading={isWeekLoading}
-                  now={now}
-                  t={t}
-                  td={dict.detail}
-                  sessionHref={sessionHref}
-                  assignPlanHref={assignPlanHref}
-                  scheduleHref={scheduleHref}
-                  reportHref={reportHref}
-                  invoicesHref={invoicesHref}
-                  onMessageAthlete={onMessageAthlete}
-                  isMessageBusy={isMessageBusy}
-                  messageError={messageError}
-                  onToggle={() => onToggleAthlete(a.id)}
-                  onChangeWeekCount={onChangeWeekCount}
-                />
-              ))}
+              {athletes.map((a) => {
+                const isExpanded = Boolean(expandedAthleteId && isEntityMatchSlug(a.id, expandedAthleteId));
+                return (
+                  <AthleteRow
+                    key={a.id}
+                    athlete={a}
+                    expanded={isExpanded}
+                    alert={attentionByAthlete.get(a.id) ?? null}
+                    detail={isExpanded ? detail : null}
+                    weeks={isExpanded ? weeks : []}
+                    weekCount={weekCount}
+                    isDetailLoading={isDetailLoading}
+                    isWeekLoading={isWeekLoading}
+                    now={now}
+                    t={t}
+                    td={dict.detail}
+                    sessionHref={sessionHref}
+                    assignPlanHref={assignPlanHref}
+                    scheduleHref={scheduleHref}
+                    reportHref={reportHref}
+                    invoicesHref={invoicesHref}
+                    onMessageAthlete={onMessageAthlete}
+                    isMessageBusy={isMessageBusy}
+                    messageError={messageError}
+                    onToggle={() => onToggleAthlete(a.id)}
+                    onChangeWeekCount={onChangeWeekCount}
+                  />
+                );
+              })}
             </ul>
           </div>
         )}
@@ -981,20 +985,22 @@ function CoachSidebar({
           <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_attention_empty}</p>
         ) : (
           <ul className="-mx-1 flex flex-col">
-            {attention.map((item) => (
-              <li key={item.athleteId}>
-                <button
-                  type="button"
-                  data-event-id="athletes.attention.open"
-                  onClick={() => onToggleAthlete(item.athleteId)}
-                  aria-pressed={item.athleteId === expandedAthleteId}
-                  className={cn(
-                    'flex w-full items-center gap-2.5 rounded-[10px] px-1 py-2 text-left transition-colors',
-                    item.athleteId === expandedAthleteId
-                      ? 'bg-[color:var(--color-surface-inset)]'
-                      : 'hover:bg-[color:var(--color-surface-muted)]',
-                  )}
-                >
+            {attention.map((item) => {
+              const isItemExpanded = Boolean(expandedAthleteId && isEntityMatchSlug(item.athleteId, expandedAthleteId));
+              return (
+                <li key={item.athleteId}>
+                  <button
+                    type="button"
+                    data-event-id="athletes.attention.open"
+                    onClick={() => onToggleAthlete(item.athleteId)}
+                    aria-pressed={isItemExpanded}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-[10px] px-1 py-2 text-left transition-colors',
+                      isItemExpanded
+                        ? 'bg-[color:var(--color-surface-inset)]'
+                        : 'hover:bg-[color:var(--color-surface-muted)]',
+                    )}
+                  >
                   <SportTile sport={item.sport} size={26} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">

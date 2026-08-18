@@ -3,6 +3,7 @@
 'use client';
 
 import { ROUTES } from '@/lib/routes/gen';
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
 import { normalizeSportCode, sportGlyphForCode } from '@/shared/sports-catalog';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
@@ -76,7 +77,16 @@ export function AthletesContainer({
   const initialAthleteId = useSearchParams().get('athlete');
   const [expandedId, setExpandedId] = useState<string | null>(initialAthleteId);
 
-  const detail = useAthleteDetailQuery(expandedId);
+  const athletes = useMemo(() => list.data?.athletes ?? [], [list.data]);
+
+  const resolvedAthlete = useMemo(() => {
+    if (!expandedId) return null;
+    return athletes.find((a) => isEntityMatchSlug(a.id, expandedId)) ?? null;
+  }, [athletes, expandedId]);
+
+  const effectiveAthleteId = resolvedAthlete ? resolvedAthlete.id : expandedId;
+
+  const detail = useAthleteDetailQuery(effectiveAthleteId);
 
   /**
    * `now` se calcula UNA vez por render del contenedor y baja como prop. Si cada fila
@@ -95,10 +105,10 @@ export function AthletesContainer({
 
   // La semana solo se pide cuando hay una ficha abierta: es una petición por atleta y
   // nadie la mira con la fila cerrada.
-  const week = useAthleteWeekQuery(expandedId ? 'athlete' : null, expandedId, null);
+  const week = useAthleteWeekQuery(effectiveAthleteId ? 'athlete' : null, effectiveAthleteId, null);
   const nextWeek = useAthleteWeekQuery(
-    expandedId && weekCount === 2 ? 'athlete' : null,
-    expandedId,
+    effectiveAthleteId && weekCount === 2 ? 'athlete' : null,
+    effectiveAthleteId,
     nextMondayISO(now),
   );
 
@@ -112,8 +122,6 @@ export function AthletesContainer({
     if (weekCount === 2) loaded.push(nextWeek.data);
     return loaded.filter((w) => w !== undefined);
   }, [week.data, nextWeek.data, weekCount]);
-
-  const athletes = useMemo(() => list.data?.athletes ?? [], [list.data]);
 
   const sportFilters = useMemo<SportFilterOption[]>(() => {
     const counts = new Map<string, number>();
@@ -179,7 +187,7 @@ export function AthletesContainer({
 
   /** Pulsar la fila abierta la cierra: el mismo gesto abre y cierra. */
   const toggle = useCallback((athleteId: string) => {
-    setExpandedId((current) => (current === athleteId ? null : athleteId));
+    setExpandedId((current) => (current && isEntityMatchSlug(athleteId, current) ? null : athleteId));
   }, []);
 
   // Un único diálogo por pantalla: los botones de "invitar" son el mismo gesto.
@@ -213,11 +221,23 @@ export function AthletesContainer({
         billingHref={ROUTES.app.business.billing()}
         groupHref={groupHref}
         sessionHref={sessionHref}
-        assignPlanHref={assignPlanHref}
+        assignPlanHref={(athleteId) => {
+          const a = athletes.find((x) => isEntityMatchSlug(x.id, athleteId));
+          return assignPlanHref(a ? { id: a.id, name: a.name } : athleteId);
+        }}
         // `now` es el mismo instante que usa el resto de la pantalla: la fecha que
         // precarga el modal no puede caer en otro día que la tira semanal de al lado.
-        scheduleHref={(athleteId) => scheduleHref(athleteId, now.toISOString().slice(0, 10))}
-        reportHref={reportHref}
+        scheduleHref={(athleteId) => {
+          const a = athletes.find((x) => isEntityMatchSlug(x.id, athleteId));
+          return scheduleHref(
+            a ? { id: a.id, name: a.name } : athleteId,
+            now.toISOString().slice(0, 10),
+          );
+        }}
+        reportHref={(athleteId) => {
+          const a = athletes.find((x) => isEntityMatchSlug(x.id, athleteId));
+          return reportHref(a ? { id: a.id, name: a.name } : athleteId);
+        }}
         invoicesHref={invoicesHref}
         onMessageAthlete={onMessageAthlete ?? null}
         isMessageBusy={isMessageBusy}

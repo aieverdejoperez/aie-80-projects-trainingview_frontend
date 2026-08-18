@@ -47,8 +47,8 @@ export function SessionChip({
       style={
         isActivitySelected
           ? {
-              boxShadow: `inset 0 0 0 2px ${chip.sportColor || 'var(--color-primary)'}`,
-              backgroundColor: `color-mix(in srgb, ${chip.sportColor || 'var(--color-surface-muted)'} 12%, var(--color-surface))`,
+              boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${chip.sportColor || 'var(--color-primary)'} 50%, transparent)`,
+              backgroundColor: `color-mix(in srgb, ${chip.sportColor || 'var(--color-surface-muted)'} 6%, var(--color-surface))`,
             }
           : undefined
       }
