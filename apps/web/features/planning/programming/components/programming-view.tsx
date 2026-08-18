@@ -192,22 +192,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               )}
               style={{ maxHeight: 'calc(100vh - 3rem)' }}
             >
-              {!openedSessionId && (
+              {!openedSessionId && !showResumen && (
                 <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
-                  {showResumen && (
-                    <button
-                      type="button"
-                      onClick={() => setSidebarTab('resumen')}
-                      className={cn(
-                        'flex-1 rounded-md px-3 py-1.5 text-center transition-colors',
-                        sidebarTab === 'resumen'
-                          ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm'
-                          : 'hover:text-[color:var(--color-text-strong)]',
-                      )}
-                    >
-                      Resumen
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => setSidebarTab('siku')}

@@ -1,4 +1,4 @@
-import { Button, SportGlyph, Text } from '@/shared/ui';
+import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../../api/contracts/activity-visibility.contract';
 import { ActivityVisibilityControl } from '../activity-visibility-control';
 import type { ProgrammingDaySessionVM } from '../programming-view-props';
@@ -52,33 +52,45 @@ export function ProgrammingSidebarActivity({
             </Text>
           </div>
         </div>
-        {onChangeActivityVisibility && (
-          <div className="shrink-0 mt-0.5">
-            <ActivityVisibilityControl
-              visibility={activityVisibility}
-              loading={activityVisibilityLoading}
-              changing={activityVisibilityChanging}
-              error={activityVisibilityError}
-              labels={{
-                inherit: t.visibility_inherit ?? '',
-                public: t.visibility_public ?? '',
-                private: t.visibility_private ?? '',
-                loading: t.visibility_loading ?? '',
-                saving: t.visibility_saving ?? '',
-                error: t.visibility_error ?? '',
-                label: t.visibility_activity_label ?? '',
-                origin: {
-                  activity: t.visibility_origin_activity ?? '',
-                  planification: t.visibility_origin_planification ?? '',
-                  season: t.visibility_origin_season ?? '',
-                  safe_default: t.visibility_origin_safe_default ?? '',
-                },
-                safeDefault: t.visibility_safe_default ?? '',
-              }}
-              onChange={onChangeActivityVisibility}
-            />
-          </div>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {onChangeActivityVisibility && (
+            <div className="mt-0.5">
+              <ActivityVisibilityControl
+                visibility={activityVisibility}
+                loading={activityVisibilityLoading}
+                changing={activityVisibilityChanging}
+                error={activityVisibilityError}
+                labels={{
+                  inherit: t.visibility_inherit ?? '',
+                  public: t.visibility_public ?? '',
+                  private: t.visibility_private ?? '',
+                  loading: t.visibility_loading ?? '',
+                  saving: t.visibility_saving ?? '',
+                  error: t.visibility_error ?? '',
+                  label: t.visibility_activity_label ?? '',
+                  origin: {
+                    activity: t.visibility_origin_activity ?? '',
+                    planification: t.visibility_origin_planification ?? '',
+                    season: t.visibility_origin_season ?? '',
+                    safe_default: t.visibility_origin_safe_default ?? '',
+                  },
+                  safeDefault: t.visibility_safe_default ?? '',
+                }}
+                onChange={onChangeActivityVisibility}
+              />
+            </div>
+          )}
+          {onSelectActivity && (
+            <button
+              type="button"
+              onClick={() => onSelectActivity(null)}
+              className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors cursor-pointer"
+              title="Cerrar"
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 pt-2">
