@@ -60,7 +60,7 @@ document.cookie = `${name}=${value}; path=/admin; max-age=${maxAgeSeconds}; same
 
 **Archivos:** `lib/api/client.ts` · `lib/api/contracts/admin-*.contract.ts`
 **Riesgo:** request forgery cross-origin si backend prod no enforces SameSite=Strict + Origin check.
-**Aceptado:** con MSW + cookie SameSite=Lax + admin solo accesible desde subdomain `admin.trainingview.com` separado del flujo usuario, el riesgo es bajo. Backend prod debe:
+**Aceptado:** con MSW + cookie SameSite=Lax + admin solo accesible desde subdomain `admin.trainingview.es` separado del flujo usuario, el riesgo es bajo. Backend prod debe:
 1. Enforcing `Origin` + `Referer` headers en mutations.
 2. Doble-submit cookie pattern o token CSRF Synchronizer si CORS abre cross-domain.
 

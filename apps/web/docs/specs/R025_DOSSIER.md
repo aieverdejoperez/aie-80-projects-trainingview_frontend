@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-05-05 · **Bloque:** O — Admin Portal · **Estado:** Cerrado fase frontend (EJ-01..EJ-18) · `destrozos_marti`
 
-> Subdomain prod: `admin.trainingview.com` · routing dev path-based `/admin/*` · arquitectura UI separada del frontend usuario (decisión vinculante 2026-05-04 §6 CLAUDE.md) · datos detrás del mismo backend.
+> Subdomain prod: `admin.trainingview.es` · routing dev path-based `/admin/*` · arquitectura UI separada del frontend usuario (decisión vinculante 2026-05-04 §6 CLAUDE.md) · datos detrás del mismo backend.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 1 · Resumen ejecutivo
 
-- **R025 = Admin Portal completo (19 frames C01-C19)** · backoffice operativo TrainingView accesible vía subdomain `admin.trainingview.com` (prod) o path `/admin/*` (dev local).
+- **R025 = Admin Portal completo (19 frames C01-C19)** · backoffice operativo TrainingView accesible vía subdomain `admin.trainingview.es` (prod) o path `/admin/*` (dev local).
 - **Stack:** Next.js 15 App Router · TS strict · Tailwind 4 · Radix Primitives directo (NO shadcn/ui) · Zustand · Zod · MSW · 8 admin contracts.
 - **Theme:** `data-executive` (override admin-only · navy/teal canónico TrainingView mantenido).
 - **Auth:** TOTP 2FA obligatorio · login estricto anti-enumeration · cookies admin scoped path `/admin` · `Secure` flag conditional HTTPS · super_admin único insertado vía script init DB.
@@ -153,7 +153,7 @@
 
 Resumen abreviado de las 12 decisiones en `R025_BACKOFFICE_SPEC.md` §0.1:
 
-1. **D-001:** Subdomain prod `admin.trainingview.com` · path-based dev `/admin/*`.
+1. **D-001:** Subdomain prod `admin.trainingview.es` · path-based dev `/admin/*`.
 2. **D-002:** Theme `data-executive` admin-only override (no aplica al frontend usuario).
 3. **D-003:** TOTP 2FA obligatorio admin (NO opcional como user).
 4. **D-004:** Cookies admin scoped path `/admin` · `Secure` conditional HTTPS · `SameSite=Lax`.

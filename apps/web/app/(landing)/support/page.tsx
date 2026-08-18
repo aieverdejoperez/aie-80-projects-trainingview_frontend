@@ -1,7 +1,7 @@
 import { FAQ_ITEMS } from '@/lib/data/faq';
 import { HELP_CATEGORIES, type HelpCategoryIcon, POPULAR_ARTICLES } from '@/lib/data/helphub';
 import { Link } from '@/lib/i18n/link';
-import { ROUTES } from '@/lib/routes/gen';
+import { EXTERNAL, ROUTES } from '@/lib/routes/gen';
 import {
   BarChart3,
   Bot,
@@ -195,7 +195,7 @@ export default function SoportePage() {
             Contacta soporte
           </Link>
           <a
-            href="https://status.trainingview.dev"
+            href={EXTERNAL.status}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-[52px] w-[180px] items-center justify-center rounded-[var(--radius-md)] border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] text-base font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary)]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"

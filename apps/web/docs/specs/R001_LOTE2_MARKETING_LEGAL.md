@@ -118,7 +118,7 @@ Patrón compartido por los 13 frames (mismo Header + Footer + tokens):
 **Job card pattern:** ancho 1280 alto 96 · padding lateral 32 · L=título 22px (top) + meta-row con badge área 75×20 + descripción 15px · R=link `Ver detalle →` 96×40.
 
 **Componentes nuevos:** `CMP-LND-JobCard` · `CMP-LND-FilterChip` · `CMP-LND-CSVCard` (banner cierre lista).
-**Flujos:** Click chip → filtro client-side · Click `Ver detalle →` → `/empresa/carreras/[slug]` (R001.C017) · Click `Envía tu CV` → mailto:carreras@trainingview.com o form modal.
+**Flujos:** Click chip → filtro client-side · Click `Ver detalle →` → `/empresa/carreras/[slug]` (R001.C017) · Click `Envía tu CV` → mailto:carreras@trainingview.es o form modal.
 
 ---
 
@@ -169,7 +169,7 @@ Patrón compartido por los 13 frames (mismo Header + Footer + tokens):
 6. LandingFooter (0,2092,1440×460).
 
 **Componentes nuevos:** `CMP-LND-HelpSearchHero` · `CMP-LND-HelpCategoryCard` (icon 56×56 + title + desc + count) · `CMP-LND-HelpArticleRow`.
-**Flujos:** Submit search → `/soporte/buscar?q=` (no diseñado · OQ) · Click categoría → `/soporte/categoria/[slug]` · Click artículo → `/soporte/articulo/[slug]` · CTA Contacta → `/contact` o widget Intercom · Status → `https://status.trainingview.com`.
+**Flujos:** Submit search → `/soporte/buscar?q=` (no diseñado · OQ) · Click categoría → `/soporte/categoria/[slug]` · Click artículo → `/soporte/articulo/[slug]` · CTA Contacta → `/contact` o widget Intercom · Status → `https://status.trainingview.es`.
 **API:** `API-GET-help-search`, `API-GET-help-categories`, `API-GET-help-popular`.
 
 ---
@@ -286,11 +286,11 @@ Patrón compartido por los 13 frames (mismo Header + Footer + tokens):
    - Cada row tiene btn `↓ Descargar` 140×36 a la derecha.
 5. **BP boilerplate** (0,1312,1440×520) — H2 `Boilerplate corporativo` + bloque 1080×260 padding 40 con párrafo único + btn `📋 Copiar texto` 150×32.
    - Boilerplate (literal): `TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Valencia (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.`
-6. **CP contacto prensa** (0,1832,1440×180) — H3 `Contacto prensa` + `prensa@trainingview.com · Respuesta <24h laborables` + btn `Enviar email` 180×44.
+6. **CP contacto prensa** (0,1832,1440×180) — H3 `Contacto prensa` + `prensa@trainingview.es · Respuesta <24h laborables` + btn `Enviar email` 180×44.
 7. LandingFooter (0,2012,1440×460).
 
 **Componentes nuevos:** `CMP-LND-QuickFactCard` · `CMP-LND-PressAssetRow` (icon + title + desc + download btn) · `CMP-LND-BoilerplateBlock` (con copy-to-clipboard).
-**Flujos:** Click `Descargar` → `GET /api/v1/press/assets/[id]` (signed URL S3) · Click `Copiar texto` → `navigator.clipboard.writeText()` con toast `Copiado al portapapeles` · Click `Enviar email` → `mailto:prensa@trainingview.com`.
+**Flujos:** Click `Descargar` → `GET /api/v1/press/assets/[id]` (signed URL S3) · Click `Copiar texto` → `navigator.clipboard.writeText()` con toast `Copiado al portapapeles` · Click `Enviar email` → `mailto:prensa@trainingview.es`.
 **API:** `API-GET-press-asset-url` (devuelve signed URL temporal).
 
 ---
@@ -343,7 +343,7 @@ Los 4 documentos legales (C024-C027) comparten la misma estructura macro y solo 
 3. **Body** (0,352,1440×variable) — grid 2 columnas:
    - **TOC sticky** (80,64,240×400) — header `CONTENIDO` 13px uppercase + N entries 16px (numeradas) + separator + header `VERSIONES` + 2 links (`Ver historial` · `Descargar PDF`).
    - **Main** (400,64,720×variable) — lead párrafo 72px + **AL alert-box** 720×80 amarillo (icon ⚠ 24×24 + textstack `Documento legal vinculante` H 15px + `Este texto es un placeholder estructural pendiente de revisión legal final.` 15px) + N secciones `S-N` cada una 720×153 (H2 29px + body 108px) o 720×329 si lleva sub-bullets 6×6 disc 28px.
-4. **CCT contacto-call-to-action** (0,bottom-180,1440×180) — H3 `¿Dudas sobre este documento?` + `Contacta con privacidad@trainingview.com (DPO TBD) o usa el formulario de contacto.` + btn `Contactar` 160×48 a la derecha.
+4. **CCT contacto-call-to-action** (0,bottom-180,1440×180) — H3 `¿Dudas sobre este documento?` + `Contacta con privacidad@trainingview.es (DPO TBD) o usa el formulario de contacto.` + btn `Contactar` 160×48 a la derecha.
 5. LandingFooter (final).
 
 **Componentes nuevos compartidos:**
@@ -463,10 +463,10 @@ Los 4 documentos legales (C024-C027) comparten la misma estructura macro y solo 
 - CIF: `[TBD]`
 - Domicilio social: `[Calle TBD, código postal TBD], Valencia, España`
 - Datos registrales: `Inscrita en el Registro Mercantil de Valencia, Tomo [TBD], Folio [TBD], Hoja [TBD]`
-- Email: `contacto@trainingview.com`
+- Email: `contacto@trainingview.es`
 - Teléfono: `[TBD]`
-- DPO: `[dpo@trainingview.com TBD]`
-- Seguridad: `security@trainingview.com (RFC 9116)` ← canal vulnerabilidades + `/.well-known/security.txt`.
+- DPO: `[dpo@trainingview.es TBD]`
+- Seguridad: `security@trainingview.es (RFC 9116)` ← canal vulnerabilidades + `/.well-known/security.txt`.
 
 **§4 IP:** marcas `TrainingView` y `SIKU` registradas a favor de VERDEJO PEREZ AIE.
 **§6 Jurisdicción:** Juzgados Valencia capital, salvo fuero consumidor.
@@ -647,7 +647,7 @@ Todos siguen doctrina API-ready: contracts Zod en `lib/api/contracts/r001-market
 | OQ-R001.C017-2 | Carreras Detail | ¿Qué backend recibe el CV? Storage S3 + worker async + Slack notification a HR? | Sí (backend) |
 | OQ-R001.C018-1 | Soporte | Página `/soporte/buscar?q=` no diseñada. ¿Frame nuevo C0XX o página independiente con SearchResults? | Sí (UX) |
 | OQ-R001.C018-2 | Soporte | Categorías y artículos detalle (`/soporte/categoria/[slug]`, `/soporte/articulo/[slug]`) no diseñados. | Sí (Lote 3) |
-| OQ-R001.C018-3 | Soporte | CTA `Status del servicio` apunta a `https://status.trainingview.com` — ¿servicio externo (StatusPage.io) o página propia? | Sí (Ops) |
+| OQ-R001.C018-3 | Soporte | CTA `Status del servicio` apunta a `https://status.trainingview.es` — ¿servicio externo (StatusPage.io) o página propia? | Sí (Ops) |
 | OQ-R001.C019-1 | Blog Hub | ¿Paginación tradicional, infinite scroll o `Load more`? | No (Load more default) |
 | OQ-R001.C019-2 | Blog Hub | Imagen de cover de cada post — ¿provienen de DB con upload manual o auto-generadas? | Sí (Marketing) |
 | OQ-R001.C020-1 | Blog Article | TOC ¿auto-generado de headings H2 del MDX o manual en frontmatter? | No (auto-generado MVP) |
@@ -661,7 +661,7 @@ Todos siguen doctrina API-ready: contracts Zod en `lib/api/contracts/r001-market
 | OQ-LEGAL-2 | C024 | Lista completa procesadores en `/trust` no diseñada — ¿página propia o tabla en sección §6? | Sí (Legal) |
 | OQ-LEGAL-3 | C024-C027 | Versión + historial — ¿endpoint `/legal/[doc]/historial` o página estática con changelog manual? | No (changelog manual MVP) |
 | OQ-LEGAL-4 | C026 | `tv_attribution` cookie 30 días — ¿necesita consent o es legitimate interest (atribución comercial)? | Sí (Legal) |
-| OQ-LEGAL-5 | C027 | `security@trainingview.com` + `.well-known/security.txt` (RFC 9116) — ¿implementar como ruta estática Next.js? | No (Sí, es trivial) |
+| OQ-LEGAL-5 | C027 | `security@trainingview.es` + `.well-known/security.txt` (RFC 9116) — ¿implementar como ruta estática Next.js? | No (Sí, es trivial) |
 
 ---
 

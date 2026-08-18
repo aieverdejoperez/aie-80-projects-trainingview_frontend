@@ -421,9 +421,9 @@ Fuente: PRD §21.1.1.10 + UIUX §2 + Excel `01_FRAME_REGISTRY` (Figma página `2
 
 - **Status.** `placeholder_deferred` · `[NOT IN DOCS]`.
 - **Ruta inferida.** `/{locale}/press`.
-- **Propósito (inferido).** Sala de prensa: contacto press@trainingview.com · descargas brand kit (logos SVG/PNG, fotos founders, screenshots producto en alta resolución) · publicaciones, menciones, awards · línea editorial.
+- **Propósito (inferido).** Sala de prensa: contacto press@trainingview.es · descargas brand kit (logos SVG/PNG, fotos founders, screenshots producto en alta resolución) · publicaciones, menciones, awards · línea editorial.
 - **Referencia parcial.** UIUX §2 línea 1944 menciona *«Catálogo de descargas (Cards ResourceDownload): Brand Kit Completo (.ZIP con SVG, PNG 2x/3x, EPS para imprenta, manual PDF), Insignia «Powered by TrainingView»»* — esto sugiere que existen specs de assets descargables aunque no la página completa.
-- **Open question P0.** ¿Confirmar contacto press email (`press@trainingview.com`)? ¿Brand kit ya producido?
+- **Open question P0.** ¿Confirmar contacto press email (`press@trainingview.es`)? ¿Brand kit ya producido?
 
 ---
 
@@ -501,7 +501,7 @@ Fuente: PRD §21.1.1.10 + UIUX §2 + Excel `01_FRAME_REGISTRY` (Figma página `2
 
 - Ruta `/{locale}/trust` adicional (no en lista C015-C027 del usuario).
 - Contenido: infraestructura técnica · cumplimiento RGPD · medidas seguridad · DPA · contacto DPO.
-- Publicación obligatoria `/.well-known/security.txt` según RFC 9116 (`security@trainingview.com`, RN-21-012).
+- Publicación obligatoria `/.well-known/security.txt` según RFC 9116 (`security@trainingview.es`, RN-21-012).
 
 ### Tokens específicos Landing (UIUX §2.11)
 
@@ -590,7 +590,7 @@ Fuente: PRD §21.1.1.10 + UIUX §2 + Excel `01_FRAME_REGISTRY` (Figma página `2
 - **RN-21-009.** UTM persistence en cookie `tv_attribution` 30 días. Almacenado en `user_acquisition_source` post-registro.
 - **RN-21-010.** Pricing consume `GET /api/v1/public/plans`. IVA incluido B2C. Toggle mensual/anual descuento 17%. CDN 1h.
 - **RN-21-011.** Branding fijo. NO usa los 8 themes de la app.
-- **RN-21-012.** `/.well-known/security.txt` RFC 9116 con `security@trainingview.com`.
+- **RN-21-012.** `/.well-known/security.txt` RFC 9116 con `security@trainingview.es`.
 - **RN-21-013.** CTA «Empieza gratis» SIEMPRE → `/register` sin plan de pago. Plan `free` auto-asignado en onboarding.
 - **RN-21-014.** CTAs de pago incluyen `plan` e `interval` en query params + sessionStorage.
 - **RN-21-015.** `intent` pre-selecciona rol en onboarding pero **NO fuerza asignación** (consistente con CLAUDE.md RN-A-000).
@@ -658,7 +658,7 @@ Fuente: PRD §21.1.1.10 + UIUX §2 + Excel `01_FRAME_REGISTRY` (Figma página `2
 1. **OQ-R001-001.** ¿Existen specs PRD/UIUX para los frames C015–C027 (Empresa, Carreras×2, Soporte, Blog×2, Casos, Press, AddonModal, Legal×4)? Si no, ¿se derivan de PRD §21.1.1.1 (Trust, Help, Legal) y se crean nuevos? ¿O se difieren post-MVP?
 2. **OQ-R001-002.** Aclarar `/help` (PRD §21.2.3) vs `/soporte` (CLAUDE.md §7). ¿Son la misma página? ¿Renombrar uno?
 3. **OQ-R001-003.** Cifras de socios en planes B2B: Q&A old §10685 («club_basic 100, club_premium 500, club_elite 2000») vs §188-190 («50, 200, ilimitado»). ¿Cuál prevalece?
-4. **OQ-R001-004.** Brand kit Press (`R001.C022`): ¿está producido (logos SVG/PNG/EPS, manual PDF)? ¿Email `press@trainingview.com` confirmado?
+4. **OQ-R001-004.** Brand kit Press (`R001.C022`): ¿está producido (logos SVG/PNG/EPS, manual PDF)? ¿Email `press@trainingview.es` confirmado?
 5. **OQ-R001-005.** Add-ons Modal (`R001.C023`): CLAUDE.md §6 dice «diferidos post-MVP». ¿Confirmar `discarded` para MVP?
 
 ### P1 — Detalles para corregir
@@ -713,7 +713,7 @@ Fuente: PRD §21.1.1.10 + UIUX §2 + Excel `01_FRAME_REGISTRY` (Figma página `2
 
 ### Privacy & Security
 
-- **RN-21-008/012.** Headers HSTS, X-Content-Type-Options, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, CSP. `/.well-known/security.txt` RFC 9116 con `security@trainingview.com`.
+- **RN-21-008/012.** Headers HSTS, X-Content-Type-Options, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, CSP. `/.well-known/security.txt` RFC 9116 con `security@trainingview.es`.
 - **RN-21-006.** Plausible Analytics (sin cookies, sin consent). CookieBanner solo si futuras cookies no esenciales.
 - **RN-21-007.** Anti-spam 4 capas en Form Contact.
 - **RN-21-009/016.** Cookie `tv_attribution` UTM 30 días, last-touch.

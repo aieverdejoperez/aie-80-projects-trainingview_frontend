@@ -342,8 +342,8 @@ export const ROUTES = {
 // ---------------------------------------------------------------------------
 
 export const EXTERNAL = {
-  "docs": "https://docs.trainingview.com",
-  "status": "https://status.trainingview.com",
+  "docs": "https://docs.trainingview.es",
+  "status": "https://status.trainingview.es",
   "support": "mailto:soporte@trainingview.es",
   "github": "https://github.com/TrainingView",
   "twitter": "https://twitter.com/trainingview",

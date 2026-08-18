@@ -89,7 +89,7 @@ export type AuthDict = {
     hero_a: string; // "Supera"
     hero_b: string; // "tus"
     hero_c: string; // "límites"
-    email_placeholder: string; // "usuario@trainingview.com"
+    email_placeholder: string; // "usuario@trainingview.es"
     divider_aria: string; // aria-label divider "o continúa con"
   };
   /** Copy de la view del callback SSO (branding v2) que el container no interpola. */
@@ -181,7 +181,7 @@ const es: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -272,7 +272,7 @@ const en: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -363,7 +363,7 @@ const ca: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -454,7 +454,7 @@ const fr: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -545,7 +545,7 @@ const de: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -636,7 +636,7 @@ const it: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {
@@ -727,7 +727,7 @@ const pt: AuthDict = {
     hero_a: 'Supera',
     hero_b: 'tus',
     hero_c: 'límites',
-    email_placeholder: 'usuario@trainingview.com',
+    email_placeholder: 'usuario@trainingview.es',
     divider_aria: 'o continúa con',
   },
   sso_view: {

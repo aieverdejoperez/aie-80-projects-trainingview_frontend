@@ -7,7 +7,7 @@
       "priceCents": 2490,
       "currency": "EUR",
       "category": "nutrition",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/gel-endurance.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/gel-endurance.jpg",
       "rating": 4.6,
       "inStock": true
     },
@@ -18,7 +18,7 @@
       "priceCents": 3990,
       "currency": "EUR",
       "category": "nutrition",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/whey-isolate.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/whey-isolate.jpg",
       "rating": 4.8,
       "inStock": true
     },
@@ -29,7 +29,7 @@
       "priceCents": 1890,
       "currency": "EUR",
       "category": "gear",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/bottle-750.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/bottle-750.jpg",
       "rating": 4.3,
       "inStock": true
     },
@@ -40,7 +40,7 @@
       "priceCents": 2790,
       "currency": "EUR",
       "category": "gear",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/foam-roller.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/foam-roller.jpg",
       "inStock": false
     },
     {
@@ -70,7 +70,7 @@
       "priceCents": 6990,
       "currency": "EUR",
       "category": "apparel",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/jersey-aero.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/jersey-aero.jpg",
       "rating": 4.5,
       "inStock": true
     },
@@ -81,7 +81,7 @@
       "priceCents": 1590,
       "currency": "EUR",
       "category": "apparel",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/running-socks.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/running-socks.jpg",
       "rating": 4.2,
       "inStock": true
     },
@@ -92,7 +92,7 @@
       "priceCents": 5490,
       "currency": "EUR",
       "category": "accessory",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/hr-strap.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/hr-strap.jpg",
       "rating": 4.4,
       "inStock": true
     },
@@ -103,7 +103,7 @@
       "priceCents": 8900,
       "currency": "EUR",
       "category": "accessory",
-      "imageUrl": "https://cdn.trainingview.com/marketplace/tri-bag.jpg",
+      "imageUrl": "https://cdn.trainingview.es/marketplace/tri-bag.jpg",
       "rating": 4.1,
       "inStock": false
     }

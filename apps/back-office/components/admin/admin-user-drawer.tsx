@@ -15,6 +15,7 @@ import {
   fetchRolePermissionAssignments,
 } from '@/features/admin/api/contracts/role-permissions.contract';
 import {
+  type PushPermissionResponseView,
   type PushSubscriptionView,
   type UserAuditLogPageResponse,
   type UserDetailUnavailableTabResponse,
@@ -25,6 +26,7 @@ import {
   fetchAdminUserAuditLogPage,
   fetchAdminUserNotesTab,
   fetchAdminUserProfileTab,
+  fetchAdminUserPushPermissionResponses,
   fetchAdminUserPushSubscriptions,
   fetchAdminUserRoleAssignmentsTab,
   fetchAdminUserSubscriptionsTab,
@@ -97,6 +99,9 @@ export function AdminUserDrawer({
   const [auditState, setAuditState] = useState<LoadState<UserAuditLogPageResponse>>(() =>
     createLoadState<UserAuditLogPageResponse>(),
   );
+  const [pushPermissionState, setPushPermissionState] = useState<
+    LoadState<PushPermissionResponseView[]>
+  >(() => createLoadState<PushPermissionResponseView[]>());
   const [pushState, setPushState] = useState<LoadState<PushSubscriptionView[]>>(() =>
     createLoadState<PushSubscriptionView[]>(),
   );
@@ -133,6 +138,7 @@ export function AdminUserDrawer({
       setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
       setPushState(createLoadState<PushSubscriptionView[]>());
+      setPushPermissionState(createLoadState<PushPermissionResponseView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -155,6 +161,7 @@ export function AdminUserDrawer({
       setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
       setPushState(createLoadState<PushSubscriptionView[]>());
+      setPushPermissionState(createLoadState<PushPermissionResponseView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -339,6 +346,20 @@ export function AdminUserDrawer({
 
     let cancelled = false;
     setPushState({ status: 'loading', data: null, error: null });
+    setPushPermissionState({ status: 'loading', data: null, error: null });
+    void fetchAdminUserPushPermissionResponses(userId)
+      .then((data) => {
+        if (!cancelled) setPushPermissionState({ status: 'ready', data, error: null });
+      })
+      .catch((err) => {
+        if (!cancelled)
+          setPushPermissionState({
+            status: 'error',
+            data: null,
+            error: err instanceof Error ? err.message : 'Error',
+          });
+      });
+
     void fetchAdminUserPushSubscriptions(userId)
       .then((data) => {
         if (!cancelled) {
@@ -671,7 +692,9 @@ export function AdminUserDrawer({
                 />
               )}
 
-              {userId && tab === 'push' && <PushTab state={pushState} userId={userId} />}
+              {userId && tab === 'push' && (
+                <PushTab state={pushState} permissionState={pushPermissionState} userId={userId} />
+              )}
 
               {userId && tab === 'audit' && (
                 <AuditTab
@@ -1406,9 +1429,11 @@ function AuditTab({
 
 function PushTab({
   state,
+  permissionState,
   userId,
 }: {
   state: LoadState<PushSubscriptionView[]>;
+  permissionState: LoadState<PushPermissionResponseView[]>;
   userId: string;
 }) {
   const [title, setTitle] = useState('');
@@ -1607,6 +1632,81 @@ function PushTab({
                     <Td>
                       <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
                         {new Date(sub.createdAt).toLocaleString('es-ES')}
+                      </span>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Respuestas a Prompts Push (PWA)
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Registro de usuarios que han aceptado o denegado el prompt nativo.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+            {permissionState.data?.length ?? 0}{' '}
+            {(permissionState.data?.length ?? 0) === 1 ? 'respuesta' : 'respuestas'}
+          </span>
+        </div>
+
+        {permissionState.status === 'loading' ? (
+          <SectionLoader label="Cargando respuestas..." />
+        ) : permissionState.status === 'error' ? (
+          <SectionError message={permissionState.error ?? 'Error cargando respuestas'} />
+        ) : (permissionState.data?.length ?? 0) === 0 ? (
+          <EmptyState>Sin respuestas registradas</EmptyState>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
+            <table className="w-full text-[12px]">
+              <thead className="bg-[color:var(--color-surface-muted)]">
+                <tr>
+                  <Th className="w-24">Permiso</Th>
+                  <Th>Dispositivo / User-Agent</Th>
+                  <Th className="w-40">Respondido el</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {permissionState.data!.map((resp) => (
+                  <tr key={resp.id} className="border-t border-[color:var(--color-border-soft)]">
+                    <Td>
+                      <span
+                        className={cn(
+                          'inline-flex rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider',
+                          resp.permission === 'granted'
+                            ? 'bg-green-500/10 text-green-700'
+                            : resp.permission === 'denied'
+                              ? 'bg-red-500/10 text-red-700'
+                              : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
+                        )}
+                      >
+                        {resp.permission}
+                      </span>
+                    </Td>
+                    <Td>
+                      <div className="font-mono text-[10px] text-[color:var(--color-text)]">
+                        {resp.deviceId}
+                      </div>
+                      {resp.userAgent && (
+                        <div
+                          className="mt-0.5 text-[10px] text-[color:var(--color-text-muted)] truncate max-w-[300px]"
+                          title={resp.userAgent}
+                        >
+                          {resp.userAgent}
+                        </div>
+                      )}
+                    </Td>
+                    <Td>
+                      <span className="font-mono text-[11px] text-[color:var(--color-text-muted)]">
+                        {new Date(resp.respondedAt).toLocaleString('es-ES')}
                       </span>
                     </Td>
                   </tr>
