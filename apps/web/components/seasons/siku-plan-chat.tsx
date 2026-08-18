@@ -257,7 +257,7 @@ export function SikuPlanChat() {
           // claro a propósito: el isotipo es una imagen multicolor de marca y no se
           // recolorea, así que sobre onyx pleno se perdería.
           className={cn(
-            'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+            'fixed right-4 sm:right-6 md:bottom-6 z-[35] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
             hasSubNav
               ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
               : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
@@ -272,7 +272,7 @@ export function SikuPlanChat() {
         <section
           aria-label="SIKU · asistente de temporadas"
           className={cn(
-            'fixed right-4 sm:right-6 md:bottom-6 z-[100] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]',
+            'fixed right-4 sm:right-6 md:bottom-6 z-[38] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]',
             hasSubNav
               ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
               : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
